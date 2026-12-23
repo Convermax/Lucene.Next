@@ -102,6 +102,11 @@ public class ScalarQuantizedVectorScorer : FlatVectorsScorer
         return nonQuantizedDelegate.GetRandomVectorScorer(similarityFunction, vectorValues, target);
     }
 
+    public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, short[] target)
+    {
+        return nonQuantizedDelegate.GetRandomVectorScorer(similarityFunction, vectorValues, target);
+    }
+
     public override string ToString()
     {
         return "ScalarQuantizedVectorScorer(" + "nonQuantizedDelegate=" + nonQuantizedDelegate + ')';

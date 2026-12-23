@@ -194,12 +194,22 @@ public sealed class SlowCodecReaderWrapper
             return reader.GetByteVectorValues(field);
         }
 
+        public override Float16VectorValues GetFloat16VectorValues(string field)
+        {
+            return reader.GetFloat16VectorValues(field);
+        }
+
         public override void Search(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
         {
             reader.SearchNearestVectors(field, target, knnCollector, acceptDocs);
         }
 
         public override void Search(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+        {
+            reader.SearchNearestVectors(field, target, knnCollector, acceptDocs);
+        }
+
+        public override void Search(string field, short[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
         {
             reader.SearchNearestVectors(field, target, knnCollector, acceptDocs);
         }

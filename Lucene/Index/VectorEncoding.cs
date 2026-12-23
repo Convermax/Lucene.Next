@@ -20,6 +20,10 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Index;
+/// <summary>
+/// The numeric datatype of the vector values.
+/// </summary>
+// The numbers are Java's ordinals, the index files hold them. Java's field byteSize is a method, see below.
 public enum VectorEncoding
 {
     /// <summary>
@@ -28,31 +32,33 @@ public enum VectorEncoding
     /// significant storage savings and faster searches, at the cost of some possible loss of
     /// precision.
     /// </summary>
-     // /**
-    //  * Encodes vector using 8 bits of precision per sample. Values provided with higher precision (eg:
-    //  * queries provided as float) *must* be in the range [-128, 127]. NOTE: this can enable
-    //  * significant storage savings and faster searches, at the cost of some possible loss of
-    //  * precision.
-    //  */
-    // BYTE(1)
-    BYTE =1 ,
+    BYTE,
+
     /// <summary>
     /// Encodes vector using 32 bits of precision per sample in IEEE floating point format.
     /// </summary>
-     // /**
-    //  * Encodes vector using 32 bits of precision per sample in IEEE floating point format.
-    //  */
-    // FLOAT32(4)
-    FLOAT32 = 4
-// --------------------
-// TODO enum body members
-// /**
-//  * The number of bytes required to encode a scalar in this format. A vector will nominally require
-//  * dimension * byteSize bytes of storage.
-//  */
-// public final int byteSize;
-// VectorEncoding(int byteSize) {
-//     this.byteSize = byteSize;
-// }
-// --------------------
+    FLOAT32,
+
+    /// <summary>
+    /// Encodes vector using 16 bits of precision per sample in IEEE half-precision floating-point
+    /// format.
+    /// </summary>
+    FLOAT16
+}
+
+public static class VectorEncodingUtils
+{
+    /// <summary>
+    /// The number of bytes required to encode a scalar in this format. A vector will nominally require
+    /// dimension * byteSize bytes of storage.
+    /// </summary>
+    public static int ByteSize(this VectorEncoding encoding)
+    {
+        return encoding switch
+        {
+            VectorEncoding.BYTE => 1,
+            VectorEncoding.FLOAT32 => 4,
+            VectorEncoding.FLOAT16 => 2,
+        };
+    }
 }

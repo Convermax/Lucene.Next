@@ -64,6 +64,12 @@ public class Lucene99ScalarQuantizedVectorScorer : FlatVectorsScorer
         return nonQuantizedDelegate.GetRandomVectorScorer(similarityFunction, vectorValues, target);
     }
 
+    public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, short[] target)
+    {
+        // It is possible to get to this branch during initial indexing and flush
+        return nonQuantizedDelegate.GetRandomVectorScorer(similarityFunction, vectorValues, target);
+    }
+
     public override string ToString()
     {
         return "ScalarQuantizedVectorScorer(" + "nonQuantizedDelegate=" + nonQuantizedDelegate + ')';

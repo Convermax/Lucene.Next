@@ -95,6 +95,7 @@ public class IncrementalHnswGraphMerger : HnswGraphMerger
         KnnVectorValues knnVectorValues = fieldInfo.GetVectorEncoding() switch
         {
             VectorEncoding.BYTE => reader.GetByteVectorValues(fieldInfo.name),
+            VectorEncoding.FLOAT16 => reader.GetFloat16VectorValues(fieldInfo.name),
             VectorEncoding.FLOAT32 => reader.GetFloatVectorValues(fieldInfo.name)};
         int candidateVectorCount = CountLiveVectors(liveDocs, knnVectorValues);
         int graphSize = graph.Size();
@@ -166,6 +167,9 @@ public class IncrementalHnswGraphMerger : HnswGraphMerger
             {
                 case VectorEncoding.BYTE:
                     vectorsIter = graphReaders[i].reader.GetByteVectorValues(fieldInfo.name).GetEnumerator();
+                    break;
+                case VectorEncoding.FLOAT16:
+                    vectorsIter = graphReaders[i].reader.GetFloat16VectorValues(fieldInfo.name).GetEnumerator();
                     break;
                 case VectorEncoding.FLOAT32:
                     vectorsIter = graphReaders[i].reader.GetFloatVectorValues(fieldInfo.name).GetEnumerator();

@@ -46,6 +46,19 @@ public sealed class VectorUtil
         return r;
     }
 
+    public static float DotProduct(short[] a, short[] b)
+    {
+        if (a.Length != b.Length)
+        {
+            throw new ArgumentException("vector dimensions differ: " + a.Length + "!=" + b.Length);
+        }
+
+        float result = IMPL.DotProduct(a, b);
+        if (!(float.IsFinite(result)))
+            throw new InvalidOperationException("not finite: " + JavaText.Format(result) + " from <" + DummyArrays.ToString(a) + "," + DummyArrays.ToString(b) + ">");
+        return result;
+    }
+
     /// <summary>
     /// Returns the cosine similarity between the two vectors.
     /// </summary>
@@ -77,6 +90,19 @@ public sealed class VectorUtil
     }
 
     /// <summary>
+    /// Returns the cosine similarity between the two vectors.
+    /// </summary>
+    public static float Cosine(short[] a, short[] b)
+    {
+        if (a.Length != b.Length)
+        {
+            throw new ArgumentException("vector dimensions differ: " + a.Length + "!=" + b.Length);
+        }
+
+        return IMPL.Cosine(a, b);
+    }
+
+    /// <summary>
     /// Returns the sum of squared differences of the two vectors.
     /// </summary>
     /// <exception cref = "IllegalArgumentException">if the vectors' dimensions differ.</exception>
@@ -91,6 +117,23 @@ public sealed class VectorUtil
         if (!(float.IsFinite(r)))
             throw new InvalidOperationException("Float.IsFinite(r)");
         return r;
+    }
+
+    /// <summary>
+    /// Returns the sum of squared differences of the two vectors.
+    /// </summary>
+    /// <exception cref = "IllegalArgumentException">if the vectors' dimensions differ.</exception>
+    public static float SquareDistance(short[] a, short[] b)
+    {
+        if (a.Length != b.Length)
+        {
+            throw new ArgumentException("vector dimensions differ: " + a.Length + "!=" + b.Length);
+        }
+
+        float result = IMPL.SquareDistance(a, b);
+        if (!(float.IsFinite(result)))
+            throw new InvalidOperationException("float.IsFinite(result)");
+        return result;
     }
 
     /// <summary>
@@ -469,6 +512,29 @@ public sealed class VectorUtil
             if (!float.IsFinite(v[i]))
             {
                 throw new ArgumentException("non-finite value at vector[" + i + "]=" + v[i]);
+            }
+        }
+
+        return v;
+    }
+
+    /// <summary>
+    /// Checks if a float16 vector, encoded as {@code short[]}, only has finite components. A float16
+    /// value is non-finite (i.e. an infinity or NaN) when all five exponent bits are set, which is
+    /// detected by {@code (v[i] & 0x7C00) == 0x7C00}. This bitmask check is used instead of {@code
+    /// Float.isFinite(Float.float16ToFloat(v[i]))} because it avoids a per-element half-to-single
+    /// precision conversion and is measurably faster.
+    /// </summary>
+    /// <param name = "v">shorts containing a float16 vector</param>
+    /// <returns>the vector for call-chaining</returns>
+    /// <exception cref = "IllegalArgumentException">if any component of the vector is not finite</exception>
+    public static short[] CheckFiniteFloat16(short[] v)
+    {
+        for (int i = 0; i < v.Length; i++)
+        {
+            if ((v[i] & 0x7C00) == 0x7C00)
+            {
+                throw new ArgumentException("non-finite float16 value at vector[" + i + "]=" + FloatUtils.Float16ToFloat(v[i]));
             }
         }
 

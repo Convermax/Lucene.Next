@@ -51,6 +51,11 @@ public class FlatBitVectorsScorer : FlatVectorsScorer
         throw new ArgumentException("vectorValues must be an instance of ByteVectorValues");
     }
 
+    public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, short[] target)
+    {
+        throw new ArgumentException("bit vectors do not support short[] targets");
+    }
+
     internal class BitRandomVectorScorer : UpdateableRandomVectorScorer, HasKnnVectorValues
     {
         private readonly ByteVectorValues vectorValues;

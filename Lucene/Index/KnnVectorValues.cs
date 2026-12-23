@@ -63,7 +63,7 @@ public abstract class KnnVectorValues
     /// </summary>
     public virtual int GetVectorByteLength()
     {
-        return Dimension() * (int)GetEncoding();
+        return Dimension() * GetEncoding().ByteSize();
     }
 
     /// <summary>

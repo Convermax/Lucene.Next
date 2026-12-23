@@ -2843,6 +2843,9 @@ public sealed class CheckIndex : IDisposable
                             case VectorEncoding.BYTE:
                                 CheckByteVectorValues(Objects.RequireNonNull(reader.GetByteVectorValues(fieldInfo.name)), fieldInfo, status, reader);
                                 break;
+                            case VectorEncoding.FLOAT16:
+                                CheckFloat16VectorValues(Objects.RequireNonNull(reader.GetFloat16VectorValues(fieldInfo.name)), fieldInfo, status, reader);
+                                break;
                             case VectorEncoding.FLOAT32:
                                 CheckFloatVectorValues(Objects.RequireNonNull(reader.GetFloatVectorValues(fieldInfo.name)), fieldInfo, status, reader);
                                 break;
@@ -3045,6 +3048,44 @@ public sealed class CheckIndex : IDisposable
     }
 
     private static void CheckFloatVectorValues(FloatVectorValues values, FieldInfo fieldInfo, CheckIndex.Status.VectorValuesStatus status, CodecReader codecReader)
+    {
+        int count = 0;
+        int everyNdoc = Math.Max(values.Size() / 64, 1);
+        while (count < values.Size())
+        {
+            // search the first maxNumSearches vectors to exercise the graph
+            if (values.OrdToDoc(count) % everyNdoc == 0)
+            {
+                KnnCollector collector = new TopKnnCollector(10, int.MaxValue);
+                if (VectorsReaderSupportsSearch(codecReader, fieldInfo.name))
+                {
+                    codecReader.GetVectorReader().Search(fieldInfo.name, values.VectorValue(count), collector, AcceptDocs.FromLiveDocs(null, codecReader.MaxDoc()));
+                    TopDocs docs = collector.TopDocs();
+                    if (docs.scoreDocs.Length == 0)
+                    {
+                        throw new CheckIndexException("Field \"" + fieldInfo.name + "\" failed to search k nearest neighbors");
+                    }
+                }
+            }
+
+            int valueLength = values.VectorValue(count).Length;
+            if (valueLength != fieldInfo.GetVectorDimension())
+            {
+                throw new CheckIndexException("Field \"" + fieldInfo.name + "\" has a value whose dimension=" + valueLength + " not matching the field's dimension=" + fieldInfo.GetVectorDimension());
+            }
+
+            ++count;
+        }
+
+        if (count != values.Size())
+        {
+            throw new CheckIndexException("Field \"" + fieldInfo.name + "\" has size=" + values.Size() + " but when iterated, returns " + count + " docs with values");
+        }
+
+        status.totalVectorValues += count;
+    }
+
+    private static void CheckFloat16VectorValues(Float16VectorValues values, FieldInfo fieldInfo, CheckIndex.Status.VectorValuesStatus status, CodecReader codecReader)
     {
         int count = 0;
         int everyNdoc = Math.Max(values.Size() / 64, 1);

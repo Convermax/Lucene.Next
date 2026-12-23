@@ -117,12 +117,21 @@ public class TestSegmentToThreadMapping : LuceneTestCase
             return null;
         }
 
+        public override Float16VectorValues GetFloat16VectorValues(string field)
+        {
+            return null;
+        }
+
         public override ByteVectorValues GetByteVectorValues(string field)
         {
             return null;
         }
 
         public override void SearchNearestVectors(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+        {
+        }
+
+        public override void SearchNearestVectors(string field, short[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
         {
         }
 

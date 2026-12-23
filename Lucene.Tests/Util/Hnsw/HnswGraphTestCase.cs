@@ -60,6 +60,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         return GetVectorEncoding() switch
         {
             BYTE => flatVectorScorer.GetRandomVectorScorer(similarityFunction, vectorsCopy, (byte[])(object)(query)),
+            FLOAT16 => flatVectorScorer.GetRandomVectorScorer(similarityFunction, vectorsCopy, (short[])(object)query),
             FLOAT32 => flatVectorScorer.GetRandomVectorScorer(similarityFunction, vectorsCopy, (float[])(object)(query))};
     }
 
@@ -120,6 +121,12 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
                             case BYTE:
                             {
                                 doc.Add(KnnVectorField("field", (T)(object)(((ByteVectorValues)(vectors)).VectorValue(ord)), similarityFunction));
+                            }
+
+                            break;
+                        case FLOAT16:
+                            {
+                                doc.Add(KnnVectorField("field", (T)(object)((Float16VectorValues)vectors).VectorValue(ord), similarityFunction));
                                 break;
                             }
 
@@ -193,6 +200,12 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
                             break;
                         }
 
+                        case FLOAT16:
+                            {
+                                doc.Add(KnnVectorField(vectorFieldName, (T)(object)((Float16VectorValues)vectors).VectorValue(i), similarityFunction));
+                            }
+
+                            break;
                         case FLOAT32:
                         {
                             doc.Add(KnnVectorField(vectorFieldName, (T)(object)(((FloatVectorValues)(vectors)).VectorValue(i)), similarityFunction));
@@ -236,6 +249,12 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
             case BYTE:
             {
                 return (T)(object)(((ByteVectorValues)(vectors)).VectorValue(ord));
+            }
+
+            break;
+        case FLOAT16:
+            {
+                return (T)(object)((Float16VectorValues)vectors).VectorValue(ord);
             }
 
             case FLOAT32:
@@ -701,6 +720,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
             float score = GetVectorEncoding() switch
             {
                 BYTE => similarityFunction.Compare(((ByteVectorValues)(vectorValues)).VectorValue(i), (byte[])(object)(target)),
+                FLOAT16 => similarityFunction.Compare(((Float16VectorValues)vectorValues).VectorValue(i), (short[])(object)target),
                 FLOAT32 => similarityFunction.Compare(((FloatVectorValues)(vectorValues)).VectorValue(i), (float[])(object)(target))};
             minScore = Math.Min(minScore, score);
         }
@@ -986,6 +1006,10 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
                     {
                         expected.Add(j, similarityFunction.Compare((byte[])(object)(query), (byte[])(object)(VectorValue(vectors, j))));
                     }
+                    else if (GetVectorEncoding() == VectorEncoding.FLOAT16)
+                    {
+                        expected.Add(j, similarityFunction.Compare((short[])(object)query, (short[])(object)VectorValue(vectors, j)));
+                    }
                     else
                     {
                         expected.Add(j, similarityFunction.Compare((float[])(object)(query), (float[])(object)(VectorValue(vectors, j))));
@@ -1239,6 +1263,84 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
     /// <summary>
     /// Returns vectors evenly distributed around the upper unit semicircle.
     /// </summary>
+    internal class CircularFloat16VectorValues : Float16VectorValues
+    {
+        private readonly int size;
+        private readonly short[] value;
+
+        internal int doc = -1;
+
+        internal CircularFloat16VectorValues(int size)
+        {
+            this.size = size;
+            value = new short[2];
+        }
+
+        public override CircularFloat16VectorValues Copy()
+        {
+            return new CircularFloat16VectorValues(size);
+        }
+
+        public override int Dimension()
+        {
+            return 2;
+        }
+
+        public override int Size()
+        {
+            return size;
+        }
+
+        public virtual short[] VectorValue()
+        {
+            return VectorValue(doc);
+        }
+
+        public virtual int DocID()
+        {
+            return doc;
+        }
+
+        public virtual int NextDoc()
+        {
+            return Advance(doc + 1);
+        }
+
+        public virtual int Advance(int target)
+        {
+            if (target >= 0 && target < size)
+            {
+                doc = target;
+            }
+            else
+            {
+                doc = NO_MORE_DOCS;
+            }
+
+            return doc;
+        }
+
+        public override short[] VectorValue(int ord)
+        {
+            return UnitVector2d(ord / (double)size, value);
+        }
+
+        private static short[] UnitVector2d(double piRadians, short[] value)
+        {
+            value[0] = FloatUtils.FloatToFloat16((float)Math.Cos(Math.PI * piRadians));
+            value[1] = FloatUtils.FloatToFloat16((float)Math.Sin(Math.PI * piRadians));
+            return value;
+        }
+
+        public override VectorScorer Scorer(short[] target)
+        {
+            throw new NotSupportedException();
+        }
+    }
+
+    /// <summary>
+    /// Returns vectors evenly distributed around the upper unit semicircle.
+    /// </summary>
     internal class CircularByteVectorValues : ByteVectorValues
     {
         private readonly int size;
@@ -1351,6 +1453,9 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
                 case BYTE:
                     AssertArrayEquals("vectors do not match for doc=" + uDoc, (byte[])(object)(VectorValue(u, ord)), (byte[])(object)(VectorValue(v, ord)));
                     break;
+                case FLOAT16:
+                    AssertArrayEquals("vectors do not match for doc=" + uDoc, (short[])(object)VectorValue(u, ord), (short[])(object)VectorValue(v, ord));
+                    break;
                 case FLOAT32:
                     AssertArrayEquals("vectors do not match for doc=" + uDoc, (float[])(object)(VectorValue(u, ord)), (float[])(object)(VectorValue(v, ord)), 0.0001F);
                     break;
@@ -1367,6 +1472,17 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         for (int offset = 0; offset < size; offset++)
         {
             vectors[offset] = RandomVector(random, dimension);
+        }
+
+        return vectors;
+    }
+
+    internal static short[][] CreateRandomFloat16Vectors(int size, int dimension, Random random)
+    {
+        short[][] vectors = new short[size][];
+        for (int offset = 0; offset < size; offset++)
+        {
+            vectors[offset] = RandomFloat16Vector(random, dimension);
         }
 
         return vectors;
@@ -1422,6 +1538,18 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
 
         VectorUtil.L2normalize(vec);
         return vec;
+    }
+
+    internal static short[] RandomFloat16Vector(Random random, int dim)
+    {
+        float[] vec = RandomVector(random, dim);
+        short[] v = new short[vec.Length];
+        for (int i = 0; i < dim; i++)
+        {
+            v[i] = FloatUtils.FloatToFloat16(vec[i]);
+        }
+
+        return v;
     }
 
     internal static byte[] RandomVector8(Random random, int dim)

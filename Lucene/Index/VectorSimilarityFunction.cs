@@ -127,7 +127,6 @@ public static class VectorSimilarityFunctionUtils
             default:
                 throw new NotImplementedException();
         }
-
     }
 
     public static float Compare(this VectorSimilarityFunction vsf, float[] v1, float[] v2)
@@ -145,6 +144,30 @@ public static class VectorSimilarityFunctionUtils
             default:
                 throw new NotImplementedException();
 
+        }
+    }
+
+    /// <summary>
+    /// Calculates a similarity score between the two vectors with a specified function. Higher
+    /// similarity scores correspond to closer vectors. Each short represents a vector dimension.
+    /// </summary>
+    /// <param name = "v1">a vector</param>
+    /// <param name = "v2">another vector, of the same dimension</param>
+    /// <returns>the value of the similarity function applied to the two vectors</returns>
+    public static float Compare(this VectorSimilarityFunction vsf, short[] v1, short[] v2)
+    {
+        switch (vsf)
+        {
+            case VectorSimilarityFunction.EUCLIDEAN:
+                return NormalizeDistanceToUnitInterval(SquareDistance(v1, v2));
+            case VectorSimilarityFunction.DOT_PRODUCT:
+                return NormalizeToUnitInterval(DotProduct(v1, v2));
+            case VectorSimilarityFunction.COSINE:
+                return NormalizeToUnitInterval(Cosine(v1, v2));
+            case VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT:
+                return ScaleMaxInnerProductScore(DotProduct(v1, v2));
+            default:
+                throw new NotImplementedException();
         }
     }
 }

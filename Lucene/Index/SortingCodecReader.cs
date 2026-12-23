@@ -371,6 +371,44 @@ public sealed class SortingCodecReader : FilterCodecReader
         }
     }
 
+    private class SortingFloat16VectorValues : Float16VectorValues
+    {
+        internal readonly Float16VectorValues @delegate;
+        internal readonly SortingIteratorSupplier iteratorSupplier;
+
+        internal SortingFloat16VectorValues(Float16VectorValues @delegate, Sorter.DocMap sortMap)
+        {
+            this.@delegate = @delegate;
+            // SortingValuesIterator consumes the iterator and records the docs and ord mapping
+            iteratorSupplier = IteratorSupplier(@delegate, sortMap);
+        }
+
+        public override short[] VectorValue(int ord)
+        {
+            return @delegate.VectorValue(ord);
+        }
+
+        public override DocIndexIterator GetEnumerator()
+        {
+            return iteratorSupplier.Get();
+        }
+
+        public override int Dimension()
+        {
+            return @delegate.Dimension();
+        }
+
+        public override int Size()
+        {
+            return iteratorSupplier.Size();
+        }
+
+        public override Float16VectorValues Copy()
+        {
+            throw new NotSupportedException();
+        }
+    }
+
     /// <summary>
     /// Return a sorted view of <code>reader</code> according to the order defined by <code>sort</code>
     /// . If the reader is already sorted, this method might return the reader as-is.
@@ -628,12 +666,22 @@ public sealed class SortingCodecReader : FilterCodecReader
             return new SortingByteVectorValues(@delegate.GetByteVectorValues(field), this.pclass.docMap);
         }
 
+        public override Float16VectorValues GetFloat16VectorValues(string field)
+        {
+            return new SortingFloat16VectorValues(@delegate.GetFloat16VectorValues(field), pclass.docMap);
+        }
+
         public override void Search(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
         {
             throw new NotSupportedException();
         }
 
         public override void Search(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+        {
+            throw new NotSupportedException();
+        }
+
+        public override void Search(string field, short[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
         {
             throw new NotSupportedException();
         }

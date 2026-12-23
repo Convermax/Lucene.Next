@@ -134,6 +134,11 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
         return rawVectorsReader.GetRandomVectorScorer(field, target);
     }
 
+    public override RandomVectorScorer GetRandomVectorScorer(string field, short[] target)
+    {
+        return rawVectorsReader.GetRandomVectorScorer(field, target);
+    }
+
     public override void CheckIntegrity(MergePolicy.OneMerge merge)
     {
         rawVectorsReader.CheckIntegrity(merge);
@@ -166,6 +171,11 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
     public override ByteVectorValues GetByteVectorValues(string field)
     {
         return rawVectorsReader.GetByteVectorValues(field);
+    }
+
+    public override Float16VectorValues GetFloat16VectorValues(string field)
+    {
+        return rawVectorsReader.GetFloat16VectorValues(field);
     }
 
     public override void Search(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
@@ -226,6 +236,11 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
         }
     }
 
+    public override void Search(string field, short[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+    {
+        rawVectorsReader.Search(field, target, knnCollector, acceptDocs);
+    }
+
     public override void Dispose()
     {
         IOUtils.Dispose(quantizedVectorData, rawVectorsReader);
@@ -246,8 +261,10 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
         var fieldEntry = fields.GetValueOrDefault(fieldInfo.name);
         if (fieldEntry == null)
         {
-            if (!(fieldInfo.GetVectorEncoding() == VectorEncoding.BYTE))
-                throw new InvalidOperationException("fieldInfo.GetVectorEncoding()==VectorEncoding.BYTE");
+            // Only FLOAT32 fields are scalar-quantized by this format; BYTE and FLOAT16 fields are
+            // stored raw by the delegate and therefore have no quantized field entry here.
+            if (!(fieldInfo.GetVectorEncoding() == VectorEncoding.BYTE || fieldInfo.GetVectorEncoding() == VectorEncoding.FLOAT16))
+                throw new InvalidOperationException("fieldInfo.GetVectorEncoding()==VectorEncoding.BYTE||fieldInfo.GetVectorEncoding()==VectorEncoding.FLOAT16");
             return raw;
         }
 

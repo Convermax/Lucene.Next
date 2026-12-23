@@ -73,6 +73,31 @@ public class SimpleTextKnnVectorsWriter : BufferingKnnVectorsWriter
         // write vector value
         float[] value = vectors.VectorValue(ord);
         if (!(value.Length == vectors.Dimension()))
+            throw new InvalidOperationException("value.Length==vectors.Dimension()");
+        Write(vectorData, DummyArrays.ToString(value));
+        Newline(vectorData);
+    }
+
+    protected override void WriteField(FieldInfo fieldInfo, Float16VectorValues float16VectorValues, int maxDoc)
+    {
+        long vectorDataOffset = vectorData.GetFilePointer();
+        IList<int> docIds = new List<int>();
+        KnnVectorValues.DocIndexIterator iter = float16VectorValues.GetEnumerator();
+        for (int docV = iter.NextDoc(); docV != NO_MORE_DOCS; docV = iter.NextDoc())
+        {
+            WriteFloat16VectorValue(float16VectorValues, iter.Index());
+            docIds.Add(docV);
+        }
+
+        long vectorDataLength = vectorData.GetFilePointer() - vectorDataOffset;
+        WriteMeta(fieldInfo, vectorDataOffset, vectorDataLength, docIds);
+    }
+
+    private void WriteFloat16VectorValue(Float16VectorValues vectors, int ord)
+    {
+        // write vector value
+        short[] value = vectors.VectorValue(ord);
+        if (!(value.Length == vectors.Dimension()))
             throw new InvalidOperationException("value.length==vectors.Dimension()");
         Write(vectorData, DummyArrays.ToString(value));
         Newline(vectorData);

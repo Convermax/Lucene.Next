@@ -206,6 +206,11 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, QuantizedVecto
         return flatVectorsReader.GetByteVectorValues(field);
     }
 
+    public override Float16VectorValues GetFloat16VectorValues(string field)
+    {
+        return flatVectorsReader.GetFloat16VectorValues(field);
+    }
+
     private FieldEntry GetFieldEntryOrThrow(string field)
     {
         FieldInfo info = fieldInfos.FieldInfo(field);
@@ -238,6 +243,12 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, QuantizedVecto
     public override void Search(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         FieldEntry fieldEntry = GetFieldEntry(field, VectorEncoding.BYTE);
+        Search(fieldEntry, knnCollector, acceptDocs, () => flatVectorsReader.GetRandomVectorScorer(field, target));
+    }
+
+    public override void Search(string field, short[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+    {
+        FieldEntry fieldEntry = GetFieldEntry(field, VectorEncoding.FLOAT16);
         Search(fieldEntry, knnCollector, acceptDocs, (() => flatVectorsReader.GetRandomVectorScorer(field, target)));
     }
 

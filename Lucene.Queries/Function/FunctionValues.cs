@@ -73,6 +73,11 @@ public abstract class FunctionValues
         throw new NotSupportedException();
     }
 
+    public virtual short[] Float16VectorVal(int doc)
+    {
+        throw new NotSupportedException();
+    }
+
     public virtual byte[] ByteVectorVal(int doc)
     {
         throw new NotSupportedException();

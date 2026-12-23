@@ -29,6 +29,11 @@ public class PrefetchableFlatVectorScorer : FlatVectorsScorer
 
     public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, byte[] target)
     {
+        return new PrefetchableRandomVectorScorer((RandomVectorScorer.AbstractRandomVectorScorer)flatVectorsScorer.GetRandomVectorScorer(similarityFunction, vectorValues, target));
+    }
+
+    public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, short[] target)
+    {
         return new PrefetchableRandomVectorScorer(
             (RandomVectorScorer.AbstractRandomVectorScorer)
                 flatVectorsScorer.GetRandomVectorScorer(similarityFunction, vectorValues, target));

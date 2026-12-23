@@ -364,12 +364,22 @@ public abstract class FilterLeafReader : LeafReader
         return @in.GetFloatVectorValues(field);
     }
 
+    public override Float16VectorValues GetFloat16VectorValues(string field)
+    {
+        return @in.GetFloat16VectorValues(field);
+    }
+
     public override ByteVectorValues GetByteVectorValues(string field)
     {
         return @in.GetByteVectorValues(field);
     }
 
     public override void SearchNearestVectors(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+    {
+        @in.SearchNearestVectors(field, target, knnCollector, acceptDocs);
+    }
+
+    public override void SearchNearestVectors(string field, short[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         @in.SearchNearestVectors(field, target, knnCollector, acceptDocs);
     }

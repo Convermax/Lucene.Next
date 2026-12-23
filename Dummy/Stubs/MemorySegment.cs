@@ -47,6 +47,10 @@ public interface MemorySegment
     {
         curSegment.Copy(bl, curPosition, b, offset, curAvail);
     }
+    public static void Copy(MemorySegment curSegment, ValueLayout.OfShort lAYOUT_BYTE, long curPosition, short[] b, int offset, int curAvail)
+    {
+        curSegment.Copy(lAYOUT_BYTE.order, curPosition, b, offset, curAvail);
+    }
     public static void Copy(MemorySegment curSegment, ValueLayout.OfInt lAYOUT_BYTE, long curPosition, int[] b, int offset, int curAvail)
     {
         curSegment.Copy(lAYOUT_BYTE.order, curPosition, b, offset, curAvail);

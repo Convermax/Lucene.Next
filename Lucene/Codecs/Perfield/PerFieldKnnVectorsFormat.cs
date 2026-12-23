@@ -287,6 +287,18 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
             return reader.GetByteVectorValues(field);
         }
 
+        public override Float16VectorValues GetFloat16VectorValues(string field)
+        {
+            FieldInfo info = fieldInfos.FieldInfo(field);
+            KnnVectorsReader reader;
+            if (info == null || (reader = fields.Get(info.number)) == null)
+            {
+                return null;
+            }
+
+            return reader.GetFloat16VectorValues(field);
+        }
+
         public override void Search(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
         {
             FieldInfo info = fieldInfos.FieldInfo(field);
@@ -300,6 +312,18 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
         }
 
         public override void Search(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+        {
+            FieldInfo info = fieldInfos.FieldInfo(field);
+            KnnVectorsReader reader;
+            if (info == null || (reader = fields.Get(info.number)) == null)
+            {
+                return;
+            }
+
+            reader.Search(field, target, knnCollector, acceptDocs);
+        }
+
+        public override void Search(string field, short[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
         {
             FieldInfo info = fieldInfos.FieldInfo(field);
             KnnVectorsReader reader;

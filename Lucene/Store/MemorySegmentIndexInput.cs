@@ -295,6 +295,27 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
         }
     }
 
+    public override void ReadShorts(short[] dst, int offset, int length)
+    {
+        try
+        {
+            MemorySegment.Copy(curSegment, LAYOUT_LE_SHORT, curPosition, dst, offset, length);
+            curPosition += sizeof(short) * (long)length;
+        }
+        catch (IndexOutOfRangeException _)
+        {
+            base.ReadShorts(dst, offset, length);
+        }
+        catch (NullReferenceException e)
+        {
+            throw AlreadyClosed(e);
+        }
+        catch (InvalidOperationException e)
+        {
+            throw AlreadyClosed(e);
+        }
+    }
+
     public override int ReadInt()
     {
         try

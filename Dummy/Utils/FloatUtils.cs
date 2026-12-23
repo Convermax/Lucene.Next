@@ -38,6 +38,16 @@ public class FloatUtils
         return BitConverter.Int32BitsToSingle(v);
     }
 
+    public static float Float16ToFloat(short floatBinary16)
+    {
+        return (float)BitConverter.Int16BitsToHalf(floatBinary16);
+    }
+
+    public static short FloatToFloat16(float f)
+    {
+        return BitConverter.HalfToInt16Bits((Half)f);
+    }
+
     public static float NextDown(float f)
     {
         return MathUtils.NextDown(f);

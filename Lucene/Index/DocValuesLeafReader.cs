@@ -59,12 +59,22 @@ internal abstract class DocValuesLeafReader : LeafReader
         throw new NotSupportedException();
     }
 
+    public sealed override Float16VectorValues GetFloat16VectorValues(string field)
+    {
+        throw new NotSupportedException();
+    }
+
     public override void SearchNearestVectors(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         throw new NotSupportedException();
     }
 
     public override void SearchNearestVectors(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+    {
+        throw new NotSupportedException();
+    }
+
+    public override void SearchNearestVectors(string field, short[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         throw new NotSupportedException();
     }

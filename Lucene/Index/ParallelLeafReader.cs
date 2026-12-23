@@ -479,6 +479,12 @@ public class ParallelLeafReader : LeafReader
         return reader == null ? null : reader.GetFloatVectorValues(fieldName);
     }
 
+    public override Float16VectorValues GetFloat16VectorValues(string field)
+    {
+        LeafReader reader = fieldToReader.GetValueOrDefault(field);
+        return reader == null ? null : reader.GetFloat16VectorValues(field);
+    }
+
     public override ByteVectorValues GetByteVectorValues(string fieldName)
     {
         EnsureOpen();
@@ -493,6 +499,16 @@ public class ParallelLeafReader : LeafReader
         if (reader != null)
         {
             reader.SearchNearestVectors(fieldName, target, knnCollector, acceptDocs);
+        }
+    }
+
+    public override void SearchNearestVectors(string field, short[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+    {
+        EnsureOpen();
+        LeafReader reader = fieldToReader.GetValueOrDefault(field);
+        if (reader != null)
+        {
+            reader.SearchNearestVectors(field, target, knnCollector, acceptDocs);
         }
     }
 

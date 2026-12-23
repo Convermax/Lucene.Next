@@ -83,6 +83,18 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
                 {
                     floatWriter.AddValue(doc, mergedFloats.VectorValue(iter.Index()));
                 }
+            }
+
+            break;
+        case VectorEncoding.FLOAT16:
+            {
+                KnnFieldVectorsWriter<short[]> floatWriter = (KnnFieldVectorsWriter<short[]>)AddField(fieldInfo);
+                Float16VectorValues mergedValues = MergedVectorValues.MergeFloat16VectorValues(fieldInfo, mergeState);
+                KnnVectorValues.DocIndexIterator iter = mergedValues.GetEnumerator();
+                for (int doc = iter.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = iter.NextDoc())
+                {
+                    floatWriter.AddValue(doc, mergedValues.VectorValue(iter.Index()));
+                }
                 break;
             }
         }
@@ -180,6 +192,34 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
         public virtual void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
         {
             iterator.IntoBitSet(upTo, bitSet, offset);
+        }
+
+        public virtual int Index()
+        {
+            return iterator.Index();
+        }
+    }
+
+    /// <summary>
+    /// Tracks state of one sub-reader of float16 vectors that we are merging.
+    /// </summary>
+    /// <remarks>@lucene.internal</remarks>
+    internal class Float16VectorValuesSub : DocIDMerger<Float16VectorValuesSub>.Sub
+    {
+        internal readonly Float16VectorValues values;
+        internal readonly KnnVectorValues.DocIndexIterator iterator;
+
+        internal Float16VectorValuesSub(MergeState.DocMap docMap, Float16VectorValues values) : base(docMap)
+        {
+            this.values = values;
+            this.iterator = values.GetEnumerator();
+            if (!(iterator.DocID() == -1))
+                throw new InvalidOperationException("iterator.DocID()==-1");
+        }
+
+        public override int NextDoc()
+        {
+            return iterator.NextDoc();
         }
 
         public virtual int Index()
@@ -349,6 +389,15 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
         }
 
         /// <summary>
+        /// Returns a merged view over all the segment's {@link Float16VectorValues}.
+        /// </summary>
+        public static Float16VectorValues MergeFloat16VectorValues(FieldInfo fieldInfo, MergeState mergeState)
+        {
+            ValidateFieldEncoding(fieldInfo, VectorEncoding.FLOAT16);
+            return new MergedFloat16VectorValues(MergeVectorValues(mergeState.knnVectorsReaders, mergeState.docMaps, fieldInfo, mergeState.fieldInfos, ((knnVectorsReader) => knnVectorsReader.GetFloat16VectorValues(fieldInfo.name)), (v, s) => new Float16VectorValuesSub(v, s)), mergeState);
+        }
+
+        /// <summary>
         /// Returns a merged view over all the segment's {@link ByteVectorValues}.
         /// </summary>
         public static ByteVectorValues MergeByteVectorValues(FieldInfo fieldInfo, MergeState mergeState)
@@ -472,6 +521,112 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
             }
         }
 
+        internal class MergedFloat16VectorValues : Float16VectorValues
+        {
+            private readonly IList<Float16VectorValuesSub> subs;
+            private readonly DocIDMerger<Float16VectorValuesSub> docIdMerger;
+            private readonly int size;
+            private int docId = -1;
+            private int lastOrd = -1;
+            internal Float16VectorValuesSub current;
+
+            internal MergedFloat16VectorValues(IList<Float16VectorValuesSub> subs, MergeState mergeState)
+            {
+                this.subs = subs;
+                docIdMerger = DocIDMerger<Float16VectorValuesSub>.Of(subs, mergeState.needsIndexSort);
+                int totalSize = 0;
+                foreach (Float16VectorValuesSub sub in subs)
+                {
+                    totalSize += sub.values.Size();
+                }
+
+                size = totalSize;
+            }
+
+            public override DocIndexIterator GetEnumerator()
+            {
+                return new AnonymousDocIndexIterator1(this);
+            }
+
+            private sealed class AnonymousDocIndexIterator1(MergedFloat16VectorValues pclass) : DocIndexIterator
+            {
+                private int index = -1;
+
+                public override int DocID()
+                {
+                    return pclass.docId;
+                }
+
+                public override int Index()
+                {
+                    return index;
+                }
+
+                public override int NextDoc()
+                {
+                    pclass.current = pclass.docIdMerger.Next();
+                    if (pclass.current == null)
+                    {
+                        pclass.docId = NO_MORE_DOCS;
+                        index = NO_MORE_DOCS;
+                    }
+                    else
+                    {
+                        pclass.docId = pclass.current.mappedDocID;
+                        ++pclass.lastOrd;
+                        ++index;
+                    }
+
+                    return pclass.docId;
+                }
+
+                public override int Advance(int target)
+                {
+                    throw new NotSupportedException();
+                }
+
+                public override long Cost()
+                {
+                    return pclass.size;
+                }
+            }
+
+            public override short[] VectorValue(int ord)
+            {
+                if (ord != lastOrd)
+                {
+                    throw new InvalidOperationException("only supports forward iteration with a single iterator: ord=" + ord + ", lastOrd=" + lastOrd);
+                }
+
+                return current.values.VectorValue(current.Index());
+            }
+
+            public override int Size()
+            {
+                return size;
+            }
+
+            public override int Dimension()
+            {
+                return subs[0].values.Dimension();
+            }
+
+            public override int OrdToDoc(int ord)
+            {
+                throw new NotSupportedException();
+            }
+
+            public override VectorScorer Scorer(short[] target)
+            {
+                throw new NotSupportedException();
+            }
+
+            public override Float16VectorValues Copy()
+            {
+                throw new NotSupportedException();
+            }
+        }
+
         /// <summary>
         /// Unified view over several segments containing byte vector values.
         /// </summary>
@@ -510,10 +665,10 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
 
             public override DocIndexIterator GetEnumerator()
             {
-                return new AnonymousDocIndexIterator1(this);
+                return new AnonymousDocIndexIterator2(this);
             }
 
-            private sealed class AnonymousDocIndexIterator1 : DocIndexIterator
+            private sealed class AnonymousDocIndexIterator2 : DocIndexIterator
             {
                 private int index = -1;
                 public override int DocID()
@@ -555,7 +710,7 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
                 }
 
                 private readonly MergedByteVectorValues pclass;
-                public AnonymousDocIndexIterator1(MergedByteVectorValues pclass)
+                public AnonymousDocIndexIterator2(MergedByteVectorValues pclass)
                 {
                     this.pclass = pclass;
                 }

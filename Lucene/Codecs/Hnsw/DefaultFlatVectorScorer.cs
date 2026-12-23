@@ -34,6 +34,12 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
                 return new FloatScoringSupplier((FloatVectorValues)(vectorValues), similarityFunction);
             }
 
+            break;
+        case VectorEncoding.FLOAT16:
+            {
+                return new Float16ScoringSupplier((Float16VectorValues)vectorValues, similarityFunction);
+            }
+
             case VectorEncoding.BYTE:
             {
                 return new ByteScoringSupplier((ByteVectorValues)(vectorValues), similarityFunction);
@@ -65,6 +71,18 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
         }
 
         return new ByteVectorScorer((ByteVectorValues)(vectorValues), target, similarityFunction);
+    }
+
+    public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, short[] target)
+    {
+        if (!(vectorValues is Float16VectorValues))
+            throw new InvalidOperationException("vectorValuesisFloat16VectorValues");
+        if (target.Length != vectorValues.Dimension())
+        {
+            throw new ArgumentException("vector query dimension: " + target.Length + " differs from field dimension: " + vectorValues.Dimension());
+        }
+
+        return new Float16VectorScorer((Float16VectorValues)vectorValues, target, similarityFunction);
     }
 
     public override string ToString()
@@ -182,6 +200,49 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
         }
     }
 
+    private sealed class Float16ScoringSupplier : RandomVectorScorerSupplier
+    {
+        private readonly Float16VectorValues vectors;
+        private readonly Float16VectorValues targetVectors;
+        private readonly VectorSimilarityFunction similarityFunction;
+
+        internal Float16ScoringSupplier(Float16VectorValues vectors, VectorSimilarityFunction similarityFunction)
+        {
+            this.vectors = vectors;
+            targetVectors = vectors.Copy();
+            this.similarityFunction = similarityFunction;
+        }
+
+        public UpdateableRandomVectorScorer Scorer()
+        {
+            short[] vector = new short[vectors.Dimension()];
+            return new AnonymousUpdateableRandomVectorScorer2(this, vector);
+        }
+
+        private sealed class AnonymousUpdateableRandomVectorScorer2(Float16ScoringSupplier pclass, short[] vector) : UpdateableRandomVectorScorer.AbstractUpdateableRandomVectorScorer(pclass.vectors)
+        {
+            public override float Score(int node)
+            {
+                return pclass.similarityFunction.Compare(vector, pclass.targetVectors.VectorValue(node));
+            }
+
+            public override void SetScoringOrdinal(int node)
+            {
+                Array.Copy(pclass.targetVectors.VectorValue(node), 0, vector, 0, vector.Length);
+            }
+        }
+
+        public RandomVectorScorerSupplier Copy()
+        {
+            return new Float16ScoringSupplier(vectors, similarityFunction);
+        }
+
+        public override string ToString()
+        {
+            return "Float16ScoringSupplier(similarityFunction=" + similarityFunction + ")";
+        }
+    }
+
     /// <summary>
     /// A {@link RandomVectorScorer} for float vectors.
     /// </summary>
@@ -191,6 +252,25 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
         private readonly float[] query;
         private readonly VectorSimilarityFunction similarityFunction;
         public FloatVectorScorer(FloatVectorValues values, float[] query, VectorSimilarityFunction similarityFunction) : base(values)
+        {
+            this.values = values;
+            this.query = query;
+            this.similarityFunction = similarityFunction;
+        }
+
+        public override float Score(int node)
+        {
+            return similarityFunction.Compare(query, values.VectorValue(node));
+        }
+    }
+
+    private class Float16VectorScorer : RandomVectorScorer.AbstractRandomVectorScorer
+    {
+        private readonly Float16VectorValues values;
+        private readonly short[] query;
+        private readonly VectorSimilarityFunction similarityFunction;
+
+        public Float16VectorScorer(Float16VectorValues values, short[] query, VectorSimilarityFunction similarityFunction) : base(values)
         {
             this.values = values;
             this.query = query;

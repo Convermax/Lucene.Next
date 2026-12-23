@@ -32,8 +32,7 @@ public class TestSimpleTextKnnVectorsFormat : BaseKnnVectorsFormatTestCase
 
     protected override VectorEncoding RandomVectorEncoding()
     {
-        // TODO: Should SimpleTextKnnVectorsFormat support all encodings?
-        return VectorEncoding.FLOAT32;
+        return Random().NextBoolean() ? VectorEncoding.FLOAT32 : VectorEncoding.FLOAT16;
     }
 
     public override void TestRandomBytes()

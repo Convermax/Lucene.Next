@@ -193,8 +193,9 @@ public class FieldExistsQuery : Query
                 // the field indexes vectors
                 iterator = fieldInfo.GetVectorEncoding() switch
                 {
-                    VectorEncoding.FLOAT32 => context.Reader().GetFloatVectorValues(this.pclass.field).GetEnumerator(),
-                    VectorEncoding.BYTE => context.Reader().GetByteVectorValues(this.pclass.field).GetEnumerator()};
+                    VectorEncoding.BYTE => context.Reader().GetByteVectorValues(this.pclass.field).GetEnumerator(),
+                    VectorEncoding.FLOAT16 => context.Reader().GetFloat16VectorValues(this.pclass.field).GetEnumerator(),
+                    VectorEncoding.FLOAT32 => context.Reader().GetFloatVectorValues(this.pclass.field).GetEnumerator()};
             }
             else if (fieldInfo.GetDocValuesType() != DocValuesType.NONE)
             {
@@ -331,19 +332,26 @@ public class FieldExistsQuery : Query
             throw new InvalidOperationException("fi.name.Equals(field)");
         return fi.GetVectorEncoding() switch
         {
-            VectorEncoding.FLOAT32 => ((Func<int>)(() =>
-            {
-                FloatVectorValues floatVectorValues = reader.GetFloatVectorValues(field);
-                if (!(floatVectorValues != null))
-                    throw new InvalidOperationException("unexpected null float vector values");
-                return floatVectorValues.Size();
-            }))(),
             VectorEncoding.BYTE => ((Func<int>)(() =>
             {
                 ByteVectorValues byteVectorValues = reader.GetByteVectorValues(field);
                 if (!(byteVectorValues != null))
                     throw new InvalidOperationException("unexpected null byte vector values");
                 return byteVectorValues.Size();
+            }))(),
+            VectorEncoding.FLOAT16 => ((Func<int>)(() =>
+            {
+                Float16VectorValues float16VectorValues = reader.GetFloat16VectorValues(field);
+                if (!(float16VectorValues != null))
+                    throw new InvalidOperationException("unexpected null float vector values");
+                return float16VectorValues.Size();
+            }))(),
+            VectorEncoding.FLOAT32 => ((Func<int>)(() =>
+            {
+                FloatVectorValues floatVectorValues = reader.GetFloatVectorValues(field);
+                if (!(floatVectorValues != null))
+                    throw new InvalidOperationException("unexpected null float vector values");
+                return floatVectorValues.Size();
             }))()};
     }
 }

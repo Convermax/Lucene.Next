@@ -204,6 +204,13 @@ public abstract class LeafReader : IndexReader
     /// <remarks>@lucene.experimental</remarks>
     public abstract FloatVectorValues GetFloatVectorValues(string field);
     /// <summary>
+    /// Returns {@link Float16VectorValues} for this field, or null if no {@link Float16VectorValues}
+    /// were indexed. The returned instance should only be used by a single thread.
+    /// </summary>
+    /// <remarks>@lucene.experimental</remarks>
+    public abstract Float16VectorValues GetFloat16VectorValues(string field);
+
+    /// <summary>
     /// Returns {@link ByteVectorValues} for this field, or null if no {@link ByteVectorValues} were
     /// indexed. The returned instance should only be used by a single thread.
     /// </summary>
@@ -315,6 +322,54 @@ public abstract class LeafReader : IndexReader
     /// true k closest neighbors. For large values of k (for example when k is close to the total
     /// number of documents), the search may also retrieve fewer than k documents.
     /// 
+    /// <p>The returned {@link TopDocs} will contain a {@link ScoreDoc} for each nearest neighbor,
+    /// sorted in order of their similarity to the query vector (decreasing scores). The {@link
+    /// TotalHits} contains the number of documents visited during the search. If the search stopped
+    /// early because it hit {@code visitedLimit}, it is indicated through the relation {@code
+    /// TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO}.
+    /// </summary>
+    /// <param name = "field">the vector field to search</param>
+    /// <param name = "target">the fp16 vector-valued query</param>
+    /// <param name = "k">the number of docs to return</param>
+    /// <param name = "acceptDocs">{@link AcceptDocs} that represents the allowed documents to match</param>
+    /// <param name = "visitedLimit">the maximum number of nodes that the search is allowed to visit</param>
+    /// <returns>the k nearest neighbor documents, along with their (searchStrategy-specific) scores.</returns>
+    /// <remarks>@lucene.experimental</remarks>
+    public TopDocs SearchNearestVectors(string field, short[] target, int k, AcceptDocs acceptDocs, int visitedLimit)
+    {
+        FieldInfo fi = GetFieldInfos().FieldInfo(field);
+        if (fi == null || fi.GetVectorDimension() == 0)
+        {
+            return TopDocsCollector<ScoreDoc>.EMPTY_TOPDOCS;
+        }
+
+        Float16VectorValues vectorValues = GetFloat16VectorValues(fi.name);
+        if (vectorValues == null)
+        {
+            return TopDocsCollector<ScoreDoc>.EMPTY_TOPDOCS;
+        }
+
+        k = Math.Min(k, vectorValues.Size());
+        if (k == 0)
+        {
+            return TopDocsCollector<ScoreDoc>.EMPTY_TOPDOCS;
+        }
+
+        KnnCollector collector = new TopKnnCollector(k, visitedLimit);
+        SearchNearestVectors(field, target, collector, acceptDocs);
+        return collector.TopDocs();
+    }
+
+    /// <summary>
+    /// Return the k nearest neighbor documents as determined by comparison of their vector values for
+    /// this field, to the given vector, by the field's similarity function. The score of each document
+    /// is derived from the vector similarity in a way that ensures scores are positive and that a
+    /// larger score corresponds to a higher ranking.
+    ///
+    /// <p>The search is allowed to be approximate, meaning the results are not guaranteed to be the
+    /// true k closest neighbors. For large values of k (for example when k is close to the total
+    /// number of documents), the search may also retrieve fewer than k documents.
+    ///
     /// <p>The returned {@link TopDocs} will contain a {@link ScoreDoc} for each nearest neighbor, in
     /// order of their similarity to the query vector (decreasing scores). The {@link TotalHits}
     /// contains the number of documents visited during the search. If the search stopped early because
@@ -330,6 +385,33 @@ public abstract class LeafReader : IndexReader
     /// <param name = "acceptDocs">{@link AcceptDocs} that represents the allowed documents to match</param>
     /// <remarks>@lucene.experimental</remarks>
     public abstract void SearchNearestVectors(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs);
+
+    /// <summary>
+    /// Return the k nearest neighbor documents as determined by comparison of their vector values for
+    /// this field, to the given vector, by the field's similarity function. The score of each document
+    /// is derived from the vector similarity in a way that ensures scores are positive and that a
+    /// larger score corresponds to a higher ranking.
+    ///
+    /// <p>The search is allowed to be approximate, meaning the results are not guaranteed to be the
+    /// true k closest neighbors. For large values of k (for example when k is close to the total
+    /// number of documents), the search may also retrieve fewer than k documents.
+    ///
+    /// <p>The returned {@link TopDocs} will contain a {@link ScoreDoc} for each nearest neighbor, in
+    /// order of their similarity to the query vector (decreasing scores). The {@link TotalHits}
+    /// contains the number of documents visited during the search. If the search stopped early because
+    /// it hit {@code visitedLimit}, it is indicated through the relation {@code
+    /// TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO}.
+    ///
+    /// <p>The behavior is undefined if the given field doesn't have KNN vectors enabled on its {@link
+    /// FieldInfo}. The return value is never {@code null}.
+    /// </summary>
+    /// <param name = "field">the vector field to search</param>
+    /// <param name = "target">the fp16 vector-valued query</param>
+    /// <param name = "knnCollector">collector with settings for gathering the vector results.</param>
+    /// <param name = "acceptDocs">{@link AcceptDocs} that represents the allowed documents to match</param>
+    /// <remarks>@lucene.experimental</remarks>
+    public abstract void SearchNearestVectors(string field, short[] target, KnnCollector knnCollector, AcceptDocs acceptDocs);
+
     /// <summary>
     /// Return the k nearest neighbor documents as determined by comparison of their vector values for
     /// this field, to the given vector, by the field's similarity function. The score of each document

@@ -1033,6 +1033,98 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
             return new MergedByteVectorValues(dimension, size, subs);
         }
 
+        public override Float16VectorValues GetFloat16VectorValues(string field)
+        {
+            IList<DocValuesSub<Float16VectorValues>> subs = new List<DocValuesSub<Float16VectorValues>>();
+            int i = 0;
+            int dimension = -1;
+            int size = 0;
+            foreach (CodecReader reader in codecReaders)
+            {
+                Float16VectorValues values = reader.GetFloat16VectorValues(field);
+                subs.Add(new DocValuesSub<Float16VectorValues>(values, docStarts[i], size));
+                if (values != null)
+                {
+                    if (dimension == -1)
+                    {
+                        dimension = values.Dimension();
+                    }
+
+                    size += values.Size();
+                }
+
+                i++;
+            }
+
+            return new MergedFloat16VectorValues(dimension, size, subs);
+        }
+
+        internal class MergedFloat16VectorValues : Float16VectorValues
+        {
+            internal readonly int dimension;
+            internal readonly int size;
+            internal readonly IList<DocValuesSub<Float16VectorValues>> subs;
+            internal readonly MergedDocIterator<Float16VectorValues> iter;
+            internal readonly int[] starts;
+            internal int lastSubIndex;
+
+            internal MergedFloat16VectorValues(int dimension, int size, IList<DocValuesSub<Float16VectorValues>> subs)
+            {
+                this.dimension = dimension;
+                this.size = size;
+                this.subs = subs;
+                iter = new MergedDocIterator<Float16VectorValues>(subs);
+                // [0, start(1), ..., size] - we want the extra element
+                // to avoid checking for out-of-array bounds
+                starts = new int[subs.Count + 1];
+                for (int i = 0; i < subs.Count; i++)
+                {
+                    starts[i] = subs[i].ordStart;
+                }
+
+                starts[starts.Length - 1] = size;
+            }
+
+            public override MergedDocIterator<Float16VectorValues> GetEnumerator()
+            {
+                return iter;
+            }
+
+            public override int Dimension()
+            {
+                return dimension;
+            }
+
+            public override int Size()
+            {
+                return size;
+            }
+
+            public override Float16VectorValues Copy()
+            {
+                IList<DocValuesSub<Float16VectorValues>> subsCopy = new List<DocValuesSub<Float16VectorValues>>();
+                foreach (DocValuesSub<Float16VectorValues> sub in subs)
+                {
+                    subsCopy.Add(sub.Copy());
+                }
+
+                return new MergedFloat16VectorValues(dimension, size, subsCopy);
+            }
+
+            public override short[] VectorValue(int ord)
+            {
+                if (!(ord >= 0 && ord < size))
+                    throw new InvalidOperationException("ord>=0&&ord<size");
+                // We need to implement fully random-access API here in order to support callers like
+                // SortingCodecReader that rely on it.
+                lastSubIndex = FindSub(ord, lastSubIndex, starts);
+                DocValuesSub<Float16VectorValues> sub = subs[lastSubIndex];
+                if (!(sub.sub != null))
+                    throw new InvalidOperationException("sub.sub!=null");
+                return (sub.sub).VectorValue(ord - sub.ordStart);
+            }
+        }
+
         internal class MergedByteVectorValues : ByteVectorValues
         {
             internal readonly int dimension;
@@ -1141,6 +1233,11 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
         }
 
         public override void Search(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+        {
+            throw new NotSupportedException();
+        }
+
+        public override void Search(string field, short[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
         {
             throw new NotSupportedException();
         }

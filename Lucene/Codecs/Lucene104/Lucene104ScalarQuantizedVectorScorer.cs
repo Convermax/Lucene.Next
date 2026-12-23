@@ -115,6 +115,11 @@ public class Lucene104ScalarQuantizedVectorScorer : FlatVectorsScorer
         return nonQuantizedDelegate.GetRandomVectorScorer(similarityFunction, vectorValues, target);
     }
 
+    public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, short[] target)
+    {
+        return nonQuantizedDelegate.GetRandomVectorScorer(similarityFunction, vectorValues, target);
+    }
+
     public virtual RandomVectorScorerSupplier GetRandomVectorScorerSupplier(VectorSimilarityFunction similarityFunction, QuantizedByteVectorValues scoringVectors, QuantizedByteVectorValues targetVectors)
     {
         return new AsymmetricQuantizedRandomVectorScorerSupplier(scoringVectors, targetVectors, similarityFunction);

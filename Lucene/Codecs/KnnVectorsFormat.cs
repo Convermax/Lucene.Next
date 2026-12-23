@@ -134,12 +134,22 @@ public abstract class KnnVectorsFormat : NamedSPILoader<KnnVectorsFormat>.NamedS
             throw new NotSupportedException();
         }
 
+        public override Float16VectorValues GetFloat16VectorValues(string field)
+        {
+            throw new NotSupportedException();
+        }
+
         public override void Search(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
         {
             throw new NotSupportedException();
         }
 
         public override void Search(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+        {
+            throw new NotSupportedException();
+        }
+
+        public override void Search(string field, short[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
         {
             throw new NotSupportedException();
         }

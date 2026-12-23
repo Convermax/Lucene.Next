@@ -164,6 +164,23 @@ public class TestVectorUtil : LuceneTestCase
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => VectorUtil.L2normalize(v)));
     }
 
+    public virtual void TestCheckFiniteFloat16()
+    {
+        // finite vector passes and returns the same array
+        short[] finite = new[] { FloatUtils.FloatToFloat16(-1.5F), FloatUtils.FloatToFloat16(0F), FloatUtils.FloatToFloat16(3.25F), (short)0x7BFF, /* largest finite float16 (65504) */ unchecked((short) 0xFBFF) /* most negative finite float16 (-65504) */ };
+        AssertSame(finite, VectorUtil.CheckFiniteFloat16(finite));
+
+        // +Infinity
+        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => VectorUtil.CheckFiniteFloat16(new short[] { FloatUtils.FloatToFloat16(1F), (short)0x7C00 }));
+        AssertTrue(e.GetMessage(), e.GetMessage().Contains("non-finite float16 value at vector[1]"));
+
+        // -Infinity
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => VectorUtil.CheckFiniteFloat16(new short[] { unchecked((short)0xFC00) }));
+
+        // NaN (any non-zero mantissa with all exponent bits set)
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => VectorUtil.CheckFiniteFloat16(new short[] { (short)0x7E00 }));
+    }
+
     public virtual void TestNormalizeToUnitInterval()
     {
         for (int i = 0; i < 100; i++)

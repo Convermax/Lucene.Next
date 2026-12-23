@@ -1418,23 +1418,6 @@ internal sealed class IndexingChain : Accountable
         int batchDocID;
         switch (encoding)
         {
-            case VectorEncoding.FLOAT32:
-            {
-                ObjectTupleCursor<float[]> cursor = ((VectorColumn<float[]>)column).Tuples();
-                KnnFieldVectorsWriter<float[]> writer = (KnnFieldVectorsWriter<float[]>)(pf.knnFieldVectorsWriter);
-                while ((batchDocID = cursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
-                {
-                    ColumnValidation.CheckDocID(column, batchDocID, numDocs);
-                    ColumnValidation.CheckVectorDocIDStrictlyIncreasing(column, batchDocID, prevBatchDocID);
-                    float[] vec = cursor.Value();
-                    ColumnValidation.CheckVectorDimension(column, vec.Length, dimension, batchDocID);
-                    writer.AddValue(baseDocID + batchDocID, vec);
-                    prevBatchDocID = batchDocID;
-                    consumed++;
-                }
-                break;
-            }
-
             case VectorEncoding.BYTE:
             {
                 ObjectTupleCursor<byte[]> cursor = ((VectorColumn<byte[]>)column).Tuples();
@@ -1444,6 +1427,40 @@ internal sealed class IndexingChain : Accountable
                     ColumnValidation.CheckDocID(column, batchDocID, numDocs);
                     ColumnValidation.CheckVectorDocIDStrictlyIncreasing(column, batchDocID, prevBatchDocID);
                     byte[] vec = cursor.Value();
+                    ColumnValidation.CheckVectorDimension(column, vec.Length, dimension, batchDocID);
+                    writer.AddValue(baseDocID + batchDocID, vec);
+                    prevBatchDocID = batchDocID;
+                    consumed++;
+                }
+                break;
+            }
+
+            case VectorEncoding.FLOAT16:
+            {
+                ObjectTupleCursor<short[]> cursor = ((VectorColumn<short[]>)column).Tuples();
+                KnnFieldVectorsWriter<short[]> writer = (KnnFieldVectorsWriter<short[]>)(pf.knnFieldVectorsWriter);
+                while ((batchDocID = cursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+                {
+                    ColumnValidation.CheckDocID(column, batchDocID, numDocs);
+                    ColumnValidation.CheckVectorDocIDStrictlyIncreasing(column, batchDocID, prevBatchDocID);
+                    short[] vec = cursor.Value();
+                    ColumnValidation.CheckVectorDimension(column, vec.Length, dimension, batchDocID);
+                    writer.AddValue(baseDocID + batchDocID, vec);
+                    prevBatchDocID = batchDocID;
+                    consumed++;
+                }
+                break;
+            }
+
+            case VectorEncoding.FLOAT32:
+            {
+                ObjectTupleCursor<float[]> cursor = ((VectorColumn<float[]>)column).Tuples();
+                KnnFieldVectorsWriter<float[]> writer = (KnnFieldVectorsWriter<float[]>)(pf.knnFieldVectorsWriter);
+                while ((batchDocID = cursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+                {
+                    ColumnValidation.CheckDocID(column, batchDocID, numDocs);
+                    ColumnValidation.CheckVectorDocIDStrictlyIncreasing(column, batchDocID, prevBatchDocID);
+                    float[] vec = cursor.Value();
                     ColumnValidation.CheckVectorDimension(column, vec.Length, dimension, batchDocID);
                     writer.AddValue(baseDocID + batchDocID, vec);
                     prevBatchDocID = batchDocID;
@@ -1837,6 +1854,9 @@ internal sealed class IndexingChain : Accountable
         {
             case VectorEncoding.BYTE:
                 ((KnnFieldVectorsWriter<byte[]>)(pf.knnFieldVectorsWriter)).AddValue(docID, ((KnnByteVectorField)(field)).VectorValue());
+                break;
+            case VectorEncoding.FLOAT16:
+                ((KnnFieldVectorsWriter<short[]>)pf.knnFieldVectorsWriter).AddValue(docID, ((KnnFloat16VectorField)field).VectorValue());
                 break;
             case VectorEncoding.FLOAT32:
                 ((KnnFieldVectorsWriter<float[]>)(pf.knnFieldVectorsWriter)).AddValue(docID, ((KnnFloatVectorField)(field)).VectorValue());

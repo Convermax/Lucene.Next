@@ -93,8 +93,9 @@ public class TestKnnVectorsFormatCustomWriter : BaseKnnVectorsFormatTestCase
         {
             return fi.GetVectorEncoding() switch
             {
-                VectorEncoding.FLOAT32 => new FloatPaged(fi),
-                VectorEncoding.BYTE => new BytePaged(fi)};
+                VectorEncoding.BYTE => new BytePaged(fi),
+                VectorEncoding.FLOAT16 => new Float16Paged(fi),
+                VectorEncoding.FLOAT32 => new FloatPaged(fi)};
         }
 
         internal PagedFieldVectorsWriter(FieldInfo fi, int bytesPerVector)
@@ -237,6 +238,28 @@ public class TestKnnVectorsFormatCustomWriter : BaseKnnVectorsFormatTestCase
             {
                 byte[] @out = new byte[dim];
                 buf.Get(@out);
+                return @out;
+            }
+        }
+
+        private sealed class Float16Paged : PagedFieldVectorsWriter<short[]>
+        {
+            private readonly int dim;
+
+            internal Float16Paged(FieldInfo fi) : base(fi, fi.GetVectorDimension() * sizeof(short))
+            {
+                this.dim = fi.GetVectorDimension();
+            }
+
+            internal override void Serialize(Special.ByteBuffer buf, short[] vector)
+            {
+                buf.AsShortBuffer().Put(vector);
+            }
+
+            internal override short[] Deserialize(Special.ByteBuffer buf)
+            {
+                short[] @out = new short[dim];
+                buf.AsShortBuffer().Get(@out, 0, @out.Length);
                 return @out;
             }
         }

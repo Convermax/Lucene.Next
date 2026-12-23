@@ -93,6 +93,9 @@ public class ConcurrentHnswMerger : IncrementalHnswGraphMerger
             case VectorEncoding.BYTE:
                 initializerIterator = initReader.GetByteVectorValues(fieldInfo.name).GetEnumerator();
                 break;
+            case VectorEncoding.FLOAT16:
+                initializerIterator = initReader.GetFloat16VectorValues(fieldInfo.name).GetEnumerator();
+                break;
             case VectorEncoding.FLOAT32:
                 initializerIterator = initReader.GetFloatVectorValues(fieldInfo.name).GetEnumerator();
                 break;

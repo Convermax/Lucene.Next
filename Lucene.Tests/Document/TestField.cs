@@ -769,6 +769,42 @@ public class TestField : LuceneTestCase
         AssertTrue(nanError.GetMessage().Contains("non-finite"));
     }
 
+    public virtual void TestKnnFloat16FieldNonFinite()
+    {
+        short one = FloatUtils.FloatToFloat16(1F);
+        short two = FloatUtils.FloatToFloat16(2F);
+        short[] finite = new[] { one, two, FloatUtils.FloatToFloat16(3F) };
+
+        // constructor rejects a non-finite (+Infinity) component
+        ArgumentException ctorError = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new KnnFloat16VectorField("knnF16", new short[] { one, (short)0x7C00, two }, /* 0x7C00 = +Infinity */ VectorSimilarityFunction.EUCLIDEAN));
+        AssertTrue(ctorError.GetMessage(), ctorError.GetMessage().Contains("non-finite"));
+
+        // constructing with a finite vector succeeds
+        KnnFloat16VectorField field = new KnnFloat16VectorField("knnF16", finite, VectorSimilarityFunction.EUCLIDEAN);
+
+        // setVectorValue rejects NaN (0x7E00)
+        ArgumentException nanError = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => field.SetVectorValue(new short[] { one, (short)0x7E00, two }));
+        AssertTrue(nanError.GetMessage(), nanError.GetMessage().Contains("non-finite"));
+
+        // setVectorValue with a finite vector succeeds
+        field.SetVectorValue(new short[] { two, one, FloatUtils.FloatToFloat16(4F) });
+    }
+
+    public virtual void TestKnnFloat16QueryNonFinite()
+    {
+        short one = FloatUtils.FloatToFloat16(1F);
+
+        // null target
+        ExpectThrows<NullReferenceException>(typeof(NullReferenceException), () => new KnnFloat16VectorQuery("f", null, 1));
+
+        // -Infinity (0xFC00) target
+        ArgumentException infError = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new KnnFloat16VectorQuery("f", new short[] { one, unchecked((short)0xFC00) }, 1));
+        AssertTrue(infError.GetMessage(), infError.GetMessage().Contains("non-finite"));
+
+        // finite target constructs fine
+        new KnnFloat16VectorQuery("f", new short[] { one, FloatUtils.FloatToFloat16(2F) }, 1);
+    }
+
     private void TrySetByteValue(Lucene.Document.Field f)
     {
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>

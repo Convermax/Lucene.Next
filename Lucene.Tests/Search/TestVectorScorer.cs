@@ -44,6 +44,10 @@ public class TestVectorScorer : LuceneTestCase
                 case VectorEncoding.BYTE:
                     vectorScorer = context.Reader().GetByteVectorValues("field").Scorer(new byte[] { 1, 2 });
                     break;
+                case VectorEncoding.FLOAT16:
+                    Float16VectorValues val = context.Reader().GetFloat16VectorValues("field");
+                    vectorScorer = val.Scorer(new short[] { FloatUtils.FloatToFloat16(1F), FloatUtils.FloatToFloat16(2F) });
+                    break;
                 case VectorEncoding.FLOAT32:
                     vectorScorer = context.Reader().GetFloatVectorValues("field").Scorer(new float[] { 1, 2 });
                     break;
@@ -116,9 +120,19 @@ public class TestVectorScorer : LuceneTestCase
 
                 doc.Add(new KnnByteVectorField(field, v, EUCLIDEAN));
             }
+            else if (encoding == VectorEncoding.FLOAT16)
+            {
+                short[] v = new short[contents[i].Length];
+                for (int j = 0; j < v.Length; j++)
+                {
+                    v[j] = FloatUtils.FloatToFloat16(contents[i][j]);
+                }
+
+                doc.Add(new KnnFloat16VectorField(field, v, EUCLIDEAN));
+            }
             else
             {
-                doc.Add(new KnnFloatVectorField(field, contents[i]));
+                doc.Add(new KnnFloatVectorField(field, contents[i], EUCLIDEAN));
             }
 
             doc.Add(new StringField("id", "id" + i, Field.Store.YES));

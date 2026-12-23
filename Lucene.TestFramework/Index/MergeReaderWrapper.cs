@@ -245,12 +245,22 @@ internal class MergeReaderWrapper : LeafReader
         return @in.GetFloatVectorValues(fieldName);
     }
 
+    public override Float16VectorValues GetFloat16VectorValues(string field)
+    {
+        return @in.GetFloat16VectorValues(field);
+    }
+
     public override ByteVectorValues GetByteVectorValues(string fieldName)
     {
         return @in.GetByteVectorValues(fieldName);
     }
 
     public override void SearchNearestVectors(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+    {
+        @in.SearchNearestVectors(field, target, knnCollector, acceptDocs);
+    }
+
+    public override void SearchNearestVectors(string field, short[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         @in.SearchNearestVectors(field, target, knnCollector, acceptDocs);
     }

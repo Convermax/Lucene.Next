@@ -50,6 +50,9 @@ public interface FlatVectorsScorer
     /// <returns>a {@link RandomVectorScorer} for the given field and target vector.</returns>
     /// <exception cref = "IOException">if an I/O error occurs when reading from the index.</exception>
     RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, byte[] target);
+
+    RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, short[] target);
+
     static void CheckDimensions(int queryLen, int fieldLen)
     {
         if (queryLen != fieldLen)

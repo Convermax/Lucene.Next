@@ -126,6 +126,22 @@ internal sealed class SimdVectorUtilSupport : VectorUtilSupport
         return res;
     }
 
+    // float16 (short[]) operations delegate to scalar implementation, as in Java
+    public float DotProduct(short[] a, short[] b)
+    {
+        return scalar.DotProduct(a, b);
+    }
+
+    public float Cosine(short[] a, short[] b)
+    {
+        return scalar.Cosine(a, b);
+    }
+
+    public float SquareDistance(short[] a, short[] b)
+    {
+        return scalar.SquareDistance(a, b);
+    }
+
     public int DotProduct(byte[] a, byte[] b)
     {
         return scalar.DotProduct(a, b);

@@ -421,6 +421,17 @@ public class ByteBuffer: IDisposable
                 }
         );
     }
+    public Special.ShortBuffer AsShortBuffer()
+    {
+        return new ShortBuffer(
+                new ByteBuffer(Array, ArrayOffset + position, Remaining, IsReadOnly)
+                {
+                    position = 0,
+                    limit = Remaining,
+                    order = order
+                }
+        );
+    }
     public Special.LongBuffer AsLongBuffer()
     {
         return new LongBuffer(

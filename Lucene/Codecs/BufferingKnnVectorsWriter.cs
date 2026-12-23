@@ -45,6 +45,9 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
             case VectorEncoding.BYTE:
                 newField = new AnonymousFieldWriter1(fieldInfo);
                 break;
+            case VectorEncoding.FLOAT16:
+                newField = new AnonymousFieldWriter2(fieldInfo);
+                break;
             default:
                 throw new NotSupportedException();
                 break;
@@ -78,6 +81,14 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
         }
     }
 
+    private sealed class AnonymousFieldWriter2(FieldInfo fieldInfo) : FieldWriter<short[]>(fieldInfo)
+    {
+        public override short[] CopyValue(short[] vectorValue)
+        {
+            return ArrayUtil.CopyOfSubArray(vectorValue, 0, fieldInfo.GetVectorDimension());
+        }
+    }
+
     public override void Flush(int maxDoc, Lucene.Index.Sorter.DocMap sortMap)
     {
         foreach (FieldWriter fieldData in fields)
@@ -93,6 +104,11 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
                     BufferedByteVectorValues bufferedByteVectorValues = new BufferedByteVectorValues((((FieldWriter<byte[]>)fieldData).vectors), fieldData.fieldInfo.GetVectorDimension(), fieldData.docsWithField);
                     ByteVectorValues byteVectorValues = sortMap != null ? new SortingByteVectorValues(bufferedByteVectorValues, fieldData.docsWithField, sortMap) : bufferedByteVectorValues;
                     WriteField(fieldData.fieldInfo, byteVectorValues, maxDoc);
+                    break;
+                case VectorEncoding.FLOAT16:
+                    BufferedFloat16VectorValues bufferedFloat16VectorValues = new BufferedFloat16VectorValues((((FieldWriter<short[]>)fieldData).vectors), fieldData.fieldInfo.GetVectorDimension(), fieldData.docsWithField);
+                    Float16VectorValues float16VectorValues = sortMap != null ? new SortingFloat16VectorValues(bufferedFloat16VectorValues, fieldData.docsWithField, sortMap) : bufferedFloat16VectorValues;
+                    WriteField(fieldData.fieldInfo, float16VectorValues, maxDoc);
                     break;
             }
         }
@@ -127,6 +143,46 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
         }
 
         public override SortingFloatVectorValues Copy()
+        {
+            throw new NotSupportedException();
+        }
+
+        public override DocIndexIterator GetEnumerator()
+        {
+            return iteratorSupplier();
+        }
+    }
+
+    /// <summary>
+    /// Sorting Float16VectorValues that iterate over documents in the order of the provided sortMap
+    /// </summary>
+    private class SortingFloat16VectorValues : Float16VectorValues
+    {
+        private readonly BufferedFloat16VectorValues @delegate;
+        private readonly Func<SortingValuesIterator> iteratorSupplier;
+
+        internal SortingFloat16VectorValues(BufferedFloat16VectorValues @delegate, DocsWithFieldSet docsWithField, Lucene.Index.Sorter.DocMap sortMap)
+        {
+            this.@delegate = @delegate.Copy();
+            iteratorSupplier = SortingCodecReader.IteratorSupplier(@delegate, sortMap).Get;
+        }
+
+        public override short[] VectorValue(int ord)
+        {
+            return @delegate.VectorValue(ord);
+        }
+
+        public override int Dimension()
+        {
+            return @delegate.Dimension();
+        }
+
+        public override int Size()
+        {
+            return @delegate.Size();
+        }
+
+        public override SortingFloat16VectorValues Copy()
         {
             throw new NotSupportedException();
         }
@@ -199,6 +255,10 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
                 ByteVectorValues byteVectorValues = MergedVectorValues.MergeByteVectorValues(fieldInfo, mergeState);
                 WriteField(fieldInfo, byteVectorValues, mergeState.segmentInfo.MaxDoc());
                 break;
+            case VectorEncoding.FLOAT16:
+                Float16VectorValues float16VectorValues = MergedVectorValues.MergeFloat16VectorValues(fieldInfo, mergeState);
+                WriteField(fieldInfo, float16VectorValues, mergeState.segmentInfo.MaxDoc());
+                break;
         }
 
         return null;
@@ -208,6 +268,12 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
     /// Write the provided float vector field
     /// </summary>
     protected abstract void WriteField(FieldInfo fieldInfo, FloatVectorValues floatVectorValues, int maxDoc);
+
+    /// <summary>
+    /// Write the provided float16 vector field
+    /// </summary>
+    protected abstract void WriteField(FieldInfo fieldInfo, Float16VectorValues float16VectorValues, int maxDoc);
+
     /// <summary>
     /// Write the provided byte vector field
     /// </summary>
@@ -304,6 +370,53 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
         public override BufferedFloatVectorValues Copy()
         {
             return new BufferedFloatVectorValues(vectors, dimension, docsWithField);
+        }
+    }
+
+    private class BufferedFloat16VectorValues : Float16VectorValues
+    {
+        // These are always the vectors of a VectorValuesWriter, which are copied when added to it
+        internal readonly IList<short[]> vectors;
+        internal readonly int dimension;
+        private readonly DocIdSet docsWithField;
+        private readonly DocIndexIterator iterator;
+
+        internal BufferedFloat16VectorValues(IList<short[]> vectors, int dimension, DocIdSet docsWithField)
+        {
+            this.vectors = vectors;
+            this.dimension = dimension;
+            this.docsWithField = docsWithField;
+            this.iterator = FromDISI(docsWithField.GetEnumerator());
+        }
+
+        public override int Dimension()
+        {
+            return dimension;
+        }
+
+        public override int Size()
+        {
+            return vectors.Count;
+        }
+
+        public override int OrdToDoc(int ord)
+        {
+            return ord;
+        }
+
+        public override short[] VectorValue(int targetOrd)
+        {
+            return vectors[targetOrd];
+        }
+
+        public override DocIndexIterator GetEnumerator()
+        {
+            return iterator;
+        }
+
+        public override BufferedFloat16VectorValues Copy()
+        {
+            return new BufferedFloat16VectorValues(vectors, dimension, docsWithField);
         }
     }
 

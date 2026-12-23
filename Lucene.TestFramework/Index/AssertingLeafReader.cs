@@ -2237,6 +2237,12 @@ public class AssertingLeafReader : FilterLeafReader
         base.SearchNearestVectors(field, target, knnCollector, acceptDocs);
     }
 
+    public override void SearchNearestVectors(string field, short[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+    {
+        acceptDocs = AssertingAcceptDocs.Wrap(acceptDocs);
+        base.SearchNearestVectors(field, target, knnCollector, acceptDocs);
+    }
+
     public override CacheHelper GetCoreCacheHelper()
     {
         return @in.GetCoreCacheHelper();

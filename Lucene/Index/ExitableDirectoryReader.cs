@@ -435,6 +435,17 @@ public class ExitableDirectoryReader : FilterDirectoryReader
             return new ExitableFloatVectorValues(this, vectorValues);
         }
 
+        public override Float16VectorValues GetFloat16VectorValues(string field)
+        {
+            Float16VectorValues vectorValues = @in.GetFloat16VectorValues(field);
+            if (vectorValues == null)
+            {
+                return null;
+            }
+
+            return new ExitableFloat16VectorValues(this, vectorValues);
+        }
+
         public override ByteVectorValues GetByteVectorValues(string field)
         {
             ByteVectorValues vectorValues = @in.GetByteVectorValues(field);
@@ -556,6 +567,12 @@ public class ExitableDirectoryReader : FilterDirectoryReader
             @in.SearchNearestVectors(field, target, knnCollector, timeoutCheckingAcceptDocs);
         }
 
+        public override void SearchNearestVectors(string field, short[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+        {
+            AcceptDocs timeoutCheckingAcceptDocs = new ExitableAcceptDocs(acceptDocs, this);
+            @in.SearchNearestVectors(field, target, knnCollector, timeoutCheckingAcceptDocs);
+        }
+
         public override void SearchNearestVectors(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
         {
             AcceptDocs timeoutCheckingAcceptDocs = new ExitableAcceptDocs(acceptDocs, this);
@@ -631,6 +648,54 @@ public class ExitableDirectoryReader : FilterDirectoryReader
             }
 
             public override FloatVectorValues Copy()
+            {
+                throw new NotSupportedException();
+            }
+
+            private readonly ExitableFilterAtomicReader pclass;
+        }
+
+        private class ExitableFloat16VectorValues : Float16VectorValues
+        {
+            private readonly Float16VectorValues vectorValues;
+
+            public ExitableFloat16VectorValues(ExitableFilterAtomicReader pclass, Float16VectorValues vectorValues)
+            {
+                this.pclass = pclass;
+                this.vectorValues = vectorValues;
+            }
+
+            public override int Dimension()
+            {
+                return vectorValues.Dimension();
+            }
+
+            public override short[] VectorValue(int ord)
+            {
+                return vectorValues.VectorValue(ord);
+            }
+
+            public override int OrdToDoc(int ord)
+            {
+                return vectorValues.OrdToDoc(ord);
+            }
+
+            public override int Size()
+            {
+                return vectorValues.Size();
+            }
+
+            public override DocIndexIterator GetEnumerator()
+            {
+                return CreateExitableIterator(vectorValues.GetEnumerator(), this.pclass.queryTimeout);
+            }
+
+            public override VectorScorer Scorer(short[] target)
+            {
+                return vectorValues.Scorer(target);
+            }
+
+            public override Float16VectorValues Copy()
             {
                 throw new NotSupportedException();
             }

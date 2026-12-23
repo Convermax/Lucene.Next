@@ -74,6 +74,20 @@ internal sealed class DefaultVectorUtilSupport : VectorUtilSupport
         return res;
     }
 
+    public float DotProduct(short[] a, short[] b)
+    {
+        if (!(a.Length == b.Length))
+            throw new InvalidOperationException("Vector lengths must match");
+
+        float sum = 0F;
+        for (int i = 0; i < a.Length; i++)
+        {
+            sum = FloatUtils.Float16ToFloat(a[i]) * FloatUtils.Float16ToFloat(b[i]) + sum;
+        }
+
+        return sum;
+    }
+
     public float Cosine(float[] a, float[] b)
     {
         float sum = 0.0F;
@@ -117,6 +131,24 @@ internal sealed class DefaultVectorUtilSupport : VectorUtilSupport
         return (float)((sum / Math.Sqrt((double)(norm1) * (double)(norm2))));
     }
 
+    public float Cosine(short[] a, short[] b)
+    {
+        float sum = 0.0F;
+        float norm1 = 0.0F;
+        float norm2 = 0.0F;
+
+        for (int i = 0; i < a.Length; i++)
+        {
+            float f1 = FloatUtils.Float16ToFloat(a[i]);
+            float f2 = FloatUtils.Float16ToFloat(b[i]);
+            sum = Fma(f1, f2, sum);
+            norm1 = Fma(f1, f1, norm1);
+            norm2 = Fma(f2, f2, norm2);
+        }
+
+        return (float)(sum / Math.Sqrt((double)norm1 * (double)norm2));
+    }
+
     public float SquareDistance(float[] a, float[] b)
     {
         float res = 0;
@@ -152,6 +184,18 @@ internal sealed class DefaultVectorUtilSupport : VectorUtilSupport
         {
             float diff = a[i] - b[i];
             res = Fma(diff, diff, res);
+        }
+
+        return res;
+    }
+
+    public float SquareDistance(short[] a, short[] b)
+    {
+        float res = 0F; // Accumulate in float32 for precision
+        for (int i = 0; i < a.Length; i++)
+        {
+            float diff = FloatUtils.Float16ToFloat(a[i]) - FloatUtils.Float16ToFloat(b[i]);
+            res += diff * diff;
         }
 
         return res;

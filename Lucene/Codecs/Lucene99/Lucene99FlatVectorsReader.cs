@@ -186,6 +186,12 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
         return OffHeapByteVectorValues.Load(fieldEntry.similarityFunction, vectorScorer, fieldEntry.ordToDoc, fieldEntry.vectorEncoding, fieldEntry.dimension, fieldEntry.vectorDataOffset, fieldEntry.vectorDataLength, vectorData);
     }
 
+    public override Float16VectorValues GetFloat16VectorValues(string field)
+    {
+        FieldEntry fieldEntry = GetFieldEntry(field, VectorEncoding.FLOAT16);
+        return OffHeapFloat16VectorValues.Load(fieldEntry.similarityFunction, vectorScorer, fieldEntry.ordToDoc, fieldEntry.vectorEncoding, fieldEntry.dimension, fieldEntry.vectorDataOffset, fieldEntry.vectorDataLength, vectorData);
+    }
+
     public override FlatVectorsScorer GetFlatVectorScorer(string field)
     {
         return vectorScorer;
@@ -201,6 +207,12 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
     {
         FieldEntry fieldEntry = GetFieldEntry(field, VectorEncoding.BYTE);
         return vectorScorer.GetRandomVectorScorer(fieldEntry.similarityFunction, OffHeapByteVectorValues.Load(fieldEntry.similarityFunction, vectorScorer, fieldEntry.ordToDoc, fieldEntry.vectorEncoding, fieldEntry.dimension, fieldEntry.vectorDataOffset, fieldEntry.vectorDataLength, vectorData), target);
+    }
+
+    public override RandomVectorScorer GetRandomVectorScorer(string field, short[] target)
+    {
+        FieldEntry fieldEntry = GetFieldEntry(field, VectorEncoding.FLOAT16);
+        return vectorScorer.GetRandomVectorScorer(fieldEntry.similarityFunction, OffHeapFloat16VectorValues.Load(fieldEntry.similarityFunction, vectorScorer, fieldEntry.ordToDoc, fieldEntry.vectorEncoding, fieldEntry.dimension, fieldEntry.vectorDataOffset, fieldEntry.vectorDataLength, vectorData), target);
     }
 
     public override void FinishMerge()
@@ -233,6 +245,7 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
             int byteSize = info.GetVectorEncoding() switch
             {
                 VectorEncoding.BYTE => sizeof(byte),
+                VectorEncoding.FLOAT16 => sizeof(short),
                 VectorEncoding.FLOAT32 => sizeof(float)
             };
             long vectorBytes = checked((long)(infoVectorDimension) * byteSize);

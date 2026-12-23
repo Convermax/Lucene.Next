@@ -27,13 +27,29 @@ public interface VectorUtilSupport
     /// </summary>
     float DotProduct(float[] a, float[] b);
     /// <summary>
+    /// Calculates the dot product of the given short arrays used when we are using float16 vectors.
+    /// </summary>
+    float DotProduct(short[] a, short[] b);
+
+    /// <summary>
     /// Returns the cosine similarity between the two vectors.
     /// </summary>
     float Cosine(float[] v1, float[] v2);
     /// <summary>
+    /// Returns the cosine similarity between the two vectors.
+    /// </summary>
+    float Cosine(short[] v1, short[] v2);
+
+    /// <summary>
     /// Returns the sum of squared differences of the two vectors.
     /// </summary>
     float SquareDistance(float[] a, float[] b);
+
+    /// <summary>
+    /// Returns the sum of squared differences of the two vectors.
+    /// </summary>
+    float SquareDistance(short[] a, short[] b);
+
     /// <summary>
     /// Returns the dot product computed over signed bytes.
     /// </summary>

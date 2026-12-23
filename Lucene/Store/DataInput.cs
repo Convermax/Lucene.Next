@@ -68,6 +68,21 @@ public abstract class DataInput : ICloneable
     }
 
     /// <summary>
+    /// Reads a specified number of shorts into an array at the specified offset.
+    /// </summary>
+    /// <param name = "values">the array to read shorts into</param>
+    /// <param name = "offset">the offset in the array to start storing shorts</param>
+    /// <param name = "len">the number of shorts to read</param>
+    public virtual void ReadShorts(short[] values, int offset, int len)
+    {
+        Objects.CheckFromIndexSize(offset, len, values.Length);
+        for (int i = 0; i < len; i++)
+        {
+            values[offset + i] = ReadShort();
+        }
+    }
+
+    /// <summary>
     /// Reads four bytes and returns an int (LE byte order).
     /// </summary>
     /// <remarks>

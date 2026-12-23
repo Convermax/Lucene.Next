@@ -161,6 +161,23 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
             return values;
         }
 
+        public override Float16VectorValues GetFloat16VectorValues(string field)
+        {
+            FieldInfo fi = fis.FieldInfo(field);
+            if (!(fi != null && fi.GetVectorDimension() > 0 && fi.GetVectorEncoding() == VectorEncoding.FLOAT16))
+                throw new InvalidOperationException("fi!=null&&fi.GetVectorDimension()>0&&fi.GetVectorEncoding()==VectorEncoding.FLOAT16");
+            Float16VectorValues values = @delegate.GetFloat16VectorValues(field);
+            if (!(values != null))
+                throw new InvalidOperationException("values!=null");
+            if (!(values.GetEnumerator().DocID() == -1))
+                throw new InvalidOperationException("values.GetEnumerator().DocID()==-1");
+            if (!(values.Size() >= 0))
+                throw new InvalidOperationException("values.Size()>=0");
+            if (!(values.Dimension() > 0))
+                throw new InvalidOperationException("values.Dimension()>0");
+            return values;
+        }
+
         public override void Search(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
         {
             FieldInfo fi = fis.FieldInfo(field);
@@ -175,6 +192,15 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
             FieldInfo fi = fis.FieldInfo(field);
             if (!(fi != null && fi.GetVectorDimension() > 0 && fi.GetVectorEncoding() == VectorEncoding.BYTE))
                 throw new InvalidOperationException("fi!=null&&fi.GetVectorDimension()>0&&fi.GetVectorEncoding()==VectorEncoding.BYTE");
+            acceptDocs = AssertingAcceptDocs.Wrap(acceptDocs);
+            @delegate.Search(field, target, knnCollector, acceptDocs);
+        }
+
+        public override void Search(string field, short[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+        {
+            FieldInfo fi = fis.FieldInfo(field);
+            if (!(fi != null && fi.GetVectorDimension() > 0 && fi.GetVectorEncoding() == VectorEncoding.FLOAT16))
+                throw new InvalidOperationException("fi!=null&&fi.GetVectorDimension()>0&&fi.GetVectorEncoding()==VectorEncoding.FLOAT16");
             acceptDocs = AssertingAcceptDocs.Wrap(acceptDocs);
             @delegate.Search(field, target, knnCollector, acceptDocs);
         }

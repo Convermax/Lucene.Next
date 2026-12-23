@@ -274,11 +274,37 @@ public abstract class CodecReader : LeafReader
         return GetVectorReader().GetByteVectorValues(field);
     }
 
+    public sealed override Float16VectorValues GetFloat16VectorValues(string field)
+    {
+        EnsureOpen();
+        FieldInfo fi = GetFieldInfos().FieldInfo(field);
+        if (fi == null || fi.GetVectorDimension() == 0 || fi.GetVectorEncoding() != VectorEncoding.FLOAT16)
+        {
+            // Field does not exist or does not index vectors
+            return null;
+        }
+
+        return GetVectorReader().GetFloat16VectorValues(field);
+    }
+
     public sealed override void SearchNearestVectors(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         EnsureOpen();
         FieldInfo fi = GetFieldInfos().FieldInfo(field);
-        if (fi == null || fi.GetVectorDimension() == 0 || fi.GetVectorEncoding() != VectorEncoding.FLOAT32)
+        if (fi == null || fi.GetVectorDimension() == 0 || (fi.GetVectorEncoding() != VectorEncoding.FLOAT32))
+        {
+            // Field does not exist or does not index vectors
+            return;
+        }
+
+        GetVectorReader().Search(field, target, knnCollector, acceptDocs);
+    }
+
+    public sealed override void SearchNearestVectors(string field, short[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+    {
+        EnsureOpen();
+        FieldInfo fi = GetFieldInfos().FieldInfo(field);
+        if (fi == null || fi.GetVectorDimension() == 0 || fi.GetVectorEncoding() != VectorEncoding.FLOAT16)
         {
             // Field does not exist or does not index vectors
             return;

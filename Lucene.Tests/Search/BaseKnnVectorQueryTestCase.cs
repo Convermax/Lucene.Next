@@ -965,6 +965,9 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
                     case BYTE:
                         vectorValues = leafReader.GetByteVectorValues("field");
                         break;
+                    case FLOAT16:
+                        vectorValues = leafReader.GetFloat16VectorValues("field");
+                        break;
                     case FLOAT32:
                         vectorValues = leafReader.GetFloatVectorValues("field");
                         break;
