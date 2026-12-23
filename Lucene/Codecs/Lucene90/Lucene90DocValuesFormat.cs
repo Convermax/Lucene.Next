@@ -71,7 +71,10 @@ public sealed class Lucene90DocValuesFormat : DocValuesFormat
     internal static readonly int VERSION_SKIPPER_MAX_VALUE_COUNT = 2;
     // Moves the sparse-field IndexedDISI from .dvd into a dedicated .dvp file.
     internal static readonly int VERSION_DISI_SEPARATE_FILE = 3;
-    internal static readonly int VERSION_CURRENT = VERSION_DISI_SEPARATE_FILE;
+    // Dense single-valued fields whose skip index intervals each hold a single value don't write
+    // values, they are read from the skip index instead.
+    internal static readonly int VERSION_VALUES_FROM_SKIPPER = 4;
+    internal static readonly int VERSION_CURRENT = VERSION_VALUES_FROM_SKIPPER;
     // indicates docvalues type
     internal static readonly byte NUMERIC = 0;
     internal static readonly byte BINARY = 1;

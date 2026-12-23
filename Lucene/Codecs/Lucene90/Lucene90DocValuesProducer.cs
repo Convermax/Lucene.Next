@@ -273,14 +273,16 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             }
 
             byte type = meta.ReadByte();
+            DocValuesSkipperEntry skipper = null;
             if (info.DocValuesSkipIndexType() != DocValuesSkipIndexType.NONE)
             {
-                skippers.Put(info.number, ReadDocValueSkipperMeta(meta));
+                skipper = ReadDocValueSkipperMeta(meta);
+                skippers.Put(info.number, skipper);
             }
 
             if (type == Lucene90DocValuesFormat.NUMERIC)
             {
-                numerics.Put(info.number, ReadNumeric(meta));
+                numerics.Put(info.number, ReadNumeric(meta, skipper));
             }
             else if (type == Lucene90DocValuesFormat.BINARY)
             {
@@ -288,15 +290,15 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             }
             else if (type == Lucene90DocValuesFormat.SORTED)
             {
-                sorted.Put(info.number, ReadSorted(meta));
+                sorted.Put(info.number, ReadSorted(meta, skipper));
             }
             else if (type == Lucene90DocValuesFormat.SORTED_SET)
             {
-                sortedSets.Put(info.number, ReadSortedSet(meta));
+                sortedSets.Put(info.number, ReadSortedSet(meta, skipper));
             }
             else if (type == Lucene90DocValuesFormat.SORTED_NUMERIC)
             {
-                sortedNumerics.Put(info.number, ReadSortedNumeric(meta));
+                sortedNumerics.Put(info.number, ReadSortedNumeric(meta, skipper));
             }
             else
             {
@@ -305,10 +307,10 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         }
     }
 
-    private NumericEntry ReadNumeric(IndexInput meta)
+    private NumericEntry ReadNumeric(IndexInput meta, DocValuesSkipperEntry skipper)
     {
         NumericEntry entry = new NumericEntry();
-        ReadNumeric(meta, entry);
+        ReadNumeric(meta, entry, skipper);
         return entry;
     }
 
@@ -333,9 +335,19 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         return new DocValuesSkipperEntry(offset, length, minValue, maxValue, docCount, maxDocID, maxValueCount);
     }
 
-    private void ReadNumeric(IndexInput meta, NumericEntry entry)
+    private void ReadNumeric(IndexInput meta, NumericEntry entry, DocValuesSkipperEntry skipper)
     {
         entry.docsWithFieldOffset = meta.ReadLong();
+        if (entry.docsWithFieldOffset == -3)
+        {
+            if (version < Lucene90DocValuesFormat.VERSION_VALUES_FROM_SKIPPER || skipper == null || skipper.docCount != maxDoc || skipper.maxValueCount != 1)
+            {
+                throw new Lucene.Index.CorruptIndexException("values can only be read from a dense single-valued skip index", meta);
+            }
+
+            entry.valuesSkipper = skipper;
+        }
+
         entry.docsWithFieldLength = meta.ReadLong();
         entry.jumpTableEntryCount = meta.ReadShort();
         entry.denseRankPower = meta.ReadByte();
@@ -397,24 +409,24 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         return entry;
     }
 
-    private SortedEntry ReadSorted(IndexInput meta)
+    private SortedEntry ReadSorted(IndexInput meta, DocValuesSkipperEntry skipper)
     {
         SortedEntry entry = new SortedEntry();
         entry.ordsEntry = new NumericEntry();
-        ReadNumeric(meta, entry.ordsEntry);
+        ReadNumeric(meta, entry.ordsEntry, skipper);
         entry.termsDictEntry = new TermsDictEntry();
         ReadTermDict(meta, entry.termsDictEntry);
         return entry;
     }
 
-    private SortedSetEntry ReadSortedSet(IndexInput meta)
+    private SortedSetEntry ReadSortedSet(IndexInput meta, DocValuesSkipperEntry skipper)
     {
         SortedSetEntry entry = new SortedSetEntry();
         byte multiValued = meta.ReadByte();
         switch (multiValued)
         {
             case 0:
-                entry.singleValueEntry = ReadSorted(meta);
+                entry.singleValueEntry = ReadSorted(meta, skipper);
                 return entry;
             case 1:
                 break;
@@ -424,7 +436,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         }
 
         entry.ordsEntry = new SortedNumericEntry();
-        ReadSortedNumeric(meta, entry.ordsEntry);
+        ReadSortedNumeric(meta, entry.ordsEntry, skipper);
         entry.termsDictEntry = new TermsDictEntry();
         ReadTermDict(meta, entry.termsDictEntry);
         return entry;
@@ -451,16 +463,16 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         entry.termsIndexAddressesLength = meta.ReadLong();
     }
 
-    private SortedNumericEntry ReadSortedNumeric(IndexInput meta)
+    private SortedNumericEntry ReadSortedNumeric(IndexInput meta, DocValuesSkipperEntry skipper)
     {
         SortedNumericEntry entry = new SortedNumericEntry();
-        ReadSortedNumeric(meta, entry);
+        ReadSortedNumeric(meta, entry, skipper);
         return entry;
     }
 
-    private SortedNumericEntry ReadSortedNumeric(IndexInput meta, SortedNumericEntry entry)
+    private SortedNumericEntry ReadSortedNumeric(IndexInput meta, SortedNumericEntry entry, DocValuesSkipperEntry skipper)
     {
-        ReadNumeric(meta, entry);
+        ReadNumeric(meta, entry, skipper);
         entry.numDocsWithField = meta.ReadInt();
         if (entry.numDocsWithField != entry.numValues)
         {
@@ -687,6 +699,8 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         internal long valuesLength;
         // -1 if no jump-table
         internal long valueJumpTableOffset;
+        // non-null if values are read from the skip index
+        internal DocValuesSkipperEntry valuesSkipper;
     }
 
     private class BinaryEntry
@@ -864,12 +878,97 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         }
     }
 
+    /// <summary>
+    /// Dense values read from a skip index whose intervals each hold a single value and together cover
+    /// all documents.
+    /// </summary>
+    private sealed class SkipperNumericDocValues : DenseNumericDocValues
+    {
+        private readonly DocValuesSkipper skipper;
+
+        internal SkipperNumericDocValues(Lucene90DocValuesProducer parent, DocValuesSkipperEntry skipperEntry) : base(parent.maxDoc)
+        {
+            this.skipper = parent.GetSkipper(skipperEntry);
+        }
+
+        /// <summary>
+        /// Positions the skipper on the interval that contains {@code target}.
+        /// </summary>
+        private void PositionSkipper(int target)
+        {
+            if (target > skipper.MaxDocID(0))
+            {
+                skipper.Advance(target);
+            }
+
+            if (!(skipper.MinDocID(0) <= target && target <= skipper.MaxDocID(0)))
+                throw new InvalidOperationException("skipper.MinDocID(0)<=target&&target<=skipper.MaxDocID(0)");
+            if (!(skipper.MinValue(0) == skipper.MaxValue(0)))
+                throw new InvalidOperationException("skipper.MinValue(0)==skipper.MaxValue(0)");
+        }
+
+        public override long LongValue()
+        {
+            PositionSkipper(doc);
+            return skipper.MinValue(0);
+        }
+
+        public override void LongValues(int size, int[] docs, int docsOffset, long[] values, int valuesOffset, long defaultValue)
+        {
+            for (int i = 0; i < size;)
+            {
+                int target = docs[docsOffset + i];
+                PositionSkipper(target);
+                int intervalEnd = skipper.MaxDocID(0);
+                // docs are sorted without duplicates, so at most this many of them are in the interval
+                int end = i + Math.Min(size - i, intervalEnd - target + 1);
+                if (docs[docsOffset + end - 1] > intervalEnd)
+                {
+                    end = i + 1;
+                    while (docs[docsOffset + end] <= intervalEnd)
+                    {
+                        end++;
+                    }
+                }
+
+                DummyArrays.Fill(values, valuesOffset + i, valuesOffset + end, skipper.MinValue(0));
+                i = end;
+            }
+
+            if (size != 0)
+            {
+                doc = docs[docsOffset + size - 1];
+            }
+        }
+
+        public override void RangeIntoBitSet(int fromDoc, int toDoc, long minValue, long maxValue, FixedBitSet bitSet, int offset)
+        {
+            for (int d = fromDoc; d < toDoc;)
+            {
+                PositionSkipper(d);
+                int intervalEnd = Math.Min(skipper.MaxDocID(0) + 1, toDoc);
+                long value = skipper.MinValue(0);
+                if (value >= minValue && value <= maxValue)
+                {
+                    bitSet.Set(d - offset, intervalEnd - offset);
+                }
+
+                d = intervalEnd;
+            }
+        }
+    }
+
     private NumericDocValues GetNumeric(NumericEntry entry)
     {
         if (entry.docsWithFieldOffset == -2)
         {
             // empty
             return DocValues.EmptyNumeric();
+        }
+        else if (entry.docsWithFieldOffset == -3)
+        {
+            // dense, values read from the skip index
+            return new SkipperNumericDocValues(this, entry.valuesSkipper);
         }
         else if (entry.docsWithFieldOffset == -1)
         {
@@ -3044,7 +3143,11 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
     public override DocValuesSkipper GetSkipper(FieldInfo field)
     {
-        DocValuesSkipperEntry entry = skippers[field.number];
+        return GetSkipper(skippers[field.number]);
+    }
+
+    private DocValuesSkipper GetSkipper(DocValuesSkipperEntry entry)
+    {
         IndexInput skipperSource = skipIndexData != null ? skipIndexData : data;
         // TODO: should we write to disk the actual max level for this segment?
         return new AnonymousDocValuesSkipper(skipperSource, entry);

@@ -5,6 +5,7 @@ using Lucene.Search;
 using Lucene.Store;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -123,6 +124,212 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
                 }
 
                 AssertEquals(DocIdSetIterator.NO_MORE_DOCS, skipper.MinDocID(0));
+            }
+        }
+    }
+
+    public virtual void TestNumericValuesFromSkipper()
+    {
+        DoTestValuesFromSkipper(new SortField("dv", SortField.Type.LONG), v => NumericDocValuesField.IndexedField("dv", v), leaf =>
+        {
+            NumericDocValues values = leaf.GetNumericDocValues("dv");
+            AssertEquals("SkipperNumericDocValues", values.GetType().GetSimpleName());
+            return DocValues.Singleton(values);
+        });
+    }
+
+    public virtual void TestSortedNumericValuesFromSkipper()
+    {
+        DoTestValuesFromSkipper(new SortedNumericSortField("dv", SortField.Type.LONG), v => SortedNumericDocValuesField.IndexedField("dv", v), leaf => leaf.GetSortedNumericDocValues("dv"));
+    }
+
+    public virtual void TestSortedValuesFromSkipper()
+    {
+        DoTestValuesFromSkipper(new SortField("dv", SortField.Type.STRING), v => SortedDocValuesField.IndexedField("dv", ToBytes(v)), leaf => OrdsAsValues(DocValues.Singleton(leaf.GetSortedDocValues("dv"))));
+    }
+
+    public virtual void TestSortedSetValuesFromSkipper()
+    {
+        DoTestValuesFromSkipper(new SortedSetSortField("dv", false), v => SortedSetDocValuesField.IndexedField("dv", ToBytes(v)), leaf => OrdsAsValues(leaf.GetSortedSetDocValues("dv")));
+    }
+
+    private static BytesRef ToBytes(long v)
+    {
+        return new BytesRef(String.Format(Locale.ROOT, "{0:D5}", v));
+    }
+
+    /// <summary>
+    /// Exposes ordinals as values, which match the indexed values since they are dense from 0.
+    /// </summary>
+    private static SortedNumericDocValues OrdsAsValues(SortedSetDocValues sortedSet)
+    {
+        SortedDocValues sorted = DocValues.UnwrapSingleton(sortedSet);
+        AssertNotNull(sorted);
+        return DocValues.Singleton(new AnonymousNumericDocValues(sorted));
+    }
+
+    private sealed class AnonymousNumericDocValues(SortedDocValues sorted) : NumericDocValues
+    {
+        public override long LongValue()
+        {
+            return sorted.OrdValue();
+        }
+
+        public override bool AdvanceExact(int target)
+        {
+            return sorted.AdvanceExact(target);
+        }
+
+        public override int DocID()
+        {
+            return sorted.DocID();
+        }
+
+        public override int NextDoc()
+        {
+            return sorted.NextDoc();
+        }
+
+        public override int Advance(int target)
+        {
+            return sorted.Advance(target);
+        }
+
+        public override long Cost()
+        {
+            return sorted.Cost();
+        }
+
+        public override void RangeIntoBitSet(int fromDoc, int toDoc, long minValue, long maxValue, FixedBitSet bitSet, int offset)
+        {
+            sorted.OrdinalRangeIntoBitSet(fromDoc, toDoc, minValue, maxValue, bitSet, offset);
+        }
+    }
+
+    private delegate SortedNumericDocValues ValuesSupplier(LeafReader leaf);
+
+    /// <summary>
+    /// Indexes runs of equal values that are longer than the skip index interval, in index sort order
+    /// so that every skip index interval holds a single value.
+    /// </summary>
+    private void DoTestValuesFromSkipper(SortField sortField, LongFunction<Lucene.Document.Field> fieldFactory, ValuesSupplier valuesSupplier)
+    {
+        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(GetCodec());
+        config.SetIndexSort(new Sort(sortField));
+        using (Lucene.Store.Directory directory = NewDirectory())
+        using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, config))
+        {
+            int numValues = Random().NextInt(2, 20);
+            IList<long> docValues = new List<long>();
+            for (int i = 0; i < numValues; i++)
+            {
+                int runLength = Random().NextInt(16, 200);
+                for (int j = 0; j < runLength; j++)
+                {
+                    docValues.Add((long)i);
+                }
+            }
+
+            Collections.Shuffle(docValues, Random());
+            foreach (long v in docValues)
+            {
+                Lucene.Document.Document doc = new Lucene.Document.Document();
+                doc.Add(fieldFactory(v));
+                writer.AddDocument(doc);
+                if (Random().NextInt(100) == 0)
+                {
+                    writer.Commit();
+                }
+            }
+
+            writer.ForceMerge(1);
+            Collections.Sort(docValues);
+            int maxDoc = docValues.Count;
+            using (IndexReader reader = DirectoryReader.Open(writer))
+            {
+                LeafReader leaf = GetOnlyLeafReader(reader);
+
+                // sequential iteration
+                SortedNumericDocValues values = valuesSupplier(leaf);
+                for (int doc = 0; doc < maxDoc; doc++)
+                {
+                    AssertEquals(doc, values.NextDoc());
+                    AssertEquals(1, values.DocValueCount());
+                    AssertEquals(docValues[doc], values.NextValue());
+                }
+
+                AssertEquals(DocIdSetIterator.NO_MORE_DOCS, values.NextDoc());
+
+                // random forward jumps
+                values = valuesSupplier(leaf);
+                for (int doc = Random().NextInt(50); doc < maxDoc; doc += 1 + Random().NextInt(100))
+                {
+                    AssertTrue(values.AdvanceExact(doc));
+                    AssertEquals(docValues[doc], values.NextValue());
+                }
+
+                // bulk retrieval
+                NumericDocValues singleton = DocValues.UnwrapSingleton(valuesSupplier(leaf));
+                AssertNotNull(singleton);
+                int[] docs = new int[maxDoc];
+                bool contiguous = Random().NextBoolean();
+                int size = 0;
+                for (int doc = 0; doc < maxDoc; doc++)
+                {
+                    if (contiguous || Random().NextBoolean())
+                    {
+                        docs[size++] = doc;
+                    }
+                }
+
+                long[] bulk = new long[size];
+                singleton.LongValues(size, docs, bulk, -1);
+                for (int i = 0; i < size; i++)
+                {
+                    AssertEquals(docValues[docs[i]], bulk[i]);
+                }
+
+                // range evaluation
+                singleton = DocValues.UnwrapSingleton(valuesSupplier(leaf));
+                long min = Random().NextInt(numValues);
+                long max = min + Random().NextInt(numValues);
+                int from = Random().NextInt(maxDoc);
+                int to = from + Random().NextInt(maxDoc - from + 1);
+                FixedBitSet bitSet = new FixedBitSet(maxDoc);
+                singleton.RangeIntoBitSet(from, to, min, max, bitSet, 0);
+                for (int doc = 0; doc < maxDoc; doc++)
+                {
+                    long v = docValues[doc];
+                    AssertEquals("doc=" + doc, doc >= from && doc < to && v >= min && v <= max, bitSet.Get(doc));
+                }
+            }
+        }
+    }
+
+    public virtual void TestValuesNotFromSkipperWhenIntervalHoldsMultipleValues()
+    {
+        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(GetCodec());
+        using (Lucene.Store.Directory directory = NewDirectory())
+        using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, config))
+        {
+            int numDocs = AtLeast(100);
+            for (int i = 0; i < numDocs; i++)
+            {
+                Lucene.Document.Document doc = new Lucene.Document.Document();
+                doc.Add(NumericDocValuesField.IndexedField("dv", i));
+                writer.AddDocument(doc);
+            }
+
+            writer.ForceMerge(1);
+            using (IndexReader reader = DirectoryReader.Open(writer))
+            {
+                NumericDocValues values = GetOnlyLeafReader(reader).GetNumericDocValues("dv");
+                AssertNotEquals("SkipperNumericDocValues", values.GetType().GetSimpleName());
+                for (int i = 0; i < numDocs; i++)
+                {
+                    AssertEquals(i, values.NextDoc());
+                    AssertEquals(i, values.LongValue());
+                }
             }
         }
     }

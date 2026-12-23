@@ -129,12 +129,13 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         meta.WriteInt(field.number);
         meta.WriteByte(Lucene90DocValuesFormat.NUMERIC);
         DocValuesProducer producer = new AnonymousEmptyDocValuesProducer(valuesProducer);
+        bool valuesFromSkipper = false;
         if (field.DocValuesSkipIndexType() != DocValuesSkipIndexType.NONE)
         {
-            WriteSkipIndex(field, producer);
+            valuesFromSkipper = WriteSkipIndex(field, producer);
         }
 
-        WriteValues(field, producer, false);
+        WriteValues(field, producer, false, valuesFromSkipper);
     }
 
     private sealed class AnonymousEmptyDocValuesProducer : EmptyDocValuesProducer
@@ -271,7 +272,11 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         }
     }
 
-    private void WriteSkipIndex(FieldInfo field, DocValuesProducer valuesProducer)
+    /// <summary>
+    /// Writes the skip index of the field and returns whether its values can be read back from the
+    /// skip index, i.e. every document has exactly one value and every interval holds a single value.
+    /// </summary>
+    private bool WriteSkipIndex(FieldInfo field, DocValuesProducer valuesProducer)
     {
         if (!(field.DocValuesSkipIndexType() != DocValuesSkipIndexType.NONE))
             throw new InvalidOperationException("field.DocValuesSkipIndexType()!=DocValuesSkipIndexType.NONE");
@@ -282,6 +287,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         int globalDocCount = 0;
         int globalMaxValueCount = 0;
         int maxDocId = -1;
+        bool singleValueIntervals = true;
         IList<SkipAccumulator> accumulators = new List<SkipAccumulator>();
         SkipAccumulator accumulator = null;
         int maxAccumulators = 1 << (SKIP_INDEX_LEVEL_SHIFT * (SKIP_INDEX_MAX_LEVEL - 1));
@@ -292,6 +298,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
             globalMaxValueCount = Math.Max(globalMaxValueCount, valueCount);
             if (accumulator != null && accumulator.IsDone(skipIndexIntervalSize, valueCount, firstValue, doc))
             {
+                singleValueIntervals &= accumulator.minValue == accumulator.maxValue;
                 globalMaxValue = Math.Max(globalMaxValue, accumulator.maxValue);
                 globalMinValue = Math.Min(globalMinValue, accumulator.minValue);
                 globalDocCount += accumulator.docCount;
@@ -320,6 +327,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
 
         if (accumulators.IsEmpty() == false)
         {
+            singleValueIntervals &= accumulator.minValue == accumulator.maxValue;
             globalMaxValue = Math.Max(globalMaxValue, accumulator.maxValue);
             globalMinValue = Math.Min(globalMinValue, accumulator.minValue);
             globalDocCount += accumulator.docCount;
@@ -340,6 +348,8 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         meta.WriteInt(globalDocCount);
         meta.WriteInt(maxDocId);
         meta.WriteInt(globalMaxValueCount);
+        // A constant field is already encoded without per-document data, and it is cheaper to read.
+        return singleValueIntervals && globalDocCount == maxDoc && globalMaxValueCount == 1 && globalMinValue != globalMaxValue;
     }
 
     private void WriteLevels(IList<SkipAccumulator> accumulators)
@@ -403,8 +413,25 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         return 1;
     }
 
-    private long[] WriteValues(FieldInfo field, DocValuesProducer valuesProducer, bool ords)
+    private long[] WriteValues(FieldInfo field, DocValuesProducer valuesProducer, bool ords, bool valuesFromSkipper)
     {
+        if (valuesFromSkipper)
+        {
+            meta.WriteLong(-3); // docsWithFieldOffset
+            meta.WriteLong(0L); // docsWithFieldLength
+            meta.WriteShort((short)-1); // jumpTableEntryCount
+            meta.WriteByte(unchecked((byte)-1)); // denseRankPower
+            meta.WriteLong(maxDoc); // numValues
+            meta.WriteInt(-1); // tablesize
+            meta.WriteByte((byte)0); // numBitsPerValue
+            meta.WriteLong(0L); // min
+            meta.WriteLong(1L); // gcd
+            meta.WriteLong(data.GetFilePointer()); // valueOffset
+            meta.WriteLong(0L); // valuesLength
+            meta.WriteLong(-1L); // jumpTableOffset
+            return new long[] { maxDoc, maxDoc };
+        }
+
         SortedNumericDocValues values = valuesProducer.GetSortedNumeric(field);
         long firstValue;
         if (values.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
@@ -785,9 +812,10 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
     private void DoAddSortedField(FieldInfo field, DocValuesProducer valuesProducer, bool addTypeByte)
     {
         DocValuesProducer producer = new AnonymousEmptyDocValuesProducer1(valuesProducer);
+        bool valuesFromSkipper = false;
         if (field.DocValuesSkipIndexType() != DocValuesSkipIndexType.NONE)
         {
-            WriteSkipIndex(field, producer);
+            valuesFromSkipper = WriteSkipIndex(field, producer);
         }
 
         if (addTypeByte)
@@ -796,7 +824,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
             meta.WriteByte((byte)(0));
         }
 
-        WriteValues(field, producer, true);
+        WriteValues(field, producer, true, valuesFromSkipper);
         AddTermsDict(DocValues.Singleton(valuesProducer.GetSorted(field)));
     }
 
@@ -1036,9 +1064,10 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
 
     private void DoAddSortedNumericField(FieldInfo field, DocValuesProducer valuesProducer, bool ords)
     {
+        bool valuesFromSkipper = false;
         if (field.DocValuesSkipIndexType() != DocValuesSkipIndexType.NONE)
         {
-            WriteSkipIndex(field, valuesProducer);
+            valuesFromSkipper = WriteSkipIndex(field, valuesProducer);
         }
 
         if (ords)
@@ -1047,7 +1076,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
             meta.WriteByte((byte)(1));
         }
 
-        long[] stats = WriteValues(field, valuesProducer, ords);
+        long[] stats = WriteValues(field, valuesProducer, ords, valuesFromSkipper);
         int numDocsWithField = checked((int)stats[0]);
         long numValues = stats[1];
         if (!(numValues >= numDocsWithField))
