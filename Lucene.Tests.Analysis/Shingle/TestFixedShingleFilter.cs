@@ -1,4 +1,5 @@
 using Lucene.Analysis;
+using Lucene.Analysis.Tokenattributes;
 using Lucene.Tests.Analysis;
 using Lucene.Util.Graph;
 using J2N;
@@ -114,5 +115,31 @@ public class TestFixedShingleFilter : BaseTokenStreamTestCase
         IEnumerator<TokenStream> it = graph.GetFiniteStrings();
         AssertTokenStreamContents(new FixedShingleFilter(it.Next(), 2), new string[] { "fuz foo" });
         AssertTokenStreamContents(new FixedShingleFilter(it.Next(), 2), new string[] { "fuz bar", "bar baz" });
+    }
+
+    public virtual void TestPositionIncrementAfterSkippedGraphToken()
+    {
+        // 2-gram shingle cannot be formed starting a "Wi-Fi", so the next branch
+        // starting at "Wi" should have a position increment of 1, not 0.
+        TokenStream ts = new CannedTokenStream(new Token("Secure", 0, 6), new Token("Wi-Fi", 1, 7, 12, 2), new Token("Wi", 0, 7, 9), new Token("Fi", 1, 10, 12));
+        AssertTokenStreamContents(new FixedShingleFilter(ts, 2), new string[] { "Secure Wi-Fi", "Secure Wi", "Wi Fi" }, new int[] { 1, 0, 1 });
+    }
+
+    public virtual void TestFirstShinglePositionIncrementAfterSkippedGraphToken()
+    {
+        // Special case of previous test: "Wi-Fi" is the first token in the input stream.
+        // So first output token is emitted from branch starting at "Wi" which should have a position
+        // increment of 1, not 0.
+        TokenStream ts = new CannedTokenStream(new Token("Wi-Fi", 1, 0, 5, 2), new Token("Wi", 0, 0, 2), new Token("Fi", 1, 3, 5));
+        using FixedShingleFilter filter = new FixedShingleFilter(ts, 2);
+        CharTermAttribute termAtt = filter.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        PositionIncrementAttribute posIncAtt = filter.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        filter.Reset();
+        AssertTrue(filter.IncrementToken());
+        AssertEquals("Wi Fi", termAtt.ToString());
+        AssertEquals(1, posIncAtt.GetPositionIncrement());
+        AssertFalse(filter.IncrementToken());
+        filter.End();
+        AssertEquals(1, posIncAtt.GetPositionIncrement());
     }
 }

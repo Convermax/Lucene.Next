@@ -34,6 +34,10 @@ public sealed class FixedShingleFilter : GraphTokenFilter
     private readonly CharTermAttribute termAtt;
     private readonly TypeAttribute typeAtt;
     private readonly CharTermAttribute buffer = new CharTermAttributeImpl();
+    // Accumulates position increments from base tokens until a shingle is emitted. This is needed
+    // when a base token cannot produce a shingle but a later token, possibly stacked at the same
+    // position, can.
+    private int pendingPosInc;
     /// <summary>
     /// Creates a FixedShingleFilter over an input token stream
     /// </summary>
@@ -69,24 +73,25 @@ public sealed class FixedShingleFilter : GraphTokenFilter
 
     public override bool IncrementToken()
     {
-        int shinglePosInc, startOffset, endOffset;
+        int startOffset, endOffset;
+        // reset pendingPosInc to 0, since we are about to emit a shingle and any pending position
+        // increments have been accounted for in the position increment of previous shingle
+        pendingPosInc = 0;
             while (true)
             {
                 if (IncrementGraph() == false)
                 {
+                    // no more routes from the base token, so move base token to next token in the input stream
                     if (IncrementBaseToken() == false)
                     {
+                        // no more base tokens, we are done
                         return false;
                     }
 
-                    // starting a shingle at a new base position, use base position increment
-                    shinglePosInc = incAtt.GetPositionIncrement();
-                }
-                else
-                {
-                    // starting a new shingle at the same base with a different graph, use a 0
-                    // position increment
-                    shinglePosInc = 0;
+                    // Accumulate into pendingPosInc, the position increment of the new token read from input
+                    // stream. pendingPosInc could be non-zero when we reach here without emitting a new token
+                    // (from `continue outer` path).
+                    pendingPosInc += incAtt.GetPositionIncrement();
                 }
 
                 startOffset = offsetAtt.StartOffset();
@@ -154,9 +159,21 @@ public sealed class FixedShingleFilter : GraphTokenFilter
 
         ClearAttributes();
         this.offsetAtt.SetOffset(startOffset, endOffset);
-        this.incAtt.SetPositionIncrement(shinglePosInc);
+        this.incAtt.SetPositionIncrement(pendingPosInc);
         this.termAtt.SetEmpty().Append(buffer);
         this.typeAtt.SetType("shingle");
         return true;
+    }
+
+    public override void End()
+    {
+        base.End();
+        this.incAtt.SetPositionIncrement(this.incAtt.GetPositionIncrement() + pendingPosInc);
+    }
+
+    public override void Reset()
+    {
+        base.Reset();
+        pendingPosInc = 0;
     }
 }
