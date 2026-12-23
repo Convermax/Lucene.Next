@@ -395,59 +395,6 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
     }
 
     /// <summary>
-    /// Adds clauses generated from analysis over text containing whitespace. There are no operators,
-    /// so the query's clauses can either be MUST (if the default operator is AND) or SHOULD (default
-    /// OR).
-    /// 
-    /// <p>If all of the clauses in the given Query are TermQuery-s, this method flattens the result by
-    /// adding the TermQuery-s individually to the output clause list; otherwise, the given Query is
-    /// added as a single clause including its nested clauses.
-    /// </summary>
-    protected virtual void AddMultiTermClauses(IList<BooleanClause> clauses, Query q)
-    {
-        // We might have been passed a null query; the term might have been
-        // filtered away by the analyzer.
-        if (q == null)
-        {
-            return;
-        }
-
-        bool allNestedTermQueries = false;
-        if (q is BooleanQuery bq)
-        {
-            allNestedTermQueries = true;
-            foreach (BooleanClause clause in bq.Clauses())
-            {
-                if (!(clause.query is TermQuery))
-                {
-                    allNestedTermQueries = false;
-                    break;
-                }
-            }
-        }
-
-        if (allNestedTermQueries)
-        {
-            clauses.AddAll(((BooleanQuery)(q)).Clauses());
-        }
-        else
-        {
-            BooleanClause.Occur occur = @operator == OR_OPERATOR ? BooleanClause.Occur.SHOULD : BooleanClause.Occur.MUST;
-            if (q is BooleanQuery)
-            {
-                foreach (BooleanClause clause in ((BooleanQuery)(q)).Clauses())
-                {
-                    clauses.Add(NewBooleanClause(clause.query, occur));
-                }
-            }
-            else
-            {
-                clauses.Add(NewBooleanClause(q, occur));
-            }
-        }
-    }
-
-    /// <summary>
     /// </summary>
     /// <exception cref = "org.apache.lucene.queryparser.classic.ParseException">throw in overridden method to
     ///     disallow</exception>

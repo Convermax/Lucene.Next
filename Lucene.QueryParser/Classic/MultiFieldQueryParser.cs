@@ -242,11 +242,48 @@ public class MultiFieldQueryParser : QueryParser
 
             if (clauses.Count == 0)
                 return null;
-            return GetMultiFieldQuery(clauses);
+            // When maxTerms > 1, `clauses` holds one group per analyzed TERM POSITION
+            // (each group itself a SHOULD-combined field disjunction for that
+            // position) rather than one entry per field for a single term. These
+            // positions must be combined according to the default operator (e.g. all
+            // of them required under AND_OPERATOR), unlike field alternatives, which
+            // always stay SHOULD via GetMultiFieldQuery.
+            return maxTerms > 1 ? GetMultiTermPositionQuery(clauses) : GetMultiFieldQuery(clauses);
         }
 
         Query q = base.GetFieldQuery(field, queryText, quoted);
         return q;
+    }
+
+    /// <summary>
+    /// Combines the per-position field-disjunction groups built above when a single GetFieldQuery call
+    /// is analyzed into more than one term (e.g. because the query text reached this method as one
+    /// grammar-level token — an escaped separator with no real whitespace, decompounding, CJK
+    /// segmentation, synonym expansion, ...). Unlike GetMultiFieldQuery (which combines field
+    /// alternatives for a single term and always uses SHOULD), this honors the default operator, since
+    /// every term position must be satisfied under AND_OPERATOR — matching this class's documented
+    /// "all the query's terms must appear" contract regardless of how the terms reached this method.
+    /// </summary>
+    protected virtual Query GetMultiTermPositionQuery(IList<Query> positionGroups)
+    {
+        if (positionGroups.Count == 0)
+        {
+            return null;
+        }
+
+        if (positionGroups.Count == 1)
+        {
+            return positionGroups[0];
+        }
+
+        BooleanClause.Occur occur = GetDefaultOperator() == QueryParser.Operator.OR ? BooleanClause.Occur.SHOULD : BooleanClause.Occur.MUST;
+        BooleanQuery.Builder builder = NewBooleanQuery();
+        foreach (Query group in positionGroups)
+        {
+            builder.Add(group, occur);
+        }
+
+        return builder.Build();
     }
 
     protected override Query GetFuzzyQuery(string field, string termStr, float minSimilarity)

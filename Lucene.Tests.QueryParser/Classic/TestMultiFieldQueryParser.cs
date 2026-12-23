@@ -455,4 +455,47 @@ public class TestMultiFieldQueryParser : LuceneTestCase
         q = parser.Parse("guinea pig");
         AssertEquals("(b:guinea t:guinea) (b:pig t:pig)", q.ToString());
     }
+
+    /// <summary>
+    /// When several terms reach a single GetFieldQuery(null, text, quoted) call because the analyzer
+    /// alone splits the text into more than one token (no real whitespace at the grammar level), the
+    /// default operator must still be honored between those term positions, per this class's own
+    /// javadoc ("all the query's terms must appear" under AND_OPERATOR). Uses MockAnalyzer with
+    /// MockTokenizer.SIMPLE (splits on any non-letter character, including '-').
+    /// </summary>
+    public virtual void TestDefaultOperatorAppliesAcrossAnalyzerSplitTermPositions()
+    {
+        MultiFieldQueryParser parser = new MultiFieldQueryParser(new string[] { "field1", "field2" }, new MockAnalyzer(Random(), MockTokenizer.SIMPLE, true));
+        // No real whitespace at the grammar level: the escaped colon keeps this as one grammar
+        // TERM token; ClassicAnalyzer splits it into two analyzed terms.
+        string queryText = QueryParser.Escape("foo-bar");
+        parser.SetDefaultOperator(QueryParserBase.OR_OPERATOR);
+        AssertEquals("(field1:foo field2:foo) (field1:bar field2:bar)", parser.Parse(queryText).ToString());
+        parser.SetDefaultOperator(QueryParserBase.AND_OPERATOR);
+        AssertEquals("+(field1:foo field2:foo) +(field1:bar field2:bar)", parser.Parse(queryText).ToString());
+    }
+
+    /// <summary>
+    /// Same scenario with a per-field boost, to confirm the boost survives inside each group.
+    /// </summary>
+    public virtual void TestDefaultOperatorAppliesAcrossAnalyzerSplitTermPositionsWithBoost()
+    {
+        MultiFieldQueryParser parser = new MultiFieldQueryParser(new string[] { "field1", "field2" }, new MockAnalyzer(Random(), MockTokenizer.SIMPLE, true), new Dictionary<string, float> { { "field1", 2.0F } });
+        string queryText = QueryParser.Escape("foo-bar");
+        parser.SetDefaultOperator(QueryParserBase.AND_OPERATOR);
+        AssertEquals("+((field1:foo)^2.0 field2:foo) +((field1:bar)^2.0 field2:bar)", parser.Parse(queryText).ToString());
+    }
+
+    public virtual void TestDefaultOperatorAppliesStopwordNextToTerm()
+    {
+        MultiFieldQueryParser parser = new MultiFieldQueryParser(new string[] { "field1", "field2" }, new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, true, MockTokenFilter.ENGLISH_STOPSET));
+        parser.SetDefaultOperator(QueryParserBase.AND_OPERATOR);
+        string expected = "+(field1:foo field2:foo) +(field1:bar field2:bar)";
+        // Baseline
+        AssertEquals(expected, parser.Parse("+foo bar").ToString());
+        // The issue: "the" is dropped by the analyzer, so "bar the" reaches GetFieldQuery as one chunk
+        // that analyzes to a single term, hence in getMultiFieldQuery maxTerms = 1 and we are back
+        // to addMultiTermClauses issue where default operator is ignored
+        AssertEquals(expected, parser.Parse("+foo bar the").ToString());
+    }
 }

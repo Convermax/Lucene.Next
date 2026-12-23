@@ -639,20 +639,20 @@ public class TestQueryParser : QueryParserTestBase
         AssertQueryEquals("NOT (guinea pig)", a, "-(((+guinea +pig) cavy))");
         AssertQueryEquals("(guinea pig)^2", a, "(((+guinea +pig) cavy))^2.0");
         AssertQueryEquals("field:(guinea pig)", a, "((+guinea +pig) cavy)");
-        AssertQueryEquals("+small guinea pig", a, "+small ((+guinea +pig) cavy)");
-        AssertQueryEquals("-small guinea pig", a, "-small ((+guinea +pig) cavy)");
-        AssertQueryEquals("!small guinea pig", a, "-small ((+guinea +pig) cavy)");
-        AssertQueryEquals("NOT small guinea pig", a, "-small ((+guinea +pig) cavy)");
-        AssertQueryEquals("small* guinea pig", a, "small* ((+guinea +pig) cavy)");
-        AssertQueryEquals("small? guinea pig", a, "small? ((+guinea +pig) cavy)");
-        AssertQueryEquals("\"small\" guinea pig", a, "small ((+guinea +pig) cavy)");
-        AssertQueryEquals("guinea pig +running", a, "((+guinea +pig) cavy) +running");
-        AssertQueryEquals("guinea pig -running", a, "((+guinea +pig) cavy) -running");
-        AssertQueryEquals("guinea pig !running", a, "((+guinea +pig) cavy) -running");
-        AssertQueryEquals("guinea pig NOT running", a, "((+guinea +pig) cavy) -running");
-        AssertQueryEquals("guinea pig running*", a, "((+guinea +pig) cavy) running*");
-        AssertQueryEquals("guinea pig running?", a, "((+guinea +pig) cavy) running?");
-        AssertQueryEquals("guinea pig \"running\"", a, "((+guinea +pig) cavy) running");
+        AssertQueryEquals("+small guinea pig", a, "+small (((+guinea +pig) cavy))");
+        AssertQueryEquals("-small guinea pig", a, "-small (((+guinea +pig) cavy))");
+        AssertQueryEquals("!small guinea pig", a, "-small (((+guinea +pig) cavy))");
+        AssertQueryEquals("NOT small guinea pig", a, "-small (((+guinea +pig) cavy))");
+        AssertQueryEquals("small* guinea pig", a, "small* (((+guinea +pig) cavy))");
+        AssertQueryEquals("small? guinea pig", a, "small? (((+guinea +pig) cavy))");
+        AssertQueryEquals("\"small\" guinea pig", a, "small (((+guinea +pig) cavy))");
+        AssertQueryEquals("guinea pig +running", a, "(((+guinea +pig) cavy)) +running");
+        AssertQueryEquals("guinea pig -running", a, "(((+guinea +pig) cavy)) -running");
+        AssertQueryEquals("guinea pig !running", a, "(((+guinea +pig) cavy)) -running");
+        AssertQueryEquals("guinea pig NOT running", a, "(((+guinea +pig) cavy)) -running");
+        AssertQueryEquals("guinea pig running*", a, "(((+guinea +pig) cavy)) running*");
+        AssertQueryEquals("guinea pig running?", a, "(((+guinea +pig) cavy)) running?");
+        AssertQueryEquals("guinea pig \"running\"", a, "(((+guinea +pig) cavy)) running");
         AssertQueryEquals("\"guinea pig\"~2", a, "\"guinea pig\" cavy");
         AssertQueryEquals("field:\"guinea pig\"", a, "\"guinea pig\" cavy");
         splitOnWhitespace = oldSplitOnWhitespace;
@@ -792,8 +792,8 @@ public class TestQueryParser : QueryParserTestBase
         parser.SetAllowLeadingWildcard(true);
         AssertEquals("*bersetzung uber*ung", parser.Parse("*bersetzung über*ung").ToString(FIELD));
         parser.SetAllowLeadingWildcard(false);
-        AssertEquals("motley crue motl?* cru?", parser.Parse("Mötley Crüe Mötl?* Crü?").ToString(FIELD));
-        AssertEquals("renee zellweger ren?? zellw?ger", parser.Parse("Renée Zellweger Ren?? Zellw?ger").ToString(FIELD));
+        AssertEquals("(motley crue) motl?* cru?", parser.Parse("Mötley Crüe Mötl?* Crü?").ToString(FIELD));
+        AssertEquals("(renee zellweger) ren?? zellw?ger", parser.Parse("Renée Zellweger Ren?? Zellw?ger").ToString(FIELD));
     }
 
     public virtual void TestPrefixQuery()
@@ -801,7 +801,7 @@ public class TestQueryParser : QueryParserTestBase
         Analyzer a = new ASCIIAnalyzer();
         QueryParser parser = new QueryParser(FIELD, a);
         AssertEquals("ubersetzung ubersetz*", parser.Parse("übersetzung übersetz*").ToString(FIELD));
-        AssertEquals("motley crue motl* cru*", parser.Parse("Mötley Crüe Mötl* crü*").ToString(FIELD));
+        AssertEquals("(motley crue) motl* cru*", parser.Parse("Mötley Crüe Mötl* crü*").ToString(FIELD));
         AssertEquals("rene? zellw*", parser.Parse("René? Zellw*").ToString(FIELD));
     }
 
@@ -818,8 +818,8 @@ public class TestQueryParser : QueryParserTestBase
         Analyzer a = new ASCIIAnalyzer();
         QueryParser parser = new QueryParser(FIELD, a);
         AssertEquals("ubersetzung ubersetzung~1", parser.Parse("Übersetzung Übersetzung~0.9").ToString(FIELD));
-        AssertEquals("motley crue motley~1 crue~2", parser.Parse("Mötley Crüe Mötley~0.75 Crüe~0.5").ToString(FIELD));
-        AssertEquals("renee zellweger renee~0 zellweger~2", parser.Parse("Renée Zellweger Renée~0.9 Zellweger~").ToString(FIELD));
+        AssertEquals("(motley crue) motley~1 crue~2", parser.Parse("Mötley Crüe Mötley~0.75 Crüe~0.5").ToString(FIELD));
+        AssertEquals("(renee zellweger) renee~0 zellweger~2", parser.Parse("Renée Zellweger Renée~0.9 Zellweger~").ToString(FIELD));
     }
 
     internal sealed class FoldingFilter : TokenFilter
@@ -932,5 +932,15 @@ public class TestQueryParser : QueryParserTestBase
         {
             return false;
         }
+    }
+
+    protected override string MultiTermGroup(string str)
+    {
+        return "(" + str + ")";
+    }
+
+    protected override string MultiTermGroupDAO(string str)
+    {
+        return "+(" + str + ")";
     }
 }

@@ -868,7 +868,7 @@ public class QueryParser : QueryParserBase, QueryParserConstants
         if (splitOnWhitespace == false)
         {
             firstQuery = GetFieldQuery(field, DiscardEscapeChar(text.image), false);
-            AddMultiTermClauses(clauses, firstQuery);
+            AddClause(clauses, CONJ_NONE, MOD_NONE, firstQuery);
         }
 
         {

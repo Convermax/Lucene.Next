@@ -529,11 +529,16 @@ public abstract class QueryParserTestBase : LuceneTestCase
         AssertQueryEquals("{ a TO z }^2.0", null, "({a TO z})^2.0");
         AssertQueryEquals("[ a TO z] OR bar", null, "[a TO z] bar");
         AssertQueryEquals("[ a TO z] AND bar", null, "+[a TO z] +bar");
-        AssertQueryEquals("( bar blar { a TO z}) ", null, "bar blar {a TO z}");
-        AssertQueryEquals("gack ( bar blar { a TO z}) ", null, "gack (bar blar {a TO z})");
+        AssertQueryEquals("( bar blar { a TO z}) ", null, MultiTermGroup("bar blar") + " {a TO z}");
+        AssertQueryEquals("gack ( bar blar { a TO z}) ", null, "gack (" + MultiTermGroup("bar blar") + " {a TO z})");
         AssertQueryEquals("[* TO Z]", null, "[* TO z]");
         AssertQueryEquals("[A TO *]", null, "[a TO *]");
         AssertQueryEquals("[* TO *]", null, "[* TO *]");
+    }
+
+    protected virtual string MultiTermGroup(string str)
+    {
+        return str;
     }
 
     public virtual void TestRangeWithPhrase()
@@ -788,9 +793,14 @@ public abstract class QueryParserTestBase : LuceneTestCase
     {
         AssertQueryEqualsDOA("term term term", null, "+term +term +term");
         AssertQueryEqualsDOA("term +term term", null, "+term +term +term");
-        AssertQueryEqualsDOA("term term +term", null, "+term +term +term");
+        AssertQueryEqualsDOA("term term +term", null, MultiTermGroupDAO("+term +term") + " +term");
         AssertQueryEqualsDOA("term +term +term", null, "+term +term +term");
-        AssertQueryEqualsDOA("-term term term", null, "-term +term +term");
+        AssertQueryEqualsDOA("-term term term", null, "-term " + MultiTermGroupDAO("+term +term"));
+    }
+
+    protected virtual string MultiTermGroupDAO(string str)
+    {
+        return str;
     }
 
     public virtual void TestBoost()
