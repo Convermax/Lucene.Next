@@ -13,6 +13,7 @@ using Lucene.Util.Quantization;
 using static Lucene.Util.Quantization.QuantizedByteVectorValues;
 using Lucene.Codecs.Hnsw;
 using Lucene.Util.Hnsw;
+using static Lucene.Codecs.Hnsw.FlatVectorsWriter;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -234,6 +235,151 @@ public class TestLucene104HnswScalarQuantizedVectorsFormat : BaseKnnVectorsForma
                     AssertEquals(3, offHeap.Count);
                 }
             }
+        }
+    }
+
+    /// <summary>
+    /// Verifies where merging gets the quantized scorer supplier used to build the HNSW graph: from
+    /// query data the flat writer prepared ({@link
+    /// Lucene104ScalarQuantizedVectorsWriter#mergeOneFlatVectorFieldForMergeScorer}) for asymmetric
+    /// encodings, otherwise from {@link
+    /// Lucene104ScalarQuantizedVectorsReader#getRandomVectorScorerSupplierForMerge}.
+    /// </summary>
+    public virtual void TestMergeScorer()
+    {
+        int dim = 8;
+
+        foreach (ScalarEncoding scalarEncoding in Enum.GetValues<ScalarEncoding>())
+        {
+            foreach (VectorEncoding vectorEncoding in Enum.GetValues<VectorEncoding>())
+            {
+                if (vectorEncoding.IsFloatingPoint() == false)
+                { // not applicable for BYTE
+                    continue;
+                }
+
+                MergeScorerCounts counts = new MergeScorerCounts();
+                Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(new MergeScorerCountingFormat(scalarEncoding, counts))).SetMergeScheduler(new SerialMergeScheduler()).SetMergePolicy(NoMergePolicy.INSTANCE); // no merges while indexing
+
+                using (Lucene.Store.Directory dir = NewDirectory())
+                using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, config))
+                {
+                    for (int i = 0; i < 2; i++)
+                    {
+                        Lucene.Document.Document document = new Lucene.Document.Document();
+
+                        IndexableField field = vectorEncoding switch
+                        {
+                            VectorEncoding.BYTE => throw new InvalidOperationException("not expected to run for byte vectors"),
+                            VectorEncoding.FLOAT16 => new KnnFloat16VectorField("v", RandomNormalizedFloat16Vector(dim), DOT_PRODUCT),
+                            VectorEncoding.FLOAT32 => new KnnFloatVectorField("v", RandomNormalizedVector(dim), DOT_PRODUCT)
+                        };
+                        document.Add(field);
+
+                        w.AddDocument(document);
+                        w.Commit();
+                    }
+
+                    string fields = vectorEncoding + " x " + scalarEncoding;
+                    string preparedMessage = fields + ": merge scorer data prepared by mergeOneFlatVectorFieldForMergeScorer";
+                    string fromReaderMessage = fields + ": calls to getRandomVectorScorerSupplierForMerge";
+
+                    // the merge scorer is only requested during merges, never on flush
+                    AssertEquals(preparedMessage + " before merge", 0, counts.prepared.Get());
+                    AssertEquals(fromReaderMessage + " before merge", 0, counts.fromReader.Get());
+
+                    w.GetConfig().SetMergePolicy(new TieredMergePolicy());
+                    w.ForceMerge(1);
+
+                    // asymmetric encodings get their merge scorer from query data the flat writer prepared
+                    // while merging; symmetric encodings ask the merged reader for it
+                    bool expectPrepared = scalarEncoding.IsAsymmetric();
+                    AssertEquals(preparedMessage, expectPrepared ? 1 : 0, counts.prepared.Get());
+                    AssertEquals(fromReaderMessage, expectPrepared ? 0 : 1, counts.fromReader.Get());
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Counts how merges obtained the scorer supplier used to build the HNSW graph.
+    /// </summary>
+    private sealed class MergeScorerCounts
+    {
+        /// <summary>
+        /// Non-null {@link MergeScorerData} returned by the flat writer while merging a field.
+        /// </summary>
+        internal readonly AtomicInt32 prepared = new AtomicInt32();
+
+        /// <summary>
+        /// Calls to {@link Lucene104ScalarQuantizedVectorsReader#getRandomVectorScorerSupplierForMerge}.
+        /// </summary>
+        internal readonly AtomicInt32 fromReader = new AtomicInt32();
+    }
+
+    /// <summary>
+    /// Same as {@link Lucene104HnswScalarQuantizedVectorsFormat}, except that merges use a flat writer
+    /// and reader that record in {@link MergeScorerCounts} where the merge scorer came from. Keeps the
+    /// parent's name so that segments are still read back via SPI with the regular format.
+    /// </summary>
+    private sealed class MergeScorerCountingFormat : Lucene104HnswScalarQuantizedVectorsFormat
+    {
+        private readonly FlatVectorsFormat flatVectorsFormat;
+
+        internal MergeScorerCountingFormat(ScalarEncoding encoding, MergeScorerCounts counts) : base(encoding, Lucene99HnswVectorsFormat.DEFAULT_MAX_CONN, Lucene99HnswVectorsFormat.DEFAULT_BEAM_WIDTH, 1, null, 0)
+        {
+            // tinySegmentsThreshold=0 so a graph (and hence the merge scorer) is always built
+            FlatVectorsFormat @delegate = new Lucene104ScalarQuantizedVectorsFormat(encoding);
+            FlatVectorsFormat rawVectorsFormat = new Lucene99FlatVectorsFormat(FlatVectorScorerUtil.GetLucene99FlatVectorsScorer());
+            Lucene104ScalarQuantizedVectorScorer scorer = new Lucene104ScalarQuantizedVectorScorer(FlatVectorScorerUtil.GetLucene99FlatVectorsScorer());
+
+            this.flatVectorsFormat = new AnonymousFlatVectorsFormat(encoding, rawVectorsFormat, scorer, counts, @delegate);
+        }
+
+        private sealed class AnonymousFlatVectorsFormat(ScalarEncoding encoding, FlatVectorsFormat rawVectorsFormat, Lucene104ScalarQuantizedVectorScorer scorer, MergeScorerCounts counts, FlatVectorsFormat @delegate) : FlatVectorsFormat(@delegate.GetName())
+        {
+            public override FlatVectorsWriter FieldsWriter(SegmentWriteState state)
+            {
+                return new AnonymousLucene104ScalarQuantizedVectorsWriter(counts, state, encoding, rawVectorsFormat, scorer);
+            }
+
+            private sealed class AnonymousLucene104ScalarQuantizedVectorsWriter(MergeScorerCounts counts, SegmentWriteState state, ScalarEncoding encoding, FlatVectorsFormat rawVectorsFormat, Lucene104ScalarQuantizedVectorScorer scorer) : Lucene104ScalarQuantizedVectorsWriter(state, encoding, rawVectorsFormat.FieldsWriter(state), scorer)
+            {
+                public override MergeScorerData MergeOneFlatVectorFieldForMergeScorer(FieldInfo fieldInfo, MergeState mergeState, IntPredicate needsMergeScorer)
+                {
+                    MergeScorerData prepared = base.MergeOneFlatVectorFieldForMergeScorer(fieldInfo, mergeState, needsMergeScorer);
+                    if (prepared != null)
+                    {
+                        counts.prepared.IncrementAndGet();
+                    }
+
+                    return prepared;
+                }
+            }
+
+            public override FlatVectorsReader FieldsReader(SegmentReadState state)
+            {
+                return new AnonymousLucene104ScalarQuantizedVectorsReader(counts, state, rawVectorsFormat, scorer);
+            }
+
+            private sealed class AnonymousLucene104ScalarQuantizedVectorsReader(MergeScorerCounts counts, SegmentReadState state, FlatVectorsFormat rawVectorsFormat, Lucene104ScalarQuantizedVectorScorer scorer) : Lucene104ScalarQuantizedVectorsReader(state, rawVectorsFormat.FieldsReader(state), scorer)
+            {
+                public override CloseableRandomVectorScorerSupplier GetRandomVectorScorerSupplierForMerge(FieldInfo fieldInfo, SegmentWriteState segmentWriteState)
+                {
+                    counts.fromReader.IncrementAndGet();
+                    return base.GetRandomVectorScorerSupplierForMerge(fieldInfo, segmentWriteState);
+                }
+            }
+
+            public override int GetMaxDimensions(string fieldName)
+            {
+                return @delegate.GetMaxDimensions(fieldName);
+            }
+        }
+
+        public override KnnVectorsWriter FieldsWriter(SegmentWriteState state)
+        {
+            return new Lucene99HnswVectorsWriter(state, Lucene99HnswVectorsFormat.DEFAULT_MAX_CONN, Lucene99HnswVectorsFormat.DEFAULT_BEAM_WIDTH, flatVectorsFormat, flatVectorsFormat.FieldsWriter(state), 1, null, 0);
         }
     }
 

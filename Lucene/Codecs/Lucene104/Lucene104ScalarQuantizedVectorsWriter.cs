@@ -267,10 +267,10 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
             segmentWriteState.infoStream.Message(QUANTIZED_VECTOR_COMPONENT, "Vectors' count:" + vectorCount);
         }
 
-        // Only asymmetric encodings have query-side records, and only FLOAT32 fields score graphs with
-        // them. FLOAT16 fields use fp16 vectors. The predicate sees vectorCount before deletions, so it
-        // can request data even when the merged field is too small to build a graph.
-        bool prepareQueryData = encoding.IsAsymmetric() && fieldInfo.GetVectorEncoding() == VectorEncoding.FLOAT32 && needsMergeScorer(vectorCount);
+        // Only asymmetric encodings have query-side records, and both FLOAT16 and FLOAT32 fields
+        // score graphs with them. The predicate sees vectorCount before deletions, so it can
+        // request data even when the merged field is too small to build a graph.
+        bool prepareQueryData = encoding.IsAsymmetric() && fieldInfo.GetVectorEncoding().IsFloatingPoint() && needsMergeScorer(vectorCount);
         long vectorDataOffset = vectorData.AlignFilePointer(sizeof(float));
         DocsWithFieldSet docsWithField;
         MergeScorerData mergeScorerData = null;

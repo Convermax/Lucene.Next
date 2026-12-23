@@ -414,7 +414,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
             }));
         }
 
-        FloatVectorValues floatVectorValues = GetFloatVectorValues(fieldInfo.name);
+        FloatVectorValues floatVectorValues = fieldInfo.GetVectorEncoding() == VectorEncoding.FLOAT16 ? new Lucene104ScalarQuantizedVectorsWriter.Float16AsFloatVectorValues(GetFloat16VectorValues(fieldInfo.name)) : GetFloatVectorValues(fieldInfo.name);
         if (fieldInfo.GetVectorSimilarityFunction() == VectorSimilarityFunction.COSINE)
         {
             // the index side of this segment was quantized from normalized vectors, the query side must
