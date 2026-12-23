@@ -34,7 +34,7 @@ public sealed class FloatPoint : Lucene.Document.Field
     /// </summary>
     public static float NextUp(float f)
     {
-        if (FloatUtils.FloatToIntBits(f) == 0x80000000)
+        if (FloatUtils.FloatToIntBits(f) == int.MinValue)
         {
             // -0f
             return +0F;
