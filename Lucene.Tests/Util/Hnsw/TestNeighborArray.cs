@@ -416,6 +416,75 @@ public class TestNeighborArray : LuceneTestCase
         AssertNodesEqual(new int[] { 0, 2, 1, 3 }, neighbors);
     }
 
+    public virtual void TestAddAndEnsureDiversityNoOverflow()
+    {
+        NeighborArray neighbors = new NeighborArray(3, true);
+
+        float[][] values = new float[][] { new float[] { 1.0F, 0F }, new float[] { 0.9F, 0F }, new float[] { 0.8F, 0F } };
+        Vector2dScorer scorer = new Vector2dScorer(values);
+
+        neighbors.AddAndEnsureDiversity(1, scorer.Base(1), 0, scorer);
+        neighbors.AddAndEnsureDiversity(2, scorer.Base(2), 0, scorer);
+
+        // both nodes fit within capacity, no eviction
+        AssertEquals(2, neighbors.Size());
+        AssertScoresEqual(new float[] { scorer.Base(1), scorer.Base(2) }, neighbors);
+        AssertNodesEqual(new int[] { 1, 2 }, neighbors);
+    }
+
+    public virtual void TestAddAndEnsureDiversityRemoveUncheckNode()
+    {
+        NeighborArray neighbors = new NeighborArray(3, true);
+
+        float[][] values = new float[][] { new float[] { 1.0F, 0F }, new float[] { 0.9F, 0F }, new float[] { 0.8F, 0F }, new float[] { 1.5F, 0F } };
+        Vector2dScorer scorer = new Vector2dScorer(values);
+
+        neighbors.AddOutOfOrder(1, scorer.Base(1));
+        neighbors.AddOutOfOrder(2, scorer.Base(2));
+        neighbors.AddAndEnsureDiversity(3, scorer.Base(3), 0, scorer);
+
+        // 2 is closer to 1 than to 0, so it is excluded as non-diverse; 3 survives
+        AssertEquals(2, neighbors.Size());
+        AssertScoresEqual(new float[] { scorer.Base(1), scorer.Base(3) }, neighbors);
+        AssertNodesEqual(new int[] { 1, 3 }, neighbors);
+    }
+
+    public virtual void TestAddAndEnsureDiversityRemoveCheckNode()
+    {
+        NeighborArray neighbors = new NeighborArray(4, true);
+
+        float[][] values = new float[][] { new float[] { 1.0F, 0F }, new float[] { 0.9F, 0F }, new float[] { 1.5F, 0F }, new float[] { 0.45F, 0F }, new float[] { 1.2F, 0F } };
+        Vector2dScorer scorer = new Vector2dScorer(values);
+
+        // addInOrder marks nodes as checked before the diversity scan runs
+        neighbors.AddInOrder(1, scorer.Base(1));
+        neighbors.AddInOrder(2, scorer.Base(2));
+        neighbors.AddInOrder(3, scorer.Base(3));
+        neighbors.AddAndEnsureDiversity(4, scorer.Base(4), 0, scorer);
+
+        // 2 is closer to 4 than to 0, so it is excluded as non-diverse; 3 survives
+        AssertEquals(3, neighbors.Size());
+        AssertScoresEqual(new float[] { scorer.Base(1), scorer.Base(4), scorer.Base(3) }, neighbors);
+        AssertNodesEqual(new int[] { 1, 4, 3 }, neighbors);
+    }
+
+    public virtual void TestAddAndEnsureDiversityFallback()
+    {
+        NeighborArray neighbors = new NeighborArray(3, true);
+
+        float[][] values = new float[][] { new float[] { 0F, 0F }, new float[] { 0.1F, 0F }, new float[] { 0F, 0.4F }, new float[] { -0.2F, 0F } };
+        Vector2dScorer scorer = new Vector2dScorer(values);
+
+        neighbors.AddInOrder(1, scorer.Base(1));
+        neighbors.AddInOrder(2, scorer.Base(2));
+        neighbors.AddAndEnsureDiversity(3, scorer.Base(3), 0, scorer);
+
+        // no node covers any other, so the fallback drops the worst base score (2)
+        AssertEquals(2, neighbors.Size());
+        AssertScoresEqual(new float[] { scorer.Base(1), scorer.Base(3) }, neighbors);
+        AssertNodesEqual(new int[] { 1, 3 }, neighbors);
+    }
+
     private void AssertScoresEqual(float[] scores, NeighborArray neighbors)
     {
         for (int i = 0; i < scores.Length; i++)
@@ -469,6 +538,45 @@ public class TestNeighborArray : LuceneTestCase
             {
                 return score(node);
             }
+        }
+    }
+
+    internal class Vector2dScorer : UpdateableRandomVectorScorer
+    {
+        private readonly float[][] points;
+        private int current;
+
+        internal Vector2dScorer(params float[][] points)
+        {
+            this.points = points;
+        }
+
+        /// <summary>
+        /// Similarity from node 0 (the base) to node {@code i}.
+        /// </summary>
+        internal virtual float Base(int i)
+        {
+            return Score(points[0], points[i]);
+        }
+
+        private float Score(float[] a, float[] b)
+        {
+            return 1.0F - (Math.Abs(a[0] - b[0]) + Math.Abs(a[1] - b[1]));
+        }
+
+        public virtual void SetScoringOrdinal(int node)
+        {
+            current = node;
+        }
+
+        public virtual float Score(int node)
+        {
+            return Score(points[current], points[node]);
+        }
+
+        public virtual int MaxOrd()
+        {
+            return points.Length;
         }
     }
 }
