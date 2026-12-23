@@ -6,15 +6,16 @@ using Lucene.Document;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Store;
+using Lucene.Util;
 using Directory = System.IO.Directory;
 using Field = Lucene.Document.Field;
 
 // Uses an index the way a server does: many threads, operations that fail, readers reopened again and again, commits that must last.
 // Each check exists because it once failed. Takes about a minute and a half; exit code 1 when a check fails.
-// usage: dotnet run --project tools/port/writer-check -c Release -- [locks|readers|documents|rejected|cache|commits|failures|disk]...
+// usage: dotnet run --project tools/port/writer-check -c Release -- [locks|readers|documents|rejected|cache|commits|failures|refused|disk]...
 string root = Directory.CreateTempSubdirectory("writer-check-").FullName;
 int failed = 0;
-(string Name, Action Run)[] checks = [("locks", Locks), ("readers", Readers), ("documents", Documents), ("rejected", Rejected), ("cache", Cache), ("commits", Commits), ("failures", Failures), ("disk", Disk)];
+(string Name, Action Run)[] checks = [("locks", Locks), ("readers", Readers), ("documents", Documents), ("rejected", Rejected), ("cache", Cache), ("commits", Commits), ("failures", Failures), ("refused", Refused), ("disk", Disk)];
 Console.WriteLine($"Lucene {typeof(IndexWriter).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion} on .NET {Environment.Version}");
 foreach (string unknown in args.Except(checks.Select(c => c.Name))) { Console.WriteLine($"unknown check: {unknown}"); return 2; }
 foreach ((string name, Action run) in checks) if (args.Length == 0 || args.Contains(name)) run();
@@ -44,6 +45,16 @@ void Locks()
         });
     });
     Report("locks", errors.Total == 0, $"{errors.Total} errors in 32000 locks and 320 writers", errors);
+
+    foreach (LockFactory factory in new LockFactory[] { NativeFSLockFactory.INSTANCE, SimpleFSLockFactory.INSTANCE })
+    {
+        using FSDirectory directory = FSDirectory.Open(new DirectoryInfo(Path.Combine(root, factory.GetType().Name)), factory);
+        IndexWriter first = new(directory, Config());
+        bool refused = false;
+        try { new IndexWriter(directory, Config()).Dispose(); } catch (LockObtainFailedException) { refused = true; }
+        errors.Catch(first.Dispose);
+        Report("locks", refused, $"{factory.GetType().Name} {(refused ? "refuses" : "allows")} a second writer");
+    }
 }
 
 // A reader reopened again and again while one large segment stays the same.
@@ -149,7 +160,7 @@ void Cache()
     using ByteBuffersDirectory directory = new();
     using (IndexWriter writer = new(directory, Config()))
     {
-        for (int i = 0; i < 30_000; i++) { Document document = []; document.Add(new IntPoint("n", i)); writer.AddDocument(document); }
+        for (int i = 0; i < 30_000; i++) { Document document = []; document.Add(new IntPoint("n", i)); document.Add(new StringField("s", (i % 100).ToString(), Field.Store.NO)); writer.AddDocument(document); }
         writer.ForceMerge(1);
     }
     using DirectoryReader reader = DirectoryReader.Open(directory);
@@ -167,6 +178,11 @@ void Cache()
         if (i > 60) smallest = Math.Min(smallest, cache.GetCacheSize());
     }
     Report("cache", smallest > 25 && wrong == 0, $"never below {smallest} of 50 entries once full, {wrong} wrong counts");
+
+    long before = cache.GetHitCount();
+    for (int i = 0; i < 10; i++) searcher.Search(new BooleanQuery.Builder().Add(new TermInSetQuery("s", [.. Enumerable.Range(0, 40).Select(term => new BytesRef(term.ToString()))]), BooleanClause.Occur.FILTER).Build(), 1);
+    long hits = cache.GetHitCount() - before;
+    Report("cache", hits == 9, $"{hits} of 9 repeated sets of terms came from the cache");
 }
 
 // Commits whose small merges take longer than the writer is told to wait.
@@ -207,6 +223,31 @@ void Failures()
         });
         Report("failures", found == 20, $"{found} of 20 documents after a commit whose {operation} failed", errors);
     }
+}
+
+// Merging while Windows denies the deletion of the old files. The writer has to go on and delete them later.
+void Refused()
+{
+    DirectoryInfo folder = new(Path.Combine(root, "refused"));
+    using FSDirectory directory = FSDirectory.Open(folder);
+    Errors errors = new();
+    int found = 0, left = 0;
+    errors.Catch(() =>
+    {
+        IndexWriter writer = new(directory, Config());
+        for (int i = 0; i < 4; i++) { Add(writer, i.ToString()); writer.Commit(); }
+        FileInfo[] old = folder.GetFiles("_*");
+        foreach (FileInfo file in old) file.IsReadOnly = true;
+        writer.ForceMerge(1);
+        writer.Commit();
+        foreach (FileInfo file in old.Where(file => File.Exists(file.FullName))) new FileInfo(file.FullName).IsReadOnly = false;
+        Add(writer, "4");
+        writer.Dispose();
+        found = Count(directory);
+        left = old.Count(file => File.Exists(file.FullName));
+    });
+    foreach (FileInfo file in folder.GetFiles()) file.IsReadOnly = false;
+    Report("refused", found == 5 && left == 0, $"{found} of 5 documents, {left} old files left after their deletion was refused", errors);
 }
 
 // The kernel counts the flushes of every disk. None means that a power failure loses what was committed.
