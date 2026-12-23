@@ -86,7 +86,7 @@ public class DummyAssert
         
         foreach (var key in a.Keys)
         {
-            Assert.True(EqualityComparer<TV>.Default.Equals(a[key], b[key]));
+            Assert.True(SameValue(a[key], b[key]), $"{key}");
         }
     }
     public static void AssertEquals<TK, TV>(string message, IDictionary<TK, TV> a, IDictionary<TK, TV> b, IDictionary<TK, TV> dummy = default)
@@ -99,9 +99,12 @@ public class DummyAssert
         Assert.Empty(a.Keys.Except(b.Keys));
         foreach (var key in a.Keys)
         {
-            Assert.True(a[key].Equals(b[key]));
+            Assert.True(SameValue(a[key], b[key]), $"{key}");
         }
     }
+    // Java's lists are equal when what they hold is.
+    private static bool SameValue(object a, object b) => Equals(a, b)
+        || a is System.Collections.IList and not Array && b is System.Collections.IList and not Array && ((System.Collections.IList)a).Cast<object>().SequenceEqual(((System.Collections.IList)b).Cast<object>());
     public static void AssertEquals<T>(ISet<T> a, ISet<T> b)
         where T : class
     {

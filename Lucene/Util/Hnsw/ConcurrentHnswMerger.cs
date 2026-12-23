@@ -50,96 +50,25 @@ public class ConcurrentHnswMerger : IncrementalHnswGraphMerger
 
     protected override HnswBuilder CreateBuilder(KnnVectorValues mergedVectorValues, int maxOrd)
     {
-        OnHeapHnswGraph graph;
-        Lucene.Util.BitSet initializedNodes = null;
-        InitializedHnswGraphBuilder.PrunedGraph prunedGraph = null;
-
         if (largestGraphReader == null)
         {
-            graph = new OnHeapHnswGraph(M, maxOrd);
+            return new HnswConcurrentMergeBuilder(taskExecutor, numWorker, scorerSupplier, beamWidth, new OnHeapHnswGraph(M, maxOrd), null);
         }
-        else
+        HnswGraph[] graphs = OrderGraphReaders();
+        Lucene.Util.BitSet initializedNodes = new FixedBitSet(maxOrd);
+        int[][] ordMaps = GetNewOrdMapping(mergedVectorValues, initializedNodes);
+        // only prune the base graph here: if it had deletes, the builder repairs it with all workers
+        InitializedHnswGraphBuilder.PrunedGraph prunedGraph = InitializedHnswGraphBuilder.PruneGraph(scorerSupplier, beamWidth, graphs[0], ordMaps[0], maxOrd, abortCheck);
+        // the remaining graphs have no deletions; join them into the base graph rather than inserting
+        // their nodes from scratch. Each call to getGraph returns a new instance, which is how every
+        // worker gets its own.
+        IList<IOSupplier<HnswGraph>> otherGraphs = new List<IOSupplier<HnswGraph>>(graphs.Length - 1);
+        for (int i = 1; i < graphReaders.Count; i++)
         {
-            KnnVectorsReader initReader = largestGraphReader.reader;
-            MergeState.DocMap initDocMap = largestGraphReader.initDocMap;
-            int initGraphSize = largestGraphReader.graphSize;
-            HnswGraph initializerGraph = ((HnswGraphProvider)(initReader)).GetGraph(fieldInfo.name);
-            if (initializerGraph.Size() == 0)
-            {
-                graph = new OnHeapHnswGraph(M, maxOrd);
-            }
-            else
-            {
-                initializedNodes = new FixedBitSet(maxOrd);
-                int[] oldToNewOrdinalMap = GetNewOrdMapping(fieldInfo, initReader, initDocMap, initGraphSize, mergedVectorValues, initializedNodes);
-                InitializedHnswGraphBuilder.PrunedGraph result = InitializedHnswGraphBuilder.PruneGraph(scorerSupplier, beamWidth, initializerGraph, oldToNewOrdinalMap, maxOrd, abortCheck);
-                graph = result.Graph();
-                prunedGraph = result.hasDeletes ? result : null;
-            }
+            HnswGraphProvider provider = (HnswGraphProvider)graphReaders[i].reader;
+            otherGraphs.Add(() => provider.GetGraph(fieldInfo.name));
         }
 
-        return new HnswConcurrentMergeBuilder(taskExecutor, numWorker, scorerSupplier, beamWidth, graph, initializedNodes, prunedGraph);
-    }
-
-    /// <summary>
-    /// Creates a new mapping from old ordinals to new ordinals and returns the total number of vectors
-    /// in the newly merged segment.
-    /// </summary>
-    /// <param name = "mergedVectorValues">vector values in the merged segment</param>
-    /// <param name = "initializedNodes">track what nodes have been initialized</param>
-    /// <returns>the mapping from old ordinals to new ordinals</returns>
-    /// <exception cref = "IOException">If an error occurs while reading from the merge state</exception>
-    private static int[] GetNewOrdMapping(FieldInfo fieldInfo, KnnVectorsReader initReader, MergeState.DocMap initDocMap, int initGraphSize, KnnVectorValues mergedVectorValues, Lucene.Util.BitSet initializedNodes)
-    {
-        KnnVectorValues.DocIndexIterator initializerIterator = null;
-        switch (fieldInfo.GetVectorEncoding())
-        {
-            case VectorEncoding.BYTE:
-                initializerIterator = initReader.GetByteVectorValues(fieldInfo.name).GetEnumerator();
-                break;
-            case VectorEncoding.FLOAT16:
-                initializerIterator = initReader.GetFloat16VectorValues(fieldInfo.name).GetEnumerator();
-                break;
-            case VectorEncoding.FLOAT32:
-                initializerIterator = initReader.GetFloatVectorValues(fieldInfo.name).GetEnumerator();
-                break;
-        }
-
-        IntIntHashMap newIdToOldOrdinal = new IntIntHashMap(initGraphSize);
-        int maxNewDocID = -1;
-        for (int docId = initializerIterator.NextDoc(); docId != NO_MORE_DOCS; docId = initializerIterator.NextDoc())
-        {
-            int newId = initDocMap(docId);
-            if (newId == -1)
-            {
-                continue;
-            }
-
-            maxNewDocID = Math.Max(newId, maxNewDocID);
-            if (!(newIdToOldOrdinal.ContainsKey(newId) == false))
-                throw new InvalidOperationException("newIdToOldOrdinal.ContainsKey(newId)==false");
-            newIdToOldOrdinal.Put(newId, initializerIterator.Index());
-        }
-
-        if (maxNewDocID == -1)
-        {
-            return new int[0];
-        }
-
-        int[] oldToNewOrdinalMap = new int[initGraphSize];
-        DummyArrays.Fill(oldToNewOrdinalMap, -1);
-        KnnVectorValues.DocIndexIterator mergedVectorIterator = mergedVectorValues.GetEnumerator();
-        for (int newDocId = mergedVectorIterator.NextDoc(); newDocId <= maxNewDocID; newDocId = mergedVectorIterator.NextDoc())
-        {
-            int oldOrd = newIdToOldOrdinal.GetOrDefault(newDocId, -1);
-            if (oldOrd != -1)
-            {
-                int newOrd = mergedVectorIterator.Index();
-                initializedNodes.Set(newOrd);
-                oldToNewOrdinalMap[oldOrd] = newOrd;
-            }
-        }
-
-        return oldToNewOrdinalMap;
+        return new HnswConcurrentMergeBuilder(taskExecutor, numWorker, scorerSupplier, beamWidth, prunedGraph.Graph(), initializedNodes, prunedGraph.hasDeletes ? prunedGraph : null, otherGraphs, ArrayUtil.CopyOfSubArray(ordMaps, 1, ordMaps.Length));
     }
 }

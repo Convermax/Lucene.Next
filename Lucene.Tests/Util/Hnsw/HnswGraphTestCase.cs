@@ -1135,6 +1135,389 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() => builder.Build(size)));
     }
 
+    private static readonly int MERGE_DIM = 16;
+    private static readonly int MERGE_M = 16;
+    private static readonly int MERGE_BEAM_WIDTH = 100;
+    private static readonly string MERGE_FIELD = "vector";
+    private static readonly string MERGE_ID_FIELD = "id";
+
+    /// <summary>
+    /// The concurrent merger must reuse the structure of every graph without deletions, as the serial
+    /// merger does, rather than only the structure of the largest one. Rebuilding the other graphs
+    /// from scratch shows up as many more vector comparisons than the serial merge.
+    /// </summary>
+    public virtual void TestConcurrentMergeScoresAboutAsManyVectorsAsSerialMerge()
+    {
+        int[] segmentSizes = new int[] { TestUtil.NextInt(Random(), 1500, 2000), TestUtil.NextInt(Random(), 1000, 1500), TestUtil.NextInt(Random(), 500, 1000) };
+        IList<T> vectors = RandomVectors(DummyArrays.Stream(segmentSizes).Sum());
+        using (Lucene.Store.Directory dir = NewDirectory())
+        {
+            BuildMergeIndex(dir, vectors, segmentSizes, Set.Of<int>());
+            using (DirectoryReader reader = DirectoryReader.Open(dir))
+            {
+                MergeResult<T> serial = Merge(reader, vectors, 0);
+                MergeResult<T> concurrent = Merge(reader, vectors, TestUtil.NextInt(Random(), 1, 4));
+                string message = String.Format(Locale.ROOT, "serial merge scored {0} vectors, concurrent merge scored {1}", serial.scoreCount, concurrent.scoreCount);
+                if (VERBOSE)
+                {
+                    DummySystem.@out.Println(message);
+                }
+
+                AssertTrue(message, concurrent.scoreCount < serial.scoreCount * 1.25);
+            }
+        }
+    }
+
+    /// <summary>
+    /// With one worker the concurrent join inserts the same nodes in the same order, from the same
+    /// entry points, as the serial merger, so it must build exactly the same graph.
+    /// </summary>
+    public virtual void TestConcurrentMergeWithOneWorkerBuildsSameGraphAsSerialMerge()
+    {
+        int[] segmentSizes = new int[] { TestUtil.NextInt(Random(), 500, 1000), TestUtil.NextInt(Random(), 200, 500), TestUtil.NextInt(Random(), 50, 200) };
+        IList<T> vectors = RandomVectors(DummyArrays.Stream(segmentSizes).Sum());
+        using (Lucene.Store.Directory dir = NewDirectory())
+        {
+            BuildMergeIndex(dir, vectors, segmentSizes, Set.Of<int>());
+            using (DirectoryReader reader = DirectoryReader.Open(dir))
+            {
+                OnHeapHnswGraph serial = Merge(reader, vectors, 0).graph;
+                OnHeapHnswGraph concurrent = Merge(reader, vectors, 1).graph;
+                AssertEquals(serial.NumLevels(), concurrent.NumLevels());
+                AssertEquals(serial.EntryNode(), concurrent.EntryNode());
+                for (int level = 0; level < serial.NumLevels(); level++)
+                {
+                    AssertEquals(NeighborsByNode(serial, level), NeighborsByNode(concurrent, level));
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// The concurrent merge must not trade graph quality for its speed.
+    /// </summary>
+    public virtual void TestConcurrentMergeRecallComparableToSerialMerge()
+    {
+        int[] segmentSizes = new int[] { TestUtil.NextInt(Random(), 1000, 1500), TestUtil.NextInt(Random(), 500, 1000), TestUtil.NextInt(Random(), 200, 500), TestUtil.NextInt(Random(), 50, 200) };
+        IList<T> vectors = RandomVectors(DummyArrays.Stream(segmentSizes).Sum());
+        using (Lucene.Store.Directory dir = NewDirectory())
+        {
+            BuildMergeIndex(dir, vectors, segmentSizes, Set.Of<int>());
+            using (DirectoryReader reader = DirectoryReader.Open(dir))
+            {
+                MergeResult<T> serial = Merge(reader, vectors, 0);
+                MergeResult<T> concurrent = Merge(reader, vectors, TestUtil.NextInt(Random(), 2, 4));
+                AssertEquals(vectors.Count, concurrent.graph.Size());
+                AssertNoIsolatedNodes(concurrent.graph);
+                AssertRecallComparable(serial, concurrent);
+            }
+        }
+    }
+
+    /// <summary>
+    /// When the base graph has deletions, the concurrent merger repairs it with all workers before it
+    /// joins the other graphs into it.
+    /// </summary>
+    public virtual void TestConcurrentMergeRecallWithDeletesInBaseGraph()
+    {
+        int[] segmentSizes = new int[] { TestUtil.NextInt(Random(), 1500, 2000), TestUtil.NextInt(Random(), 500, 800), TestUtil.NextInt(Random(), 200, 400) };
+        IList<T> vectors = RandomVectors(DummyArrays.Stream(segmentSizes).Sum());
+        // a fifth of the largest segment: few enough for it to stay the base graph
+        HashSet<int> deleted = new HashSet<int>();
+        while (deleted.Count < segmentSizes[0] / 5)
+        {
+            deleted.Add(Random().NextInt(segmentSizes[0]));
+        }
+
+        using (Lucene.Store.Directory dir = NewDirectory())
+        {
+            BuildMergeIndex(dir, vectors, segmentSizes, deleted);
+            using (DirectoryReader reader = DirectoryReader.Open(dir))
+            {
+                AssertEquals(deleted.Count, reader.Leaves()[0].Reader().NumDeletedDocs());
+                MergeResult<T> serial = Merge(reader, vectors, 0);
+                MergeResult<T> concurrent = Merge(reader, vectors, TestUtil.NextInt(Random(), 2, 4));
+                AssertEquals(vectors.Count - deleted.Count, concurrent.graph.Size());
+                AssertNoIsolatedNodes(concurrent.graph);
+                AssertRecallComparable(serial, concurrent);
+            }
+        }
+    }
+
+    private void AssertRecallComparable(MergeResult<T> serial, MergeResult<T> concurrent)
+    {
+        IList<T> queries = RandomVectors(100);
+        double serialRecall = Recall(serial.graph, serial.vectors, queries);
+        double concurrentRecall = Recall(concurrent.graph, concurrent.vectors, queries);
+        string message = String.Format(Locale.ROOT, "{0} {1}: serial recall {2:F3}, concurrent recall {3:F3}", GetVectorEncoding(), similarityFunction, serialRecall, concurrentRecall);
+        if (VERBOSE)
+        {
+            DummySystem.@out.Println(message);
+        }
+
+        AssertTrue(message, concurrentRecall > 0.8);
+        AssertTrue(message, concurrentRecall > serialRecall - 0.05);
+    }
+
+    /// <summary>
+    /// The merged graph, the vectors it was built from, and how many vectors the merge scored.
+    /// </summary>
+    private record MergeResult<V>(OnHeapHnswGraph graph, IList<V> vectors, long scoreCount)
+    {
+    }
+
+    /// <summary>
+    /// Merges every segment of the reader, dropping deleted documents; uses the serial merger when
+    /// {@code numWorkers} is 0. {@code vectors} holds the vector of every document, in doc ID order.
+    /// </summary>
+    private MergeResult<T> Merge(DirectoryReader reader, IList<T> vectors, int numWorkers)
+    {
+        IList<T> liveVectors = new List<T>();
+        MergeState.DocMap[] docMaps = new MergeState.DocMap[reader.Leaves().Count];
+        foreach (LeafReaderContext ctx in reader.Leaves())
+        {
+            Bits liveDocs = ctx.Reader().GetLiveDocs();
+            int[] newDocIds = new int[ctx.Reader().MaxDoc()];
+            for (int doc = 0; doc < newDocIds.Length; doc++)
+            {
+                if (liveDocs == null || liveDocs.Get(doc))
+                {
+                    newDocIds[doc] = liveVectors.Count;
+                    liveVectors.Add(vectors[ctx.docBase + doc]);
+                }
+                else
+                {
+                    newDocIds[doc] = -1;
+                }
+            }
+
+            docMaps[ctx.ord] = doc => newDocIds[doc];
+        }
+
+        KnnVectorValues mergedVectors = VectorValues(liveVectors);
+        LongAdder scoreCount = new LongAdder();
+        RandomVectorScorerSupplier scorerSupplier = new CountingScorerSupplier(BuildScorerSupplier(mergedVectors), scoreCount);
+        FieldInfo fieldInfo = reader.Leaves()[0].Reader().GetFieldInfos().FieldInfo(MERGE_FIELD);
+        ExecutorService exec = null;
+        try
+        {
+            IncrementalHnswGraphMerger merger;
+            if (numWorkers == 0)
+            {
+                merger = new IncrementalHnswGraphMerger(fieldInfo, scorerSupplier, MERGE_M, MERGE_BEAM_WIDTH);
+            }
+            else
+            {
+                exec = Executors.NewFixedThreadPool(numWorkers, new NamedThreadFactory("hnswMerge"));
+                merger = new ConcurrentHnswMerger(fieldInfo, scorerSupplier, MERGE_M, MERGE_BEAM_WIDTH, new TaskExecutor(exec), numWorkers);
+            }
+
+            foreach (LeafReaderContext ctx in reader.Leaves())
+            {
+                CodecReader segment = (CodecReader)ctx.Reader();
+                merger.AddReader(segment.GetVectorReader(), docMaps[ctx.ord], segment.GetLiveDocs());
+            }
+
+            OnHeapHnswGraph graph = merger.Merge(mergedVectors, InfoStream.NO_OUTPUT, mergedVectors.Size());
+            return new MergeResult<T>(graph, liveVectors, scoreCount.Sum());
+        }
+        finally
+        {
+            if (exec != null)
+            {
+                TestUtil.ShutdownExecutorService(exec);
+            }
+        }
+    }
+
+    /// <summary>
+    /// The sorted neighbors of every node on a level, keyed by node.
+    /// </summary>
+    private static Dictionary<int, IList<int>> NeighborsByNode(OnHeapHnswGraph graph, int level)
+    {
+        Dictionary<int, IList<int>> neighborsByNode = new Dictionary<int, IList<int>>();
+        Lucene.Util.Hnsw.HnswGraph.NodesIterator nodes = graph.GetNodesOnLevel(level);
+        while (nodes.HasNext())
+        {
+            int node = nodes.NextInt();
+            IList<int> neighbors = new List<int>();
+            graph.Seek(level, node);
+            for (int n = graph.NextNeighbor(); n != NO_MORE_DOCS; n = graph.NextNeighbor())
+            {
+                neighbors.Add(n);
+            }
+
+            Collections.Sort(neighbors);
+            neighborsByNode.Put(node, neighbors);
+        }
+
+        return neighborsByNode;
+    }
+
+    private static void AssertNoIsolatedNodes(OnHeapHnswGraph graph)
+    {
+        for (int node = 0; node < graph.Size(); node++)
+        {
+            graph.Seek(0, node);
+            AssertNotEquals("node " + node + " has no neighbors", NO_MORE_DOCS, graph.NextNeighbor());
+        }
+    }
+
+    /// <summary>
+    /// Recall of the top 10, searching with a beam of 50.
+    /// </summary>
+    private double Recall(OnHeapHnswGraph graph, IList<T> vectors, IList<T> queries)
+    {
+        int topK = 10;
+        int beamWidth = 50;
+        KnnVectorValues values = VectorValues(vectors);
+        int matches = 0;
+        foreach (T query in queries)
+        {
+            ScoreDoc[] actual = HnswGraphSearcher.Search(BuildScorer(values, query), beamWidth, graph, null, int.MaxValue).TopDocs().scoreDocs;
+            NeighborQueue expected = new NeighborQueue(topK, false);
+            for (int ord = 0; ord < vectors.Count; ord++)
+            {
+                expected.Add(ord, Compare(query, vectors[ord]));
+                if (expected.Size() > topK)
+                {
+                    expected.Pop();
+                }
+            }
+
+            foreach (int ord in expected.Nodes())
+            {
+                for (int i = 0; i < Math.Min(topK, actual.Length); i++)
+                {
+                    if (actual[i].doc == ord)
+                    {
+                        matches++;
+                        break;
+                    }
+                }
+            }
+        }
+
+        return matches / (double)(topK * queries.Count);
+    }
+
+    private IList<T> RandomVectors(int count)
+    {
+        IList<T> vectors = new List<T>(count);
+        for (int i = 0; i < count; i++)
+        {
+            vectors.Add(RandomVector(MERGE_DIM));
+        }
+
+        return vectors;
+    }
+
+    /// <summary>
+    /// Flushes one segment per entry of {@code segmentSizes}, in order, then deletes the documents
+    /// whose position in {@code vectors} is in {@code deleted}.
+    /// </summary>
+    private void BuildMergeIndex(Lucene.Store.Directory dir, IList<T> vectors, int[] segmentSizes, HashSet<int> deleted)
+    {
+        Lucene.Index.IndexWriterConfig cfg = new Lucene.Index.IndexWriterConfig();
+        cfg.SetCodec(TestUtil.AlwaysKnnVectorsFormat(new Lucene99HnswVectorsFormat(MERGE_M, MERGE_BEAM_WIDTH, 0)));
+        cfg.SetMergePolicy(NoMergePolicy.INSTANCE);
+        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, cfg))
+        {
+            int ord = 0;
+            foreach (int size in segmentSizes)
+            {
+                for (int i = 0; i < size; i++)
+                {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    doc.Add(new StringField(MERGE_ID_FIELD, Convert.ToString(ord), Field.Store.NO));
+                    doc.Add(KnnVectorField(MERGE_FIELD, vectors[ord++], similarityFunction));
+                    w.AddDocument(doc);
+                }
+
+                w.Flush();
+            }
+
+            foreach (int deletedOrd in deleted)
+            {
+                w.DeleteDocuments(new Term(MERGE_ID_FIELD, Convert.ToString(deletedOrd)));
+            }
+
+            w.Commit();
+        }
+    }
+
+    private KnnVectorValues VectorValues(IList<T> vectors)
+    {
+        return GetVectorEncoding() switch
+        {
+            BYTE => ByteVectorValues.FromBytes((IList<byte[]>)vectors, MERGE_DIM),
+            FLOAT16 => Float16VectorValues.FromFloats16((IList<short[]>)vectors, MERGE_DIM),
+            FLOAT32 => FloatVectorValues.FromFloats((IList<float[]>)vectors, MERGE_DIM)
+        };
+    }
+
+    private float Compare(T a, T b)
+    {
+        return GetVectorEncoding() switch
+        {
+            BYTE => similarityFunction.Compare((byte[])(object)a, (byte[])(object)b),
+            FLOAT16 => similarityFunction.Compare((short[])(object)a, (short[])(object)b),
+            FLOAT32 => similarityFunction.Compare((float[])(object)a, (float[])(object)b)
+        };
+    }
+
+    /// <summary>
+    /// Counts how many vectors the scorers it creates have scored, across all copies.
+    /// </summary>
+    private record CountingScorerSupplier(RandomVectorScorerSupplier @in, LongAdder count) : RandomVectorScorerSupplier
+    {
+        public virtual UpdateableRandomVectorScorer Scorer()
+        {
+            UpdateableRandomVectorScorer scorer = @in.Scorer();
+            return new AnonymousUpdateableRandomVectorScorer(this, scorer);
+        }
+
+        private sealed class AnonymousUpdateableRandomVectorScorer(CountingScorerSupplier pclass, UpdateableRandomVectorScorer scorer) : UpdateableRandomVectorScorer
+        {
+            public void SetScoringOrdinal(int node)
+            {
+                scorer.SetScoringOrdinal(node);
+            }
+
+            public float Score(int node)
+            {
+                pclass.count.Increment();
+                return scorer.Score(node);
+            }
+
+            public float BulkScore(int[] nodes, float[] scores, int numNodes)
+            {
+                pclass.count.Add(numNodes);
+                return scorer.BulkScore(nodes, scores, numNodes);
+            }
+
+            public int MaxOrd()
+            {
+                return scorer.MaxOrd();
+            }
+
+            public int OrdToDoc(int ord)
+            {
+                return scorer.OrdToDoc(ord);
+            }
+
+            public Bits GetAcceptOrds(Bits acceptDocs)
+            {
+                return scorer.GetAcceptOrds(acceptDocs);
+            }
+        }
+
+        public virtual RandomVectorScorerSupplier Copy()
+        {
+            return new CountingScorerSupplier(@in.Copy(), count);
+        }
+    }
+
     public virtual void TestAllNodesVisitedInSingleLevel()
     {
         int size = AtLeast(100);

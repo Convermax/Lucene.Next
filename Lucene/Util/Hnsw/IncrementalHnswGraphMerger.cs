@@ -133,6 +133,22 @@ public class IncrementalHnswGraphMerger : HnswGraphMerger
             return HnswGraphBuilder.Create(scorerSupplier, M, beamWidth, HnswGraphBuilder.randSeed, maxOrd);
         }
 
+        HnswGraph[] graphs = OrderGraphReaders();
+        Lucene.Util.BitSet initializedNodes = graphReaders.Count == numReaders ? null : new FixedBitSet(maxOrd);
+        int[][] ordMaps = GetNewOrdMapping(mergedVectorValues, initializedNodes);
+
+        return MergingHnswGraphBuilder.FromGraphs(scorerSupplier, beamWidth, HnswGraphBuilder.randSeed, graphs, ordMaps, maxOrd, initializedNodes, abortCheck);
+    }
+
+    /// <summary>
+    /// Orders {@link #graphReaders} so that {@link #largestGraphReader} comes first, adding it if it
+    /// has deletions, and returns the graphs of the readers in that order. Must be called at most
+    /// once, and only when {@link #largestGraphReader} is not null.
+    /// </summary>
+    /// <returns>the graphs to merge, starting with the graph to initialize the merged graph from</returns>
+    /// <exception cref = "IOException">If an error occurs while reading a graph</exception>
+    protected HnswGraph[] OrderGraphReaders()
+    {
         if (!graphReaders.Contains(largestGraphReader))
         {
             graphReaders.Insert(0, largestGraphReader);
@@ -142,8 +158,6 @@ public class IncrementalHnswGraphMerger : HnswGraphMerger
             graphReaders.Sort(Comparator.ComparingInt< GraphReader>(v=>v.graphSize).Reversed());
         }
 
-        Lucene.Util.BitSet initializedNodes = graphReaders.Count == numReaders ? null : new FixedBitSet(maxOrd);
-        int[][] ordMaps = GetNewOrdMapping(mergedVectorValues, initializedNodes);
         HnswGraph[] graphs = new HnswGraph[graphReaders.Count];
         for (int i = 0; i < graphReaders.Count; i++)
         {
@@ -156,7 +170,7 @@ public class IncrementalHnswGraphMerger : HnswGraphMerger
             graphs[i] = graph;
         }
 
-        return MergingHnswGraphBuilder.FromGraphs(scorerSupplier, beamWidth, HnswGraphBuilder.randSeed, graphs, ordMaps, maxOrd, initializedNodes, abortCheck);
+        return graphs;
     }
 
     protected int[][] GetNewOrdMapping(KnnVectorValues mergedVectorValues, Lucene.Util.BitSet initializedNodes)
