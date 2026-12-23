@@ -200,7 +200,7 @@ cf398bfb142	2026-10-26	core	1	183	todo		Clamp BlockMaxConjunctionBulkScorer scor
 c50bc9523db	2026-10-26	core	474	358	ported		Speed up concurrent HNSW merges by joining the smaller graphs (#16794)
 49483e82b35	2026-10-26	core	194	205	ported		Open merges with a merge context again (#16905)
 f4cc6ac2097	2026-10-26	queries	56	28	ported		Throw TooManyClauses on intervals over-expansion (#16899)
-a9779ef3c19	2026-10-26	core	595	288	todo		Add bulk vector path to columnar addBatch (#16734)
+a9779ef3c19	2026-10-26	core	595	288	ported		Add bulk vector path to columnar addBatch (#16734)
 ffa9d816eeb	2026-10-26	core	28	273	todo		Skip index-sort range shortcuts on segments with blocks and multi-valued fields (#16893)
 f7bcc0abd81	2026-10-27	core	165	0	todo		Cleanup: Remove DirectPackedReader and DirectPacked64SingleBlockReader classes (#16873)
 20ced71c1e6	2026-10-27	core	8	0	todo		Support SIMD Faiss library variants with runtime fallback (#15287) (#16723)

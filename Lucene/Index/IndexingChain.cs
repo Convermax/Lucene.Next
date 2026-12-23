@@ -1422,11 +1422,17 @@ internal sealed class IndexingChain : Accountable
 
     private static void ProcessVectorColumn(int baseDocID, int numDocs, VectorColumn column, PerField pf, IndexableFieldType fieldType)
     {
+        // Dense fast path: hand the writer a values cursor for the whole batch.
+        if (column.Density() == Column.DensityEnum.DENSE)
+        {
+            ProcessDenseVectorColumn(baseDocID, numDocs, column, pf, fieldType);
+            return;
+        }
+
         VectorEncoding encoding = fieldType.VectorEncoding();
         int dimension = fieldType.VectorDimension();
         VectorSimilarityFunction similarityFunction = fieldType.VectorSimilarityFunction();
         int prevBatchDocID = -1;
-        int consumed = 0;
         int batchDocID;
         switch (encoding)
         {
@@ -1443,7 +1449,6 @@ internal sealed class IndexingChain : Accountable
                     ColumnValidation.CheckByteVectorValue(column, vec, similarityFunction, batchDocID);
                     writer.AddValue(baseDocID + batchDocID, vec);
                     prevBatchDocID = batchDocID;
-                    consumed++;
                 }
                 break;
             }
@@ -1461,7 +1466,6 @@ internal sealed class IndexingChain : Accountable
                     ColumnValidation.CheckFloat16VectorValue(column, vec, similarityFunction, batchDocID);
                     writer.AddValue(baseDocID + batchDocID, vec);
                     prevBatchDocID = batchDocID;
-                    consumed++;
                 }
                 break;
             }
@@ -1479,16 +1483,41 @@ internal sealed class IndexingChain : Accountable
                     ColumnValidation.CheckFloatVectorValue(column, vec, similarityFunction, batchDocID);
                     writer.AddValue(baseDocID + batchDocID, vec);
                     prevBatchDocID = batchDocID;
-                    consumed++;
                 }
                 break;
             }
         }
+    }
 
-        if (column.Density() == Column.DensityEnum.DENSE)
+    /// <summary>
+    /// Feeds a DENSE {@link VectorColumn} to the field's vectors writer through a single {@link
+    /// KnnFieldVectorsWriter#addDenseValues} call. The count and dimension are checked once per batch;
+    /// the per-value checks run as the writer consumes vectors from the cursor, through {@link
+    /// ValidatingVectorValuesCursor}.
+    /// </summary>
+    private static void ProcessDenseVectorColumn(int baseDocID, int numDocs, VectorColumn column, PerField pf, IndexableFieldType fieldType)
+    {
+        int consumed = fieldType.VectorEncoding() switch
         {
-            ColumnValidation.CheckDenseCount(column, consumed, numDocs);
+            VectorEncoding.BYTE => AddDenseVectors(baseDocID, numDocs, (VectorColumn<byte[]>)column, pf, fieldType, ValidatingVectorValuesCursor<byte[]>.OfBytes),
+            VectorEncoding.FLOAT16 => AddDenseVectors(baseDocID, numDocs, (VectorColumn<short[]>)column, pf, fieldType, ValidatingVectorValuesCursor<short[]>.OfFloat16s),
+            VectorEncoding.FLOAT32 => AddDenseVectors(baseDocID, numDocs, (VectorColumn<float[]>)column, pf, fieldType, ValidatingVectorValuesCursor<float[]>.OfFloats)
+        };
+        if (consumed != numDocs)
+        {
+            throw new InvalidOperationException("vectors writer for field \"" + column.Name() + "\" consumed " + consumed + " of " + numDocs + " dense vectors");
         }
+    }
+
+    // the body of the switch above, which Java writes out for each type
+    private static int AddDenseVectors<T>(int baseDocID, int numDocs, VectorColumn<T> column, PerField pf, IndexableFieldType fieldType, Func<VectorColumn, VectorValuesCursor<T>, VectorSimilarityFunction, ValidatingVectorValuesCursor<T>> validate)
+    {
+        VectorValuesCursor<T> cursor = column.Values();
+        ColumnValidation.CheckDenseCount(column, cursor.Size(), numDocs);
+        ColumnValidation.CheckVectorCursorDimension(column, cursor.Dimension(), fieldType.VectorDimension());
+        ValidatingVectorValuesCursor<T> values = validate(column, cursor, fieldType.VectorSimilarityFunction());
+        ((KnnFieldVectorsWriter<T>)pf.knnFieldVectorsWriter).AddDenseValues(baseDocID, values);
+        return values.Consumed();
     }
 
     private void InitializeFieldInfo(PerField pf)

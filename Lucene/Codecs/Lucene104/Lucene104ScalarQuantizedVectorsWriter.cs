@@ -15,6 +15,7 @@ using Lucene.Util;
 using Lucene.Util.Quantization;
 using static Lucene.Util.Quantization.QuantizedByteVectorValues;
 using Lucene.Util.Hnsw;
+using Lucene.Document.Column;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -707,6 +708,32 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
             throw new NotSupportedException();
         }
 
+        public override void AddValue(int docID, T vectorValue)
+        {
+            flatFieldVectorsWriter.AddValue(docID, vectorValue);
+            Accumulate(vectorValue);
+        }
+
+        /// <summary>
+        /// Adds the batch to the flat writer, then accumulates the new vectors. The flat writer records
+        /// nothing if the cursor throws, so neither does this writer.
+        /// </summary>
+        public override void AddDenseValues(int firstDocID, VectorValuesCursor<T> values)
+        {
+            int firstOrd = GetVectors().Count;
+            flatFieldVectorsWriter.AddDenseValues(firstDocID, values);
+            IList<T> vectors = GetVectors();
+            for (int ord = firstOrd; ord < vectors.Count; ord++)
+            {
+                Accumulate(vectors[ord]);
+            }
+        }
+
+        /// <summary>
+        /// Adds a stored vector to the centroid sums and caches its magnitude when COSINE.
+        /// </summary>
+        internal abstract void Accumulate(T vector);
+
         public override DocsWithFieldSet GetDocsWithFieldSet()
         {
             return flatFieldVectorsWriter.GetDocsWithFieldSet();
@@ -739,7 +766,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         /// Adds {@code vector} to the centroid sums, unit-scaled when COSINE, and caches its magnitude
         /// for {@link #scaleToUnitLength}.
         /// </summary>
-        protected void Accumulate(float[] vector)
+        protected void AccumulateFloats(float[] vector)
         {
             if (fieldInfo.GetVectorSimilarityFunction() == COSINE)
             {
@@ -827,10 +854,9 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
             this.normalized = new float[dim];
         }
 
-        public override void AddValue(int docID, float[] vectorValue)
+        internal override void Accumulate(float[] vector)
         {
-            flatFieldVectorsWriter.AddValue(docID, vectorValue);
-            Accumulate(vectorValue);
+            AccumulateFloats(vector);
         }
 
         public override float[] FloatVectorValue(int ord)
@@ -860,11 +886,10 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
             this.inflated = new float[dim];
         }
 
-        public override void AddValue(int docID, short[] vectorValue)
+        internal override void Accumulate(short[] vector)
         {
-            flatFieldVectorsWriter.AddValue(docID, vectorValue);
-            Inflate(vectorValue);
-            Accumulate(inflated);
+            Inflate(vector);
+            AccumulateFloats(inflated);
         }
 
         public override float[] FloatVectorValue(int ord)

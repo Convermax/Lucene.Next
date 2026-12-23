@@ -7,6 +7,7 @@ using Lucene.Codecs.Lucene95;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Util;
+using Lucene.Document.Column;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -397,6 +398,11 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
                 return ArrayUtil.CopyOfSubArray(value, 0, dim);
             }
 
+            internal override byte[] NewVector()
+            {
+                return new byte[dim];
+            }
+
             private readonly Lucene.Index.FieldInfo fieldInfo;
             private readonly int dim;
             public AnonymousDefaultFieldWriter(Lucene.Index.FieldInfo fieldInfo, int dim) : base(fieldInfo)
@@ -412,6 +418,11 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
             {
                 return ArrayUtil.CopyOfSubArray(value, 0, dim);
             }
+
+            internal override short[] NewVector()
+            {
+                return new short[dim];
+            }
         }
 
         private sealed class AnonymousDefaultFieldWriter2 : DefaultFieldWriter<float[]>
@@ -419,6 +430,11 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
             public override float[] CopyValue(float[] value)
             {
                 return ArrayUtil.CopyOfSubArray(value, 0, dim);
+            }
+
+            internal override float[] NewVector()
+            {
+                return new float[dim];
             }
 
             private readonly Lucene.Index.FieldInfo fieldInfo;
@@ -455,6 +471,44 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
             docsWithField.Add(docID);
             vectors.Add(copy);
             lastDocID = docID;
+        }
+
+        /// <summary>
+        /// Returns a new, empty array for one vector of this field's dimension.
+        /// </summary>
+        internal abstract T NewVector();
+
+        /// <summary>
+        /// Fills each vector straight into a newly allocated array, so a vector is copied once. Doc IDs
+        /// and vectors are recorded only after every {@code fill} has returned, so the writer is
+        /// unchanged if the cursor throws.
+        /// </summary>
+        public override void AddDenseValues(int firstDocID, VectorValuesCursor<T> values)
+        {
+            if (finished)
+            {
+                throw new InvalidOperationException("already finished, cannot add more values");
+            }
+
+            if (!(firstDocID > lastDocID))
+                throw new InvalidOperationException("firstDocID>lastDocID");
+            int count = values.Size();
+            if (count == 0)
+            {
+                return;
+            }
+
+            IList<T> batch = new List<T>(count);
+            for (int i = 0; i < count; i++)
+            {
+                T vector = NewVector();
+                values.Fill(vector, 0, 1);
+                batch.Add(vector);
+            }
+
+            vectors.AddAll(batch);
+            docsWithField.AddRange(firstDocID, firstDocID + count);
+            lastDocID = firstDocID + count - 1;
         }
 
         public override long RamBytesUsed()

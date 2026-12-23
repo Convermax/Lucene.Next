@@ -1022,6 +1022,46 @@ public class TestColumnBatchIndexing : LuceneTestCase
         dir.Dispose();
     }
 
+    public virtual void TestDenseVectorValidationFailureRecovers()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE);
+        iwc.SetRAMBufferSizeMB(16);
+        iwc.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
+
+        // the failed batch stays in the same segment as the recovery batch, so flush checks that the
+        // vectors writer was left consistent
+        FieldType vectorType = FloatVectorType(2, VectorSimilarityFunction.EUCLIDEAN);
+        float[][] bad = new float[][] { new float[] { 1F, 1F }, new float[] { 2F, 2F }, new float[] { float.NaN, 3F }, new float[] { 4F, 4F } };
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(4, new ArrayDenseFloatVectorColumn("v", vectorType, bad))));
+        float[][] recovery = new float[][] { new float[] { 5F, 5F }, new float[] { 6F, 6F } };
+        w.AddBatch(SimpleBatch(2, new ArrayDenseFloatVectorColumn("v", vectorType, recovery)));
+
+        DirectoryReader r = DirectoryReader.Open(w);
+        LeafReader leaf = GetOnlyLeafReader(r);
+        AssertEquals(6, leaf.MaxDoc());
+        AssertEquals(2, leaf.NumDocs());
+        Bits liveDocs = leaf.GetLiveDocs();
+        FloatVectorValues vv = leaf.GetFloatVectorValues("v");
+        KnnVectorValues.DocIndexIterator it = vv.GetEnumerator();
+        int live = 0;
+        for (int doc = it.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = it.NextDoc())
+        {
+            if (liveDocs.Get(doc))
+            {
+                AssertEquals(4 + live, doc);
+                AssertArrayEquals(recovery[live++], vv.VectorValue(it.Index()), 0F);
+            }
+        }
+
+        AssertEquals(2, live);
+
+        r.Dispose();
+        w.Dispose();
+        dir.Dispose();
+    }
+
     public virtual void TestEmptyBatch()
     {
         Lucene.Store.Directory dir = NewDirectory();
@@ -1578,7 +1618,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
                 AddLongTupleColumn(cols, "lpoint", lpointType, LongColumn.NumericKindEnum.LONG, docs, from, toExcl, ((d) => d.lpoint));
                 // tag: indexed StringField
                 AddBinaryTupleColumn(cols, "tag", tagType, docs, from, toExcl, ((d) => d.tag));
-                // vec: float vectors (sparse)
+                // vec: float vectors (dense when every doc in the batch has one)
                 AddFloatVectorColumn(cols, "vec", vecType, docs, from, toExcl);
                 w.AddBatch(new AnonymousColumnBatch(batchSize, cols));
             }
@@ -1738,6 +1778,18 @@ public class TestColumnBatchIndexing : LuceneTestCase
                 n++;
         if (n == 0)
             return;
+        if (n == toExcl - from)
+        {
+            float[][] values1 = new float[n][];
+            for (int i = from; i < toExcl; i++)
+            {
+                values1[i - from] = docs[i].vec;
+            }
+
+            cols.Add(new ArrayDenseFloatVectorColumn(name, type, values1));
+            return;
+        }
+
         int[] docIds = new int[n];
         float[][] values = new float[n][];
         int p = 0;
@@ -1762,6 +1814,18 @@ public class TestColumnBatchIndexing : LuceneTestCase
         for (int i = 0; i < numDocs; i++)
         {
             docs[i] = RandomParityDoc(r);
+        }
+
+        if (r.NextBoolean())
+        {
+            // every doc has a vector, so each batch indexes "vec" through a dense column
+            foreach (ParityDoc d in docs)
+            {
+                if (d.vec == null)
+                {
+                    d.vec = new float[] { r.NextFloat(), r.NextFloat() };
+                }
+            }
         }
 
         Lucene.Store.Directory batchDir = NewDirectory();

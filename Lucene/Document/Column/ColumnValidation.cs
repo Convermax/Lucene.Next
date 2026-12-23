@@ -335,21 +335,42 @@ public sealed class ColumnValidation
     }
 
     /// <summary>
+    /// Throws if a vector values cursor's dimension does not match the field's declared dimension.
+    /// </summary>
+    public static void CheckVectorCursorDimension(VectorColumn column, int actual, int expected)
+    {
+        if (actual != expected)
+        {
+            throw new ArgumentException("VectorColumn \"" + column.Name() + "\" expected dimension " + expected + " but values cursor has dimension " + actual);
+        }
+    }
+
+    /// <summary>
     /// Throws if a float vector has a non-finite component, or is a zero vector while {@code
     /// similarityFunction} is {@link VectorSimilarityFunction#COSINE COSINE}. Mirrors the checks done
     /// by {@link org.apache.lucene.document.KnnFloatVectorField}.
     /// </summary>
     public static void CheckFloatVectorValue(VectorColumn column, float[] vector, VectorSimilarityFunction similarityFunction, int batchDocID)
     {
+        CheckFloatVectorValue(column, vector, 0, vector.Length, similarityFunction, batchDocID);
+    }
+
+    /// <summary>
+    /// Like {@link #checkFloatVectorValue(VectorColumn, float[], VectorSimilarityFunction, int)}, for
+    /// the vector stored in {@code data[offset, offset + dimension)}.
+    /// </summary>
+    public static void CheckFloatVectorValue(VectorColumn column, float[] data, int offset, int dimension, VectorSimilarityFunction similarityFunction, int batchDocID)
+    {
         bool isZero = true;
-        for (int i = 0; i < vector.Length; i++)
+        for (int i = 0; i < dimension; i++)
         {
-            if (float.IsFinite(vector[i]) == false)
+            float value = data[offset + i];
+            if (float.IsFinite(value) == false)
             {
-                throw new ArgumentException("VectorColumn \"" + column.Name() + "\" has non-finite value at vector[" + i + "]=" + vector[i] + " at batch doc " + batchDocID);
+                throw new ArgumentException("VectorColumn \"" + column.Name() + "\" has non-finite value at vector[" + i + "]=" + JavaText.Format(value) + " at batch doc " + batchDocID);
             }
 
-            isZero = isZero & (vector[i] == 0);
+            isZero = isZero & (value == 0);
         }
 
         if (isZero && similarityFunction == VectorSimilarityFunction.COSINE)
@@ -372,21 +393,56 @@ public sealed class ColumnValidation
     }
 
     /// <summary>
+    /// Like {@link #checkByteVectorValue(VectorColumn, byte[], VectorSimilarityFunction, int)}, for
+    /// the vector stored in {@code data[offset, offset + dimension)}.
+    /// </summary>
+    public static void CheckByteVectorValue(VectorColumn column, byte[] data, int offset, int dimension, VectorSimilarityFunction similarityFunction, int batchDocID)
+    {
+        if (similarityFunction != VectorSimilarityFunction.COSINE)
+        {
+            return;
+        }
+
+        for (int i = 0; i < dimension; i++)
+        {
+            if (data[offset + i] != 0)
+            {
+                return;
+            }
+        }
+
+        throw ZeroCosineVector(column, batchDocID);
+    }
+
+    /// <summary>
     /// Throws if a float16 vector, encoded as {@code short[]}, has a non-finite component, or is a
     /// zero vector while {@code similarityFunction} is {@link VectorSimilarityFunction#COSINE COSINE}.
     /// Mirrors the checks done by {@link org.apache.lucene.document.KnnFloat16VectorField}.
     /// </summary>
     public static void CheckFloat16VectorValue(VectorColumn column, short[] vector, VectorSimilarityFunction similarityFunction, int batchDocID)
     {
-        for (int i = 0; i < vector.Length; i++)
+        CheckFloat16VectorValue(column, vector, 0, vector.Length, similarityFunction, batchDocID);
+    }
+
+    /// <summary>
+    /// Like {@link #checkFloat16VectorValue(VectorColumn, short[], VectorSimilarityFunction, int)},
+    /// for the vector stored in {@code data[offset, offset + dimension)}.
+    /// </summary>
+    public static void CheckFloat16VectorValue(VectorColumn column, short[] data, int offset, int dimension, VectorSimilarityFunction similarityFunction, int batchDocID)
+    {
+        bool isZero = true;
+        for (int i = 0; i < dimension; i++)
         {
-            if ((vector[i] & 0x7C00) == 0x7C00)
+            short value = data[offset + i];
+            if ((value & 0x7C00) == 0x7C00)
             {
-                throw new ArgumentException("VectorColumn \"" + column.Name() + "\" has non-finite float16 value at vector[" + i + "]=" + FloatUtils.Float16ToFloat(vector[i]) + " at batch doc " + batchDocID);
+                throw new ArgumentException("VectorColumn \"" + column.Name() + "\" has non-finite float16 value at vector[" + i + "]=" + FloatUtils.Float16ToFloat(value) + " at batch doc " + batchDocID);
             }
+
+            isZero = isZero & ((value & 0x7FFF) == 0);
         }
 
-        if (similarityFunction == VectorSimilarityFunction.COSINE && VectorUtil.IsZeroVectorFloat16(vector))
+        if (isZero && similarityFunction == VectorSimilarityFunction.COSINE)
         {
             throw ZeroCosineVector(column, batchDocID);
         }

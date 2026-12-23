@@ -13,6 +13,7 @@ using static Lucene.Util.Hnsw.HnswGraph;
 using Lucene.Util.Packed;
 using Lucene.Util.Quantization;
 using static Lucene.Codecs.Hnsw.FlatVectorsWriter;
+using Lucene.Document.Column;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -725,6 +726,39 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
 
             node++;
             lastDocID = docID;
+        }
+
+        /// <summary>
+        /// Adds the batch to the flat writer, then to the graph. If the batch takes the field past the
+        /// tiny-segment threshold, the graph is created and every buffered vector is replayed, in the
+        /// same order as {@link #addValue} would insert them.
+        /// </summary>
+        public override void AddDenseValues(int firstDocID, VectorValuesCursor<T> values)
+        {
+            if (!(firstDocID > lastDocID))
+                throw new InvalidOperationException("firstDocID>lastDocID");
+            int count = values.Size();
+            if (count == 0)
+            {
+                return;
+            }
+
+            flatFieldVectorsWriter.AddDenseValues(firstDocID, values);
+            int firstNode = node;
+            node += count;
+            lastDocID = firstDocID + count - 1;
+            if (hnswGraphBuilder != null)
+            {
+                for (int ord = firstNode; ord < node; ord++)
+                {
+                    hnswGraphBuilder.AddGraphNode(ord);
+                }
+            }
+            else if (ShouldCreateGraph(graphThreshold, node))
+            {
+                InitializeGraphBuilder();
+                ReplayBufferedVectors();
+            }
         }
 
         public virtual DocsWithFieldSet GetDocsWithFieldSet()

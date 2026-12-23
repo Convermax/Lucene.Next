@@ -3,6 +3,7 @@ using Lucene.Document;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Util;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -548,8 +549,11 @@ public class ColumnBatchTestUtil
     public class ArrayDenseFloatVectorColumn : VectorColumn<float[]>
     {
         private readonly float[][] values;
+        private readonly bool bulkFill;
+
         public ArrayDenseFloatVectorColumn(string name, IndexableFieldType fieldType, float[][] values) : base(name, fieldType, DensityEnum.DENSE)
         {
+            this.bulkFill = LuceneTestCase.Random().NextBoolean();
             this.values = values;
         }
 
@@ -578,13 +582,21 @@ public class ColumnBatchTestUtil
                 this.pclass = pclass;
             }
         }
+
+        public override VectorValuesCursor<float[]> Values()
+        {
+            return VectorValuesCursor(values, FieldType().VectorDimension(), bulkFill);
+        }
     }
 
     public class ArrayDenseByteVectorColumn : VectorColumn<byte[]>
     {
         private readonly byte[][] values;
+        private readonly bool bulkFill;
+
         public ArrayDenseByteVectorColumn(string name, IndexableFieldType fieldType, byte[][] values) : base(name, fieldType, DensityEnum.DENSE)
         {
+            this.bulkFill = LuceneTestCase.Random().NextBoolean();
             this.values = values;
         }
 
@@ -613,14 +625,21 @@ public class ColumnBatchTestUtil
                 this.pclass = pclass;
             }
         }
+
+        public override VectorValuesCursor<byte[]> Values()
+        {
+            return VectorValuesCursor(values, FieldType().VectorDimension(), bulkFill);
+        }
     }
 
     public class ArrayDenseFloat16VectorColumn : VectorColumn<short[]>
     {
         private readonly short[][] values;
+        private readonly bool bulkFill;
 
         public ArrayDenseFloat16VectorColumn(string name, IndexableFieldType fieldType, short[][] values) : base(name, fieldType, Column.DensityEnum.DENSE)
         {
+            this.bulkFill = LuceneTestCase.Random().NextBoolean();
             this.values = values;
         }
 
@@ -643,6 +662,77 @@ public class ColumnBatchTestUtil
             {
                 return pclass.values[pos];
             }
+        }
+
+        public override VectorValuesCursor<short[]> Values()
+        {
+            return VectorValuesCursor(values, FieldType().VectorDimension(), bulkFill);
+        }
+    }
+
+    /// <summary>
+    /// Returns a dense vector cursor over {@code rows}. When {@code bulkFill} is true and every row
+    /// has {@code dimension} elements, {@link VectorValuesCursor#fill} is overridden with a single
+    /// copy from a flat row-major array; otherwise it uses the default per-vector implementation.
+    /// </summary>
+    internal static VectorValuesCursor<T> VectorValuesCursor<T>(T[] rows, int dimension, bool bulkFill)
+        where T : class
+    {
+        bool uniform = true;
+        foreach (T row in rows)
+        {
+            uniform &= ((Array)(object)row).Length == dimension;
+        }
+
+        T flat;
+        if (bulkFill && uniform)
+        {
+            flat = (T)(object)Array.CreateInstance(typeof(T).GetElementType(), rows.Length * dimension);
+            for (int i = 0; i < rows.Length; i++)
+            {
+                Array.Copy((Array)(object)rows[i], 0, (Array)(object)flat, i * dimension, dimension);
+            }
+        }
+        else
+        {
+            flat = null;
+        }
+
+        return new AnonymousVectorValuesCursor<T>(rows, flat, dimension);
+    }
+
+    private sealed class AnonymousVectorValuesCursor<T>(T[] rows, T flat, int dimension) : VectorValuesCursor<T>(rows.Length, dimension)
+        where T : class
+    {
+        internal int pos;
+
+        private void Advance(int count)
+        {
+            if (count > Size() - pos)
+            {
+                throw new InvalidOperationException("cannot consume " + count + " vectors; " + pos + " of " + Size() + " consumed");
+            }
+
+            pos += count;
+        }
+
+        public override T Next()
+        {
+            Advance(1);
+            return rows[pos - 1];
+        }
+
+        public override void Fill(T dst, int dstOffset, int count)
+        {
+            if (flat == null)
+            {
+                base.Fill(dst, dstOffset, count);
+                return;
+            }
+
+            int start = pos;
+            Advance(count);
+            Array.Copy((Array)(object)flat, start * dimension, (Array)(object)dst, dstOffset, count * dimension);
         }
     }
 
