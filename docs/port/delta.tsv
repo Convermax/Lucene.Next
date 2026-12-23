@@ -271,7 +271,7 @@ cef0e22733b	2026-11-30	core	5	0	ported		Document the contract for consecutive Bu
 fac671b5921	2026-12-02	core,test-framework	20	172	ported		Add merge implementations to AssertingFormats (#17099)
 c7be6707a9e	2026-12-03	core	25	59	ported		Remove intoBitSet overrides from SortedSetSelector wrappers (#17107)
 b755612745b	2026-12-03	core,test-framework	26	6	ported		Backport removal of IS.search(Q,Collector) FIX#17111 (#17113)
-86e59df8e36	2026-12-06	core	0	6	todo		Fix TestSortedSetSelector intoBitSet tests failing when the merge policy reorders documents (#17124)
+86e59df8e36	2026-12-06	core	0	6	ported		Fix TestSortedSetSelector intoBitSet tests failing when the merge policy reorders documents (#17124)
 75ee2103933	2026-12-06	queries	8	0	ported		Fix performance bug in intervals expansions (#17123)
 a44d4de8aac	2026-12-06	codecs,core,test-framework	62	72	ported		QueryTimeout inside IntersectTermsEnum's scan loop (#17027)
 deb38359fb9	2026-12-06	core	0	119	ported		Add unit tests for NeighborArray#addAndEnsureDiversity (#16901)

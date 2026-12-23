@@ -507,7 +507,9 @@ public class TestSortedSetSelector : LuceneTestCase
     private void DoTestIntoBitSetAtOrPastUpTo(SortedSetSelector.Type type, string expected0, string expected1)
     {
         Lucene.Store.Directory dir = NewDirectory();
-        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
+        // The assertions below rely on doc IDs matching the insertion order, so use a merge policy
+        // that never reorders documents (MockRandomMergePolicy may reverse them).
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
         Lucene.Document.Document doc = new Lucene.Document.Document();
         foreach (string value in new string[] { "a", "b", "c", "d" })
         {
