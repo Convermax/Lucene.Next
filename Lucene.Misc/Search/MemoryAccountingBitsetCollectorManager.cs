@@ -27,6 +27,12 @@ public class MemoryAccountingBitsetCollectorManager : CollectorManager<MemoryAcc
 {
     /// <summary>
     /// The result of a search, containing the matched document IDs and total memory used.
+    ///
+    /// <p>The returned {@link FixedBitSet} has length {@code highestMatchedDoc + 1} when any document
+    /// matched, or {@code 1} (an empty single-word bitset) otherwise, so that iteration via {@link
+    /// FixedBitSet#nextSetBit(int)} from index {@code 0} is always safe. It is not padded to the
+    /// searched index range; callers probing document ids beyond the last match should first check
+    /// {@link FixedBitSet#length()} before calling {@link FixedBitSet#get(int)}.
     /// </summary>
     public record Result(FixedBitSet bitSet, long totalBytesUsed)
     {
@@ -45,23 +51,31 @@ public class MemoryAccountingBitsetCollectorManager : CollectorManager<MemoryAcc
 
     public virtual Result Reduce(ICollection<MemoryAccountingBitsetCollector> collectors)
     {
-        int globalMaxDocEnd = 0;
+        // Size the result to just cover the highest matched doc across all collectors. Each
+        // collector's maxDocEnd is inflated by DoSetNextReader to the full leaf regardless of what
+        // actually matches, so keying off it can significantly over-allocate on selective queries or
+        // narrow intra-segment slices; use the actual high-water mark tracked at collect time.
+        int resultSize = 0;
         foreach (MemoryAccountingBitsetCollector collector in collectors)
         {
-            globalMaxDocEnd = Math.Max(globalMaxDocEnd, collector.GetMaxDocEnd());
+            int last = collector.GetHighestSetBit();
+            if (last >= 0)
+            {
+                resultSize = Math.Max(resultSize, collector.GetMinDocBase() + last + 1);
+            }
         }
 
-        // TODO: with intra-segment concurrency enabled, globalMaxDocEnd equals the full index maxDoc
-        // even when only a portion of the index was searched, causing over-allocation of the result
-        // bitset.
-        FixedBitSet result = new FixedBitSet(globalMaxDocEnd);
+        // Allocate at least one bit even when no doc matched, so that the natural iteration idiom
+        // (FixedBitSet#nextSetBit(0)) on the result remains safe rather than reading past an empty
+        // long[] backing array.
+        FixedBitSet result = new FixedBitSet(Math.Max(1, resultSize));
         tracker.UpdateBytes(result.RamBytesUsed());
         foreach (MemoryAccountingBitsetCollector collector in collectors)
         {
-            if (collector.bitSet != null && collector.bitSet.Length() > 0)
+            int last = collector.GetHighestSetBit();
+            if (last >= 0)
             {
-                int length = collector.GetMaxDocEnd() - collector.GetMinDocBase();
-                FixedBitSet.OrRange(collector.bitSet, 0, result, collector.GetMinDocBase(), length);
+                FixedBitSet.OrRange(collector.bitSet, 0, result, collector.GetMinDocBase(), last + 1);
             }
         }
 

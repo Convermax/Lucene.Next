@@ -32,6 +32,12 @@ public class MemoryAccountingBitsetCollector : SimpleCollector
     internal int docBase = 0;
     internal int minDocBase = int.MaxValue;
     internal int maxDocEnd = 0;
+    // Highest bit index set in bitSet, or -1 if no doc has been collected. Docs are collected in
+    // strictly ascending order: within a leaf by the Collector contract, and across leaves for a
+    // given collector because IndexSearcher sorts partitions within a slice by docBase and rejects
+    // multiple partitions of the same leaf sharing a slice. So this is simply the position written
+    // by the most recent Collect() call.
+    internal int highestSetBit = -1;
     public MemoryAccountingBitsetCollector(CollectorMemoryTracker tracker)
     {
         this.tracker = tracker;
@@ -55,7 +61,11 @@ public class MemoryAccountingBitsetCollector : SimpleCollector
 
     public override void Collect(int doc)
     {
-        bitSet.Set(docBase - minDocBase + doc);
+        int local = docBase - minDocBase + doc;
+        if (!(local > highestSetBit))
+            throw new InvalidOperationException("collect() must receive docs in strictly ascending order; got local=" + local + " after highestSetBit=" + highestSetBit);
+        bitSet.Set(local);
+        highestSetBit = local;
     }
 
     public override ScoreMode ScoreMode()
@@ -68,8 +78,8 @@ public class MemoryAccountingBitsetCollector : SimpleCollector
         return minDocBase;
     }
 
-    internal virtual int GetMaxDocEnd()
+    internal virtual int GetHighestSetBit()
     {
-        return maxDocEnd;
+        return highestSetBit;
     }
 }
