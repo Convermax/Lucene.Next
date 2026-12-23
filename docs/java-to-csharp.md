@@ -28,6 +28,7 @@ The namespace `J2N` holds both our stand-ins and the NuGet package J2N, and they
 | `synchronized (Outer.this)` | `lock (this)`, another lock | `lock (this.pclass)` |
 | `super.foo()`, or `Outer.this.foo()` inside the inner class's own `foo()` | `Foo()`: it calls itself until the stack overflows, and that ends the process | `base.Foo()`, `this.pclass.Foo()` |
 | `{ ... }` initializer in an anonymous class | A private constructor nobody calls | The body in the constructor that is called, or `: this()` |
+| `@Override` of a method with a default | The same method without `override`, or with `IList` where the interface has `IReadOnlyList`: callers get the default | `override`, and the parameter types of the base. The compiler lists the first kind as CS0114, `find-dead-overrides` the second |
 | A class overrides a default method of an interface that its base class leaves alone | A new `public` method: calls through the interface still reach the default | The interface named again on the class: `class FixedBitSet : BitSet, Bits` |
 | Static fields computed from other static fields | The same fields in another order | Textual order decides in C#: define what is read before what reads it |
 | `IntervalIterator::end` | `this.pclass.IntervalIterator.End()` | `it => it.End()` |
@@ -40,7 +41,8 @@ The namespace `J2N` holds both our stand-ins and the NuGet package J2N, and they
 | `catch (Throwable t) { ...; throw t; }` | `throw t;`, which resets the stack trace | `throw;` |
 | `assert cond : msg;` | `Trace.Fail`, which ends the process, or `Debug.Fail`, which does nothing in Release | `throw new InvalidOperationException(msg)`: run `throw-asserts.py` |
 | `future.get()` | `Task.Result` or `Wait`, which wrap the failure in an `AggregateException` no translated `catch` expects | The exception Java names: `ExecutionException`, `TimeoutException` |
-| `catch (IOException e)` for a refused access | The same | .NET throws `UnauthorizedAccessException`, which is not an `IOException` |
+| `catch (IOException e)` for a refused access | The same. .NET throws `UnauthorizedAccessException`, which is not an `IOException` | Every file operation goes through `Files` or `FileChannel`: they throw `AccessDeniedException` and the other types Java has |
+| `catch (NumberFormatException e)` | The same, for a type nothing throws | `catch (Exception e) when (e is FormatException or OverflowException)` |
 | `catch (FileAlreadyExistsException e)` | A check of `HResult` against the Windows code | `HResult` holds the errno on Linux: 17 there, `0x80070050` on Windows |
 
 ### Numbers and bytes
@@ -53,8 +55,10 @@ The namespace `J2N` holds both our stand-ins and the NuGet package J2N, and they
 | `Float.MIN_VALUE`, `Double.MIN_VALUE` (smallest positive) | `float.MinValue`, `double.MinValue` (most negative) | `float.Epsilon`, `double.Epsilon` |
 | `Integer.toUnsignedLong(i)` | `(long)(ulong)i`, which keeps the sign | `(long)(uint)i` |
 | `Math.round(x)` | `Math.Round(x)`, which rounds a half to the even neighbour | `MathUtils.Round(x)`, so far on the port only |
+| `Double.compare(a, b)`, `Float.compare`, `Arrays.sort(doubles)` | `a.CompareTo(b)`, `Array.Sort`: NaN comes first instead of last, and -0.0 equals 0.0 | Harmless as long as neither occurs. No common helper yet |
+| `x == 0x80000000` of an `int` | The same. The literal is unsigned in C#, so it is never equal | `x == int.MinValue` |
 | `Integer`, `Long`, `Double` that may be null | `int`, `long`, `double` | `int?`, `long?`, `double?` |
-| `x != null` where `x` became a value type | The same, always true | A nullable type. The compiler reports it as CS0472 |
+| `x != null` where `x` became a value type, or a `T` that may be one | The same, always true: `default` of a number is 0, not null | A nullable type, or a separate answer for "none". The compiler reports the first kind as CS0472 |
 | `atomicLong != null` | `!=` of `AtomicInt64`, which reads the value and crashes on null | `is not null` |
 | `ByteBuffer.allocate(n)` | A pooled array: longer than `n`, and not zeroed | `buffer.Capacity` for the length, never `buffer.Array.Length`; `ByteBuffer.Wrap(new byte[n])` where the array itself is kept |
 
@@ -76,12 +80,14 @@ The namespace `J2N` holds both our stand-ins and the NuGet package J2N, and they
 | --- | --- | --- |
 | `map.get(key)` that may miss | `map[key]`, which throws | `TryGetValue` or `GetValueOrDefault` |
 | `map.put(null, x)` | The same. `HashMap` takes a null key, `Dictionary` throws | A key that is never null |
+| `list.equals(other)`, `buffer.equals(other)` | The same call. .NET compares the objects, not what is in them, so a query never equals its copy and is never found in the query cache | `SequenceEqual`, with `Take(n)` for `subList(0, n)`; `Equals` and `GetHashCode` on the stand-in |
 | A `Set` or `List` as a key or inside a set, compared by content | `HashSet` or `List`, compared by identity: nothing is ever found | A comparer: `new HashSetComparer<T>()` |
 | `a.equals(b)`, `hashCode()` on null | A call on null | `Objects.Equals`, `?.GetHashCode() ?? 0` |
 | `iterator.remove()` | Commented out | A loop that removes from the collection itself |
 | `list.remove(i)`, `iterator.remove()` on a list | `Remove(object)`, which looks for an equal element and may find none | `RemoveAt(i)` |
 | `Collections.synchronizedX`, `CopyOnWriteArrayX` | Plain collections | The stand-ins of that name in `Dummy/`: they lock per call and enumerate a copy |
 | `new ArrayList<>(concurrentMap.keySet())` | `ToList` or `ToArray` over an interface: they ask for the count, then copy, and fail when it grows in between | The copy the collection makes itself, `ConcurrentDictionary.Keys` or `.ToArray()`, or a copy under the lock |
+| `Collections.unmodifiableMap(m)`, `Map.of(...)` | The map itself, which a caller can change | `Collections.UnmodifiableMap(m)` |
 | `list.sort(comparator)` | `List.Sort`, which is not stable | A stable sort where equal elements can be told apart |
 
 ## Stand-ins
@@ -94,7 +100,7 @@ Known to do less, and accepted:
 - An exception in a background thread is kept by `ThreadWrapper` and thrown again by `Join`. Nobody prints it: a merge thread that fails is silent, except for what `IndexWriter` records.
 - `StreamUtils.Printf` prints nothing, so `CheckIndex` loses some lines. `Logger.Warning` goes to the console.
 - `CompletableFuture.SupplyAsync` works on the calling thread: `CheckIndex` uses one thread whatever it is told.
-- `MemorySegment.Load` and Linux's `madvise` are not ported. They are hints to the system.
+- Linux's `madvise` is not ported, on `main` neither is `MemorySegment.Load`. They are hints to the system.
 - On `main`, `ThreadPoolExecutor` runs its tasks on the calling thread, so one merge never uses several threads. The port has a real pool.
 - On `main`, `Constants.LINUX` is false on Linux too. Do not correct it alone: `NativeAccess` throws once it is true. The port has both right.
 
@@ -103,6 +109,8 @@ Known to do less, and accepted:
 - A failed assert throws `InvalidOperationException` in every configuration. Its message is the condition without spaces, such as `lastField==null||lastField.CompareTo(field)<0`: that is how to recognise one in a log.
 - `IsBad()` names the exceptions that stand for Java's `Error`: out of memory, broken type loading and the stand-ins `LinkageError`, `UnknownError` and `ServiceConfigurationError`. Only these close an `IndexWriter` for good.
 - Float vector similarity uses `System.Numerics.Vector` (`Lucene/Internal/Vectorization/Simd*.cs`) in place of Java's Panama classes. Byte vectors use the scalar code.
+- `main` labels its indexes 10.1.0 (`Version.LATEST`), where its Java says 11.0.0. The indexes in use carry that label, so it stays. The port says 11.0.0.
+- Java finds out who calls by walking the stack. .NET leaves frames out: it inlines small methods, and it jumps where a call is the last statement. So `VectorizationProvider` forbids inlining on the way to its check, and the setters of `TestSecrets` do without the stack. Written as in Java, the library does not start when tiered compilation is off.
 - `DocValuesStats` for doubles starts its maximum at the most negative double. Java 10 starts at the smallest positive one, which is wrong for fields with only negative values; Java 11 fixed it.
 - A test gets 60 seconds. One second, as it was, failed hundreds of sound tests.
 

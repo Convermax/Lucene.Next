@@ -21,6 +21,7 @@
 | `AggregateException`, or a `TimeoutException` nobody caught | `Task.Result` or `Wait` where Java catches a named exception |
 | `The given key was not present in the dictionary` | `map[key]` for `map.get(key)` |
 | `NullReferenceException` in an `Anonymous...` or another inner class | `pclass` was never assigned |
+| A process that hangs | `stacks.py` says where. Twice it was a stand-in: a latch that starts at zero, a thread whose `Run` was hidden |
 | `The method or operation is not implemented` | A stand-in or a member nobody ported: `find-stubs` lists the ones a library can reach |
 | Too many hits, too few, or phrases that match words apart | A labeled jump or an initializer that got lost. `query-check` says which query shape |
 | `fields out of order`, results that depend on the machine | Order or parsing by culture. Try `tests.locale=de-DE` |
@@ -43,9 +44,10 @@ Run them after porting or repairing more than a few lines. Usage is in the first
 | `find-dead-overrides` | Overrides of interface defaults that never run |
 | `throw-asserts.py` | Not a check: rewrites asserts that would end the process or do nothing |
 | `compare-branches.py` | Repairs one branch has and the other lost |
-| The compiler | CS0649 (outer instance never set), CS0472 (null check on a value type), CA1310 (text by culture), CA1305 (numbers by culture), CA2241 (format strings) |
+| `stacks.py` | Not a check: prints where a hanging process waits |
+| The compiler | CS0114 (method hidden, not overridden), CS0649 (outer instance never set), CS0472 (null check on a value type), CA1310 (text by culture), CA1305 (numbers by culture), CA2241 (format strings) |
 
-An analyzer rule is switched on for one build with a `.globalconfig` file next to the project, not to be committed:
+The projects switch warnings off. To see them: `dotnet build <project> -c Release --no-incremental --no-dependencies -p:WarningLevel=4 -p:NoWarn=`. An analyzer rule is switched on for one build with a `.globalconfig` file next to the project, not to be committed:
 
 ```
 is_global = true

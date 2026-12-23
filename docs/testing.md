@@ -59,6 +59,8 @@ env tests.locale=de-DE tests.directory=NIOFSDirectory ./Lucene.Tests.exe -method
 
 `tests.locale=de-DE` turns a culture bug from a random failure into a certain one.
 
+On the port a failing test prints `Reproduce with: TESTS_SEED=<number>`. With that variable set, the same test makes the same random choices again.
+
 ### On Linux
 
 ```
@@ -70,7 +72,7 @@ node tools/port/run-tests.mjs run . Lucene.Tests .tmp/run/linux.tsv --jobs 6 --t
 docker rm -f lucene-linux-tests
 ```
 
-The harness needs the `TEMP` variable. `Lucene.Tests` takes about 14 minutes this way.
+On `main` the harness needs the `TEMP` variable. `Lucene.Tests` takes about 14 minutes this way.
 
 ## Judging a failure
 
@@ -81,7 +83,7 @@ The harness needs the `TEMP` variable. `Lucene.Tests` takes about 14 minutes thi
 
 | Sign | Cause |
 | --- | --- |
-| `Expected exception ... but no exception was thrown` | The test makes an operation fail when it finds a Java method name, such as `sync`, on the stack |
+| `Expected exception ... but no exception was thrown`, now and then | The test makes an operation fail when it finds a certain method on the stack, and .NET had inlined it by then. Run the test alone |
 | `was not present in the dictionary` in `Lucene.Tests.*` | A lookup that may miss, translated as `map[key]` |
 | A null reference in an `Anonymous...` class of a test | An outer field nobody sets (CS0649), often hidden by a local of the same name |
 | No hit at all where one is expected | Input built wrongly, such as `Split(" +")` for Java's `split(" +")` |
@@ -94,16 +96,11 @@ The harness needs the `TEMP` variable. `Lucene.Tests` takes about 14 minutes thi
 
 5. Only then the library: [fixing-bugs.md](fixing-bugs.md).
 
-A stuck process tells where it hangs:
-
-```
-dotnet-dump collect -p <pid> -o hang.dmp
-dotnet-dump analyze hang.dmp -c "clrstack -all" -c exit
-```
+A stuck process tells where it hangs: `python tools/port/stacks.py <process id>` prints the stack of every thread that runs our code. Do that before you guess.
 
 ## What the tests do not see
 
 - **Effects nobody asserts.** For almost two years no commit reached the disk, and every test passed. When a call has an effect outside the process, measure the effect: Linux counts the flushes of each disk in `/proc/diskstats`.
-- **Errors in the middle of an operation.** Most tests for them wait for a Java method name on the stack, so the failure they want never happens. `writer-check failures` covers the main ones.
+- **Code that never ran.** A test passes when its threads, its failures or its checks are silently skipped. That was the case for every test that makes the writer fail, until December 2026. When you repair a test, make it fail once.
 - **Memory, and long uptime.** `writer-check readers` holds the one leak that was found.
 - **The other operating system.** Error codes, folder handles, temporary paths and file locks differ.
