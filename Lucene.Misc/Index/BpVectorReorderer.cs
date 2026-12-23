@@ -748,7 +748,7 @@ public class BpVectorReorderer : AbstractBPReorderer
 
     private static void Usage()
     {
-        throw new ArgumentException("              usage: reorder <directory> <field>\r\n                [--max-iters N]\r\n                [--min-partition-size P]\r\n                [--thread-count T]");
+        throw new ArgumentException("usage: reorder <directory> <field>\n  [--max-iters N]\n  [--min-partition-size P]\n  [--thread-count T]");
     }
 
     private static Lucene.Index.Sorter.DocMap ValueMapToDocMap(Lucene.Index.Sorter.DocMap valueMap, FloatVectorValues values, int maxDoc)

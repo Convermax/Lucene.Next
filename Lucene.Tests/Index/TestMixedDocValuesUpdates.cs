@@ -561,7 +561,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         System.Threading.Lock[] locks = new System.Threading.Lock[25 + Random().NextInt(50)];
-        long[] values = new long[locks.Length];
+        long?[] values = new long?[locks.Length];
         for (int i = 0; i < locks.Length; i++)
         {
             locks[i] = new System.Threading.Lock();
@@ -599,7 +599,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
                                 DoUpdate(new Term("id", docId + ""), writer, new NumericDocValuesField("value", value));
                             }
 
-                            values[docId] = value.Value;
+                            values[docId] = value;
                         }
                         catch (System.IO.IOException e)
                         {
@@ -637,7 +637,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
                 locks[i].Lock();
                 try
                 {
-                    long value = values[i];
+                    long? value = values[i];
                     TopDocs topDocs = new IndexSearcher(reader).Search(new TermQuery(new Term("id", "" + i)), 10);
                     AssertEquals(topDocs.totalHits.value, 1);
                     int docID = topDocs.scoreDocs[0].doc;
@@ -653,7 +653,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
                     else
                     {
                         AssertTrue("docID: " + docID, numericDocValues.AdvanceExact(docID));
-                        AssertEquals(numericDocValues.LongValue(), value);
+                        AssertEquals(numericDocValues.LongValue(), value.Value);
                     }
                 }
                 finally

@@ -267,7 +267,7 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
         query.Add(MatchAllDocsQuery.INSTANCE, Occur.MUST);
         ScoreSummary scoreSummary = searcher.Search(query.Build(), new ScorerSummarizingCollectorManager());
         AssertEquals(1, scoreSummary.numHits.Get());
-        AssertThat(scoreSummary.summaries, EveryItem(EqualTo("                ConjunctionScorer\r\n                    MUST ConstantScoreScorer\r\n                    MUST WANDScorer\r\n                            SHOULD TermScorer\r\n                            SHOULD TermScorer\r\n                            SHOULD TermScorer")));
+        AssertThat(scoreSummary.summaries, EveryItem(EqualTo("ConjunctionScorer\n    MUST ConstantScoreScorer\n    MUST WANDScorer\n            SHOULD TermScorer\n            SHOULD TermScorer\n            SHOULD TermScorer")));
     }
 
     public virtual void TestGetChildrenBoosterScorer()

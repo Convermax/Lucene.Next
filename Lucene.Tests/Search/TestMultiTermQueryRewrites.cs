@@ -257,7 +257,7 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
                 multiSearcherDupls.Rewrite(mtq);
             }));
             //  Maybe remove this assert in later versions, when internal API changes:
-            AssertTrue("Should throw BooleanQuery.TooManyClauses with a stacktrace containing checkMaxClauseCount()", expected.StackTrace.Contains("checkMaxClauseCount"));
+            AssertTrue("Should throw BooleanQuery.TooManyClauses with a stacktrace containing checkMaxClauseCount()", expected.StackTrace.Contains("CheckMaxClauseCount"));
         }
         finally
         {

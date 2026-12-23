@@ -100,9 +100,9 @@ public class TestFloatArrayList : LuceneTestCase
     public virtual void TestSet()
     {
         list.Add(AsArray(0, 1, 2));
-        AssertEquals(0, list[0] = key3);
-        AssertEquals(1, list[1] = key4);
-        AssertEquals(2, list[2] = key5);
+        AssertEquals(0, list.Set(0, key3));
+        AssertEquals(1, list.Set(1, key4));
+        AssertEquals(2, list.Set(2, key5));
         AssertListEquals(list.ToArray(), 3, 4, 5);
     }
 

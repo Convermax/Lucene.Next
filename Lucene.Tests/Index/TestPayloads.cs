@@ -360,7 +360,7 @@ public class TestPayloads : LuceneTestCase
 
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            PayloadData payload = fieldToData[fieldName];
+            PayloadData payload = fieldToData.GetValueOrDefault(fieldName);
             Tokenizer ts = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             TokenStream tokenStream = (payload != null) ? new PayloadFilter(ts, fieldName, fieldToData) : ts;
             return new TokenStreamComponents(ts, tokenStream);

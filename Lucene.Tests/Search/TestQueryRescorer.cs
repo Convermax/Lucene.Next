@@ -293,7 +293,7 @@ public class TestQueryRescorer : LuceneTestCase
         int docID = hits2.scoreDocs[0].doc;
         Explanation explain = rescorer.Explain(searcher, searcher.Explain(bq.Build(), docID), docID);
         string s = explain.ToString();
-        AssertThat(s, ContainsString("TestQueryRescorer$"));
+        AssertThat(s, ContainsString("TestQueryRescorer+"));
         AssertThat(s, ContainsString("combined first and second pass score"));
         AssertThat(s, ContainsString("first pass score"));
         AssertThat(s, ContainsString("= second pass score"));
@@ -301,7 +301,7 @@ public class TestQueryRescorer : LuceneTestCase
         docID = hits2.scoreDocs[1].doc;
         explain = rescorer.Explain(searcher, searcher.Explain(bq.Build(), docID), docID);
         s = explain.ToString();
-        AssertThat(s, ContainsString("TestQueryRescorer$"));
+        AssertThat(s, ContainsString("TestQueryRescorer+"));
         AssertThat(s, ContainsString("combined first and second pass score"));
         AssertThat(s, ContainsString("first pass score"));
         AssertThat(s, ContainsString("no second pass score"));

@@ -164,7 +164,7 @@ public class TestDocValuesFieldSources : LuceneTestCase
                         break;
                     case NUMERIC:
                     case SORTED_NUMERIC:
-                        AssertEquals(((Number)(expected)).LongValue(), values.LongVal(i));
+                        AssertEquals(Convert.ToInt64(expected), values.LongVal(i));
                         break;
                     case NONE:
                     case SORTED_SET:

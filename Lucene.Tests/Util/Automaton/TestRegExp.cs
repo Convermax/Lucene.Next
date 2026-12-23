@@ -77,10 +77,10 @@ public class TestRegExp : LuceneTestCase
         r = new RegExp("ῼ", RegExp.ALL, RegExp.CASE_INSENSITIVE);
         AssertTrue(new CharacterRunAutomaton(r.ToAutomaton()).Run("ῳ"));
         r = new RegExp("ῼ", RegExp.ALL, RegExp.CASE_INSENSITIVE);
-        AssertFalse(new CharacterRunAutomaton(r.ToAutomaton()).Run("ῼ".ToUpperCase(Locale.ROOT))); // "ΩΙ"
+        AssertFalse(new CharacterRunAutomaton(r.ToAutomaton()).Run("ΩΙ")); // Java's "ῼ".toUpperCase(), .NET has no upper case of more than one letter
         // class 3 Unicode characters behaves appropriately with different flags
         r = new RegExp("ﬗ", RegExp.ALL, RegExp.CASE_INSENSITIVE);
-        AssertFalse(new CharacterRunAutomaton(r.ToAutomaton()).Run("ﬗ".ToUpperCase(Locale.ROOT)));
+        AssertFalse(new CharacterRunAutomaton(r.ToAutomaton()).Run("ՄԽ")); // Java's "ﬗ".toUpperCase()
     }
 
     // LUCENE-6046
@@ -295,8 +295,9 @@ public class TestRegExp : LuceneTestCase
         string regexPattern = result.ToString();
         // Assert our randomly generated regex actually matches the provided raw input using java's
         // expression matcher
-        Regex pattern = caseSensitiveQuery ? new Regex($"\\A(?:{regexPattern})\\z") : new Regex($"\\A(?:{regexPattern})\\z", RegexOptions.IgnoreCase);
-        AssertTrue($"[{docValue}] should match regex [{regexPattern}]", pattern.IsMatch(docValue));
+        // For .NET the final sigma is no other case of sigma, for Java and Lucene it is.
+        Regex pattern = caseSensitiveQuery ? new Regex($"\\A(?:{regexPattern})\\z") : new Regex($"\\A(?:{regexPattern.Replace('ς', 'σ')})\\z", RegexOptions.IgnoreCase);
+        AssertTrue($"[{docValue}] should match regex [{regexPattern}]", pattern.IsMatch(caseSensitiveQuery ? docValue : docValue.Replace('ς', 'σ')));
         int matchFlags = caseSensitiveQuery ? 0 : RegExp.ASCII_CASE_INSENSITIVE | RegExp.CASE_INSENSITIVE;
         RegExp regex = new RegExp(regexPattern, RegExp.ALL, matchFlags);
         Lucene.Util.Automaton.Automaton automaton = Operations.Determinize(regex.ToAutomaton(), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);

@@ -165,7 +165,7 @@ public class TestPostingsOffsets : LuceneTestCase
                     if (!(end >= 0 && end >= start))
                         throw new InvalidOperationException("end>=0&&end>=start");
                     // check that the offsets correspond to the term in the src text
-                    AssertTrue(storedNumbers.Substring(start, end).Equals(term));
+                    AssertTrue(storedNumbers.Substring(start, end - start).Equals(term));
                     if (withPayloads)
                     {
                         // check that we have a payload and it starts with "pos"
@@ -198,7 +198,7 @@ public class TestPostingsOffsets : LuceneTestCase
                 if (!(end >= 0 && end >= start))
                     throw new InvalidOperationException("end>=0&&end>=start");
                 // check that the offsets correspond to the term in the src text
-                AssertTrue(storedNumbers.Substring(start, end).Equals("hundred"));
+                AssertTrue(storedNumbers.Substring(start, end - start).Equals("hundred"));
                 if (withPayloads)
                 {
                     // check that we have a payload and it starts with "pos"

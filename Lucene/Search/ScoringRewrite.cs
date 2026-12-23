@@ -16,6 +16,7 @@ using System.Net;
 using System.Collections.ObjectModel;
 using System.Collections.Concurrent;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -55,6 +56,8 @@ public abstract class ScoringRewrite<B> : TermCollectingRewrite<B>
             topLevel.Add(new BoostQuery(tq, boost), BooleanClause.Occur.SHOULD);
         }
 
+        // Kept in the stack trace of the exception, as in Java, whose traces show inlined methods too.
+        [MethodImpl(MethodImplOptions.NoInlining)]
         protected override void CheckMaxClauseCount(int count)
         {
             if (count > IndexSearcher.GetMaxClauseCount())

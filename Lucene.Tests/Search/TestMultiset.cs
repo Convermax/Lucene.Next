@@ -62,8 +62,7 @@ public class TestMultiset : LuceneTestCase
 
     private static void Remove<T>(Dictionary<T, int> map, T element)
     {
-        int count = map[element];
-        if (count == null)
+        if (!map.TryGetValue(element, out int count))
         {
             return;
         }
