@@ -81,30 +81,20 @@ public abstract class OffHeapFloat16VectorValues : Float16VectorValues, HasIndex
         return value;
     }
 
+    public override bool Prefetch(int ord, int count)
+    {
+        if (ord < 0 || ord >= size || count <= 0)
+        {
+            return false;
+        }
+        // Vectors are laid out contiguously by ordinal, so a run of them is a single read.
+        int runLength = Math.Min(count, size - ord);
+        return slice.Prefetch((long)ord * byteSize, (long)runLength * byteSize);
+    }
+
     public override VectorEncoding GetEncoding()
     {
         return VectorEncoding.FLOAT16;
-    }
-
-    public override void Prefetch(int[] ordsToPrefetch, int numOrds)
-    {
-        if (ordsToPrefetch == null)
-        {
-            return;
-        }
-
-        int finalNumOrds = Math.Min(numOrds, ordsToPrefetch.Length);
-        if (finalNumOrds <= 1)
-        {
-            return;
-        }
-
-        // calculate offset and prefetch immediately
-        for (int i = 0; i < finalNumOrds; i++)
-        {
-            long offset = (long)ordsToPrefetch[i] * byteSize;
-            slice.Prefetch(offset, byteSize);
-        }
     }
 
     public static OffHeapFloat16VectorValues Load(VectorSimilarityFunction vectorSimilarityFunction, FlatVectorsScorer flatVectorsScorer, OrdToDocDISIReaderConfiguration configuration, VectorEncoding vectorEncoding, int dimension, long vectorDataOffset, long vectorDataLength, IndexInput vectorData)

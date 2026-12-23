@@ -77,25 +77,16 @@ public abstract class OffHeapFloatVectorValues : FloatVectorValues, HasIndexSlic
         return value;
     }
 
-    public override void Prefetch(int[] ordsToPrefetch, int numOrds)
+    public override bool Prefetch(int ord, int count)
     {
-        if (ordsToPrefetch == null)
+        if (ord < 0 || ord >= size || count <= 0)
         {
-            return;
+            return false;
         }
 
-        int finalNumOrds = Math.Min(numOrds, ordsToPrefetch.Length);
-        if (finalNumOrds <= 1)
-        {
-            return;
-        }
-
-        // 1. calculate offset and prefetch immediately
-        for (int i = 0; i < finalNumOrds; i++)
-        {
-            long offset = (long)(ordsToPrefetch[i]) * byteSize;
-            slice.Prefetch(offset, byteSize);
-        }
+        // Vectors are laid out contiguously by ordinal, so a run of them is a single read.
+        int runLength = Math.Min(count, size - ord);
+        return slice.Prefetch((long)ord * byteSize, (long)runLength * byteSize);
     }
 
     public static OffHeapFloatVectorValues Load(VectorSimilarityFunction vectorSimilarityFunction, FlatVectorsScorer flatVectorsScorer, OrdToDocDISIReaderConfiguration configuration, VectorEncoding vectorEncoding, int dimension, long vectorDataOffset, long vectorDataLength, IndexInput vectorData)

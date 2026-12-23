@@ -23,6 +23,13 @@ using Xunit.Abstractions;
 namespace Lucene.Search;
 public class RescoreTopNQuery : Query
 {
+    /// <summary>
+    /// Number of candidates whose loads are kept in flight while rescoring. Large enough to cover the
+    /// queue depth a block device needs to reach its peak read rate, small enough that the buffer does
+    /// not grow with the rescoring set.
+    /// </summary>
+    private static readonly int PREFETCH_WINDOW = 128;
+
     private readonly int n;
     private readonly Query query;
     private readonly DoubleValuesSource valuesSource;
@@ -53,6 +60,22 @@ public class RescoreTopNQuery : Query
         Query rewritten = indexSearcher.Rewrite(query);
         Weight weight = indexSearcher.CreateWeight(rewritten, ScoreMode.COMPLETE_NO_SCORES, 1.0F);
         HitQueue queue = new HitQueue(n, false);
+        // A value source that reads the inner scorer's score must be consumed at the scorer's current
+        // position, so those cannot be prefetched ahead and are scored as we go.
+        int originalCount = valuesSource.NeedsScores() ? RescoreInline(reader, weight, rewrittenValueSource, queue) : RescoreWithPrefetch(reader, weight, rewrittenValueSource, queue);
+        int i = 0;
+        ScoreDoc[] scoreDocs = new ScoreDoc[queue.Size()];
+        foreach (ScoreDoc topDoc in queue)
+        {
+            scoreDocs[i++] = topDoc;
+        }
+
+        TopDocs topDocs = new TopDocs(new TotalHits(originalCount, TotalHits.Relation.EQUAL_TO), scoreDocs);
+        return DocAndScoreQuery.CreateDocAndScoreQuery(reader, topDocs, 0);
+    }
+
+    private int RescoreInline(IndexReader reader, Weight weight, DoubleValuesSource rewrittenValueSource, HitQueue queue)
+    {
         int originalCount = 0;
         foreach (var leaf in reader.Leaves())
         {
@@ -66,30 +89,157 @@ public class RescoreTopNQuery : Query
             DocIdSetIterator iterator = innerScorer.GetEnumerator();
             while (iterator.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
             {
-                int docId = iterator.DocID();
-                if (rescores.AdvanceExact(docId))
-                {
-                    double v = rescores.DoubleValue();
-                    queue.InsertWithOverflow(new ScoreDoc(leaf.docBase + docId, (float)(v)));
-                }
-                else
-                {
-                    queue.InsertWithOverflow(new ScoreDoc(leaf.docBase + docId, 0F));
-                }
+                RescoreInto(queue, rescores, leaf.docBase, iterator.DocID());
 
                 originalCount++;
             }
         }
 
-        int i = 0;
-        ScoreDoc[] scoreDocs = new ScoreDoc[queue.Size()];
-        foreach (ScoreDoc topDoc in queue)
+        return originalCount;
+    }
+
+    /// <summary>
+    /// Starts the loads for the candidates ahead of the scoring position, so that more than one read
+    /// is in flight when the values live on slow storage.
+    ///
+    /// <p>Candidates are held in a fixed-size ring rather than buffered in full: a rerank shortlist
+    /// can be large, and its size is a function of the query rather than of the index. Each iteration
+    /// issues the prefetch for one candidate and, once the ring is full, scores the oldest one, which
+    /// by then has had a whole window of candidates' worth of time to load. That keeps {@link
+    /// #PREFETCH_WINDOW} reads in flight from end to end instead of draining every time a batch is
+    /// scored. The ring spans segments, because a shortlist is spread over all of them and a
+    /// segment-at-a-time window would go idle at every boundary.
+    ///
+    /// <p>Only doc ids are buffered, never values.
+    /// </summary>
+    private int RescoreWithPrefetch(IndexReader reader, Weight weight, DoubleValuesSource rewrittenValueSource, HitQueue queue)
+    {
+        IList<LeafReaderContext> leaves = reader.Leaves();
+        DoubleValues[] leafValues = new DoubleValues[leaves.Count];
+        PrefetchRing ring = new PrefetchRing(PREFETCH_WINDOW);
+
+        int originalCount = 0;
+        for (int i = 0; i < leaves.Count; i++)
         {
-            scoreDocs[i++] = topDoc;
+            LeafReaderContext leaf = leaves[i];
+            Scorer innerScorer = weight.Scorer(leaf);
+            if (innerScorer == null)
+            {
+                continue;
+            }
+
+            DoubleValues rescores = rewrittenValueSource.GetValues(leaf, null);
+            leafValues[i] = rescores;
+            DocIdSetIterator iterator = innerScorer.GetEnumerator();
+            while (iterator.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
+            {
+                int docId = iterator.DocID();
+                // Issue the load first, so that the new read is in flight while we block on the oldest one.
+                rescores.Prefetch(docId);
+                if (ring.IsFull())
+                {
+                    ScoreOldest(ring, leaves, leafValues, queue);
+                    originalCount++;
+                }
+
+                ring.Append(i, docId);
+            }
         }
 
-        TopDocs topDocs = new TopDocs(new TotalHits(originalCount, TotalHits.Relation.EQUAL_TO), scoreDocs);
-        return DocAndScoreQuery.CreateDocAndScoreQuery(reader, topDocs, 0);
+        while (ring.IsEmpty() == false)
+        {
+            ScoreOldest(ring, leaves, leafValues, queue);
+            originalCount++;
+        }
+
+        return originalCount;
+    }
+
+    /// <summary>
+    /// Scores the candidate that has been in the ring longest, and so has had the most time to load,
+    /// then drops it.
+    /// </summary>
+    private static void ScoreOldest(PrefetchRing ring, IList<LeafReaderContext> leaves, DoubleValues[] leafValues, HitQueue queue)
+    {
+        int leafOrd = ring.OldestLeaf();
+        RescoreInto(queue, leafValues[leafOrd], leaves[leafOrd].docBase, ring.OldestDoc());
+        ring.RemoveOldest();
+    }
+
+    /// <summary>
+    /// Fixed-size FIFO of the candidates whose loads have been issued but whose scores have not been
+    /// read yet. Holds doc ids and the segment they belong to, never values, and never grows with the
+    /// size of the rescoring set.
+    /// </summary>
+    private sealed class PrefetchRing
+    {
+        private readonly int[] docs;
+        private readonly int[] leafOrds;
+        private int head;
+        private int size;
+
+        internal PrefetchRing(int capacity)
+        {
+            this.docs = new int[capacity];
+            this.leafOrds = new int[capacity];
+        }
+
+        internal bool IsFull()
+        {
+            return size == docs.Length;
+        }
+
+        internal bool IsEmpty()
+        {
+            return size == 0;
+        }
+
+        /// <summary>
+        /// Adds a candidate. A window may straddle segments, so the segment travels with the doc id.
+        /// </summary>
+        internal void Append(int leafOrd, int doc)
+        {
+            if (!(IsFull() == false))
+                throw new InvalidOperationException("ring is full");
+            int tail = (head + size) % docs.Length;
+            docs[tail] = doc;
+            leafOrds[tail] = leafOrd;
+            size++;
+        }
+
+        internal int OldestDoc()
+        {
+            if (!(IsEmpty() == false))
+                throw new InvalidOperationException("ring is empty");
+            return docs[head];
+        }
+
+        internal int OldestLeaf()
+        {
+            if (!(IsEmpty() == false))
+                throw new InvalidOperationException("ring is empty");
+            return leafOrds[head];
+        }
+
+        internal void RemoveOldest()
+        {
+            if (!(IsEmpty() == false))
+                throw new InvalidOperationException("ring is empty");
+            head = (head + 1) % docs.Length;
+            size--;
+        }
+    }
+
+    private static void RescoreInto(HitQueue queue, DoubleValues values, int docBase, int docId)
+    {
+        if (values.AdvanceExact(docId))
+        {
+            queue.InsertWithOverflow(new ScoreDoc(docBase + docId, (float)values.DoubleValue()));
+        }
+        else
+        {
+            queue.InsertWithOverflow(new ScoreDoc(docBase + docId, 0F));
+        }
     }
 
     private DoubleValues GetDoubleValues(Scorer innerScorer)

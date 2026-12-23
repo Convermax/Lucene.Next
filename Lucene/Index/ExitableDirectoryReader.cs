@@ -627,6 +627,11 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 return vectorValues.VectorValue(ord);
             }
 
+            public override bool Prefetch(int ord, int count)
+            {
+                return vectorValues.Prefetch(ord, count);
+            }
+
             public override int OrdToDoc(int ord)
             {
                 return vectorValues.OrdToDoc(ord);
@@ -649,7 +654,9 @@ public class ExitableDirectoryReader : FilterDirectoryReader
 
             public override FloatVectorValues Copy()
             {
-                throw new NotSupportedException();
+                // A caller that needs a second view, e.g. to prefetch ahead of the scoring position, still
+                // has to get one that checks the timeout.
+                return new ExitableFloatVectorValues(pclass, vectorValues.Copy());
             }
 
             private readonly ExitableFilterAtomicReader pclass;
@@ -675,6 +682,11 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 return vectorValues.VectorValue(ord);
             }
 
+            public override bool Prefetch(int ord, int count)
+            {
+                return vectorValues.Prefetch(ord, count);
+            }
+
             public override int OrdToDoc(int ord)
             {
                 return vectorValues.OrdToDoc(ord);
@@ -697,7 +709,9 @@ public class ExitableDirectoryReader : FilterDirectoryReader
 
             public override Float16VectorValues Copy()
             {
-                throw new NotSupportedException();
+                // A caller that needs a second view, e.g. to prefetch ahead of the scoring position, still
+                // has to get one that checks the timeout.
+                return new ExitableFloat16VectorValues(pclass, vectorValues.Copy());
             }
 
             private readonly ExitableFilterAtomicReader pclass;
@@ -727,6 +741,11 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 return vectorValues.VectorValue(ord);
             }
 
+            public override bool Prefetch(int ord, int count)
+            {
+                return vectorValues.Prefetch(ord, count);
+            }
+
             public override int OrdToDoc(int ord)
             {
                 return vectorValues.OrdToDoc(ord);
@@ -744,7 +763,9 @@ public class ExitableDirectoryReader : FilterDirectoryReader
 
             public override ByteVectorValues Copy()
             {
-                throw new NotSupportedException();
+                // A caller that needs a second view, e.g. to prefetch ahead of the scoring position, still
+                // has to get one that checks the timeout.
+                return new ExitableByteVectorValues(pclass, vectorValues.Copy());
             }
 
             private readonly ExitableFilterAtomicReader pclass;

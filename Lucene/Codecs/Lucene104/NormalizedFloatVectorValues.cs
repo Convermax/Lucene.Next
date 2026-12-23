@@ -60,6 +60,11 @@ internal sealed class NormalizedFloatVectorValues : FloatVectorValues
         return normalizedVector;
     }
 
+    public override bool Prefetch(int ord, int count)
+    {
+        return values.Prefetch(ord, count);
+    }
+
     public override DocIndexIterator GetEnumerator()
     {
         return values.GetEnumerator();

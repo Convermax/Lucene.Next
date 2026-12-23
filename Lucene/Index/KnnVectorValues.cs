@@ -45,12 +45,53 @@ public abstract class KnnVectorValues
     }
 
     /// <summary>
-    /// Prefetches the provided ordinals
+    /// Prefetches {@code count} consecutive vectors starting at the given ordinal, so that later calls
+    /// to read them are more likely to hit memory. Implementations should start the reads and return
+    /// without waiting for them, and are free to prefetch fewer vectors than asked for, including none
+    /// at all. {@code count} is clamped to the number of vectors remaining after {@code ord}. The
+    /// default implementation is a no-op.
+    /// </summary>
+    /// <param name = "ord">the ordinal of the first vector to prefetch</param>
+    /// <param name = "count">how many consecutive vectors to prefetch, starting at {@code ord}</param>
+    /// <returns>true if prefetch actually prefetched something, hence the caller can benefit from
+    /// deferring the reads</returns>
+    public virtual bool Prefetch(int ord, int count)
+    {
+        return false;
+    }
+
+    /// <summary>
+    /// Prefetches the provided ordinals. Ordinals that are consecutive in the array are prefetched
+    /// together with a single call to {@link #prefetch(int, int)}.
     /// </summary>
     /// <param name = "ordsToPrefetch">a list of ordinals to prefetch</param>
     /// <param name = "numOrds">number of ords to prefetch from ordsToPrefetch array</param>
     public virtual void Prefetch(int[] ordsToPrefetch, int numOrds)
     {
+        if (ordsToPrefetch == null)
+        {
+            return;
+        }
+
+        int count = Math.Min(numOrds, ordsToPrefetch.Length);
+        if (count <= 1)
+        {
+            // A single ord is read right after this call, so prefetching it buys no overlap. Callers that
+            // do want a lone value loaded ahead of time should call prefetch(ord, 1) directly.
+            return;
+        }
+
+        int i = 0;
+        while (i < count)
+        {
+            int runStart = i++;
+            while (i < count && ordsToPrefetch[i] == ordsToPrefetch[i - 1] + 1)
+            {
+                i++;
+            }
+
+            Prefetch(ordsToPrefetch[runStart], i - runStart);
+        }
     }
 
     /// <summary>

@@ -574,6 +574,12 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
             return rawVectorValues.VectorValue(ord);
         }
 
+        public override bool Prefetch(int ord, int count)
+        {
+            // vectorValue()/rescorer() read the raw full-precision vectors, so prefetch those.
+            return rawVectorValues.Prefetch(ord, count);
+        }
+
         public override ScalarQuantizedVectorValues Copy()
         {
             return new ScalarQuantizedVectorValues(rawVectorValues.Copy(), quantizedVectorValues.Copy());
@@ -637,6 +643,11 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
         public override short[] VectorValue(int ord)
         {
             return rawVectorValues.VectorValue(ord);
+        }
+
+        public override bool Prefetch(int ord, int count)
+        {
+            return rawVectorValues.Prefetch(ord, count);
         }
 
         public override ScalarQuantizedFloat16VectorValues Copy()

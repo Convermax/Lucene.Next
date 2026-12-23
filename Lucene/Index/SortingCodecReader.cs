@@ -313,6 +313,12 @@ public sealed class SortingCodecReader : FilterCodecReader
             return @delegate.VectorValue(ord);
         }
 
+        public override bool Prefetch(int ord, int count)
+        {
+            // ords are interpreted in the delegate's ord-space, as in vectorValue().
+            return @delegate.Prefetch(ord, count);
+        }
+
         public override int Dimension()
         {
             return @delegate.Dimension();
@@ -348,6 +354,12 @@ public sealed class SortingCodecReader : FilterCodecReader
         public override byte[] VectorValue(int ord)
         {
             return @delegate.VectorValue(ord);
+        }
+
+        public override bool Prefetch(int ord, int count)
+        {
+            // ords are interpreted in the delegate's ord-space, as in vectorValue().
+            return @delegate.Prefetch(ord, count);
         }
 
         public override DocIndexIterator GetEnumerator()
@@ -386,6 +398,12 @@ public sealed class SortingCodecReader : FilterCodecReader
         public override short[] VectorValue(int ord)
         {
             return @delegate.VectorValue(ord);
+        }
+
+        public override bool Prefetch(int ord, int count)
+        {
+            // ords are interpreted in the delegate's ord-space, as in vectorValue().
+            return @delegate.Prefetch(ord, count);
         }
 
         public override DocIndexIterator GetEnumerator()

@@ -60,6 +60,11 @@ public abstract class AbstractFullPrecisionVectorSimilarityValuesSource : Double
             throw new ArgumentException("Query vector dimension does not match field dimension: " + QueryDimension() + " != " + fi.GetVectorDimension());
         }
 
+        // A separate view is used for prefetching so that running ahead of the scoring position does
+        // not disturb the iterator that advanceExact()/doubleValue() rely on.
+        KnnVectorValues prefetchValues = vectorValues.Copy();
+        KnnVectorValues.DocIndexIterator prefetchIterator = prefetchValues.GetEnumerator();
+
         if (vectorSimilarityFunction == null)
         {
             VectorScorer scorer = FullPrecisionRescorer(vectorValues);
@@ -69,14 +74,14 @@ public abstract class AbstractFullPrecisionVectorSimilarityValuesSource : Double
             }
 
             DocIdSetIterator iterator1 = scorer.GetEnumerator();
-            return new AnonymousDoubleValues(scorer, iterator1);
+            return new AnonymousDoubleValues(scorer, iterator1, prefetchIterator, prefetchValues);
         }
 
         KnnVectorValues.DocIndexIterator iterator = vectorValues.GetEnumerator();
-        return new AnonymousDoubleValues1(this, vectorValues, iterator);
+        return new AnonymousDoubleValues1(this, vectorValues, iterator, prefetchIterator, prefetchValues);
     }
 
-    private sealed class AnonymousDoubleValues(VectorScorer scorer, DocIdSetIterator iterator) : DoubleValues
+    private sealed class AnonymousDoubleValues(VectorScorer scorer, DocIdSetIterator iterator, KnnVectorValues.DocIndexIterator prefetchIterator, KnnVectorValues prefetchValues) : DoubleValues
     {
         public override double DoubleValue()
         {
@@ -87,9 +92,17 @@ public abstract class AbstractFullPrecisionVectorSimilarityValuesSource : Double
         {
             return doc >= iterator.DocID() && (iterator.DocID() == doc || iterator.Advance(doc) == doc);
         }
+
+        public override void Prefetch(int doc)
+        {
+            if (doc >= prefetchIterator.DocID() && (prefetchIterator.DocID() == doc || prefetchIterator.Advance(doc) == doc))
+            {
+                prefetchValues.Prefetch(prefetchIterator.Index(), 1);
+            }
+        }
     }
 
-    private sealed class AnonymousDoubleValues1(AbstractFullPrecisionVectorSimilarityValuesSource pclass, KnnVectorValues vectorValues, KnnVectorValues.DocIndexIterator iterator) : DoubleValues
+    private sealed class AnonymousDoubleValues1(AbstractFullPrecisionVectorSimilarityValuesSource pclass, KnnVectorValues vectorValues, KnnVectorValues.DocIndexIterator iterator, KnnVectorValues.DocIndexIterator prefetchIterator, KnnVectorValues prefetchValues) : DoubleValues
     {
         public override double DoubleValue()
         {
@@ -99,6 +112,14 @@ public abstract class AbstractFullPrecisionVectorSimilarityValuesSource : Double
         public override bool AdvanceExact(int doc)
         {
             return doc >= iterator.DocID() && (iterator.DocID() == doc || iterator.Advance(doc) == doc);
+        }
+
+        public override void Prefetch(int doc)
+        {
+            if (doc >= prefetchIterator.DocID() && (prefetchIterator.DocID() == doc || prefetchIterator.Advance(doc) == doc))
+            {
+                prefetchValues.Prefetch(prefetchIterator.Index(), 1);
+            }
         }
     }
 
