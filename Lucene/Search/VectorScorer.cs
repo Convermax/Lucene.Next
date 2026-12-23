@@ -42,8 +42,8 @@ public interface VectorScorer
     /// docs. The iterator of this instance of VectorScorer should be used and iterated in conjunction
     /// with the provided matchingDocs iterator to score only the documents that are present in both
     /// iterators. If the provided matchingDocs iterator is null, then all documents should be scored.
-    /// Additionally, if the iterators are unpositioned (docID() == -1), this method should position
-    /// them to the first document.
+    /// Additionally, if the iterators are unpositioned (docID() == -1), the first call to {@link
+    /// Bulk#nextDocsAndScores} should position them to the first document.
     /// </summary>
     /// <param name = "matchingDocs">Optional filter to iterate over the documents to score</param>
     /// <returns>a {@link Bulk} scorer</returns>
@@ -52,15 +52,16 @@ public interface VectorScorer
     BulkClass Bulk(DocIdSetIterator matchingDocs)
     {
         DocIdSetIterator iterator = matchingDocs == null ? GetEnumerator() : ConjunctionUtils.CreateConjunction(new List<DocIdSetIterator> { matchingDocs, GetEnumerator() }, new List<TwoPhaseIterator> { });
-        if (iterator.DocID() == -1)
-        {
-            iterator.NextDoc();
-        }
 
         return BulkClass.Create((upTo, liveDocs, buffer) =>
         {
             if (!(upTo > 0))
                 throw new InvalidOperationException("upTo>0");
+            if (iterator.DocID() == -1)
+            {
+                iterator.NextDoc();
+            }
+
             buffer.GrowNoCopy(DEFAULT_BULK_BATCH_SIZE);
             int size = 0;
             float maxScore = float.NegativeInfinity;

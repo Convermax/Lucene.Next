@@ -4,6 +4,7 @@ using Lucene.Index;
 using Lucene.Store;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -59,6 +60,39 @@ public class TestVectorScorer : LuceneTestCase
             }
 
             AssertEquals(3, numDocs);
+        }
+    }
+
+    public virtual void TestBulkDoesNotEagerlyAdvanceIterator()
+    {
+        FixedBitSet bits = new FixedBitSet(10);
+        bits.Set(2);
+        bits.Set(5);
+        bits.Set(7);
+        BitSetIterator sharedIterator = new BitSetIterator(bits, bits.Cardinality());
+        VectorScorer scorer = new AnonymousVectorScorer(sharedIterator);
+
+        AssertEquals(-1, scorer.GetEnumerator().DocID());
+        scorer.Bulk(null); // constructing a Bulk must not have any observable side effect
+        AssertEquals(-1, scorer.GetEnumerator().DocID());
+
+        FixedBitSet matchBits = new FixedBitSet(10);
+        matchBits.Set(2);
+        matchBits.Set(7);
+        scorer.Bulk(new BitSetIterator(matchBits, matchBits.Cardinality()));
+        AssertEquals(-1, scorer.GetEnumerator().DocID());
+    }
+
+    private sealed class AnonymousVectorScorer(BitSetIterator sharedIterator) : VectorScorer
+    {
+        public float Score()
+        {
+            return 1F;
+        }
+
+        public DocIdSetIterator GetEnumerator()
+        {
+            return sharedIterator;
         }
     }
 
