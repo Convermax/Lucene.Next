@@ -516,6 +516,152 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
         dir.Dispose();
     }
 
+    /// <summary>
+    /// Weight#count must not use the index sort when a document has multiple values: the index sort
+    /// only reflects one value per document (the min by default), but the range query matches a
+    /// document if any of its values is in range.
+    /// </summary>
+    public void TestCountWithMultiValuedField()
+    {
+        foreach (bool withMissingDoc in new bool[] { false, true })
+        {
+            Lucene.Store.Directory dir = NewDirectory();
+            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+            iwc.SetIndexSort(new Sort(new SortedNumericSortField("field", SortField.Type.LONG)));
+            RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
+
+            if (withMissingDoc)
+            {
+                // sorts as the missing value 0, which is outside the query range
+                writer.AddDocument(CreateMissingValueDocument());
+            }
+            // these sort by their min value (1, 2 and 60) but match [50, 200] through their max value
+            long[][] docs = new long[][] { new long[] { 1, 100 }, new long[] { 2, 3 }, new long[] { 60, 70 } };
+            foreach (long[] values in docs)
+            {
+                Lucene.Document.Document doc = new Lucene.Document.Document();
+                foreach (long value in values)
+                {
+                    doc.Add(new SortedNumericDocValuesField("field", value));
+                }
+
+                writer.AddDocument(doc);
+            }
+
+            writer.ForceMerge(1);
+
+            IndexReader reader = writer.GetReader();
+            IndexSearcher searcher = NewSearcher(reader, false);
+
+            Query query = CreateQuery("field", 50, 200);
+            AssertEquals(2, searcher.Count(SortedNumericDocValuesField.NewSlowRangeQuery("field", 50, 200)));
+            AssertEquals(2, searcher.Count(query));
+
+            // the index sort can't be used and the fallback has no cheap count
+            Weight weight = query.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, 1.0F);
+            foreach (LeafReaderContext context in searcher.GetLeafContexts())
+            {
+                AssertEquals(-1, weight.Count(context));
+            }
+
+            writer.Dispose();
+            reader.Dispose();
+            dir.Dispose();
+        }
+    }
+
+    /// <summary>
+    /// With a parent field only the blocks are sorted, by the sort key of their parent, so the values
+    /// by doc ID don't follow the sort order. Neither the doc values binary search nor the doc-ID
+    /// range derived from the points can be used then.
+    /// </summary>
+    public void TestBlocksChildrenWithoutValue()
+    {
+        // blocks [child, parent] with the parents added as 20, 10, 30; sorted by parent value, the
+        // values by doc ID are [missing, 10, missing, 20, missing, 30]
+        foreach (bool withPoints in new bool[] { false, true })
+        {
+            DoTestBlocks(withPoints, new long[][] { new long[] { 0, -1, 1, 20 }, new long[] { 2, -1, 3, 10 }, new long[] { 4, -1, 5, 30 } }, new long[] { -1, 20, -1, 10, -1, 30 }, 10, 30);
+        }
+    }
+
+    public void TestBlocksChildrenWithValue()
+    {
+        // blocks [child 2, parent 1] and [child 0, parent 0]: values by doc ID are [0, 0, 2, 1]
+        foreach (bool withPoints in new bool[] { false, true })
+        {
+            DoTestBlocks(withPoints, new long[][] { new long[] { 0, 2, 1, 1 }, new long[] { 2, 0, 3, 0 } }, new long[] { 2, 1, 0, 0 }, 0, 2);
+        }
+    }
+
+    /// <param name = "blocks">one {child id, child value, parent id, parent value} per block; a negative value
+    /// means the document has no value</param>
+    /// <param name = "valuesById">the value of each document, by id, with -1 for none</param>
+    private void DoTestBlocks(bool withPoints, long[][] blocks, long[] valuesById, long minValue, long maxValue)
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.SetParentField("parent");
+        iwc.SetIndexSort(new Sort(new SortedNumericSortField("field", SortField.Type.LONG)));
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
+        foreach (long[] block in blocks)
+        {
+            Lucene.Document.Document child = new Lucene.Document.Document();
+            child.Add(new StoredField("id", (int)block[0]));
+            AddValue(child, block[1], withPoints);
+            Lucene.Document.Document parent = new Lucene.Document.Document();
+            parent.Add(new StoredField("id", (int)block[2]));
+            AddValue(parent, block[3], withPoints);
+            writer.AddDocuments(ListUtils.Of(child, parent));
+        }
+
+        writer.ForceMerge(1);
+        IndexReader reader = writer.GetReader();
+        IndexSearcher searcher = NewSearcher(reader, false);
+
+        for (long lower = minValue - 1; lower <= maxValue + 1; ++lower)
+        {
+            for (long upper = lower; upper <= maxValue + 1; ++upper)
+            {
+                HashSet<int> expected = new HashSet<int>();
+                for (int id = 0; id < valuesById.Length; ++id)
+                {
+                    if (valuesById[id] >= 0 && valuesById[id] >= lower && valuesById[id] <= upper)
+                    {
+                        expected.Add(id);
+                    }
+                }
+
+                Query query = CreateQuery("field", lower, upper);
+                HashSet<int> actual = new HashSet<int>();
+                foreach (ScoreDoc scoreDoc in searcher.Search(query, 10).scoreDocs)
+                {
+                    actual.Add(searcher.StoredFields().Document(scoreDoc.doc).GetField("id").NumericValue().IntValue());
+                }
+
+                string message = "withPoints=" + JavaText.Format(withPoints) + " [" + lower + "," + upper + "]";
+                AssertEquals(message, expected, actual);
+                AssertEquals(message, expected.Count, searcher.Count(query));
+            }
+        }
+
+        writer.Dispose();
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    private static void AddValue(Lucene.Document.Document doc, long value, bool withPoints)
+    {
+        if (value >= 0)
+        {
+            doc.Add(new SortedNumericDocValuesField("field", value));
+            if (withPoints)
+            {
+                doc.Add(new LongPoint("field", value));
+            }
+        }
+    }
+
     public virtual void TestIndexSortOptimizationDeactivated(RandomIndexWriter writer)
     {
         Lucene.Index.DirectoryReader reader = writer.GetReader();

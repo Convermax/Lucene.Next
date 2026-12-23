@@ -1196,4 +1196,106 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
         reader.Dispose();
         dir.Dispose();
     }
+
+    /// <summary>
+    /// With a parent field only the blocks are sorted, by the sort key of their parent, so the value
+    /// of a child says nothing about its position. The primary-sort shortcut, which derives a
+    /// contiguous doc-ID range from the skipper, must not be used then, even if every document has a
+    /// value.
+    /// </summary>
+    public virtual void TestRangeQueryDenseSkipperPrimarySortWithBlocksSortedNumeric(Random random)
+    {
+        foreach (bool reverse in new bool[] { false, true })
+        {
+            DoTestRangeQueryWithBlocks(random, new SortedNumericSortField("field", SortField.Type.LONG, reverse), v => SortedNumericDocValuesField.IndexedField("field", v), (lo, hi) => SortedNumericDocValuesField.NewSlowRangeQuery("field", lo, hi));
+        }
+    }
+
+    public virtual void TestRangeQueryDenseSkipperPrimarySortWithBlocksNumeric(Random random)
+    {
+        foreach (bool reverse in new bool[] { false, true })
+        {
+            DoTestRangeQueryWithBlocks(random, new SortField("field", SortField.Type.LONG, reverse), v => NumericDocValuesField.IndexedField("field", v), (lo, hi) => NumericDocValuesField.NewSlowRangeQuery("field", lo, hi));
+        }
+    }
+
+    public virtual void TestRangeQueryDenseSkipperPrimarySortWithBlocksSortedSet(Random random)
+    {
+        foreach (bool reverse in new bool[] { false, true })
+        {
+            DoTestRangeQueryWithBlocks(random, new SortedSetSortField("field", reverse), v => SortedSetDocValuesField.IndexedField("field", new BytesRef(new byte[] { (byte)v })), (lo, hi) => SortedSetDocValuesField.NewSlowRangeQuery("field", new BytesRef(new byte[] { (byte)lo }), new BytesRef(new byte[] { (byte)hi }), true, true));
+        }
+    }
+
+    public virtual void TestRangeQueryDenseSkipperPrimarySortWithBlocksSorted(Random random)
+    {
+        foreach (bool reverse in new bool[] { false, true })
+        {
+            DoTestRangeQueryWithBlocks(random, new SortField("field", SortField.Type.STRING, reverse), v => SortedDocValuesField.IndexedField("field", new BytesRef(new byte[] { (byte)v })), (lo, hi) => SortedDocValuesField.NewSlowRangeQuery("field", new BytesRef(new byte[] { (byte)lo }), new BytesRef(new byte[] { (byte)hi }), true, true));
+        }
+    }
+
+    private delegate Query RangeQueryFactory(long lower, long upper);
+
+    /// <summary>
+    /// Indexes the blocks [child 2, parent 1] and [child 0, parent 0], sorted by the value of the
+    /// parent, so the values by doc ID are [0, 0, 2, 1] when ascending (and [2, 1, 0, 0] descending).
+    /// All documents have a value and the field has a skipper.
+    /// </summary>
+    private void DoTestRangeQueryWithBlocks(Random random, SortField sortField, Func<long, IndexableField> fieldFactory, RangeQueryFactory queryFactory)
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(GetCodec(random));
+        config.SetParentField("parent");
+        config.SetIndexSort(new Sort(sortField));
+        RandomIndexWriter iw = new RandomIndexWriter(random, dir, config);
+
+        // id -> value
+        long[][] blocks = new long[][] { new long[] { 0, 2, 1, 1 }, new long[] { 2, 0, 3, 0 } };
+        foreach (long[] b in blocks)
+        {
+            Lucene.Document.Document child = new Lucene.Document.Document();
+            child.Add(new StoredField("id", (int)b[0]));
+            child.Add(fieldFactory(b[1]));
+            Lucene.Document.Document parent = new Lucene.Document.Document();
+            parent.Add(new StoredField("id", (int)b[2]));
+            parent.Add(fieldFactory(b[3]));
+            iw.AddDocuments(ListUtils.Of(child, parent));
+        }
+
+        iw.ForceMerge(1);
+        IndexReader reader = iw.GetReader();
+        IndexSearcher searcher = NewSearcher(reader, false);
+        iw.Dispose();
+
+        long[] values = new long[] { 2, 1, 0, 0 };
+        for (long lo = 0; lo <= 2; ++lo)
+        {
+            for (long hi = lo; hi <= 2; ++hi)
+            {
+                HashSet<int> expected = new HashSet<int>();
+                for (int id = 0; id < values.Length; ++id)
+                {
+                    if (values[id] >= lo && values[id] <= hi)
+                    {
+                        expected.Add(id);
+                    }
+                }
+
+                Query query = queryFactory(lo, hi);
+                HashSet<int> actual = new HashSet<int>();
+                foreach (ScoreDoc sd in searcher.Search(query, 10).scoreDocs)
+                {
+                    actual.Add(searcher.StoredFields().Document(sd.doc).GetField("id").NumericValue().IntValue());
+                }
+
+                string message = "[" + lo + "," + hi + "]";
+                AssertEquals(message, expected, actual);
+                AssertEquals(message, expected.Count, searcher.Count(query));
+            }
+        }
+
+        reader.Dispose();
+        dir.Dispose();
+    }
 }

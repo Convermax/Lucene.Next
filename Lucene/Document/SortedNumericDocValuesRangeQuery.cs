@@ -272,6 +272,14 @@ internal sealed class SortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
             return null;
         }
 
+        if (reader.GetMetaData().hasBlocks)
+        {
+            // Only the blocks are sorted, by the sort key of their parent. The values of the documents
+            // inside a block say nothing about their position, so the matching documents are not a
+            // contiguous doc-ID range.
+            return null;
+        }
+
         return sf;
     }
 }

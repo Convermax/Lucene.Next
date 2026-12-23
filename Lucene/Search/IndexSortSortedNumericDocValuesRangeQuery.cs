@@ -138,7 +138,9 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
 
         public override int Count(LeafReaderContext context)
         {
-            if (context.Reader().HasDeletions() == false)
+            // With blocks only the parent documents are sorted, so neither the doc values nor the
+            // points follow the doc-ID order and the shortcuts below don't apply.
+            if (context.Reader().HasDeletions() == false && context.Reader().GetMetaData().hasBlocks == false)
             {
                 if (this.pclass.lowerValue > this.pclass.upperValue)
                 {
@@ -163,7 +165,9 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
 
                 // use index sort optimization if possible
                 SortField primarySortField = Sort.GetPrimarySortField(reader);
-                if (primarySortField != null && primarySortField.GetField().Equals(this.pclass.field))
+                // The index sort only reflects one value per document, so it can't be used for count
+                // when a document has several values.
+                if (numericValues != null && primarySortField != null && primarySortField.GetField().Equals(this.pclass.field))
                 {
                     SortField.Type sortFieldType = GetSortFieldType(primarySortField);
                     // The index sort optimization is only supported for Type.INT and Type.LONG
@@ -575,6 +579,13 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
         if (lowerValue > upperValue)
         {
             return IteratorAndCount.Empty();
+        }
+
+        if (context.Reader().GetMetaData().hasBlocks)
+        {
+            // With blocks only the parent documents are sorted, so neither the doc values nor the
+            // points follow the doc-ID order and the shortcuts below don't apply.
+            return null;
         }
 
         SortedNumericDocValues sortedNumericValues = DocValues.GetSortedNumeric(context.Reader(), field);
