@@ -46,7 +46,7 @@ The namespace `J2N` holds both our stand-ins and the NuGet package J2N, and they
 | `catch (IOException e)` for a refused access | The same. .NET throws `UnauthorizedAccessException`, which is not an `IOException` | Every file operation goes through `Files` or `FileChannel`: they throw `AccessDeniedException` and the other types Java has |
 | `catch (NumberFormatException e)`, and other exceptions of the JDK | The stand-in of that name, which nothing throws | What .NET throws there: `FormatException` or `OverflowException`, `DecoderFallbackException`. `find-translator-defects.py` lists what is left |
 | `catch (FileAlreadyExistsException e)` | A check of `HResult` against the Windows code | `HResult` holds the errno on Linux: 17 there, `0x80070050` on Windows |
-| `try (var x = ...)` (try-with-resources) | `using (var x = ...)`: if both body and `Dispose()` throw, `using` throws the second and loses the first | `IOUtils.CloseWhileSuppressingExceptions(t, x)` in `catch (Exception t)` plus `x.Dispose()` on the normal path (including early `return`), wherever callers branch on exception type or a token stream / writer close can fail |
+| `try (var x = ...) { ... }` | `using (var x = ...)`: when the body and then `Dispose()` throw, the second error replaces the first | `catch (Exception t) { IOUtils.CloseWhileSuppressingExceptions(t, x); throw; }` and `x.Dispose()` at the normal end, where a caller looks at the error or where closing can fail: token streams, writers. So far on the port only |
 
 ### Numbers and bytes
 
@@ -75,7 +75,9 @@ The namespace `J2N` holds both our stand-ins and the NuGet package J2N, and they
 | `String.format("%d", n)` | `String.Format("%d", n)`, which prints `%d` | `{0}`. Analyzer rule CA2241 finds what does not match its arguments |
 | `s.substring(start, end)`, `sb.append(s, start, end)` | `s.Substring(start, end)`, `sb.Append(s, start, end)`, which take a length | `s.SubstringFromTo(start, end)`, `sb.AppendFromTo(s, start, end)` |
 | `s.split("\\s+")`, `s.split(" +")` | `s.Split("\\s+")`, which looks for that literal text | `s.SplitRegex("\\s+")` |
-| `s.split(" ")` | The same call. Java drops the empty strings at the end, .NET keeps them | Without them, where the text can end with the separator |
+| `s.split(" ")` | The same call. Java drops the empty strings at the end, .NET keeps them | `s.SplitJava(" ")`, so far on the port only |
+| `s.matches(regex)` | `Regex.IsMatch`, which is content with a part of the text | `s.Matches(regex)`, on the port: the whole text |
+| A pattern with `\p{Space}`, `\p{IsAlphabetic}`, `\p{IsLetter}` | The same pattern, which .NET refuses | `[ \t\n\x0B\f\r]`, `[\p{L}\p{Nl}]`, `\p{L}` |
 | `sb.appendCodePoint(c)` | `sb.Append((char)c)`, which cuts a character beyond U+FFFF in half | `sb.AppendCodePoint(c)` |
 | `s.replaceAll(regex, "\\\\W")` | `Regex.Replace` with the same replacement | Java reads a backslash there as an escape, .NET does not |
 | A class or method name in a string, or looked up on the stack | The Java name, so nothing ever matches | The C# name; `NoInlining` on a method that is looked up |
