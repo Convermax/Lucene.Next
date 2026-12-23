@@ -241,7 +241,6 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
         t.termBuffer = new char[this.termLength];
         Array.Copy(this.termBuffer, 0, t.termBuffer, 0, this.termLength);
         t.builder = new BytesRefBuilder();
-        t.builder.CopyBytes(builder.Get());
         return t;
     }
 
