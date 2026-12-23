@@ -27,28 +27,6 @@ public class TopFieldCollectorManager : CollectorManager<TopFieldCollector, TopF
     private readonly FieldDoc after;
     private readonly int totalHitsThreshold;
     private readonly MaxScoreAccumulator minScoreAcc;
-    /// <summary>
-    /// Creates a new {@link TopFieldCollectorManager} from the given arguments.
-    /// 
-    /// <p><b>NOTE</b>: The instances returned by this method pre-allocate a full array of length
-    /// <code>numHits</code>.
-    /// </summary>
-    /// <param name = "sort">the sort criteria (SortFields).</param>
-    /// <param name = "numHits">the number of results to collect.</param>
-    /// <param name = "after">the previous doc after which matching docs will be collected.</param>
-    /// <param name = "totalHitsThreshold">the number of docs to count accurately. If the query matches more
-    ///     than {@code totalHitsThreshold} hits then its hit count will be a lower bound. On the other
-    ///     hand if the query matches less than or exactly {@code totalHitsThreshold} hits then the hit
-    ///     count of the result will be accurate. {@link Integer#MAX_VALUE} may be used to make the hit
-    ///     count accurate, but this will also make query processing slower.</param>
-    /// <param name = "supportsConcurrency">to use thread-safe and slower internal states for count tracking.</param>
-    /// <remarks>
-    /// @deprecatedUse {@link #TopFieldCollectorManager(Sort, int, FieldDoc, int)}, the
-    ///     supportsConcurrency parameter is now a no-op.
-    /// </remarks>
-    public TopFieldCollectorManager(Sort sort, int numHits, FieldDoc after, int totalHitsThreshold, bool supportsConcurrency) : this(sort, numHits, after, totalHitsThreshold)
-    {
-    }
 
     /// <summary>
     /// Creates a new {@link TopFieldCollectorManager} from the given arguments.
@@ -119,7 +97,7 @@ public class TopFieldCollectorManager : CollectorManager<TopFieldCollector, TopF
     ///     hand if the query matches less than or exactly {@code totalHitsThreshold} hits then the hit
     ///     count of the result will be accurate. {@link Integer#MAX_VALUE} may be used to make the hit
     ///     count accurate, but this will also make query processing slower.</param>
-    public TopFieldCollectorManager(Sort sort, int numHits, int totalHitsThreshold) : this(sort, numHits, null, totalHitsThreshold, true)
+    public TopFieldCollectorManager(Sort sort, int numHits, int totalHitsThreshold) : this(sort, numHits, null, totalHitsThreshold)
     {
     }
 
