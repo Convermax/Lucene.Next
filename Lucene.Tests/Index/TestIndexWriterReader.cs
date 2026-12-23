@@ -1196,17 +1196,11 @@ public class TestIndexWriterReader : LuceneTestCase
         // the min value (asc sort) or max value (desc sort) of its points
         IComparer<LeafReader> leafSorter = Comparator.ComparingLong<LeafReader>(((r) =>
         {
-            try
+            PointValues points = r.GetPointValues(FIELD_NAME);
+            if (points != null)
             {
-                PointValues points = r.GetPointValues(FIELD_NAME);
-                if (points != null)
-                {
-                    byte[] sortValue = ASC_SORT ? points.GetMinPackedValue() : points.GetMaxPackedValue();
-                    return LongPoint.DecodeDimension(sortValue, 0);
-                }
-            }
-            catch (System.IO.IOException _)
-            {
+                byte[] sortValue = ASC_SORT ? points.GetMinPackedValue() : points.GetMaxPackedValue();
+                return LongPoint.DecodeDimension(sortValue, 0);
             }
 
             return MISSING_VALUE;

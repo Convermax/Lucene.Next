@@ -225,51 +225,26 @@ internal class CrankyPointsFormat : PointsFormat
 
             public override byte[] GetMinPackedValue()
             {
-                if (this.pclass.random.NextInt(100) == 0)
-                {
-                    throw new System.IO.IOException("Fake IOException");
-                }
-
                 return @delegate.GetMinPackedValue();
             }
 
             public override byte[] GetMaxPackedValue()
             {
-                if (this.pclass.random.NextInt(100) == 0)
-                {
-                    throw new System.IO.IOException("Fake IOException");
-                }
-
                 return @delegate.GetMaxPackedValue();
             }
 
             public override int GetNumDimensions()
             {
-                if (this.pclass.random.NextInt(100) == 0)
-                {
-                    throw new System.IO.IOException("Fake IOException");
-                }
-
                 return @delegate.GetNumDimensions();
             }
 
             public override int GetNumIndexDimensions()
             {
-                if (this.pclass.random.NextInt(100) == 0)
-                {
-                    throw new System.IO.IOException("Fake IOException");
-                }
-
                 return @delegate.GetNumIndexDimensions();
             }
 
             public override int GetBytesPerDimension()
             {
-                if (this.pclass.random.NextInt(100) == 0)
-                {
-                    throw new System.IO.IOException("Fake IOException");
-                }
-
                 return @delegate.GetBytesPerDimension();
             }
 

@@ -41,7 +41,7 @@ c4e4e9b1cf8	2026-07-07	core	6	85	ported		Order two-phase iterators in DenseConju
 0c64c02c63d	2026-07-13	core	29	47	ported		Collapse repeated wildcard asterisks (#16382)
 fbac1e15233	2026-07-13	core	17	157	ported		Advance filter in MaxScoreBulkScorer before calculating window bounds (#16380)
 2b237286b38	2026-07-13	core	89	171	ported		Check if merge is aborted during HNSW graph construction (#16368)
-0c57b5ae240	2026-07-14	codecs,core,test-framework	173	68	todo		Don't throw IOException from PointValues metadata methods (#16387)
+0c57b5ae240	2026-07-14	codecs,core,test-framework	173	68	ported		Don't throw IOException from PointValues metadata methods (#16387)
 1593f87193b	2026-07-14	core,test-framework	94	10	todo		Remove IOException from LeafReader.getDocValuesSkipper() (#16388)
 d7d12403905	2026-07-14	core	21	67	todo		Fix double-counting of Automaton in AutomatonQuery#ramBytesUsed (#16390)
 9d09aa71eef	2026-07-20	core	10	32	todo		Fix VectorScorer#bulk eagerly advancing its iterator (#16377)

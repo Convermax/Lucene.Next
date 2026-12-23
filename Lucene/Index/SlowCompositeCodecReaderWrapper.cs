@@ -753,72 +753,58 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
 
             public byte[] GetMinPackedValue()
             {
-                try
+                byte[] minPackedValue = null;
+                foreach (PointValuesSub sub in values)
                 {
-                    byte[] minPackedValue = null;
-                    foreach (PointValuesSub sub in values)
+                    if (minPackedValue == null)
                     {
-                        if (minPackedValue == null)
+                        minPackedValue = (byte[])sub.sub.GetMinPackedValue().Clone();
+                    }
+                    else
+                    {
+                        byte[] leafMinPackedValue = sub.sub.GetMinPackedValue();
+                        int numIndexDimensions = sub.sub.GetNumIndexDimensions();
+                        int numBytesPerDimension = sub.sub.GetBytesPerDimension();
+                        ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(numBytesPerDimension);
+                        for (int i = 0; i < numIndexDimensions; ++i)
                         {
-                            minPackedValue = (byte[])sub.sub.GetMinPackedValue().Clone();
-                        }
-                        else
-                        {
-                            byte[] leafMinPackedValue = sub.sub.GetMinPackedValue();
-                            int numIndexDimensions = sub.sub.GetNumIndexDimensions();
-                            int numBytesPerDimension = sub.sub.GetBytesPerDimension();
-                            ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(numBytesPerDimension);
-                            for (int i = 0; i < numIndexDimensions; ++i)
+                            if (comparator(leafMinPackedValue, i * numBytesPerDimension, minPackedValue, i * numBytesPerDimension) < 0)
                             {
-                                if (comparator(leafMinPackedValue, i * numBytesPerDimension, minPackedValue, i * numBytesPerDimension) < 0)
-                                {
-                                    Array.Copy(leafMinPackedValue, i * numBytesPerDimension, minPackedValue, i * numBytesPerDimension, numBytesPerDimension);
-                                }
+                                Array.Copy(leafMinPackedValue, i * numBytesPerDimension, minPackedValue, i * numBytesPerDimension, numBytesPerDimension);
                             }
                         }
                     }
+                }
 
-                    return minPackedValue;
-                }
-                catch (System.IO.IOException e)
-                {
-                    throw;
-                }
+                return minPackedValue;
             }
 
             public byte[] GetMaxPackedValue()
             {
-                try
+                byte[] maxPackedValue = null;
+                foreach (PointValuesSub sub in values)
                 {
-                    byte[] maxPackedValue = null;
-                    foreach (PointValuesSub sub in values)
+                    if (maxPackedValue == null)
                     {
-                        if (maxPackedValue == null)
+                        maxPackedValue = (byte[])sub.sub.GetMaxPackedValue().Clone();
+                    }
+                    else
+                    {
+                        byte[] leafMinPackedValue = sub.sub.GetMaxPackedValue();
+                        int numIndexDimensions = sub.sub.GetNumIndexDimensions();
+                        int numBytesPerDimension = sub.sub.GetBytesPerDimension();
+                        ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(numBytesPerDimension);
+                        for (int i = 0; i < numIndexDimensions; ++i)
                         {
-                            maxPackedValue = (byte[])sub.sub.GetMaxPackedValue().Clone();
-                        }
-                        else
-                        {
-                            byte[] leafMinPackedValue = sub.sub.GetMaxPackedValue();
-                            int numIndexDimensions = sub.sub.GetNumIndexDimensions();
-                            int numBytesPerDimension = sub.sub.GetBytesPerDimension();
-                            ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(numBytesPerDimension);
-                            for (int i = 0; i < numIndexDimensions; ++i)
+                            if (comparator(leafMinPackedValue, i * numBytesPerDimension, maxPackedValue, i * numBytesPerDimension) > 0)
                             {
-                                if (comparator(leafMinPackedValue, i * numBytesPerDimension, maxPackedValue, i * numBytesPerDimension) > 0)
-                                {
-                                    Array.Copy(leafMinPackedValue, i * numBytesPerDimension, maxPackedValue, i * numBytesPerDimension, numBytesPerDimension);
-                                }
+                                Array.Copy(leafMinPackedValue, i * numBytesPerDimension, maxPackedValue, i * numBytesPerDimension, numBytesPerDimension);
                             }
                         }
                     }
+                }
 
-                    return maxPackedValue;
-                }
-                catch (System.IO.IOException e)
-                {
-                    throw new System.IO.IOException(nameof(IOException), e);
-                }
+                return maxPackedValue;
             }
 
             object System.ICloneable.Clone()
@@ -861,14 +847,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
 
             public override long Size()
             {
-                try
-                {
-                    return GetPointTree().Size();
-                }
-                catch (System.IO.IOException e)
-                {
-                    throw;
-                }
+                return GetPointTree().Size();
             }
 
             public override int GetDocCount()
