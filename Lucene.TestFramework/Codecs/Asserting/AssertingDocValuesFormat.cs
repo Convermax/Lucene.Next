@@ -28,14 +28,19 @@ using Xunit.Abstractions;
 namespace Lucene.Tests.Codecs.Asserting;
 public class AssertingDocValuesFormat : DocValuesFormat
 {
-    private readonly DocValuesFormat @in = TestUtil.GetDefaultDocValuesFormat();
-    public AssertingDocValuesFormat() : base("Asserting")
+    private readonly DocValuesFormat @delegate;
+    public AssertingDocValuesFormat() : this(TestUtil.GetDefaultDocValuesFormat())
     {
+    }
+
+    public AssertingDocValuesFormat(DocValuesFormat @delegate) : base("Asserting")
+    {
+        this.@delegate = @delegate;
     }
 
     public override DocValuesConsumer FieldsConsumer(SegmentWriteState state)
     {
-        DocValuesConsumer consumer = @in.FieldsConsumer(state);
+        DocValuesConsumer consumer = @delegate.FieldsConsumer(state);
         if (!(consumer != null))
             throw new InvalidOperationException("consumer!=null");
         return new AssertingDocValuesConsumer(consumer, state.segmentInfo.MaxDoc());
@@ -45,10 +50,15 @@ public class AssertingDocValuesFormat : DocValuesFormat
     {
         if (!(state.fieldInfos.HasDocValues()))
             throw new InvalidOperationException("state.fieldInfos.HasDocValues()");
-        DocValuesProducer producer = @in.FieldsProducer(state);
+        DocValuesProducer producer = @delegate.FieldsProducer(state);
         if (!(producer != null))
             throw new InvalidOperationException("producer!=null");
         return new AssertingDocValuesProducer(producer, state.fieldInfos, state.segmentInfo.MaxDoc(), false);
+    }
+
+    public override string ToString()
+    {
+        return "AssertingDocValuesFormat{" + "delegate=" + @delegate + "}";
     }
 
     internal class AssertingDocValuesConsumer : DocValuesConsumer

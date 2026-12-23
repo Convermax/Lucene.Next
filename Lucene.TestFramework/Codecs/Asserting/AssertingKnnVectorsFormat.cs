@@ -30,9 +30,14 @@ using Xunit.Abstractions;
 namespace Lucene.Tests.Codecs.Asserting;
 public class AssertingKnnVectorsFormat : KnnVectorsFormat
 {
-    private readonly KnnVectorsFormat @delegate = TestUtil.GetDefaultKnnVectorsFormat();
-    public AssertingKnnVectorsFormat() : base("Asserting")
+    private readonly KnnVectorsFormat @delegate;
+    public AssertingKnnVectorsFormat() : this(TestUtil.GetDefaultKnnVectorsFormat())
     {
+    }
+
+    public AssertingKnnVectorsFormat(KnnVectorsFormat @delegate) : base("Asserting")
+    {
+        this.@delegate = @delegate;
     }
 
     public override KnnVectorsWriter FieldsWriter(SegmentWriteState state)
@@ -52,7 +57,7 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
 
     public override string ToString()
     {
-        return "AssertingKnnVectorsFormat{" + "delegate=" + @delegate + '}';
+        return "AssertingKnnVectorsFormat{" + "delegate=" + @delegate + "}";
     }
 
     internal class AssertingKnnVectorsWriter : KnnVectorsWriter

@@ -27,10 +27,19 @@ using Xunit.Abstractions;
 namespace Lucene.Tests.Codecs.Asserting;
 public class AssertingNormsFormat : NormsFormat
 {
-    private readonly NormsFormat @in = TestUtil.GetDefaultCodec().NormsFormat();
+    private readonly NormsFormat @delegate;
+    public AssertingNormsFormat() : this(TestUtil.GetDefaultCodec().NormsFormat())
+    {
+    }
+
+    public AssertingNormsFormat(NormsFormat @delegate)
+    {
+        this.@delegate = @delegate;
+    }
+
     public override NormsConsumer NormsConsumer(SegmentWriteState state)
     {
-        NormsConsumer consumer = @in.NormsConsumer(state);
+        NormsConsumer consumer = @delegate.NormsConsumer(state);
         if (!(consumer != null))
             throw new InvalidOperationException("consumer!=null");
         return new AssertingNormsConsumer(consumer, state.segmentInfo.MaxDoc());
@@ -40,10 +49,15 @@ public class AssertingNormsFormat : NormsFormat
     {
         if (!(state.fieldInfos.HasNorms()))
             throw new InvalidOperationException("state.fieldInfos.HasNorms()");
-        NormsProducer producer = @in.NormsProducer(state);
+        NormsProducer producer = @delegate.NormsProducer(state);
         if (!(producer != null))
             throw new InvalidOperationException("producer!=null");
         return new AssertingNormsProducer(producer, state.segmentInfo.MaxDoc(), false);
+    }
+
+    public override string ToString()
+    {
+        return "AssertingNormsFormat{" + "delegate=" + @delegate + "}";
     }
 
     internal class AssertingNormsConsumer : NormsConsumer

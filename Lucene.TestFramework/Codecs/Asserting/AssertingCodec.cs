@@ -30,8 +30,10 @@ public class AssertingCodec : FilterCodec
     /// </summary>
     public enum Format
     {
+        POSTINGS,
         STORED_FIELDS,
         TERM_VECTORS,
+        DOC_VALUES,
         NORMS,
         LIVE_DOCS,
         POINTS,
@@ -119,9 +121,10 @@ public class AssertingCodec : FilterCodec
             targetClass = null;
         }
 
-        if (targetClass != null && targetClass.IsAnnotationPresent(typeof(LuceneTestCase.SuppressAssertingFormatsAttribute)))
+        LuceneTestCase.SuppressAssertingFormatsAttribute suppressions;
+        if (targetClass != null && (suppressions = targetClass.GetAnnotation<LuceneTestCase.SuppressAssertingFormatsAttribute>(typeof(LuceneTestCase.SuppressAssertingFormatsAttribute))) != null)
         {
-            suppressedFormats.AddAll(DummyArrays.AsList(targetClass.GetAnnotation<LuceneTestCase.SuppressAssertingFormatsAttribute>(typeof(LuceneTestCase.SuppressAssertingFormatsAttribute)).value));
+            suppressedFormats.AddAll(DummyArrays.AsList(suppressions.value));
         }
 
         this.suppressedFormats = suppressedFormats;
@@ -129,7 +132,7 @@ public class AssertingCodec : FilterCodec
 
     public override PostingsFormat PostingsFormat()
     {
-        return postings;
+        return IsSuppressed(Format.POSTINGS) ? @delegate.PostingsFormat() : postings;
     }
 
     public override TermVectorsFormat TermVectorsFormat()
@@ -144,7 +147,7 @@ public class AssertingCodec : FilterCodec
 
     public override DocValuesFormat DocValuesFormat()
     {
-        return docValues;
+        return IsSuppressed(Format.DOC_VALUES) ? @delegate.DocValuesFormat() : docValues;
     }
 
     public override NormsFormat NormsFormat()

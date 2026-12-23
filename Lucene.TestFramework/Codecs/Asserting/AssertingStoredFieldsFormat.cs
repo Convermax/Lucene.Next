@@ -27,15 +27,29 @@ using Xunit.Abstractions;
 namespace Lucene.Tests.Codecs.Asserting;
 public class AssertingStoredFieldsFormat : StoredFieldsFormat
 {
-    private readonly StoredFieldsFormat @in = TestUtil.GetDefaultCodec().StoredFieldsFormat();
+    private readonly StoredFieldsFormat @delegate;
+    public AssertingStoredFieldsFormat() : this(TestUtil.GetDefaultCodec().StoredFieldsFormat())
+    {
+    }
+
+    public AssertingStoredFieldsFormat(StoredFieldsFormat @delegate)
+    {
+        this.@delegate = @delegate;
+    }
+
     public override StoredFieldsReader FieldsReader(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo si, FieldInfos fn, Lucene.Store.IOContext context)
     {
-        return new AssertingStoredFieldsReader(@in.FieldsReader(directory, si, fn, context), si.MaxDoc(), false);
+        return new AssertingStoredFieldsReader(@delegate.FieldsReader(directory, si, fn, context), si.MaxDoc(), false);
     }
 
     public override StoredFieldsWriter FieldsWriter(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo si, Lucene.Store.IOContext context)
     {
-        return new AssertingStoredFieldsWriter(@in.FieldsWriter(directory, si, context));
+        return new AssertingStoredFieldsWriter(@delegate.FieldsWriter(directory, si, context));
+    }
+
+    public override string ToString()
+    {
+        return "AssertingStoredFieldsFormat{" + "delegate=" + @delegate + "}";
     }
 
     internal class AssertingStoredFieldsReader : StoredFieldsReader

@@ -28,10 +28,19 @@ using Xunit.Abstractions;
 namespace Lucene.Tests.Codecs.Asserting;
 public class AssertingLiveDocsFormat : LiveDocsFormat
 {
-    private readonly LiveDocsFormat @in = TestUtil.GetDefaultCodec().LiveDocsFormat();
+    private readonly LiveDocsFormat @delegate;
+    public AssertingLiveDocsFormat() : this(TestUtil.GetDefaultCodec().LiveDocsFormat())
+    {
+    }
+
+    public AssertingLiveDocsFormat(LiveDocsFormat @delegate)
+    {
+        this.@delegate = @delegate;
+    }
+
     public override Bits ReadLiveDocs(Lucene.Store.Directory dir, SegmentCommitInfo info, Lucene.Store.IOContext context)
     {
-        Bits raw = @in.ReadLiveDocs(dir, info, context);
+        Bits raw = @delegate.ReadLiveDocs(dir, info, context);
         if (!(raw != null))
             throw new InvalidOperationException("raw!=null");
         Check(raw, info.info.MaxDoc(), info.GetDelCount());
@@ -46,7 +55,7 @@ public class AssertingLiveDocsFormat : LiveDocsFormat
     public override void WriteLiveDocs(Bits bits, Lucene.Store.Directory dir, SegmentCommitInfo info, int newDelCount, Lucene.Store.IOContext context)
     {
         Check(bits, info.info.MaxDoc(), info.GetDelCount() + newDelCount);
-        @in.WriteLiveDocs(bits, dir, info, newDelCount, context);
+        @delegate.WriteLiveDocs(bits, dir, info, newDelCount, context);
     }
 
     private void Check(Bits bits, int expectedLength, int expectedDeleteCount)
@@ -68,12 +77,12 @@ public class AssertingLiveDocsFormat : LiveDocsFormat
 
     public override void Files(SegmentCommitInfo info, ICollection<string> files)
     {
-        @in.Files(info, files);
+        @delegate.Files(info, files);
     }
 
     public override string ToString()
     {
-        return "Asserting(" + @in + ")";
+        return "AssertingLiveDocsFormat{" + "delegate=" + @delegate + "}";
     }
 
     internal class AssertingBits : Bits

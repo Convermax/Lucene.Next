@@ -28,15 +28,29 @@ using Xunit.Abstractions;
 namespace Lucene.Tests.Codecs.Asserting;
 public class AssertingTermVectorsFormat : TermVectorsFormat
 {
-    private readonly TermVectorsFormat @in = TestUtil.GetDefaultCodec().TermVectorsFormat();
+    private readonly TermVectorsFormat @delegate;
+    public AssertingTermVectorsFormat() : this(TestUtil.GetDefaultCodec().TermVectorsFormat())
+    {
+    }
+
+    public AssertingTermVectorsFormat(TermVectorsFormat @delegate)
+    {
+        this.@delegate = @delegate;
+    }
+
     public override TermVectorsReader VectorsReader(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo segmentInfo, FieldInfos fieldInfos, Lucene.Store.IOContext context)
     {
-        return new AssertingTermVectorsReader(@in.VectorsReader(directory, segmentInfo, fieldInfos, context));
+        return new AssertingTermVectorsReader(@delegate.VectorsReader(directory, segmentInfo, fieldInfos, context));
     }
 
     public override TermVectorsWriter VectorsWriter(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo segmentInfo, Lucene.Store.IOContext context)
     {
-        return new AssertingTermVectorsWriter(@in.VectorsWriter(directory, segmentInfo, context));
+        return new AssertingTermVectorsWriter(@delegate.VectorsWriter(directory, segmentInfo, context));
+    }
+
+    public override string ToString()
+    {
+        return "AssertingTermVectorsFormat{" + "delegate=" + @delegate + "}";
     }
 
     internal class AssertingTermVectorsReader : TermVectorsReader

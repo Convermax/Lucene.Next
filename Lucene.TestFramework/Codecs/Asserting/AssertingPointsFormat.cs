@@ -26,7 +26,7 @@ using Xunit.Abstractions;
 namespace Lucene.Tests.Codecs.Asserting;
 public sealed class AssertingPointsFormat : PointsFormat
 {
-    private readonly PointsFormat @in;
+    private readonly PointsFormat @delegate;
     /// <summary>
     /// Create a new AssertingPointsFormat
     /// </summary>
@@ -35,24 +35,26 @@ public sealed class AssertingPointsFormat : PointsFormat
     }
 
     /// <summary>
-    /// Expert: Create an AssertingPointsFormat. This is only intended to pass special parameters for
-    /// testing.
+    /// Create an AssertingPointsFormat wrapping the specified format
     /// </summary>
-     // TODO: can we randomize this a cleaner way? e.g. stored fields and vectors do
-    // this with a separate codec...
-    public AssertingPointsFormat(PointsFormat @in)
+    public AssertingPointsFormat(PointsFormat @delegate)
     {
-        this.@in = @in;
+        this.@delegate = @delegate;
     }
 
     public override PointsWriter FieldsWriter(SegmentWriteState state)
     {
-        return new AssertingPointsWriter(state, @in.FieldsWriter(state));
+        return new AssertingPointsWriter(state, @delegate.FieldsWriter(state));
     }
 
     public override PointsReader FieldsReader(SegmentReadState state)
     {
-        return new AssertingPointsReader(state.segmentInfo.MaxDoc(), @in.FieldsReader(state), state.fieldInfos, false);
+        return new AssertingPointsReader(state.segmentInfo.MaxDoc(), @delegate.FieldsReader(state), state.fieldInfos, false);
+    }
+
+    public override string ToString()
+    {
+        return "AssertingPointsFormat{" + "delegate=" + @delegate + "}";
     }
 
     internal class AssertingPointsReader : PointsReader

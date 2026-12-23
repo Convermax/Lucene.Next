@@ -27,19 +27,29 @@ using Xunit.Abstractions;
 namespace Lucene.Tests.Codecs.Asserting;
 public sealed class AssertingPostingsFormat : PostingsFormat
 {
-    private readonly PostingsFormat @in = TestUtil.GetDefaultPostingsFormat();
-    public AssertingPostingsFormat() : base("Asserting")
+    private readonly PostingsFormat @delegate;
+    public AssertingPostingsFormat() : this(TestUtil.GetDefaultPostingsFormat())
     {
+    }
+
+    public AssertingPostingsFormat(PostingsFormat @delegate) : base("Asserting")
+    {
+        this.@delegate = @delegate;
     }
 
     public override FieldsConsumer FieldsConsumer(SegmentWriteState state)
     {
-        return new AssertingFieldsConsumer(state, @in.FieldsConsumer(state));
+        return new AssertingFieldsConsumer(state, @delegate.FieldsConsumer(state));
     }
 
     public override FieldsProducer FieldsProducer(SegmentReadState state)
     {
-        return new AssertingFieldsProducer(@in.FieldsProducer(state));
+        return new AssertingFieldsProducer(@delegate.FieldsProducer(state));
+    }
+
+    public override string ToString()
+    {
+        return "AssertingPostingsFormat{" + "delegate=" + @delegate + "}";
     }
 
     internal class AssertingFieldsProducer : FieldsProducer
