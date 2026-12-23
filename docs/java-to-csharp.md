@@ -42,7 +42,7 @@ The namespace `J2N` holds both our stand-ins and the NuGet package J2N, and they
 | `assert cond : msg;` | `Trace.Fail`, which ends the process, or `Debug.Fail`, which does nothing in Release | `throw new InvalidOperationException(msg)`: run `throw-asserts.py` |
 | `future.get()` | `Task.Result` or `Wait`, which wrap the failure in an `AggregateException` no translated `catch` expects | The exception Java names: `ExecutionException`, `TimeoutException` |
 | `catch (IOException e)` for a refused access | The same. .NET throws `UnauthorizedAccessException`, which is not an `IOException` | Every file operation goes through `Files` or `FileChannel`: they throw `AccessDeniedException` and the other types Java has |
-| `catch (NumberFormatException e)` | The same, for a type nothing throws | `catch (Exception e) when (e is FormatException or OverflowException)` |
+| `catch (NumberFormatException e)`, and other exceptions of the JDK | The stand-in of that name, which nothing throws | What .NET throws there: `FormatException` or `OverflowException`, `DecoderFallbackException`. `find-translator-defects.py` lists what is left |
 | `catch (FileAlreadyExistsException e)` | A check of `HResult` against the Windows code | `HResult` holds the errno on Linux: 17 there, `0x80070050` on Windows |
 
 ### Numbers and bytes
@@ -110,7 +110,7 @@ Known to do less, and accepted:
 - `IsBad()` names the exceptions that stand for Java's `Error`: out of memory, broken type loading and the stand-ins `LinkageError`, `UnknownError` and `ServiceConfigurationError`. Only these close an `IndexWriter` for good.
 - Float vector similarity uses `System.Numerics.Vector` (`Lucene/Internal/Vectorization/Simd*.cs`) in place of Java's Panama classes. Byte vectors use the scalar code.
 - `main` labels its indexes 10.1.0 (`Version.LATEST`), where its Java says 11.0.0. The indexes in use carry that label, so it stays. The port says 11.0.0.
-- Java finds out who calls by walking the stack. .NET leaves frames out: it inlines small methods, and it jumps where a call is the last statement. So `VectorizationProvider` forbids inlining on the way to its check, and the setters of `TestSecrets` do without the stack. Written as in Java, the library does not start when tiered compilation is off.
+- Java finds out who calls by walking the stack. .NET leaves frames out: it inlines small methods, and it jumps where a call is the last statement. So on the port `VectorizationProvider` forbids inlining on the way to its check, and the setters of `TestSecrets` do without the stack. Written as in Java, the port did not start with tiered compilation off.
 - `DocValuesStats` for doubles starts its maximum at the most negative double. Java 10 starts at the smallest positive one, which is wrong for fields with only negative values; Java 11 fixed it.
 - A test gets 60 seconds. One second, as it was, failed hundreds of sound tests.
 
