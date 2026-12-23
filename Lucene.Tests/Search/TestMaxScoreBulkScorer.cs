@@ -1228,4 +1228,168 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
             return 31 * ClassHash() + @delegate.GetHashCode();
         }
     }
+
+    /// <summary>
+    /// If the filter has no matches for a long prefix of the doc ID space (e.g. because the filtered
+    /// field correlates with the index sort), {@link MaxScoreBulkScorer} should consult the filter's
+    /// position before computing outer-window score bounds, so that it never spends time computing
+    /// bounds over the empty prefix. Concretely: the very first window for which bounds are computed
+    /// should already start at or after the filter's first match, rather than at the requested {@code
+    /// min}.
+    /// </summary>
+    public virtual void TestFilterGapSkipsBoundsComputationForEmptyPrefix()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
+        int numDocs = 1000;
+        int filterStart = numDocs - 100; // filter only matches the last 100 docs
+        for (int i = 0; i < numDocs; i++)
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            doc.Add(new TextField("body", "dense1", Field.Store.NO));
+            doc.Add(new TextField("body", "dense2", Field.Store.NO));
+            if (i >= filterStart)
+            {
+                doc.Add(new StringField("filter", "yes", Field.Store.NO));
+            }
+
+            w.AddDocument(doc);
+        }
+
+        w.Dispose();
+
+        DirectoryReader reader = DirectoryReader.Open(dir);
+        IndexSearcher searcher = new IndexSearcher(reader);
+        searcher.SetQueryCache(null);
+
+        // Smallest `target`/`upTo` ever passed to advanceShallow()/getMaxScore() on an essential
+        // scorer. Once the fix is in place this should never be smaller than filterStart, since bounds
+        // should never be computed for the empty prefix before the filter's first match.
+        int[] minAdvanceShallowTarget = new[] { int.MaxValue };
+        int[] minGetMaxScoreUpTo = new[] { int.MaxValue };
+
+        Query dense1 = new CountingScorerQuery(new TermQuery(new Term("body", "dense1")), minAdvanceShallowTarget, minGetMaxScoreUpTo);
+        Query dense2 = new TermQuery(new Term("body", "dense2"));
+
+        BooleanQuery innerOr = new BooleanQuery.Builder().Add(dense1, BooleanClause.Occur.SHOULD).Add(dense2, BooleanClause.Occur.SHOULD).Build();
+
+        Query filter = new TermQuery(new Term("filter", "yes"));
+
+        BooleanQuery outerQuery = new BooleanQuery.Builder().Add(innerOr, BooleanClause.Occur.MUST).Add(filter, BooleanClause.Occur.FILTER).Build();
+
+        Query rewritten = searcher.Rewrite(outerQuery);
+        Weight weight = searcher.CreateWeight(rewritten, ScoreMode.TOP_SCORES, 1F);
+        foreach (LeafReaderContext ctx in reader.Leaves())
+        {
+            ScorerSupplier ss = weight.ScorerSupplier(ctx);
+            if (ss != null)
+            {
+                BulkScorer bs = ss.BulkScorer();
+                AssertTrue("Expected MaxScoreBulkScorer but got " + bs.GetType().GetSimpleName(), bs is MaxScoreBulkScorer);
+                bs.Score(new AnonymousLeafCollector12(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
+            }
+        }
+
+        int minTarget = Math.Min(minAdvanceShallowTarget[0], minGetMaxScoreUpTo[0]);
+        AssertTrue("Expected advanceShallow()/getMaxScore() to never be called with a target before the " + "filter's first match (" + filterStart + "), but saw target " + minTarget, minTarget >= filterStart);
+
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    private sealed class AnonymousLeafCollector12() : LeafCollector
+    {
+        public void SetScorer(Scorable scorer)
+        {
+        }
+
+        public void Collect(int doc)
+        {
+        }
+    }
+
+    /// <summary>
+    /// A query wrapper that counts the smallest target/upTo ever passed to advanceShallow()/
+    /// getMaxScore() on its scorer. This lets us detect whether MaxScoreBulkScorer computed score
+    /// bounds for doc IDs before a given point, without exposing internal state.
+    /// </summary>
+    private class CountingScorerQuery : Query
+    {
+        private readonly Query @delegate;
+        private readonly int[] minAdvanceShallowTarget;
+        private readonly int[] minGetMaxScoreUpTo;
+
+        internal CountingScorerQuery(Query @delegate, int[] minAdvanceShallowTarget, int[] minGetMaxScoreUpTo)
+        {
+            this.@delegate = @delegate;
+            this.minAdvanceShallowTarget = minAdvanceShallowTarget;
+            this.minGetMaxScoreUpTo = minGetMaxScoreUpTo;
+        }
+
+        public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
+        {
+            Weight inner = @delegate.CreateWeight(searcher, scoreMode, boost);
+            return new AnonymousFilterWeight1(this, inner);
+        }
+
+        private sealed class AnonymousFilterWeight1(CountingScorerQuery pclass, Weight inner) : FilterWeight(pclass, inner)
+        {
+            public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+            {
+                ScorerSupplier innerSS = inner.ScorerSupplier(context);
+                if (innerSS == null)
+                    return null;
+                return new AnonymousScorerSupplier1(innerSS, pclass);
+            }
+
+            private sealed class AnonymousScorerSupplier1(ScorerSupplier innerSS, CountingScorerQuery pclass) : ScorerSupplier
+            {
+                public override Scorer Get(long leadCost)
+                {
+                    Scorer innerScorer = innerSS.Get(leadCost);
+                    return new AnonymousFilterScorer(pclass, innerScorer);
+                }
+
+                private sealed class AnonymousFilterScorer(CountingScorerQuery pclass, Scorer innerScorer) : FilterScorer(innerScorer)
+                {
+                    public override int AdvanceShallow(int target)
+                    {
+                        pclass.minAdvanceShallowTarget[0] = Math.Min(pclass.minAdvanceShallowTarget[0], target);
+                        return @in.AdvanceShallow(target);
+                    }
+
+                    public override float GetMaxScore(int upTo)
+                    {
+                        pclass.minGetMaxScoreUpTo[0] = Math.Min(pclass.minGetMaxScoreUpTo[0], upTo);
+                        return @in.GetMaxScore(upTo);
+                    }
+                }
+
+                public override long Cost()
+                {
+                    return innerSS.Cost();
+                }
+            }
+        }
+
+        public override void Visit(QueryVisitor visitor)
+        {
+            @delegate.Visit(visitor);
+        }
+
+        public override string ToString(string field)
+        {
+            return "CountingScorer(" + @delegate.ToString(field) + ")";
+        }
+
+        public override bool Equals(Query obj)
+        {
+            return obj is CountingScorerQuery csq && @delegate.Equals(csq.@delegate);
+        }
+
+        public override int GetHashCode()
+        {
+            return 31 * ClassHash() + @delegate.GetHashCode();
+        }
+    }
 }
