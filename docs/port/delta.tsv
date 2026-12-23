@@ -240,7 +240,7 @@ a40bef9a787	2026-11-16	core	1	0	ported		Remove stale bytes copy when cloning Cha
 9d2b5a15427	2026-11-16	analysis/common,core	74	0	ported		bump com.ibm.icu:icu4j from 78.3 to 79.1, Unicode constant to 18.0.0. (#17010)
 8114dc91c57	2026-11-17	analysis/common,codecs,core,misc,queries,queryparser,test-framework	766	3086	skipped	only the layout of the source	Reformat sources with google-java-format 2.0.0 (backport 11x).
 71d5b1160a6	2026-11-17	analysis/common,core,queryparser	10	0	skipped	only checksums of the Java build	Update checksums for regenerated resources.
-b98f116b317	2026-11-18	core	6	0	todo		Skip unused window cardinality in DenseConjunctionBulkScorer (#17021)
+b98f116b317	2026-11-18	core	6	0	ported		Skip unused window cardinality in DenseConjunctionBulkScorer (#17021)
 f1b0f8e7c68	2026-11-19	analysis/common,core	26	0	todo		Speed up Jflex regeneration by an order of magnitude (#17035)
 83253a1de80	2026-11-19	queryparser	3	12	skipped	flexible queryparser is not in the build	escape '=', '<', '>' and '@' in flexible QueryParserUtil.escape (#16892)
 15b6826d849	2026-11-19	core	72	81	todo		Cache preset dict for LZ4WithPresetDictDecompressor (#14397)

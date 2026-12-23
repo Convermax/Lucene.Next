@@ -321,7 +321,8 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
         int threshold = windowSize / DENSITY_THRESHOLD_INVERSE;
         // the leading clause at index 0 is already applied
         int upTo = 1;
-        for (int cardinality = windowMatches.Cardinality(); upTo < iterators.Count && cardinality >= threshold; upTo++, cardinality = windowMatches.Cardinality())
+        // Only compute the cardinality of the window if there are clauses left to apply.
+        while (upTo < iterators.Count && windowMatches.Cardinality() >= threshold)
         {
             DisiWrapper other = iterators[upTo];
             if (other.DocID() < windowBase)
@@ -345,6 +346,8 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
                 windowMatches.And(clauseWindowMatches);
                 clauseWindowMatches.Clear();
             }
+
+            upTo++;
         }
 
         if (upTo < iterators.Count)
