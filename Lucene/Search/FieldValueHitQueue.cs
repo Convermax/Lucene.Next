@@ -200,10 +200,17 @@ public partial class FieldValueHitQueue<T> : PriorityQueue<T>
     /// <summary>
     /// Whether docs in the segment are visited in the order of the search sort: the first search sort
     /// is {@code _doc}, or the search sort is a prefix of the segment's index sort. Index sort fields
-    /// that have no effect in this segment are ignored.
+    /// that have no effect in this segment are ignored. Segments with document blocks only terminate
+    /// early for {@code _doc}.
     /// </summary>
     internal static bool CanEarlyTerminate(SortField[] searchSort, LeafReader reader)
     {
+        if (reader.GetMetaData().hasBlocks)
+        {
+            // index sorting only orders parent documents, so child documents break the index sort order
+            return SortField.FIELD_DOC.Equals(Unwrap(searchSort[0]));
+        }
+
         if (CanEarlyTerminate(new Sort(searchSort), reader.GetMetaData().sort))
         {
             return true;

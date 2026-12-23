@@ -8,6 +8,7 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Search;
 using Lucene.Tests.Util;
 using Lucene.Util;
+using Lucene.Codecs.Lucene90;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -408,6 +409,85 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
         for (int i = 0; i < 5; i++)
         {
             AssertEquals(i, td.scoreDocs[i].doc);
+        }
+
+        d.Dispose();
+    }
+
+    public virtual void TestNoIndexSortEarlyTerminationWithBlocks()
+    {
+        Sort indexSort = new Sort(new SortField("b", SortField.Type.LONG));
+        int numBlocks = 200;
+        Lucene.Store.Directory d = NewDirectory();
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig().SetIndexSort(indexSort).SetParentField("parent");
+        using (RandomIndexWriter w = new RandomIndexWriter(Random(), d, iwc))
+        {
+            for (int i = 0; i < numBlocks; i++)
+            {
+                Lucene.Document.Document child1 = new Lucene.Document.Document();
+                Lucene.Document.Document child2 = new Lucene.Document.Document();
+                Lucene.Document.Document parent = new Lucene.Document.Document();
+                parent.Add(new NumericDocValuesField("b", i + 1));
+                w.AddDocuments(ListUtils.Of(child1, child2, parent));
+            }
+
+            w.ForceMerge(1);
+        }
+
+        int numDocs = numBlocks * 3;
+
+        // naively using the index-sort to enforce early termination would return the wrong
+        // results here because the queue would fill with child documents and assume that
+        // all subsequent documents would compare as worse, when in fact later parent documents
+        // should displace the child docs.  Instead we disable sort-based early termination
+        // when blocks are present in the leaf.
+        TopFieldDocs td = Search(d, indexSort, 5, null);
+        int[] expectedDocs = new int[] { 0, 1, 3, 4, 6 };
+        for (int i = 0; i < expectedDocs.Length; i++)
+        {
+            AssertEquals(expectedDocs[i], td.scoreDocs[i].doc);
+        }
+
+        // doc id order is unaffected by blocks
+        td = Search(d, new Sort(SortField.FIELD_DOC), 5, null);
+        AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, td.totalHits.relation);
+        AssertTrue(td.totalHits.value < numDocs);
+        d.Dispose();
+    }
+
+    public virtual void TestCompetitiveIteratorWithBlocks()
+    {
+        Sort indexSort = new Sort(new SortField("b", SortField.Type.LONG));
+        int numBlocks = 200;
+        Lucene.Store.Directory d = NewDirectory();
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig().SetIndexSort(indexSort).SetParentField("parent").SetCodec(TestUtil.AlwaysDocValuesFormat(new Lucene90DocValuesFormat(16)));
+        using (RandomIndexWriter w = new RandomIndexWriter(Random(), d, iwc))
+        {
+            for (int i = 0; i < numBlocks; i++)
+            {
+                Lucene.Document.Document child1 = new Lucene.Document.Document();
+                Lucene.Document.Document child2 = new Lucene.Document.Document();
+                Lucene.Document.Document parent = new Lucene.Document.Document();
+                child1.Add(NumericDocValuesField.IndexedField("b", 1000 + i));
+                child2.Add(NumericDocValuesField.IndexedField("b", 1000 + i));
+                parent.Add(NumericDocValuesField.IndexedField("b", i));
+                w.AddDocuments(ListUtils.Of(child1, child2, parent));
+            }
+
+            w.ForceMerge(1);
+        }
+
+        // the leading docs are children with large values, so index-sort early termination would
+        // miss the parents; value-based pruning through the competitive iterator is still correct
+        TopFieldDocs td = Search(d, indexSort, 5, null);
+        AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, td.totalHits.relation);
+        AssertTrue(td.totalHits.value < numBlocks * 3);
+        int[] expectedDocs = new int[] { 2, 5, 8, 11, 14 };
+        AssertEquals(expectedDocs.Length, td.scoreDocs.Length);
+        for (int i = 0; i < expectedDocs.Length; i++)
+        {
+            AssertEquals(expectedDocs[i], td.scoreDocs[i].doc);
+            AssertEquals((long)i, ((FieldDoc)td.scoreDocs[i]).fields.GetValue(0));
         }
 
         d.Dispose();
