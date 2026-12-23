@@ -121,6 +121,9 @@ public class TestTermInSetQuery : LuceneTestCase
             iw.Commit();
             IndexReader reader = iw.GetReader();
             IndexSearcher searcher = NewSearcher(reader);
+            // This test checks query equivalence, not query-cache behavior. Keep the randomized
+            // test-framework searcher, but avoid retaining cached doc-id sets across iterations.
+            searcher.SetQueryCache(null);
             iw.Dispose();
             if (reader.NumDocs() == 0)
             {
@@ -271,17 +274,31 @@ public class TestTermInSetQuery : LuceneTestCase
     private void AssertSameMatches(IndexSearcher searcher, Query q1, Query q2, bool scores)
     {
         int maxDoc = searcher.GetIndexReader().MaxDoc();
-        TopDocs td1 = searcher.Search(q1, maxDoc, scores ? Sort.RELEVANCE : Sort.INDEXORDER);
-        TopDocs td2 = searcher.Search(q2, maxDoc, scores ? Sort.RELEVANCE : Sort.INDEXORDER);
-        AssertEquals(td1.totalHits.value, td2.totalHits.value);
-        for (int i = 0; i < td1.scoreDocs.Length; ++i)
+        if (scores)
         {
-            AssertEquals(td1.scoreDocs[i].doc, td2.scoreDocs[i].doc);
-            if (scores)
+            TopDocs td1 = searcher.Search(q1, maxDoc);
+            TopDocs td2 = searcher.Search(q2, maxDoc);
+            AssertEquals(td1.totalHits.value, td2.totalHits.value);
+            for (int i = 0; i < td1.scoreDocs.Length; ++i)
             {
+                AssertEquals(td1.scoreDocs[i].doc, td2.scoreDocs[i].doc);
                 AssertEquals(td1.scoreDocs[i].score, td2.scoreDocs[i].score, 10E-7);
             }
         }
+        else
+        {
+            // For no-score comparisons, only doc-id set equality matters. Avoid materializing
+            // all hits as sorted TopDocs for every query pair.
+            FixedBitSet matches1 = CollectMatches(searcher, q1, maxDoc);
+            FixedBitSet matches2 = CollectMatches(searcher, q2, maxDoc);
+
+            AssertEquals(matches1, matches2);
+        }
+    }
+
+    private static FixedBitSet CollectMatches(IndexSearcher searcher, Query query, int maxDoc)
+    {
+        return searcher.Search(query, FixedBitSetCollector.CreateManager(maxDoc));
     }
 
     public virtual void TestHashCodeAndEquals()

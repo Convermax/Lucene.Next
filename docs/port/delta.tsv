@@ -35,7 +35,7 @@ c4e4e9b1cf8	2026-07-07	core	6	85	ported		Order two-phase iterators in DenseConju
 4856c11d1c0	2026-07-07	core	5	12	ported		Fix inconsistent null handling between array and single object version RAM estimation (#16296)
 6f3c1d7ad69	2026-07-08	core	20	75	ported		Revert TwoPhaseIterator#docIDRunEnd default to approximation().docID()
 3afffeef5a8	2026-07-08	core	134	99	ported		Introduce CachingCollectorManager to parallelize search when using CachingCollector (#16247)
-6f015432d9c	2026-07-08	core	0	30	todo		LUCENE-14611: Reduce memory pressure in TestTermInSetQuery.testDuel (#16300)
+6f015432d9c	2026-07-08	core	0	30	ported		LUCENE-14611: Reduce memory pressure in TestTermInSetQuery.testDuel (#16300)
 4b982fffe24	2026-07-09	core	107	93	todo		Add detail to KNN no-match explanations (#16271)
 263c3a4765f	2026-07-13	core	103	244	todo		Apply GCD bound transform to sorted numeric rangeIntoBitSet (#16285)
 0c64c02c63d	2026-07-13	core	29	47	todo		Collapse repeated wildcard asterisks (#16382)
