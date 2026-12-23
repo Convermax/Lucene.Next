@@ -25,6 +25,7 @@ The namespace `J2N` holds both our stand-ins and the NuGet package J2N, and they
 | --- | --- | --- |
 | `continue outer;`, `break outer;` | `continue;`, `break;`, which act on the inner loop | `goto` a label at the end of the outer body (`continue`) or after the outer loop (`break`), so that the loop's condition and increment still run |
 | An inner class that reads its outer instance | A `pclass` field nobody assigns: a crash on first use | `this` passed through the constructor. The compiler reports it as CS0649; keep that at zero |
+| An anonymous class that captures a local variable or a parameter | `this.pclass.x`, the field of the outer class with the same name. Java often makes a copy and calls it like the field: here the copy is made and not used | The local, passed through the constructor. `find-silent-defects` lists the places where both exist |
 | `synchronized (Outer.this)` | `lock (this)`, another lock | `lock (this.pclass)` |
 | `super.foo()`, or `Outer.this.foo()` inside the inner class's own `foo()` | `Foo()`: it calls itself until the stack overflows, and that ends the process | `base.Foo()`, `this.pclass.Foo()` |
 | `{ ... }` initializer in an anonymous class | A private constructor nobody calls | The body in the constructor that is called, or `: this()` |

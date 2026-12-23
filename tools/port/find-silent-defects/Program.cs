@@ -5,8 +5,8 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 // Lists code that compiles and still differs from Java:
 // a decimal cast straight to a small integer type, Math.Round, a method that calls itself where Java calls super or the outer
-// instance, collections compared by reference, a type test that is never true, strings in the order of the culture, and JDK
-// stand-ins that ignore what they are asked.
+// instance, collections compared by reference, a type test that is never true, strings in the order of the culture, an inner
+// class that uses a field where Java captured the local variable of that name, and JDK stand-ins that ignore what they are asked.
 // usage: dotnet run --project tools/port/find-silent-defects -c Release -- <built C# checkout> [project]...   the libraries by default
 string root = Path.GetFullPath(args[0]);
 string[] libraries = ["Lucene", "Lucene.Analysis", "Lucene.Codecs", "Lucene.Misc", "Lucene.Queries", "Lucene.QueryParser"];
@@ -51,6 +51,7 @@ foreach (string library in args.Length > 1 ? args[1..] : [.. libraries, "Lucene.
             {
                 Called(library, "new " + type.Identifier.Text, node);
                 if (model.GetSymbolInfo(creation).Symbol is IMethodSymbol constructor && IsSortedByString(constructor)) Report("orders by culture: StringComparer.Ordinal", creation);
+                foreach (MemberAccessExpressionSyntax field in FieldsForLocals(creation, model)) Report($"a field, where {creation.Type} at line {creation.GetLocation().GetLineSpan().StartLinePosition.Line + 1} could take the local of that name", field);
             }
         }
     }
@@ -108,6 +109,19 @@ static bool CallsItself(InvocationExpressionSyntax call, SemanticModel model)
         && ((SyntaxNode?)method.ExpressionBody ?? method.Body?.Statements[0]) is { } first and not (IfStatementSyntax or ForStatementSyntax or WhileStatementSyntax) && first.Contains(call)
         && call.ArgumentList.Arguments.Select(a => a.ToString()).SequenceEqual(method.ParameterList.Parameters.Select(p => p.Identifier.Text))
         && SymbolEqualityComparer.Default.Equals(model.GetSymbolInfo(call).Symbol, model.GetDeclaredSymbol(method));
+}
+
+// An anonymous class of the Java is called Anonymous... here, and reaches its outer instance as pclass.
+static IEnumerable<MemberAccessExpressionSyntax> FieldsForLocals(ObjectCreationExpressionSyntax creation, SemanticModel model)
+{
+    if (creation.Ancestors().FirstOrDefault(n => n is BaseMethodDeclarationSyntax or AccessorDeclarationSyntax) is not { } owner
+        || model.GetTypeInfo(creation).Type is not INamedTypeSymbol { DeclaringSyntaxReferences: [var declared, ..] } created || !created.Name.StartsWith("Anonymous")) return [];
+    HashSet<string> locals = [.. owner.DescendantNodes().OfType<VariableDeclaratorSyntax>().Select(v => v.Identifier.Text), .. owner.DescendantNodes().OfType<ParameterSyntax>().Select(p => p.Identifier.Text)];
+    SyntaxNode type = declared.GetSyntax();
+    return type.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
+        .Where(m => m.Expression is IdentifierNameSyntax { Identifier.Text: "pclass" } or MemberAccessExpressionSyntax { Expression: ThisExpressionSyntax, Name.Identifier.Text: "pclass" })
+        .Where(m => locals.Contains(m.Name.Identifier.Text) && m.Ancestors().OfType<TypeDeclarationSyntax>().First() == type)
+        .DistinctBy(m => m.Name.Identifier.Text);
 }
 
 static bool ComparesReferences(InvocationExpressionSyntax call, string name, SemanticModel model)
