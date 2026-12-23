@@ -2542,7 +2542,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         {
             IndexSearcher searcher = NewSearcher(reader);
             float[] queryEmbedding = new float[dim];
-            // indexed 421 lines from LICENSE.txt
+            // indexed 379 lines from LICENSE.txt
             // indexed 157 lines from NOTICE.txt
             int topK = 10;
             int efSearch = 25;

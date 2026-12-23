@@ -103,7 +103,7 @@ ea248114ac4	2026-09-01	core	8	2	ported		Rename SegmentInfos.VERSION_11_0 to VERS
 d8ffa2a6866	2026-09-01	core	24	22	ported		Fix stored-fields frame leak when PerField#finish throws (#16553)
 fb0ca7cd29d	2026-09-01	core	11	0	ported		Add a sandboxed scalar-quantized version of the de-duplicating vector format (#16506)
 064c5d41301	2026-09-01	core,test-framework	276	261	ported		Remove unused WeakIdentityMap (#16579)
-67d97e3ab82	2026-09-02	test-framework	0	5	todo		revert inadvertent change to test file
+67d97e3ab82	2026-09-02	test-framework	0	5	ported		revert inadvertent change to test file
 d2d369b6fba	2026-09-03	core	48	0	todo		Use LongHashSet for sparse ordinal sets in DocValuesRangeIterator (#16297)
 1f5d30938bf	2026-09-03	misc	64	260	skipped	DirectIODirectory is not in the build	Avoid a blocking direct read when creating a DirectIODirectory slice (#16619)
 553fb33c0ef	2026-09-04	core	123	71	ported		Make HNSW merges abortable during graph initialization and repair (#16620)
