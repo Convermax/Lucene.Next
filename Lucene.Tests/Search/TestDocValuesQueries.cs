@@ -89,10 +89,14 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
         RandomIndexWriter iw = new RandomIndexWriter(random, dir, config);
         int numDocs = AtLeast(1000);
         RandomLongValues values = RandomLongValues.Random(random);
+        long[] inputValues = new long[numDocs];
+        int[] valueCounts = new int[numDocs];
         for (int i = 0; i < numDocs; ++i)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            long value = values.NextValue();
+            long value = inputValues[i] = values.NextValue();
+            valueCounts[i] = 1;
+            doc.Add(new NumericDocValuesField("id", i));
             doc.Add(NumericDocValuesField.IndexedField("dv", value));
             doc.Add(new LongPoint("idx", value));
             iw.AddDocument(doc);
@@ -108,7 +112,8 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
             long max = bounds.Max();
             Query q1 = LongPoint.NewRangeQuery("idx", min, max);
             Query q2 = NumericDocValuesField.NewSlowRangeQuery("dv", min, max);
-            AssertSameMatches(searcher, q1, q2, false);
+            HashSet<int> expected = MatchesFromArray(reader, inputValues, valueCounts, min, max, true, true);
+            AssertSameMatches(searcher, q1, q2, false, expected);
         }
 
         reader.Dispose();
@@ -136,13 +141,18 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
             int numDocs = AtLeast(500);
             RandomLongValues values = RandomLongValues.Random(random);
             int minValuesPerDoc = random.NextBoolean() ? 1 : 0;
+            long[] inputValues = new long[numDocs * maxValuesPerDoc];
+            int[] valueCounts = new int[numDocs];
             for (int i = 0; i < numDocs; ++i)
             {
                 Lucene.Document.Document doc = new Lucene.Document.Document();
                 int numValues = TestUtil.NextInt(random, minValuesPerDoc, maxValuesPerDoc);
+                valueCounts[i] = numValues;
+                doc.Add(new NumericDocValuesField("id", i));
                 for (int j = 0; j < numValues; ++j)
                 {
                     long value = values.NextValue();
+                    inputValues[i * maxValuesPerDoc + j] = value;
                     if (sortedNumeric)
                     {
                         if (skypper)
@@ -196,7 +206,9 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
                     q2 = NumericDocValuesField.NewSlowRangeQuery("dv", min, max);
                 }
 
-                AssertSameMatches(searcher, q1, q2, false);
+                HashSet<int> expected = MatchesFromArray(reader, inputValues, valueCounts, min, max, true, true);
+
+                AssertSameMatches(searcher, q1, q2, false, expected);
             }
 
             reader.Dispose();
@@ -224,13 +236,18 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
 
             int numDocs = AtLeast(100);
             RandomLongValues values = RandomLongValues.Random(random);
+            long[] inputValues = new long[numDocs * maxValuesPerDoc];
+            int[] valueCounts = new int[numDocs];
             for (int i = 0; i < numDocs; ++i)
             {
                 Lucene.Document.Document doc = new Lucene.Document.Document();
                 int numValues = TestUtil.NextInt(random, 0, maxValuesPerDoc);
+                valueCounts[i] = numValues;
+                doc.Add(new NumericDocValuesField("id", i));
                 for (int j = 0; j < numValues; ++j)
                 {
                     long value = values.NextValue();
+                    inputValues[i * maxValuesPerDoc + j] = value;
                     byte[] encoded = new byte[sizeof(long) ];
                     LongPoint.EncodeDimension(value, encoded, 0);
                     if (sortedSet)
@@ -304,7 +321,9 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
                     q2 = SortedDocValuesField.NewSlowRangeQuery("dv", min == long.MinValue && random.NextBoolean() ? null : NewBytesRef(encodedMin), max == long.MaxValue && random.NextBoolean() ? null : NewBytesRef(encodedMax), includeMin, includeMax);
                 }
 
-                AssertSameMatches(searcher, q1, q2, false);
+                HashSet<int> expected = MatchesFromArray(reader, inputValues, valueCounts, min, max, true, true);
+
+                AssertSameMatches(searcher, q1, q2, false, expected);
             }
 
             reader.Dispose();
@@ -419,10 +438,14 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
         RandomIndexWriter iw = new RandomIndexWriter(random, dir, config);
         int numDocs = AtLeast(1000);
         RandomLongValues values = RandomLongValues.Random(random);
+        long[] inputValues = new long[numDocs];
+        int[] valueCounts = new int[numDocs];
         for (int i = 0; i < numDocs; ++i)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            long value = values.NextValue();
+            long value = inputValues[i] = values.NextValue();
+            valueCounts[i] = 1;
+            doc.Add(new NumericDocValuesField("id", i));
             byte[] encoded = new byte[sizeof(long) ];
             LongPoint.EncodeDimension(value, encoded, 0);
             doc.Add(SortedDocValuesField.IndexedField("dv", NewBytesRef(encoded)));
@@ -458,7 +481,8 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
 
             Query q1 = LongPoint.NewRangeQuery("idx", min, max);
             Query q2 = SortedDocValuesField.NewSlowRangeQuery("dv", min == long.MinValue && random.NextBoolean() ? null : NewBytesRef(encodedMin), max == long.MaxValue && random.NextBoolean() ? null : NewBytesRef(encodedMax), includeMin, includeMax);
-            AssertSameMatches(searcher, q1, q2, false);
+            HashSet<int> expected = MatchesFromArray(reader, inputValues, valueCounts, min, max, true, true);
+            AssertSameMatches(searcher, q1, q2, false, expected);
         }
 
         reader.Dispose();
@@ -467,25 +491,84 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
 
     private void AssertSameMatches(IndexSearcher searcher, Query q1, Query q2, bool scores)
     {
-        AssertSameMatchesWithoutScores(searcher, q1, q2);
+        AssertSameMatches(searcher, q1, q2, scores, null);
+    }
+
+    private void AssertSameMatches(IndexSearcher searcher, Query q1, Query q2, bool scores, HashSet<int> expected)
+    {
+        AssertSameMatchesWithoutScores(searcher, q1, q2, expected);
         int maxDoc = Math.Max(1, searcher.GetIndexReader().MaxDoc());
         TopDocs td1 = searcher.Search(q1, maxDoc, scores ? Sort.RELEVANCE : Sort.INDEXORDER);
         TopDocs td2 = searcher.Search(q2, maxDoc, scores ? Sort.RELEVANCE : Sort.INDEXORDER);
         AssertEquals(td1.totalHits.value, td2.totalHits.value);
+        if (expected != null)
+        {
+            AssertEquals(q1.ToString(), expected.Count, td1.scoreDocs.Length);
+        }
+
         for (int i = 0; i < td1.scoreDocs.Length; ++i)
         {
+            if (expected != null)
+            {
+                AssertTrue(q1.ToString(), expected.Contains(td1.scoreDocs[i].doc));
+            }
+
             AssertEquals(td1.scoreDocs[i].doc, td2.scoreDocs[i].doc);
             if (scores)
             {
                 AssertEquals(td1.scoreDocs[i].score, td2.scoreDocs[i].score, 10E-7);
             }
         }
+
+        if (expected != null)
+        {
+            AssertEquals(q1.ToString(), expected.Count, searcher.Count(q1));
+            AssertEquals(q2.ToString(), expected.Count, searcher.Count(q2));
+        }
     }
 
     // Collecting without scores makes bulk scorers use DocIdSetIterator#intoBitSet
-    private void AssertSameMatchesWithoutScores(IndexSearcher searcher, Query q1, Query q2)
+    private void AssertSameMatchesWithoutScores(IndexSearcher searcher, Query q1, Query q2, HashSet<int> expected)
     {
-        AssertEquals(CollectWithoutScores(searcher, q1), CollectWithoutScores(searcher, q2));
+        HashSet<int> docs1 = CollectWithoutScores(searcher, q1);
+        HashSet<int> docs2 = CollectWithoutScores(searcher, q2);
+        AssertEquals(docs1, docs2);
+        if (expected != null)
+        {
+            AssertEquals(q1.ToString(), expected, docs1);
+            AssertEquals(q2.ToString(), expected, docs2);
+        }
+    }
+
+    private static HashSet<int> MatchesFromArray(IndexReader reader, long[] values, int[] valueCounts, long min, long max, bool includeMin, bool includeMax)
+    {
+        HashSet<int> matches = new HashSet<int>();
+        int maxValuesPerDoc = values.Length / valueCounts.Length;
+        foreach (LeafReaderContext context in reader.Leaves())
+        {
+            // The id field only maps sorted/merged doc IDs back to the original input array.
+            NumericDocValues ids = DocValues.GetNumeric(context.Reader(), "id");
+            for (int doc = ids.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = ids.NextDoc())
+            {
+                if (context.Reader().GetLiveDocs() != null && context.Reader().GetLiveDocs().Get(doc) == false)
+                {
+                    continue;
+                }
+
+                int id = MathUtils.ToIntExact(ids.LongValue());
+                for (int i = 0; i < valueCounts[id]; i++)
+                {
+                    long value = values[id * maxValuesPerDoc + i];
+                    if ((value > min || (includeMin && value == min)) && (value < max || (includeMax && value == max)))
+                    {
+                        matches.Add(context.docBase + doc);
+                        break;
+                    }
+                }
+            }
+        }
+
+        return matches;
     }
 
     private static HashSet<int> CollectWithoutScores(IndexSearcher searcher, Query query)

@@ -257,7 +257,7 @@ c83d24b7b44	2026-11-25	codecs	34	123	ported		Fix int overflow bugs in FuzzySet s
 55ef56a6934	2026-11-25	queries	59	83	ported		Handle cases where the span query field doesn't have any indexed docs, but the underlying terms do. (#17018)
 4e8fd3dc3bc	2026-11-25	core	6	62	ported		Avoid flushing pending DocValues updates to disk for merging segments (#17053)
 0d032ac86c3	2026-11-26	core,test-framework	8	22	ported		Clarify and assert doc ID bounds for rangeIntoBitSet (#17082)
-c8bc635de1d	2026-11-26	core	0	151	todo		Add duelling tests for DV range paths (#17079)
+c8bc635de1d	2026-11-26	core	0	151	ported		Add duelling tests for DV range paths (#17079)
 c3428d0bbae	2026-11-26	test-framework	0	981	todo		Add fuzz tests for bulk docvalues methods (#17078)
 cd97de3d367	2026-11-26	test-framework	0	154	ported		Add delegate constructors to all Asserting formats (#17080)
 3346063cbe0	2026-11-27	core,test-framework	0	139	todo		Convert more DocValues tests to use RandomLongValues (#17085)

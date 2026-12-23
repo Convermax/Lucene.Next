@@ -5,6 +5,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
 using Lucene.Tests.Search;
 using Lucene.Tests.Util;
+using static Lucene.Tests.Util.RandomLongValues;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -50,13 +51,18 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
             iwc.SetIndexSort(new Sort(sortField));
             RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
             int numDocs = AtLeast(100);
+            RandomLongValues randomValues = RandomLongValues.Random(Random());
+            long[] inputValues = new long[numDocs];
+            bool[] hasValue = new bool[numDocs];
             for (int i = 0; i < numDocs; ++i)
             {
                 Lucene.Document.Document doc = new Lucene.Document.Document();
+                doc.Add(new NumericDocValuesField("id", i));
                 int numValues = TestUtil.NextInt(Random(), 0, 1);
                 for (int j = 0; j < numValues; ++j)
                 {
-                    long value = TestUtil.NextLong(Random(), -100, 10000);
+                    long value = inputValues[i] = randomValues.NextValue();
+                    hasValue[i] = true;
                     doc.Add(new SortedNumericDocValuesField("dv", value));
                     doc.Add(new LongPoint("idx", value));
                 }
@@ -74,11 +80,13 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
             iw.Dispose();
             for (int i = 0; i < 100; ++i)
             {
-                long min = Random().NextBoolean() ? long.MinValue : TestUtil.NextLong(Random(), -100, 10000);
-                long max = Random().NextBoolean() ? long.MaxValue : TestUtil.NextLong(Random(), -100, 10000);
+                Bounds bounds = randomValues.NextBound();
+                long min = bounds.Min();
+                long max = bounds.Max();
                 Query q1 = LongPoint.NewRangeQuery("idx", min, max);
                 Query q2 = CreateQuery("dv", min, max);
                 AssertSameHits(searcher, q1, q2, false);
+                AssertMatchesFromArray(searcher, q2, inputValues, hasValue, min, max);
             }
 
             reader.Dispose();
@@ -105,13 +113,18 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
             iwc.SetIndexSort(new Sort(sortField));
             RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
             int numDocs = AtLeast(100);
+            long[] inputValues = new long[numDocs];
+            bool[] hasValue = new bool[numDocs];
             for (int i = 0; i < numDocs; ++i)
             {
                 Lucene.Document.Document doc = new Lucene.Document.Document();
+                doc.Add(new NumericDocValuesField("id", i));
                 int numValues = TestUtil.NextInt(Random(), 0, 1);
                 for (int j = 0; j < numValues; ++j)
                 {
                     int value = TestUtil.NextInt(Random(), -100, 10000);
+                    inputValues[i] = value;
+                    hasValue[i] = true;
                     doc.Add(new SortedNumericDocValuesField("dv", value));
                     doc.Add(new IntPoint("idx", value));
                 }
@@ -134,11 +147,43 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
                 Query q1 = IntPoint.NewRangeQuery("idx", min, max);
                 Query q2 = CreateQuery("dv", min, max);
                 AssertSameHits(searcher, q1, q2, false);
+                AssertMatchesFromArray(searcher, q2, inputValues, hasValue, min, max);
             }
 
             reader.Dispose();
             dir.Dispose();
         }
+    }
+
+    private static void AssertMatchesFromArray(IndexSearcher searcher, Query query, long[] values, bool[] hasValue, long min, long max)
+    {
+        HashSet<int> expected = new HashSet<int>();
+        foreach (LeafReaderContext context in searcher.GetIndexReader().Leaves())
+        {
+            NumericDocValues ids = DocValues.GetNumeric(context.Reader(), "id");
+            for (int doc = ids.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = ids.NextDoc())
+            {
+                if (context.Reader().GetLiveDocs() != null && context.Reader().GetLiveDocs().Get(doc) == false)
+                {
+                    continue;
+                }
+
+                int id = MathUtils.ToIntExact(ids.LongValue());
+                if (hasValue[id] && values[id] >= min && values[id] <= max)
+                {
+                    expected.Add(context.docBase + doc);
+                }
+            }
+        }
+
+        HashSet<int> actual = new HashSet<int>();
+        foreach (ScoreDoc scoreDoc in searcher.Search(query, Math.Max(1, searcher.GetIndexReader().MaxDoc())).scoreDocs)
+        {
+            actual.Add(scoreDoc.doc);
+        }
+
+        AssertEquals(query.ToString(), expected, actual);
+        AssertEquals(query.ToString(), expected.Count, searcher.Count(query));
     }
 
     private static void AssertSameHits(IndexSearcher searcher, Query q1, Query q2, bool scores)
