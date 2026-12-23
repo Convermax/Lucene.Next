@@ -268,8 +268,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         }
 
         // Only asymmetric encodings have query-side records, and both FLOAT16 and FLOAT32 fields
-        // score graphs with them. The predicate sees vectorCount before deletions, so it can
-        // request data even when the merged field is too small to build a graph.
+        // score graphs with them.
         bool prepareQueryData = encoding.IsAsymmetric() && fieldInfo.GetVectorEncoding().IsFloatingPoint() && needsMergeScorer(vectorCount);
         long vectorDataOffset = vectorData.AlignFilePointer(sizeof(float));
         DocsWithFieldSet docsWithField;
@@ -591,7 +590,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
             KnnVectorsReader knnVectorsReader = mergeState.knnVectorsReaders[i];
             if (knnVectorsReader == null)
                 continue;
-            count += AccumulateCentroid(knnVectorsReader, fieldInfo, centroid);
+            count += AccumulateCentroid(knnVectorsReader, fieldInfo, mergeState.liveDocs[i], centroid);
         }
 
         if (count == 0)
@@ -612,7 +611,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         return count;
     }
 
-    private static int AccumulateCentroid(KnnVectorsReader reader, FieldInfo fieldInfo, float[] centroid)
+    private static int AccumulateCentroid(KnnVectorsReader reader, FieldInfo fieldInfo, Bits liveDocs, float[] centroid)
     {
         FloatVectorValues vectorValues = FloatingPointVectorValues(reader, fieldInfo);
         if (vectorValues == null)
@@ -624,6 +623,11 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         KnnVectorValues.DocIndexIterator iterator = vectorValues.GetEnumerator();
         for (int doc = iterator.NextDoc(); doc != NO_MORE_DOCS; doc = iterator.NextDoc())
         {
+            if (liveDocs != null && liveDocs.Get(doc) == false)
+            {
+                continue;
+            }
+
             count++;
             float[] vector = vectorValues.VectorValue(iterator.Index());
             for (int j = 0; j < vector.Length; j++)

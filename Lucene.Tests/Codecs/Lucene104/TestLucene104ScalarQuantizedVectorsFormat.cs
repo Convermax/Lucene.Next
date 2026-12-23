@@ -156,6 +156,105 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
     {
     }
 
+    /// <summary>
+    /// Regression test: when source segments have deleted documents, the per-field centroid recomputed
+    /// during a merge must be the mean of the live full-precision vectors only. Deleted documents must
+    /// not contribute to the centroid.
+    /// </summary>
+    public virtual void TestCentroidSkipsDeletedDocsOnMerge()
+    {
+        string fieldName = "field";
+        int dims = 8;
+        // Use a non-normalizing similarity so the stored centroid is the plain mean of live vectors.
+        VectorSimilarityFunction similarityFunction = VectorSimilarityFunction.EUCLIDEAN;
+
+        // Two groups of vectors: "keep" vectors all equal to 1.0, "delete" vectors all equal to 100.0.
+        // After deleting every "delete" doc, the merged centroid must equal the all-ones vector.
+        // If deleted docs were (incorrectly) included, each component would be pulled toward 100.0.
+        int numKeep = 20;
+        int numDelete = 15;
+
+        using (Lucene.Store.Directory dir = NewDirectory())
+        {
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+            {
+                // "keep" docs get ids with a "keep-" prefix (value 1.0); "delete" docs get ids with a
+                // "del-" prefix (value 100.0). We later delete every "del-" doc by term.
+                int keepId = 0;
+                int delId = 0;
+                // Segment 1: half the keep docs and half the delete docs.
+                for (int i = 0; i < numKeep / 2; i++)
+                {
+                    w.AddDocument(CentroidDoc(fieldName, "keep-" + keepId++, ConstantVector(dims, 1.0F), similarityFunction));
+                }
+
+                for (int i = 0; i < numDelete / 2; i++)
+                {
+                    w.AddDocument(CentroidDoc(fieldName, "del-" + delId++, ConstantVector(dims, 100.0F), similarityFunction));
+                }
+
+                w.Commit();
+
+                // Segment 2: the remaining keep and delete docs.
+                for (int i = numKeep / 2; i < numKeep; i++)
+                {
+                    w.AddDocument(CentroidDoc(fieldName, "keep-" + keepId++, ConstantVector(dims, 1.0F), similarityFunction));
+                }
+
+                for (int i = numDelete / 2; i < numDelete; i++)
+                {
+                    w.AddDocument(CentroidDoc(fieldName, "del-" + delId++, ConstantVector(dims, 100.0F), similarityFunction));
+                }
+
+                w.Commit();
+
+                // Delete every "del-" doc (all the 100.0-valued vectors).
+                for (int d = 0; d < numDelete; d++)
+                {
+                    w.DeleteDocuments(new Term("id", "del-" + d));
+                }
+
+                w.Commit();
+
+                // Force merge into a single segment: the centroid is recalculated over source segment(s)
+                // that carry deletions, which must be skipped.
+                w.ForceMerge(1);
+
+                using (IndexReader reader = DirectoryReader.Open(w))
+                {
+                    LeafReader r = GetOnlyLeafReader(reader);
+                    FloatVectorValues vectorValues = r.GetFloatVectorValues(fieldName);
+                    AssertEquals(numKeep, vectorValues.Size());
+
+                    QuantizedByteVectorValues qvectorValues = ((Lucene104ScalarQuantizedVectorsReader.ScalarQuantizedVectorValues)vectorValues).GetQuantizedVectorValues();
+                    float[] centroid = qvectorValues.GetCentroid();
+                    AssertEquals(dims, centroid.Length);
+
+                    // The correct centroid is exactly the all-ones vector.
+                    for (int j = 0; j < dims; j++)
+                    {
+                        AssertEquals("centroid component " + j + " must ignore deleted docs", 1.0F, centroid[j], 1e-4F);
+                    }
+                }
+            }
+        }
+    }
+
+    private static Lucene.Document.Document CentroidDoc(string fieldName, string id, float[] vector, VectorSimilarityFunction similarityFunction)
+    {
+        Lucene.Document.Document doc = new Lucene.Document.Document();
+        doc.Add(new StringField("id", id, Field.Store.NO));
+        doc.Add(new KnnFloatVectorField(fieldName, vector, similarityFunction));
+        return doc;
+    }
+
+    private static float[] ConstantVector(int dims, float value)
+    {
+        float[] v = new float[dims];
+        DummyArrays.Fill(v, value);
+        return v;
+    }
+
     public virtual void TestQuantizedVectorsWriteAndRead()
     {
         string fieldName = "field";
