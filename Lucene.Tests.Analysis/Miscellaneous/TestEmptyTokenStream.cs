@@ -50,7 +50,7 @@ public class TestEmptyTokenStream : BaseTokenStreamTestCase
     public virtual void TestIndexWriter_LUCENE4656()
     {
         Lucene.Store.Directory directory = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, NewIndexWriterConfig(null));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, NewIndexWriterConfig());
         TokenStream ts = new EmptyTokenStream();
         AssertFalse(ts.HasAttribute(typeof(TermToBytesRefAttribute)));
         Lucene.Document.Document doc = new Lucene.Document.Document();

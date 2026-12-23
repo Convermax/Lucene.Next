@@ -1601,7 +1601,7 @@ public class TestIndexWriter : LuceneTestCase
         Lucene.Store.Directory d = NewFSDirectory(CreateTempDir("TestIndexWriter.testWhetherDeleteAllDeletesWriteLock"), SimpleFSLockFactory.INSTANCE);
         RandomIndexWriter w1 = new RandomIndexWriter(Random(), d);
         w1.DeleteAll();
-        ExpectThrows<LockObtainFailedException>(typeof(LockObtainFailedException), (() => new RandomIndexWriter(Random(), d, NewIndexWriterConfig(null))));
+        ExpectThrows<LockObtainFailedException>(typeof(LockObtainFailedException), (() => new RandomIndexWriter(Random(), d, NewIndexWriterConfig())));
         w1.Dispose();
         d.Dispose();
     }
@@ -1909,7 +1909,7 @@ public class TestIndexWriter : LuceneTestCase
     public virtual void TestCommitWithUserDataOnly()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(null));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
         // first commit to complete IW create transaction.
         writer.Commit();
         // this should store the commit data, even though no other changes were made
@@ -1979,12 +1979,12 @@ public class TestIndexWriter : LuceneTestCase
     public virtual void TestGetCommitData()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(null));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
         writer.SetLiveCommitData(new AnonymousDictionary3().EntrySet());
         AssertEquals("value", GetLiveCommitData(writer)["key"]);
         writer.Dispose();
         // validate that it's also visible when opening a new IndexWriter
-        writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(null).SetOpenMode(OpenMode.APPEND));
+        writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetOpenMode(OpenMode.APPEND));
         AssertEquals("value", GetLiveCommitData(writer)["key"]);
         writer.Dispose();
         dir.Dispose();
@@ -2040,7 +2040,7 @@ public class TestIndexWriter : LuceneTestCase
     public virtual void TestNullAnalyzer()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwConf = NewIndexWriterConfig(null);
+        Lucene.Index.IndexWriterConfig iwConf = NewIndexWriterConfig(Random(), null);
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwConf);
         // add 3 good docs
         for (int i = 0; i < 3; i++)
@@ -2390,7 +2390,8 @@ public class TestIndexWriter : LuceneTestCase
     public virtual void TestHasUncommittedChanges()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
+        // Disable merging to simplify this test, otherwise a commit might trigger uncommitted merges.
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
         AssertTrue(writer.HasUncommittedChanges()); // this will be true because a commit will create an empty
         // index
         Lucene.Document.Document doc = new Lucene.Document.Document();
@@ -3530,7 +3531,7 @@ public class TestIndexWriter : LuceneTestCase
     public virtual void TestSoftUpdateDocuments()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE).SetSoftDeletesField("soft_delete"));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE).SetSoftDeletesField("soft_delete"));
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.SoftUpdateDocument(null, new Lucene.Document.Document(), new NumericDocValuesField("soft_delete", 1))));
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.SoftUpdateDocument(new Term("id", "1"), new Lucene.Document.Document())));
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.SoftUpdateDocuments(null, DummyArrays.AsList(new Lucene.Document.Document()), new NumericDocValuesField("soft_delete", 1))));

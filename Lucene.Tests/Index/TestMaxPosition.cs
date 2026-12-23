@@ -30,7 +30,7 @@ public class TestMaxPosition : LuceneTestCase
     public virtual void TestTooBigPosition()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(null));
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
         Lucene.Document.Document doc = new Lucene.Document.Document();
         // This is at position 1:
         Token t1 = new Token("foo", 0, 3);
@@ -64,7 +64,7 @@ public class TestMaxPosition : LuceneTestCase
     public virtual void DoTestMaxPosition()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(null));
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
         Lucene.Document.Document doc = new Lucene.Document.Document();
         // This is at position 0:
         Token t1 = new Token("foo", 0, 3);

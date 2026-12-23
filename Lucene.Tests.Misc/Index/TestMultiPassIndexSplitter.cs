@@ -35,7 +35,7 @@ public class TestMultiPassIndexSplitter : LuceneTestCase
     {
         base.SetUp();
         dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
         Lucene.Document.Document doc;
         for (int i = 0; i < NUM_DOCS; i++)
         {

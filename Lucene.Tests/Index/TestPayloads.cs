@@ -597,7 +597,7 @@ public class TestPayloads : LuceneTestCase
     public virtual void TestMixupDocs()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(null);
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
         Lucene.Document.Document doc = new Lucene.Document.Document();

@@ -849,7 +849,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
     {
         int numDocs = AtLeast(200);
         Lucene.Store.Directory dir = NewDirectory();
-        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
         for (int i = 0; i < numDocs; ++i)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();

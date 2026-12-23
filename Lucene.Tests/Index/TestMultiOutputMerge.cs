@@ -1766,8 +1766,7 @@ public class TestMultiOutputMerge : LuceneTestCase
     /// </summary>
     private Lucene.Index.IndexWriterConfig OneSegmentConfig()
     {
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
-        iwc.SetMergePolicy(NoMergePolicy.INSTANCE);
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(analyzer, NoMergePolicy.INSTANCE);
         iwc.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
         iwc.SetRAMBufferSizeMB(IndexWriterConfig.DEFAULT_RAM_BUFFER_SIZE_MB);
         return iwc;

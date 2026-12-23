@@ -139,7 +139,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
     public virtual void TestJustEmptyField()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(null);
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetCodec(GetCodec());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
         Lucene.Document.Document doc = new Lucene.Document.Document();
@@ -162,7 +162,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
     public virtual void TestEmptyFieldAndEmptyTerm()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(null);
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetCodec(GetCodec());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
         Lucene.Document.Document doc = new Lucene.Document.Document();
@@ -235,7 +235,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
     public virtual void TestGhosts()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(null);
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetCodec(GetCodec());
         iwc.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
@@ -273,7 +273,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
     public virtual void TestDisorder()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(null);
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetCodec(GetCodec());
         iwc.SetMergePolicy(NewTieredMergePolicy());
         Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc);
@@ -312,7 +312,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
     public virtual void TestBinarySearchTermLeaf()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(null);
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetCodec(GetCodec());
         iwc.SetMergePolicy(NewTieredMergePolicy());
         Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc);
@@ -377,7 +377,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
     public virtual void TestLevel2Ghosts()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(null);
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetCodec(GetCodec());
         iwc.SetMergePolicy(NewLogMergePolicy());
         Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc);
@@ -1676,7 +1676,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
         Lucene.Store.Directory dir = NewDirectory();
         for (int iter = 0; iter < 100; ++iter)
         {
-            Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(null).SetOpenMode(OpenMode.CREATE);
+            Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig().SetOpenMode(OpenMode.CREATE);
             iwc.SetCodec(GetCodec());
             // Prevent randomization from slowing down indexing too much
             if (iwc.GetMaxBufferedDocs() < 1000)

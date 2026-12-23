@@ -282,7 +282,7 @@ public class TestLucene104HnswScalarQuantizedVectorsFormat : BaseKnnVectorsForma
                 }
 
                 MergeScorerCounts counts = new MergeScorerCounts();
-                Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(new MergeScorerCountingFormat(scalarEncoding, counts))).SetMergeScheduler(new SerialMergeScheduler()).SetMergePolicy(NoMergePolicy.INSTANCE); // no merges while indexing
+                Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig(NoMergePolicy.INSTANCE) /* no merges while indexing */ .SetCodec(TestUtil.AlwaysKnnVectorsFormat(new MergeScorerCountingFormat(scalarEncoding, counts))).SetMergeScheduler(new SerialMergeScheduler());
 
                 using (Lucene.Store.Directory dir = NewDirectory())
                 using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, config))

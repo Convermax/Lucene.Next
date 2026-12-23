@@ -30,7 +30,7 @@ public class TestAssertingLeafReader : LuceneTestCase
     public virtual void TestAssertBits()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE));
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE));
         // Not deleted:
         w.AddDocument(new Lucene.Document.Document());
         // Does get deleted:

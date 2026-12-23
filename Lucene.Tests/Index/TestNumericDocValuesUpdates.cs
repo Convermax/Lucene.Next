@@ -217,11 +217,10 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
     public virtual void TestUpdateFewSegments()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE); // prevent merges for this test
         // generate few segments
         conf.SetMaxBufferedDocs(2);
         // prevent merges for this test
-        conf.SetMergePolicy(NoMergePolicy.INSTANCE);
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         int numDocs = 10;
         long[] expectedValues = new long[numDocs];
@@ -331,11 +330,10 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         // create an index with a segment with only deletes, a segment with both
         // deletes and updates and a segment with only updates
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE); // prevent merges for this test
         // control segment flushing
         conf.SetMaxBufferedDocs(10);
         // prevent merges for this test
-        conf.SetMergePolicy(NoMergePolicy.INSTANCE);
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         for (int i = 0; i < 6; i++)
         {
@@ -1160,11 +1158,10 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
     public virtual void TestUpdateSegmentWithNoDocValues()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE);
         // prevent merges, otherwise by the time updates are applied
         // (writer.close()), the segments might have merged and that update becomes
         // legit.
-        conf.SetMergePolicy(NoMergePolicy.INSTANCE);
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         // first segment with NDV
         Lucene.Document.Document doc = new Lucene.Document.Document();
@@ -1210,11 +1207,10 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
     public virtual void TestUpdateSegmentWithNoDocValues2()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE);
         // prevent merges, otherwise by the time updates are applied
         // (writer.close()), the segments might have merged and that update becomes
         // legit.
-        conf.SetMergePolicy(NoMergePolicy.INSTANCE);
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         // first segment with NDV
         Lucene.Document.Document doc = new Lucene.Document.Document();
@@ -1284,11 +1280,10 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
     public virtual void TestUpdateSegmentWithPostingButNoDocValues()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE);
         // prevent merges, otherwise by the time updates are applied
         // (writer.close()), the segments might have merged and that update becomes
         // legit.
-        conf.SetMergePolicy(NoMergePolicy.INSTANCE);
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         // first segment with ndv and ndv2 fields
         Lucene.Document.Document doc = new Lucene.Document.Document();
@@ -1581,9 +1576,8 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
     public virtual void TestChangeCodec()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE); // disable merges to simplify test assertions.
         // disable merges to simplify test assertions.
-        conf.SetMergePolicy(NoMergePolicy.INSTANCE);
         conf.SetCodec(new AnonymousAssertingCodec1());
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         Lucene.Document.Document doc = new Lucene.Document.Document();
@@ -1593,9 +1587,8 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         writer.AddDocument(doc);
         writer.Dispose();
         // change format
-        conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         // disable merges to simplify test assertions.
-        conf.SetMergePolicy(NoMergePolicy.INSTANCE);
+        conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE);
         conf.SetCodec(new AnonymousAssertingCodec2());
         writer = new Lucene.Index.IndexWriter(dir, conf);
         doc = new Lucene.Document.Document();
@@ -1707,7 +1700,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
     {
         RandomLongValues randomValues = RandomLongValues.Random(Random());
         Lucene.Store.Directory dir1 = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE);
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE);
         int numDocs = AtLeast(50);
         using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir1, conf))
         {
@@ -1723,7 +1716,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         }
 
         Lucene.Store.Directory dir2 = NewDirectory();
-        conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE);
+        conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE);
         using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir2, conf))
         {
             // create second index
@@ -1739,7 +1732,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         }
 
         Lucene.Store.Directory mainDir = NewDirectory();
-        conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE);
+        conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE);
         using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(mainDir, conf))
         {
             writer.AddIndexes(dir1, dir2);
@@ -1787,7 +1780,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
     {
         RandomLongValues randomValues = RandomLongValues.Random(Random());
         Lucene.Store.Directory dir1 = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE);
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE);
         int numDocs = AtLeast(50);
         using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir1, conf))
         {
@@ -1804,7 +1797,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         }
 
         Lucene.Store.Directory dir2 = NewDirectory();
-        conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE);
+        conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE);
         using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir2, conf))
         {
             // create second index
@@ -1821,7 +1814,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         }
 
         Lucene.Store.Directory mainDir = NewDirectory();
-        conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE);
+        conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE);
         using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(mainDir, conf))
         {
             writer.AddIndexes(dir1, dir2);
@@ -2085,9 +2078,8 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         // LUCENE-5591: make sure we pass an IOContext with an approximate
         // segmentSize in FlushInfo
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE);
         // we want a single large enough segment so that a doc-values update writes a large file
-        conf.SetMergePolicy(NoMergePolicy.INSTANCE);
         // manually flush
         conf.SetMaxBufferedDocs(int.MaxValue);
         conf.SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH);
@@ -2100,9 +2092,8 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         writer.Commit();
         writer.Dispose();
         NRTCachingDirectory cachingDir = new NRTCachingDirectory(dir, 100, 1 / (1024.0 * 1024.0));
-        conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE);
         // we want a single large enough segment so that a doc-values update writes a large file
-        conf.SetMergePolicy(NoMergePolicy.INSTANCE);
         // manually flush
         conf.SetMaxBufferedDocs(int.MaxValue);
         conf.SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH);

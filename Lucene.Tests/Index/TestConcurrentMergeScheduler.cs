@@ -984,8 +984,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
     public virtual void TestNoStallMergeThreads()
     {
         MockDirectoryWrapper dir = NewMockDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        iwc.SetMergePolicy(NoMergePolicy.INSTANCE);
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE);
         iwc.SetMaxBufferedDocs(2);
         // reduce open files
         iwc.SetUseCompoundFile(true);

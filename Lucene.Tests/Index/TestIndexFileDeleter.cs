@@ -54,7 +54,7 @@ public class TestIndexFileDeleter : LuceneTestCase
 
         writer.Dispose();
         // Delete one doc so we get a .del file:
-        writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE).SetUseCompoundFile(true));
+        writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE).SetUseCompoundFile(true));
         Term searchTerm = new Term("id", "7");
         writer.DeleteDocuments(searchTerm);
         writer.Dispose();

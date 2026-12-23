@@ -47,7 +47,7 @@ public class TestTermQuery : LuceneTestCase
     public virtual void TestCreateWeightDoesNotSeekIfScoresAreNotNeeded()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE));
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE));
         // segment that contains the term
         Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new StringField("foo", "bar", Field.Store.NO));
@@ -112,7 +112,7 @@ public class TestTermQuery : LuceneTestCase
         // no term states:
         AssertNull(new TermQuery(new Term("foo", "bar")).GetTermStates());
         Lucene.Store.Directory dir = NewDirectory();
-        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE));
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE));
         // segment that contains the term
         Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new StringField("foo", "bar", Field.Store.NO));
@@ -135,7 +135,7 @@ public class TestTermQuery : LuceneTestCase
     public virtual void TestWithWithDifferentScoreModes()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE));
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE));
         // segment that contains the term
         Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new StringField("foo", "bar", Field.Store.NO));

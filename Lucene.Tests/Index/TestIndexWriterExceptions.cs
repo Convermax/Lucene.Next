@@ -482,9 +482,8 @@ public class TestIndexWriterExceptions : LuceneTestCase
     public virtual void TestExceptionFromTokenStream()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new AnonymousAnalyzer1());
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new AnonymousAnalyzer1(), NoMergePolicy.INSTANCE);
         conf.SetMaxBufferedDocs(Math.Max(3, conf.GetMaxBufferedDocs()));
-        conf.SetMergePolicy(NoMergePolicy.INSTANCE);
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         Lucene.Document.Document brokenDoc = new Lucene.Document.Document();
         string contents = "aa bb cc dd ee ff gg hh ii jj kk";
@@ -1867,13 +1866,13 @@ public class TestIndexWriterExceptions : LuceneTestCase
     {
         UOEDirectory uoe = new UOEDirectory();
         Lucene.Store.Directory d = new MockDirectoryWrapper(Random(), uoe);
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(d, NewIndexWriterConfig(null));
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(d, NewIndexWriterConfig());
         iw.AddDocument(new Lucene.Document.Document());
         iw.Dispose();
         uoe.doFail = true;
         ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() =>
         {
-            new Lucene.Index.IndexWriter(d, NewIndexWriterConfig(null));
+            new Lucene.Index.IndexWriter(d, NewIndexWriterConfig());
         }));
         uoe.doFail = false;
         d.Dispose();
@@ -1965,7 +1964,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
     public virtual void TestTooManyTokens()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(null));
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
         Lucene.Document.Document doc = new Lucene.Document.Document();
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS);

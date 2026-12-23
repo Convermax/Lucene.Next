@@ -520,8 +520,7 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
     {
         Sort sort = new Sort(new SortField("b", SortField.Type.LONG));
         Lucene.Store.Directory d = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig().SetIndexSort(sort);
-        iwc.SetMergePolicy(NoMergePolicy.INSTANCE);
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(NoMergePolicy.INSTANCE).SetIndexSort(sort);
         int numSegments = 4;
         int docsPerSegment = 500;
         using (RandomIndexWriter w = new RandomIndexWriter(Random(), d, iwc))

@@ -142,8 +142,7 @@ public class TestPerFieldKnnVectorsFormat : BaseKnnVectorsFormatTestCase
     {
         using (Lucene.Store.Directory directory = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig initialConfig = NewIndexWriterConfig(new MockAnalyzer(Random()));
-            initialConfig.SetMergePolicy(NoMergePolicy.INSTANCE);
+            Lucene.Index.IndexWriterConfig initialConfig = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE);
             using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(directory, initialConfig))
             {
                 for (int i = 0; i < 3; i++)

@@ -841,7 +841,7 @@ public class TestDirectoryReader : LuceneTestCase
     public virtual void TestListCommits()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(null).SetIndexDeletionPolicy(new SnapshotDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy())));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetIndexDeletionPolicy(new SnapshotDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy())));
         SnapshotDeletionPolicy sdp = (SnapshotDeletionPolicy)(writer.GetConfig().GetIndexDeletionPolicy());
         writer.AddDocument(new Lucene.Document.Document());
         writer.Commit();
@@ -1310,7 +1310,7 @@ public class TestDirectoryReader : LuceneTestCase
 
     private void CreateMultiSegmentIndex(Lucene.Store.Directory dir, int numSegments)
     {
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMaxBufferedDocs(2).SetMergePolicy(NoMergePolicy.INSTANCE));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE).SetMaxBufferedDocs(2));
         for (int i = 0; i < numSegments; i++)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();

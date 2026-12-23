@@ -75,7 +75,7 @@ public class TestKnnGraph : LuceneTestCase
     public virtual void TestBasic()
     {
         using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(null).SetCodec(codec)))
+        using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(codec)))
         {
             int numDoc = AtLeast(10);
             int dimension = AtLeast(3);
@@ -97,7 +97,7 @@ public class TestKnnGraph : LuceneTestCase
     public virtual void TestSingleDocument()
     {
         using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(null).SetCodec(codec)))
+        using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(codec)))
         {
             float[][] values = new float[][]
             {
@@ -134,7 +134,7 @@ public class TestKnnGraph : LuceneTestCase
     public virtual void TestMerge()
     {
         using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(null).SetCodec(codec)))
+        using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(codec)))
         {
             int numDoc = AtLeast(100);
             int dimension = AtLeast(10);
@@ -180,7 +180,7 @@ public class TestKnnGraph : LuceneTestCase
         }
 
         using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(null).SetCodec(codec)))
+        using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(codec)))
         {
             for (int docID = 0; docID < numDoc; docID++)
             {

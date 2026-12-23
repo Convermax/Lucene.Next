@@ -444,7 +444,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
     {
         // random dir
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig cfg = NewIndexWriterConfig(null);
+        Lucene.Index.IndexWriterConfig cfg = NewIndexWriterConfig();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, cfg);
         Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new TextField("field", new CannedTokenStream(INCR_0_DOC_TOKENS)));

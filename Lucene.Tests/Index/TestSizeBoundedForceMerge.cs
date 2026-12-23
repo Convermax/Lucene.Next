@@ -48,7 +48,7 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
 
     private static Lucene.Index.IndexWriterConfig NewWriterConfig()
     {
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(null);
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(NoMergePolicy.INSTANCE);
         // Force using the default codec and not e.g. SimpleText which has a non-deterministic byte size
         // of its segment info due to escape characters.
         conf.SetCodec(TestUtil.GetDefaultCodec());
@@ -57,7 +57,6 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
         // don't use compound files, because the overhead make size checks unreliable.
         conf.SetUseCompoundFile(false);
         // prevent any merges by default.
-        conf.SetMergePolicy(NoMergePolicy.INSTANCE);
         return conf;
     }
 

@@ -2683,7 +2683,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
     public virtual void TestTwoNumbersOneMissing()
     {
         Lucene.Store.Directory directory = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(null);
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig();
         conf.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), directory, conf);
         Lucene.Document.Document doc = new Lucene.Document.Document();
@@ -2709,7 +2709,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
     public virtual void TestTwoNumbersOneMissingWithMerging()
     {
         Lucene.Store.Directory directory = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(null);
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig();
         conf.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), directory, conf);
         Lucene.Document.Document doc = new Lucene.Document.Document();
@@ -2736,7 +2736,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
     public virtual void TestThreeNumbersOneMissingWithMerging()
     {
         Lucene.Store.Directory directory = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(null);
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig();
         conf.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), directory, conf);
         Lucene.Document.Document doc = new Lucene.Document.Document();
@@ -2768,7 +2768,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
     public virtual void TestTwoBytesOneMissing()
     {
         Lucene.Store.Directory directory = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(null);
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig();
         conf.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), directory, conf);
         Lucene.Document.Document doc = new Lucene.Document.Document();
@@ -2794,7 +2794,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
     public virtual void TestTwoBytesOneMissingWithMerging()
     {
         Lucene.Store.Directory directory = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(null);
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig();
         conf.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), directory, conf);
         Lucene.Document.Document doc = new Lucene.Document.Document();
@@ -2821,7 +2821,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
     public virtual void TestThreeBytesOneMissingWithMerging()
     {
         Lucene.Store.Directory directory = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(null);
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig();
         conf.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), directory, conf);
         Lucene.Document.Document doc = new Lucene.Document.Document();

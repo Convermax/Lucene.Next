@@ -298,8 +298,7 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
     public virtual void TestChunkCleanup()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwConf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        iwConf.SetMergePolicy(NoMergePolicy.INSTANCE);
+        Lucene.Index.IndexWriterConfig iwConf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE);
         // we have to enforce certain things like maxDocsPerChunk to cause dirty chunks to be created
         // by this test.
         iwConf.SetCodec(CompressingCodec.RandomInstance(Random(), 4 * 1024, 4, false, 8));

@@ -487,11 +487,10 @@ public class TestBinarySortField : LuceneTestCase
     {
         using (Lucene.Store.Directory dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+            Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(NoMergePolicy.INSTANCE); // keep the flush-sorted segments separate
             iwc.SetIndexSort(new Sort(new BinarySortField("a", false), new BinarySortField("b", false)));
             iwc.SetMaxBufferedDocs(25);
             // keep the flush-sorted segments separate
-            iwc.SetMergePolicy(NoMergePolicy.INSTANCE);
             int numDocs = 300;
             using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
             {
@@ -947,7 +946,7 @@ public class TestBinarySortField : LuceneTestCase
         {
             int numDocs = AtLeast(100);
             // keep segments separate so the merge-path check below sees more than one leaf
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE)))
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE)))
             {
                 for (int i = 0; i < numDocs; i++)
                 {

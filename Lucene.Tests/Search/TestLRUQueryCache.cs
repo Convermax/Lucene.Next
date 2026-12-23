@@ -1595,7 +1595,7 @@ public class TestLRUQueryCache : LuceneTestCase
     {
         using (Lucene.Store.Directory directory = NewDirectory())
         {
-            using (RandomIndexWriter indexWriter = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE)))
+            using (RandomIndexWriter indexWriter = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(NoMergePolicy.INSTANCE)))
             {
                 Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(new StringField("f", "bar", Field.Store.NO));
@@ -1887,7 +1887,7 @@ public class TestLRUQueryCache : LuceneTestCase
     public virtual void TestReaderNotSuitedForCaching()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE);
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(NoMergePolicy.INSTANCE);
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         w.AddDocument(new Lucene.Document.Document());
         Lucene.Index.DirectoryReader reader = new DummyDirectoryReader(w.GetReader());
@@ -2230,7 +2230,7 @@ public class TestLRUQueryCache : LuceneTestCase
     public virtual void TestQueryNotSuitedForCaching()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE);
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(NoMergePolicy.INSTANCE);
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         w.AddDocument(new Lucene.Document.Document());
         Lucene.Index.DirectoryReader reader = w.GetReader();
@@ -2332,7 +2332,7 @@ public class TestLRUQueryCache : LuceneTestCase
     public virtual void TestPropagatesScorerSupplier()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE);
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(NoMergePolicy.INSTANCE);
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         w.AddDocument(new Lucene.Document.Document());
         Lucene.Index.DirectoryReader reader = w.GetReader();
@@ -2436,7 +2436,7 @@ public class TestLRUQueryCache : LuceneTestCase
     public virtual void TestDocValuesUpdatesDontBreakCache()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE);
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(NoMergePolicy.INSTANCE);
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         w.AddDocument(new Lucene.Document.Document());
         w.Commit();
@@ -2543,7 +2543,8 @@ public class TestLRUQueryCache : LuceneTestCase
     public virtual void TestBulkScorerLocking()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE).SetMaxBufferedDocs(-1);
+        // the test framework sometimes sets crazy low values, prevent this since we are indexing many docs
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(NoMergePolicy.INSTANCE).SetMaxBufferedDocs(-1);
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         int numDocs = AtLeast(10);
         Lucene.Document.Document emptyDoc = new Lucene.Document.Document();
@@ -2734,7 +2735,7 @@ public class TestLRUQueryCache : LuceneTestCase
     {
         Query query = new PhraseQuery("words", new BytesRef("alice"), new BytesRef("ran"));
         Lucene.Store.Directory dir = NewDirectory();
-        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE));
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE));
         Lucene.Document.Document doc1 = new Lucene.Document.Document();
         doc1.Add(new TextField("words", "tom ran", Field.Store.NO));
         Lucene.Document.Document doc2 = new Lucene.Document.Document();

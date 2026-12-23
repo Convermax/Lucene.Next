@@ -87,7 +87,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
     public virtual void TestKeepFullyDeletedSegments()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig indexWriterConfig = NewIndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE);
+        Lucene.Index.IndexWriterConfig indexWriterConfig = NewIndexWriterConfig(NoMergePolicy.INSTANCE);
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, indexWriterConfig);
         Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));

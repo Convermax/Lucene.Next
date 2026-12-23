@@ -224,7 +224,7 @@ public class TestPayloadScoreQuery : LuceneTestCase
     public TestPayloadScoreQuery()
     {
         directory = NewDirectory();
-        RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new PayloadAnalyzer()).SetMergePolicy(NoMergePolicy.INSTANCE));
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new PayloadAnalyzer(), NoMergePolicy.INSTANCE));
         // writer.infoStream = System.out;
         for (int i = 0; i < 300; i++)
         {

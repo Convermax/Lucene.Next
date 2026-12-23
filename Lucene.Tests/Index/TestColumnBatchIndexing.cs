@@ -1025,7 +1025,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
     public virtual void TestDenseVectorValidationFailureRecovers()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE);
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(NoMergePolicy.INSTANCE);
         iwc.SetRAMBufferSizeMB(16);
         iwc.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);

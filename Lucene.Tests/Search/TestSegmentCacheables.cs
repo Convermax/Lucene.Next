@@ -53,7 +53,7 @@ public class TestSegmentCacheables : LuceneTestCase
         SegmentCacheable dv1_dv3 = ((ctx) => IsCacheable(ctx, dv1, dv3));
         SegmentCacheable dv12_dv1_dv3 = ((ctx) => IsCacheable(ctx, dv12, dv1_dv3));
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE);
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(NoMergePolicy.INSTANCE);
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new NumericDocValuesField("field3", 1));

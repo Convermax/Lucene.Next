@@ -129,7 +129,7 @@ public class TestIndexWriterConfig : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         // test that IWC cannot be reused across two IWs
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(null);
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig();
         new RandomIndexWriter(Random(), dir, conf).Dispose();
         // this should fail
         ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>

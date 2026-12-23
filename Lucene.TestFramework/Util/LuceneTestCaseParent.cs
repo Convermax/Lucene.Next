@@ -1806,9 +1806,36 @@ public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
     }
 
     /// <summary>
+    /// create a new index writer config with random defaults and the given merge policy
+    /// </summary>
+    public static Lucene.Index.IndexWriterConfig NewIndexWriterConfig(MergePolicy mergePolicy)
+    {
+        return NewIndexWriterConfig(new MockAnalyzer(Random()), mergePolicy);
+    }
+
+    /// <summary>
+    /// create a new index writer config with random defaults and the given merge policy
+    /// </summary>
+    public static Lucene.Index.IndexWriterConfig NewIndexWriterConfig(Analyzer a, MergePolicy mergePolicy)
+    {
+        return NewIndexWriterConfig(Random(), a, mergePolicy);
+    }
+
+    /// <summary>
     /// create a new index writer config with random defaults using the specified random
     /// </summary>
     public static Lucene.Index.IndexWriterConfig NewIndexWriterConfig(Random r, Analyzer a)
+    {
+        return NewIndexWriterConfig(r, a, null);
+    }
+
+    /// <summary>
+    /// create a new index writer config with random defaults using the specified random and merge
+    /// policy. A null merge policy selects a random one. With {@link NoMergePolicy} the random
+    /// maxBufferedDocs is never tiny, since without merges that creates a segment every few documents
+    /// and can exhaust the file handle limit.
+    /// </summary>
+    public static Lucene.Index.IndexWriterConfig NewIndexWriterConfig(Random r, Analyzer a, MergePolicy mergePolicy)
     {
         Lucene.Index.IndexWriterConfig c = new Lucene.Index.IndexWriterConfig(a);
         ConfigureRandomCompoundFormat(r, c.GetCodec().CompoundFormat());
@@ -1866,7 +1893,7 @@ public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
 
         if (r.NextBoolean())
         {
-            if (Rarely(r))
+            if (Rarely(r) && !(mergePolicy is NoMergePolicy))
             {
                 // crazy value
                 c.SetMaxBufferedDocs(TestUtil.NextInt(r, 2, 15));
@@ -1878,7 +1905,7 @@ public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
             }
         }
 
-        c.SetMergePolicy(NewMergePolicy(r));
+        c.SetMergePolicy(mergePolicy != null ? mergePolicy : NewMergePolicy(r));
         if (Rarely(r))
         {
             c.SetMergedSegmentWarmer(new SimpleMergedSegmentWarmer(c.GetInfoStream()).Warm);

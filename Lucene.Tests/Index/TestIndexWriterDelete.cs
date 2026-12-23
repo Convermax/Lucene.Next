@@ -1186,7 +1186,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         // Cannot use RandomIndexWriter because we don't want to
         // ever call commit() for this test:
         // note: tiny RAM buffer used, as with a 1MB buffer the test is too slow (flush @ 128,999)
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetRAMBufferSizeMB(0.5F).SetMaxBufferedDocs(1000).SetMergePolicy(NoMergePolicy.INSTANCE).SetReaderPooling(false));
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE).SetRAMBufferSizeMB(0.5F).SetMaxBufferedDocs(1000).SetReaderPooling(false));
         int count = 0;
         while (true)
         {
@@ -1243,7 +1243,8 @@ public class TestIndexWriterDelete : LuceneTestCase
         AtomicInt32 docsInSegment = new AtomicInt32();
         AtomicBoolean closing = new AtomicBoolean();
         AtomicBoolean sawAfterFlush = new AtomicBoolean();
-        Lucene.Index.IndexWriter w = new AnonymousLuceneIndexIndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetRAMBufferSizeMB(0.5).SetMaxBufferedDocs(-1).SetMergePolicy(NoMergePolicy.INSTANCE).SetReaderPooling(false).SetUseCompoundFile(true), docsInSegment, sawAfterFlush, closing);
+        // always use CFS so we don't use tons of file handles in the test
+        Lucene.Index.IndexWriter w = new AnonymousLuceneIndexIndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE).SetRAMBufferSizeMB(0.5).SetMaxBufferedDocs(-1).SetReaderPooling(false).SetUseCompoundFile(true), docsInSegment, sawAfterFlush, closing);
         int id = 0;
         while (true)
         {

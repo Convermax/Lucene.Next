@@ -31,7 +31,7 @@ public class TestConsistentFieldNumbers : LuceneTestCase
         for (int i = 0; i < 2; i++)
         {
             Lucene.Store.Directory dir = NewDirectory();
-            Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
+            Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
             Lucene.Document.Document d1 = new Lucene.Document.Document();
             d1.Add(new TextField("f1", "first field", Field.Store.YES));
             d1.Add(new TextField("f2", "second field", Field.Store.YES));
@@ -39,7 +39,7 @@ public class TestConsistentFieldNumbers : LuceneTestCase
             if (i == 1)
             {
                 writer.Dispose();
-                writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
+                writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
             }
             else
             {
@@ -81,13 +81,13 @@ public class TestConsistentFieldNumbers : LuceneTestCase
     {
         Lucene.Store.Directory dir1 = NewDirectory();
         Lucene.Store.Directory dir2 = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir1, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir1, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
         Lucene.Document.Document d1 = new Lucene.Document.Document();
         d1.Add(new TextField("f1", "first field", Field.Store.YES));
         d1.Add(new TextField("f2", "second field", Field.Store.YES));
         writer.AddDocument(d1);
         writer.Dispose();
-        writer = new Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
+        writer = new Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
         Lucene.Document.Document d2 = new Lucene.Document.Document();
         d2.Add(new TextField("f2", "second field", Field.Store.YES));
         d2.Add(new TextField("f1", "first field", Field.Store.YES));
@@ -95,7 +95,7 @@ public class TestConsistentFieldNumbers : LuceneTestCase
         d2.Add(new TextField("f4", "fourth field", Field.Store.YES));
         writer.AddDocument(d2);
         writer.Dispose();
-        writer = new Lucene.Index.IndexWriter(dir1, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
+        writer = new Lucene.Index.IndexWriter(dir1, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
         writer.AddIndexes(dir2);
         writer.Dispose();
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir1);
@@ -120,7 +120,7 @@ public class TestConsistentFieldNumbers : LuceneTestCase
         {
             Lucene.Store.Directory dir = NewDirectory();
             {
-                Lucene.Index.IndexWriter subwriter = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
+                Lucene.Index.IndexWriter subwriter = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
                 Lucene.Document.Document d = new Lucene.Document.Document();
                 d.Add(new TextField("f1", "d1 first field", Field.Store.YES));
                 d.Add(new TextField("f2", "d1 second field", Field.Store.YES));
@@ -134,7 +134,7 @@ public class TestConsistentFieldNumbers : LuceneTestCase
             }
 
             {
-                Lucene.Index.IndexWriter subwriter = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
+                Lucene.Index.IndexWriter subwriter = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
                 Lucene.Document.Document d = new Lucene.Document.Document();
                 d.Add(new TextField("f1", "d2 first field", Field.Store.YES));
                 d.Add(new StoredField("f3", new byte[] { 1, 2, 3 }));
@@ -152,7 +152,7 @@ public class TestConsistentFieldNumbers : LuceneTestCase
             }
 
             {
-                Lucene.Index.IndexWriter subwriter = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
+                Lucene.Index.IndexWriter subwriter = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
                 Lucene.Document.Document d = new Lucene.Document.Document();
                 d.Add(new TextField("f1", "d3 first field", Field.Store.YES));
                 d.Add(new TextField("f2", "d3 second field", Field.Store.YES));
@@ -175,7 +175,7 @@ public class TestConsistentFieldNumbers : LuceneTestCase
             }
 
             {
-                Lucene.Index.IndexWriter subwriter = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
+                Lucene.Index.IndexWriter subwriter = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
                 subwriter.DeleteDocuments(new Term("f1", "d1"));
                 // nuke the first segment entirely so that the segment with gaps is
                 // loaded first!

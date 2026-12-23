@@ -123,14 +123,13 @@ public class TestIndexWriterReader : LuceneTestCase
     {
         bool doFullMerge = true;
         Lucene.Store.Directory dir1 = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE);
         if (iwc.GetMaxBufferedDocs() < 20)
         {
             iwc.SetMaxBufferedDocs(20);
         }
 
         // no merging
-        iwc.SetMergePolicy(NoMergePolicy.INSTANCE);
         if (VERBOSE)
         {
             DummySystem.@out.Println("TEST: make index");
@@ -229,14 +228,12 @@ public class TestIndexWriterReader : LuceneTestCase
     {
         bool doFullMerge = false;
         Lucene.Store.Directory dir1 = GetAssertNoDeletesDirectory(NewDirectory());
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxFullFlushMergeWaitMillis(0);
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE).SetMaxFullFlushMergeWaitMillis(0);
         if (iwc.GetMaxBufferedDocs() < 20)
         {
             iwc.SetMaxBufferedDocs(20);
         }
 
-        // no merging
-        iwc.SetMergePolicy(NoMergePolicy.INSTANCE);
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir1, iwc);
         // create the index
         CreateIndexNoClose(!doFullMerge, "index1", writer);
@@ -1086,9 +1083,8 @@ public class TestIndexWriterReader : LuceneTestCase
         MockDirectoryWrapper dir = (MockDirectoryWrapper)(GetAssertNoDeletesDirectory(NewMockDirectory()));
         AtomicBoolean shouldFail = new AtomicBoolean();
         dir.FailOn(new AnonymousFailure(shouldFail));
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxFullFlushMergeWaitMillis(0);
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE).SetMaxFullFlushMergeWaitMillis(0);
         // prevent merges from getting in the way
-        conf.SetMergePolicy(NoMergePolicy.INSTANCE);
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         // create a segment and open an NRT reader
         writer.AddDocument(new Lucene.Document.Document());

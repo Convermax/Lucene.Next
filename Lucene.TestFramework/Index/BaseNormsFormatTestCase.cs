@@ -1027,8 +1027,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
 
         Lucene.Store.Directory dir = ApplyCreatedVersionMajor(NewDirectory());
         Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false);
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
-        conf.SetMergePolicy(NoMergePolicy.INSTANCE);
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer, NoMergePolicy.INSTANCE);
         conf.SetSimilarity(new CannedNormSimilarity(norms));
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, conf);
         Lucene.Document.Document doc = new Lucene.Document.Document();

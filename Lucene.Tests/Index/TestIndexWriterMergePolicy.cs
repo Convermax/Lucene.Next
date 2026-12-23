@@ -242,7 +242,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
 
         writer.Dispose();
         // delete some docs without merging
-        writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
+        writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
         writer.DeleteDocuments(new Term("content", "aaa"));
         writer.Dispose();
         ldmp = new MockMergePolicy();
@@ -307,7 +307,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
     public virtual void TestMergeOnCommit()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter firstWriter = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
+        Lucene.Index.IndexWriter firstWriter = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
         for (int i = 0; i < 5; i++)
         {
             TestIndexWriter.AddDoc(firstWriter);
@@ -347,7 +347,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
     public virtual void TestMergeOnCommitWithEventListener()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter firstWriter = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
+        Lucene.Index.IndexWriter firstWriter = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
         for (int i = 0; i < 5; i++)
         {
             TestIndexWriter.AddDoc(firstWriter);
@@ -792,7 +792,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
     public virtual void TestMergeOnGetReader()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter firstWriter = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
+        Lucene.Index.IndexWriter firstWriter = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
         for (int i = 0; i < 5; i++)
         {
             TestIndexWriter.AddDoc(firstWriter);
@@ -1114,7 +1114,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
         CountDownLatch waitForDVUpdate = new CountDownLatch(1);
         System.IO.FileSystemInfo path = CreateTempDir("testMergeDVUpdateFileOnGetReaderWithConcurrentFlush");
         Lucene.Store.Directory mockDirectory = new AnonymousFilterDirectory1(NewFSDirectory(path), path);
-        Lucene.Index.IndexWriter firstWriter = new Lucene.Index.IndexWriter(mockDirectory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
+        Lucene.Index.IndexWriter firstWriter = new Lucene.Index.IndexWriter(mockDirectory, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
         Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
         doc.Add(new StringField("version", "1", Field.Store.YES));
@@ -1214,7 +1214,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
         CountDownLatch waitForDVUpdate = new CountDownLatch(1);
         System.IO.FileSystemInfo path = CreateTempDir("testMergeDVUpdateFileOnCommitWithConcurrentFlush");
         Lucene.Store.Directory mockDirectory = new AnonymousFilterDirectory2(NewFSDirectory(path), path);
-        Lucene.Index.IndexWriter firstWriter = new Lucene.Index.IndexWriter(mockDirectory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
+        Lucene.Index.IndexWriter firstWriter = new Lucene.Index.IndexWriter(mockDirectory, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
         Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
         doc.Add(new StringField("version", "1", Field.Store.YES));

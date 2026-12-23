@@ -430,7 +430,7 @@ public class TestParallelCompositeReader : LuceneTestCase
     private Lucene.Store.Directory GetDir1(Random random)
     {
         Lucene.Store.Directory dir1 = NewDirectory();
-        Lucene.Index.IndexWriter w1 = new Lucene.Index.IndexWriter(dir1, NewIndexWriterConfig(new MockAnalyzer(random)).SetMergePolicy(NoMergePolicy.INSTANCE));
+        Lucene.Index.IndexWriter w1 = new Lucene.Index.IndexWriter(dir1, NewIndexWriterConfig(new MockAnalyzer(random), NoMergePolicy.INSTANCE));
         Lucene.Document.Document d1 = new Lucene.Document.Document();
         d1.Add(NewTextField("f1", "v1", Field.Store.YES));
         d1.Add(NewTextField("f2", "v1", Field.Store.YES));
@@ -457,7 +457,7 @@ public class TestParallelCompositeReader : LuceneTestCase
     private Lucene.Store.Directory GetDir2(Random random)
     {
         Lucene.Store.Directory dir2 = NewDirectory();
-        Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig(new MockAnalyzer(random)).SetMergePolicy(NoMergePolicy.INSTANCE));
+        Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig(new MockAnalyzer(random), NoMergePolicy.INSTANCE));
         Lucene.Document.Document d1 = new Lucene.Document.Document();
         d1.Add(NewTextField("f3", "v1", Field.Store.YES));
         d1.Add(NewTextField("f4", "v1", Field.Store.YES));
@@ -484,7 +484,7 @@ public class TestParallelCompositeReader : LuceneTestCase
     private Lucene.Store.Directory GetInvalidStructuredDir2(Random random)
     {
         Lucene.Store.Directory dir2 = NewDirectory();
-        Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig(new MockAnalyzer(random)).SetMergePolicy(NoMergePolicy.INSTANCE));
+        Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig(new MockAnalyzer(random), NoMergePolicy.INSTANCE));
         Lucene.Document.Document d1 = new Lucene.Document.Document();
         d1.Add(NewTextField("f3", "v1", Field.Store.YES));
         d1.Add(NewTextField("f4", "v1", Field.Store.YES));

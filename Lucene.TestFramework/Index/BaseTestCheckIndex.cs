@@ -146,7 +146,7 @@ public class BaseTestCheckIndex : LuceneTestCase
 
     protected virtual void TestObtainsLock(Lucene.Store.Directory dir)
     {
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(null));
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
         iw.AddDocument(new Lucene.Document.Document());
         iw.Commit();
         // keep IW open... should not be able to obtain write lock

@@ -36,7 +36,7 @@ public class TestPendingSoftDeletes : TestPendingDeletes
     public virtual void TestHardDeleteSoftDeleted()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetSoftDeletesField("_soft_deletes").SetMaxBufferedDocs(10).SetMergePolicy(NoMergePolicy.INSTANCE).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE).SetSoftDeletesField("_soft_deletes").SetMaxBufferedDocs(10).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH));
         Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
         writer.SoftUpdateDocument(new Term("id", "1"), doc, new NumericDocValuesField("_soft_deletes", 1));
@@ -70,7 +70,7 @@ public class TestPendingSoftDeletes : TestPendingDeletes
     public virtual void TestDeleteSoft()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetSoftDeletesField("_soft_deletes").SetMaxBufferedDocs(10).SetMergePolicy(NoMergePolicy.INSTANCE).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE).SetSoftDeletesField("_soft_deletes").SetMaxBufferedDocs(10).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH));
         Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
         writer.SoftUpdateDocument(new Term("id", "1"), doc, new NumericDocValuesField("_soft_deletes", 1));
@@ -186,7 +186,7 @@ public class TestPendingSoftDeletes : TestPendingDeletes
     public virtual void TestUpdateAppliedOnlyOnce()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetSoftDeletesField("_soft_deletes").SetMaxBufferedDocs(3).SetMergePolicy(NoMergePolicy.INSTANCE).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE) /* prevent deletes from triggering merges */ .SetSoftDeletesField("_soft_deletes").SetMaxBufferedDocs(3) /* make sure we write one segment */ .SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH));
         Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
         writer.SoftUpdateDocument(new Term("id", "1"), doc, new NumericDocValuesField("_soft_deletes", 1));
@@ -231,7 +231,7 @@ public class TestPendingSoftDeletes : TestPendingDeletes
     public virtual void TestResetOnUpdate()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetSoftDeletesField("_soft_deletes").SetMaxBufferedDocs(3).SetMergePolicy(NoMergePolicy.INSTANCE).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE) /* prevent deletes from triggering merges */ .SetSoftDeletesField("_soft_deletes").SetMaxBufferedDocs(3) /* make sure we write one segment */ .SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH));
         Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
         writer.SoftUpdateDocument(new Term("id", "1"), doc, new NumericDocValuesField("_soft_deletes", 1));

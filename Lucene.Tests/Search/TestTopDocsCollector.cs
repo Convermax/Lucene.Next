@@ -306,7 +306,7 @@ public class TestTopDocsCollector : LuceneTestCase
     public virtual void TestSetMinCompetitiveScore()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE));
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE));
         Lucene.Document.Document doc = new Lucene.Document.Document();
         w.AddDocuments(DummyArrays.AsList(doc, doc, doc, doc, doc));
         w.Flush();
@@ -357,7 +357,7 @@ public class TestTopDocsCollector : LuceneTestCase
     {
         Query q = MatchAllDocsQuery.INSTANCE;
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE));
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE));
         Lucene.Document.Document doc = new Lucene.Document.Document();
         w.AddDocuments(DummyArrays.AsList(doc, doc, doc, doc));
         w.Flush();
@@ -376,7 +376,7 @@ public class TestTopDocsCollector : LuceneTestCase
     public virtual void TestTotalHits()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE));
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE));
         Lucene.Document.Document doc = new Lucene.Document.Document();
         w.AddDocuments(DummyArrays.AsList(doc, doc, doc, doc));
         w.Flush();
@@ -415,7 +415,7 @@ public class TestTopDocsCollector : LuceneTestCase
     public virtual void TestRelationVsTopDocsCount()
     {
         using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE)))
+        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE)))
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new TextField("f", "foo bar", Field.Store.NO));
@@ -445,7 +445,7 @@ public class TestTopDocsCollector : LuceneTestCase
     public virtual void TestConcurrentMinScore()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE));
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE));
         Lucene.Document.Document doc = new Lucene.Document.Document();
         w.AddDocuments(DummyArrays.AsList(doc, doc, doc, doc, doc));
         w.Flush();

@@ -306,7 +306,7 @@ public class TestIndexWriterMerging : LuceneTestCase
         AssertEquals(10, beforeDeleteReader.MaxDoc());
         AssertEquals(10, beforeDeleteReader.NumDocs());
         beforeDeleteReader.Dispose();
-        Lucene.Index.IndexWriter deleter = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
+        Lucene.Index.IndexWriter deleter = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
         for (int i = 0; i < 10; i++)
         {
             if (i % 2 == 0)
@@ -337,7 +337,7 @@ public class TestIndexWriterMerging : LuceneTestCase
     public virtual void TestMergeObserverNoMerges()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
         Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewStringField("id", "1", Field.Store.NO));
         writer.AddDocument(doc);
@@ -447,7 +447,7 @@ public class TestIndexWriterMerging : LuceneTestCase
         }
 
         indexer.Dispose();
-        Lucene.Index.IndexWriter deleter = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
+        Lucene.Index.IndexWriter deleter = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
         for (int i = 0; i < 10; i++)
         {
             if (i % 2 == 0)
@@ -472,7 +472,7 @@ public class TestIndexWriterMerging : LuceneTestCase
     public virtual void TestBlockingModeWithNoMerges()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
         Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewStringField("id", "1", Field.Store.NO));
         iw.AddDocument(doc);
@@ -628,7 +628,7 @@ public class TestIndexWriterMerging : LuceneTestCase
     public virtual void TestAddEstimatedBytesToMerge()
     {
         using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE)))
+        using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE)))
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(NewTextField("field", "content", Field.Store.YES));

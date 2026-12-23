@@ -346,8 +346,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
      */
     public virtual void TestThreadStarvationNoDeleteNRTReader()
     {
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        conf.SetMergePolicy(NoMergePolicy.INSTANCE);
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE);
         Lucene.Store.Directory d = NewDirectory();
         CountDownLatch latch = new CountDownLatch(1);
         CountDownLatch signal = new CountDownLatch(1);

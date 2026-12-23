@@ -29,7 +29,7 @@ public class TestFieldInfos : LuceneTestCase
     public virtual void DoTestFieldInfos()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
         Lucene.Document.Document d1 = new Lucene.Document.Document();
         for (int subi = 0; subi < 15; subi++)
         {
@@ -92,7 +92,7 @@ public class TestFieldInfos : LuceneTestCase
     public virtual void TestFieldAttributes()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
         FieldType type1 = new FieldType();
         type1.SetStored(true);
         type1.PutAttribute("testKey1", "testValue1");
@@ -143,7 +143,7 @@ public class TestFieldInfos : LuceneTestCase
     public virtual void TestFieldAttributesSingleSegment()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
         Lucene.Document.Document d1 = new Lucene.Document.Document();
         FieldType type1 = new FieldType();
         type1.SetStored(true);

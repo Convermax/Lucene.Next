@@ -34,7 +34,7 @@ public class TestFunctionQuerySort : LuceneTestCase
     {
         // index contents don't matter for this test.
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(null);
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
         IndexReader reader = writer.GetReader();
         writer.Dispose();
@@ -77,7 +77,7 @@ public class TestFunctionQuerySort : LuceneTestCase
     public virtual void TestSearchAfterWhenSortingByFunctionValues()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(null);
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
         // depends on docid order
         iwc.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);

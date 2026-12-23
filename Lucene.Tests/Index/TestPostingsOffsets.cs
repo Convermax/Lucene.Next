@@ -487,7 +487,7 @@ public class TestPostingsOffsets : LuceneTestCase
     public virtual void TestLegalbutVeryLargeOffsets()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(null));
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
         Lucene.Document.Document doc = new Lucene.Document.Document();
         Token t1 = new Token("foo", 0, int.MaxValue - 500);
         if (Random().NextBoolean())

@@ -1090,8 +1090,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
     public virtual void TestReuseUnchangedLeafReaderOnDVUpdate()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig indexWriterConfig = NewIndexWriterConfig();
-        indexWriterConfig.SetMergePolicy(NoMergePolicy.INSTANCE);
+        Lucene.Index.IndexWriterConfig indexWriterConfig = NewIndexWriterConfig(NoMergePolicy.INSTANCE);
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, indexWriterConfig);
         Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
@@ -1989,8 +1988,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         ExecutorService executorService = Executors.NewFixedThreadPool(4, new NamedThreadFactory("TestDirectoryReaderReopen"));
         try
         {
-            Lucene.Index.IndexWriterConfig indexWriterConfig = NewIndexWriterConfig();
-            indexWriterConfig.SetMergePolicy(NoMergePolicy.INSTANCE);
+            Lucene.Index.IndexWriterConfig indexWriterConfig = NewIndexWriterConfig(NoMergePolicy.INSTANCE);
             Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, indexWriterConfig);
             Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new StringField("id", "1", Field.Store.YES));
