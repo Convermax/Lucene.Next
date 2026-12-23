@@ -66,7 +66,7 @@ public abstract class CodecReader : LeafReader
     /// </summary>
     /// <remarks>@lucene.internal</remarks>
     public abstract KnnVectorsReader GetVectorReader();
-    public override StoredFields StoredFields()
+    public sealed override StoredFields StoredFields()
     {
         StoredFields reader = GetFieldsReader();
         return new AnonymousStoredFields(this, reader);
@@ -97,7 +97,7 @@ public abstract class CodecReader : LeafReader
         }
     }
 
-    public override TermVectors TermVectors()
+    public sealed override TermVectors TermVectors()
     {
         TermVectorsReader reader = GetTermVectorsReader();
         if (reader == null)
@@ -110,7 +110,7 @@ public abstract class CodecReader : LeafReader
         }
     }
 
-    public override Terms Terms(string field)
+    public sealed override Terms Terms(string field)
     {
         EnsureOpen();
         FieldInfo fi = GetFieldInfos().FieldInfo(field);
@@ -150,7 +150,7 @@ public abstract class CodecReader : LeafReader
         return fi;
     }
 
-    public override NumericDocValues GetNumericDocValues(string field)
+    public sealed override NumericDocValues GetNumericDocValues(string field)
     {
         EnsureOpen();
         FieldInfo fi = GetDVField(field, DocValuesType.NUMERIC);
@@ -162,7 +162,7 @@ public abstract class CodecReader : LeafReader
         return GetDocValuesReader().GetNumeric(fi);
     }
 
-    public override BinaryDocValues GetBinaryDocValues(string field)
+    public sealed override BinaryDocValues GetBinaryDocValues(string field)
     {
         EnsureOpen();
         FieldInfo fi = GetDVField(field, DocValuesType.BINARY);
@@ -174,7 +174,7 @@ public abstract class CodecReader : LeafReader
         return GetDocValuesReader().GetBinary(fi);
     }
 
-    public override SortedDocValues GetSortedDocValues(string field)
+    public sealed override SortedDocValues GetSortedDocValues(string field)
     {
         EnsureOpen();
         FieldInfo fi = GetDVField(field, DocValuesType.SORTED);
@@ -186,7 +186,7 @@ public abstract class CodecReader : LeafReader
         return GetDocValuesReader().GetSorted(fi);
     }
 
-    public override SortedNumericDocValues GetSortedNumericDocValues(string field)
+    public sealed override SortedNumericDocValues GetSortedNumericDocValues(string field)
     {
         EnsureOpen();
         FieldInfo fi = GetDVField(field, DocValuesType.SORTED_NUMERIC);
@@ -198,7 +198,7 @@ public abstract class CodecReader : LeafReader
         return GetDocValuesReader().GetSortedNumeric(fi);
     }
 
-    public override SortedSetDocValues GetSortedSetDocValues(string field)
+    public sealed override SortedSetDocValues GetSortedSetDocValues(string field)
     {
         EnsureOpen();
         FieldInfo fi = GetDVField(field, DocValuesType.SORTED_SET);
@@ -210,7 +210,7 @@ public abstract class CodecReader : LeafReader
         return GetDocValuesReader().GetSortedSet(fi);
     }
 
-    public override DocValuesSkipper GetDocValuesSkipper(string field)
+    public sealed override DocValuesSkipper GetDocValuesSkipper(string field)
     {
         EnsureOpen();
         FieldInfo fi = GetFieldInfos().FieldInfo(field);
@@ -222,7 +222,7 @@ public abstract class CodecReader : LeafReader
         return GetDocValuesReader().GetSkipper(fi);
     }
 
-    public override NumericDocValues GetNormValues(string field)
+    public sealed override NumericDocValues GetNormValues(string field)
     {
         EnsureOpen();
         FieldInfo fi = GetFieldInfos().FieldInfo(field);
@@ -235,7 +235,7 @@ public abstract class CodecReader : LeafReader
         return GetNormsReader().GetNorms(fi);
     }
 
-    public override PointValues GetPointValues(string field)
+    public sealed override PointValues GetPointValues(string field)
     {
         EnsureOpen();
         FieldInfo fi = GetFieldInfos().FieldInfo(field);
@@ -248,7 +248,7 @@ public abstract class CodecReader : LeafReader
         return GetPointsReader().GetValues(field);
     }
 
-    public override FloatVectorValues GetFloatVectorValues(string field)
+    public sealed override FloatVectorValues GetFloatVectorValues(string field)
     {
         EnsureOpen();
         FieldInfo fi = GetFieldInfos().FieldInfo(field);
@@ -261,7 +261,7 @@ public abstract class CodecReader : LeafReader
         return GetVectorReader().GetFloatVectorValues(field);
     }
 
-    public override ByteVectorValues GetByteVectorValues(string field)
+    public sealed override ByteVectorValues GetByteVectorValues(string field)
     {
         EnsureOpen();
         FieldInfo fi = GetFieldInfos().FieldInfo(field);
@@ -274,7 +274,7 @@ public abstract class CodecReader : LeafReader
         return GetVectorReader().GetByteVectorValues(field);
     }
 
-    public override void SearchNearestVectors(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+    public sealed override void SearchNearestVectors(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         EnsureOpen();
         FieldInfo fi = GetFieldInfos().FieldInfo(field);
@@ -287,7 +287,7 @@ public abstract class CodecReader : LeafReader
         GetVectorReader().Search(field, target, knnCollector, acceptDocs);
     }
 
-    public override void SearchNearestVectors(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+    public sealed override void SearchNearestVectors(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         EnsureOpen();
         FieldInfo fi = GetFieldInfos().FieldInfo(field);

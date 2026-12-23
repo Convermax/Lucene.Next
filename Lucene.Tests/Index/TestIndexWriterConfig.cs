@@ -145,7 +145,7 @@ public class TestIndexWriterConfig : LuceneTestCase
         // contain all methods for the users. Also, ensures that IndexWriterConfig
         // doesn't declare getters that are not declared on LiveIWC.
         HashSet<string> liveGetters = new HashSet<string>();
-        foreach (MethodInfo m in typeof(LiveIndexWriterConfig).GetMethods(BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance))
+        foreach (MethodInfo m in typeof(LiveIndexWriterConfig).GetMethods(BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly))
         {
             if (m.Name.StartsWith("Get") && !m.IsStatic)
             {
@@ -153,7 +153,7 @@ public class TestIndexWriterConfig : LuceneTestCase
             }
         }
 
-        foreach (MethodInfo m in typeof(Lucene.Index.IndexWriterConfig).GetMethods(BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance))
+        foreach (MethodInfo m in typeof(Lucene.Index.IndexWriterConfig).GetMethods(BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly))
         {
             if (m.Name.StartsWith("Get") && !m.IsStatic)
             {

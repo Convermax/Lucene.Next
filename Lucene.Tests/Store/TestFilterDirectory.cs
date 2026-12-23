@@ -41,13 +41,14 @@ public class TestFilterDirectory : BaseDirectoryTestCase
         // verify that all methods of Directory are overridden by FilterDirectory,
         // except those under the 'exclude' list
         HashSet<System.Reflection.MethodInfo> exclude = new HashSet<System.Reflection.MethodInfo>();
-        exclude.Add(typeof(Lucene.Store.Directory).GetMethod("copyFrom", typeof(Lucene.Store.Directory), typeof(string), typeof(string), typeof(Lucene.Store.IOContext)));
-        exclude.Add(typeof(Lucene.Store.Directory).GetMethod("openChecksumInput", typeof(string)));
+        exclude.Add(typeof(Lucene.Store.Directory).GetMethod("CopyFrom", typeof(Lucene.Store.Directory), typeof(string), typeof(string), typeof(Lucene.Store.IOContext)));
+        exclude.Add(typeof(Lucene.Store.Directory).GetMethod("OpenChecksumInput", typeof(string)));
+        AssertFalse(exclude.Contains(null));
         foreach (MethodInfo m in typeof(FilterDirectory).GetMethods())
         {
             if (m.DeclaringType == typeof(Lucene.Store.Directory))
             {
-                AssertTrue("method " + m.Name + " not overridden!", exclude.Contains(m));
+                AssertTrue("method " + m.Name + " not overridden!", exclude.Any(e => e.HasSameMetadataDefinitionAs(m)));
             }
         }
     }

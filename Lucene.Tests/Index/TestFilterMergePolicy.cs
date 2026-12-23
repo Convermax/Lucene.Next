@@ -26,15 +26,13 @@ public class TestFilterMergePolicy : LuceneTestCase
 {
     public virtual void TestMethodsOverridden()
     {
-        foreach (MethodInfo m in typeof(MergePolicy).GetMethods(BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Static|BindingFlags.Instance))
+        const BindingFlags declared = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly;
+        foreach (MethodInfo m in typeof(MergePolicy).GetMethods(declared))
         {
-            if (m.IsFinal || m.IsPrivate)
+            if (!m.IsVirtual || m.IsFinal || m.IsPrivate)
                 continue;
-            try
-            {
-                typeof(FilterMergePolicy).GetMethod(m.Name, m.GetParameters().Select(p=>p.ParameterType).ToArray());
-            }
-            catch (NoSuchMethodException _)
+            MethodInfo subClassMethod = typeof(FilterMergePolicy).GetMethod(m.Name, declared, null, m.GetParameters().Select(p => p.ParameterType).ToArray(), null);
+            if (subClassMethod == null)
             {
                 Fail("FilterMergePolicy needs to override '" + m + "'");
             }

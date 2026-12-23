@@ -48,22 +48,23 @@ public class TestFilterCodecReader : LuceneTestCase
 
     private void ImplTestDeclaredMethodsOverridden(Type superClass, Type subClass)
     {
-        foreach (System.Reflection.MethodInfo superClassMethod in superClass.GetMethods(System.Reflection.BindingFlags.Public|System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance))
+        const System.Reflection.BindingFlags declared = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.DeclaredOnly;
+        foreach (System.Reflection.MethodInfo superClassMethod in superClass.GetMethods(declared))
         {
             if (superClassMethod.IsPrivate)
                 continue;
-            if (superClassMethod.IsFinal)
+            if (!superClassMethod.IsVirtual || superClassMethod.IsFinal)
                 continue;
             if (superClassMethod.IsStatic)
                 continue;
-            try
-            {
-                System.Reflection.MethodInfo subClassMethod = subClass.GetMethod(superClassMethod.Name, superClassMethod.GetParameters().Select(p=>p.ParameterType).ToArray());
-                AssertEquals("getReturnType() difference", superClassMethod.ReturnType, subClassMethod.ReturnType);
-            }
-            catch (NoSuchMethodException _)
+            System.Reflection.MethodInfo subClassMethod = subClass.GetMethod(superClassMethod.Name, declared, null, superClassMethod.GetParameters().Select(p => p.ParameterType).ToArray(), null);
+            if (subClassMethod == null)
             {
                 Fail(subClass + " needs to override '" + superClassMethod + "'");
+            }
+            else
+            {
+                AssertEquals("getReturnType() difference", superClassMethod.ReturnType, subClassMethod.ReturnType);
             }
         }
     }

@@ -190,7 +190,7 @@ public class PayloadScoreQuery : SpanQuery
             return AcceptStatus.YES;
         }
 
-        public override void DoStartCurrentDoc()
+        protected internal override void DoStartCurrentDoc()
         {
             payloadScore = 0;
             payloadsSeen = 0;
@@ -208,7 +208,7 @@ public class PayloadScoreQuery : SpanQuery
         {
         }
 
-        public override void DoCurrentSpans()
+        protected internal override void DoCurrentSpans()
         {
             @in.Collect(this);
         }

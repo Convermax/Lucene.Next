@@ -34,7 +34,7 @@ public class TestNoMergeScheduler : LuceneTestCase
     public virtual void TestFinalSingleton()
     {
         AssertTrue(typeof(NoMergeScheduler).IsSealed);
-        ConstructorInfo[] ctors = typeof(NoMergeScheduler).GetConstructors(BindingFlags.Public | BindingFlags.NonPublic);
+        ConstructorInfo[] ctors = typeof(NoMergeScheduler).GetConstructors(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
         AssertEquals("expected 1 private ctor only: " + DummyArrays.ToString(ctors), 1, ctors.Length);
         AssertTrue("that 1 should be private: " + ctors[0], ctors[0].IsPrivate);
     }
