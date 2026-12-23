@@ -11,7 +11,7 @@ e5742cfec54	2026-06-19	test-framework	0	10	ported		Reduce K in KNN test to avoid
 f3d493be971	2026-06-24	core	61	0	ported		Rename prefix to prefixLength, suffix to suffixLength in IntersectTermsEnumFrame. (#16293)
 74cb461e920	2026-06-29	core	24	0	ported		Single-pass writeString fast path for short strings in ByteBuffersDataOutput (#16280)
 955ed9e853b	2026-06-29	core	41	0	ported		Add suppressed exception details in NativeFSLockFactory lock acquisition failure (#16278)
-3a63f5e0723	2026-06-29	analysis/common,core,queries,test-framework	8	4	todo		deps(java): bump com.google.errorprone:error_prone_core from 2.49.0 to 2.50.0 (#16291)
+3a63f5e0723	2026-06-29	analysis/common,core,queries,test-framework	8	4	skipped	only a version of a Java build dependency	deps(java): bump com.google.errorprone:error_prone_core from 2.49.0 to 2.50.0 (#16291)
 a759a950f7b	2026-06-30	core	72	670	ported		Optimize cached-filter conjunction batching (#16146)
 cf72e8dfd67	2026-06-30	test-framework	0	186	ported		Replace SimpleCollector driver with explicit leaf iteration in QueryUtils (#16266)
 b6ca26f1212	2026-06-30	codecs,core,test-framework	394	165	ported		Check if merge is aborted during file integrity checksums (#16281)
@@ -57,8 +57,8 @@ dce04adadf2	2026-07-30	codecs,core,test-framework	59	14	ported		Remove IOExcepti
 693a7234bad	2026-07-30	core	142	646	todo		Smarter use of sort-field optimizations in DV range queries (#16424)
 5fa57e79659	2026-07-30	core	20	0	todo		Fix join set degeneration on low-degree nodes (#16435)
 ba69bfb1ea9	2026-07-31	analysis/common,core	687	41	todo		Add CaseFoldingFilter with flat lookup table (#16371)
-ec950c6e401	2026-08-02	core	31	6	todo		build: autofix python issues and ignore the rest
-3fc302f6aa6	2026-08-02	core	6	0	todo		build: regenerate checksums from autogend python after autofixing
+ec950c6e401	2026-08-02	core	31	6	skipped	only scripts of the Java build	build: autofix python issues and ignore the rest
+3fc302f6aa6	2026-08-02	core	6	0	skipped	only checksums of the Java build	build: regenerate checksums from autogend python after autofixing
 7621eae9a22	2026-08-03	core,test-framework	36	87	todo		Wrap dropped-FP scalar-quantized float values so scoring stays quantized (#16415)
 72148928771	2026-08-04	core	4	37	todo		Fix PointInSetQuery#ramBytesUsed to include retained bounds arrays (#16406)
 ca89fb0f9f0	2026-08-05	core	52	229	todo		Fix DocValuesRangeIterator doc ID run ends (#16450)
