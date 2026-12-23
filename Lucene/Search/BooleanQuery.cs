@@ -416,10 +416,28 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
         ICollection<Query> mustNotClauses = clauseSets[Occur.MUST_NOT];
         if (!mustNotClauses.IsEmpty())
         {
-            Predicate<Query> p = clauseSets[Occur.MUST].Contains;
-            if (mustNotClauses.Stream().AnyMatch(v=>p(v)||(clauseSets[Occur.FILTER].Contains(v))))
+            if (mustNotClauses.Stream().AnyMatch(clauseSets[Occur.FILTER].Contains))
             {
-                return new MatchNoDocsQuery("FILTER or MUST clause also in MUST_NOT");
+                return new MatchNoDocsQuery("FILTER clause also in MUST_NOT");
+            }
+
+            foreach (Query q in clauseSets[Occur.MUST])
+            {
+                Query unwrapped = q;
+                if (q is BoostQuery boostQuery)
+                {
+                    unwrapped = boostQuery.GetQuery();
+                }
+
+                if (unwrapped is ConstantScoreQuery csq)
+                {
+                    unwrapped = csq.GetQuery();
+                }
+
+                if (mustNotClauses.Contains(unwrapped))
+                {
+                    return new MatchNoDocsQuery("MUST clause also in MUST_NOT");
+                }
             }
 
             if (mustNotClauses.Contains(MatchAllDocsQuery.INSTANCE))

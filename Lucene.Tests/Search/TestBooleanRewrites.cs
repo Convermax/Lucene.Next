@@ -152,6 +152,16 @@ public class TestBooleanRewrites : LuceneTestCase
         // Test Filter with MustNot
         BooleanQuery bq2 = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.FILTER).Add(new TermQuery(new Term("foo", "baz")), Occur.MUST).Add(new TermQuery(new Term("foo", "bad")), Occur.SHOULD).Add(new TermQuery(new Term("foo", "bar")), Occur.MUST_NOT).Build();
         AssertEquals(MatchNoDocsQuery.INSTANCE, searcher.Rewrite(bq2));
+
+        // Test Filter BoostQuery+ConstantScoreQuery with MustNot
+        BooleanQuery bq3 = new BooleanQuery.Builder().Add(new BoostQuery(new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "bar"))), 2), 5), BooleanClause.Occur.FILTER) /* other terms */ .Add(new TermQuery(new Term("foo", "baz")), BooleanClause.Occur.MUST).Add(new TermQuery(new Term("foo", "bad")), BooleanClause.Occur.SHOULD) /*  */ .Add(new TermQuery(new Term("foo", "bar")), BooleanClause.Occur.MUST_NOT).Build();
+
+        AssertEquals(MatchNoDocsQuery.INSTANCE, searcher.Rewrite(bq3));
+
+        // Test Must BoostQuery+ConstantScoreQuery with MustNot
+        BooleanQuery bq4 = new BooleanQuery.Builder().Add(new BoostQuery(new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "bar"))), 2), 5), BooleanClause.Occur.MUST) /* other terms */ .Add(new TermQuery(new Term("foo", "baz")), BooleanClause.Occur.MUST).Add(new TermQuery(new Term("foo", "bad")), BooleanClause.Occur.SHOULD) /*  */ .Add(new TermQuery(new Term("foo", "bar")), BooleanClause.Occur.MUST_NOT).Build();
+
+        AssertEquals(MatchNoDocsQuery.INSTANCE, searcher.Rewrite(bq4));
     }
 
     // MatchAllQuery as MUST_NOT clause cannot return anything
