@@ -134,7 +134,7 @@ public class VariableGapTermsIndexReader : TermsIndexReaderBase
 
     public override FieldIndexEnum GetFieldEnum(FieldInfo fieldInfo)
     {
-        FST<Int64> fieldData = fields[fieldInfo.name];
+        FST<Int64> fieldData = fields.GetValueOrDefault(fieldInfo.name);
         if (fieldData == null)
         {
             return null;

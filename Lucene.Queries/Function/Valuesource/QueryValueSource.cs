@@ -110,7 +110,7 @@ internal class QueryDocValues : FloatDocValues
             }
             else
             {
-                weightSearcher = (IndexSearcher)(fcontext["searcher"]);
+                weightSearcher = (IndexSearcher)(fcontext.GetOrDefault("searcher", null));
                 if (weightSearcher == null)
                 {
                     weightSearcher = new IndexSearcher(ReaderUtil.GetTopLevelContext(readerContext));

@@ -255,7 +255,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
                     else
                     {
                         TermAndShardVersion key = new TermAndShardVersion(nodeID, nodeVersions[nodeID], term);
-                        subStats = this.pclass.termStatsCache[key];
+                        subStats = this.pclass.termStatsCache.GetValueOrDefault(key);
                         if (subStats == null)
                         {
                             // term not found

@@ -691,7 +691,7 @@ public sealed class MoreLikeThis
         Dictionary<string, Dictionary<string, Int>> field2termFreqMap = new Dictionary<string, Dictionary<string, Int>>();
         foreach (string fieldName in fieldNames)
         {
-            ICollection<object> fieldValues = field2fieldValues[fieldName];
+            ICollection<object> fieldValues = field2fieldValues.GetValueOrDefault(fieldName);
             if (fieldValues == null)
             {
                 continue;
@@ -731,7 +731,7 @@ public sealed class MoreLikeThis
 
             int freq = (int)(termsEnum.TotalTermFreq());
             // increment frequency
-            Int cnt = termFreqMap[term];
+            Int cnt = termFreqMap.GetValueOrDefault(term);
             if (cnt == null)
             {
                 cnt = new Int();

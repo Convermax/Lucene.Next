@@ -1124,7 +1124,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
     {
         lock (this)
         {
-            int? v = openFiles[name];
+            int? v = openFiles.GetValueOrDefaultNullable(name);
             // Could be null when crash() was called
             if (v != null)
             {

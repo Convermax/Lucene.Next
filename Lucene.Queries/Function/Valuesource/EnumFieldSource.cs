@@ -56,7 +56,7 @@ public class EnumFieldSource : FieldCacheSource
             return null;
         }
 
-        string enumString = enumIntToStringMap[intVal.Value];
+        string enumString = enumIntToStringMap.GetValueOrDefault(intVal.Value);
         if (enumString != null)
         {
             return enumString;
@@ -81,7 +81,7 @@ public class EnumFieldSource : FieldCacheSource
         intValue = TryParseInt(stringVal);
         if (intValue == null)
             intValue = DEFAULT_VALUE;
-        string enumString = enumIntToStringMap[intValue.Value];
+        string enumString = enumIntToStringMap.GetValueOrDefault(intValue.Value);
         if (enumString != null)
             return intValue.Value;
         return DEFAULT_VALUE;
