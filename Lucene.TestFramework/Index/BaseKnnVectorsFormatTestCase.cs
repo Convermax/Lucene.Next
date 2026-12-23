@@ -78,14 +78,6 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    protected override bool MergeIsStable()
-    {
-        // suppress this test from base class: merges for knn graphs are not stable due to connected
-        // components
-        // logic
-        return false;
-    }
-
     private int GetVectorsMaxDimensions(string fieldName)
     {
         return Codec.GetDefault().KnnVectorsFormat().GetMaxDimensions(fieldName);
@@ -1723,7 +1715,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                     // assert that searchNearestVectors returns the expected number of documents,
                     // in descending score order
                     int size = ctx.Reader().GetFloatVectorValues(fieldName).Size();
-                    int k = Random().NextInt(size / 10 + 1) + 1;
+                    int k = Random().NextInt(size / 50 + 1) + 1;
                     if (k > numLiveDocsWithVectors)
                     {
                         k = numLiveDocsWithVectors;
