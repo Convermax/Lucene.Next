@@ -5,7 +5,8 @@ is taken in: this program sees that it compiles and passes, not that it means th
 
 usage, in a clean checkout of the port: python tools/port/port-commit.py <lucene checkout> [+]<commit>...
        python tools/port/port-commit.py --repair <build log>    only the repairs, after a build of your own
-JOBS (4) is the number of build processes and of test classes at a time, SUBJECT replaces a subject that is too long
+JOBS (4) is the number of build processes and of test classes at a time, SUBJECT replaces a subject that is too long,
+NOTE goes into the ledger
 """
 import collections
 import os
@@ -112,8 +113,8 @@ def commit(java, name):
     ledger = pathlib.Path('docs/port/delta.tsv'); rows = [l.split('\t') for l in ledger.read_text(encoding='utf-8').split('\n')]
     row = next(r for r in rows if r[0] == name)
     if row[5] != 'todo': sys.exit(f'{name} is {row[5]} in the ledger')
-    row[5] = 'ported'; ledger.write_text('\n'.join('\t'.join(r) for r in rows), encoding='utf-8', newline='\n')
-    subject = run('git', '-C', java, 'log', '-1', '--format=%s', name).stdout.strip(); number = re.search(r'\s*\(#(\d+)\)$', subject)
+    row[5] = 'ported'; row[6] = os.environ.get('NOTE', row[6]); ledger.write_text('\n'.join('\t'.join(r) for r in rows), encoding='utf-8', newline='\n')
+    subject = run('git', '-C', java, 'log', '-1', '--format=%s', name).stdout.strip(); number = re.search(r'(?:\s*\(#(\d+)\))+$', subject)  # the last one, where a commit was picked over
     subject = os.environ.get('SUBJECT') or re.sub(' +', ' ', subject[:number.start()] if number else subject).rstrip('.')
     subject = subject[0].upper() + subject[1:]
     if len(subject) > 72: print(f'the subject has {len(subject)} characters, shorten it: {subject}')

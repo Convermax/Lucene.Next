@@ -22,7 +22,7 @@ TYPES = {'LongUnaryOperator': 'Func<long, long>', 'IntUnaryOperator': 'Func<int,
          'Directory': 'Lucene.Store.Directory', 'Document': 'Lucene.Document.Document', 'IndexWriter': 'Lucene.Index.IndexWriter', 'IndexWriterConfig': 'Lucene.Index.IndexWriterConfig', 'IndexOutput': 'Lucene.Store.IndexOutput', 'Automaton': 'Lucene.Util.Automaton.Automaton', 'SegmentInfo': 'Lucene.Index.SegmentInfo'}
 NUMBER = {'Integer': 'int', 'Long': 'long', 'Float': 'float', 'Double': 'double', 'Short': 'short', 'Byte': 'sbyte', 'Character': 'char'}
 CONSTANT = {'MAX_VALUE': 'MaxValue', 'MIN_VALUE': 'MinValue', 'POSITIVE_INFINITY': 'PositiveInfinity', 'NEGATIVE_INFINITY': 'NegativeInfinity', 'NaN': 'NaN'}
-STATIC = {'Store.NO': 'Field.Store.NO', 'Store.YES': 'Field.Store.YES', 'java.util.Arrays.toString': 'DummyArrays.ToString', 'ByteOrder.LITTLE_ENDIAN': 'ByteOrder.LittleEndian', 'ByteOrder.BIG_ENDIAN': 'ByteOrder.BigEndian', 'Float.float16ToFloat': 'FloatUtils.Float16ToFloat', 'Float.floatToFloat16': 'FloatUtils.FloatToFloat16', 'Integer.compare': 'J2N.Numerics.Int32.Compare', 'Long.compare': 'J2N.Numerics.Int64.Compare', 'Float.compare': 'FloatUtils.Compare', 'Double.compare': 'DoubleUtils.Compare', 'Integer.parseInt': 'int.Parse', 'Long.parseLong': 'long.Parse', 'Short.parseShort': 'short.Parse',
+STATIC = {'Character.MAX_RADIX': 'Character.MaxRadix', 'Store.NO': 'Field.Store.NO', 'Store.YES': 'Field.Store.YES', 'java.util.Arrays.toString': 'DummyArrays.ToString', 'ByteOrder.LITTLE_ENDIAN': 'ByteOrder.LittleEndian', 'ByteOrder.BIG_ENDIAN': 'ByteOrder.BigEndian', 'Float.float16ToFloat': 'FloatUtils.Float16ToFloat', 'Float.floatToFloat16': 'FloatUtils.FloatToFloat16', 'Integer.compare': 'J2N.Numerics.Int32.Compare', 'Long.compare': 'J2N.Numerics.Int64.Compare', 'Float.compare': 'FloatUtils.Compare', 'Double.compare': 'DoubleUtils.Compare', 'Integer.parseInt': 'int.Parse', 'Long.parseLong': 'long.Parse', 'Short.parseShort': 'short.Parse',
           'Integer.toString': 'Convert.ToString', 'Long.toString': 'Convert.ToString', 'String.valueOf': 'Convert.ToString', 'Float.isNaN': 'float.IsNaN', 'Double.isNaN': 'double.IsNaN', 'Float.isFinite': 'float.IsFinite', 'Double.isFinite': 'double.IsFinite',
           'Math.nextUp': 'MathUtils.NextUp', 'Math.nextDown': 'MathUtils.NextDown', 'Math.round': 'MathUtils.Round', 'Math.toIntExact': 'MathUtils.ToIntExact', 'Math.ceilDiv': 'MathUtils.CeilDiv', 'Math.floorDiv': 'MathUtils.FloorDiv', 'Math.floorMod': 'MathUtils.FloorMod', 'Math.abs': 'Math.Abs', 'Math.ceil': 'Math.Ceiling', 'Math.floorMod': 'MathUtils.FloorMod',
           'Character.toLowerCase': 'CharUtils.ToLower', 'Character.toUpperCase': 'CharUtils.ToUpper', 'System.nanoTime': 'DummySystem.NanoTime', 'System.currentTimeMillis': 'DummySystem.CurrentTimeMillis', 'System.arraycopy': 'Array.Copy', 'List.of': 'ListUtils.Of', 'Arrays.asList': 'DummyArrays.AsList', 'Arrays.equals': 'DummyArrays.Equals', 'Arrays.toString': 'DummyArrays.ToString', 'Arrays.fill': 'DummyArrays.Fill', 'Arrays.sort': 'DummyArrays.Sort', 'Arrays.copyOf': 'DummyArrays.CopyOf', 'Arrays.copyOfRange': 'DummyArrays.CopyOfRange', 'Arrays.stream': 'DummyArrays.Stream', 'Arrays.hashCode': 'DummyArrays.GetHashCode', 'Thread.sleep': 'Thread.Sleep', 'Thread.currentThread': 'Thread.CurrentThread'}
@@ -32,7 +32,8 @@ KEYWORDS = set('in out ref is as object string params delegate operator event lo
 JAVA = set('if for while switch catch return new throw else do try synchronized case instanceof assert super this'.split())
 MODIFIERS = set('public protected private static final abstract native transient volatile synchronized default sealed'.split())
 taken = set()
-COLLECTIONS = {'List', 'ArrayList', 'Map', 'HashMap', 'Set', 'HashSet', 'Collection', 'LinkedHashMap', 'LinkedHashSet', 'TreeMap', 'TreeSet', 'Deque', 'Queue'}
+MAPS = {'Map', 'HashMap', 'LinkedHashMap', 'TreeMap', 'SortedMap', 'NavigableMap', 'ConcurrentHashMap', 'ConcurrentMap'}
+COLLECTIONS = {'List', 'ArrayList', 'Set', 'HashSet', 'Collection', 'LinkedHashSet', 'TreeSet', 'Deque', 'Queue'} | MAPS
 DELEGATES = {'LongUnaryOperator': 'applyAsLong', 'IntUnaryOperator': 'applyAsInt', 'IntSupplier': 'getAsInt', 'BooleanSupplier': 'getAsBoolean', 'ByteArrayComparator': 'compare', 'ByteArrayPredicate': 'test', 'FloatToFloatFunction': 'apply', 'Runnable': 'run', 'IORunnable': 'run', 'Supplier': 'get', 'IOSupplier': 'get', 'Callable': 'call', 'Function': 'apply', 'IOFunction': 'apply', 'BiFunction': 'apply', 'UnaryOperator': 'apply', 'IntFunction': 'apply', 'IntToIntFunction': 'apply',
              'Consumer': 'accept', 'BiConsumer': 'accept', 'IOConsumer': 'accept', 'IOIntConsumer': 'accept', 'LongConsumer': 'accept', 'Predicate': 'test', 'BiPredicate': 'test', 'IntPredicate': 'test', 'LongPredicate': 'test', 'LongSupplier': 'getAsLong',
              'ToIntFunction': 'applyAsInt', 'ToLongFunction': 'applyAsLong', 'ToDoubleFunction': 'applyAsDouble', 'IntToLongFunction': 'applyAsLong', 'DoubleToLongFunction': 'applyAsLong'}
@@ -206,7 +207,7 @@ def declared(t):
     """the names a snippet declares, with their types: the first of a name counts"""
     types = {}
     for k, kind in declarations(t).items(): types.setdefault(t[k].text, kind)
-    return types
+    return {**types, **{name + '(': kind for name, kind in methods(t).items()}}
 
 
 class Scope:
@@ -226,6 +227,20 @@ class Scope:
             elif x.text == '}' and self.saved: self.types, self.depth = self.saved.pop(); self.before = self.types
             elif x.text == ';' and self.depth == 0: self.before = self.types
         return self.types
+
+
+def methods(t):
+    """the methods a text declares, by their C# names, with the types they return; one with two types counts as unknown"""
+    found = {}
+    for i in range(1, len(t) - 1):
+        if t[i].kind == 'id' and t[i + 1].text == '(' and t[i].text not in JAVA and (t[i - 1].kind == 'id' and t[i - 1].text not in JAVA and t[i - 1].text not in MODIFIERS or t[i - 1].mark == 'gen' and t[i - 1].text == '>' or t[i - 1].text == ']'):
+            k, array, depth = i - 1, False, 0
+            while k > 0 and t[k].text in (']', '['): k, array = k - 1, True
+            while k > 0 and (depth or t[k].text == '>'): depth += (t[k].text == '>') - (t[k].text == '<'); k -= 1
+            if t[k].kind == 'id' and t[k].text != 'new' and (k == 0 or t[k - 1].text != 'new'):
+                name, kind = t[i].text[0].upper() + t[i].text[1:], (t[k].text, array, ''.join(x.text for x in t[k:i]))
+                found[name] = kind if found.get(name, kind)[:2] == kind[:2] else ('call', False, '')
+    return found
 
 
 def declarations(t):
@@ -303,7 +318,15 @@ def substitute(t, types, classes):
         """what stands before the dot that was put last"""
         if len(out) < 2: return None
         x = out[-2]
-        return types.get(x.text) if x.kind == 'id' and (len(out) < 3 or out[-3].text != '.' or out[-4].text == 'this') else ('call', False, '') if x.text == ')' else None
+        if x.text == ')':
+            k, depth = len(out) - 2, 0
+            while k >= 0:
+                depth += (out[k].text == ')') - (out[k].text == '(')
+                if depth == 0: break
+                k -= 1
+            name = out[k - 1].text if k > 0 and out[k - 1].kind == 'id' and (k < 2 or out[k - 2].text != '.') else ''
+            return types.get(name + '(', ('call', False, ''))
+        return types.get(x.text) if x.kind == 'id' and (len(out) < 3 or out[-3].text != '.' or out[-4].text == 'this') else None
     while i < len(t):
         x, n, types = t[i], t[i + 1].text if i + 1 < len(t) else '', scope.step(i)
         dotted = bool(out) and out[-1].text == '.'
@@ -323,6 +346,7 @@ def substitute(t, types, classes):
                 while t[i].text not in ('{', ';'): i += 1
                 continue
             two = x.text + '.' + t[i + 2].text if n == '.' and i + 2 < len(t) else ''
+            if two in ('Long.toString', 'Integer.toString') and arguments(t, i + 3) == 2: put('id', 'LongUtils.ToString', x); i += 3; continue
             if two in STATIC: put('id', STATIC[two], x); i += 3; continue
             if x.text in ('addAttribute', 'getAttribute') and n == '(' and t[i + 3].text == '.' and t[i + 4].text == 'class': put('id', f'{x.text[0].upper()}{x.text[1:]}<{t[i + 2].text}>', x); i += 1; continue
             if x.text in NUMBER and n == '.':
@@ -333,6 +357,8 @@ def substitute(t, types, classes):
             if x.text == 'expectThrows' and n == '(' and t[i + 3].text == '.' and t[i + 4].text == 'class':
                 e = TYPES.get(t[i + 2].text, t[i + 2].text); put('id', f'ExpectThrows<{e}>', x); put('op', '('); put('id', f'typeof({e})'); i += 5; continue
             if n == '.' and i + 2 < len(t) and t[i + 2].text == 'class': put('id', f'typeof({TYPES.get(x.text, x.text)})', x); i += 3; continue
+            if two == 'Map.Entry' and t[i + 3].mark == 'gen': put('id', 'KeyValuePair', x); i += 3; continue
+            if x.text == 'Entry' and 'Map.Entry' in taken and t[i + 1].mark == 'gen': put('id', 'KeyValuePair', x); i += 1; continue
             if x.text == 'super': put('id', 'base', x); i += 1; continue
             if x.text == 'AssertionError' and i and t[i - 1].text == 'new': put('id', 'InvalidOperationException', x); i += 1; continue
             if x.text == 'instanceof': put('op', 'is', x); i += 1; continue
@@ -355,12 +381,17 @@ def substitute(t, types, classes):
                 put('id', 'length' if h and h[0] in REFS and not h[1] else 'Length', x); i += 1; continue
             if n == '(' and t[i + 2].text == ')':
                 if x.text == 'size' and collection: put('id', 'Count', x); i += 3; continue
+                if x.text in ('getKey', 'getValue') and h and h[0] == 'Entry': put('id', x.text[3:], x); i += 3; continue
                 if x.text == 'length' and h and h[0] == 'String': put('id', 'Length', x); i += 3; continue
+            if x.text == 'get' and n == '(' and collection and h[0] in MAPS and not re.search(r',(Integer|Long|Float|Double|Boolean|Short|Byte|Character)>$', h[2]):
+                put('id', 'GetValueOrDefault', x); i += 1; continue  # null for a missing key, as in Java
             if x.text == 'get' and n == '(' and collection:
                 k = close(t, i + 1); out.pop(); put('op', '['); out.extend(substitute(t[i + 2:k], types, classes)); put('op', ']'); i = k + 1; continue
             if n == '(' and (x.text, arguments(t, i + 1)) in (('substring', 2), ('append', 3)) and not types.get(t[i + 2].text, ('', False))[1]: put('id', x.text[0].upper() + x.text[1:] + 'FromTo', x); i += 1; continue
             if x.mark != 'delegate' and (n == '(' or n == '<' and t[i + 1].mark == 'gen' and x.text[0].islower()): put('id', METHOD.get(x.text, x.text[0].upper() + x.text[1:]), x); i += 1; continue
             put('id', '@' + x.text if x.text in KEYWORDS else x.text, x); i += 1; continue
+        if x.text == '::' and out and out[-1].kind == 'id' and out[-1].text[0].isupper() and re.match(r'(is|has|get)[A-Z]|(size|length|name|cost|docID|toString|ramBytesUsed|maxDoc|numDocs|trim|close|getKey|getValue)$', t[i + 1].text):
+            n = t[i + 1].text; out.pop(); put('id', 'x', x); put('op', '=>'); put('id', 'x'); put('op', '.'); put('id', METHOD.get(n, n[0].upper() + n[1:])); put('op', '('); put('op', ')'); i += 2; continue  # an instance method of the argument
         if x.text == '::' and out and (out[-1].text in (')', ']', 'this') or out[-1].kind == 'id' and out[-1].text[0].islower() and '.' not in out[-1].text) and t[i + 1].text != 'new':
             put('op', '.', x); n = t[i + 1].text; put('id', METHOD.get(n, n[0].upper() + n[1:])); i += 2; continue
         if x.text == '->': put('op', '=>', x)
@@ -401,6 +432,52 @@ def catches(t):
         if len(parts) < 2: continue
         e = close(t, k + 1, '{', '}') + 1
         t[i:e] = [T(x.kind, x.text, x.first, x.blank) for part in parts for x in [t[i], t[i + 1], *part, *t[k - 1:e]]]
+
+
+def arrays(t):
+    """long[] a = {1, 2} takes the type along, and new long[a][b] fills its rows in a loop, where it is a statement"""
+    i = 0
+    while i < len(t) - 6:
+        if t[i].kind == 'id' and t[i + 1].text == '[' and t[i + 2].text == ']' and (t[i].text in PRIMITIVES or t[i].text[0].isupper()):
+            k = i + 1
+            while t[k].text == '[' and t[k + 1].text == ']' and k + 4 < len(t): k += 2
+            if t[k].kind == 'id' and t[k + 1].text == '=' and t[k + 2].text == '{':
+                sizes, m, depth = (k - i - 1) // 2, k + 2, 0
+                while True:
+                    x = t[m]
+                    if x.text == '{' and x.kind == 'op':
+                        depth += 1
+                        if depth <= sizes and t[m - 1].text in ('=', '{', ','):
+                            put = [T('id', 'new'), T('id', t[i].text)] + [T('op', c) for c in '[]' * (sizes - depth + 1)]; put[0].first, x.first = x.first, False
+                            t[m:m] = put; m += len(put)
+                    elif x.text == '}' and x.kind == 'op':
+                        depth -= 1
+                        if depth == 0: break
+                    m += 1
+        if t[i].text == '=' and t[i + 1].text == 'new' and t[i + 2].kind == 'id' and t[i + 3].text == '[' and t[i + 4].text != ']' and t[i - 1].kind == 'id':
+            a = close(t, i + 3, '[', ']')
+            if t[a + 1].text == '[' and t[a + 2].text != ']':
+                b = close(t, a + 1, '[', ']'); start = i
+                while start > 0 and t[start - 1].text not in (';', '{', '}') and t[start - 1].kind not in ('doc', 'line', 'block'): start -= 1
+                if t[b + 1].text == ';' and not any(x.text in ('private', 'public', 'protected', 'static') for x in t[start:i]):
+                    used = {x.text for x in t if x.kind == 'id'}; row = next(n for n in ['row'] + [f'row{c}' for c in range(1, 99)] if n not in used)
+                    name = [T(x.kind, x.text) for x in (t[i - 3:i] if t[i - 2].text == '.' else t[i - 1:i])]; copy = lambda: [T(x.kind, x.text) for x in name]
+                    size = t[a + 2:b]; del t[a + 2:b]; end = a + 4
+                    t[end:end] = scan(f'\nfor (int {row} = 0; {row} < ')[:] + copy() + [T('op', '.'), T('id', 'length'), T('op', ';')] + scan(f'{row}++) {{') + copy() + scan(f'[{row}] = new {t[i + 2].text}[') + size + scan(']; }')
+                    for x in t[end + 1:]:
+                        if x.text == '}': break
+                        x.first = x.first and False
+        i += 1
+
+
+def rethrows(t):
+    """catch (Throwable t) { .. throw t; }: throw; keeps the stack"""
+    for i in range(len(t) - 4, -1, -1):
+        if t[i].text != 'catch' or t[i + 1].text != '(': continue
+        k = close(t, i + 1); name, e = t[k - 1].text, close(t, k + 1, '{', '}')
+        if any(t[m].text == name and t[m + 1].text == '=' for m in range(k, e)): continue
+        for m in range(e - 2, k, -1):
+            if t[m].text == 'throw' and t[m + 1].text == name and t[m + 2].text == ';' and not any(y.text in ('->', 'class') for y in t[k:m]): del t[m + 1]
 
 
 def formats(t):
@@ -528,15 +605,17 @@ def modifiers(t, inside, kind='class'):
                         i += 1
                     break
                 i += 1
-            if i < len(t) and t[i].text == '{': stack.append(pending); start = pending != 'code'
+            if i < len(t) and t[i].text == '{' and word == 'enum': stack.append('enum'); start = False  # its constants come first
+            elif i < len(t) and t[i].text == '{': stack.append(pending); start = pending != 'code'
             else: start = True
             i += 1
             continue
         if x.text == '{': stack.append('code')
+        elif x.text == ';' and stack[-1] == 'enum': stack[-1] = 'plain'; start = True
         elif x.text == '}':
             if len(stack) > 1: stack.pop()
             while classes and classes[-1][0] >= len(stack): classes.pop()
-            start = stack[-1] != 'code'
+            start = stack[-1] not in ('code', 'enum')
         i += 1
     return [y for y in t if not (y.kind == 'id' and y.text == 'final')]
 
@@ -769,6 +848,7 @@ def translate(java, inside=True, level=1, names=None, target=''):
     target: the text of the C# file it goes to, for the names that are taken there"""
     taken.clear()
     taken.update(re.findall(r'class (Anonymous\w+)', target))
+    if re.search(r'(?m)^import java\.util\.Map\.Entry;', java): taken.add('Map.Entry')
     java = re.sub(r'(?m)^(package|import) [^;]*;.*\n', '', re.sub(r'\A/\*\n \* Licensed to.*?\*/\n', '', java, flags=re.S))
     t = scan(java)
     generics(t)
@@ -778,7 +858,9 @@ def translate(java, inside=True, level=1, names=None, target=''):
             t[i:k + 1] = [t[k]] + t[i:k]
     diamonds(t)
     bounds(t)
+    arrays(t)
     catches(t)
+    rethrows(t)
     locks(t)
     switches(t)
     iterators(t)
