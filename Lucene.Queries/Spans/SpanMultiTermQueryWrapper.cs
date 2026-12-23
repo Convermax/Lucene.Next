@@ -1,6 +1,7 @@
 using Lucene.Index;
 using static Lucene.Search.BooleanClause;
 using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -243,6 +244,112 @@ public class SpanMultiTermQueryWrapper<Q> : SpanQuery
                 return false;
             TopTermsSpanBooleanQueryRewrite other = (TopTermsSpanBooleanQueryRewrite)(obj);
             return @delegate.Equals(other.@delegate);
+        }
+    }
+
+    /// <summary>
+    /// A rewrite method that translates each term into a SpanTermQuery within a {@link SpanOrQuery},
+    /// but retains only the most frequent terms so it will not overflow the boolean max clause count.
+    ///
+    /// <p>Unlike {@link TopTermsSpanBooleanQueryRewrite}, which keeps the top terms by boost, this
+    /// method ranks terms by their index statistics — document frequency, optionally breaking
+    /// ties by total term frequency — and keeps the {@code maxSize} most frequent ones.
+    /// </summary>
+    /// <remarks>@see #SetRewriteMethod</remarks>
+    public sealed class FrequentTermsSpanBooleanQueryRewrite : SpanRewriteMethod
+    {
+        public sealed class ScoreTerm
+        {
+            public readonly Term term;
+            public readonly TermStates termState;
+
+            public ScoreTerm(Term term, TermStates termState)
+            {
+                this.term = term;
+                this.termState = termState;
+            }
+        }
+
+        public static readonly IComparer<ScoreTerm> DF_ORDER = Comparator.ComparingInt<ScoreTerm>(st => st.termState.DocFreq());
+
+        public static readonly IComparer<ScoreTerm> DF_THEN_TTF_ORDER = Comparator.ComparingInt<ScoreTerm>(st => st.termState.DocFreq()).ThenComparingLong(st => st.termState.TotalTermFreq());
+
+        private readonly int maxSize;
+        private readonly IComparer<ScoreTerm> order;
+        private readonly ScoringRewrite<PriorityQueue<ScoreTerm>> @delegate;
+
+        public FrequentTermsSpanBooleanQueryRewrite(int maxSize) : this(maxSize, DF_ORDER)
+        {
+        }
+
+        public FrequentTermsSpanBooleanQueryRewrite(int maxSize, IComparer<ScoreTerm> order)
+        {
+            this.maxSize = maxSize;
+            this.order = order;
+            this.@delegate = new AnonymousFrequentScoringRewrite(maxSize, order);
+        }
+
+        private sealed class AnonymousFrequentScoringRewrite : ScoringRewrite<PriorityQueue<ScoreTerm>>
+        {
+            private readonly int maxSize;
+            private readonly IComparer<ScoreTerm> order;
+
+            public AnonymousFrequentScoringRewrite(int maxSize, IComparer<ScoreTerm> order)
+            {
+                this.maxSize = maxSize;
+                this.order = order;
+            }
+
+            protected override PriorityQueue<ScoreTerm> GetTopLevelBuilder()
+            {
+                return PriorityQueue.UsingComparator(maxSize, order);
+            }
+
+            protected override Query Build(PriorityQueue<ScoreTerm> builder)
+            {
+                SpanQuery[] result = new SpanQuery[builder.Size()];
+                for (int pos = 0; pos < result.Length; pos++)
+                {
+                    ScoreTerm st = builder.Pop();
+                    result[pos] = new SpanTermQuery(st.term, st.termState);
+                }
+                return new SpanOrQuery(result);
+            }
+
+            protected override void CheckMaxClauseCount(int count)
+            {
+                // no-op: the priority queue already bounds the number of retained terms
+            }
+
+            protected override void AddClause(PriorityQueue<ScoreTerm> topLevel, Term term, int docCount, float boost, TermStates states)
+            {
+                topLevel.InsertWithOverflow(new ScoreTerm(term, states));
+            }
+        }
+
+        public int GetMaxSize()
+        {
+            return maxSize;
+        }
+
+        public override SpanQuery Rewrite(IndexSearcher indexSearcher, MultiTermQuery query)
+        {
+            return (SpanQuery)@delegate.Rewrite(indexSearcher, query);
+        }
+
+        public override int GetHashCode()
+        {
+            return 31 * (31 + maxSize) + order.GetHashCode();
+        }
+
+        public override bool Equals(object obj)
+        {
+            if (this == obj)
+                return true;
+            if (obj == null || GetType() != obj.GetType())
+                return false;
+            FrequentTermsSpanBooleanQueryRewrite other = (FrequentTermsSpanBooleanQueryRewrite)obj;
+            return maxSize == other.maxSize && order.Equals(other.order);
         }
     }
 }

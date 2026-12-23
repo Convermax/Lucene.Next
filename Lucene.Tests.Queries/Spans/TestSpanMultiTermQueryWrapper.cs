@@ -2,6 +2,7 @@ using Lucene.Document;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Store;
+using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 using J2N;
@@ -158,26 +159,26 @@ public class TestSpanMultiTermQueryWrapper : LuceneTestCase
         FuzzyQuery fuzzyNoSuch = new FuzzyQuery(new Term("field", "noSuch"), 1, 0, 1, false);
         SpanQuery spanNoSuch = new SpanMultiTermQueryWrapper<FuzzyQuery>(fuzzyNoSuch);
         SpanQuery term = new SpanTermQuery(new Term("field", "brown"));
-        SpanOrQuery near = new SpanOrQuery(new SpanQuery[] { term, spanNoSuch });
+        SpanOrQuery near = new SpanOrQuery(term, spanNoSuch);
         AssertEquals(1, searcher.Count(near));
         // flip
-        near = new SpanOrQuery(new SpanQuery[] { spanNoSuch, term });
+        near = new SpanOrQuery(spanNoSuch, term);
         AssertEquals(1, searcher.Count(near));
         WildcardQuery wcNoSuch = new WildcardQuery(new Term("field", "noSuch*"));
         SpanQuery spanWCNoSuch = new SpanMultiTermQueryWrapper<WildcardQuery>(wcNoSuch);
-        near = new SpanOrQuery(new SpanQuery[] { term, spanWCNoSuch });
+        near = new SpanOrQuery(term, spanWCNoSuch);
         AssertEquals(1, searcher.Count(near));
         RegexpQuery rgxNoSuch = new RegexpQuery(new Term("field", "noSuch"));
         SpanQuery spanRgxNoSuch = new SpanMultiTermQueryWrapper<RegexpQuery>(rgxNoSuch);
-        near = new SpanOrQuery(new SpanQuery[] { term, spanRgxNoSuch });
+        near = new SpanOrQuery(term, spanRgxNoSuch);
         AssertEquals(1, searcher.Count(near));
         PrefixQuery prfxNoSuch = new PrefixQuery(new Term("field", "noSuch"));
         SpanQuery spanPrfxNoSuch = new SpanMultiTermQueryWrapper<PrefixQuery>(prfxNoSuch);
-        near = new SpanOrQuery(new SpanQuery[] { term, spanPrfxNoSuch });
+        near = new SpanOrQuery(term, spanPrfxNoSuch);
         AssertEquals(1, searcher.Count(near));
-        near = new SpanOrQuery(new SpanQuery[] { spanPrfxNoSuch });
+        near = new SpanOrQuery(spanPrfxNoSuch);
         AssertEquals(0, searcher.Count(near));
-        near = new SpanOrQuery(new SpanQuery[] { spanPrfxNoSuch, spanPrfxNoSuch });
+        near = new SpanOrQuery(spanPrfxNoSuch, spanPrfxNoSuch);
         AssertEquals(0, searcher.Count(near));
     }
 
@@ -218,5 +219,48 @@ public class TestSpanMultiTermQueryWrapper : LuceneTestCase
         {
             return null;
         }
+    }
+
+    public virtual void TestFrequentTermsRewrite()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, new MockAnalyzer(Random()));
+        // term8 and term54 occur in every document; termN (odd) accumulates so that lower odd N are
+        // more frequent than higher odd N; termN (even) occurs in a single document only.
+        StringBuilder terms = new StringBuilder(" term1");
+        for (int i = 0; i < 300; i++)
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            string value = "term8 term54";
+            if (i % 2 == 0)
+            {
+                value += " term" + i;
+            }
+            else
+            {
+                terms.Append(" term").Append(i);
+                value += terms.ToString();
+            }
+            doc.Add(NewTextField("field", value, Field.Store.NO));
+            writer.AddDocument(doc);
+        }
+        IndexReader r = writer.GetReader();
+        writer.Dispose();
+        IndexSearcher s = NewSearcher(r);
+        int size = 8;
+        MultiTermQuery wildcardQuery = new WildcardQuery(new Term("field", "term*"));
+        SpanMultiTermQueryWrapper<WildcardQuery>.FrequentTermsSpanBooleanQueryRewrite rewrite = new SpanMultiTermQueryWrapper<WildcardQuery>.FrequentTermsSpanBooleanQueryRewrite(size, SpanMultiTermQueryWrapper<WildcardQuery>.FrequentTermsSpanBooleanQueryRewrite.DF_THEN_TTF_ORDER);
+        SpanOrQuery query = (SpanOrQuery)rewrite.Rewrite(s, wildcardQuery);
+        IList<SpanQuery> clauses = DummyArrays.AsList(query.GetClauses());
+        AssertEquals(size, clauses.Count);
+        HashSet<string> actual = new HashSet<string>();
+        foreach (SpanQuery clause in clauses)
+        {
+            actual.Add(clause.ToString("field"));
+        }
+        HashSet<string> expected = new HashSet<string>(DummyArrays.AsList("term8", "term54", "term1", "term3", "term5", "term7", "term9", "term11"));
+        AssertEquals(expected, actual);
+        r.Dispose();
+        dir.Dispose();
     }
 }
