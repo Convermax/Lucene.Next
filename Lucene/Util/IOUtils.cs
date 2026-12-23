@@ -553,17 +553,9 @@ public sealed class IOUtils
             throw new InvalidOperationException("rethrow argument must not be null.");
         }
 
-        if (th is System.IO.IOException)
-        {
-            ExceptionDispatchInfo.Throw(th);
-        }
-
-        if (!th.IsBad())
-        {
-            ExceptionDispatchInfo.Throw(th);
-        }
-
-        throw new Exception(th.Message, th);
+        // Java wraps the checked exceptions it does not declare. There are none here.
+        ExceptionDispatchInfo.Throw(th);
+        return th;
     }
 
     /// <summary>
