@@ -60,6 +60,27 @@ public abstract class BreakIterator : ICloneable
         return boundaries[++pos];
     }
 
+    public int Last()
+    {
+        pos = boundaries.Length - 1;
+        return boundaries[pos];
+    }
+
+    public int Following(int offset)
+    {
+        if (offset < 0 || offset > text.Length)
+            throw new ArgumentException($"offset out of bounds: {offset}");
+        int idx = Array.BinarySearch(boundaries, offset);
+        int nextIdx = idx >= 0 ? idx + 1 : ~idx;
+        if (nextIdx >= boundaries.Length)
+        {
+            pos = boundaries.Length - 1;
+            return DONE;
+        }
+        pos = nextIdx;
+        return boundaries[pos];
+    }
+
     public void SetText(string newText)
     {
         ArgumentNullException.ThrowIfNull(newText);
