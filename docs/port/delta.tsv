@@ -235,7 +235,7 @@ bef6d186109	2026-11-06	analysis/common	41	34	ported		Remove usages of TruncateTo
 a3533d25f8c	2026-11-12	core	6	69	ported		Fix ramBytesUsed of hppc *ObjectHashMap to measure values, not cursors (#17000)
 af9f99b2d59	2026-11-13	core	0	15	ported		Fix TestMultiOutputMerge nightly failures (#17023)
 daa54f2e0cd	2026-11-13	core	136	243	ported		Delay and cap the prefetch backoff in MemorySegmentIndexInput (#16145)
-57f96b20d32	2026-11-15	core	39	0	todo		Clarify in IndexInput and RandomAccessInput Javadocs that IOException/EOFException leaves stream in undetermined state (#17026)
+57f96b20d32	2026-11-15	core	39	0	ported		Clarify in IndexInput and RandomAccessInput Javadocs that IOException/EOFException leaves stream in undetermined state (#17026)
 a40bef9a787	2026-11-16	core	1	0	ported		Remove stale bytes copy when cloning CharTermAttributeImpl (#17020)
 9d2b5a15427	2026-11-16	analysis/common,core	74	0	ported		bump com.ibm.icu:icu4j from 78.3 to 79.1, Unicode constant to 18.0.0. (#17010)
 8114dc91c57	2026-11-17	analysis/common,codecs,core,misc,queries,queryparser,test-framework	766	3086	skipped	only the layout of the source	Reformat sources with google-java-format 2.0.0 (backport 11x).

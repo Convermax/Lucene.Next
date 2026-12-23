@@ -49,8 +49,9 @@ public abstract class IndexInput : Lucene.Store.DataInput, IDisposable
     public abstract long GetFilePointer();
     /// <summary>
     /// Sets current position in this file, where the next read will occur. If this is beyond the end
-    /// of the file then this will throw {@code EOFException} and then the stream is in an undetermined
-    /// state.
+    /// of the file then this will throw {@link EOFException}. If this method throws any {@link
+    /// IOException} (including {@link EOFException}), then the stream is in an undetermined state and
+    /// it is recommended to close it.
     /// </summary>
     /// <remarks>@see#getFilePointer()</remarks>
     public abstract void Seek(long pos);
@@ -138,9 +139,12 @@ public abstract class IndexInput : Lucene.Store.DataInput, IDisposable
     }
 
     /// <summary>
-    /// Creates a random-access slice of this index input, with the given offset and length.
+    /// Creates a new random-access slice of this index input, independent from the original input with
+    /// the given offset and length. This is the only supported way to obtain a {@link
+    /// RandomAccessInput} from an {@code IndexInput}; casting an {@code IndexInput} directly to {@link
+    /// RandomAccessInput} is not supported.
     /// 
-    /// <p>The default implementation calls {@link #slice}, and it doesn't support random access, it
+    /// <p>The default implementation calls {@link #slice}, and if it doesn't support random access, it
     /// implements absolute reads as seek+read.
     /// </summary>
     public virtual RandomAccessInput RandomAccessSlice(long offset, long length)
