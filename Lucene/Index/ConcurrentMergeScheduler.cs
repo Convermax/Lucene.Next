@@ -584,7 +584,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
                     {
                         toSync.Join();
                     }
-                    catch (ThreadAbortException _)
+                    catch (System.Threading.ThreadInterruptedException _)
                     {
                         // ignore this Exception, we will retry until all threads are dead
                         interrupted = true;

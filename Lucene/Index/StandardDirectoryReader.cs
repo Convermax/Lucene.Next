@@ -184,19 +184,12 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
                 {
                     readers[sis.Count() - 1 - i] = futures[i].Get();
                 }
-                catch (ExecutionException e)
+                catch (Exception e) when (e is ExecutionException or System.Threading.ThreadInterruptedException)
                 {
                     // If there is an exception creating the reader we still process
                     // the rest of the completed futures to allow us to close created readers
                     if (firstException == null)
-                        firstException = new Exception(nameof(ThreadAbortException), e);
-                }
-                catch (ThreadAbortException e)
-                {
-                    // If there is an exception creating the reader we still process
-                    // the rest of the completed futures to allow us to close created readers
-                    if (firstException == null)
-                        firstException = new Exception(nameof(ThreadAbortException), e);
+                        firstException = new Exception(e.Message, e);
                 }
             }
 

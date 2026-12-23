@@ -211,7 +211,7 @@ internal class MultiIndexMergeScheduler : MergeScheduler
                         {
                             toSync.Join();
                         }
-                        catch (ThreadAbortException)
+                        catch (System.Threading.ThreadInterruptedException)
                         {
                             // ignore this Exception, we will retry until all threads are dead
                             interrupted = true;
