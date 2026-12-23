@@ -66,7 +66,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
         this.cost = cost;
         essentialQueue = DisiPriorityQueue.OfMaxSize(allScorers.Length);
         maxScoreSums = new double[allScorers.Length];
-        if (this.filter != null && this.filter.twoPhaseView == null && maxDoc >= INNER_WINDOW_SIZE)
+        if (this.filter != null && maxDoc >= INNER_WINDOW_SIZE)
         {
             long minScorerCost = allScorers[0].cost;
             for (int j = 1; j < allScorers.Length; j++)
@@ -251,7 +251,15 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
 
             if (filter.doc < innerWindowMax)
             {
-                filter.approximation.IntoBitSet(innerWindowMax, filterMatchesBits.bits, innerWindowMin);
+                if (filter.twoPhaseView != null)
+                {
+                    filter.twoPhaseView.IntoBitSet(innerWindowMax, filterMatchesBits.bits, innerWindowMin);
+                }
+                else
+                {
+                    filter.approximation.IntoBitSet(innerWindowMax, filterMatchesBits.bits, innerWindowMin);
+                }
+
                 filter.doc = filter.approximation.DocID();
             }
         }

@@ -123,7 +123,7 @@ a4d32c044e0	2026-09-15	core	43	109	ported		Rewrite full-coverage doc-values rang
 e2e9c7b05b7	2026-09-15	core	57	72	ported		Apply filter before scoring in MaxScoreBulkScorer (#16515)
 8ece74d1e21	2026-09-15	core	111	107	ported		Fix the COSINE merge scorer in Lucene104ScalarQuantizedVectorsReader (#16665)
 15f6f15cfc9	2026-09-16	core	0	12	ported		Modify `testMergeCosineWithNonUnitVectors` to avoid flat reader accessor (#16681)
-e26731b006e	2026-09-18	core	8	70	todo		Support two-phase filters in MaxScoreBulkScorer bitset path (#16520)
+e26731b006e	2026-09-18	core	8	70	ported		Support two-phase filters in MaxScoreBulkScorer bitset path (#16520)
 cab6cfcb604	2026-09-18	core	852	941	reverted	by c72bc6abf18	Implement data-blind scalar quantization (#16030)
 169cbffd12f	2026-09-21	core	594	835	ported		Allow single-valued updates for SortedNumericDocValues (#16581)
 0b346c5141e	2026-09-21	core	140	415	todo		Fix range query for NumericDocValues for float and double values (#16629)

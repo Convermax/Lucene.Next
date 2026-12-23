@@ -996,7 +996,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         {
             0
         };
-        Query filterQuery = new CountingFilterQuery(new TermQuery(new Term("filter", "yes")), intoBitSetCalls, advanceCalls);
+        Query filterQuery = new CountingFilterQuery(new TermQuery(new Term("filter", "yes")), intoBitSetCalls, null, advanceCalls);
         BooleanQuery innerOr = new BooleanQuery.Builder().Add(new TermQuery(new Term("body", "high")), Occur.SHOULD).Add(new TermQuery(new Term("body", "medium")), Occur.SHOULD).Build();
         BooleanQuery outerQuery = new BooleanQuery.Builder().Add(innerOr, Occur.MUST).Add(filterQuery, Occur.FILTER).Build();
         Query rewritten = searcher.Rewrite(outerQuery);
@@ -1095,7 +1095,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         };
         int[] scoredDocs = new int[] { 0 };
 
-        Query filterQuery = new CountingFilterQuery(new TermQuery(new Term("filter", "yes")), intoBitSetCalls, advanceCalls);
+        Query filterQuery = new CountingFilterQuery(new TermQuery(new Term("filter", "yes")), intoBitSetCalls, null, advanceCalls);
         BooleanQuery innerOr = new BooleanQuery.Builder().Add(new CountingScorerQuery(new TermQuery(new Term("body", "dense1")), new int[] { int.MaxValue }, new int[] { int.MaxValue }, scoredDocs), Occur.SHOULD).Add(new CountingScorerQuery(new TermQuery(new Term("body", "dense2")), new int[] { int.MaxValue }, new int[] { int.MaxValue }, scoredDocs), Occur.SHOULD).Build();
         BooleanQuery outerQuery = new BooleanQuery.Builder().Add(innerOr, Occur.MUST).Add(filterQuery, Occur.FILTER).Build();
         Query rewritten = searcher.Rewrite(outerQuery);
@@ -1144,11 +1144,13 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
     {
         private readonly Query @delegate;
         private readonly int[] intoBitSetCalls;
+        private readonly int[] twoPhaseIntoBitSetCalls;
         private readonly int[] advanceCalls;
-        internal CountingFilterQuery(Query @delegate, int[] intoBitSetCalls, int[] advanceCalls)
+        internal CountingFilterQuery(Query @delegate, int[] intoBitSetCalls, int[] twoPhaseIntoBitSetCalls, int[] advanceCalls)
         {
             this.@delegate = @delegate;
             this.intoBitSetCalls = intoBitSetCalls;
+            this.twoPhaseIntoBitSetCalls = twoPhaseIntoBitSetCalls;
             this.advanceCalls = advanceCalls;
         }
 
@@ -1191,11 +1193,45 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
             }
         }
 
+        private sealed class AnonymousTwoPhaseIterator : TwoPhaseIterator
+        {
+            private readonly TwoPhaseIterator innerTwoPhase;
+            private readonly AnonymousScorerSupplier pclass;
+            public AnonymousTwoPhaseIterator(TwoPhaseIterator innerTwoPhase, AnonymousScorerSupplier pclass) : base(innerTwoPhase.Approximation())
+            {
+                this.innerTwoPhase = innerTwoPhase;
+                this.pclass = pclass;
+            }
+
+            public override bool Matches()
+            {
+                return innerTwoPhase.Matches();
+            }
+
+            public override float MatchCost()
+            {
+                return innerTwoPhase.MatchCost();
+            }
+
+            public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
+            {
+                this.pclass.twoPhaseIntoBitSetCalls[0]++;
+                innerTwoPhase.IntoBitSet(upTo, bitSet, offset);
+            }
+        }
+
         private sealed class AnonymousScorerSupplier : ScorerSupplier
         {
             public override Scorer Get(long leadCost)
             {
                 Scorer innerScorer = innerSS[leadCost];
+                TwoPhaseIterator innerTwoPhase = innerScorer.TwoPhaseIterator();
+                if (innerTwoPhase != null)
+                {
+                    TwoPhaseIterator countingTwoPhase = new AnonymousTwoPhaseIterator(innerTwoPhase, this);
+                    return new ConstantScoreScorer(0F, scoreMode, countingTwoPhase);
+                }
+
                 DocIdSetIterator innerIter = innerScorer.GetEnumerator();
                 DocIdSetIterator countingIter = new AnonymousFilterDocIdSetIterator(innerIter, this);
                 return new ConstantScoreScorer(0F, scoreMode, countingIter);
@@ -1208,12 +1244,14 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
 
             private readonly ScorerSupplier innerSS;
             internal readonly int[] intoBitSetCalls;
+            internal readonly int[] twoPhaseIntoBitSetCalls;
             internal readonly int[] advanceCalls;
             private readonly ScoreMode scoreMode;
-            public AnonymousScorerSupplier(ScorerSupplier innerSS, int[] intoBitSetCalls, int[] advanceCalls, ScoreMode scoreMode)
+            public AnonymousScorerSupplier(ScorerSupplier innerSS, int[] intoBitSetCalls, int[] twoPhaseIntoBitSetCalls, int[] advanceCalls, ScoreMode scoreMode)
             {
                 this.innerSS = innerSS;
                 this.intoBitSetCalls = intoBitSetCalls;
+                this.twoPhaseIntoBitSetCalls = twoPhaseIntoBitSetCalls;
                 this.advanceCalls = advanceCalls;
                 this.scoreMode = scoreMode;
             }
@@ -1226,7 +1264,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
                 ScorerSupplier innerSS = inner.ScorerSupplier(context);
                 if (innerSS == null)
                     return null;
-                return new AnonymousScorerSupplier(innerSS, query.intoBitSetCalls, query.advanceCalls, scoreMode);
+                return new AnonymousScorerSupplier(innerSS, query.intoBitSetCalls, query.twoPhaseIntoBitSetCalls, query.advanceCalls, scoreMode);
             }
 
             private readonly CountingFilterQuery query;
@@ -1338,6 +1376,38 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         public void Collect(int doc)
         {
         }
+    }
+
+    public virtual void TestTwoPhaseFilterUsesBitSet()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
+        for (int i = 0; i < 10000; i++)
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            doc.Add(new TextField("body", "dense1", Field.Store.NO));
+            doc.Add(new TextField("body", "dense2", Field.Store.NO));
+            doc.Add(SortedNumericDocValuesField.IndexedField("filter", i % 20));
+            w.AddDocument(doc);
+        }
+
+        w.Dispose();
+
+        DirectoryReader reader = DirectoryReader.Open(dir);
+        IndexSearcher searcher = new IndexSearcher(reader);
+        searcher.SetQueryCache(null);
+
+        BooleanQuery innerOr = new BooleanQuery.Builder().Add(new TermQuery(new Term("body", "dense1")), BooleanClause.Occur.SHOULD).Add(new TermQuery(new Term("body", "dense2")), BooleanClause.Occur.SHOULD).Build();
+
+        int[] twoPhaseIntoBitSetCalls = new int[] { 0 };
+        Query delegateFilterQuery = SortedNumericDocValuesField.NewSlowRangeQuery("filter", 1, 1);
+        Query filterQuery = new CountingFilterQuery(delegateFilterQuery, null, twoPhaseIntoBitSetCalls, new int[1]);
+        BooleanQuery outerQuery = new BooleanQuery.Builder().Add(innerOr, BooleanClause.Occur.MUST).Add(filterQuery, BooleanClause.Occur.FILTER).Build();
+        TopDocs topDocs = searcher.Search(outerQuery, 1000);
+        AssertEquals(500, topDocs.totalHits.value);
+        AssertTrue("Expected twoPhaseIntoBitSetCalls() to be called on the two-phase filter", twoPhaseIntoBitSetCalls[0] > 0);
+        reader.Dispose();
+        dir.Dispose();
     }
 
     /// <summary>
