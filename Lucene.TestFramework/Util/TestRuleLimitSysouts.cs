@@ -345,7 +345,7 @@ public class TestRuleLimitSysouts : TestRuleAdapter
             long written = bytesWritten.Get();
             if (written >= limit && failureMarker.WasSuccessful())
             {
-                throw new InvalidOperationException(String.Format(Locale.ENGLISH, "The test or suite printed %d bytes to stdout and stderr," + " even though the limit was set to %d bytes.%s Increase the limit with @%s, ignore it completely" + " with @%s or run with -Dtests.verbose=true", written, limit, written <= hardLimit ? "" : "Hard limit was enforced so output is truncated.", typeof(LimitAttribute).GetSimpleName(), typeof(SuppressSysoutChecks).GetSimpleName()));
+                throw new InvalidOperationException(String.Format(Locale.ENGLISH, "The test or suite printed {0} bytes to stdout and stderr," + " even though the limit was set to {1} bytes.{2} Increase the limit with @{3}, ignore it completely" + " with @{4} or run with -Dtests.verbose=true", written, limit, written <= hardLimit ? "" : "Hard limit was enforced so output is truncated.", typeof(LimitAttribute).GetSimpleName(), typeof(SuppressSysoutChecks).GetSimpleName()));
             }
         }
     }

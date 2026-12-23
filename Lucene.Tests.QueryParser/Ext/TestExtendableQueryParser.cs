@@ -66,7 +66,7 @@ public class TestExtendableQueryParser : TestQueryParser
             ext.Add("testExt", new ExtensionStub());
             ExtendableQueryParser parser = (ExtendableQueryParser)(GetParser(null, ext));
             string field = ext.BuildExtensionField("testExt", "aField");
-            Query query = parser.Parse(String.Format(Locale.ROOT, "%s:foo bar", field));
+            Query query = parser.Parse(String.Format(Locale.ROOT, "{0}:foo bar", field));
             AssertTrue("expected instance of BooleanQuery but was " + query.GetType(), query is BooleanQuery);
             BooleanQuery bquery = (BooleanQuery)(query);
             BooleanClause[] clauses = bquery.Clauses().ToArray();
@@ -94,7 +94,7 @@ public class TestExtendableQueryParser : TestQueryParser
             ext.Add("testExt", new ExtensionStub());
             ExtendableQueryParser parser = (ExtendableQueryParser)(GetParser(null, ext));
             string field = ext.BuildExtensionField("testExt");
-            Query parse = parser.Parse(String.Format(Locale.ROOT, "%s:\"foo \\& bar\"", field));
+            Query parse = parser.Parse(String.Format(Locale.ROOT, "{0}:\"foo \\& bar\"", field));
             AssertTrue("expected instance of TermQuery but was " + parse.GetType(), parse is TermQuery);
             TermQuery tquery = (TermQuery)(parse);
             AssertEquals(GetDefaultField(), tquery.GetTerm().Field());
@@ -115,7 +115,7 @@ public class TestExtendableQueryParser : TestQueryParser
             ext.Add("testExt", new ExtensionStub());
             ExtendableQueryParser parser = (ExtendableQueryParser)(GetParser(null, ext));
             string field = ext.BuildExtensionField("testExt", "afield");
-            Query parse = parser.Parse(String.Format(Locale.ROOT, "%s:\"foo \\& bar\"", field));
+            Query parse = parser.Parse(String.Format(Locale.ROOT, "{0}:\"foo \\& bar\"", field));
             AssertTrue("expected instance of TermQuery but was " + parse.GetType(), parse is TermQuery);
             TermQuery tquery = (TermQuery)(parse);
             AssertEquals("afield", tquery.GetTerm().Field());

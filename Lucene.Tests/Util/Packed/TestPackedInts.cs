@@ -319,7 +319,7 @@ public class TestPackedInts : LuceneTestCase
             catch (Exception e)
             {
                 e.PrintStackTrace(DummySystem.err);
-                Fail(String.Format(Locale.ROOT, "Exception while filling %s: valueCount=%d, bitsPerValue=%s", packedInt.GetType().GetSimpleName(), valueCount, bitsPerValue));
+                Fail(String.Format(Locale.ROOT, "Exception while filling {0}: valueCount={1}, bitsPerValue={2}", packedInt.GetType().GetSimpleName(), valueCount, bitsPerValue));
             }
         }
 
@@ -349,7 +349,7 @@ public class TestPackedInts : LuceneTestCase
         {
             long value = bitsPerValue == 64 ? Random().NextLong() : TestUtil.NextLong(rnd2, 0, maxValue);
             packedInt[i] = value;
-            AssertEquals(String.Format(Locale.ROOT, "The set/get of the value at index %d should match for %s", i, packedInt.GetType().GetSimpleName()), value, packedInt[i]);
+            AssertEquals(String.Format(Locale.ROOT, "The set/get of the value at index {0} should match for {1}", i, packedInt.GetType().GetSimpleName()), value, packedInt[i]);
         }
     }
 
@@ -376,7 +376,7 @@ public class TestPackedInts : LuceneTestCase
         {
             for (int j = 1; j < packedInts.Count; j++)
             {
-                AssertEquals(String.Format(Locale.ROOT, "%s. The value at index %d should be the same for %s and %s", message, i, @base.GetType().GetSimpleName(), packedInts[j].GetType().GetSimpleName()), @base[i], packedInts[j][i]);
+                AssertEquals(String.Format(Locale.ROOT, "{0}. The value at index {1} should be the same for {2} and {3}", message, i, @base.GetType().GetSimpleName(), packedInts[j].GetType().GetSimpleName()), @base[i], packedInts[j][i]);
             }
         }
     }

@@ -194,7 +194,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
         {
             foreach (string file in info.Files())
             {
-                sb.Append(String.Format(Locale.ROOT, "%-20s%d%n", file, dir.FileLength(file)));
+                sb.Append(String.Format(Locale.ROOT, "{0,-20}{1}\n", file, dir.FileLength(file)));
             }
 
             if (info.info.GetUseCompoundFile())
@@ -203,7 +203,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
                 {
                     foreach (string file in cfs.ListAll())
                     {
-                        sb.Append(String.Format(Locale.ROOT, " |- (inside compound file) %-20s%d%n", file, cfs.FileLength(file)));
+                        sb.Append(String.Format(Locale.ROOT, " |- (inside compound file) {0,-20}{1}\n", file, cfs.FileLength(file)));
                     }
                 }
             }

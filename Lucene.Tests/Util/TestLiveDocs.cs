@@ -280,8 +280,8 @@ public class TestLiveDocs : LuceneTestCase
         long sparseBytes = sparse.RamBytesUsed();
         long denseBytes = dense.RamBytesUsed();
         // THEN
-        AssertTrue("Sparse should use less memory than dense for 0.1% deletions (sparse=" + sparseBytes + ", dense=" + denseBytes + ", ratio=" + String.Format(Locale.ROOT, "%.2f%%", 100.0 * sparseBytes / denseBytes) + ")", sparseBytes < denseBytes);
-        AssertTrue("Sparse should use significantly less memory (< 50%) for very sparse deletions (ratio=" + String.Format(Locale.ROOT, "%.2f%%", 100.0 * sparseBytes / denseBytes) + ")", sparseBytes < denseBytes / 2);
+        AssertTrue("Sparse should use less memory than dense for 0.1% deletions (sparse=" + sparseBytes + ", dense=" + denseBytes + ", ratio=" + String.Format(Locale.ROOT, "{0:F2}%", 100.0 * sparseBytes / denseBytes) + ")", sparseBytes < denseBytes);
+        AssertTrue("Sparse should use significantly less memory (< 50%) for very sparse deletions (ratio=" + String.Format(Locale.ROOT, "{0:F2}%", 100.0 * sparseBytes / denseBytes) + ")", sparseBytes < denseBytes / 2);
     }
 
     public virtual void TestWrappingExistingBitSets()
@@ -605,7 +605,7 @@ public class TestLiveDocs : LuceneTestCase
         sparseIt.Advance(maxDoc - 1000);
         AssertEquals(maxDoc - 1000, sparseIt.DocID());
         AssertTrue("Sparse should use less memory than dense for 0.1% deletions (sparse=" + sparseBytes + ", dense=" + denseBytes + ")", sparseBytes < denseBytes);
-        AssertTrue("Sparse should use significantly less memory (<50%) for very sparse deletions (ratio=" + String.Format(Locale.ROOT, "%.2f%%", 100.0 * sparseBytes / denseBytes) + ")", sparseBytes < denseBytes / 2);
+        AssertTrue("Sparse should use significantly less memory (<50%) for very sparse deletions (ratio=" + String.Format(Locale.ROOT, "{0:F2}%", 100.0 * sparseBytes / denseBytes) + ")", sparseBytes < denseBytes / 2);
     }
 
     public virtual void TestFirstAndLastDocDeletion()

@@ -191,7 +191,7 @@ public class TestInfoStream : LuceneTestCase
         {
             if (components.Contains(component))
             {
-                infoStream.Add(String.Format(Locale.ROOT, "[%s] %s\n", component, message));
+                infoStream.Add(String.Format(Locale.ROOT, "[{0}] {1}\n", component, message));
             }
         }
 

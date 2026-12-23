@@ -333,7 +333,7 @@ public sealed class RamUsageTester
                             //}
                             //catch (Exception re)
                             //{
-                            //    throw new Exception(String.Format(Locale.ROOT, "Can't access field '%s' of class '%s' for RAM estimation.", f.GetName(), clazz.GetName()), re);
+                            //    throw new Exception(String.Format(Locale.ROOT, "Can't access field '{0}' of class '{1}' for RAM estimation.", f.GetName(), clazz.GetName()), re);
                             //}
                         }
                     }

@@ -522,7 +522,7 @@ public class TestMoreLikeThis : LuceneTestCase
         double boost1 = ((BooleanQuery)(mlt.Like("text", new System.IO.StringReader("lucene|1 release|1")))).Clauses().Stream().Map(v=>v.query).Map(v=>(BoostQuery)v).Filter(((x) => ((TermQuery)(x.GetQuery())).GetTerm().Text().Equals("lucene"))).MapToDouble(v=>v.GetBoost()).Sum();
         // mlt should use the custom frequencies provided by the analyzer so "lucene|10" should be
         // boosted more than "lucene|1"
-        AssertTrue(String.Format(Locale.ROOT, "%s should be grater than %s", boost10, boost1), boost10 > boost1);
+        AssertTrue(String.Format(Locale.ROOT, "{0} should be grater than {1}", boost10, boost1), boost10 > boost1);
     } // TODO: add tests for the MoreLikeThisQuery
 
     private sealed class AnonymousTokenFilter : TokenFilter

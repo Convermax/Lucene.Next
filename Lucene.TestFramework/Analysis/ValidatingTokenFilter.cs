@@ -188,7 +188,7 @@ public sealed class ValidatingTokenFilter : TokenFilter
         buf.Append(name).Append(": ");
         foreach (Token token in tokens)
         {
-            buf.Append(String.Format(Locale.ROOT, "%s<[%d-%d] +%d> ", token, token.StartOffset(), token.EndOffset(), token.GetPositionIncrement()));
+            buf.Append(String.Format(Locale.ROOT, "{0}<[{1}-{2}] +{3}> ", token, token.StartOffset(), token.EndOffset(), token.GetPositionIncrement()));
         }
 
         return buf.ToString();

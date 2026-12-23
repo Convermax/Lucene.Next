@@ -128,7 +128,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         }
 
         int numSegments = infos.AsList().Count;
-        AssertTrue(String.Format(Locale.ROOT, "mergeFactor=%d minSegmentBytes=%,d maxMergedSegmentBytes=%,d segmentsPerTier=%g numSegments=%d allowed=%g totalBytes=%,d delPercentage=%g deletesPctAllowed=%g targetNumSegments=%d", mergeFactor, minSegmentBytes, maxMergedSegmentBytes, tmp.GetSegmentsPerTier(), numSegments, allowedSegCount, totalBytes, delPercentage, tmp.GetDeletesPctAllowed(), tmp.GetTargetSearchConcurrency()), numSegments <= allowedSegCount || hasLegalMerges == false);
+        AssertTrue(String.Format(Locale.ROOT, "mergeFactor={0} minSegmentBytes={1:N0} maxMergedSegmentBytes={2:N0} segmentsPerTier={3:G6} numSegments={4} allowed={5:G6} totalBytes={6:N0} delPercentage={7:G6} deletesPctAllowed={8:G6} targetNumSegments={9}", mergeFactor, minSegmentBytes, maxMergedSegmentBytes, tmp.GetSegmentsPerTier(), numSegments, allowedSegCount, totalBytes, delPercentage, tmp.GetDeletesPctAllowed(), tmp.GetTargetSearchConcurrency()), numSegments <= allowedSegCount || hasLegalMerges == false);
     }
 
     protected override void AssertMerge(MergePolicy policy, Lucene.Index.MergePolicy.MergeSpecification merges)

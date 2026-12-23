@@ -106,13 +106,13 @@ public class TestFSTDirectAddressing : LuceneTestCase
     private static void PrintStats(FSTCompiler<object> fstCompiler, long ramBytesUsed, double directAddressingMemoryIncreasePercent)
     {
         DummySystem.@out.Println("directAddressingMaxOversizingFactor = " + fstCompiler.GetDirectAddressingMaxOversizingFactor());
-        DummySystem.@out.Println("ramBytesUsed = " + String.Format(Locale.ENGLISH, "%.2f MB", ramBytesUsed / 1024D / 1024D) + String.Format(Locale.ENGLISH, " (%.2f %% increase with direct addressing)", directAddressingMemoryIncreasePercent));
+        DummySystem.@out.Println("ramBytesUsed = " + String.Format(Locale.ENGLISH, "{0:F2} MB", ramBytesUsed / 1024D / 1024D) + String.Format(Locale.ENGLISH, " ({0:F2} % increase with direct addressing)", directAddressingMemoryIncreasePercent));
         DummySystem.@out.Println("num nodes = " + fstCompiler.nodeCount);
         long fixedLengthArcNodeCount = fstCompiler.directAddressingNodeCount + fstCompiler.binarySearchNodeCount + fstCompiler.continuousNodeCount;
-        DummySystem.@out.Println("num fixed-length-arc nodes = " + fixedLengthArcNodeCount + String.Format(Locale.ENGLISH, " (%.2f %% of all nodes)", ((double)(fixedLengthArcNodeCount) / fstCompiler.nodeCount * 100)));
-        DummySystem.@out.Println("num binary-search nodes = " + (fstCompiler.binarySearchNodeCount) + String.Format(Locale.ENGLISH, " (%.2f %% of fixed-length-arc nodes)", ((double)((fstCompiler.binarySearchNodeCount)) / fixedLengthArcNodeCount * 100)));
-        DummySystem.@out.Println("num direct-addressing nodes = " + (fstCompiler.directAddressingNodeCount) + String.Format(Locale.ENGLISH, " (%.2f %% of fixed-length-arc nodes)", ((double)((fstCompiler.directAddressingNodeCount)) / fixedLengthArcNodeCount * 100)));
-        DummySystem.@out.Println("num continuous-arcs nodes = " + (fstCompiler.continuousNodeCount) + String.Format(Locale.ENGLISH, " (%.2f %% of fixed-length-arc nodes)", ((double)((fstCompiler.continuousNodeCount)) / fixedLengthArcNodeCount * 100)));
+        DummySystem.@out.Println("num fixed-length-arc nodes = " + fixedLengthArcNodeCount + String.Format(Locale.ENGLISH, " ({0:F2} % of all nodes)", ((double)(fixedLengthArcNodeCount) / fstCompiler.nodeCount * 100)));
+        DummySystem.@out.Println("num binary-search nodes = " + (fstCompiler.binarySearchNodeCount) + String.Format(Locale.ENGLISH, " ({0:F2} % of fixed-length-arc nodes)", ((double)((fstCompiler.binarySearchNodeCount)) / fixedLengthArcNodeCount * 100)));
+        DummySystem.@out.Println("num direct-addressing nodes = " + (fstCompiler.directAddressingNodeCount) + String.Format(Locale.ENGLISH, " ({0:F2} % of fixed-length-arc nodes)", ((double)((fstCompiler.directAddressingNodeCount)) / fixedLengthArcNodeCount * 100)));
+        DummySystem.@out.Println("num continuous-arcs nodes = " + (fstCompiler.continuousNodeCount) + String.Format(Locale.ENGLISH, " ({0:F2} % of fixed-length-arc nodes)", ((double)((fstCompiler.continuousNodeCount)) / fixedLengthArcNodeCount * 100)));
     }
 
     private static FSTCompiler<object> CreateFSTCompiler(float directAddressingMaxOversizingFactor)

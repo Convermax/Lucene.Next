@@ -640,7 +640,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
 
         public override string ToString(string field)
         {
-            return String.Format(Locale.ROOT, "%s[%s]", GetType().GetSimpleName(), @delegate.ToString(field));
+            return String.Format(Locale.ROOT, "{0}[{1}]", GetType().GetSimpleName(), @delegate.ToString(field));
         }
 
         public override void Visit(QueryVisitor visitor)

@@ -119,7 +119,7 @@ public class TestLiveFieldValues : LuceneTestCase
                     // same time:
                     if (threadRandom.NextDouble() <= addChance)
                     {
-                        string id = String.Format(Locale.ROOT, "%d_%04x", threadID, threadRandom.NextInt(idCount));
+                        string id = String.Format(Locale.ROOT, "{0}_{1:x4}", threadID, threadRandom.NextInt(idCount));
                         int field = threadRandom.NextInt(int.MaxValue);
                         doc.Add(NewStringField("id", NewBytesRef(id), Field.Store.YES));
                         doc.Add(new StoredField("field", field));

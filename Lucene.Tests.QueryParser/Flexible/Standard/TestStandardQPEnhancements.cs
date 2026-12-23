@@ -52,7 +52,7 @@ public class TestStandardQPEnhancements : LuceneTestCase
 
     public virtual void TestMinShouldMatchOperator()
     {
-        Query parsed = ParsedQuery(String.Format(Locale.ROOT, "(%s:foo OR %s:bar OR %s:baz)@2", FLD_WHITESPACE, FLD_WHITESPACE, FLD_WHITESPACE));
+        Query parsed = ParsedQuery(String.Format(Locale.ROOT, "({0}:foo OR {1}:bar OR {2}:baz)@2", FLD_WHITESPACE, FLD_WHITESPACE, FLD_WHITESPACE));
         MatcherAssert.AssertThat(((BooleanQuery)(parsed)).GetMinimumNumberShouldMatch(), Matchers.EqualTo(2));
     }
 

@@ -197,8 +197,8 @@ public class TestCharArraySet : LuceneTestCase
 
     public virtual void TestSupplementaryChars()
     {
-        string missing = "Term %s is missing in the set";
-        string falsePos = "Term %s is in the set but shouldn't";
+        string missing = "Term {0} is missing in the set";
+        string falsePos = "Term {0} is in the set but shouldn't";
         // for reference see
         // http://unicode.org/cldr/utility/list-unicodeset.jsp?a=[[%3ACase_Sensitive%3DTrue%3A]%26[^[\u0000-\uFFFF]]]&esc=on
         string[] upperArr = new string[]
@@ -232,8 +232,8 @@ public class TestCharArraySet : LuceneTestCase
 
     public virtual void TestSingleHighSurrogate()
     {
-        string missing = "Term %s is missing in the set";
-        string falsePos = "Term %s is in the set but shouldn't";
+        string missing = "Term {0} is missing in the set";
+        string falsePos = "Term {0} is in the set but shouldn't";
         string[] upperArr = new string[]
         {
             "ABC\ud800",

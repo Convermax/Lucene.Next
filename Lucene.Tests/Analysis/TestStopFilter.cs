@@ -54,7 +54,7 @@ public class TestStopFilter : BaseTokenStreamTestCase
 
     private static void LogStopwords(string name, ICollection<string> stopwords)
     {
-        Log(String.Format(Locale.ROOT, "stopword list [%s]: %s", name, stopwords.IsEmpty() ? "Empty" : stopwords.ToString()));
+        Log(String.Format(Locale.ROOT, "stopword list [{0}]: {1}", name, stopwords.IsEmpty() ? "Empty" : stopwords.ToString()));
     }
 
     /// <summary>
@@ -175,9 +175,9 @@ public class TestStopFilter : BaseTokenStreamTestCase
             }
 
             AssertTrue(stopfilter.IncrementToken());
-            Log(String.Format(Locale.ROOT, "token %d: %s", i, termAtt.ToString()));
+            Log(String.Format(Locale.ROOT, "token {0}: {1}", i, termAtt.ToString()));
             string token = English.IntToEnglish(i).Trim();
-            AssertEquals(String.Format(Locale.ROOT, "expecting token %d to be %s", i, token), token, termAtt.ToString());
+            AssertEquals(String.Format(Locale.ROOT, "expecting token {0} to be {1}", i, token), token, termAtt.ToString());
         }
 
         AssertFalse(stopfilter.IncrementToken());

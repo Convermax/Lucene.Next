@@ -883,7 +883,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
             {
                 // TODO: we can make ascii easier to read if we
                 // don't escape...
-                sb.Append(String.Format(Locale.ROOT, "\\u%04x", c));
+                sb.Append(String.Format(Locale.ROOT, "\\u{0:x4}", c));
             }
 
             charUpto++;

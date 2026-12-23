@@ -163,8 +163,8 @@ public class TestSortingCodecReader : LuceneTestCase
                     if (Rarely() == false)
                     {
                         doc.Add(new NumericDocValuesField("id", docId));
-                        doc.Add(new SortedSetDocValuesField("sorted_set_sort_field", new BytesRef(String.Format(Locale.ROOT, "%06d", docId))));
-                        doc.Add(new SortedDocValuesField("sorted_binary_sort_field", new BytesRef(String.Format(Locale.ROOT, "%06d", docId))));
+                        doc.Add(new SortedSetDocValuesField("sorted_set_sort_field", new BytesRef(String.Format(Locale.ROOT, "{0:D6}", docId))));
+                        doc.Add(new SortedDocValuesField("sorted_binary_sort_field", new BytesRef(String.Format(Locale.ROOT, "{0:D6}", docId))));
                         doc.Add(new SortedNumericDocValuesField("sorted_numeric_sort_field", docId));
                     }
                     else

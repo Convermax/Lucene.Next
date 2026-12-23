@@ -424,14 +424,14 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         // construct these up front since they call seek which will mess up our test loop
         string prettyG = PrettyPrint(g);
         string prettyH = PrettyPrint(h);
-        AssertEquals(String.Format(Locale.ROOT, "the number of levels in the graphs are different:%n%s%n%s", prettyG, prettyH), g.NumLevels(), h.NumLevels());
-        AssertEquals(String.Format(Locale.ROOT, "the number of nodes in the graphs are different:%n%s%n%s", prettyG, prettyH), g.Size(), h.Size());
+        AssertEquals(String.Format(Locale.ROOT, "the number of levels in the graphs are different:\n{0}\n{1}", prettyG, prettyH), g.NumLevels(), h.NumLevels());
+        AssertEquals(String.Format(Locale.ROOT, "the number of nodes in the graphs are different:\n{0}\n{1}", prettyG, prettyH), g.Size(), h.Size());
         // assert equal nodes on each level
         for (int level = 0; level < g.NumLevels(); level++)
         {
             IList<int> hNodes = SortedNodesOnLevel(h, level);
             IList<int> gNodes = SortedNodesOnLevel(g, level);
-            AssertEquals(String.Format(Locale.ROOT, "nodes in the graphs are different on level %d:%n%s%n%s", level, prettyG, prettyH), gNodes, hNodes);
+            AssertEquals(String.Format(Locale.ROOT, "nodes in the graphs are different on level {0}:\n{1}\n{2}", level, prettyG, prettyH), gNodes, hNodes);
         }
 
         // assert equal nodes' neighbours on each level
@@ -443,7 +443,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
                 int node = nodesOnLevel.NextInt();
                 g.Seek(level, node);
                 h.Seek(level, node);
-                AssertEquals(String.Format(Locale.ROOT, "arcs differ for node %d on level %d:%n%s%n%s", node, level, prettyG, prettyH), GetNeighborNodes(g), GetNeighborNodes(h));
+                AssertEquals(String.Format(Locale.ROOT, "arcs differ for node {0} on level {1}:\n{2}\n{3}", node, level, prettyG, prettyH), GetNeighborNodes(g), GetNeighborNodes(h));
             }
         }
     }
