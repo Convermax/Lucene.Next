@@ -507,19 +507,19 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
     /// values satisfy {@code stored = raw * mul + delta}. Returns {@code {encodedMin, encodedMax}} or
     /// {@code null} if the range is empty (no raw value can match).
     /// </summary>
-    private static long[] TransformGcdBounds(long minValue, long maxValue, long mul, long delta)
+    internal static long[] TransformGcdBounds(long minValue, long maxValue, long mul, long delta, int bitsPerValue)
     {
         if (!(mul > 0))
             throw new InvalidOperationException("mul>0");
-        long encodedMin = SaturatingShiftLower(minValue, delta);
-        long encodedMax = SaturatingShiftUpper(maxValue, delta);
-        if (mul != 1)
+        if (maxValue < delta)
         {
-            encodedMin = MathUtils.CeilDiv(encodedMin, mul);
-            encodedMax = MathUtils.FloorDiv(encodedMax, mul);
+            return null;
         }
 
-        encodedMin = Math.Max(0, encodedMin);
+        if (!(CanTransformGcdBounds(minValue, maxValue, delta, bitsPerValue)))
+            throw new InvalidOperationException("CanTransformGcdBounds(minValue,maxValue,delta,bitsPerValue)");
+        long encodedMin = minValue <= delta ? 0 : MathUtils.CeilDiv(minValue - delta, mul);
+        long encodedMax = maxValue == long.MaxValue ? long.MaxValue : MathUtils.FloorDiv(maxValue - delta, mul);
         if (encodedMin > encodedMax)
         {
             return null;
@@ -529,52 +529,32 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
     }
 
     /// <summary>
+    /// Checks whether query bounds can be safely transformed to encoded bounds.
+    /// </summary>
+    internal static bool CanTransformGcdBounds(long minValue, long maxValue, long delta, int bitsPerValue)
+    {
+        if (maxValue < delta || delta >= 0)
+        {
+            return true;
+        }
+
+        long highestSafeBound = long.MaxValue + delta;
+        bool lowerSafe = minValue <= delta || minValue <= highestSafeBound;
+        bool upperSafe = maxValue <= highestSafeBound || (maxValue == long.MaxValue && bitsPerValue < (sizeof(long) * 8));
+        return lowerSafe && upperSafe;
+    }
+
+    /// <summary>
     /// Maps the raw query bounds {@code [minValue, maxValue]} into the encoded domain and runs the
     /// SIMD range scan directly on packed values.
     /// </summary>
-    private static void RangeGcdDeltaIntoBitSet(Lucene.Util.LongValues values, int fromDoc, int toDoc, long minValue, long maxValue, long mul, long delta, FixedBitSet bitSet, int offset)
+    private static void RangeGcdDeltaIntoBitSet(Lucene.Util.LongValues values, int fromDoc, int toDoc, long minValue, long maxValue, long mul, long delta, int bitsPerValue, FixedBitSet bitSet, int offset)
     {
-        long[] bounds = TransformGcdBounds(minValue, maxValue, mul, delta);
+        long[] bounds = TransformGcdBounds(minValue, maxValue, mul, delta, bitsPerValue);
         if (bounds != null)
         {
             RangeIntoBitSet(values, fromDoc, toDoc, bounds[0], bounds[1], bitSet, offset);
         }
-    }
-
-    /// <summary>
-    /// Returns {@code minValue - delta}, saturating to {@code Long.MIN_VALUE} when the real value
-    /// would underflow (every non-negative stored value satisfies the lower bound) or to {@code
-    /// Long.MAX_VALUE} when it would overflow (no stored value can satisfy the lower bound). Stored
-    /// values are non-negative, so the caller can keep using the SIMD path with these saturated
-    /// sentinels.
-    /// </summary>
-    private static long SaturatingShiftLower(long minValue, long delta)
-    {
-        long shifted = unchecked(minValue - delta);
-        // Java catches the overflow of Math.subtractExact here. An exception is too slow in .NET.
-        if (((minValue ^ delta) & (minValue ^ shifted)) < 0)
-        {
-            return delta > 0 ? long.MinValue : long.MaxValue;
-        }
-
-        return shifted;
-    }
-
-    /// <summary>
-    /// Symmetric counterpart of {@link #saturatingShiftLower}: returns {@code maxValue - delta},
-    /// saturating to {@code Long.MAX_VALUE} when the real value would overflow (every stored value
-    /// satisfies the upper bound) or to {@code Long.MIN_VALUE} when it would underflow (no stored
-    /// value can satisfy the upper bound).
-    /// </summary>
-    private static long SaturatingShiftUpper(long maxValue, long delta)
-    {
-        long shifted = unchecked(maxValue - delta);
-        if (((maxValue ^ delta) & (maxValue ^ shifted)) < 0)
-        {
-            return delta < 0 ? long.MaxValue : long.MinValue;
-        }
-
-        return shifted;
     }
 
     private static int FixedCardinality(SortedNumericEntry entry, DocValuesSkipperEntry skipperEntry)
@@ -1200,6 +1180,8 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
     private sealed class AnonymousDenseNumericDocValues4 : DenseNumericDocValues
     {
         private byte[] bulkBytes = new byte[0];
+        private Lucene.Util.LongValues decodedValues;
+
         public override long LongValue()
         {
             return mul * values[doc] + delta;
@@ -1225,7 +1207,27 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
         public override void RangeIntoBitSet(int fromDoc, int toDoc, long minValue, long maxValue, FixedBitSet bitSet, int offset)
         {
-            Lucene90DocValuesProducer.RangeGcdDeltaIntoBitSet(values, fromDoc, toDoc, minValue, maxValue, mul, delta, bitSet, offset);
+            if (CanTransformGcdBounds(minValue, maxValue, delta, entry.bitsPerValue))
+            {
+                Lucene90DocValuesProducer.RangeGcdDeltaIntoBitSet(values, fromDoc, toDoc, minValue, maxValue, mul, delta, entry.bitsPerValue, bitSet, offset);
+            }
+            else
+            {
+                if (decodedValues == null)
+                {
+                    decodedValues = new AnonymousLongValues5(values, mul, delta);
+                }
+
+                Lucene90DocValuesProducer.RangeIntoBitSet(decodedValues, fromDoc, toDoc, minValue, maxValue, bitSet, offset);
+            }
+        }
+
+        private sealed class AnonymousLongValues5(Lucene.Util.LongValues values, long mul, long delta) : Lucene.Util.LongValues
+        {
+            public override long Get(long index)
+            {
+                return mul * values.Get(index) + delta;
+            }
         }
 
         private readonly int maxDoc;
@@ -2524,9 +2526,9 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
             Lucene.Util.LongValues v;
             long lo, hi;
-            if (hasGcdEncoding)
+            if (hasGcdEncoding && CanTransformGcdBounds(minValue, maxValue, entry.minValue, entry.bitsPerValue))
             {
-                long[] bounds = TransformGcdBounds(minValue, maxValue, entry.gcd, entry.minValue);
+                long[] bounds = TransformGcdBounds(minValue, maxValue, entry.gcd, entry.minValue, entry.bitsPerValue);
                 if (bounds == null)
                 {
                     return;
@@ -2684,9 +2686,9 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
             Lucene.Util.LongValues v;
             long lo, hi;
-            if (hasGcdEncoding)
+            if (hasGcdEncoding && CanTransformGcdBounds(minValue, maxValue, entry.minValue, entry.bitsPerValue))
             {
-                long[] bounds = TransformGcdBounds(minValue, maxValue, entry.gcd, entry.minValue);
+                long[] bounds = TransformGcdBounds(minValue, maxValue, entry.gcd, entry.minValue, entry.bitsPerValue);
                 if (bounds == null)
                 {
                     set = false;

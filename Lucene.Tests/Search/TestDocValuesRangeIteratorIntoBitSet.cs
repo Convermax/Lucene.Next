@@ -1078,6 +1078,306 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
         }
     }
 
+    public virtual void TestGcdEncodingOverflow()
+    {
+        int numDocs = 300;
+        FixedBitSet expected = new FixedBitSet(numDocs);
+        expected.Set(2, 5);
+
+        using (Lucene.Store.Directory dir = NewDirectory())
+        {
+            WriteGcdEncoding64BitIndex(dir, numDocs);
+
+            using (DirectoryReader reader = DirectoryReader.Open(dir))
+            {
+                if (!(reader.Leaves().Count == 1))
+                    throw new InvalidOperationException("reader.Leaves().Count==1");
+                LeafReaderContext context = reader.Leaves().GetFirst();
+                FixedBitSet actualNumeric = new FixedBitSet(numDocs);
+                context.Reader().GetNumericDocValues("numeric").RangeIntoBitSet(0, numDocs, -1, 1, actualNumeric, 0);
+                AssertEquals(expected, actualNumeric);
+
+                FixedBitSet actualSortedNumeric = new FixedBitSet(numDocs);
+                context.Reader().GetSortedNumericDocValues("sorted_numeric").RangeIntoBitSet(0, numDocs, -1, 1, actualSortedNumeric, 0);
+                AssertEquals(expected, actualSortedNumeric);
+
+                FixedBitSet expectedSparse = new FixedBitSet(numDocs);
+                expectedSparse.Set(2);
+                expectedSparse.Set(4);
+                FixedBitSet actualSparseSortedNumeric = new FixedBitSet(numDocs);
+                context.Reader().GetSortedNumericDocValues("sparse_sorted_numeric").RangeIntoBitSet(0, numDocs, -1, 1, actualSparseSortedNumeric, 0);
+                AssertEquals(expectedSparse, actualSparseSortedNumeric);
+            }
+        }
+    }
+
+    // test bitsPerValue = 64
+    public virtual void TestGcdEncoding64BitOpenBounds()
+    {
+        int numDocs = 300;
+        using (Lucene.Store.Directory dir = NewDirectory())
+        {
+            WriteGcdEncoding64BitIndex(dir, numDocs);
+
+            using (DirectoryReader reader = DirectoryReader.Open(dir))
+            {
+                if (!(reader.Leaves().Count == 1))
+                    throw new InvalidOperationException("reader.Leaves().Count==1");
+                LeafReaderContext context = reader.Leaves().GetFirst();
+
+                // open low Bounds
+                FixedBitSet expectedOpenLower = new FixedBitSet(numDocs);
+                expectedOpenLower.Set(0);
+                expectedOpenLower.Set(2);
+                FixedBitSet actualNumericOpenLower = new FixedBitSet(numDocs);
+                context.Reader().GetNumericDocValues("numeric").RangeIntoBitSet(0, numDocs, long.MinValue, -1, actualNumericOpenLower, 0);
+                AssertEquals(expectedOpenLower, actualNumericOpenLower);
+
+                FixedBitSet actualSortedNumericOpenLower = new FixedBitSet(numDocs);
+                context.Reader().GetSortedNumericDocValues("sorted_numeric").RangeIntoBitSet(0, numDocs, long.MinValue, -1, actualSortedNumericOpenLower, 0);
+                AssertEquals(expectedOpenLower, actualSortedNumericOpenLower);
+
+                // open upper Bounds
+                FixedBitSet actualSparseSortedNumericOpenLower = new FixedBitSet(numDocs);
+                context.Reader().GetSortedNumericDocValues("sparse_sorted_numeric").RangeIntoBitSet(0, numDocs, long.MinValue, -1, actualSparseSortedNumericOpenLower, 0);
+                AssertEquals(expectedOpenLower, actualSparseSortedNumericOpenLower);
+
+                FixedBitSet expectedNumericOpenUpper = new FixedBitSet(numDocs);
+                expectedNumericOpenUpper.Set(1);
+                expectedNumericOpenUpper.Set(3, numDocs);
+                FixedBitSet actualNumericOpenUpper = new FixedBitSet(numDocs);
+                context.Reader().GetNumericDocValues("numeric").RangeIntoBitSet(0, numDocs, 0, long.MaxValue, actualNumericOpenUpper, 0);
+                AssertEquals(expectedNumericOpenUpper, actualNumericOpenUpper);
+
+                FixedBitSet expectedSortedNumericOpenUpper = new FixedBitSet(numDocs);
+                expectedSortedNumericOpenUpper.Set(0, numDocs);
+                FixedBitSet actualSortedNumericOpenUpper = new FixedBitSet(numDocs);
+                context.Reader().GetSortedNumericDocValues("sorted_numeric").RangeIntoBitSet(0, numDocs, 0, long.MaxValue, actualSortedNumericOpenUpper, 0);
+                AssertEquals(expectedSortedNumericOpenUpper, actualSortedNumericOpenUpper);
+
+                FixedBitSet expectedSparseSortedNumericOpenUpper = new FixedBitSet(numDocs);
+                for (int docID = 0; docID < numDocs; docID += 2)
+                {
+                    expectedSparseSortedNumericOpenUpper.Set(docID);
+                }
+
+                FixedBitSet actualSparseSortedNumericOpenUpper = new FixedBitSet(numDocs);
+                context.Reader().GetSortedNumericDocValues("sparse_sorted_numeric").RangeIntoBitSet(0, numDocs, 0, long.MaxValue, actualSparseSortedNumericOpenUpper, 0);
+                AssertEquals(expectedSparseSortedNumericOpenUpper, actualSparseSortedNumericOpenUpper);
+            }
+        }
+    }
+
+    // test bitsPerValue < 64
+    public virtual void TestGcdEncodingLessThan64BitOpenBounds()
+    {
+        int numDocs = 10;
+        using (Lucene.Store.Directory dir = NewDirectory())
+        {
+            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetCodec(new Lucene104Codec());
+            using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, iwc))
+            {
+                for (int docID = 0; docID < numDocs; docID++)
+                {
+                    long positiveValue = 2 + docID * 2;
+                    long negativeValue = -20 + docID * 2;
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    doc.Add(new NumericDocValuesField("positive", positiveValue));
+                    doc.Add(new NumericDocValuesField("negative", negativeValue));
+                    if (docID % 2 == 0)
+                    {
+                        doc.Add(new SortedNumericDocValuesField("sparse_positive", positiveValue));
+                        doc.Add(new SortedNumericDocValuesField("sparse_positive", positiveValue + 2));
+                        doc.Add(new SortedNumericDocValuesField("sparse_negative", negativeValue));
+                        doc.Add(new SortedNumericDocValuesField("sparse_negative", negativeValue + 2));
+                    }
+
+                    writer.AddDocument(doc);
+                }
+
+                writer.ForceMerge(1);
+            }
+
+            using (DirectoryReader reader = DirectoryReader.Open(dir))
+            {
+                LeafReaderContext context = reader.Leaves().GetFirst();
+
+                FixedBitSet expectedValues = new FixedBitSet(numDocs);
+                expectedValues.Set(0, 3);
+                FixedBitSet actualValues = new FixedBitSet(numDocs);
+                context.Reader().GetNumericDocValues("positive").RangeIntoBitSet(0, numDocs, long.MinValue, 6, actualValues, 0);
+                AssertEquals(expectedValues, actualValues);
+
+                expectedValues.Clear();
+                actualValues.Clear();
+                expectedValues.Set(7, 10);
+                context.Reader().GetNumericDocValues("negative").RangeIntoBitSet(0, numDocs, -6, long.MaxValue, actualValues, 0);
+                AssertEquals(expectedValues, actualValues);
+
+                expectedValues.Clear();
+                actualValues.Clear();
+                context.Reader().GetSortedNumericDocValues("sparse_positive").RangeIntoBitSet(0, numDocs, long.MinValue, long.MinValue + 500, actualValues, 0);
+                AssertEquals(0, actualValues.Cardinality());
+
+                expectedValues.Clear();
+                actualValues.Clear();
+                expectedValues.Set(0);
+                expectedValues.Set(2);
+                expectedValues.Set(4);
+                context.Reader().GetSortedNumericDocValues("sparse_positive").RangeIntoBitSet(0, numDocs, long.MinValue, 10, actualValues, 0);
+                AssertEquals(expectedValues, actualValues);
+
+                expectedValues.Clear();
+                actualValues.Clear();
+                expectedValues.Set(6);
+                expectedValues.Set(8);
+                context.Reader().GetSortedNumericDocValues("sparse_negative").RangeIntoBitSet(0, numDocs, -8, long.MaxValue, actualValues, 0);
+                AssertEquals(expectedValues, actualValues);
+            }
+        }
+    }
+
+    private void WriteGcdEncoding64BitIndex(Lucene.Store.Directory dir, int numDocs)
+    {
+        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetCodec(new Lucene104Codec());
+        using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, iwc))
+        {
+            for (int docID = 0; docID < numDocs; docID++)
+            {
+                long value = docID switch
+                {
+                    0 => long.MinValue,
+                    1 => long.MaxValue,
+                    2 => -1,
+                    3 => 0,
+                    4 => 1,
+                    _ => docID
+                };
+                Lucene.Document.Document doc = new Lucene.Document.Document();
+                doc.Add(new NumericDocValuesField("numeric", value));
+                doc.Add(new SortedNumericDocValuesField("sorted_numeric", value));
+                doc.Add(new SortedNumericDocValuesField("sorted_numeric", 1000 + docID));
+                if (docID % 2 == 0)
+                {
+                    doc.Add(new SortedNumericDocValuesField("sparse_sorted_numeric", value));
+                    doc.Add(new SortedNumericDocValuesField("sparse_sorted_numeric", 1000 + docID));
+                }
+
+                writer.AddDocument(doc);
+            }
+
+            writer.ForceMerge(1);
+        }
+    }
+
+    public virtual void TestGcdEncodingRangeIntoBitSetRandomized()
+    {
+        int numDocs = 512 + Random().NextInt(10000);
+        foreach (bool dense in new bool[] { true, false })
+        {
+            foreach (int valueCount in new int[] { 1, 2 })
+            {
+                foreach (bool includeExtremes in new bool[] { false, true })
+                {
+                    DoTestGcdEncodingRangeIntoBitSetRandomized(numDocs, dense, valueCount, includeExtremes);
+                }
+            }
+        }
+    }
+
+    private void DoTestGcdEncodingRangeIntoBitSetRandomized(int numDocs, bool dense, int valueCount, bool includeExtremes)
+    {
+        long gcd = Random().NextLong(2, 1000);
+        long delta = Random().NextLong(-1_000_000_000, 1_000_000_000);
+        long[] extremes = new long[] { long.MinValue, long.MinValue + 1, -1, 0, 1, long.MaxValue - 1, long.MaxValue };
+        using (Lucene.Store.Directory dir = NewDirectory())
+        {
+            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetCodec(new Lucene104Codec());
+            using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, iwc))
+            {
+                long[][] indexedValues = new long[numDocs][];
+                for (int doc = 0; doc < numDocs; doc++)
+                {
+                    Lucene.Document.Document document = new Lucene.Document.Document();
+                    if (dense || Random().NextBoolean())
+                    {
+                        indexedValues[doc] = new long[valueCount];
+                        for (int i = 0; i < valueCount; i++)
+                        {
+                            long value = delta + gcd * Random().NextInt(10_000);
+                            if (includeExtremes && Random().NextBoolean())
+                            {
+                                value = extremes[Random().NextInt(extremes.Length)];
+                            }
+
+                            indexedValues[doc][i] = value;
+                            document.Add(SortedNumericDocValuesField.IndexedField("sorted_numeric", value));
+                            if (i == 0)
+                            {
+                                document.Add(NumericDocValuesField.IndexedField("numeric", value));
+                            }
+                        }
+                    }
+
+                    writer.AddDocument(document);
+                }
+
+                writer.ForceMerge(1);
+                using (DirectoryReader reader = DirectoryReader.Open(writer))
+                {
+                    var leaf = reader.Leaves().GetFirst().Reader();
+                    IList<long[]> ranges = new List<long[]>(ListUtils.Of(new long[] { long.MinValue, long.MinValue }, new long[] { long.MaxValue, long.MaxValue }, new long[] { long.MinValue, long.MinValue + 1 }, new long[] { long.MaxValue - 1, long.MaxValue }, new long[] { long.MinValue, -1 }, new long[] { 1, long.MaxValue }, new long[] { long.MinValue, long.MaxValue }, new long[] { -1, 1 }));
+                    int numQueries = 30 + Random().NextInt(20);
+                    for (int query = 0; query < numQueries; query++)
+                    {
+                        long a = delta + Random().NextLong(10000 * gcd);
+                        long b = a + Random().NextInt(10000);
+                        ranges.Add(new long[] { Math.Min(a, b), Math.Max(a, b) });
+                    }
+
+                    foreach (long[] range in ranges)
+                    {
+                        long min = range[0];
+                        long max = range[1];
+                        int fromDoc = Random().NextInt(numDocs - 5);
+                        int toDoc = Random().NextInt(fromDoc + 1, numDocs);
+                        foreach (string field in new string[] { "numeric", "sorted_numeric" })
+                        {
+                            FixedBitSet expected = new FixedBitSet(toDoc - fromDoc);
+                            for (int doc = fromDoc; doc < toDoc; doc++)
+                            {
+                                if (indexedValues[doc] != null)
+                                {
+                                    int count = field.Equals("numeric") ? 1 : indexedValues[doc].Length;
+                                    for (int i = 0; i < count; i++)
+                                    {
+                                        long value = indexedValues[doc][i];
+                                        if (value >= min && value <= max)
+                                        {
+                                            expected.Set(doc - fromDoc);
+                                        }
+                                    }
+                                }
+                            }
+
+                            FixedBitSet actual = new FixedBitSet(toDoc - fromDoc);
+                            if (field.Equals("numeric"))
+                            {
+                                leaf.GetNumericDocValues(field).RangeIntoBitSet(fromDoc, toDoc, min, max, actual, fromDoc);
+                            }
+                            else
+                            {
+                                leaf.GetSortedNumericDocValues(field).RangeIntoBitSet(fromDoc, toDoc, min, max, actual, fromDoc);
+                            }
+
+                            AssertEquals(expected, actual);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     private static long[] RangeValues(int numDocs, Func<long, long> valueFunction)
     {
         long[] values = new long[numDocs];
