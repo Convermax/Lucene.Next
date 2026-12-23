@@ -166,7 +166,7 @@ public class Dictionary
     public Dictionary(System.IO.Stream affix, IList<System.IO.Stream> dictionaries, bool ignoreCase, SortingStrategy sortingStrategy)
     {
         this.ignoreCase = ignoreCase;
-        using (BufferedStream affixStream = new BufferedStream(affix, MAX_PROLOGUE_SCAN_WINDOW))
+        using (BufferedStream affixStream = new BufferedStream(new NonClosingStream(affix), MAX_PROLOGUE_SCAN_WINDOW))
         {
             // I assume we don't support other BOMs (utf16, etc.)? We trivially could,
             // by adding maybeConsume() with a proper bom... but I don't see hunspell repo to have
@@ -209,12 +209,25 @@ public class Dictionary
         }
     }
 
-    private sealed class AnonymousSystemIOBufferedStream : DummyBufferedStream
+    private sealed class NonClosingStream : Stream
     {
-        public AnonymousSystemIOBufferedStream(Stream @out, int size) : base(@out, size)
+        private readonly Stream inner;
+        public NonClosingStream(Stream inner)
         {
+            this.inner = inner;
         }
 
+        public override bool CanRead => inner.CanRead;
+        public override bool CanSeek => inner.CanSeek;
+        public override bool CanWrite => inner.CanWrite;
+        public override long Length => inner.Length;
+        public override long Position { get => inner.Position; set => inner.Position = value; }
+        public override void Flush() => inner.Flush();
+        public override int Read(byte[] buffer, int offset, int count) => inner.Read(buffer, offset, count);
+        public override int ReadByte() => inner.ReadByte();
+        public override long Seek(long offset, SeekOrigin origin) => inner.Seek(offset, origin);
+        public override void SetLength(long value) => inner.SetLength(value);
+        public override void Write(byte[] buffer, int offset, int count) => inner.Write(buffer, offset, count);
         protected override void Dispose(bool disposing)
         {
         }

@@ -64,6 +64,6 @@ public class EntrySuggestion
 
     internal virtual string InternalsToString()
     {
-        return "toEdit=" + toEdit + ", toAdd=" + toAdd + ", extra=" + extraGenerated;
+        return "toEdit=[" + string.Join(", ", toEdit) + "], toAdd=[" + string.Join(", ", toAdd) + "], extra=[" + string.Join(", ", extraGenerated) + "]";
     }
 }

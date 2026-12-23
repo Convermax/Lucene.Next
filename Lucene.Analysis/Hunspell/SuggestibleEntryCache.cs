@@ -97,7 +97,11 @@ internal class SuggestibleEntryCache
             meta[metaOffset] = (short)(forms.length);
             meta[metaOffset + 1] = rootCase;
             metaOffset += 2;
-            lowRoots.Append(entry.LowerCaseRoot());
+            ICharSequence lower = entry.LowerCaseRoot();
+            for (int i = 0, len = lower.Length; i < len; i++)
+            {
+                lowRoots.Append(lower.CharAt(i));
+            }
             if (HasUpperCase(rootCase))
             {
                 roots.Append(root.chars, root.offset, root.length);

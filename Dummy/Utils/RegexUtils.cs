@@ -24,11 +24,11 @@ public static class RegexUtils
     }
     public static bool Matches(this string val, string regex)
     {
-        return new Regex(regex).IsMatch(val);
+        return new Matcher(new Regex(regex), val).Matches();
     }
     public static bool Matches(this string regex, ICharSequence val)
     {
-        return new Regex(regex).IsMatch(val.ToString());
+        return new Matcher(new Regex(regex), val).Matches();
     }
     public static string Pattern(this Regex regex)
     {

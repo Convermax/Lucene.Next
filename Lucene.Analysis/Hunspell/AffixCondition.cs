@@ -135,7 +135,7 @@ public interface AffixCondition
 
             return RegexpCondition(kind, condition.Substring(0, split), conditionChars - strip.Length);
         }
-        catch (PatternSyntaxException _)
+        catch (Exception _) when (_ is PatternSyntaxException or RegexParseException)
         {
             return ALWAYS_FALSE;
         }

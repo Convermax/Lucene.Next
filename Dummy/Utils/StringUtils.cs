@@ -137,6 +137,6 @@ public static class StringUtils
     }
     public static string Name(this Encoding enc)
     {
-        return enc.EncodingName;
+        return enc.WebName.ToUpperInvariant();
     }
 }
