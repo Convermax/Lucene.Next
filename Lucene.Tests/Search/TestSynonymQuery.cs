@@ -194,8 +194,11 @@ public class TestSynonymQuery : LuceneTestCase
             AssertEquals(TotalHits.Relation.EQUAL_TO, topDocs.totalHits.relation);
             AssertEquals(22, topDocs.totalHits.value);
         }
-        else
+        else if (searcher.GetSlices().Length == 1)
         {
+            // The relation changes only once a single collector has counted more hits than the
+            // threshold. With several slices each collector may see too few hits for that, and the
+            // count then stays exact.
             AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.relation);
         }
 

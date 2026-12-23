@@ -288,7 +288,7 @@ b41bd6734c9	2026-12-07	core	3	22	ported		Fix tessellator failure when a hole's l
 28d9233c3e5	2026-12-08	core	0	1	ported		Re-enable TestScorerUtil#testLikelyImpactsEnum (#17043)
 ac84a915e73	2026-12-08	core	33	73	ported		SortingCodecReader: support copy() of its vector values (#16986)
 9f23857b438	2026-12-08	core	221	452	ported		Restore per-query LRUQueryCache callbacks (#17056) (#17138)
-5dd9c6535c6	2026-12-08	core	0	5	todo		Remove flaky assertion from TestSynonymQuery.testBoosts (#16870)
+5dd9c6535c6	2026-12-08	core	0	5	ported		Remove flaky assertion from TestSynonymQuery.testBoosts (#16870)
 aae5d67189d	2026-12-09	core	7	0	ported		Add next version constant (10.6.2).
 e6672d2327c	2026-12-09	core	0	8	todo		Fix testCleanUpDoesNotRaceWithCacheInserts to populate the cache (#17143)
 7d3ebe220f7	2026-12-10	core	7	0	ported		Check for vector values before trying to access them (#17120)
