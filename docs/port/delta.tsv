@@ -250,7 +250,7 @@ f1b0f8e7c68	2026-11-19	analysis/common,core	26	0	skipped	only Java build files a
 d3bdfddf35d	2026-11-22	core	4	0	ported		Use PriorityQueue#addAll instead of PriorityQueue#add. (#16851)
 262e019500e	2026-11-22	core	45	95	ported		Sort clustered values with fewer passes in LSBRadixSorter (#17045)
 8e4ee3d4138	2026-11-23	core	105	384	todo		fix long overflow in GCD-encoded DocValues range transform (#16896)
-8491fbdcaa7	2026-11-24	core,test-framework	0	477	todo		Add RandomLongValues distribution generator (#17065)
+8491fbdcaa7	2026-11-24	core,test-framework	0	477	ported		Add RandomLongValues distribution generator (#17065)
 f4fd551ca6d	2026-11-24	analysis/common,core,misc,queryparser,test-framework	64	12	todo		Fix stale names and examples in javadocs (#16949)
 c83d24b7b44	2026-11-25	codecs	34	123	ported		Fix int overflow bugs in FuzzySet sizing. (#17019)
 691f4adb27f	2026-11-25	core	2	31	ported		Fix PrefetchableUpdatableRandomVectorScorer to delegate bulkScore (#17067)
