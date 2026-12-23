@@ -340,7 +340,7 @@ public class RandomPostingsTester : DummyAssert
                 return -1;
             }
 
-            if (!(posUpto < freq))
+            if (Asserts.Enabled && !(posUpto < freq))
                 throw new InvalidOperationException("posUpto<freq");
             if (posUpto == 0 && random.NextBoolean())
             {

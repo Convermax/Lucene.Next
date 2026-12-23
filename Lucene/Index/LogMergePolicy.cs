@@ -153,7 +153,7 @@ public abstract class LogMergePolicy : MergePolicy
         if (calibrateSizeByDeletes)
         {
             int delCount = mergeContext.NumDeletesToMerge(info);
-            if (!(AssertDelCount(delCount, info)))
+            if (Asserts.Enabled && !(AssertDelCount(delCount, info)))
                 throw new InvalidOperationException("AssertDelCount(delCount,info)");
             return (info.info.MaxDoc() - (long)(delCount));
         }
@@ -336,7 +336,7 @@ public abstract class LogMergePolicy : MergePolicy
     /// </summary>
     public override Lucene.Index.MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos infos, int maxNumSegments, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
     {
-        if (!(maxNumSegments > 0))
+        if (Asserts.Enabled && !(maxNumSegments > 0))
             throw new InvalidOperationException("maxNumSegments>0");
         if (Verbose(mergeContext))
         {
@@ -430,13 +430,13 @@ public abstract class LogMergePolicy : MergePolicy
         int firstSegmentWithDeletions = -1;
         long mergeSize = 0;
         long mergeDocs = 0;
-        if (!(mergeContext != null))
+        if (Asserts.Enabled && !(mergeContext != null))
             throw new InvalidOperationException("mergeContext!=null");
         for (int i = 0; i < numSegments; i++)
         {
             SegmentCommitInfo info = segmentInfos.Info(i);
             int delCount = mergeContext.NumDeletesToMerge(info);
-            if (!(AssertDelCount(delCount, info)))
+            if (Asserts.Enabled && !(AssertDelCount(delCount, info)))
                 throw new InvalidOperationException("AssertDelCount(delCount,info)");
             if (delCount > 0)
             {
@@ -703,7 +703,7 @@ public abstract class LogMergePolicy : MergePolicy
                     for (int i = start; i < end; i++)
                     {
                         mergeInfos.Add(levels[i].info);
-                        if (!(infos.Contains(levels[i].info)))
+                        if (Asserts.Enabled && !(infos.Contains(levels[i].info)))
                             throw new InvalidOperationException("infos.Contains(levels[i].info)");
                     }
 

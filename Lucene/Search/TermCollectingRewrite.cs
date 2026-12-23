@@ -54,7 +54,7 @@ public abstract class TermCollectingRewrite<B> : MultiTermQuery.RewriteMethod
             }
 
             Lucene.Index.TermsEnum termsEnum = GetTermsEnum(query, terms, collector.attributes);
-            if (!(termsEnum != null))
+            if (Asserts.Enabled && !(termsEnum != null))
                 throw new InvalidOperationException("termsEnum!=null");
             if (termsEnum == TermsEnum.EMPTY)
                 continue;

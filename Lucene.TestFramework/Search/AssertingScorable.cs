@@ -31,7 +31,7 @@ public class AssertingScorable : FilterScorable
     {
         float score = @in.Score();
         // Note: score >= 0 returns false for NaN
-        if (!(score >= 0))
+        if (Asserts.Enabled && !(score >= 0))
             throw new InvalidOperationException("score=" + score + " for in=" + @in);
         return score;
     }

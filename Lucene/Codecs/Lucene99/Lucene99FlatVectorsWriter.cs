@@ -366,7 +366,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
             for (int doc = iterator.NextDoc(); doc != NO_MORE_DOCS; doc = iterator.NextDoc())
             {
                 int mappedDoc = docMap(doc);
-                if (!(mappedDoc != -1))
+                if (Asserts.Enabled && !(mappedDoc != -1))
                     throw new InvalidOperationException("source without deletions maps doc " + doc + " to -1");
                 docsWithField.Add(mappedDoc);
             }
@@ -426,7 +426,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
         {
             // write vector
             byte[] binaryValue = byteVectorValues.VectorValue(iter.Index());
-            if (!(binaryValue.Length == byteVectorValues.Dimension() * VectorEncoding.BYTE.ByteSize()))
+            if (Asserts.Enabled && !(binaryValue.Length == byteVectorValues.Dimension() * VectorEncoding.BYTE.ByteSize()))
                 throw new InvalidOperationException("binaryValue.length==byteVectorValues.Dimension()*VectorEncoding.BYTE.byteSize");
             output.WriteBytes(binaryValue, binaryValue.Length);
             docsWithField.Add(docV);
@@ -581,7 +581,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
                 throw new ArgumentException("VectorValuesField \"" + fieldInfo.name + "\" appears more than once in this document (only one value is allowed per field)");
             }
 
-            if (!(docID > lastDocID))
+            if (Asserts.Enabled && !(docID > lastDocID))
                 throw new InvalidOperationException("docID>lastDocID");
             T copy = CopyValue(vectorValue);
             docsWithField.Add(docID);
@@ -606,7 +606,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
                 throw new InvalidOperationException("already finished, cannot add more values");
             }
 
-            if (!(firstDocID > lastDocID))
+            if (Asserts.Enabled && !(firstDocID > lastDocID))
                 throw new InvalidOperationException("firstDocID>lastDocID");
             int count = values.Size();
             if (count == 0)

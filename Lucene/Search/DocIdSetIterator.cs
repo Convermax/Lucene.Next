@@ -69,7 +69,7 @@ public abstract class DocIdSetIterator
         internal RangeDocIdSetIterator(int minDoc, int maxDoc)
         {
             // advance relies on minDoc <= maxDoc for correctness
-            if (!(minDoc <= maxDoc))
+            if (Asserts.Enabled && !(minDoc <= maxDoc))
                 throw new InvalidOperationException("minDoc<=maxDoc");
             this.minDoc = minDoc;
             this.maxDoc = maxDoc;
@@ -105,7 +105,7 @@ public abstract class DocIdSetIterator
 
         public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
         {
-            if (!(offset <= doc))
+            if (Asserts.Enabled && !(offset <= doc))
                 throw new InvalidOperationException("offset<=doc");
             upTo = Math.Min(upTo, maxDoc);
             if (upTo > doc)
@@ -178,7 +178,7 @@ public abstract class DocIdSetIterator
     /// </summary>
     protected int SlowAdvance(int target)
     {
-        if (!(DocID() < target))
+        if (Asserts.Enabled && !(DocID() < target))
             throw new InvalidOperationException("DocID()<target");
         int doc;
         do
@@ -216,7 +216,7 @@ public abstract class DocIdSetIterator
     /// <remarks>@lucene.internal</remarks>
     public virtual void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
     {
-        if (!(offset <= DocID()))
+        if (Asserts.Enabled && !(offset <= DocID()))
             throw new InvalidOperationException("offset=" + offset + " docID()=" + DocID() + " upTo=" + upTo);
         for (int doc = DocID(); doc < upTo; doc = NextDoc())
         {

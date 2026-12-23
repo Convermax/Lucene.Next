@@ -42,13 +42,13 @@ public class BlockWriter
     protected BytesRef scratchBytesRef;
     public BlockWriter(Lucene.Store.IndexOutput blockOutput, int targetNumBlockLines, int deltaNumLines, BlockEncoder blockEncoder)
     {
-        if (!(blockOutput != null))
+        if (Asserts.Enabled && !(blockOutput != null))
             throw new InvalidOperationException("blockOutput!=null");
-        if (!(targetNumBlockLines > 0))
+        if (Asserts.Enabled && !(targetNumBlockLines > 0))
             throw new InvalidOperationException("targetNumBlockLines>0");
-        if (!(deltaNumLines >= 0))
+        if (Asserts.Enabled && !(deltaNumLines >= 0))
             throw new InvalidOperationException("deltaNumLines>=0");
-        if (!(deltaNumLines < targetNumBlockLines))
+        if (Asserts.Enabled && !(deltaNumLines < targetNumBlockLines))
             throw new InvalidOperationException("deltaNumLines<targetNumBlockLines");
         this.blockOutput = blockOutput;
         this.targetNumBlockLines = targetNumBlockLines;
@@ -96,9 +96,9 @@ public class BlockWriter
     /// <param name = "dictionaryBuilder">to which the block keys are added.</param>
     internal virtual void AddLine(BytesRef term, BlockTermState blockTermState, IndexDictionary.Builder dictionaryBuilder)
     {
-        if (!(term != null))
+        if (Asserts.Enabled && !(term != null))
             throw new InvalidOperationException("term!=null");
-        if (!(blockTermState != null))
+        if (Asserts.Enabled && !(blockTermState != null))
             throw new InvalidOperationException("blockTermState!=null");
         int mdpLength = TermBytes.ComputeMdpLength(lastTerm, term);
         blockLines.Add(new BlockLine(new TermBytes(mdpLength, term), blockTermState));
@@ -133,7 +133,7 @@ public class BlockWriter
     /// </summary>
     protected virtual void SplitAndWriteBlock(IndexDictionary.Builder dictionaryBuilder)
     {
-        if (!(!blockLines.IsEmpty()))
+        if (Asserts.Enabled && !(!blockLines.IsEmpty()))
             throw new InvalidOperationException("!blockLines.IsEmpty()");
         int numLines = blockLines.Count;
         if (numLines <= targetNumBlockLines - deltaNumLines)
@@ -144,7 +144,7 @@ public class BlockWriter
         }
 
         int deltaStart = numLines - deltaNumLines * 2;
-        if (!(deltaStart >= 1))
+        if (Asserts.Enabled && !(deltaStart >= 1))
             throw new InvalidOperationException("blockLines size: " + numLines);
         int minMdpLength = int.MaxValue;
         int minMdpEndIndex = 0;
@@ -220,7 +220,7 @@ public class BlockWriter
     /// </summary>
     protected virtual void UpdateFieldMetadata(long blockStartFP)
     {
-        if (!(fieldMetadata != null))
+        if (Asserts.Enabled && !(fieldMetadata != null))
             throw new InvalidOperationException("fieldMetadata!=null");
         if (fieldMetadata.GetFirstBlockStartFP() == -1)
         {
@@ -237,7 +237,7 @@ public class BlockWriter
 
     protected virtual void WriteBlockLine(bool isIncrementalEncodingSeed, BlockLine line, BlockLine previousLine)
     {
-        if (!(fieldMetadata != null))
+        if (Asserts.Enabled && !(fieldMetadata != null))
             throw new InvalidOperationException("fieldMetadata!=null");
         blockLineWriter.WriteLine(blockLinesWriteBuffer, line, previousLine, checked((int)termStatesWriteBuffer.Size()), isIncrementalEncodingSeed);
         blockLineWriter.WriteLineTermState(termStatesWriteBuffer, line, fieldMetadata.GetFieldInfo(), termStateSerializer);
@@ -250,14 +250,14 @@ public class BlockWriter
     /// </summary>
     protected virtual void AddBlockKey(IList<BlockLine> blockLines, IndexDictionary.Builder dictionaryBuilder)
     {
-        if (!(!blockLines.IsEmpty()))
+        if (Asserts.Enabled && !(!blockLines.IsEmpty()))
             throw new InvalidOperationException("!blockLines.IsEmpty()");
-        if (!(dictionaryBuilder != null))
+        if (Asserts.Enabled && !(dictionaryBuilder != null))
             throw new InvalidOperationException("dictionaryBuilder!=null");
         TermBytes firstTerm = blockLines[0].GetTermBytes();
-        if (!(firstTerm.GetTerm().offset == 0))
+        if (Asserts.Enabled && !(firstTerm.GetTerm().offset == 0))
             throw new InvalidOperationException("firstTerm.GetTerm().offset==0");
-        if (!(scratchBytesRef.offset == 0))
+        if (Asserts.Enabled && !(scratchBytesRef.offset == 0))
             throw new InvalidOperationException("scratchBytesRef.offset==0");
         scratchBytesRef.bytes = firstTerm.GetTerm().bytes;
         scratchBytesRef.length = firstTerm.GetMdpLength();

@@ -81,7 +81,7 @@ public class STBlockWriter : BlockWriter
 
     protected override void UpdateFieldMetadata(long blockStartFP)
     {
-        if (!(!fieldsInBlock.IsEmpty()))
+        if (Asserts.Enabled && !(!fieldsInBlock.IsEmpty()))
             throw new InvalidOperationException("!fieldsInBlock.IsEmpty()");
         foreach (FieldMetadata fieldMetadata in fieldsInBlock)
         {

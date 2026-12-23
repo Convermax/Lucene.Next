@@ -91,7 +91,7 @@ internal sealed class DocIdsWriter
             }
             else if (min2max <= (count << 4))
             {
-                if (!(min2max > count))
+                if (Asserts.Enabled && !(min2max > count))
                     throw new InvalidOperationException("min2max: " + min2max + ", count: " + count);
                 // Only trigger bitset optimization when max - min + 1 <= 16 * count in order to avoid
                 // expanding too much storage.
@@ -255,7 +255,7 @@ internal sealed class DocIdsWriter
         {
             int index = docIds[start + i] - offsetBits;
             int nextWordIndex = index >> 6;
-            if (!(currentWordIndex <= nextWordIndex))
+            if (Asserts.Enabled && !(currentWordIndex <= nextWordIndex))
                 throw new InvalidOperationException("currentWordIndex<=nextWordIndex");
             if (currentWordIndex < nextWordIndex)
             {
@@ -273,7 +273,7 @@ internal sealed class DocIdsWriter
         }
 
         @out.WriteLong(currentWord);
-        if (!(currentWordIndex + 1 == totalWordCount))
+        if (Asserts.Enabled && !(currentWordIndex + 1 == totalWordCount))
             throw new InvalidOperationException("currentWordIndex+1==totalWordCount");
     }
 
@@ -365,7 +365,7 @@ internal sealed class DocIdsWriter
             docIDs[pos++] = docId;
         }
 
-        if (!(pos == count))
+        if (Asserts.Enabled && !(pos == count))
             throw new InvalidOperationException("pos: " + pos + ", count: " + count);
     }
 
@@ -404,7 +404,7 @@ internal sealed class DocIdsWriter
 
     private static int FloorToMultipleOf16(int n)
     {
-        if (!(n >= 0))
+        if (Asserts.Enabled && !(n >= 0))
             throw new InvalidOperationException("n>=0");
         return unchecked((int)(n & 0xFFFFFFF0));
     }
@@ -462,7 +462,7 @@ internal sealed class DocIdsWriter
         {
             // Same format, but enabling the JVM to specialize the decoding logic for the default number
             // of points per node proved to help on benchmarks
-            if (!(FloorToMultipleOf16(quarter) == quarter))
+            if (Asserts.Enabled && !(FloorToMultipleOf16(quarter) == quarter))
                 throw new InvalidOperationException("We are relying on the fact that quarter of BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE" + " is a multiple of 16 to vectorize the decoding loop," + " please check performance issue if you want to break this assumption.");
             Decode24(docIDs, scratch, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE / 4, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE / 4 * 3);
         }

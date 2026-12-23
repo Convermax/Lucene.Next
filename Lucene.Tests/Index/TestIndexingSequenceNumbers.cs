@@ -487,7 +487,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
                     if (op.seqNo <= commitSeqNo && op.seqNo > seqNos[op.id])
                     {
                         seqNos[op.id] = op.seqNo;
-                        if (!(op.what == 0))
+                        if (Asserts.Enabled && !(op.what == 0))
                             throw new InvalidOperationException("op.what==0");
                         expectedThreadIDs[op.id] = threadID;
                     }
@@ -506,7 +506,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
                 TopDocs hits = s.Search(new TermQuery(new Term("id", "" + id)), 1);
                 NumericDocValues docValues = MultiDocValues.GetNumericValues(r, "thread");
                 // We pre-add all ids up front:
-                if (!(expectedThreadIDs[id] != -1))
+                if (Asserts.Enabled && !(expectedThreadIDs[id] != -1))
                     throw new InvalidOperationException("expectedThreadIDs[id]!=-1");
                 AssertEquals(1, hits.totalHits.value);
                 int hitDoc = hits.scoreDocs[0].doc;

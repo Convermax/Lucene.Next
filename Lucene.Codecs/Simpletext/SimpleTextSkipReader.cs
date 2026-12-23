@@ -56,7 +56,7 @@ internal class SimpleTextSkipReader : MultiLevelSkipListReader
 
         public override FreqAndNormBuffer GetImpacts(int level)
         {
-            if (!(level < this.pclass.numLevels))
+            if (Asserts.Enabled && !(level < this.pclass.numLevels))
                 throw new InvalidOperationException("level<numLevels");
             return this.pclass.perLevelImpacts[level];
         }

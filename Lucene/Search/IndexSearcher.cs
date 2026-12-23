@@ -156,7 +156,7 @@ public class IndexSearcher
     /// </remarks>
     public IndexSearcher(IndexReaderContext context, Executor executor)
     {
-        if (!(context.isTopLevel))
+        if (Asserts.Enabled && !(context.isTopLevel))
             throw new InvalidOperationException("IndexSearcher's ReaderContext must be topLevel for reader " + context.Reader());
         reader = context.Reader();
         this.taskExecutor = executor == null ? new TaskExecutor(WrapperUtils.Create((Runnable r)=>r())) : new TaskExecutor(executor);
@@ -306,7 +306,7 @@ public class IndexSearcher
         {
             if (ctx.Reader().MaxDoc() > maxDocsPerSlice)
             {
-                if (!(group == null))
+                if (Asserts.Enabled && !(group == null))
                     throw new InvalidOperationException("group==null");
                 groupedLeaves.Add(Collections.SingletonList(ctx));
             }
@@ -352,7 +352,7 @@ public class IndexSearcher
         {
             if (ctx.Reader().MaxDoc() > maxDocsPerSlice)
             {
-                if (!(group == null))
+                if (Asserts.Enabled && !(group == null))
                     throw new InvalidOperationException("group==null");
                 // if the segment does not fit in a single slice, we split it into maximum 5 partitions of
                 // equal size
@@ -727,7 +727,7 @@ public class IndexSearcher
         {
             // there are no segments, nothing to offload to the executor, but we do need to call reduce to
             // create some kind of empty result
-            if (!(leafContexts.IsEmpty()))
+            if (Asserts.Enabled && !(leafContexts.IsEmpty()))
                 throw new InvalidOperationException("leafContexts.IsEmpty()");
             return collectorManager.Reduce(Collections.SingletonList(firstCollector));
         }
@@ -1099,7 +1099,7 @@ public class IndexSearcher
         /// </summary>
         public static LeafReaderContextPartition CreateFromAndTo(LeafReaderContext ctx, int minDocId, int maxDocId)
         {
-            if (!(maxDocId != DocIdSetIterator.NO_MORE_DOCS))
+            if (Asserts.Enabled && !(maxDocId != DocIdSetIterator.NO_MORE_DOCS))
                 throw new InvalidOperationException("maxDocId!=DocIdSetIterator.NO_MORE_DOCS");
             return new LeafReaderContextPartition(ctx, minDocId, maxDocId, maxDocId - minDocId);
         }
@@ -1136,7 +1136,7 @@ public class IndexSearcher
     /// <remarks>@lucene.experimental</remarks>
     public virtual FieldStats FieldStats(string field)
     {
-        if (!(field != null))
+        if (Asserts.Enabled && !(field != null))
             throw new InvalidOperationException("field!=null");
         long docCount = 0;
         long sumTotalTermFreq = 0;

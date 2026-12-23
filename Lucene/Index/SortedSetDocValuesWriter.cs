@@ -64,7 +64,7 @@ internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
 
     public virtual void AddValue(int docID, BytesRef value)
     {
-        if (!(docID >= currentDoc))
+        if (Asserts.Enabled && !(docID >= currentDoc))
             throw new InvalidOperationException("docID>=currentDoc");
         if (value == null)
         {
@@ -103,7 +103,7 @@ internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
         while ((batchDocID = cursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
         {
             int docID = baseDocID + batchDocID;
-            if (!(docID >= currentDoc))
+            if (Asserts.Enabled && !(docID >= currentDoc))
                 throw new InvalidOperationException("docID>=currentDoc");
             if (docID != currentDoc)
             {
@@ -233,7 +233,7 @@ internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
     {
         if (finalOrds == null)
         {
-            if (!(finalOrdCounts == null && finalSortedValues == null && finalOrdMap == null))
+            if (Asserts.Enabled && !(finalOrdCounts == null && finalSortedValues == null && finalOrdMap == null))
                 throw new InvalidOperationException("finalOrdCounts==null&&finalSortedValues==null&&finalOrdMap==null");
             FinishCurrentDoc();
             int valueCount = hash.Size();
@@ -380,7 +380,7 @@ internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
             if (docID != NO_MORE_DOCS)
             {
                 ordCount = (int)(ordCountsIter.Next());
-                if (!(ordCount > 0))
+                if (Asserts.Enabled && !(ordCount > 0))
                     throw new InvalidOperationException("ordCount>0");
                 for (int i = 0; i < ordCount; i++)
                 {
@@ -436,7 +436,7 @@ internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
 
         public override BytesRef LookupOrd(long ord)
         {
-            if (!(ord >= 0 && ord < ordMap.Length))
+            if (Asserts.Enabled && !(ord >= 0 && ord < ordMap.Length))
                 throw new InvalidOperationException("ord=" + ord + " is out of bounds 0 .. " + (ordMap.Length - 1));
             hash.Get(sortedValues[checked((int)ord)], scratch);
             return scratch;
@@ -496,7 +496,7 @@ internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
 
         public override int DocValueCount()
         {
-            if (!(docID >= 0))
+            if (Asserts.Enabled && !(docID >= 0))
                 throw new InvalidOperationException("docID>=0");
             return count;
         }
@@ -518,7 +518,7 @@ internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
 
         private void InitCount()
         {
-            if (!(docID >= 0))
+            if (Asserts.Enabled && !(docID >= 0))
                 throw new InvalidOperationException("docID>=0");
             ordUpto = ords.offsets[docID] - 1;
             count = (int)(ords.docValueCounts[docID]);

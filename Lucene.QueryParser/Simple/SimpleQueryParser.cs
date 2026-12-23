@@ -202,7 +202,7 @@ public class SimpleQueryParser : QueryBuilder
 
     private void ConsumeSubQuery(State state)
     {
-        if (!((flags & PRECEDENCE_OPERATORS) != 0))
+        if (Asserts.Enabled && !((flags & PRECEDENCE_OPERATORS) != 0))
             throw new InvalidOperationException("(flags&PRECEDENCE_OPERATORS)!=0");
         int start = ++state.index;
         int precedence = 1;
@@ -271,7 +271,7 @@ public class SimpleQueryParser : QueryBuilder
 
     private void ConsumePhrase(State state)
     {
-        if (!((flags & PHRASE_OPERATOR) != 0))
+        if (Asserts.Enabled && !((flags & PHRASE_OPERATOR) != 0))
             throw new InvalidOperationException("(flags&PHRASE_OPERATOR)!=0");
         int start = ++state.index;
         int copied = 0;

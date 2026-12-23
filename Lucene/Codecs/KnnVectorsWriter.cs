@@ -117,7 +117,7 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
         for (int i = 0; i < mergeState.fieldInfos.Length; i++)
         {
             KnnVectorsReader reader = mergeState.knnVectorsReaders[i];
-            if (!(reader != null || mergeState.fieldInfos[i].HasVectorValues() == false))
+            if (Asserts.Enabled && !(reader != null || mergeState.fieldInfos[i].HasVectorValues() == false))
                 throw new InvalidOperationException("reader!=null||mergeState.fieldInfos[i].HasVectorValues()==false");
             if (reader != null)
             {
@@ -180,7 +180,7 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
         {
             this.values = values;
             this.iterator = values.GetEnumerator();
-            if (!(iterator.DocID() == -1))
+            if (Asserts.Enabled && !(iterator.DocID() == -1))
                 throw new InvalidOperationException("iterator.DocID()==-1");
         }
 
@@ -213,7 +213,7 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
         {
             this.values = values;
             this.iterator = values.GetEnumerator();
-            if (!(iterator.DocID() == -1))
+            if (Asserts.Enabled && !(iterator.DocID() == -1))
                 throw new InvalidOperationException("iterator.DocID()==-1");
         }
 
@@ -240,7 +240,7 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
         {
             this.values = values;
             iterator = values.GetEnumerator();
-            if (!(iterator.DocID() == -1))
+            if (Asserts.Enabled && !(iterator.DocID() == -1))
                 throw new InvalidOperationException("iterator.DocID()==-1");
         }
 
@@ -275,11 +275,11 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
         //       maybe we can do a further refactoring
         Objects.RequireNonNull(oldDocIds);
         Objects.RequireNonNull(sortMap);
-        if (!((old2NewOrd != null || new2OldOrd != null || newDocsWithField != null)))
+        if (Asserts.Enabled && !((old2NewOrd != null || new2OldOrd != null || newDocsWithField != null)))
             throw new InvalidOperationException("(old2NewOrd!=null||new2OldOrd!=null||newDocsWithField!=null)");
-        if (!((old2NewOrd == null || old2NewOrd.Length == oldDocIds.Cardinality())))
+        if (Asserts.Enabled && !((old2NewOrd == null || old2NewOrd.Length == oldDocIds.Cardinality())))
             throw new InvalidOperationException("(old2NewOrd==null||old2NewOrd.length==oldDocIds.Cardinality())");
-        if (!((new2OldOrd == null || new2OldOrd.Length == oldDocIds.Cardinality())))
+        if (Asserts.Enabled && !((new2OldOrd == null || new2OldOrd.Length == oldDocIds.Cardinality())))
             throw new InvalidOperationException("(new2OldOrd==null||new2OldOrd.length==oldDocIds.Cardinality())");
         IntIntHashMap newIdToOldOrd = new IntIntHashMap();
         DocIdSetIterator iterator = oldDocIds.GetEnumerator();
@@ -328,7 +328,7 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
 
         private static void ValidateFieldEncoding(FieldInfo fieldInfo, VectorEncoding expected)
         {
-            if (!(fieldInfo != null && fieldInfo.HasVectorValues()))
+            if (Asserts.Enabled && !(fieldInfo != null && fieldInfo.HasVectorValues()))
                 throw new InvalidOperationException("fieldInfo!=null&&fieldInfo.HasVectorValues()");
             VectorEncoding fieldEncoding = fieldInfo.GetVectorEncoding();
             if (fieldEncoding != expected)

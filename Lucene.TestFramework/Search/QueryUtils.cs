@@ -594,7 +594,7 @@ public class QueryUtils: DummyAssert
             else if (bulkScorer == null)
             {
                 // ensure scorer is exhausted (it just didnt return null)
-                if (!(scorer.GetEnumerator().NextDoc() == DocIdSetIterator.NO_MORE_DOCS))
+                if (Asserts.Enabled && !(scorer.GetEnumerator().NextDoc() == DocIdSetIterator.NO_MORE_DOCS))
                     throw new InvalidOperationException("scorer.GetEnumerator().NextDoc()==DocIdSetIterator.NO_MORE_DOCS");
                 continue;
             }
@@ -611,9 +611,9 @@ public class QueryUtils: DummyAssert
                 }
 
                 int next = bulkScorer.Score(new AnonymousLeafCollector(scorer, iterator, min, max), null, min, max);
-                if (!(max <= next))
+                if (Asserts.Enabled && !(max <= next))
                     throw new InvalidOperationException("max<=next");
-                if (!(next <= scorer.DocID()))
+                if (Asserts.Enabled && !(next <= scorer.DocID()))
                     throw new InvalidOperationException("next<=scorer.DocID()");
                 upTo = max;
                 if (scorer.DocID() == DocIdSetIterator.NO_MORE_DOCS)
@@ -648,9 +648,9 @@ public class QueryUtils: DummyAssert
 
         public void Collect(int doc)
         {
-            if (!(doc >= min))
+            if (Asserts.Enabled && !(doc >= min))
                 throw new InvalidOperationException("doc>=min");
-            if (!(doc < max))
+            if (Asserts.Enabled && !(doc < max))
                 throw new InvalidOperationException("doc<max");
             AssertEquals(scorer.DocID(), doc);
             AssertEquals(scorer.Score(), scorer2.Score(), 0.01F);
@@ -667,7 +667,7 @@ public class QueryUtils: DummyAssert
         public void Collect(int doc)
         {
             // no more matches
-            if (!(false))
+            if (Asserts.Enabled && !(false))
                 throw new InvalidOperationException("false");
         }
     }

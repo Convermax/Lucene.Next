@@ -800,7 +800,7 @@ public class TestWANDScorer : LuceneTestCase
         private readonly bool doBlocks;
         internal WANDScorerQuery(BooleanQuery query, bool doBlocks)
         {
-            if (!(query.Clauses().Count == query.GetClauses(Occur.SHOULD).Count))
+            if (Asserts.Enabled && !(query.Clauses().Count == query.GetClauses(Occur.SHOULD).Count))
                 throw new InvalidOperationException("This test utility query is only used to create WANDScorer for disjunctions.");
             this.query = query;
             this.doBlocks = doBlocks;

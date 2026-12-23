@@ -599,7 +599,7 @@ public sealed class CodecUtil
         IndexInput clone = input.Clone();
         clone.Seek(0);
         Lucene.Store.ChecksumIndexInput @in = new BufferedChecksumIndexInput(clone);
-        if (!(@in.GetFilePointer() == 0))
+        if (Asserts.Enabled && !(@in.GetFilePointer() == 0))
             throw new InvalidOperationException("@in.GetFilePointer()==0");
         long len = @in.Length();
         if (len < FooterLength())

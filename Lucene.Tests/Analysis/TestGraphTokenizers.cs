@@ -154,7 +154,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
                 offset = 2 * pos;
             }
 
-            if (!(maxPos <= pos))
+            if (Asserts.Enabled && !(maxPos <= pos))
                 throw new InvalidOperationException("input string mal-formed: posLength>1 tokens hang over the end");
         }
     }

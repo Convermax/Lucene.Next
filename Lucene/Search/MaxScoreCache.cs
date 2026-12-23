@@ -134,7 +134,7 @@ public sealed class MaxScoreCache
     /// </summary>
     private float GetMaxScoreForLevel(int level)
     {
-        if (!(level >= 0))
+        if (Asserts.Enabled && !(level >= 0))
             throw new InvalidOperationException("level must not be a negative integer; got " + level);
         Impacts impacts = impactsSource.GetImpacts();
         EnsureCacheSize(level + 1);

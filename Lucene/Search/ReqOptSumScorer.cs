@@ -41,9 +41,9 @@ internal class ReqOptSumScorer : Scorer
     /// <param name = "scoreMode">How the produced scorers will be consumed.</param>
     public ReqOptSumScorer(Scorer reqScorer, Scorer optScorer, ScoreMode scoreMode)
     {
-        if (!(reqScorer != null))
+        if (Asserts.Enabled && !(reqScorer != null))
             throw new InvalidOperationException("reqScorer!=null");
-        if (!(optScorer != null))
+        if (Asserts.Enabled && !(optScorer != null))
             throw new InvalidOperationException("optScorer!=null");
         this.reqScorer = reqScorer;
         this.optScorer = optScorer;

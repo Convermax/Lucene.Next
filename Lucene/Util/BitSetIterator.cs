@@ -29,7 +29,7 @@ public class BitSetIterator : AbstractDocIdSetIterator
         if (iterator is BitSetIterator bsi)
         {
             Lucene.Util.BitSet bits = bsi.bits;
-            if (!(bits != null))
+            if (Asserts.Enabled && !(bits != null))
                 throw new InvalidOperationException("bits!=null");
             if (clazz.IsInstance(bits))
             {
@@ -118,7 +118,7 @@ public class BitSetIterator : AbstractDocIdSetIterator
 
     public override int DocIDRunEnd()
     {
-        if (!(doc != NO_MORE_DOCS))
+        if (Asserts.Enabled && !(doc != NO_MORE_DOCS))
             throw new InvalidOperationException("doc!=NO_MORE_DOCS");
         // Called once per window by DenseConjunctionBulkScorer: resume from the known run end and
         // bound the scan, otherwise a long run is rescanned on every call, which is quadratic.

@@ -624,9 +624,9 @@ public interface IndexSorter
                 // The merge sort visits each segment in non-decreasing docID order (consecutive documents
                 // of the same block map to the same parent docID); we only ever scan forward, never seek,
                 // so reads stay sequential even for block-compressed formats.
-                if (!(docID >= lastDoc[readerIndex]))
+                if (Asserts.Enabled && !(docID >= lastDoc[readerIndex]))
                     throw new InvalidOperationException("out of order access: docID=" + docID + " < lastDoc=" + lastDoc[readerIndex]);
-                if (!((lastDoc[readerIndex] = docID) >= 0))
+                if (Asserts.Enabled && !((lastDoc[readerIndex] = docID) >= 0))
                     throw new InvalidOperationException("(lastDoc[readerIndex]=docID)>=0");
                 BinaryDocValues v = values[readerIndex];
                 int doc = v.DocID();

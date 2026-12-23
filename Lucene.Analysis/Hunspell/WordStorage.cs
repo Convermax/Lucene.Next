@@ -69,7 +69,7 @@ internal abstract class WordStorage
     {
         if (builder.hashTable.Length > 0)
         {
-            if (!(!builder.group.IsEmpty()))
+            if (Asserts.Enabled && !(!builder.group.IsEmpty()))
                 throw new InvalidOperationException("WordStorage builder should be only used once");
             builder.FlushGroup();
         }
@@ -82,7 +82,7 @@ internal abstract class WordStorage
 
     internal virtual IntsRef LookupWord(char[] word, int offset, int length)
     {
-        if (!(length > 0))
+        if (Asserts.Enabled && !(length > 0))
             throw new InvalidOperationException("length>0");
         int hash = Math.Abs(CharsRef.StringHashCode(word, offset, length) % hashTable.Length);
         int entryCode = hashTable[hash];
@@ -151,7 +151,7 @@ internal abstract class WordStorage
 
     internal virtual void ProcessAllWords(int minLength, int maxLength, bool suggestibleOnly, Action<FlyweightEntry> processor)
     {
-        if (!(minLength <= maxLength))
+        if (Asserts.Enabled && !(minLength <= maxLength))
             throw new InvalidOperationException("minLength<=maxLength");
         maxLength = Math.Min(maxEntryLength, maxLength);
         CharsRef chars = new CharsRef(maxLength);
@@ -333,7 +333,7 @@ internal abstract class WordStorage
                     for (int i = currentEntry.Length - 1; i >= commonPrefixLength; i--)
                     {
                         char c = (char)(@in.ReadVInt());
-                        if (!(c == currentEntry.CharAt(i)))
+                        if (Asserts.Enabled && !(c == currentEntry.CharAt(i)))
                             throw new InvalidOperationException("c==currentEntry.CharAt(i)");
                         pos -= @in.ReadVInt();
                         @in.SetPosition(pos);

@@ -3,4 +3,8 @@
     <!-- A member that was translated without "override" compiles, hides the inherited one, and is never called. -->
     <WarningsAsErrors>$(WarningsAsErrors);CS0114</WarningsAsErrors>
   </PropertyGroup>
+  <ItemGroup Condition="$(MSBuildProjectName.Contains('Test')) Or ($(MSBuildProjectName.EndsWith('-check')) And '$(MSBuildProjectName)' != 'speed-check')">
+    <!-- What -ea is to Java: tests run with the asserts of the library, production does not. See Asserts. -->
+    <RuntimeHostConfigurationOption Include="Lucene.Asserts" Value="true" />
+  </ItemGroup>
 </Project>

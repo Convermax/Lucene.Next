@@ -62,7 +62,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
         this.startSeqNo = startSeqNo;
         this.previousMaxSeqId = previousMaxSeqId;
         long value = previousMaxSeqId();
-        if (!(value <= startSeqNo))
+        if (Asserts.Enabled && !(value <= startSeqNo))
             throw new InvalidOperationException("illegal max sequence ID: " + value + " start was: " + startSeqNo);
         /*
          * we use a sentinel instance as our initial tail. No slice will ever try to
@@ -126,7 +126,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
          * competing updates wins!
          */
         slice.sliceTail = deleteNode;
-        if (!(slice.sliceHead != slice.sliceTail))
+        if (Asserts.Enabled && !(slice.sliceHead != slice.sliceTail))
             throw new InvalidOperationException("slice head and tail must differ after add");
         // TODO doing this each time is not necessary maybe
         TryApplyGlobalSlice();
@@ -237,7 +237,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
             }
             else
             {
-                if (!(AnyChanges() == false))
+                if (Asserts.Enabled && !(AnyChanges() == false))
                     throw new InvalidOperationException("we are closed but have changes");
                 return null;
             }
@@ -250,7 +250,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
 
     private FrozenBufferedUpdates FreezeGlobalBufferInternal(INode currentTail)
     {
-        if (!(globalBufferLock.IsHeldByCurrentThread()))
+        if (Asserts.Enabled && !(globalBufferLock.IsHeldByCurrentThread()))
             throw new InvalidOperationException("globalBufferLock.IsHeldByCurrentThread()");
         if (globalSlice.sliceTail != currentTail)
         {
@@ -337,7 +337,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
 
                 this.closed = true;
                 long seqNo = nextSeqNo.Get();
-                if (!(seqNo <= Volatile.Read(ref maxSeqNo)))
+                if (Asserts.Enabled && !(seqNo <= Volatile.Read(ref maxSeqNo)))
                     throw new InvalidOperationException("maxSeqNo must be greater or equal to " + seqNo + " but was " + Volatile.Read(ref maxSeqNo));
                 nextSeqNo.Set(Volatile.Read(ref maxSeqNo) + 1);
             }
@@ -356,7 +356,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
         internal INode sliceTail;
         internal DeleteSlice(INode currentTail)
         {
-            if (!(currentTail != null))
+            if (Asserts.Enabled && !(currentTail != null))
                 throw new InvalidOperationException("currentTail!=null");
             /*
              * Initially this is a 0 length slice pointing to the 'current' tail of
@@ -384,7 +384,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
             do
             {
                 current = current.next;
-                if (!(current != null))
+                if (Asserts.Enabled && !(current != null))
                     throw new InvalidOperationException("slice property violated between the head on the tail must not be a null node");
                 current.Apply(del, docIDUpto);
             }
@@ -634,7 +634,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
     public long GetNextSequenceNumber()
     {
         long seqNo = nextSeqNo.GetAndIncrement();
-        if (!(seqNo <= maxSeqNo))
+        if (Asserts.Enabled && !(seqNo <= maxSeqNo))
             throw new InvalidOperationException("seqNo=" + seqNo + " vs maxSeqNo=" + maxSeqNo);
         return seqNo;
     }
@@ -666,7 +666,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
         {
             // if we haven't advanced the seqNo make sure we fall back to the previous queue
             long value = previousMaxSeqId();
-            if (!(value < startSeqNo))
+            if (Asserts.Enabled && !(value < startSeqNo))
                 throw new InvalidOperationException("illegal max sequence ID: " + value + " start was: " + startSeqNo);
             return value;
         }

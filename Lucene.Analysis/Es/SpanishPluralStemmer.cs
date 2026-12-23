@@ -30,7 +30,7 @@ internal class SpanishPluralStemmer
     {
         CharArraySet invariantSet = new CharArraySet(invariantsList, true);
         invariants = CharArraySet.UnmodifiableSet(invariantSet);
-        if (!(invariants.Count() == invariantsList.Count()))
+        if (Asserts.Enabled && !(invariants.Count() == invariantsList.Count()))
             throw new InvalidOperationException("invariants.Count==invariantsList.Count");
         List<string> specialCasesList = DummyArrays.AsList("yoes", "noes", "sies", "clubes", "faralaes", "albalaes", "itemes", "albumes", "sandwiches", "relojes", "bojes", "contrarreloj", "carcajes");
         CharArraySet specialSet = new CharArraySet(specialCasesList, true);

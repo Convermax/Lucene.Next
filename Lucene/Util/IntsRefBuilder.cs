@@ -141,7 +141,7 @@ public class IntsRefBuilder
     /// </summary>
     public virtual IntsRef Get()
     {
-        if (!(@ref.offset == 0))
+        if (Asserts.Enabled && !(@ref.offset == 0))
             throw new InvalidOperationException("Modifying the offset of the returned ref is illegal");
         return @ref;
     }

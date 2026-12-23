@@ -225,7 +225,7 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.Positio
         {
             base.Reset();
             // forwardCount naturally resets after it runs:
-            if (!(forwardCount == 0))
+            if (Asserts.Enabled && !(forwardCount == 0))
                 throw new InvalidOperationException("pos=" + GetPos() + " forwardCount=" + forwardCount);
         }
 
@@ -319,7 +319,7 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.Positio
 
         private void SetupRoot(int baseOffset, int lastOffset)
         {
-            if (!(baseOffset <= lastOffset))
+            if (Asserts.Enabled && !(baseOffset <= lastOffset))
                 throw new InvalidOperationException("baseOffset<=lastOffset");
             int size = lastOffset - baseOffset + 1;
             if (rootCapacity < size)
@@ -378,13 +378,13 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.Positio
                 DummySystem.@out.Printf("DEBUG: addNode: dicType=%s, wordID=%d, left=%d, right=%d, str=%s\n", dicType.ToString(), wordID, left, right, left == -1 ? "BOS" : right == -1 ? "EOS" : new string (fragment, left, right - left));
             }
 
-            if (!(nodeCount < capacity))
+            if (Asserts.Enabled && !(nodeCount < capacity))
                 throw new InvalidOperationException("nodeCount<capacity");
-            if (!(left == -1 || right == -1 || left < right))
+            if (Asserts.Enabled && !(left == -1 || right == -1 || left < right))
                 throw new InvalidOperationException("left==-1||right==-1||left<right");
-            if (!(left == -1 || (0 <= left && left < rootSize)))
+            if (Asserts.Enabled && !(left == -1 || (0 <= left && left < rootSize)))
                 throw new InvalidOperationException("left==-1||(0<=left&&left<rootSize)");
-            if (!(right == -1 || (0 <= right && right < rootSize)))
+            if (Asserts.Enabled && !(right == -1 || (0 <= right && right < rootSize)))
                 throw new InvalidOperationException("right==-1||(0<=right&&right<rootSize)");
             int node = nodeCount++;
             if (VERBOSE)
@@ -457,7 +457,7 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.Positio
 
         internal void Setup(char[] fragment, EnumMap<TokenType, Dictionary<U>> dictionaryMap, WrappedPositionArray<PositionNBest> positions, int prevOffset, int endOffset, bool useEOS)
         {
-            if (!(positions[prevOffset].GetCount() == 1))
+            if (Asserts.Enabled && !(positions[prevOffset].GetCount() == 1))
                 throw new InvalidOperationException("positions[prevOffset].GetCount()==1");
             if (VERBOSE)
             {
@@ -475,14 +475,14 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.Positio
             Position first = positions[prevOffset];
             if (AddNode(first.GetBackType(0), first.GetBackID(0), -1, 0) != 0)
             {
-                if (!(false))
+                if (Asserts.Enabled && !(false))
                     throw new InvalidOperationException("false");
             }
 
             // EOS = 1
             if (AddNode(TokenType.KNOWN, -1, endOffset - rootBase, -1) != 1)
             {
-                if (!(false))
+                if (Asserts.Enabled && !(false))
                     throw new InvalidOperationException("false");
             }
 
@@ -550,7 +550,7 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.Positio
                             }
                         }
 
-                        if (!(0 <= leastNode))
+                        if (Asserts.Enabled && !(0 <= leastNode))
                             throw new InvalidOperationException("0<=leastNode");
                         nodeLeftNode[node] = leastNode;
                         nodeLeftCost[node] = leastCost;
@@ -586,7 +586,7 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.Positio
                             }
                         }
 
-                        if (!(0 <= leastNode))
+                        if (Asserts.Enabled && !(0 <= leastNode))
                             throw new InvalidOperationException("0<=leastNode");
                         nodeRightNode[node] = leastNode;
                         nodeRightCost[node] = leastCost;

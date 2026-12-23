@@ -176,7 +176,7 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
             CheckBooleanQueryBoosts((BooleanQuery)(q1));
             CheckBooleanQueryBoosts((BooleanQuery)(q2));
             CheckBooleanQueryBoosts((BooleanQuery)(q3));
-            if (!(false))
+            if (Asserts.Enabled && !(false))
                 throw new InvalidOperationException("false");
         }
     }

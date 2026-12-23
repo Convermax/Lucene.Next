@@ -167,7 +167,7 @@ public class Stats
 
         endBlockCount++;
         long otherBytes = frame.fpEnd - frame.fp - frame.totalSuffixBytes - frame.statsReader.Length();
-        if (!(otherBytes > 0))
+        if (Asserts.Enabled && !(otherBytes > 0))
             throw new InvalidOperationException("otherBytes=" + otherBytes + " frame.fp=" + frame.fp + " frame.fpEnd=" + frame.fpEnd);
         totalBlockOtherBytes += otherBytes;
     }
@@ -179,11 +179,11 @@ public class Stats
 
     internal virtual void Finish()
     {
-        if (!(startBlockCount == endBlockCount))
+        if (Asserts.Enabled && !(startBlockCount == endBlockCount))
             throw new InvalidOperationException("startBlockCount=" + startBlockCount + " endBlockCount=" + endBlockCount);
-        if (!(totalBlockCount == floorSubBlockCount + nonFloorBlockCount))
+        if (Asserts.Enabled && !(totalBlockCount == floorSubBlockCount + nonFloorBlockCount))
             throw new InvalidOperationException("floorSubBlockCount=" + floorSubBlockCount + " nonFloorBlockCount=" + nonFloorBlockCount + " totalBlockCount=" + totalBlockCount);
-        if (!(totalBlockCount == mixedBlockCount + termsOnlyBlockCount + subBlocksOnlyBlockCount))
+        if (Asserts.Enabled && !(totalBlockCount == mixedBlockCount + termsOnlyBlockCount + subBlocksOnlyBlockCount))
             throw new InvalidOperationException("totalBlockCount=" + totalBlockCount + " mixedBlockCount=" + mixedBlockCount + " subBlocksOnlyBlockCount=" + subBlocksOnlyBlockCount + " termsOnlyBlockCount=" + termsOnlyBlockCount);
     }
 
@@ -241,7 +241,7 @@ public class Stats
                 }
             }
 
-            if (!(totalBlockCount == total))
+            if (Asserts.Enabled && !(totalBlockCount == total))
                 throw new InvalidOperationException("totalBlockCount==total");
         }
 

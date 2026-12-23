@@ -907,7 +907,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
 
     internal static int CalculateCentroid(MergeState mergeState, FieldInfo fieldInfo, float[] centroid, TaskExecutor executor, int workers)
     {
-        if (!(fieldInfo.GetVectorEncoding().IsFloatingPoint()))
+        if (Asserts.Enabled && !(fieldInfo.GetVectorEncoding().IsFloatingPoint()))
             throw new InvalidOperationException("fieldInfo.GetVectorEncoding().IsFloatingPoint()");
         // clear out the centroid
         DummyArrays.Fill(centroid, 0);
@@ -987,7 +987,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
             live = NextLiveOrds(iterator, liveDocs, ords);
             IORangeConsumer sumChunk = (task, from, to) =>
             {
-                if (!(from % CENTROID_CHUNK_SIZE == 0 && to - from <= CENTROID_CHUNK_SIZE))
+                if (Asserts.Enabled && !(from % CENTROID_CHUNK_SIZE == 0 && to - from <= CENTROID_CHUNK_SIZE))
                     throw new InvalidOperationException("from%CENTROID_CHUNK_SIZE==0&&to-from<=CENTROID_CHUNK_SIZE");
                 double[] chunkSum = chunkSums[from / CENTROID_CHUNK_SIZE];
                 DummyArrays.Fill(chunkSum, 0);
@@ -1145,7 +1145,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
                 return;
             }
 
-            if (!(flatFieldVectorsWriter.IsFinished()))
+            if (Asserts.Enabled && !(flatFieldVectorsWriter.IsFinished()))
                 throw new InvalidOperationException("flatFieldVectorsWriter.IsFinished()");
             finished = true;
         }

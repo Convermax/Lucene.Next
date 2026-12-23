@@ -124,7 +124,7 @@ internal class SimpleTextFieldsWriter : FieldsConsumer
                 competitiveImpactAccumulator.Clear();
                 lastDocFilePointer = -1;
                 postingsEnum = termsEnum.Postings(postingsEnum, flags);
-                if (!(postingsEnum != null))
+                if (Asserts.Enabled && !(postingsEnum != null))
                     throw new InvalidOperationException("termsEnum=" + termsEnum + " hasPos=" + hasPositions + " flags=" + flags);
                 bool wroteTerm = false;
                 // for each doc in field+term
@@ -185,9 +185,9 @@ internal class SimpleTextFieldsWriter : FieldsConsumer
                                 {
                                     int startOffset = postingsEnum.StartOffset();
                                     int endOffset = postingsEnum.EndOffset();
-                                    if (!(endOffset >= startOffset))
+                                    if (Asserts.Enabled && !(endOffset >= startOffset))
                                         throw new InvalidOperationException("endOffset>=startOffset");
-                                    if (!(startOffset >= lastStartOffset))
+                                    if (Asserts.Enabled && !(startOffset >= lastStartOffset))
                                         throw new InvalidOperationException("startOffset=" + startOffset + " lastStartOffset=" + lastStartOffset);
                                     lastStartOffset = startOffset;
                                     Write(START_OFFSET);
@@ -201,7 +201,7 @@ internal class SimpleTextFieldsWriter : FieldsConsumer
                                 BytesRef payload = postingsEnum.GetPayload();
                                 if (payload != null && payload.length > 0)
                                 {
-                                    if (!(payload.length != 0))
+                                    if (Asserts.Enabled && !(payload.length != 0))
                                         throw new InvalidOperationException("payload.length!=0");
                                     Write(PAYLOAD);
                                     Write(payload);

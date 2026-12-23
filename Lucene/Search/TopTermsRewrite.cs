@@ -88,7 +88,7 @@ public abstract class TopTermsRewrite<B> : TermCollectingRewrite<B>, TopTermsRew
         public override void SetNextEnum(Lucene.Index.TermsEnum termsEnum)
         {
             this.termsEnum = termsEnum;
-            if (!(CompareToLastTerm(null)))
+            if (Asserts.Enabled && !(CompareToLastTerm(null)))
                 throw new InvalidOperationException("CompareToLastTerm(null)");
             // lazy init the initial ScoreTerm because comparator is not known on ctor:
             if (st == null)
@@ -121,7 +121,7 @@ public abstract class TopTermsRewrite<B> : TermCollectingRewrite<B>, TopTermsRew
             }
             else
             {
-                if (!(lastTerm.Get().CompareTo(t) < 0))
+                if (Asserts.Enabled && !(lastTerm.Get().CompareTo(t) < 0))
                     throw new InvalidOperationException("lastTerm=" + lastTerm + " t=" + t);
                 lastTerm.CopyBytes(t);
             }
@@ -134,7 +134,7 @@ public abstract class TopTermsRewrite<B> : TermCollectingRewrite<B>, TopTermsRew
             float boost = boostAtt.GetBoost();
             // make sure within a single seg we always collect
             // terms in order
-            if (!(CompareToLastTerm(bytes)))
+            if (Asserts.Enabled && !(CompareToLastTerm(bytes)))
                 throw new InvalidOperationException("CompareToLastTerm(bytes)");
             // System.out.println("TTR.collect term=" + bytes.utf8ToString() + " boost=" + boost + "
             // ord=" + readerContext.ord);
@@ -150,12 +150,12 @@ public abstract class TopTermsRewrite<B> : TermCollectingRewrite<B>, TopTermsRew
 
             ScoreTerm? t = visitedTerms.GetValueOrDefaultNullable(bytes);
             TermState state = termsEnum.TermState();
-            if (!(state != null))
+            if (Asserts.Enabled && !(state != null))
                 throw new InvalidOperationException("state!=null");
             if (t != null)
             {
                 // if the term is already in the PQ, only update docFreq of term in PQ
-                if (!(t.boost == boost))
+                if (Asserts.Enabled && !(t.boost == boost))
                     throw new InvalidOperationException("boost should be equal in all segment TermsEnums");
                 t.termState.Register(state, readerContext.ord, termsEnum.DocFreq(), termsEnum.TotalTermFreq());
             }
@@ -165,7 +165,7 @@ public abstract class TopTermsRewrite<B> : TermCollectingRewrite<B>, TopTermsRew
                 st.bytes.CopyBytes(bytes);
                 st.boost = boost;
                 visitedTerms.Put(st.bytes.Get(), st);
-                if (!(st.termState.DocFreq() == 0))
+                if (Asserts.Enabled && !(st.termState.DocFreq() == 0))
                     throw new InvalidOperationException("st.termState.DocFreq()==0");
                 st.termState.Register(state, readerContext.ord, termsEnum.DocFreq(), termsEnum.TotalTermFreq());
                 stQueue.Offer(st);
@@ -182,7 +182,7 @@ public abstract class TopTermsRewrite<B> : TermCollectingRewrite<B>, TopTermsRew
                     st = new ScoreTerm(new TermStates(topReaderContext));
                 }
 
-                if (!(stQueue.Count() <= maxSize))
+                if (Asserts.Enabled && !(stQueue.Count() <= maxSize))
                     throw new InvalidOperationException("the PQ size must be limited to maxSize");
                 // set maxBoostAtt with values to help FuzzyTermsEnum to optimize
                 if (stQueue.Count() == maxSize)

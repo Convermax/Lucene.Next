@@ -202,7 +202,7 @@ public sealed class SetupAndRestoreStaticEnv : BeforeAfterCallback
         }
         else
         {
-            if (!(false))
+            if (Asserts.Enabled && !(false))
                 throw new InvalidOperationException("false");
         }
 

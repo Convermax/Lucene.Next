@@ -77,7 +77,7 @@ public sealed class DenseLiveDocs : LiveDocs
                 throw new ArgumentException("deletedCount=" + count + " is outside valid range [0, " + maxDoc + "]");
             }
 
-            if (!(count == (maxDoc - liveDocs.Cardinality())))
+            if (Asserts.Enabled && !(count == (maxDoc - liveDocs.Cardinality())))
                 throw new InvalidOperationException("deletedCount=" + count + " does not match maxDoc - liveDocs.cardinality()=" + (maxDoc - liveDocs.Cardinality()));
             return new DenseLiveDocs(liveDocs, maxDoc, count);
         }
@@ -85,7 +85,7 @@ public sealed class DenseLiveDocs : LiveDocs
 
     private DenseLiveDocs(FixedBitSet liveDocs, int maxDoc, int deletedCount)
     {
-        if (!(liveDocs.Length() >= maxDoc))
+        if (Asserts.Enabled && !(liveDocs.Length() >= maxDoc))
             throw new InvalidOperationException("liveDocs.Length()>=maxDoc");
         this.maxDoc = maxDoc;
         this.liveDocs = liveDocs;

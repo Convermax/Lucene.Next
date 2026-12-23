@@ -37,7 +37,7 @@ public class BinaryRangeDocValues : BinaryDocValues
     /// <param name = "numBytesPerDimension">size of each dimension (2 * encoded value size)</param>
     public BinaryRangeDocValues(BinaryDocValues @in, int numDims, int numBytesPerDimension)
     {
-        if (!(@in != null))
+        if (Asserts.Enabled && !(@in != null))
             throw new InvalidOperationException("@in!=null");
         this.@in = @in;
         this.numBytesPerDimension = numBytesPerDimension;

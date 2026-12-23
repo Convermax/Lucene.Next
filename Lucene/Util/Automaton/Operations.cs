@@ -498,7 +498,7 @@ public sealed class Operations
         System.BitSet liveStates = GetLiveStates(a);
         int numLive = liveStates.Cardinality();
         int numStates = a.GetNumStates();
-        if (!(numLive <= numStates))
+        if (Asserts.Enabled && !(numLive <= numStates))
             throw new InvalidOperationException("numLive=" + numLive + " numStates=" + numStates + " " + liveStates);
         return numLive < numStates;
     }
@@ -667,7 +667,7 @@ public sealed class Operations
                 if (count == HASHMAP_CUTOVER)
                 {
                     // switch to HashMap on the fly
-                    if (!(map.Count() == 0))
+                    if (Asserts.Enabled && !(map.Count() == 0))
                         throw new InvalidOperationException("map.Count==0");
                     for (int i = 0; i < count; i++)
                     {
@@ -814,7 +814,7 @@ public sealed class Operations
                 int point = points.points[i].point;
                 if (statesSet.Size() > 0)
                 {
-                    if (!(lastPoint != -1))
+                    if (Asserts.Enabled && !(lastPoint != -1))
                         throw new InvalidOperationException("lastPoint!=-1");
                     bool res = newstate.TryGetValue(statesSet, out int q);
                     if (!res)
@@ -828,7 +828,7 @@ public sealed class Operations
                     }
                     else
                     {
-                        if (!((accCount > 0 ? true : false) == b.IsAccept(q)))
+                        if (Asserts.Enabled && !((accCount > 0 ? true : false) == b.IsAccept(q)))
                             throw new InvalidOperationException("accCount=" + accCount + " vs existing accept=" + b.IsAccept(q) + " states=" + statesSet);
                     }
 
@@ -863,12 +863,12 @@ public sealed class Operations
             }
 
             points.Reset();
-            if (!(statesSet.Size() == 0))
+            if (Asserts.Enabled && !(statesSet.Size() == 0))
                 throw new InvalidOperationException("size=" + statesSet.Size());
         }
 
         Lucene.Util.Automaton.Automaton result = b.Finish();
-        if (!(result.IsDeterministic()))
+        if (Asserts.Enabled && !(result.IsDeterministic()))
             throw new InvalidOperationException("result.IsDeterministic()");
         return result;
     }
@@ -989,7 +989,7 @@ public sealed class Operations
     /// </summary>
     public static bool Run(Lucene.Util.Automaton.Automaton a, string s)
     {
-        if (!(a.IsDeterministic()))
+        if (Asserts.Enabled && !(a.IsDeterministic()))
             throw new InvalidOperationException("a.IsDeterministic()");
         int state = 0;
         for (int i = 0, cp = 0; i < s.Length; i += Character.CharCount(cp))
@@ -1016,7 +1016,7 @@ public sealed class Operations
     /// </summary>
     public static bool Run(Lucene.Util.Automaton.Automaton a, IntsRef s)
     {
-        if (!(a.IsDeterministic()))
+        if (Asserts.Enabled && !(a.IsDeterministic()))
             throw new InvalidOperationException("a.IsDeterministic()");
         int state = 0;
         for (int i = 0; i < s.length; i++)
@@ -1176,7 +1176,7 @@ public sealed class Operations
         }
 
         result.FinishState();
-        if (!(HasDeadStates(result) == false))
+        if (Asserts.Enabled && !(HasDeadStates(result) == false))
             throw new InvalidOperationException("HasDeadStates(result)==false");
         return result;
     }
@@ -1329,7 +1329,7 @@ public sealed class Operations
                     }
                 }
 
-                if (!(label != -1))
+                if (Asserts.Enabled && !(label != -1))
                     throw new InvalidOperationException("we should not get here since we checked no dead-end states up front!?");
                 // add the label to the prefix
                 builder.AppendCodePoint(label);

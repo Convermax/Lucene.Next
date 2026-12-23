@@ -75,7 +75,7 @@ public class SimpleMergedSegmentWarmer /*: Lucene.Index.IndexWriter.IndexReaderW
                     case DocValuesType.NONE:
                     default:
                         // unknown dv type
-                        if (!(false))
+                        if (Asserts.Enabled && !(false))
                             throw new InvalidOperationException("false");
                         break;
                 }

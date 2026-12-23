@@ -204,7 +204,7 @@ internal sealed class BinaryColumnAdapter : ColumnFieldAdapter
 
     private string DecodedString()
     {
-        if (!(cursor != null))
+        if (Asserts.Enabled && !(cursor != null))
             throw new InvalidOperationException("decodedString() unreachable in token-stream mode");
         if (cachedString == null)
         {
@@ -243,7 +243,7 @@ internal sealed class BinaryColumnAdapter : ColumnFieldAdapter
             return null;
         }
 
-        if (!(cursor != null))
+        if (Asserts.Enabled && !(cursor != null))
             throw new InvalidOperationException("storedValue() unreachable in token-stream mode");
         switch (storedType)
         {

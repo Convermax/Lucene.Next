@@ -415,7 +415,7 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
                             break;
                         }
 
-                        if (!(bloomFilters.ContainsKey(fieldInfo) == false))
+                        if (Asserts.Enabled && !(bloomFilters.ContainsKey(fieldInfo) == false))
                             throw new InvalidOperationException("bloomFilters.ContainsKey(fieldInfo)==false");
                         bloomFilters.Put(fieldInfo, bloomFilter);
                     }

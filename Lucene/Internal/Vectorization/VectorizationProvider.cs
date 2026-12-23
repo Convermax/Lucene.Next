@@ -120,7 +120,7 @@ public abstract class VectorizationProvider
         return Vector.IsHardwareAccelerated ? new SimdVectorizationProvider() : new DefaultVectorizationProvider();
 /*
         int runtimeVersion = System.Environment.Version.Major;
-        if (!(runtimeVersion >= 25))
+        if (Asserts.Enabled && !(runtimeVersion >= 25))
             throw new InvalidOperationException("runtimeVersion>=25");
         if (runtimeVersion <= UPPER_JAVA_FEATURE_VERSION)
         {

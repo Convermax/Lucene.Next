@@ -438,9 +438,9 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
          System.out.println("  term=" + new String(savedTermBuffer, startPart, endPart-startPart));
          }
          */
-        if (!(endPos > startPos))
+        if (Asserts.Enabled && !(endPos > startPos))
             throw new InvalidOperationException("startPos=" + startPos + " endPos=" + endPos);
-        if (!(endPart > startPart || (endPart == 0 && startPart == 0 && savedTermLength == 0)))
+        if (Asserts.Enabled && !(endPart > startPart || (endPart == 0 && startPart == 0 && savedTermLength == 0)))
             throw new InvalidOperationException("startPart=" + startPart + " endPart=" + endPart);
         if ((bufferedLen + 1) * 4 > bufferedParts.Length)
         {

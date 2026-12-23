@@ -67,7 +67,7 @@ public sealed class Util
     public static T Get<T>(FST<T> fst, BytesRef input)
         where T : class
     {
-        if (!(fst.metadata.inputType == FST.INPUT_TYPE.BYTE1))
+        if (Asserts.Enabled && !(fst.metadata.inputType == FST.INPUT_TYPE.BYTE1))
             throw new InvalidOperationException("fst.metadata.inputType==FST.INPUT_TYPE.BYTE1");
         FST.BytesReader fstReader = fst.GetBytesReader();
         // TODO: would be nice not to alloc this on every lookup
@@ -195,7 +195,7 @@ public sealed class Util
         // If back plus this arc is competitive then add to queue:
         protected virtual void AddIfCompetitive(FSTPath<T> path)
         {
-            if (!(queue != null))
+            if (Asserts.Enabled && !(queue != null))
                 throw new InvalidOperationException("queue!=null");
             T output = fst.outputs.Add(path.output, path.arc.Output());
             if (queue.Count() == maxQueueDepth)
@@ -214,7 +214,7 @@ public sealed class Util
                     int cmp = bottom.input.Get().CompareTo(path.input.Get());
                     path.input.SetLength(path.input.Length() - 1);
                     // We should never see dups:
-                    if (!(cmp != 0))
+                    if (Asserts.Enabled && !(cmp != 0))
                         throw new InvalidOperationException("cmp!=0");
                     if (cmp < 0)
                     {
@@ -378,7 +378,7 @@ public sealed class Util
                         fst.ReadNextArc(path.arc, fstReader);
                     }
 
-                    if (!(foundZero))
+                    if (Asserts.Enabled && !(foundZero))
                         throw new InvalidOperationException("foundZero");
                     if (queue != null && !arcCopyIsPending)
                     {
@@ -666,7 +666,7 @@ public sealed class Util
                             arcColor = "black";
                         }
 
-                        if (!(arc.Label() != FST.END_LABEL))
+                        if (Asserts.Enabled && !(arc.Label() != FST.END_LABEL))
                             throw new InvalidOperationException("arc.Label()!=FST.END_LABEL");
                         @out.Write("  " + node + " -> " + arc.Target() + " [label=\"" + PrintableLabel(arc.Label()) + outs + "\"" + (arc.IsFinal() ? " style=\"bold\"" : "") + " color=\"" + arcColor + "\"]\n");
                         // Break the loop if we're on the last arc of this state.
@@ -812,7 +812,7 @@ public sealed class Util
         {
             int value = input.ints[i + input.offset];
             // NOTE: we allow -128 to 255
-            if (!(value >= byte.MinValue && value <= 255))
+            if (Asserts.Enabled && !(value >= byte.MinValue && value <= 255))
                 throw new InvalidOperationException("value " + value + " doesn't fit into byte");
             scratch.SetByteAt(i, (byte)(value));
         }
@@ -871,16 +871,16 @@ public sealed class Util
                     if (FST.Arc<T>.BitTable.IsBitSet(targetIndex, arc, @in))
                     {
                         fst.ReadArcByDirectAddressing(arc, @in, targetIndex);
-                        if (!(arc.Label() == label))
+                        if (Asserts.Enabled && !(arc.Label() == label))
                             throw new InvalidOperationException("arc.Label()==label");
                     }
                     else
                     {
                         int ceilIndex = FST.Arc<T>.BitTable.NextBitSet(targetIndex, arc, @in);
-                        if (!(ceilIndex != -1))
+                        if (Asserts.Enabled && !(ceilIndex != -1))
                             throw new InvalidOperationException("ceilIndex!=-1");
                         fst.ReadArcByDirectAddressing(arc, @in, ceilIndex);
-                        if (!(arc.Label() > label))
+                        if (Asserts.Enabled && !(arc.Label() > label))
                             throw new InvalidOperationException("arc.Label()>label");
                     }
 
@@ -901,7 +901,7 @@ public sealed class Util
                 else
                 {
                     fst.ReadArcByContinuous(arc, @in, targetIndex);
-                    if (!(arc.Label() == label))
+                    if (Asserts.Enabled && !(arc.Label() == label))
                         throw new InvalidOperationException("arc.Label()==label");
                     return arc;
                 }
@@ -961,7 +961,7 @@ public sealed class Util
     internal static int BinarySearch<T>(FST<T> fst, FST.Arc<T> arc, int targetLabel)
         where T : class
     {
-        if (!(arc.NodeFlags() == FST.ARCS_FOR_BINARY_SEARCH))
+        if (Asserts.Enabled && !(arc.NodeFlags() == FST.ARCS_FOR_BINARY_SEARCH))
             throw new InvalidOperationException("Arc is not encoded as packed array for binary search (nodeFlags=" + arc.NodeFlags() + ")");
         FST.BytesReader @in = fst.GetBytesReader();
         int low = arc.ArcIdx();

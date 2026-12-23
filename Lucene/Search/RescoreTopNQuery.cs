@@ -204,7 +204,7 @@ public class RescoreTopNQuery : Query
         /// </summary>
         internal void Append(int leafOrd, int doc)
         {
-            if (!(IsFull() == false))
+            if (Asserts.Enabled && !(IsFull() == false))
                 throw new InvalidOperationException("ring is full");
             int tail = (head + size) % docs.Length;
             docs[tail] = doc;
@@ -214,21 +214,21 @@ public class RescoreTopNQuery : Query
 
         internal int OldestDoc()
         {
-            if (!(IsEmpty() == false))
+            if (Asserts.Enabled && !(IsEmpty() == false))
                 throw new InvalidOperationException("ring is empty");
             return docs[head];
         }
 
         internal int OldestLeaf()
         {
-            if (!(IsEmpty() == false))
+            if (Asserts.Enabled && !(IsEmpty() == false))
                 throw new InvalidOperationException("ring is empty");
             return leafOrds[head];
         }
 
         internal void RemoveOldest()
         {
-            if (!(IsEmpty() == false))
+            if (Asserts.Enabled && !(IsEmpty() == false))
                 throw new InvalidOperationException("ring is empty");
             head = (head + 1) % docs.Length;
             size--;

@@ -477,7 +477,7 @@ public sealed class Version
         }
 
         encodedValue = major << 18 | minor << 10 | bugfix << 2 | prerelease;
-        if (!(EncodedIsValid()))
+        if (Asserts.Enabled && !(EncodedIsValid()))
             throw new InvalidOperationException("EncodedIsValid()");
     }
 
@@ -507,13 +507,13 @@ public sealed class Version
     // Used only by assert:
     private bool EncodedIsValid()
     {
-        if (!(major == ((encodedValue >>> 18) & 0xFF)))
+        if (Asserts.Enabled && !(major == ((encodedValue >>> 18) & 0xFF)))
             throw new InvalidOperationException("major==((encodedValue>>>18)&0xFF)");
-        if (!(minor == ((encodedValue >>> 10) & 0xFF)))
+        if (Asserts.Enabled && !(minor == ((encodedValue >>> 10) & 0xFF)))
             throw new InvalidOperationException("minor==((encodedValue>>>10)&0xFF)");
-        if (!(bugfix == ((encodedValue >>> 2) & 0xFF)))
+        if (Asserts.Enabled && !(bugfix == ((encodedValue >>> 2) & 0xFF)))
             throw new InvalidOperationException("bugfix==((encodedValue>>>2)&0xFF)");
-        if (!(prerelease == (encodedValue & 0x03)))
+        if (Asserts.Enabled && !(prerelease == (encodedValue & 0x03)))
             throw new InvalidOperationException("prerelease==(encodedValue&0x03)");
         return true;
     }

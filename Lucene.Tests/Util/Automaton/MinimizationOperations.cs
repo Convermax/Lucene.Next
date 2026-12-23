@@ -293,7 +293,7 @@ public sealed class MinimizationOperations
         internal StateListNode first, last;
         internal StateListNode Add(int q)
         {
-            if (!(this != EMPTY))
+            if (Asserts.Enabled && !(this != EMPTY))
                 throw new InvalidOperationException("this!=EMPTY");
             return new StateListNode(q, this);
         }

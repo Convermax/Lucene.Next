@@ -302,7 +302,7 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
         /// </summary>
         private double ComputeMaxDistance(float minScore, double previousMaxDistance)
         {
-            if (!(Score(0) >= minScore))
+            if (Asserts.Enabled && !(Score(0) >= minScore))
                 throw new InvalidOperationException("Score(0)>=minScore");
             if (Score(previousMaxDistance) >= minScore)
             {
@@ -310,7 +310,7 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
                 return previousMaxDistance;
             }
 
-            if (!(Score(previousMaxDistance) < minScore))
+            if (Asserts.Enabled && !(Score(previousMaxDistance) < minScore))
                 throw new InvalidOperationException("Score(previousMaxDistance)<minScore");
             double min = 0, max = previousMaxDistance;
             // invariant: score(min) >= minScore && score(max) < minScore
@@ -328,9 +328,9 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
                 }
             }
 
-            if (!(Score(min) >= minScore))
+            if (Asserts.Enabled && !(Score(min) >= minScore))
                 throw new InvalidOperationException("Score(min)>=minScore");
-            if (!(min == double.MaxValue || Score(min + 1) < minScore))
+            if (Asserts.Enabled && !(min == double.MaxValue || Score(min + 1) < minScore))
                 throw new InvalidOperationException("min==double.MaxValue||Score(min+1)<minScore");
             return min;
         }

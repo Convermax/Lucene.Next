@@ -42,7 +42,7 @@ public class MockIndexInputWrapper : FilterIndexInput
     public MockIndexInputWrapper(MockDirectoryWrapper dir, string name, IndexInput @delegate, MockIndexInputWrapper parent, bool confined) : base("MockIndexInputWrapper(name=" + name + " delegate=" + @delegate + ")", @delegate)
     {
         // If we are a clone then our parent better not be a clone!
-        if (!(parent == null || parent.parent == null))
+        if (Asserts.Enabled && !(parent == null || parent.parent == null))
             throw new InvalidOperationException("parent==null||parent.parent==null");
         this.parent = parent;
         this.name = name;
@@ -66,7 +66,7 @@ public class MockIndexInputWrapper : FilterIndexInput
             // Pending resolution on LUCENE-686 we may want to
             // remove the conditional check so we also track that
             // all clones get closed:
-            if (!(@delegate != null))
+            if (Asserts.Enabled && !(@delegate != null))
                 throw new InvalidOperationException("@delegate!=null");
             if (parent == null)
             {

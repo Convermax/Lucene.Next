@@ -54,7 +54,7 @@ public class SumTotalTermFreqValueSource : ValueSource
         {
             Terms terms = Terms.GetTerms(readerContext.Reader(), indexedField);
             long v = terms.GetSumTotalTermFreq();
-            if (!(v != -1))
+            if (Asserts.Enabled && !(v != -1))
                 throw new InvalidOperationException("v!=-1");
             sumTotalTermFreq += v;
         }

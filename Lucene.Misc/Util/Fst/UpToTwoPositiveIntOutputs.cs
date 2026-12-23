@@ -32,9 +32,9 @@ public sealed class UpToTwoPositiveIntOutputs : Outputs<object>
     {
         protected override void Validate()
         {
-            if (!(first >= 0))
+            if (Asserts.Enabled && !(first >= 0))
                 throw new InvalidOperationException("first>=0");
-            if (!(second >= 0))
+            if (Asserts.Enabled && !(second >= 0))
                 throw new InvalidOperationException("second>=0");
         }
     }
@@ -73,9 +73,9 @@ public sealed class UpToTwoPositiveIntOutputs : Outputs<object>
 
     public override object Common(object _output1, object _output2)
     {
-        if (!(Valid(_output1, false)))
+        if (Asserts.Enabled && !(Valid(_output1, false)))
             throw new InvalidOperationException("Valid(_output1,false)");
-        if (!(Valid(_output2, false)))
+        if (Asserts.Enabled && !(Valid(_output2, false)))
             throw new InvalidOperationException("Valid(_output2,false)");
         long output1 = (long)(_output1);
         long output2 = (long)(_output2);
@@ -85,9 +85,9 @@ public sealed class UpToTwoPositiveIntOutputs : Outputs<object>
         }
         else if (doShare)
         {
-            if (!(output1 > 0))
+            if (Asserts.Enabled && !(output1 > 0))
                 throw new InvalidOperationException("output1>0");
-            if (!(output2 > 0))
+            if (Asserts.Enabled && !(output2 > 0))
                 throw new InvalidOperationException("output2>0");
             return Math.Min(output1, output2);
         }
@@ -103,13 +103,13 @@ public sealed class UpToTwoPositiveIntOutputs : Outputs<object>
 
     public override object Subtract(object _output, object _inc)
     {
-        if (!(Valid(_output, false)))
+        if (Asserts.Enabled && !(Valid(_output, false)))
             throw new InvalidOperationException("Valid(_output,false)");
-        if (!(Valid(_inc, false)))
+        if (Asserts.Enabled && !(Valid(_inc, false)))
             throw new InvalidOperationException("Valid(_inc,false)");
         long output = (long)(_output);
         long inc = (long)(_inc);
-        if (!(output >= inc))
+        if (Asserts.Enabled && !(output >= inc))
             throw new InvalidOperationException("output>=inc");
         if (inc == NO_OUTPUT)
         {
@@ -127,9 +127,9 @@ public sealed class UpToTwoPositiveIntOutputs : Outputs<object>
 
     public override object Add(object _prefix, object _output)
     {
-        if (!(Valid(_prefix, false)))
+        if (Asserts.Enabled && !(Valid(_prefix, false)))
             throw new InvalidOperationException("Valid(_prefix,false)");
-        if (!(Valid(_output, true)))
+        if (Asserts.Enabled && !(Valid(_output, true)))
             throw new InvalidOperationException("Valid(_output,true)");
         long prefix = (long)(_prefix);
         if (_output is long)
@@ -158,7 +158,7 @@ public sealed class UpToTwoPositiveIntOutputs : Outputs<object>
 
     public override void Write(object _output, Lucene.Store.DataOutput @out)
     {
-        if (!(Valid(_output, true)))
+        if (Asserts.Enabled && !(Valid(_output, true)))
             throw new InvalidOperationException("Valid(_output,true)");
         if (_output is long)
         {
@@ -200,11 +200,11 @@ public sealed class UpToTwoPositiveIntOutputs : Outputs<object>
 
     private bool Valid(long o)
     {
-        if (!(o != null))
+        if (Asserts.Enabled && !(o != null))
             throw new InvalidOperationException("o!=null");
-        if (!(o is long))
+        if (Asserts.Enabled && !(o is long))
             throw new InvalidOperationException("oislong");
-        if (!(o == NO_OUTPUT || o > 0))
+        if (Asserts.Enabled && !(o == NO_OUTPUT || o > 0))
             throw new InvalidOperationException("o==NO_OUTPUT||o>0");
         return true;
     }
@@ -214,7 +214,7 @@ public sealed class UpToTwoPositiveIntOutputs : Outputs<object>
     {
         if (!allowDouble)
         {
-            if (!(_o is long))
+            if (Asserts.Enabled && !(_o is long))
                 throw new InvalidOperationException("_oislong");
             return Valid((long)(_o));
         }
@@ -240,9 +240,9 @@ public sealed class UpToTwoPositiveIntOutputs : Outputs<object>
 
     public override object Merge(object first, object second)
     {
-        if (!(Valid(first, false)))
+        if (Asserts.Enabled && !(Valid(first, false)))
             throw new InvalidOperationException("Valid(first,false)");
-        if (!(Valid(second, false)))
+        if (Asserts.Enabled && !(Valid(second, false)))
             throw new InvalidOperationException("Valid(second,false)");
         return new TwoLongs((long)(first), (long)(second));
     }
@@ -256,7 +256,7 @@ public sealed class UpToTwoPositiveIntOutputs : Outputs<object>
         }
         else
         {
-            if (!(o is TwoLongs))
+            if (Asserts.Enabled && !(o is TwoLongs))
                 throw new InvalidOperationException("oisTwoLongs");
             return TWO_LONGS_NUM_BYTES;
         }

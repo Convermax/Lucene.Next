@@ -32,7 +32,7 @@ internal class BulkOperationPacked : BulkOperation
     public BulkOperationPacked(int bitsPerValue)
     {
         this.bitsPerValue = bitsPerValue;
-        if (!(bitsPerValue > 0 && bitsPerValue <= 64))
+        if (Asserts.Enabled && !(bitsPerValue > 0 && bitsPerValue <= 64))
             throw new InvalidOperationException("bitsPerValue>0&&bitsPerValue<=64");
         int blocks = bitsPerValue;
         while ((blocks & 1) == 0)
@@ -62,7 +62,7 @@ internal class BulkOperationPacked : BulkOperation
         }
 
         this.intMask = (int)(mask);
-        if (!(longValueCount * bitsPerValue == 64 * longBlockCount))
+        if (Asserts.Enabled && !(longValueCount * bitsPerValue == 64 * longBlockCount))
             throw new InvalidOperationException("longValueCount*bitsPerValue==64*longBlockCount");
     }
 
@@ -134,7 +134,7 @@ internal class BulkOperationPacked : BulkOperation
             }
         }
 
-        if (!(bitsLeft == bitsPerValue))
+        if (Asserts.Enabled && !(bitsLeft == bitsPerValue))
             throw new InvalidOperationException("bitsLeft==bitsPerValue");
     }
 
@@ -191,7 +191,7 @@ internal class BulkOperationPacked : BulkOperation
             }
         }
 
-        if (!(bitsLeft == bitsPerValue))
+        if (Asserts.Enabled && !(bitsLeft == bitsPerValue))
             throw new InvalidOperationException("bitsLeft==bitsPerValue");
     }
 
@@ -260,7 +260,7 @@ internal class BulkOperationPacked : BulkOperation
         for (int i = 0; i < byteValueCount * iterations; ++i)
         {
             long v = values[valuesOffset++];
-            if (!(PackedInts.UnsignedBitsRequired(v) <= bitsPerValue))
+            if (Asserts.Enabled && !(PackedInts.UnsignedBitsRequired(v) <= bitsPerValue))
                 throw new InvalidOperationException("PackedInts.UnsignedBitsRequired(v)<=bitsPerValue");
             if (bitsPerValue < bitsLeft)
             {
@@ -285,7 +285,7 @@ internal class BulkOperationPacked : BulkOperation
             }
         }
 
-        if (!(bitsLeft == 8))
+        if (Asserts.Enabled && !(bitsLeft == 8))
             throw new InvalidOperationException("bitsLeft==8");
     }
 
@@ -296,7 +296,7 @@ internal class BulkOperationPacked : BulkOperation
         for (int i = 0; i < byteValueCount * iterations; ++i)
         {
             int v = values[valuesOffset++];
-            if (!(PackedInts.BitsRequired(v & 0xFFFFFFFFL) <= bitsPerValue))
+            if (Asserts.Enabled && !(PackedInts.BitsRequired(v & 0xFFFFFFFFL) <= bitsPerValue))
                 throw new InvalidOperationException("PackedInts.BitsRequired(v&0xFFFFFFFFL)<=bitsPerValue");
             if (bitsPerValue < bitsLeft)
             {
@@ -321,7 +321,7 @@ internal class BulkOperationPacked : BulkOperation
             }
         }
 
-        if (!(bitsLeft == 8))
+        if (Asserts.Enabled && !(bitsLeft == 8))
             throw new InvalidOperationException("bitsLeft==8");
     }
 }

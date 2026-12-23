@@ -109,7 +109,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
             // Open the data file
             fieldsStream = d.OpenInput(fieldsStreamFN, dataContext);
             version = CodecUtil.CheckIndexHeader(fieldsStream, formatName, VERSION_START, VERSION_CURRENT, si.GetId(), segmentSuffix);
-            if (!(CodecUtil.IndexHeaderLength(formatName, segmentSuffix) == fieldsStream.GetFilePointer()))
+            if (Asserts.Enabled && !(CodecUtil.IndexHeaderLength(formatName, segmentSuffix) == fieldsStream.GetFilePointer()))
                 throw new InvalidOperationException("CodecUtil.IndexHeaderLength(formatName,segmentSuffix)==fieldsStream.GetFilePointer()");
             string metaStreamFN = IndexFileNames.SegmentFileName(segment, segmentSuffix, META_EXTENSION);
             metaIn = d.OpenChecksumInput(metaStreamFN);
@@ -555,7 +555,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
                 this.pclass.decompressor.Decompress(this.pclass.fieldsStream, totalLength, offset, length, bytes, reuseIfPossible);
                 // reset the decompressed state
                 dictDecompressed = true;
-                if (!(bytes.length == length))
+                if (Asserts.Enabled && !(bytes.length == length))
                     throw new InvalidOperationException("bytes.length==length");
                 documentInput = new ByteArrayDataInput(bytes.bytes, bytes.offset, bytes.length);
             }
@@ -568,7 +568,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
             internal int decompressed;
             internal void FillBuffer()
             {
-                if (!(decompressed <= length))
+                if (Asserts.Enabled && !(decompressed <= length))
                     throw new InvalidOperationException("decompressed<=length");
                 if (decompressed == length)
                 {
@@ -664,7 +664,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
             state.Reset(docID);
         }
 
-        if (!(state.Contains(docID)))
+        if (Asserts.Enabled && !(state.Contains(docID)))
             throw new InvalidOperationException("state.Contains(docID)");
         return state.Document(docID);
     }
@@ -701,7 +701,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
             }
 
             int bits = (int)((infoAndBits & TYPE_MASK));
-            if (!(bits <= NUMERIC_DOUBLE))
+            if (Asserts.Enabled && !(bits <= NUMERIC_DOUBLE))
                 throw new InvalidOperationException("bits=" + Integer.ToHexString(bits));
 
             switch (visitor.NeedsField(fieldInfo))
@@ -743,7 +743,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
     {
         lock (this)
         {
-            if (!(original == this))
+            if (Asserts.Enabled && !(original == this))
                 throw new InvalidOperationException("original==this");
             EnsureOpen();
             if (mergeInstanceFieldsStream == null)
@@ -816,7 +816,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
             throw new InvalidOperationException("getNumDirtyDocs should only ever get called when the reader is on the current version");
         }
 
-        if (!(numDirtyDocs >= 0))
+        if (Asserts.Enabled && !(numDirtyDocs >= 0))
             throw new InvalidOperationException("numDirtyDocs>=0");
         return numDirtyDocs;
     }
@@ -828,7 +828,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
             throw new InvalidOperationException("getNumDirtyChunks should only ever get called when the reader is on the current version");
         }
 
-        if (!(numDirtyChunks >= 0))
+        if (Asserts.Enabled && !(numDirtyChunks >= 0))
             throw new InvalidOperationException("numDirtyChunks>=0");
         return numDirtyChunks;
     }
@@ -840,7 +840,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
             throw new InvalidOperationException("getNumChunks should only ever get called when the reader is on the current version");
         }
 
-        if (!(numChunks >= 0))
+        if (Asserts.Enabled && !(numChunks >= 0))
             throw new InvalidOperationException("numChunks>=0");
         return numChunks;
     }

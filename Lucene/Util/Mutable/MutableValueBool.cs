@@ -25,7 +25,7 @@ public class MutableValueBool : MutableValue
     public bool value;
     public override object ToObject()
     {
-        if (!(exists || (false == value)))
+        if (Asserts.Enabled && !(exists || (false == value)))
             throw new InvalidOperationException("exists||(false==value)");
         return exists ? value : null;
     }
@@ -47,7 +47,7 @@ public class MutableValueBool : MutableValue
 
     public override bool EqualsSameType(object other)
     {
-        if (!(exists || (false == value)))
+        if (Asserts.Enabled && !(exists || (false == value)))
             throw new InvalidOperationException("exists||(false==value)");
         MutableValueBool b = (MutableValueBool)(other);
         return value == b.value && exists == b.exists;
@@ -55,7 +55,7 @@ public class MutableValueBool : MutableValue
 
     public override int CompareSameType(object other)
     {
-        if (!(exists || (false == value)))
+        if (Asserts.Enabled && !(exists || (false == value)))
             throw new InvalidOperationException("exists||(false==value)");
         MutableValueBool b = (MutableValueBool)(other);
         if (value != b.value)
@@ -67,7 +67,7 @@ public class MutableValueBool : MutableValue
 
     public override int GetHashCode()
     {
-        if (!(exists || (false == value)))
+        if (Asserts.Enabled && !(exists || (false == value)))
             throw new InvalidOperationException("exists||(false==value)");
         return value ? 2 : (exists ? 1 : 0);
     }

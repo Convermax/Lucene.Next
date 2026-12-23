@@ -51,14 +51,14 @@ public sealed class PendingSoftDeletes : PendingDeletes
             if (mutableBits.GetAndClear(docID))
             {
                 // delete it here too!
-                if (!(hardDeletes.Delete(docID) == false))
+                if (Asserts.Enabled && !(hardDeletes.Delete(docID) == false))
                     throw new InvalidOperationException("hardDeletes.Delete(docID)==false");
             }
             else
             {
                 // if it was deleted subtract the delCount
                 pendingDeleteCount--;
-                if (!(AssertPendingDeletes()))
+                if (Asserts.Enabled && !(AssertPendingDeletes()))
                     throw new InvalidOperationException("AssertPendingDeletes()");
             }
 
@@ -86,7 +86,7 @@ public sealed class PendingSoftDeletes : PendingDeletes
             {
                 iterator = FieldExistsQuery.GetDocValuesDocIdSetIterator(field, reader);
                 newDelCount = ApplySoftDeletes(iterator, GetMutableBits());
-                if (!(newDelCount >= 0))
+                if (Asserts.Enabled && !(newDelCount >= 0))
                     throw new InvalidOperationException(" illegal pending delete count: " + newDelCount);
             }
             else
@@ -95,12 +95,12 @@ public sealed class PendingSoftDeletes : PendingDeletes
                 newDelCount = 0;
             }
 
-            if (!(info.GetSoftDelCount() == newDelCount))
+            if (Asserts.Enabled && !(info.GetSoftDelCount() == newDelCount))
                 throw new InvalidOperationException("softDeleteCount doesn't match " + info.GetSoftDelCount() + " != " + newDelCount);
             dvGeneration = info.GetDocValuesGen();
         }
 
-        if (!(GetDelCount() <= info.info.MaxDoc()))
+        if (Asserts.Enabled && !(GetDelCount() <= info.info.MaxDoc()))
             throw new InvalidOperationException(GetDelCount() + " > " + info.info.MaxDoc());
     }
 
@@ -137,7 +137,7 @@ public sealed class PendingSoftDeletes : PendingDeletes
     /// <returns>the number of bits changed by this function</returns>
     internal static int ApplySoftDeletes(DocIdSetIterator iterator, FixedBitSet bits)
     {
-        if (!(iterator != null))
+        if (Asserts.Enabled && !(iterator != null))
             throw new InvalidOperationException("iterator!=null");
         int newDeletes = 0;
         int docID;
@@ -171,24 +171,24 @@ public sealed class PendingSoftDeletes : PendingDeletes
         if (this.field.Equals(info.name))
         {
             pendingDeleteCount += ApplySoftDeletes(iterator, GetMutableBits());
-            if (!(AssertPendingDeletes()))
+            if (Asserts.Enabled && !(AssertPendingDeletes()))
                 throw new InvalidOperationException("AssertPendingDeletes()");
             this.info.SetSoftDelCount(this.info.GetSoftDelCount() + pendingDeleteCount);
             base.DropChanges();
         }
 
-        if (!(dvGeneration < info.GetDocValuesGen()))
+        if (Asserts.Enabled && !(dvGeneration < info.GetDocValuesGen()))
             throw new InvalidOperationException("we have seen this generation update already: " + dvGeneration + " vs. " + info.GetDocValuesGen());
-        if (!(dvGeneration != -2))
+        if (Asserts.Enabled && !(dvGeneration != -2))
             throw new InvalidOperationException("docValues generation is still uninitialized");
         dvGeneration = info.GetDocValuesGen();
     }
 
     private bool AssertPendingDeletes()
     {
-        if (!(pendingDeleteCount + info.GetSoftDelCount() >= 0))
+        if (Asserts.Enabled && !(pendingDeleteCount + info.GetSoftDelCount() >= 0))
             throw new InvalidOperationException("illegal pending delete count: " + (pendingDeleteCount + info.GetSoftDelCount()));
-        if (!(info.info.MaxDoc() >= GetDelCount()))
+        if (Asserts.Enabled && !(info.info.MaxDoc() >= GetDelCount()))
             throw new InvalidOperationException("info.info.MaxDoc()>=GetDelCount()");
         return true;
     }

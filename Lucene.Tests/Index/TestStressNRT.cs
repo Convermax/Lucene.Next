@@ -216,9 +216,9 @@ public class TestStressNRT : LuceneTestCase
                                 // since another reader may have already been installed)
                                 // System.out.println(Thread.currentThread().getName() + ": newVersion=" +
                                 // newReader.getVersion());
-                                if (!(newReader.GetRefCount() > 0))
+                                if (Asserts.Enabled && !(newReader.GetRefCount() > 0))
                                     throw new InvalidOperationException("newReader.GetRefCount()>0");
-                                if (!(this.pclass.reader.GetRefCount() > 0))
+                                if (Asserts.Enabled && !(this.pclass.reader.GetRefCount() > 0))
                                     throw new InvalidOperationException("reader.GetRefCount()>0");
                                 if (newReader.GetVersion() > this.pclass.reader.GetVersion())
                                 {

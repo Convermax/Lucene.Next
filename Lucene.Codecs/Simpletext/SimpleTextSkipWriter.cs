@@ -75,7 +75,7 @@ internal class SimpleTextSkipWriter : MultiLevelSkipListWriter
         SimpleTextUtil.WriteNewline(skipBuffer);
         CompetitiveImpactAccumulator competitiveFreqNorms = curCompetitiveFreqNorms[level];
         IReadOnlyList<Impact> impacts = competitiveFreqNorms.GetCompetitiveFreqNormPairs();
-        if (!(impacts.Count > 0))
+        if (Asserts.Enabled && !(impacts.Count > 0))
             throw new InvalidOperationException("impacts.Count>0");
         if (level + 1 < numberOfSkipLevels)
         {
@@ -124,7 +124,7 @@ internal class SimpleTextSkipWriter : MultiLevelSkipListWriter
 
     internal virtual void BufferSkip(int doc, long docFilePointer, int numDocs, CompetitiveImpactAccumulator competitiveImpactAccumulator)
     {
-        if (!(doc > curDoc))
+        if (Asserts.Enabled && !(doc > curDoc))
             throw new InvalidOperationException("doc>curDoc");
         this.curDoc = doc;
         this.curDocFilePointer = docFilePointer;

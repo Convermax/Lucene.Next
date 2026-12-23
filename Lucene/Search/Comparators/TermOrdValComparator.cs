@@ -344,7 +344,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
 
         public virtual int CompareBottom(int doc)
         {
-            if (!(this.pclass.bottomSlot != -1))
+            if (Asserts.Enabled && !(this.pclass.bottomSlot != -1))
                 throw new InvalidOperationException("bottomSlot!=-1");
             int docOrd = GetOrdForDoc(doc);
             if (docOrd == -1)
@@ -380,7 +380,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
             }
             else
             {
-                if (!(ord >= 0))
+                if (Asserts.Enabled && !(ord >= 0))
                     throw new InvalidOperationException("ord>=0");
                 if (this.pclass.tempBRs[slot] == null)
                 {
@@ -409,7 +409,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
                 if (this.pclass.bottomValue == null)
                 {
                     // missingOrd is null for all segments
-                    if (!(this.pclass.ords[this.pclass.bottomSlot] == missingOrd))
+                    if (Asserts.Enabled && !(this.pclass.ords[this.pclass.bottomSlot] == missingOrd))
                         throw new InvalidOperationException("ords[bottomSlot]==missingOrd");
                     bottomOrd = missingOrd;
                     bottomSameReader = true;
@@ -583,9 +583,9 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
                 return;
             }
 
-            if (!(minOrd >= 0))
+            if (Asserts.Enabled && !(minOrd >= 0))
                 throw new InvalidOperationException("minOrd>=0");
-            if (!(maxOrd < termsIndex.GetValueCount()))
+            if (Asserts.Enabled && !(maxOrd < termsIndex.GetValueCount()))
                 throw new InvalidOperationException("maxOrd<termsIndex.GetValueCount()");
             competitiveState.Update(minOrd, maxOrd);
         }
@@ -721,14 +721,14 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
             else if (size < postings.Count())
             {
                 // One or more ords got removed
-                if (!(postings.IsEmpty() || postings.GetFirst().ord <= minOrd))
+                if (Asserts.Enabled && !(postings.IsEmpty() || postings.GetFirst().ord <= minOrd))
                     throw new InvalidOperationException("postings.IsEmpty()||postings.GetFirst().ord<=minOrd");
                 while (postings.IsEmpty() == false && postings.GetFirst().ord < minOrd)
                 {
                     postings.RemoveFirst();
                 }
 
-                if (!(postings.IsEmpty() || postings.GetLast().ord >= maxOrd))
+                if (Asserts.Enabled && !(postings.IsEmpty() || postings.GetLast().ord >= maxOrd))
                     throw new InvalidOperationException("postings.IsEmpty()||postings.GetLast().ord>=maxOrd");
                 while (postings.IsEmpty() == false && postings.GetLast().ord > maxOrd)
                 {
@@ -768,7 +768,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
                         throw new InvalidOperationException("Terms have more than " + ord + " unique terms while doc values have exactly " + ord + " terms");
                     }
 
-                    if (!(docValuesTerms.SeekExact(next) && docValuesTerms.Ord() == ord))
+                    if (Asserts.Enabled && !(docValuesTerms.SeekExact(next) && docValuesTerms.Ord() == ord))
                         throw new InvalidOperationException("docValuesTerms.SeekExact(next)&&docValuesTerms.Ord()==ord");
                     postings.Add(new PostingsEnumAndOrd(terms.Postings(null, PostingsEnum.NONE), ord));
                 }

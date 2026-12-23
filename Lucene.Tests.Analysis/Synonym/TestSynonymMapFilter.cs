@@ -239,7 +239,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
 
     private string GetRandomString(char start, int alphabetSize, int length)
     {
-        if (!(alphabetSize <= 26))
+        if (Asserts.Enabled && !(alphabetSize <= 26))
             throw new InvalidOperationException("alphabetSize<=26");
         char[] s = new char[2 * length];
         for (int charIDX = 0; charIDX < length; charIDX++)

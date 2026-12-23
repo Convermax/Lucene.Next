@@ -64,7 +64,7 @@ public class FieldMetadata
     ///     it is used for reading the index.</param>
     protected FieldMetadata(FieldInfo fieldInfo, int maxDoc, bool isMutable)
     {
-        if (!(isMutable || maxDoc == 0))
+        if (Asserts.Enabled && !(isMutable || maxDoc == 0))
             throw new InvalidOperationException("isMutable||maxDoc==0");
         this.fieldInfo = fieldInfo;
         this.isMutable = isMutable;
@@ -82,9 +82,9 @@ public class FieldMetadata
     /// </summary>
     public virtual void UpdateStats(BlockTermState state)
     {
-        if (!(isMutable))
+        if (Asserts.Enabled && !(isMutable))
             throw new InvalidOperationException("isMutable");
-        if (!(state.docFreq > 0))
+        if (Asserts.Enabled && !(state.docFreq > 0))
             throw new InvalidOperationException("state.docFreq>0");
         sumDocFreq += state.docFreq;
         if (state.totalTermFreq > 0)
@@ -147,7 +147,7 @@ public class FieldMetadata
     /// </summary>
     public virtual void SetFirstBlockStartFP(long firstBlockStartFP)
     {
-        if (!(isMutable))
+        if (Asserts.Enabled && !(isMutable))
             throw new InvalidOperationException("isMutable");
         this.firstBlockStartFP = firstBlockStartFP;
     }
@@ -165,7 +165,7 @@ public class FieldMetadata
     /// </summary>
     public virtual void SetLastBlockStartFP(long lastBlockStartFP)
     {
-        if (!(isMutable))
+        if (Asserts.Enabled && !(isMutable))
             throw new InvalidOperationException("isMutable");
         this.lastBlockStartFP = lastBlockStartFP;
     }
@@ -183,14 +183,14 @@ public class FieldMetadata
     /// </summary>
     public virtual void SetDictionaryStartFP(long dictionaryStartFP)
     {
-        if (!(isMutable))
+        if (Asserts.Enabled && !(isMutable))
             throw new InvalidOperationException("isMutable");
         this.dictionaryStartFP = dictionaryStartFP;
     }
 
     public virtual void SetLastTerm(BytesRef lastTerm)
     {
-        if (!(lastTerm != null))
+        if (Asserts.Enabled && !(lastTerm != null))
             throw new InvalidOperationException("lastTerm!=null");
         this.lastTerm = lastTerm;
     }
@@ -211,24 +211,24 @@ public class FieldMetadata
         public static readonly Serializer INSTANCE = new Serializer();
         public virtual void Write(Lucene.Store.DataOutput output, FieldMetadata fieldMetadata)
         {
-            if (!(fieldMetadata.dictionaryStartFP >= 0))
+            if (Asserts.Enabled && !(fieldMetadata.dictionaryStartFP >= 0))
                 throw new InvalidOperationException("fieldMetadata.dictionaryStartFP>=0");
-            if (!(fieldMetadata.firstBlockStartFP >= 0))
+            if (Asserts.Enabled && !(fieldMetadata.firstBlockStartFP >= 0))
                 throw new InvalidOperationException("fieldMetadata.firstBlockStartFP>=0");
-            if (!(fieldMetadata.lastBlockStartFP >= 0))
+            if (Asserts.Enabled && !(fieldMetadata.lastBlockStartFP >= 0))
                 throw new InvalidOperationException("fieldMetadata.lastBlockStartFP>=0");
-            if (!(fieldMetadata.numTerms > 0))
+            if (Asserts.Enabled && !(fieldMetadata.numTerms > 0))
                 throw new InvalidOperationException("There should be at least one term for field " + fieldMetadata.fieldInfo.name + ": " + fieldMetadata.numTerms);
-            if (!(fieldMetadata.firstBlockStartFP <= fieldMetadata.lastBlockStartFP))
+            if (Asserts.Enabled && !(fieldMetadata.firstBlockStartFP <= fieldMetadata.lastBlockStartFP))
                 throw new InvalidOperationException("start: " + fieldMetadata.firstBlockStartFP + " end: " + fieldMetadata.lastBlockStartFP);
-            if (!(fieldMetadata.lastTerm != null))
+            if (Asserts.Enabled && !(fieldMetadata.lastTerm != null))
                 throw new InvalidOperationException("you must set the last term");
             output.WriteVInt(fieldMetadata.fieldInfo.number);
             output.WriteVLong(fieldMetadata.numTerms);
             output.WriteVLong(fieldMetadata.sumDocFreq);
             if (fieldMetadata.fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS))
             {
-                if (!(fieldMetadata.sumTotalTermFreq >= fieldMetadata.sumDocFreq))
+                if (Asserts.Enabled && !(fieldMetadata.sumTotalTermFreq >= fieldMetadata.sumDocFreq))
                     throw new InvalidOperationException("sumTotalFQ: " + fieldMetadata.sumTotalTermFreq + " sumDocFQ: " + fieldMetadata.sumDocFreq);
                 output.WriteVLong(fieldMetadata.sumTotalTermFreq - fieldMetadata.sumDocFreq);
             }

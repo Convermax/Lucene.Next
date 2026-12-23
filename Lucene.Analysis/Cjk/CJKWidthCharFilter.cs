@@ -348,7 +348,7 @@ public class CJKWidthCharFilter : BaseCharFilter
     /// </summary>
     private int CombineVoiceMark(int ch, int voiceMark)
     {
-        if (!(voiceMark == HW_KATAKANA_SEMI_VOICED_MARK || voiceMark == HW_KATAKANA_VOICED_MARK))
+        if (Asserts.Enabled && !(voiceMark == HW_KATAKANA_SEMI_VOICED_MARK || voiceMark == HW_KATAKANA_VOICED_MARK))
             throw new InvalidOperationException("voiceMark==HW_KATAKANA_SEMI_VOICED_MARK||voiceMark==HW_KATAKANA_VOICED_MARK");
         if (ch >= 0x30A6 && ch <= 0x30FD)
         {

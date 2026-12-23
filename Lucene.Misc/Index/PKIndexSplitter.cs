@@ -121,7 +121,7 @@ public class PKIndexSplitter
             if (@in.HasDeletions())
             {
                 Bits oldLiveDocs = @in.GetLiveDocs();
-                if (!(oldLiveDocs != null))
+                if (Asserts.Enabled && !(oldLiveDocs != null))
                     throw new InvalidOperationException("oldLiveDocs!=null");
                 // the cost is not useful here
                 DocIdSetIterator it = new BitSetIterator(bits, 0L);

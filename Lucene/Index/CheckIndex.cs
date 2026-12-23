@@ -800,7 +800,7 @@ public sealed class CheckIndex : IDisposable
         // we know there is a lastSegmentsFileName, so we must've attempted to load it in the above for
         // loop.  if it failed to load, we threw the exception (fastFail == true) or we returned the
         // failure (fastFail == false).  so if we get here, we should // always have a valid lastCommit:
-        if (!(lastCommit != null))
+        if (Asserts.Enabled && !(lastCommit != null))
             throw new InvalidOperationException("lastCommit!=null");
         if (lastCommit == null)
         {
@@ -991,7 +991,7 @@ public sealed class CheckIndex : IDisposable
                 catch (ExecutionException e)
                 {
                     Msg(infoStream, output.ToString(Encoding.UTF8));
-                    if (!(failFast))
+                    if (Asserts.Enabled && !(failFast))
                         throw new InvalidOperationException("failFast");
                     throw new CheckIndexException("Segment " + info.info.name + " check failed.", e.GetCause());
                 }
@@ -1641,7 +1641,7 @@ public sealed class CheckIndex : IDisposable
                 BytesRef bb = terms.GetMin();
                 if (bb != null)
                 {
-                    if (!(bb.IsValid()))
+                    if (Asserts.Enabled && !(bb.IsValid()))
                         throw new InvalidOperationException("bb.IsValid()");
                     minTerm = BytesRef.DeepCopyOf(bb);
                 }
@@ -1653,7 +1653,7 @@ public sealed class CheckIndex : IDisposable
                 bb = terms.GetMax();
                 if (bb != null)
                 {
-                    if (!(bb.IsValid()))
+                    if (Asserts.Enabled && !(bb.IsValid()))
                         throw new InvalidOperationException("bb.IsValid()");
                     maxTerm = BytesRef.DeepCopyOf(bb);
                     if (minTerm == null)
@@ -1714,7 +1714,7 @@ public sealed class CheckIndex : IDisposable
                     break;
                 }
 
-                if (!(term.IsValid()))
+                if (Asserts.Enabled && !(term.IsValid()))
                     throw new InvalidOperationException("term.IsValid()");
                 // make sure terms arrive in order according to
                 // the comp
@@ -1738,7 +1738,7 @@ public sealed class CheckIndex : IDisposable
                     if (minTerm == null)
                     {
                         // We checked this above:
-                        if (!(maxTerm == null))
+                        if (Asserts.Enabled && !(maxTerm == null))
                             throw new InvalidOperationException("maxTerm==null");
                         throw new CheckIndexException("field=\"" + field + "\": invalid term: term=" + term + ", minTerm=" + minTerm);
                     }
@@ -1897,7 +1897,7 @@ public sealed class CheckIndex : IDisposable
                             BytesRef payload = postings.GetPayload();
                             if (payload != null)
                             {
-                                if (!(payload.IsValid()))
+                                if (Asserts.Enabled && !(payload.IsValid()))
                                     throw new InvalidOperationException("payload.IsValid()");
                             }
 
@@ -2276,7 +2276,7 @@ public sealed class CheckIndex : IDisposable
             {
                 long fieldTermCount = (status.delTermCount + status.termCount) - termCountStart;
                 object stats = fieldTerms.GetStats();
-                if (!(stats != null))
+                if (Asserts.Enabled && !(stats != null))
                     throw new InvalidOperationException("stats!=null");
                 if (status.blockTreeStats == null)
                 {
@@ -3828,7 +3828,7 @@ public sealed class CheckIndex : IDisposable
         for (long i = 0; i <= maxOrd; i++)
         {
             BytesRef term = dv.LookupOrd(i);
-            if (!(term.IsValid()))
+            if (Asserts.Enabled && !(term.IsValid()))
                 throw new InvalidOperationException("term.IsValid()");
             if (lastValue != null)
             {
@@ -4143,7 +4143,7 @@ public sealed class CheckIndex : IDisposable
                                 {
                                     // This is the term vectors:
                                     postings = termsEnum.Postings(postings, PostingsEnum.ALL);
-                                    if (!(postings != null))
+                                    if (Asserts.Enabled && !(postings != null))
                                         throw new InvalidOperationException("postings!=null");
                                     bool termExists;
                                     if ((seekExactCounter++ & 0x01) == 0)
@@ -4163,7 +4163,7 @@ public sealed class CheckIndex : IDisposable
 
                                     // This is the inverted index ("real" postings):
                                     postingsDocs = postingsTermsEnum.Postings(postingsDocs, PostingsEnum.ALL);
-                                    if (!(postingsDocs != null))
+                                    if (Asserts.Enabled && !(postingsDocs != null))
                                         throw new InvalidOperationException("postingsDocs!=null");
                                     int advanceDoc = postingsDocs.Advance(j);
                                     if (advanceDoc != j)
@@ -4222,7 +4222,7 @@ public sealed class CheckIndex : IDisposable
                                                 BytesRef payload = postings.GetPayload();
                                                 if (payload != null)
                                                 {
-                                                    if (!(vectorsHasPayload))
+                                                    if (Asserts.Enabled && !(vectorsHasPayload))
                                                         throw new InvalidOperationException("vectorsHasPayload");
                                                 }
 
@@ -4318,7 +4318,7 @@ public sealed class CheckIndex : IDisposable
     /// <returns>true iff asserts are enabled</returns>
     public static bool AssertsOn()
     {
-        if (!(TestAsserts()))
+        if (Asserts.Enabled && !(TestAsserts()))
             throw new InvalidOperationException("TestAsserts()");
         return assertsOn;
     }

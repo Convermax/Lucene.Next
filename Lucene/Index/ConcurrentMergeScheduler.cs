@@ -304,14 +304,14 @@ public class ConcurrentMergeScheduler : MergeScheduler
                 }
             }
 
-            if (!(false))
+            if (Asserts.Enabled && !(false))
                 throw new InvalidOperationException("merge thread " + currentThread + " was not found");
         }
     }
 
     public override Executor GetIntraMergeExecutor(Lucene.Index.MergePolicy.OneMerge merge)
     {
-        if (!(intraMergeExecutor != null))
+        if (Asserts.Enabled && !(intraMergeExecutor != null))
             throw new InvalidOperationException("scaledExecutor is not initialized");
         // don't do multithreaded merges for small merges
         if (merge.estimatedMergeBytes < MIN_BIG_MERGE_MB * 1024 * 1024)
@@ -346,7 +346,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
             // This Directory is only supposed to be used during merging,
             // so all writes should have MERGE context, else there is a bug
             // somewhere that is failing to pass down the right IOContext:
-            if (!(context.DoContext() == IOContext.Context.MERGE))
+            if (Asserts.Enabled && !(context.DoContext() == IOContext.Context.MERGE))
                 throw new InvalidOperationException("got context=" + context.DoContext());
             return new RateLimitedIndexOutput(rateLimiter, @in.CreateOutput(name, context));
         }
@@ -798,7 +798,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
             // the merge call as well as the merge thread handling in the finally
             // block must be sync'd on CMS otherwise stalling decisions might cause
             // us to miss pending merges
-            if (!(mergeThreads.Contains(ThreadWrapper.Create(Thread.CurrentThread))))
+            if (Asserts.Enabled && !(mergeThreads.Contains(ThreadWrapper.Create(Thread.CurrentThread))))
                 throw new InvalidOperationException("caller is not a merge thread");
             // Let CMS run new merges if necessary:
             try
@@ -1120,7 +1120,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
                 if (value < max)
                 {
                     activeCount.IncrementAndGet();
-                    if (!(activeCount.Get() > 0))
+                    if (Asserts.Enabled && !(activeCount.Get() > 0))
                         throw new InvalidOperationException("active count must be greater than 0 after increment");
                     isThreadAvailable = true;
                 }
@@ -1150,7 +1150,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
                     finally
                     {
                         activeCount.DecrementAndGet();
-                        if (!(activeCount.Get() >= 0))
+                        if (Asserts.Enabled && !(activeCount.Get() >= 0))
                             throw new InvalidOperationException("unexpected negative active count");
                     }
                 }));

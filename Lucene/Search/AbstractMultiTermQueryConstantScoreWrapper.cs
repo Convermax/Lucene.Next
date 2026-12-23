@@ -210,11 +210,11 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
                 return null;
             }
 
-            if (!(terms != null))
+            if (Asserts.Enabled && !(terms != null))
                 throw new InvalidOperationException("terms!=null");
             int fieldDocCount = terms.GetDocCount();
             Lucene.Index.TermsEnum termsEnum = q.GetTermsEnum(terms);
-            if (!(termsEnum != null))
+            if (Asserts.Enabled && !(termsEnum != null))
                 throw new InvalidOperationException("termsEnum!=null");
             long cost;
             IOLongFunction<WeightOrDocIdSetIterator> weightOrIteratorSupplier;

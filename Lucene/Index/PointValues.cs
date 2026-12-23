@@ -333,7 +333,7 @@ public abstract class PointValues
     {
         Lucene.Index.PointValues.PointTree pointTree = GetPointTree();
         Intersect(visitor, pointTree);
-        if (!(pointTree.MoveToParent() == false))
+        if (Asserts.Enabled && !(pointTree.MoveToParent() == false))
             throw new InvalidOperationException("pointTree.MoveToParent()==false");
     }
 
@@ -383,7 +383,7 @@ public abstract class PointValues
         {
             Lucene.Index.PointValues.PointTree pointTree = GetPointTree();
             long count = EstimatePointCount(visitor, pointTree, long.MaxValue);
-            if (!(pointTree.MoveToParent() == false))
+            if (Asserts.Enabled && !(pointTree.MoveToParent() == false))
                 throw new InvalidOperationException("pointTree.MoveToParent()==false");
             return count;
         }

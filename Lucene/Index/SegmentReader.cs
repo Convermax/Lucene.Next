@@ -72,7 +72,7 @@ public sealed class SegmentReader : CodecReader
             }
             else
             {
-                if (!(si.GetDelCount() == 0))
+                if (Asserts.Enabled && !(si.GetDelCount() == 0))
                     throw new InvalidOperationException("si.GetDelCount()==0");
                 hardLiveDocs = liveDocs = null;
             }
@@ -80,7 +80,7 @@ public sealed class SegmentReader : CodecReader
             numDocs = si.info.MaxDoc() - si.GetDelCount();
             fieldInfos = InitFieldInfos();
             docValuesProducer = InitDocValuesProducer();
-            if (!(AssertLiveDocs(isNRT, hardLiveDocs, liveDocs)))
+            if (Asserts.Enabled && !(AssertLiveDocs(isNRT, hardLiveDocs, liveDocs)))
                 throw new InvalidOperationException("AssertLiveDocs(isNRT,hardLiveDocs,liveDocs)");
         }
         catch (Exception t)
@@ -117,7 +117,7 @@ public sealed class SegmentReader : CodecReader
         this.metaData = sr.GetMetaData();
         this.liveDocs = liveDocs;
         this.hardLiveDocs = hardLiveDocs;
-        if (!(AssertLiveDocs(isNRT, hardLiveDocs, liveDocs)))
+        if (Asserts.Enabled && !(AssertLiveDocs(isNRT, hardLiveDocs, liveDocs)))
             throw new InvalidOperationException("AssertLiveDocs(isNRT,hardLiveDocs,liveDocs)");
         this.isNRT = isNRT;
         this.numDocs = numDocs;
@@ -147,12 +147,12 @@ public sealed class SegmentReader : CodecReader
     {
         if (isNRT)
         {
-            if (!(hardLiveDocs == null || liveDocs != null))
+            if (Asserts.Enabled && !(hardLiveDocs == null || liveDocs != null))
                 throw new InvalidOperationException(" liveDocs must be non null if hardLiveDocs are non null");
         }
         else
         {
-            if (!(hardLiveDocs == liveDocs))
+            if (Asserts.Enabled && !(hardLiveDocs == liveDocs))
                 throw new InvalidOperationException("non-nrt case must have identical liveDocs");
         }
 

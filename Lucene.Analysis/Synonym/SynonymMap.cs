@@ -173,9 +173,9 @@ public class SynonymMap
                 throw new ArgumentException("output.length must be > 0 (got " + output.length + ")");
             }
 
-            if (!(!HasHoles(input)))
+            if (Asserts.Enabled && !(!HasHoles(input)))
                 throw new InvalidOperationException("input has holes: " + input);
-            if (!(!HasHoles(output)))
+            if (Asserts.Enabled && !(!HasHoles(output)))
                 throw new InvalidOperationException("output has holes: " + output);
             // System.out.println("fmap.add input=" + input + " numInputWords=" + numInputWords + "
             // output=" + output + " numOutputWords=" + numOutputWords);

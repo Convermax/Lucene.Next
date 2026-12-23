@@ -57,7 +57,7 @@ internal sealed class MultiNormsLeafSimScorer
             HashSet<string> duplicateCheckingSet = new HashSet<string>();
             foreach (FieldAndWeight field in normFields)
             {
-                if (!(duplicateCheckingSet.Add(field.field)))
+                if (Asserts.Enabled && !(duplicateCheckingSet.Add(field.field)))
                     throw new InvalidOperationException("There is a duplicated field [" + field.field + "] used to construct MultiNormsLeafSimScorer");
                 NumericDocValues norms = reader.GetNormValues(field.field);
                 if (norms != null)
@@ -99,7 +99,7 @@ internal sealed class MultiNormsLeafSimScorer
         if (norms != null)
         {
             bool found = norms.AdvanceExact(doc);
-            if (!(found))
+            if (Asserts.Enabled && !(found))
                 throw new InvalidOperationException("found");
             return norms.LongValue();
         }

@@ -85,7 +85,7 @@ public abstract class PointInSetQuery : Query, Accountable
             {
                 previous = new BytesRefBuilder();
                 lowerPoint = new byte[bytesPerDim * numDims];
-                if (!(lowerPoint.Length == current.length))
+                if (Asserts.Enabled && !(lowerPoint.Length == current.length))
                     throw new InvalidOperationException("lowerPoint.length==current.length");
                 Array.Copy(current.bytes, current.offset, lowerPoint, 0, current.length);
             }
@@ -113,7 +113,7 @@ public abstract class PointInSetQuery : Query, Accountable
         {
             BytesRef max = previous.Get();
             upperPoint = new byte[bytesPerDim * numDims];
-            if (!(upperPoint.Length == max.length))
+            if (Asserts.Enabled && !(upperPoint.Length == max.length))
                 throw new InvalidOperationException("upperPoint.length==max.length");
             Array.Copy(max.bytes, max.offset, upperPoint, 0, max.length);
         }
@@ -153,7 +153,7 @@ public abstract class PointInSetQuery : Query, Accountable
                 // Computing the cost may be expensive, so only do it if necessary
                 DocIdSetBuilder result = new DocIdSetBuilder(reader.MaxDoc(), values);
                 cost = values.EstimateDocCount(new MergePointVisitor(this.pclass.sortedPackedPoints.GetEnumerator(), result, this.pclass));
-                if (!(cost >= 0))
+                if (Asserts.Enabled && !(cost >= 0))
                     throw new InvalidOperationException("cost>=0");
             }
 
@@ -208,7 +208,7 @@ public abstract class PointInSetQuery : Query, Accountable
                     cost += values.EstimateDocCount(visitor);
                 }
 
-                if (!(cost >= 0))
+                if (Asserts.Enabled && !(cost >= 0))
                     throw new InvalidOperationException("cost>=0");
             }
 
@@ -259,7 +259,7 @@ public abstract class PointInSetQuery : Query, Accountable
             }
             else if (this.pclass.lowerPoint != null)
             {
-                if (!(this.pclass.upperPoint != null))
+                if (Asserts.Enabled && !(this.pclass.upperPoint != null))
                     throw new InvalidOperationException("upperPoint!=null");
                 Lucene.Util.ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(this.pclass.bytesPerDim);
                 byte[] fieldPackedLower = values.GetMinPackedValue();
@@ -439,7 +439,7 @@ public abstract class PointInSetQuery : Query, Accountable
         public virtual void SetPoint(BytesRef point)
         {
             // we verified this up front in query's ctor:
-            if (!(point.length == pointBytes.Length))
+            if (Asserts.Enabled && !(point.length == pointBytes.Length))
                 throw new InvalidOperationException("point.length==pointBytes.length");
             Array.Copy(point.bytes, point.offset, pointBytes, 0, pointBytes.Length);
         }
@@ -461,7 +461,7 @@ public abstract class PointInSetQuery : Query, Accountable
 
         public override void Visit(int docID, byte[] packedValue)
         {
-            if (!(packedValue.Length == pointBytes.Length))
+            if (Asserts.Enabled && !(packedValue.Length == pointBytes.Length))
                 throw new InvalidOperationException("packedValue.length==pointBytes.length");
             if (DummyArrays.Equals(packedValue, pointBytes))
             {
@@ -472,7 +472,7 @@ public abstract class PointInSetQuery : Query, Accountable
 
         public override void Visit(DocIdSetIterator iterator, byte[] packedValue)
         {
-            if (!(packedValue.Length == pointBytes.Length))
+            if (Asserts.Enabled && !(packedValue.Length == pointBytes.Length))
                 throw new InvalidOperationException("packedValue.length==pointBytes.length");
             if (DummyArrays.Equals(packedValue, pointBytes))
             {

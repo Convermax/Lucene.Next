@@ -1090,7 +1090,7 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
 
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
-                if (!(reader.Leaves().Count == 1))
+                if (Asserts.Enabled && !(reader.Leaves().Count == 1))
                     throw new InvalidOperationException("reader.Leaves().Count==1");
                 LeafReaderContext context = reader.Leaves().GetFirst();
                 FixedBitSet actualNumeric = new FixedBitSet(numDocs);
@@ -1121,7 +1121,7 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
 
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
-                if (!(reader.Leaves().Count == 1))
+                if (Asserts.Enabled && !(reader.Leaves().Count == 1))
                     throw new InvalidOperationException("reader.Leaves().Count==1");
                 LeafReaderContext context = reader.Leaves().GetFirst();
 

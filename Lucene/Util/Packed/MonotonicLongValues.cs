@@ -29,7 +29,7 @@ internal class MonotonicLongValues : DeltaPackedLongValues
     internal readonly float[] averages;
     internal MonotonicLongValues(int pageShift, int pageMask, PackedInts.Reader[] values, long[] mins, float[] averages, long size, long ramBytesUsed) : base(pageShift, pageMask, values, mins, size, ramBytesUsed)
     {
-        if (!(values.Length == averages.Length))
+        if (Asserts.Enabled && !(values.Length == averages.Length))
             throw new InvalidOperationException("values.length==averages.length");
         this.averages = averages;
     }

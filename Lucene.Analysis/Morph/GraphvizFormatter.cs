@@ -71,9 +71,9 @@ public class GraphvizFormatter<T>
             int backIDX = posData.GetBackIndex(bestIDX);
             string toNodeID = GetNodeID(pos, bestIDX);
             string fromNodeID = GetNodeID(backPos, backIDX);
-            if (!(!bestPathMap.ContainsKey(fromNodeID)))
+            if (Asserts.Enabled && !(!bestPathMap.ContainsKey(fromNodeID)))
                 throw new InvalidOperationException("!bestPathMap.ContainsKey(fromNodeID)");
-            if (!(!bestPathMap.ContainsValue(toNodeID)))
+            if (Asserts.Enabled && !(!bestPathMap.ContainsValue(toNodeID)))
                 throw new InvalidOperationException("!bestPathMap.ContainsValue(toNodeID)");
             bestPathMap.Put(fromNodeID, toNodeID);
             pos = backPos;

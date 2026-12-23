@@ -138,7 +138,7 @@ internal class STMergingTermsEnum : BaseTermsEnum
         /// <param name = "segmentPostingsList">List of segment postings ordered by segment index.</param>
         internal virtual void Reset(IList<STUniformSplitTermsWriter.SegmentPostings> segmentPostingsList)
         {
-            if (!(segmentPostingsList is List<STUniformSplitTermsWriter.SegmentPostings>))
+            if (Asserts.Enabled && !(segmentPostingsList is List<STUniformSplitTermsWriter.SegmentPostings>))
                 throw new InvalidOperationException("We optimize by accessing the list elements instead of creating an Iterator");
             this.segmentPostingsList = segmentPostingsList;
             segmentIndex = -1;
@@ -183,7 +183,7 @@ internal class STMergingTermsEnum : BaseTermsEnum
 
         public override int NextDoc()
         {
-            if (!(segmentPostingsList != null))
+            if (Asserts.Enabled && !(segmentPostingsList != null))
                 throw new InvalidOperationException("reset not called");
             while (true)
             {
@@ -213,7 +213,7 @@ internal class STMergingTermsEnum : BaseTermsEnum
                     docId = docMap(docId);
                     if (docId != -1)
                     {
-                        if (!(docId > this.docId))
+                        if (Asserts.Enabled && !(docId > this.docId))
                             throw new InvalidOperationException("next docId=" + docId + ", current docId=" + this.docId);
                         return this.docId = docId;
                     }

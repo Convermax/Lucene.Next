@@ -94,7 +94,7 @@ public class SortedSetSortField : SortField
 
         public override void WriteSortField(SortField sf, Lucene.Store.DataOutput @out)
         {
-            if (!(sf is SortedSetSortField))
+            if (Asserts.Enabled && !(sf is SortedSetSortField))
                 throw new InvalidOperationException("sfisSortedSetSortField");
             ((SortedSetSortField)(sf)).Serialize(@out);
         }

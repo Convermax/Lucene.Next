@@ -71,7 +71,7 @@ public class TestUTF32ToUTF8 : LuceneTestCase
             nonSurrogateCount = endCode - startCode + 1 - (UnicodeUtil.UNI_SUR_LOW_END - UnicodeUtil.UNI_SUR_HIGH_START + 1);
         }
 
-        if (!(nonSurrogateCount > 0))
+        if (Asserts.Enabled && !(nonSurrogateCount > 0))
             throw new InvalidOperationException("nonSurrogateCount>0");
         for (int iter = 0; iter < iters; iter++)
         {
@@ -88,9 +88,9 @@ public class TestUTF32ToUTF8 : LuceneTestCase
                 }
             }
 
-            if (!(code >= startCode && code <= endCode))
+            if (Asserts.Enabled && !(code >= startCode && code <= endCode))
                 throw new InvalidOperationException("code=" + code + " start=" + startCode + " end=" + endCode);
-            if (!(!IsSurrogate(code)))
+            if (Asserts.Enabled && !(!IsSurrogate(code)))
                 throw new InvalidOperationException("!IsSurrogate(code)");
             AssertTrue("DFA for range " + startCode + "-" + endCode + " failed to match code=" + code, Matches(a, code));
         }

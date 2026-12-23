@@ -86,7 +86,7 @@ public class TestPerFieldDocValuesFormat : BaseDocValuesFormatTestCase
             int hitDocID = hits.scoreDocs[i].doc;
             Lucene.Document.Document hitDoc = storedFields.Document(hitDocID);
             AssertEquals(text, hitDoc["fieldname"]);
-            if (!(ireader.Leaves().Count == 1))
+            if (Asserts.Enabled && !(ireader.Leaves().Count == 1))
                 throw new InvalidOperationException("ireader.Leaves().Count==1");
             NumericDocValues dv = ireader.Leaves()[0].Reader().GetNumericDocValues("dv1");
             AssertEquals(hitDocID, dv.Advance(hitDocID));

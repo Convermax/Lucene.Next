@@ -226,7 +226,7 @@ public abstract class FilterSpans : Spans
     {
         atFirstInCurrentDoc = false;
         startPos = @in.NextStartPosition();
-        if (!(startPos != NO_MORE_POSITIONS))
+        if (Asserts.Enabled && !(startPos != NO_MORE_POSITIONS))
             throw new InvalidOperationException("startPos!=NO_MORE_POSITIONS");
         for (;;)
         {

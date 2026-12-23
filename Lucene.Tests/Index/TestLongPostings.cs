@@ -387,11 +387,11 @@ public class TestLongPostings : LuceneTestCase
             else
             {
                 docs = postings = TestUtil.Docs(Random(), r, "field", new BytesRef(term), null, PostingsEnum.FREQS);
-                if (!(postings != null))
+                if (Asserts.Enabled && !(postings != null))
                     throw new InvalidOperationException("postings!=null");
             }
 
-            if (!(docs != null))
+            if (Asserts.Enabled && !(docs != null))
                 throw new InvalidOperationException("docs!=null");
             int docID = -1;
             while (docID < DocIdSetIterator.NO_MORE_DOCS)

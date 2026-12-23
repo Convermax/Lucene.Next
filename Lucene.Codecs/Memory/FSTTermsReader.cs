@@ -105,7 +105,7 @@ public class FSTTermsReader : FieldsProducer
 
     public override Terms Terms(string field)
     {
-        if (!(field != null))
+        if (Asserts.Enabled && !(field != null))
             throw new InvalidOperationException("field!=null");
         return fields.GetValueOrDefault(field);
     }
@@ -336,7 +336,7 @@ public class FSTTermsReader : FieldsProducer
                     seekPending = false;
                     Lucene.Index.TermsEnum.SeekStatus status = SeekCeil(term);
                     // must positioned on valid term
-                    if (!(status == SeekStatus.FOUND))
+                    if (Asserts.Enabled && !(status == SeekStatus.FOUND))
                         throw new InvalidOperationException("status==SeekStatus.FOUND");
                 }
 
@@ -458,7 +458,7 @@ public class FSTTermsReader : FieldsProducer
 
             internal override void DecodeMetaData()
             {
-                if (!(term != null))
+                if (Asserts.Enabled && !(term != null))
                     throw new InvalidOperationException("term!=null");
                 if (!decoded)
                 {
@@ -589,7 +589,7 @@ public class FSTTermsReader : FieldsProducer
                     }
 
                     // target must be fetched from automaton
-                    if (!(IsValid(frame)))
+                    if (Asserts.Enabled && !(IsValid(frame)))
                         throw new InvalidOperationException("IsValid(frame)");
                     PushFrame(frame);
                     upto++;

@@ -68,7 +68,7 @@ public sealed class LZ4
 
     private static int CommonBytes(byte[] b, int o1, int o2, int limit)
     {
-        if (!(o1 < o2))
+        if (Asserts.Enabled && !(o1 < o2))
             throw new InvalidOperationException("o1<o2");
         // never -1 because lengths always differ
         return DummyArrays.Mismatch(b, o1, limit, b, o2, limit);
@@ -216,14 +216,14 @@ public sealed class LZ4
     private static void EncodeSequence(byte[] bytes, int anchor, int matchRef, int matchOff, int matchLen, Lucene.Store.DataOutput @out)
     {
         int literalLen = matchOff - anchor;
-        if (!(matchLen >= 4))
+        if (Asserts.Enabled && !(matchLen >= 4))
             throw new InvalidOperationException("matchLen>=4");
         // encode token
         int token = (Math.Min(literalLen, 0x0F) << 4) | Math.Min(matchLen - 4, 0x0F);
         EncodeLiterals(bytes, token, anchor, literalLen, @out);
         // encode match dec
         int matchDec = matchOff - matchRef;
-        if (!(matchDec > 0 && matchDec < 1 << 16))
+        if (Asserts.Enabled && !(matchDec > 0 && matchDec < 1 << 16))
             throw new InvalidOperationException("matchDec>0&&matchDec<1<<16");
         @out.WriteShort((short)(matchDec));
         // encode match len
@@ -295,7 +295,7 @@ public sealed class LZ4
 
         internal override void Set(int index, int value)
         {
-            if (!(value >= 0 && value < 1 << 16))
+            if (Asserts.Enabled && !(value >= 0 && value < 1 << 16))
                 throw new InvalidOperationException("value>=0&&value<1<<16");
             table[index] = (short)(value);
         }
@@ -393,13 +393,13 @@ public sealed class LZ4
             {
                 if (bitsPerOffset > (sizeof(short) * 8))
                 {
-                    if (!(bitsPerOffset == (sizeof(int) * 8)))
+                    if (Asserts.Enabled && !(bitsPerOffset == (sizeof(int) * 8)))
                         throw new InvalidOperationException("bitsPerOffset==(sizeof(int) * 8)");
                     hashTable = new Table32(1 << hashLog);
                 }
                 else
                 {
-                    if (!(bitsPerOffset == (sizeof(short) * 8)))
+                    if (Asserts.Enabled && !(bitsPerOffset == (sizeof(short) * 8)))
                         throw new InvalidOperationException("bitsPerOffset==(sizeof(short) * 8)");
                     hashTable = new Table16(1 << hashLog);
                 }
@@ -425,9 +425,9 @@ public sealed class LZ4
 
         internal override int Get(int off)
         {
-            if (!(off > lastOff))
+            if (Asserts.Enabled && !(off > lastOff))
                 throw new InvalidOperationException("off>lastOff");
-            if (!(off < end))
+            if (Asserts.Enabled && !(off < end))
                 throw new InvalidOperationException("off<end");
             int v = ReadInt(bytes, off);
             int h = Hash(v, hashLog);
@@ -518,7 +518,7 @@ public sealed class LZ4
 
         internal override void InitDictionary(int dictLen)
         {
-            if (!(next == @base))
+            if (Asserts.Enabled && !(next == @base))
                 throw new InvalidOperationException("next==@base");
             for (int i = 0; i < dictLen; ++i)
             {
@@ -530,9 +530,9 @@ public sealed class LZ4
 
         internal override int Get(int off)
         {
-            if (!(off >= next))
+            if (Asserts.Enabled && !(off >= next))
                 throw new InvalidOperationException("off>=next");
-            if (!(off < end))
+            if (Asserts.Enabled && !(off < end))
                 throw new InvalidOperationException("off<end");
             for (; next < off; next++)
             {
@@ -592,7 +592,7 @@ public sealed class LZ4
         {
             for (int i = 0; i < chainTable.Length; ++i)
             {
-                if (!(chainTable[i] == unchecked((short)(0xFFFF))))
+                if (Asserts.Enabled && !(chainTable[i] == unchecked((short)(0xFFFF))))
                     throw new InvalidOperationException(Convert.ToString(i, CultureInfo.InvariantCulture));
             }
 
@@ -648,9 +648,9 @@ public sealed class LZ4
                         @ref = ht[off];
                         if (@ref != -1)
                         {
-                            if (!(@ref >= dictOff && @ref < off))
+                            if (Asserts.Enabled && !(@ref >= dictOff && @ref < off))
                                 throw new InvalidOperationException("@ref>=dictOff&&@ref<off");
-                            if (!(ReadInt(bytes, @ref) == ReadInt(bytes, off)))
+                            if (Asserts.Enabled && !(ReadInt(bytes, @ref) == ReadInt(bytes, off)))
                                 throw new InvalidOperationException("ReadInt(bytes,@ref)==ReadInt(bytes,off)");
                             break;
                         }
@@ -663,7 +663,7 @@ public sealed class LZ4
                     // try to find a better match
                     for (int r = ht.Previous(@ref), min = Math.Max(off - MAX_DISTANCE + 1, dictOff); r >= min; r = ht.Previous(r))
                     {
-                        if (!(ReadInt(bytes, r) == ReadInt(bytes, off)))
+                        if (Asserts.Enabled && !(ReadInt(bytes, r) == ReadInt(bytes, off)))
                             throw new InvalidOperationException("ReadInt(bytes,r)==ReadInt(bytes,off)");
                         int rMatchLen = MIN_MATCH + CommonBytes(bytes, r + MIN_MATCH, off + MIN_MATCH, limit);
                         if (rMatchLen > matchLen)
@@ -682,7 +682,7 @@ public sealed class LZ4
 
         // last literals
         int literalLen = end - anchor;
-        if (!(literalLen >= LAST_LITERALS || literalLen == len))
+        if (Asserts.Enabled && !(literalLen >= LAST_LITERALS || literalLen == len))
             throw new InvalidOperationException("literalLen>=LAST_LITERALS||literalLen==len");
         EncodeLastLiterals(bytes, anchor, end - anchor, @out);
     }

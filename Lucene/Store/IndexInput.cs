@@ -166,7 +166,7 @@ public abstract class IndexInput : Lucene.Store.DataInput, IDisposable
     {
         public long Length()
         {
-            if (!(length == slice.Length()))
+            if (Asserts.Enabled && !(length == slice.Length()))
                 throw new InvalidOperationException("length==slice.Length()");
             return slice.Length();
         }

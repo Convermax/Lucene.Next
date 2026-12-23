@@ -34,7 +34,7 @@ public abstract class BaseBitSetTestCase<T> : LuceneTestCase
     /// </summary>
     internal static System.BitSet RandomSet(int numBits, int numBitsSet)
     {
-        if (!(numBitsSet <= numBits))
+        if (Asserts.Enabled && !(numBitsSet <= numBits))
             throw new InvalidOperationException("numBitsSet<=numBits");
         System.BitSet set = new System.BitSet(numBits);
         if (numBitsSet == numBits)

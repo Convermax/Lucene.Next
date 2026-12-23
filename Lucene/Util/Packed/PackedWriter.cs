@@ -50,9 +50,9 @@ internal sealed class PackedWriter : PackedInts.Writer
 
     public override void Add(long v)
     {
-        if (!(PackedInts.UnsignedBitsRequired(v) <= bitsPerValue))
+        if (Asserts.Enabled && !(PackedInts.UnsignedBitsRequired(v) <= bitsPerValue))
             throw new InvalidOperationException("PackedInts.UnsignedBitsRequired(v)<=bitsPerValue");
-        if (!(!finished))
+        if (Asserts.Enabled && !(!finished))
             throw new InvalidOperationException("!finished");
         if (valueCount != -1 && written >= valueCount)
         {
@@ -70,7 +70,7 @@ internal sealed class PackedWriter : PackedInts.Writer
 
     public override void Finish()
     {
-        if (!(!finished))
+        if (Asserts.Enabled && !(!finished))
             throw new InvalidOperationException("!finished");
         if (valueCount != -1)
         {

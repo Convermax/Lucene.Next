@@ -184,7 +184,7 @@ public class TestFileSwitchDirectory : BaseDirectoryTestCase
             Func<string[], long> stripExtra = ((array) => DummyArrays.Stream(array).Filter(((f) => f.StartsWith("extra") == false)).Count());
             using (IndexInput indexInput = dir.OpenInput("foo.tim", IOContext.DEFAULT))
             {
-                if (!(indexInput != null))
+                if (Asserts.Enabled && !(indexInput != null))
                     throw new InvalidOperationException("indexInput!=null");
                 dir.DeleteFile("foo.tim");
                 AssertEquals(1, dir.GetPrimaryDir().GetPendingDeletions().Count);

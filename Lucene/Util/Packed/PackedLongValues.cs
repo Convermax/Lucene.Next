@@ -121,7 +121,7 @@ public class PackedLongValues : Lucene.Util.LongValues, Accountable
 
     public override long Get(long index)
     {
-        if (!(index >= 0 && index < Size()))
+        if (Asserts.Enabled && !(index >= 0 && index < Size()))
             throw new InvalidOperationException("index>=0&&index<Size()");
         int block = (int)((index >> pageShift));
         int element = (int)((index & pageMask));
@@ -168,7 +168,7 @@ public class PackedLongValues : Lucene.Util.LongValues, Accountable
             else
             {
                 currentCount = this.pclass.DecodeBlock(vOff, currentValues);
-                if (!(currentCount > 0))
+                if (Asserts.Enabled && !(currentCount > 0))
                     throw new InvalidOperationException("currentCount>0");
             }
         }
@@ -186,7 +186,7 @@ public class PackedLongValues : Lucene.Util.LongValues, Accountable
         /// </summary>
         public long Next()
         {
-            if (!(HasNext()))
+            if (Asserts.Enabled && !(HasNext()))
                 throw new InvalidOperationException("HasNext()");
             long result = currentValues[pOff++];
             if (pOff == currentCount)
@@ -361,7 +361,7 @@ public class PackedLongValues : Lucene.Util.LongValues, Accountable
 
         internal virtual void Pack(long[] values, int numValues, int block, float acceptableOverheadRatio)
         {
-            if (!(numValues > 0))
+            if (Asserts.Enabled && !(numValues > 0))
                 throw new InvalidOperationException("numValues>0");
             // compute max delta
             long minValue = values[0];

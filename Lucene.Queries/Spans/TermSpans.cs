@@ -39,7 +39,7 @@ public class TermSpans : Spans
         this.doc = -1;
         this.position = -1;
         // otherwise the TermSpans should not be created.
-        if (!(positionsCost > 0))
+        if (Asserts.Enabled && !(positionsCost > 0))
             throw new InvalidOperationException("positionsCost>0");
         this.positionsCost = positionsCost;
     }
@@ -50,7 +50,7 @@ public class TermSpans : Spans
         if (doc != DocIdSetIterator.NO_MORE_DOCS)
         {
             freq = postings.Freq();
-            if (!(freq >= 1))
+            if (Asserts.Enabled && !(freq >= 1))
                 throw new InvalidOperationException("freq>=1");
             count = 0;
         }
@@ -61,13 +61,13 @@ public class TermSpans : Spans
 
     public override int Advance(int target)
     {
-        if (!(target > doc))
+        if (Asserts.Enabled && !(target > doc))
             throw new InvalidOperationException("target>doc");
         doc = postings.Advance(target);
         if (doc != DocIdSetIterator.NO_MORE_DOCS)
         {
             freq = postings.Freq();
-            if (!(freq >= 1))
+            if (Asserts.Enabled && !(freq >= 1))
                 throw new InvalidOperationException("freq>=1");
             count = 0;
         }
@@ -85,17 +85,17 @@ public class TermSpans : Spans
     {
         if (count == freq)
         {
-            if (!(position != NO_MORE_POSITIONS))
+            if (Asserts.Enabled && !(position != NO_MORE_POSITIONS))
                 throw new InvalidOperationException("position!=NO_MORE_POSITIONS");
             return position = NO_MORE_POSITIONS;
         }
 
         int prevPosition = position;
         position = postings.NextPosition();
-        if (!(position >= prevPosition))
+        if (Asserts.Enabled && !(position >= prevPosition))
             throw new InvalidOperationException("prevPosition=" + prevPosition + " > position=" + position);
         // int endPosition not possible
-        if (!(position != NO_MORE_POSITIONS))
+        if (Asserts.Enabled && !(position != NO_MORE_POSITIONS))
             throw new InvalidOperationException("position!=NO_MORE_POSITIONS");
         count++;
         readPayload = false;

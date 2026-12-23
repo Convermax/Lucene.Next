@@ -154,7 +154,7 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
                         }
 
                         // stupid compiler
-                        if (!(@lock != null))
+                        if (Asserts.Enabled && !(@lock != null))
                             throw new InvalidOperationException("@lock!=null");
                     }
                 }

@@ -207,7 +207,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
     private void ScoreInnerWindowWithFilter(LeafCollector collector, Bits acceptDocs, int max, DisiWrapper filter)
     {
         DisiWrapper top = essentialQueue.Top();
-        if (!(top.doc < max))
+        if (Asserts.Enabled && !(top.doc < max))
             throw new InvalidOperationException("top.doc<max");
         while (top.doc < filter.doc)
         {
@@ -282,7 +282,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
         while (top.doc < innerWindowMax)
         {
             // invariant
-            if (!(filter.doc <= top.doc))
+            if (Asserts.Enabled && !(filter.doc <= top.doc))
                 throw new InvalidOperationException("filter.doc<=top.doc");
             if (filter.doc < top.doc)
             {
@@ -414,14 +414,14 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
 
         internal void SetOffset(int offset)
         {
-            if (!(offset < maxDoc))
+            if (Asserts.Enabled && !(offset < maxDoc))
                 throw new InvalidOperationException("offset<maxDoc");
             this.offset = offset;
         }
 
         public bool Get(int index)
         {
-            if (!(index >= 0 && offset <= index && index - offset < bits.Length() && index < maxDoc))
+            if (Asserts.Enabled && !(index >= 0 && offset <= index && index - offset < bits.Length() && index < maxDoc))
                 throw new InvalidOperationException("index>=0&&offset<=index&&index-offset<bits.Length()&&index<maxDoc");
             return bits.Get(index - offset);
         }
@@ -502,7 +502,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
         for (int i = numNonEssentialClauses - 1; i >= 0; --i)
         {
             DisiWrapper scorer = allScorers[i];
-            if (!(scorable.minCompetitiveScore > 0))
+            if (Asserts.Enabled && !(scorable.minCompetitiveScore > 0))
                 throw new InvalidOperationException("All clauses are essential if minCompetitiveScore is equal to zero");
             ScorerUtil.FilterCompetitiveHits(buffer, maxScoreSums[i], scorable.minCompetitiveScore, allScorers.Length);
             if (i >= firstRequiredScorer)

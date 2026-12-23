@@ -93,7 +93,7 @@ public class DeltaBaseTermStateSerializer : Accountable
         termStatesOutput.WriteVInt(intTermState.docFreq);
         if (hasFreqs)
         {
-            if (!(intTermState.totalTermFreq >= intTermState.docFreq))
+            if (Asserts.Enabled && !(intTermState.totalTermFreq >= intTermState.docFreq))
                 throw new InvalidOperationException("intTermState.totalTermFreq>=intTermState.docFreq");
             termStatesOutput.WriteVLong(intTermState.totalTermFreq - intTermState.docFreq);
         }
@@ -152,7 +152,7 @@ public class DeltaBaseTermStateSerializer : Accountable
         IntBlockTermState intTermState = reuse != null ? Reset((IntBlockTermState)(reuse)) : new IntBlockTermState();
         intTermState.docFreq = termStatesInput.ReadVInt();
         intTermState.totalTermFreq = hasFreqs ? intTermState.docFreq + termStatesInput.ReadVLong() : intTermState.docFreq;
-        if (!(intTermState.totalTermFreq >= intTermState.docFreq))
+        if (Asserts.Enabled && !(intTermState.totalTermFreq >= intTermState.docFreq))
             throw new InvalidOperationException("intTermState.totalTermFreq>=intTermState.docFreq");
         if (intTermState.docFreq == 1)
         {

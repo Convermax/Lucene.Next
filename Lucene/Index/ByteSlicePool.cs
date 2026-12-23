@@ -140,7 +140,7 @@ public sealed class ByteSlicePool
         int past3Bytes = ((int)(BitUtil.VH_LE_INT.Get(slice, upto - 3))) & 0xFFFFFF;
         // Ensure we're not changing the content of `buffer` by setting 4 bytes instead of 3. This
         // should never happen since the next `newSize` bytes must be equal to 0.
-        if (!(pool.buffer[newUpto + 3] == 0))
+        if (Asserts.Enabled && !(pool.buffer[newUpto + 3] == 0))
             throw new InvalidOperationException("pool.buffer[newUpto+3]==0");
         BitUtil.VH_LE_INT.Set(pool.buffer, newUpto, past3Bytes);
         // Write forwarding address at end of last slice:

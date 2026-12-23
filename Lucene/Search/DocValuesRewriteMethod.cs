@@ -138,7 +138,7 @@ public sealed class DocValuesRewriteMethod : MultiTermQuery.RewriteMethod
                 // Create a TermsEnum that will provide the intersection of the terms specified in the
                 // query with the values present in the doc values:
                 Lucene.Index.TermsEnum termsEnum = this.aclass.GetTermsEnum(values);
-                if (!(termsEnum != null))
+                if (Asserts.Enabled && !(termsEnum != null))
                     throw new InvalidOperationException("termsEnum!=null");
                 // Leverage a DV skipper if one was indexed for the field:
                 DocValuesSkipper skipper = context.Reader().GetDocValuesSkipper(this.pclass.query.field);

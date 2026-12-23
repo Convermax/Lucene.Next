@@ -29,7 +29,7 @@ internal class MinimumShouldMatchIntervalsSource : IntervalsSource
     private readonly int minShouldMatch;
     internal MinimumShouldMatchIntervalsSource(IntervalsSource[] sources, int minShouldMatch)
     {
-        if (!(minShouldMatch < sources.Length))
+        if (Asserts.Enabled && !(minShouldMatch < sources.Length))
             throw new InvalidOperationException("minShouldMatch<sources.length");
         this.sources = sources;
         this.minShouldMatch = minShouldMatch;
@@ -215,7 +215,7 @@ internal class MinimumShouldMatchIntervalsSource : IntervalsSource
                     backgroundQueue.Add(it);
                     IntervalIterator next = backgroundQueue.Pop();
                     // it's just been added!
-                    if (!(next != null))
+                    if (Asserts.Enabled && !(next != null))
                         throw new InvalidOperationException("next!=null");
                     proximityQueue.Add(next);
                     UpdateRightExtreme(next);

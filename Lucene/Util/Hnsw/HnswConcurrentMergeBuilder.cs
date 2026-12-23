@@ -217,7 +217,7 @@ public class HnswConcurrentMergeBuilder : HnswBuilder
             for (int w = 0; w < workers.Length; w++)
             {
                 HnswGraph graph = graphs[g]();
-                if (!(IsNewInstance(graph, w)))
+                if (Asserts.Enabled && !(IsNewInstance(graph, w)))
                     throw new InvalidOperationException("HnswGraphProvider#getGraph must return a new instance on every call");
                 workers[w].joinedGraph = graph;
             }

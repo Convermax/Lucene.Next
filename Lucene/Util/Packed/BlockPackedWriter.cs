@@ -34,7 +34,7 @@ public sealed class BlockPackedWriter : AbstractBlockPackedWriter
 
     protected override void Flush()
     {
-        if (!(off > 0))
+        if (Asserts.Enabled && !(off > 0))
             throw new InvalidOperationException("off>0");
         long min = long.MaxValue, max = long.MinValue;
         for (int i = 0; i < off; ++i)

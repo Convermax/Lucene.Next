@@ -58,7 +58,7 @@ internal class TrigramAutomaton
         foreach (KeyValuePair<string, int> entry in substringCounts.EntrySet())
         {
             int state = RunAutomatonOnStringChars(entry.GetKey());
-            if (!(state2Score[state] == 0))
+            if (Asserts.Enabled && !(state2Score[state] == 0))
                 throw new InvalidOperationException("state2Score[state]==0");
             state2Score[state] = entry.GetValue();
         }
@@ -121,7 +121,7 @@ internal class TrigramAutomaton
         if (countedSubstrings.GetAndSet(state))
             return 0;
         int score = state2Score[state];
-        if (!(score > 0))
+        if (Asserts.Enabled && !(score > 0))
             throw new InvalidOperationException("score>0");
         return score;
     }

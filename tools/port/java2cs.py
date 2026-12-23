@@ -694,7 +694,7 @@ def loops(t):
                 k += 1
             c, m = t[i + 1:colon or k], t[colon + 1:k] if colon else None
             message = m or [T('str', '"' + ''.join(y.text for y in c).replace('\\', '\\\\').replace('"', '\\"') + '"')]
-            new = [T('id', 'if', t[i].first, t[i].blank), T('op', '('), T('op', '!'), T('op', '(')] + c + [T('op', ')'), T('op', ')'), T('id', 'throw'), T('id', 'new'), T('id', 'InvalidOperationException'), T('op', '(')] + message + [T('op', ')'), T('op', ';')]
+            new = [T('id', 'if', t[i].first, t[i].blank), T('op', '('), T('id', 'Asserts'), T('op', '.'), T('id', 'Enabled'), T('op', '&&'), T('op', '!'), T('op', '(')] + c + [T('op', ')'), T('op', ')'), T('id', 'throw'), T('id', 'new'), T('id', 'InvalidOperationException'), T('op', '(')] + message + [T('op', ')'), T('op', ';')]
             t[i:k + 1] = new
         i += 1
     return t

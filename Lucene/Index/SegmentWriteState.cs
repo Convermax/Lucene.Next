@@ -98,7 +98,7 @@ public class SegmentWriteState
         this.directory = directory;
         this.segmentInfo = segmentInfo;
         this.fieldInfos = fieldInfos;
-        if (!(AssertSegmentSuffix(segmentSuffix)))
+        if (Asserts.Enabled && !(AssertSegmentSuffix(segmentSuffix)))
             throw new InvalidOperationException("AssertSegmentSuffix(segmentSuffix)");
         this.segmentSuffix = segmentSuffix;
         this.context = context;
@@ -142,7 +142,7 @@ public class SegmentWriteState
     // this mechanism, maybe add 'generation' explicitly to ctor create the 'actual suffix' here?
     private bool AssertSegmentSuffix(string segmentSuffix)
     {
-        if (!(segmentSuffix != null))
+        if (Asserts.Enabled && !(segmentSuffix != null))
             throw new InvalidOperationException("segmentSuffix!=null");
         if (!segmentSuffix.IsEmpty())
         {

@@ -102,7 +102,7 @@ public class TrieBuilder
     /// </summary>
     internal virtual void Append(TrieBuilder other)
     {
-        if (!(this.lastKey.Get().CompareTo(other.minKey) < 0))
+        if (Asserts.Enabled && !(this.lastKey.Get().CompareTo(other.minKey) < 0))
             throw new InvalidOperationException("this.lastKey.Get().CompareTo(other.minKey)<0");
         if (other.emptyOutput != null && this.emptyOutput == null)
         {
@@ -213,7 +213,7 @@ public class TrieBuilder
         /// </summary>
         internal virtual void ReadHeader()
         {
-            if (!(headerRead == false))
+            if (Asserts.Enabled && !(headerRead == false))
                 throw new InvalidOperationException("headerRead==false");
             headerRead = true;
             if (!minKeyConsumed)
@@ -235,7 +235,7 @@ public class TrieBuilder
         /// </summary>
         internal virtual void ReadBody()
         {
-            if (!(headerRead == true))
+            if (Asserts.Enabled && !(headerRead == true))
                 throw new InvalidOperationException("headerRead==true");
             headerRead = false;
             if (!minKeyConsumed)
@@ -364,7 +364,7 @@ public class TrieBuilder
         int childrenNum = node.childrenNum;
         if (childrenNum == 0)
         {
-            if (!(node.output != null))
+            if (Asserts.Enabled && !(node.output != null))
                 throw new InvalidOperationException("leaf nodes should have output.");
             long bottomFpOne = index.GetFilePointer() - startFP;
             Output output = node.output;
@@ -384,7 +384,7 @@ public class TrieBuilder
         {
             long bottomFpAnother = index.GetFilePointer() - startFP;
             long childDeltaFp = bottomFpAnother - node.childFps[0];
-            if (!(childDeltaFp > 0))
+            if (Asserts.Enabled && !(childDeltaFp > 0))
                 throw new InvalidOperationException("parent node is always written after children: " + childDeltaFp);
             int childFpBytes = BytesRequiredVLong(childDeltaFp);
             int encodedOutputFpBytesAnother = node.output == null ? 0 : BytesRequiredVLong(node.output.fp << 2);
@@ -411,14 +411,14 @@ public class TrieBuilder
         long bottomFp = index.GetFilePointer() - startFP;
         int minLabel = node.childLabels[0];
         int maxLabel = node.childLabels[childrenNum - 1];
-        if (!(maxLabel > minLabel))
+        if (Asserts.Enabled && !(maxLabel > minLabel))
             throw new InvalidOperationException("maxLabel>minLabel");
         ChildSaveStrategy childSaveStrategy = ChildSaveStrategyUtils.Choose(minLabel, maxLabel, childrenNum).Value;
         int strategyBytes = childSaveStrategy.NeedBytes(minLabel, maxLabel, childrenNum);
-        if (!(strategyBytes > 0 && strategyBytes <= 32))
+        if (Asserts.Enabled && !(strategyBytes > 0 && strategyBytes <= 32))
             throw new InvalidOperationException("strategyBytes>0&&strategyBytes<=32");
         long maxChildDeltaFp = bottomFp - node.childFps[0];
-        if (!(maxChildDeltaFp > 0))
+        if (Asserts.Enabled && !(maxChildDeltaFp > 0))
             throw new InvalidOperationException("parent always written after all children");
         int childrenFpBytes = BytesRequiredVLong(maxChildDeltaFp);
         int encodedOutputFpBytes = node.output == null ? 1 : BytesRequiredVLong(node.output.fp << 2);
@@ -437,11 +437,11 @@ public class TrieBuilder
 
         long strategyStartFp = index.GetFilePointer();
         childSaveStrategy.Save(node.childLabels, childrenNum, strategyBytes, index);
-        if (!(index.GetFilePointer() == strategyStartFp + strategyBytes))
+        if (Asserts.Enabled && !(index.GetFilePointer() == strategyStartFp + strategyBytes))
             throw new InvalidOperationException(childSaveStrategy.Name() + " strategy bytes compute error, computed: " + strategyBytes + " actual: " + (index.GetFilePointer() - strategyStartFp));
         for (int i = 0; i < childrenNum; i++)
         {
-            if (!(bottomFp > node.childFps[i]))
+            if (Asserts.Enabled && !(bottomFp > node.childFps[i]))
                 throw new InvalidOperationException("parent always written after all children");
             WriteLongNBytes(bottomFp - node.childFps[i], childrenFpBytes, index);
         }
@@ -457,7 +457,7 @@ public class TrieBuilder
 
     private long EncodeFP(Output output)
     {
-        if (!(output.fp < 1L << 62))
+        if (Asserts.Enabled && !(output.fp < 1L << 62))
             throw new InvalidOperationException("output.fp<1L<<62");
         return (output.floorData != null ? NON_LEAF_NODE_HAS_FLOOR : 0) | (output.hasTerms ? NON_LEAF_NODE_HAS_TERMS : 0) | (output.fp << 2);
     }
@@ -481,7 +481,7 @@ public class TrieBuilder
             v >>>= 8;
         }
 
-        if (!(v == 0))
+        if (Asserts.Enabled && !(v == 0))
             throw new InvalidOperationException("v==0");
     }
 
@@ -577,7 +577,7 @@ public static class ChildSaveStrategyUtils
         ChildSaveStrategy[] vals = Enum.GetValues<ChildSaveStrategy>();
         STRATEGIES_BY_CODE = new ChildSaveStrategy?[vals.Length];
         foreach (ChildSaveStrategy strategy in vals) {
-            if (!(STRATEGIES_BY_CODE[(int)strategy] == null))
+            if (Asserts.Enabled && !(STRATEGIES_BY_CODE[(int)strategy] == null))
                 throw new InvalidOperationException("STRATEGIES_BY_CODE[strategy.code] == null");
             STRATEGIES_BY_CODE[(int)strategy] = strategy;
         }
@@ -614,7 +614,7 @@ public static class ChildSaveStrategyUtils
                     for (int i = 1; i < labelCnt; i++)
                     {
                         int label = childLabels[i];
-                        if (!(label > previousLabel))
+                        if (Asserts.Enabled && !(label > previousLabel))
                             throw new InvalidOperationException("label > previousLabel");
                         presenceIndex += label - previousLabel;
                         while (presenceIndex >= (sizeof(byte) * 8))
@@ -756,9 +756,9 @@ public static class ChildSaveStrategyUtils
                 strategyBytes = strategyCost;
             }
         }
-        if (!(childSaveStrategy != null))
+        if (Asserts.Enabled && !(childSaveStrategy != null))
             throw new InvalidOperationException("childSaveStrategy != null");
-        if (!(strategyBytes > 0 && strategyBytes <= 32))
+        if (Asserts.Enabled && !(strategyBytes > 0 && strategyBytes <= 32))
             throw new InvalidOperationException("strategyBytes > 0 && strategyBytes <= 32");
 
         return childSaveStrategy;

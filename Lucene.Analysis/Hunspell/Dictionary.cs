@@ -545,7 +545,7 @@ public class Dictionary
             currentOffset += strip.Length;
         }
 
-        if (!(currentIndex == seenStrips.Count))
+        if (Asserts.Enabled && !(currentIndex == seenStrips.Count))
             throw new InvalidOperationException("currentIndex==seenStrips.Count");
         stripOffsets[currentIndex] = currentOffset;
     }
@@ -1212,9 +1212,9 @@ public class Dictionary
     {
         int flagSep = line.IndexOf(FLAG_SEPARATOR);
         int morphSep = line.IndexOf(MORPH_SEPARATOR);
-        if (!(morphSep > 0))
+        if (Asserts.Enabled && !(morphSep > 0))
             throw new InvalidOperationException("morphSep>0");
-        if (!(morphSep > flagSep))
+        if (Asserts.Enabled && !(morphSep > flagSep))
             throw new InvalidOperationException("morphSep>flagSep");
         int sep = flagSep < 0 ? morphSep : flagSep;
         if (sep == 0)

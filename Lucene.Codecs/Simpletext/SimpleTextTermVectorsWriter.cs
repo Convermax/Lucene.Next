@@ -110,7 +110,7 @@ public class SimpleTextTermVectorsWriter : TermVectorsWriter
 
     public override void AddPosition(int position, int startOffset, int endOffset, BytesRef payload)
     {
-        if (!(positions || offsets))
+        if (Asserts.Enabled && !(positions || offsets))
             throw new InvalidOperationException("positions||offsets");
         if (positions)
         {
@@ -122,7 +122,7 @@ public class SimpleTextTermVectorsWriter : TermVectorsWriter
                 Write(PAYLOAD);
                 if (payload != null)
                 {
-                    if (!(payload.length > 0))
+                    if (Asserts.Enabled && !(payload.length > 0))
                         throw new InvalidOperationException("payload.length>0");
                     Write(payload);
                 }

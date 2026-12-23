@@ -37,10 +37,10 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
     internal static readonly int MAX_ARRAY_LENGTH = (1 << 12) - 1;
     private static void Flush(int block, FixedBitSet buffer, int cardinality, byte denseRankPower, Lucene.Store.IndexOutput @out)
     {
-        if (!(block >= 0 && block < BLOCK_SIZE))
+        if (Asserts.Enabled && !(block >= 0 && block < BLOCK_SIZE))
             throw new InvalidOperationException("block>=0&&block<BLOCK_SIZE");
         @out.WriteShort((short)(block));
-        if (!(cardinality > 0 && cardinality <= BLOCK_SIZE))
+        if (Asserts.Enabled && !(cardinality > 0 && cardinality <= BLOCK_SIZE))
             throw new InvalidOperationException("cardinality>0&&cardinality<=BLOCK_SIZE");
         @out.WriteShort((short)((cardinality - 1)));
         if (cardinality > MAX_ARRAY_LENGTH)
@@ -175,7 +175,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
     // Adds entries to the offset & index jump-table for blocks
     private static int[] AddJumps(int[] jumps, long offset, int index, int startBlock, int endBlock)
     {
-        if (!(offset < int.MaxValue))
+        if (Asserts.Enabled && !(offset < int.MaxValue))
             throw new InvalidOperationException("Logically the offset should not exceed 2^30 but was >= int.MaxValue");
         jumps = ArrayUtil.Grow(jumps, (endBlock + 1) * 2);
         for (int b = startBlock; b < endBlock; b++)
@@ -405,20 +405,20 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
         }
 
         bool found = method.AdvanceWithinBlock(this, block);
-        if (!(found))
+        if (Asserts.Enabled && !(found))
             throw new InvalidOperationException("found");
         return doc;
     }
 
     public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
     {
-        if (!(doc >= offset))
+        if (Asserts.Enabled && !(doc >= offset))
             throw new InvalidOperationException("offset=" + offset + " doc=" + doc);
         while (doc < upTo && method.IntoBitSetWithinBlock(this, upTo, bitSet, offset) == false)
         {
             ReadBlockHeader();
             bool found = method.AdvanceWithinBlock(this, block);
-            if (!(found))
+            if (Asserts.Enabled && !(found))
                 throw new InvalidOperationException("found");
         }
     }
@@ -466,7 +466,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
     private void ReadBlockHeader()
     {
         block = ShortUtils.ToUnsignedInt(slice.ReadShort()) << 16;
-        if (!(block >= 0))
+        if (Asserts.Enabled && !(block >= 0))
             throw new InvalidOperationException("block>=0");
         int numValues = 1 + ShortUtils.ToUnsignedInt(slice.ReadShort());
         index = nextBlockIndex;
@@ -682,7 +682,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
     /// <exception cref = "IOException">if a DISI seek failed.</exception>
     internal static void RankSkip(IndexedDISI disi, int targetInBlock)
     {
-        if (!(disi.denseRankPower >= 0))
+        if (Asserts.Enabled && !(disi.denseRankPower >= 0))
             throw new InvalidOperationException(Convert.ToString(disi.denseRankPower, CultureInfo.InvariantCulture));
         // Resolve the rank as close to targetInBlock as possible (maximum distance is 8 longs)
         // Note: rankOrigoOffset is tracked on block open, so it is absolute (e.g. don't add origo)

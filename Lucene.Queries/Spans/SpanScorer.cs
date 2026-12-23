@@ -73,7 +73,7 @@ public class SpanScorer : Scorer
     /// </summary>
     public virtual float ScoreCurrentDoc()
     {
-        if (!(scorer != null))
+        if (Asserts.Enabled && !(scorer != null))
             throw new InvalidOperationException(GetType() + " has a null docScorer!");
         long norm = 1L;
         if (norms != null && norms.AdvanceExact(DocID()))
@@ -93,26 +93,26 @@ public class SpanScorer : Scorer
     {
         freq = 0.0F;
         spans.DoStartCurrentDoc();
-        if (!(spans.StartPosition() == -1))
+        if (Asserts.Enabled && !(spans.StartPosition() == -1))
             throw new InvalidOperationException("incorrect initial start position, " + spans);
-        if (!(spans.EndPosition() == -1))
+        if (Asserts.Enabled && !(spans.EndPosition() == -1))
             throw new InvalidOperationException("incorrect initial end position, " + spans);
         int prevStartPos = -1;
         int prevEndPos = -1;
         int startPos = spans.NextStartPosition();
-        if (!(startPos != Spans.NO_MORE_POSITIONS))
+        if (Asserts.Enabled && !(startPos != Spans.NO_MORE_POSITIONS))
             throw new InvalidOperationException("initial startPos NO_MORE_POSITIONS, " + spans);
         do
         {
-            if (!(startPos >= prevStartPos))
+            if (Asserts.Enabled && !(startPos >= prevStartPos))
                 throw new InvalidOperationException("startPos>=prevStartPos");
             int endPos = spans.EndPosition();
-            if (!(endPos != Spans.NO_MORE_POSITIONS))
+            if (Asserts.Enabled && !(endPos != Spans.NO_MORE_POSITIONS))
                 throw new InvalidOperationException("endPos!=Spans.NO_MORE_POSITIONS");
             // This assertion can fail for Or spans on the same term:
             // assert (startPos != prevStartPos) || (endPos > prevEndPos) : "non increased
             // endPos="+endPos;
-            if (!((startPos != prevStartPos) || (endPos >= prevEndPos)))
+            if (Asserts.Enabled && !((startPos != prevStartPos) || (endPos >= prevEndPos)))
                 throw new InvalidOperationException("decreased endPos=" + endPos);
             if (scorer == null)
             {
@@ -128,9 +128,9 @@ public class SpanScorer : Scorer
             startPos = spans.NextStartPosition();
         }
         while (startPos != Spans.NO_MORE_POSITIONS);
-        if (!(spans.StartPosition() == Spans.NO_MORE_POSITIONS))
+        if (Asserts.Enabled && !(spans.StartPosition() == Spans.NO_MORE_POSITIONS))
             throw new InvalidOperationException("incorrect final start position, " + spans);
-        if (!(spans.EndPosition() == Spans.NO_MORE_POSITIONS))
+        if (Asserts.Enabled && !(spans.EndPosition() == Spans.NO_MORE_POSITIONS))
             throw new InvalidOperationException("incorrect final end position, " + spans);
     }
 

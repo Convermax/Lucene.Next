@@ -186,7 +186,7 @@ internal sealed class ReqExclBulkScorer : BulkScorer
 
         public bool Get(int index)
         {
-            if (!(index >= windowBase && index < windowEnd))
+            if (Asserts.Enabled && !(index >= windowBase && index < windowEnd))
                 throw new InvalidOperationException("index>=windowBase&&index<windowEnd");
             return windowMask.Get(index - windowBase);
         }

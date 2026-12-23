@@ -41,7 +41,7 @@ public class AssertingLiveDocsFormat : LiveDocsFormat
     public override Bits ReadLiveDocs(Lucene.Store.Directory dir, SegmentCommitInfo info, Lucene.Store.IOContext context)
     {
         Bits raw = @delegate.ReadLiveDocs(dir, info, context);
-        if (!(raw != null))
+        if (Asserts.Enabled && !(raw != null))
             throw new InvalidOperationException("raw!=null");
         Check(raw, info.info.MaxDoc(), info.GetDelCount());
         if (raw is LiveDocs)
@@ -60,7 +60,7 @@ public class AssertingLiveDocsFormat : LiveDocsFormat
 
     private void Check(Bits bits, int expectedLength, int expectedDeleteCount)
     {
-        if (!(bits.Length() == expectedLength))
+        if (Asserts.Enabled && !(bits.Length() == expectedLength))
             throw new InvalidOperationException("bits.Length()==expectedLength");
         int deletedCount = 0;
         for (int i = 0; i < bits.Length(); i++)
@@ -71,7 +71,7 @@ public class AssertingLiveDocsFormat : LiveDocsFormat
             }
         }
 
-        if (!(deletedCount == expectedDeleteCount))
+        if (Asserts.Enabled && !(deletedCount == expectedDeleteCount))
             throw new InvalidOperationException("deleted: " + deletedCount + " != expected: " + expectedDeleteCount);
     }
 
@@ -91,15 +91,15 @@ public class AssertingLiveDocsFormat : LiveDocsFormat
         internal AssertingBits(Bits @in)
         {
             this.@in = @in;
-            if (!(@in.Length() >= 0))
+            if (Asserts.Enabled && !(@in.Length() >= 0))
                 throw new InvalidOperationException("@in.Length()>=0");
         }
 
         public virtual bool Get(int index)
         {
-            if (!(index >= 0))
+            if (Asserts.Enabled && !(index >= 0))
                 throw new InvalidOperationException("index>=0");
-            if (!(index < @in.Length()))
+            if (Asserts.Enabled && !(index < @in.Length()))
                 throw new InvalidOperationException("index=" + index + " vs in.length()=" + @in.Length());
             return @in[index];
         }
@@ -111,7 +111,7 @@ public class AssertingLiveDocsFormat : LiveDocsFormat
 
         public virtual void ApplyMask(FixedBitSet bitSet, int offset)
         {
-            if (!(offset >= 0))
+            if (Asserts.Enabled && !(offset >= 0))
                 throw new InvalidOperationException("offset>=0");
             @in.ApplyMask(bitSet, offset);
         }
@@ -133,9 +133,9 @@ public class AssertingLiveDocsFormat : LiveDocsFormat
         public virtual int DeletedCount()
         {
             int count = liveDocs.DeletedCount();
-            if (!(count >= 0))
+            if (Asserts.Enabled && !(count >= 0))
                 throw new InvalidOperationException("count>=0");
-            if (!(count <= Length()))
+            if (Asserts.Enabled && !(count <= Length()))
                 throw new InvalidOperationException("count<=Length()");
             return count;
         }

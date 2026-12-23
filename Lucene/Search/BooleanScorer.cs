@@ -100,7 +100,7 @@ internal sealed class BooleanScorer : BulkScorer
         for (int i = 0; i < numScorers; ++i)
         {
             DisiWrapper w = scorers[i];
-            if (!(w.doc < max))
+            if (Asserts.Enabled && !(w.doc < max))
                 throw new InvalidOperationException("w.doc<max");
             DocIdSetIterator it = w.iterator;
             if (w.doc < min)
@@ -133,7 +133,7 @@ internal sealed class BooleanScorer : BulkScorer
             else
             {
                 // Scores are not needed but we need to keep track of freqs to know which hits match
-                if (!(minShouldMatch > 1))
+                if (Asserts.Enabled && !(minShouldMatch > 1))
                     throw new InvalidOperationException("minShouldMatch>1");
                 for (int doc = it.DocID(); doc < max; doc = it.NextDoc())
                 {
@@ -191,7 +191,7 @@ internal sealed class BooleanScorer : BulkScorer
 
     private DisiWrapper Advance(int min)
     {
-        if (!(this.tail.Size() == minShouldMatch - 1))
+        if (Asserts.Enabled && !(this.tail.Size() == minShouldMatch - 1))
             throw new InvalidOperationException("tail.Count==minShouldMatch-1");
         PriorityQueue<DisiWrapper> head = this.head;
         PriorityQueue<DisiWrapper> tail = this.tail;
@@ -263,7 +263,7 @@ internal sealed class BooleanScorer : BulkScorer
 
     private void ScoreWindowSingleScorer(DisiWrapper w, LeafCollector collector, Bits acceptDocs, int windowMin, int windowMax, int max)
     {
-        if (!(tail.Size() == 0))
+        if (Asserts.Enabled && !(tail.Size() == 0))
             throw new InvalidOperationException("tail.Count==0");
         int nextWindowBase = head.Top().doc & ~MASK;
         int end = Math.Max(windowMax, Math.Min(max, nextWindowBase));

@@ -82,7 +82,7 @@ public sealed class DisjunctionDISIApproximation : AbstractDocIdSetIterator
         }
 
         // Build the PQ:
-        if (!(lastIdx >= -1 && lastIdx < wrappers.Length - 1))
+        if (Asserts.Enabled && !(lastIdx >= -1 && lastIdx < wrappers.Length - 1))
             throw new InvalidOperationException("lastIdx>=-1&&lastIdx<wrappers.length-1");
         int pqLen = wrappers.Length - lastIdx - 1;
         leadIterators = DisiPriorityQueue.OfMaxSize(pqLen);
@@ -168,7 +168,7 @@ public sealed class DisjunctionDISIApproximation : AbstractDocIdSetIterator
 
     public override int IntoArray(int upTo, int[] docs)
     {
-        if (!(docs.Length > 0))
+        if (Asserts.Enabled && !(docs.Length > 0))
             throw new InvalidOperationException("docs.Length>0");
         // Loading a window of doc IDs through #intoBitSet performs one bulk load and one heap update
         // per sub-iterator, while advancing one doc at a time performs a heap update per matching doc.
@@ -217,7 +217,7 @@ public sealed class DisjunctionDISIApproximation : AbstractDocIdSetIterator
 
     private DisiWrapper ComputeTopList()
     {
-        if (!(leadTop.doc >= minOtherDoc))
+        if (Asserts.Enabled && !(leadTop.doc >= minOtherDoc))
             throw new InvalidOperationException("leadTop.doc>=minOtherDoc");
         DisiWrapper topList = null;
         if (leadTop.doc == minOtherDoc)

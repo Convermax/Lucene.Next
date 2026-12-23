@@ -284,7 +284,7 @@ public class TestIndexableField : LuceneTestCase
                     }
                     else
                     {
-                        if (!(stringValue != null))
+                        if (Asserts.Enabled && !(stringValue != null))
                             throw new InvalidOperationException("stringValue!=null");
                         AssertEquals(stringValue, f.StringValue());
                     }

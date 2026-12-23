@@ -120,7 +120,7 @@ public class MockRandomMergePolicy : MergePolicy
             {
                 foreach (SegmentCommitInfo info in merge.segments)
                 {
-                    if (!(segmentsToMerge.ContainsKey(info)))
+                    if (Asserts.Enabled && !(segmentsToMerge.ContainsKey(info)))
                         throw new InvalidOperationException("segmentsToMerge.ContainsKey(info)");
                 }
             }

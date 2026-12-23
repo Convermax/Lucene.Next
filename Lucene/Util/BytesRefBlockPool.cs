@@ -65,7 +65,7 @@ public class BytesRefBlockPool : Accountable
             term.offset = pos + 2;
         }
 
-        if (!(term.length >= 0))
+        if (Asserts.Enabled && !(term.length >= 0))
             throw new InvalidOperationException("term.length>=0");
     }
 
@@ -100,7 +100,7 @@ public class BytesRefBlockPool : Accountable
             // 1 byte to store length
             buffer[bufferUpto] = (byte)(length);
             byteBlockPool.byteUpto += length + 1;
-            if (!(length >= 0))
+            if (Asserts.Enabled && !(length >= 0))
                 throw new InvalidOperationException("Length must be positive: " + length);
             Array.Copy(bytes.bytes, bytes.offset, buffer, bufferUpto + 1, length);
         }

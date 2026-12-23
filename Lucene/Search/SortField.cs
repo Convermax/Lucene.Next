@@ -520,7 +520,7 @@ public class SortField: IEquatable<object>
                 fieldComparator = new DoubleComparator(numHits, field, (double?)(missingValue), reverse, pruning);
                 break;
             case SortField.Type.CUSTOM:
-                if (!(comparatorSource != null))
+                if (Asserts.Enabled && !(comparatorSource != null))
                     throw new InvalidOperationException("comparatorSource!=null");
                 fieldComparator = comparatorSource.NewComparator(field, numHits, pruning, reverse);
                 break;

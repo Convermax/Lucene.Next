@@ -60,7 +60,7 @@ public class FilterFileSystem : FileSystem
             using (FileSystem d = @delegate)
             {
                 // avoid stupid compiler warning
-                if (!(d != null))
+                if (Asserts.Enabled && !(d != null))
                     throw new InvalidOperationException("d!=null");
                 parent.OnClose();
             }

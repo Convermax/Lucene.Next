@@ -1165,7 +1165,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
         while (i < tokens.Length)
         {
             // Consider all possible syn matches starting at this point:
-            if (!(tokens[i].Length == 1))
+            if (Asserts.Enabled && !(tokens[i].Length == 1))
                 throw new InvalidOperationException("tokens[i].Length==1");
             if (VERBOSE)
             {
@@ -1281,7 +1281,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
                 nextState = a.CreateState();
                 if (flatStates != null)
                 {
-                    if (!(i == flatStates.Count))
+                    if (Asserts.Enabled && !(i == flatStates.Count))
                         throw new InvalidOperationException("i==flatStates.Count");
                     flatStates.Add(nextState);
                 }
@@ -1308,7 +1308,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
         int state = a.CreateState();
         while (ts.IncrementToken())
         {
-            if (!(termAtt.Length == 1))
+            if (Asserts.Enabled && !(termAtt.Length == 1))
                 throw new InvalidOperationException("termAtt.Length()==1");
             char c = termAtt.CharAt(0);
             int posInc = posIncAtt.GetPositionIncrement();

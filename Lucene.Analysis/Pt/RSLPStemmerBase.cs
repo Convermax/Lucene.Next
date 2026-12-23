@@ -234,7 +234,7 @@ public abstract class RSLPStemmerBase
             throw new Exception("Illegal Step header specified at line " + r.GetLineNumber());
         }
 
-        if (!(matcher.GroupCount() == 4))
+        if (Asserts.Enabled && !(matcher.GroupCount() == 4))
             throw new InvalidOperationException("matcher.GroupCount()==4");
         string name = matcher.Group(1);
         int min = int.Parse(matcher.Group(2), CultureInfo.InvariantCulture);

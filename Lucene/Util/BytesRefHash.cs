@@ -148,9 +148,9 @@ public sealed class BytesRefHash : Accountable
     /// <returns>the given BytesRef instance populated with the bytes for the given bytesID</returns>
     public BytesRef Get(int bytesID, BytesRef @ref)
     {
-        if (!(bytesStart != null))
+        if (Asserts.Enabled && !(bytesStart != null))
             throw new InvalidOperationException("bytesStart is null - not initialized");
-        if (!(bytesID < bytesStart.Length))
+        if (Asserts.Enabled && !(bytesID < bytesStart.Length))
             throw new InvalidOperationException("bytesID exceeds byteStart len: " + bytesStart.Length);
         pool.FillBytesRef(@ref, bytesStart[bytesID]);
         return @ref;
@@ -166,7 +166,7 @@ public sealed class BytesRefHash : Accountable
     /// <remarks>@lucene.internal</remarks>
     public int[] Compact()
     {
-        if (!(bytesStart != null))
+        if (Asserts.Enabled && !(bytesStart != null))
             throw new InvalidOperationException("bytesStart is null - not initialized");
         // id is the sequence number when bytes added to the pool
         for (int i = 0; i < count; i++)
@@ -187,7 +187,7 @@ public sealed class BytesRefHash : Accountable
     public int[] Sort()
     {
         int[] compact = Compact();
-        if (!(count * 2 <= compact.Length))
+        if (Asserts.Enabled && !(count * 2 <= compact.Length))
             throw new InvalidOperationException("We need load factor <= 0.5f to speed up this sort");
         int tmpOffset = count;
         new AnonymousStringSorter(BytesRefComparator.NATURAL, this, compact, tmpOffset).Sort(0, count);
@@ -235,7 +235,7 @@ public sealed class BytesRefHash : Accountable
 
         protected override void Reorder(int from, int to, int[] startOffsets, int[] endOffsets, int k)
         {
-            if (!(this.k == k))
+            if (Asserts.Enabled && !(this.k == k))
                 throw new InvalidOperationException("this.k==k");
             for (int i = 0; i < HISTOGRAM_SIZE; ++i)
             {
@@ -346,7 +346,7 @@ public sealed class BytesRefHash : Accountable
     ///     ByteBlockPool#BYTE_BLOCK_SIZE}</exception>
     public int Add(BytesRef bytes)
     {
-        if (!(bytesStart != null))
+        if (Asserts.Enabled && !(bytesStart != null))
             throw new InvalidOperationException("bytesStart is null - not initialized");
         int hashcode = DoHash(bytes.bytes, bytes.offset, bytes.length);
         // final position
@@ -358,13 +358,13 @@ public sealed class BytesRefHash : Accountable
             if (count >= bytesStart.Length)
             {
                 bytesStart = bytesStartArray.Grow();
-                if (!(count < bytesStart.Length + 1))
+                if (Asserts.Enabled && !(count < bytesStart.Length + 1))
                     throw new InvalidOperationException("count: " + count + " len: " + bytesStart.Length);
             }
 
             bytesStart[count] = pool.AddBytesRef(bytes);
             e = count++;
-            if (!(ids[hashPos] == -1))
+            if (Asserts.Enabled && !(ids[hashPos] == -1))
                 throw new InvalidOperationException("ids[hashPos]==-1");
             ids[hashPos] = e | (hashcode & highMask);
             if (count == hashHalfSize)
@@ -393,9 +393,9 @@ public sealed class BytesRefHash : Accountable
 
     private int FindHash(BytesRef bytes, int hashcode)
     {
-        if (!(bytesStart != null))
+        if (Asserts.Enabled && !(bytesStart != null))
             throw new InvalidOperationException("bytesStart is null - not initialized");
-        if (!(hashcode == DoHash(bytes.bytes, bytes.offset, bytes.length)))
+        if (Asserts.Enabled && !(hashcode == DoHash(bytes.bytes, bytes.offset, bytes.length)))
             throw new InvalidOperationException("hashcode==DoHash(bytes.bytes,bytes.offset,bytes.length)");
         int code = hashcode;
         // final position
@@ -422,7 +422,7 @@ public sealed class BytesRefHash : Accountable
     /// </summary>
     public int AddByPoolOffset(int offset)
     {
-        if (!(bytesStart != null))
+        if (Asserts.Enabled && !(bytesStart != null))
             throw new InvalidOperationException("bytesStart is null - not initialized");
         // final position
         int code = offset;
@@ -443,13 +443,13 @@ public sealed class BytesRefHash : Accountable
             if (count >= bytesStart.Length)
             {
                 bytesStart = bytesStartArray.Grow();
-                if (!(count < bytesStart.Length + 1))
+                if (Asserts.Enabled && !(count < bytesStart.Length + 1))
                     throw new InvalidOperationException("count: " + count + " len: " + bytesStart.Length);
             }
 
             e = count++;
             bytesStart[e] = offset;
-            if (!(ids[hashPos] == -1))
+            if (Asserts.Enabled && !(ids[hashPos] == -1))
                 throw new InvalidOperationException("ids[hashPos]==-1");
             ids[hashPos] = e;
             if (count == hashHalfSize)
@@ -489,7 +489,7 @@ public sealed class BytesRefHash : Accountable
             }
 
             int hashPos = code & newMask;
-            if (!(hashPos >= 0))
+            if (Asserts.Enabled && !(hashPos >= 0))
                 throw new InvalidOperationException("hashPos>=0");
             // Conflict; use linear probe to find an open slot
             // (see LUCENE-5604):
@@ -540,9 +540,9 @@ public sealed class BytesRefHash : Accountable
     /// <returns>the bytesStart offset into the internally used {@link ByteBlockPool} for the given id</returns>
     public int ByteStart(int bytesID)
     {
-        if (!(bytesStart != null))
+        if (Asserts.Enabled && !(bytesStart != null))
             throw new InvalidOperationException("bytesStart is null - not initialized");
-        if (!(bytesID >= 0 && bytesID < count))
+        if (Asserts.Enabled && !(bytesID >= 0 && bytesID < count))
             throw new InvalidOperationException(Convert.ToString(bytesID, CultureInfo.InvariantCulture));
         return bytesStart[bytesID];
     }
@@ -619,7 +619,7 @@ public sealed class BytesRefHash : Accountable
 
         public override int[] Grow()
         {
-            if (!(bytesStart != null))
+            if (Asserts.Enabled && !(bytesStart != null))
                 throw new InvalidOperationException("bytesStart!=null");
             return bytesStart = ArrayUtil.Grow(bytesStart, bytesStart.Length + 1);
         }

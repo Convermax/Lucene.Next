@@ -291,7 +291,7 @@ public class TestStressIndexing2 : LuceneTestCase
 
         if (r1.NumDocs() != r2.NumDocs())
         {
-            if (!(false))
+            if (Asserts.Enabled && !(false))
                 throw new InvalidOperationException("r1.numDocs()=" + r1.NumDocs() + " vs r2.numDocs()=" + r2.NumDocs());
         }
 
@@ -617,7 +617,7 @@ public class TestStressIndexing2 : LuceneTestCase
             IndexableField f2 = ff2[i];
             if (f1.BinaryValue() != null)
             {
-                if (!((f2.BinaryValue() != null)))
+                if (Asserts.Enabled && !((f2.BinaryValue() != null)))
                     throw new InvalidOperationException("(f2.BinaryValue()!=null)");
             }
             else

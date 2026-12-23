@@ -66,7 +66,7 @@ public sealed class IntPoint : Lucene.Document.Field
         }
 
         BytesRef bytes = (BytesRef)(fieldsData);
-        if (!(bytes.length == sizeof(int)))
+        if (Asserts.Enabled && !(bytes.length == sizeof(int)))
             throw new InvalidOperationException("bytes.length==sizeof(int)");
         return DecodeDimension(bytes.bytes, bytes.offset);
     }
@@ -243,7 +243,7 @@ public sealed class IntPoint : Lucene.Document.Field
 
         protected override string ToString(byte[] value)
         {
-            if (!(value.Length == sizeof(int)))
+            if (Asserts.Enabled && !(value.Length == sizeof(int)))
                 throw new InvalidOperationException("value.length==sizeof(int)");
             return Convert.ToString(DecodeDimension(value, 0), CultureInfo.InvariantCulture);
         }

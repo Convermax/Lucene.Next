@@ -71,7 +71,7 @@ internal sealed class TermVectorsConsumerPerField : TermsHashPerField
         doVectors = false;
         int numPostings = GetNumTerms();
         BytesRef flushTerm = termsWriter.flushTerm;
-        if (!(numPostings >= 0))
+        if (Asserts.Enabled && !(numPostings >= 0))
             throw new InvalidOperationException("numPostings>=0");
         TermVectorsPostingsArray postings = termVectorsPostingsArray;
         TermVectorsWriter tv = termsWriter.writer;
@@ -114,7 +114,7 @@ internal sealed class TermVectorsConsumerPerField : TermsHashPerField
     {
         base.Start(field, first);
         termFreqAtt = fieldState.termFreqAttribute;
-        if (!(field.FieldType().IndexOptions != IndexOptions.NONE))
+        if (Asserts.Enabled && !(field.FieldType().IndexOptions != IndexOptions.NONE))
             throw new InvalidOperationException("field.FieldType().IndexOptions()!=IndexOptions.NONE");
         if (first)
         {
@@ -195,7 +195,7 @@ internal sealed class TermVectorsConsumerPerField : TermsHashPerField
             if (doVectorOffsets)
             {
                 offsetAttribute = fieldState.offsetAttribute;
-                if (!(offsetAttribute != null))
+                if (Asserts.Enabled && !(offsetAttribute != null))
                     throw new InvalidOperationException("offsetAttribute!=null");
             }
 
@@ -325,7 +325,7 @@ internal sealed class TermVectorsConsumerPerField : TermsHashPerField
 
         internal override void CopyTo(ParallelPostingsArray toArray, int numToCopy)
         {
-            if (!(toArray is TermVectorsPostingsArray))
+            if (Asserts.Enabled && !(toArray is TermVectorsPostingsArray))
                 throw new InvalidOperationException("toArrayisTermVectorsPostingsArray");
             TermVectorsPostingsArray to = (TermVectorsPostingsArray)(toArray);
             base.CopyTo(toArray, numToCopy);

@@ -106,7 +106,7 @@ internal class LatLonPointDistanceComparator : FieldComparator<double>, LeafFiel
     {
         if (valuesDocID != currentDocs.DocID())
         {
-            if (!(valuesDocID < currentDocs.DocID()))
+            if (Asserts.Enabled && !(valuesDocID < currentDocs.DocID()))
                 throw new InvalidOperationException(" valuesDocID=" + valuesDocID + " vs " + currentDocs.DocID());
             valuesDocID = currentDocs.DocID();
             int count = currentDocs.DocValueCount();

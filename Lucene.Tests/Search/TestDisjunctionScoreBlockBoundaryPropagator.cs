@@ -59,7 +59,7 @@ public class TestDisjunctionScoreBlockBoundaryPropagator : LuceneTestCase
 
         public override int AdvanceShallow(int target)
         {
-            if (!(target <= boundary))
+            if (Asserts.Enabled && !(target <= boundary))
                 throw new InvalidOperationException("target<=boundary");
             return boundary;
         }

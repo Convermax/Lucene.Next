@@ -637,7 +637,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                         string fileName = "file-" + i;
                         using (Lucene.Store.IndexOutput output = dir.CreateOutput(fileName, NewIOContext(Random())))
                         {
-                            if (!(output != null))
+                            if (Asserts.Enabled && !(output != null))
                                 throw new InvalidOperationException("output!=null");
                             // Add some lags so that the other thread can read the content of the
                             // directory.
@@ -674,7 +674,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                                     using (IndexInput input = dir.OpenInput(file, NewIOContext(Random())))
                                     {
                                         // Just open, nothing else.
-                                        if (!(input != null))
+                                        if (Asserts.Enabled && !(input != null))
                                             throw new InvalidOperationException("input!=null");
                                     }
                                 }
@@ -1407,7 +1407,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             string name = "file";
             using (Lucene.Store.IndexOutput @out = dir.CreateOutput(name, IOContext.DEFAULT))
             {
-                if (!(@out != null))
+                if (Asserts.Enabled && !(@out != null))
                     throw new InvalidOperationException("@out!=null");
             }
 
@@ -1416,7 +1416,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             {
                 using (Lucene.Store.IndexOutput @out = dir.CreateOutput(name, IOContext.DEFAULT))
                 {
-                    if (!(@out != null))
+                    if (Asserts.Enabled && !(@out != null))
                         throw new InvalidOperationException("@out!=null");
                 }
             }));

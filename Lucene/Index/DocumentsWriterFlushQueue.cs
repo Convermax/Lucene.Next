@@ -57,14 +57,14 @@ internal sealed class DocumentsWriterFlushQueue
     private void IncTickets()
     {
         int numTickets = ticketCount.IncrementAndGet();
-        if (!(numTickets > 0))
+        if (Asserts.Enabled && !(numTickets > 0))
             throw new InvalidOperationException("numTickets>0");
     }
 
     private void DecTickets()
     {
         int numTickets = ticketCount.DecrementAndGet();
-        if (!(numTickets >= 0))
+        if (Asserts.Enabled && !(numTickets >= 0))
             throw new InvalidOperationException("numTickets>=0");
     }
 
@@ -72,7 +72,7 @@ internal sealed class DocumentsWriterFlushQueue
     {
         lock (this)
         {
-            if (!(ticket.hasSegment))
+            if (Asserts.Enabled && !(ticket.hasSegment))
                 throw new InvalidOperationException("ticket.hasSegment");
             // the actual flush is done asynchronously and once done the FlushedSegment
             // is passed to the flush ticket
@@ -84,7 +84,7 @@ internal sealed class DocumentsWriterFlushQueue
     {
         lock (this)
         {
-            if (!(ticket.hasSegment))
+            if (Asserts.Enabled && !(ticket.hasSegment))
                 throw new InvalidOperationException("ticket.hasSegment");
             // to free the queue we mark tickets as failed just to clean up the queue.
             ticket.SetFailed();
@@ -93,14 +93,14 @@ internal sealed class DocumentsWriterFlushQueue
 
     internal bool HasTickets()
     {
-        if (!(ticketCount.Get() >= 0))
+        if (Asserts.Enabled && !(ticketCount.Get() >= 0))
             throw new InvalidOperationException("ticketCount should be >= 0 but was: " + ticketCount.Get());
         return ticketCount.Get() != 0;
     }
 
     private void InnerPurge(IOConsumer<FlushTicket> consumer)
     {
-        if (!(purgeLock.IsHeldByCurrentThread()))
+        if (Asserts.Enabled && !(purgeLock.IsHeldByCurrentThread()))
             throw new InvalidOperationException("purgeLock.IsHeldByCurrentThread()");
         while (true)
         {
@@ -133,7 +133,7 @@ internal sealed class DocumentsWriterFlushQueue
                         FlushTicket poll = queue.Poll();
                         DecTickets();
                         // we hold the purgeLock so no other thread should have polled:
-                        if (!(poll == head))
+                        if (Asserts.Enabled && !(poll == head))
                             throw new InvalidOperationException("poll==head");
                     }
                 }
@@ -147,7 +147,7 @@ internal sealed class DocumentsWriterFlushQueue
 
     internal void ForcePurge(IOConsumer<FlushTicket> consumer)
     {
-        if (!(!ThreadingUtils.HoldsLock(this)))
+        if (Asserts.Enabled && !(!ThreadingUtils.HoldsLock(this)))
             throw new InvalidOperationException("!Thread.HoldsLock(this)");
         purgeLock.Lock();
         try
@@ -162,7 +162,7 @@ internal sealed class DocumentsWriterFlushQueue
 
     internal void TryPurge(IOConsumer<FlushTicket> consumer)
     {
-        if (!(!ThreadingUtils.HoldsLock(this)))
+        if (Asserts.Enabled && !(!ThreadingUtils.HoldsLock(this)))
             throw new InvalidOperationException("!Thread.HoldsLock(this)");
         if (purgeLock.TryLock())
         {
@@ -204,7 +204,7 @@ internal sealed class DocumentsWriterFlushQueue
         {
             lock (this)
             {
-                if (!(published == false))
+                if (Asserts.Enabled && !(published == false))
                     throw new InvalidOperationException("ticket was already published - can not publish twice");
                 published = true;
             }
@@ -212,14 +212,14 @@ internal sealed class DocumentsWriterFlushQueue
 
         internal void SetSegment(Lucene.Index.DocumentsWriterPerThread.FlushedSegment segment)
         {
-            if (!(!failed))
+            if (Asserts.Enabled && !(!failed))
                 throw new InvalidOperationException("!failed");
             this.segment = segment;
         }
 
         internal void SetFailed()
         {
-            if (!(segment == null))
+            if (Asserts.Enabled && !(segment == null))
                 throw new InvalidOperationException("segment==null");
             failed = true;
         }

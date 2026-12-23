@@ -183,7 +183,7 @@ public abstract class DiversifiedTopDocsCollector : TopDocsCollector<ScoreDocKey
         ScoreDocKey perKeyLowest = q.Pop();
         // The least globally-competitive item should also always be the least
         // key-local item
-        if (!((globalOverflow == perKeyLowest)))
+        if (Asserts.Enabled && !((globalOverflow == perKeyLowest)))
             throw new InvalidOperationException("(globalOverflow==perKeyLowest)");
         if (q.Count() == 0)
         {
@@ -211,7 +211,7 @@ public abstract class DiversifiedTopDocsCollector : TopDocsCollector<ScoreDocKey
         {
             float score = scorer.Score();
             // This collector cannot handle NaN
-            if (!(!float.IsNaN(score)))
+            if (Asserts.Enabled && !(!float.IsNaN(score)))
                 throw new InvalidOperationException("!Float.IsNaN(score)");
             this.pclass.totalHits++;
             doc += @base;

@@ -56,15 +56,15 @@ public class GeoTestUtil
     // then we sometimes perturb that by one ulp.
     private static double NextDoubleInternal(double low, double high)
     {
-        if (!(low >= int.MinValue))
+        if (Asserts.Enabled && !(low >= int.MinValue))
             throw new InvalidOperationException("low>=int.MinValue");
-        if (!(high <= int.MaxValue))
+        if (Asserts.Enabled && !(high <= int.MaxValue))
             throw new InvalidOperationException("high<=int.MaxValue");
-        if (!(double.IsFinite(low)))
+        if (Asserts.Enabled && !(double.IsFinite(low)))
             throw new InvalidOperationException("Double.IsFinite(low)");
-        if (!(double.IsFinite(high)))
+        if (Asserts.Enabled && !(double.IsFinite(high)))
             throw new InvalidOperationException("Double.IsFinite(high)");
-        if (!(high >= low))
+        if (Asserts.Enabled && !(high >= low))
             throw new InvalidOperationException("low=" + low + " high=" + high);
         // if they are equal, not much we can do
         if (low == high)
@@ -110,9 +110,9 @@ public class GeoTestUtil
             baseValue = low + (high - low) * Random().NextDouble();
         }
 
-        if (!(baseValue >= low))
+        if (Asserts.Enabled && !(baseValue >= low))
             throw new InvalidOperationException("baseValue>=low");
-        if (!(baseValue <= high))
+        if (Asserts.Enabled && !(baseValue <= high))
             throw new InvalidOperationException("baseValue<=high");
         // either return the base value or adjust it by 1 ulp in a random direction (if possible)
         int adjustMe = Random().NextInt(17);
@@ -187,7 +187,7 @@ public class GeoTestUtil
     /// </summary>
     private static double NextLatitudeBetween(double minLatitude, double maxLatitude)
     {
-        if (!(maxLatitude >= minLatitude))
+        if (Asserts.Enabled && !(maxLatitude >= minLatitude))
             throw new InvalidOperationException("maxLatitude>=minLatitude");
         GeoUtils.CheckLatitude(minLatitude);
         GeoUtils.CheckLatitude(maxLatitude);
@@ -213,7 +213,7 @@ public class GeoTestUtil
     /// </summary>
     private static double NextLongitudeBetween(double minLongitude, double maxLongitude)
     {
-        if (!(maxLongitude >= minLongitude))
+        if (Asserts.Enabled && !(maxLongitude >= minLongitude))
             throw new InvalidOperationException("maxLongitude>=minLongitude");
         GeoUtils.CheckLongitude(minLongitude);
         GeoUtils.CheckLongitude(maxLongitude);
@@ -614,7 +614,7 @@ public class GeoTestUtil
 
     private static Polygon BoxPolygon(Rectangle box)
     {
-        if (!(box.CrossesDateline() == false))
+        if (Asserts.Enabled && !(box.CrossesDateline() == false))
             throw new InvalidOperationException("box.CrossesDateline()==false");
         double[] polyLats = new double[5];
         double[] polyLons = new double[5];
@@ -633,7 +633,7 @@ public class GeoTestUtil
 
     private static Polygon TrianglePolygon(Rectangle box)
     {
-        if (!(box.CrossesDateline() == false))
+        if (Asserts.Enabled && !(box.CrossesDateline() == false))
             throw new InvalidOperationException("box.CrossesDateline()==false");
         double[] polyLats = new double[4];
         double[] polyLons = new double[4];

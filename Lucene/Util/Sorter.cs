@@ -210,7 +210,7 @@ public abstract class Sorter
 
     internal void Rotate(int lo, int mid, int hi)
     {
-        if (!(lo <= mid && mid <= hi))
+        if (Asserts.Enabled && !(lo <= mid && mid <= hi))
             throw new InvalidOperationException("lo<=mid&&mid<=hi");
         if (lo == mid || mid == hi)
         {

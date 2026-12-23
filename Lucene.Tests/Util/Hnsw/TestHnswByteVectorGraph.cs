@@ -69,7 +69,7 @@ public class TestHnswByteVectorGraph : HnswGraphTestCase<byte[]>
                 float v;
                 if (scaleSimple)
                 {
-                    if (!(FitsInByte(values[i][j])))
+                    if (Asserts.Enabled && !(FitsInByte(values[i][j])))
                         throw new InvalidOperationException("FitsInByte(values[i][j])");
                     v = values[i][j];
                 }

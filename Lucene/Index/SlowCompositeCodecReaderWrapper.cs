@@ -511,7 +511,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
                 }
             }
 
-            if (!(map != null))
+            if (Asserts.Enabled && !(map != null))
                 throw new InvalidOperationException("map!=null");
             int size = codecReaders.Length;
             SortedSetDocValues[] values = new SortedSetDocValues[size];
@@ -1021,13 +1021,13 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
 
             public override float[] VectorValue(int ord)
             {
-                if (!(ord >= 0 && ord < size))
+                if (Asserts.Enabled && !(ord >= 0 && ord < size))
                     throw new InvalidOperationException("ord>=0&&ord<size");
                 // We need to implement fully random-access API here in order to support callers like
                 // SortingCodecReader that rely on it.
                 lastSubIndex = FindSub(ord, lastSubIndex, starts);
                 DocValuesSub<FloatVectorValues> sub = subs[lastSubIndex];
-                if (!(sub.sub != null))
+                if (Asserts.Enabled && !(sub.sub != null))
                     throw new InvalidOperationException("sub.sub!=null");
                 return (sub.sub).VectorValue(ord - sub.ordStart);
             }
@@ -1139,13 +1139,13 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
 
             public override short[] VectorValue(int ord)
             {
-                if (!(ord >= 0 && ord < size))
+                if (Asserts.Enabled && !(ord >= 0 && ord < size))
                     throw new InvalidOperationException("ord>=0&&ord<size");
                 // We need to implement fully random-access API here in order to support callers like
                 // SortingCodecReader that rely on it.
                 lastSubIndex = FindSub(ord, lastSubIndex, starts);
                 DocValuesSub<Float16VectorValues> sub = subs[lastSubIndex];
-                if (!(sub.sub != null))
+                if (Asserts.Enabled && !(sub.sub != null))
                     throw new InvalidOperationException("sub.sub!=null");
                 return (sub.sub).VectorValue(ord - sub.ordStart);
             }
@@ -1193,7 +1193,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
 
             public override byte[] VectorValue(int ord)
             {
-                if (!(ord >= 0 && ord < size))
+                if (Asserts.Enabled && !(ord >= 0 && ord < size))
                     throw new InvalidOperationException("ord>=0&&ord<size");
                 // We need to implement fully random-access API here in order to support callers like
                 // SortingCodecReader that rely on it.  We maintain lastSubIndex since we expect some

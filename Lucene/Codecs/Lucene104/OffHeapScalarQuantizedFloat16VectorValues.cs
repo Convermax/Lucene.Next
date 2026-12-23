@@ -171,7 +171,7 @@ internal abstract class OffHeapScalarQuantizedFloat16VectorValues : Float16Vecto
             return new OffHeapScalarQuantizedFloat16VectorValues.EmptyOffHeapVectorValues(dimension, similarityFunction, vectorsScorer);
         }
 
-        if (!(centroid != null))
+        if (Asserts.Enabled && !(centroid != null))
             throw new InvalidOperationException("centroid!=null");
         IndexInput bytesSlice = vectorData.Slice("scalar-quantized-float16-vector-data", quantizedVectorDataOffset, quantizedVectorDataLength);
         if (configuration.IsDense())

@@ -67,7 +67,7 @@ public class PrefixCodedTerms : Accountable
         /// </summary>
         public virtual void Add(string field, BytesRef bytes)
         {
-            if (!(lastTerm.Equals(new Term("")) || new Term(field, bytes).CompareTo(lastTerm) > 0))
+            if (Asserts.Enabled && !(lastTerm.Equals(new Term("")) || new Term(field, bytes).CompareTo(lastTerm) > 0))
                 throw new InvalidOperationException("lastTerm.Equals(newTerm(\"\"))||newTerm(field,bytes).CompareTo(lastTerm)>0");
             try
             {

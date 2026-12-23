@@ -63,7 +63,7 @@ public sealed class LongsRef : IComparable<LongsRef>, ICloneable
         this.longs = longs;
         this.offset = offset;
         this.length = length;
-        if (!(IsValid()))
+        if (Asserts.Enabled && !(IsValid()))
             throw new InvalidOperationException("IsValid()");
     }
 

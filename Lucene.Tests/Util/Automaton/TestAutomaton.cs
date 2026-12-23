@@ -831,7 +831,7 @@ public class TestAutomaton : LuceneTestCase
                 return a;
         }
 
-        if (!(false))
+        if (Asserts.Enabled && !(false))
             throw new InvalidOperationException("false");
         return null;
     }
@@ -1383,7 +1383,7 @@ public class TestAutomaton : LuceneTestCase
             for (int i = 0; i < count; i++)
             {
                 a.GetNextTransition(transition);
-                if (!(stateMap[transition.dest] > stateMap[state]))
+                if (Asserts.Enabled && !(stateMap[transition.dest] > stateMap[state]))
                     throw new InvalidOperationException("stateMap[transition.dest]>stateMap[state]");
                 a2.AddTransition(stateMap[state], stateMap[transition.dest], transition.min, transition.max);
             }

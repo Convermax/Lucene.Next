@@ -103,7 +103,7 @@ public sealed class SegmentInfo
     /// </summary>
     public SegmentInfo(Lucene.Store.Directory dir, Lucene.Util.Version version, Lucene.Util.Version minVersion, string name, int maxDoc, bool isCompoundFile, bool hasBlocks, Codec codec, IDictionary<string, string> diagnostics, byte[] id, IDictionary<string, string> attributes, Sort indexSort)
     {
-        if (!(!(dir is TrackingDirectoryWrapper)))
+        if (Asserts.Enabled && !(!(dir is TrackingDirectoryWrapper)))
             throw new InvalidOperationException("!(dirisTrackingDirectoryWrapper)");
         this.dir = Objects.RequireNonNull(dir);
         this.version = Objects.RequireNonNull(version);
@@ -163,7 +163,7 @@ public sealed class SegmentInfo
     /// </summary>
     public void SetCodec(Codec codec)
     {
-        if (!(this.codec == null))
+        if (Asserts.Enabled && !(this.codec == null))
             throw new InvalidOperationException("this.codec==null");
         if (codec == null)
         {

@@ -52,7 +52,7 @@ public class TestMinHashFilter : BaseTokenStreamTestCase
         LongPair hash2 = new LongPair();
         hash2.val1 = 2;
         hash2.val2 = 1;
-        if (!((hash1.CompareTo(hash2) > 0)))
+        if (Asserts.Enabled && !((hash1.CompareTo(hash2) > 0)))
             throw new InvalidOperationException("(hash1.CompareTo(hash2)>0)");
     }
 

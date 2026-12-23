@@ -87,7 +87,7 @@ internal sealed class ConjunctionBulkScorer : BulkScorer
 
     public override int Score(LeafCollector collector, Bits acceptDocs, int min, int max)
     {
-        if (!(lead1.DocID() >= lead2.DocID()))
+        if (Asserts.Enabled && !(lead1.DocID() >= lead2.DocID()))
             throw new InvalidOperationException("lead1.DocID()>=lead2.DocID()");
         if (lead1.DocID() < min)
         {
@@ -131,7 +131,7 @@ internal sealed class ConjunctionBulkScorer : BulkScorer
                         }
                     }
 
-                    if (!(it.DocID() == doc))
+                    if (Asserts.Enabled && !(it.DocID() == doc))
                         throw new InvalidOperationException("it.DocID()==doc");
                 }
 
@@ -149,7 +149,7 @@ internal sealed class ConjunctionBulkScorer : BulkScorer
 
             for (int doc = lead1.DocID(); doc < max;)
             {
-                if (!(lead2.DocID() < doc))
+                if (Asserts.Enabled && !(lead2.DocID() < doc))
                     throw new InvalidOperationException("lead2.DocID()<doc");
                 if (acceptDocs != null && acceptDocs[doc] == false)
                 {
@@ -178,7 +178,7 @@ internal sealed class ConjunctionBulkScorer : BulkScorer
                     }
                 }
 
-                if (!(lead2.DocID() == doc))
+                if (Asserts.Enabled && !(lead2.DocID() == doc))
                     throw new InvalidOperationException("lead2.DocID()==doc");
                 foreach (DocIdSetIterator it in others)
                 {
@@ -192,7 +192,7 @@ internal sealed class ConjunctionBulkScorer : BulkScorer
                         }
                     }
 
-                    if (!(it.DocID() == doc))
+                    if (Asserts.Enabled && !(it.DocID() == doc))
                         throw new InvalidOperationException("it.DocID()==doc");
                 }
 

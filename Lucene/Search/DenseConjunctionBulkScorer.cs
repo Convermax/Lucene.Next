@@ -289,11 +289,11 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
 
     private void ScoreWindowUsingBitSet(LeafCollector collector, Bits acceptDocs, IList<DisiWrapper> iterators, int windowBase, int windowMax)
     {
-        if (!(windowMax > windowBase))
+        if (Asserts.Enabled && !(windowMax > windowBase))
             throw new InvalidOperationException("windowMax>windowBase");
-        if (!(windowMatches.ScanIsEmpty()))
+        if (Asserts.Enabled && !(windowMatches.ScanIsEmpty()))
             throw new InvalidOperationException("windowMatches.ScanIsEmpty()");
-        if (!(clauseWindowMatches.ScanIsEmpty()))
+        if (Asserts.Enabled && !(clauseWindowMatches.ScanIsEmpty()))
             throw new InvalidOperationException("clauseWindowMatches.ScanIsEmpty()");
         if (iterators.IsEmpty())
         {
@@ -408,15 +408,15 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
     // skippable two-phase clause (see scoreWindow).
     private static void ScoreWindowUsingLeapFrog(LeafCollector collector, Bits acceptDocs, IList<DocIdSetIterator> approximations, IList<TwoPhaseIterator> twoPhases, int min, int max)
     {
-        if (!(twoPhases.Count > 0))
+        if (Asserts.Enabled && !(twoPhases.Count > 0))
             throw new InvalidOperationException("twoPhases.Count>0");
-        if (!(approximations.Count >= twoPhases.Count))
+        if (Asserts.Enabled && !(approximations.Count >= twoPhases.Count))
             throw new InvalidOperationException("approximations.Count>=twoPhases.Count");
         if (approximations.Count == 1)
         {
             // scoreWindowUsingLeapFrog is only used if there is at least one two-phase iterator, so our
             // single clause is a two-phase iterator
-            if (!(twoPhases.Count == 1))
+            if (Asserts.Enabled && !(twoPhases.Count == 1))
                 throw new InvalidOperationException("twoPhases.Count==1");
             DocIdSetIterator approximation = approximations[0];
             TwoPhaseIterator twoPhase = twoPhases[0];

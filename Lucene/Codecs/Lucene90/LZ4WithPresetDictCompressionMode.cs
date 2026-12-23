@@ -85,7 +85,7 @@ public sealed class LZ4WithPresetDictCompressionMode : CompressionMode
 
         public override void Decompress(Lucene.Store.DataInput @in, int originalLength, int offset, int length, BytesRef bytes, bool reuseIfPossible)
         {
-            if (!(offset + length <= originalLength))
+            if (Asserts.Enabled && !(offset + length <= originalLength))
                 throw new InvalidOperationException("offset+length<=originalLength");
             if (length == 0)
             {
@@ -99,7 +99,7 @@ public sealed class LZ4WithPresetDictCompressionMode : CompressionMode
             bytes.length = 0;
             if (reuseIfPossible)
             {
-                if (!(buffer.Length >= dictLength + blockLength))
+                if (Asserts.Enabled && !(buffer.Length >= dictLength + blockLength))
                     throw new InvalidOperationException("buffer.Length>=dictLength+blockLength");
                 @in.SkipBytes(compressedLengths[0]);
             }
@@ -155,7 +155,7 @@ public sealed class LZ4WithPresetDictCompressionMode : CompressionMode
 
             bytes.offset = offsetInBytesRef;
             bytes.length = length;
-            if (!(bytes.IsValid()))
+            if (Asserts.Enabled && !(bytes.IsValid()))
                 throw new InvalidOperationException("bytes.IsValid()");
         }
 

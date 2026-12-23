@@ -115,7 +115,7 @@ public sealed class ConcatenateGraphFilter : TokenStream
         charTermAttribute = GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         // make sure the TermToBytesRefAttribute attribute is implemented by our class, not via
         // CharTermAttribute's
-        if (!(GetAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute)) is BytesRefBuilderTermAttributeImpl))
+        if (Asserts.Enabled && !(GetAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute)) is BytesRefBuilderTermAttributeImpl))
             throw new InvalidOperationException("GetAttribute(typeof(TermToBytesRefAttribute))isBytesRefBuilderTermAttributeImpl");
         wasReset = true;
     }
@@ -243,7 +243,7 @@ public sealed class ConcatenateGraphFilter : TokenStream
         internal readonly byte sepLabel;
         public EscapingTokenStreamToAutomaton(int sepLabel)
         {
-            if (!(sepLabel <= byte.MaxValue))
+            if (Asserts.Enabled && !(sepLabel <= byte.MaxValue))
                 throw new InvalidOperationException("sepLabel<=byte.MaxValue");
             this.sepLabel = (byte)(sepLabel);
         }
@@ -298,7 +298,7 @@ public sealed class ConcatenateGraphFilter : TokenStream
                 a.GetNextTransition(t);
                 if (t.min == TokenStreamToAutomaton.POS_SEP)
                 {
-                    if (!(t.max == TokenStreamToAutomaton.POS_SEP))
+                    if (Asserts.Enabled && !(t.max == TokenStreamToAutomaton.POS_SEP))
                         throw new InvalidOperationException("t.max==TokenStreamToAutomaton.POS_SEP");
                     if (tokenSeparator != null)
                     {
@@ -312,7 +312,7 @@ public sealed class ConcatenateGraphFilter : TokenStream
                 }
                 else if (t.min == TokenStreamToAutomaton.HOLE)
                 {
-                    if (!(t.max == TokenStreamToAutomaton.HOLE))
+                    if (Asserts.Enabled && !(t.max == TokenStreamToAutomaton.HOLE))
                         throw new InvalidOperationException("t.max==TokenStreamToAutomaton.HOLE");
                     // Just remove the hole: there will then be two
                     // SEP tokens next to each other, which will only

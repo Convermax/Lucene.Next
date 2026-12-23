@@ -32,7 +32,7 @@ public class TestNeighborArray : LuceneTestCase
         if (TEST_ASSERTS_ENABLED)
         {
             InvalidOperationException ex = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() => neighbors.AddInOrder(2, 0.9F)));
-            if (!(ex.GetMessage().StartsWith("Nodes are added in an incorrect order!")))
+            if (Asserts.Enabled && !(ex.GetMessage().StartsWith("Nodes are added in an incorrect order!")))
                 throw new InvalidOperationException(ex.GetMessage());
         }
 
@@ -76,7 +76,7 @@ public class TestNeighborArray : LuceneTestCase
         if (TEST_ASSERTS_ENABLED)
         {
             InvalidOperationException ex = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() => neighbors.AddInOrder(2, 0.15F)));
-            if (!(ex.GetMessage().StartsWith("Nodes are added in an incorrect order!")))
+            if (Asserts.Enabled && !(ex.GetMessage().StartsWith("Nodes are added in an incorrect order!")))
                 throw new InvalidOperationException(ex.GetMessage());
         }
 

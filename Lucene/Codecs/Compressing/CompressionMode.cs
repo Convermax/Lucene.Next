@@ -122,7 +122,7 @@ public abstract class CompressionMode
     {
         public override void Decompress(Lucene.Store.DataInput @in, int originalLength, int offset, int length, BytesRef bytes)
         {
-            if (!(offset + length <= originalLength))
+            if (Asserts.Enabled && !(offset + length <= originalLength))
                 throw new InvalidOperationException("offset+length<=originalLength");
             // add 7 padding bytes, this is not necessary but can help decompression run faster
             if (bytes.bytes.Length < originalLength + 7)
@@ -198,7 +198,7 @@ public abstract class CompressionMode
 
         public override void Decompress(Lucene.Store.DataInput @in, int originalLength, int offset, int length, BytesRef bytes)
         {
-            if (!(offset + length <= originalLength))
+            if (Asserts.Enabled && !(offset + length <= originalLength))
                 throw new InvalidOperationException("offset+length<=originalLength");
             if (length == 0)
             {
@@ -277,7 +277,7 @@ public abstract class CompressionMode
             if (compressor.NeedsInput())
             {
                 // no output
-                if (!(len == 0))
+                if (Asserts.Enabled && !(len == 0))
                     throw new InvalidOperationException(Convert.ToString(len, CultureInfo.InvariantCulture));
                 @out.WriteVInt(0);
                 return;
@@ -288,7 +288,7 @@ public abstract class CompressionMode
             {
                 int count = compressor.Deflate(compressed, totalCount, compressed.Length - totalCount);
                 totalCount += count;
-                if (!(totalCount <= compressed.Length))
+                if (Asserts.Enabled && !(totalCount <= compressed.Length))
                     throw new InvalidOperationException("totalCount<=compressed.length");
                 if (compressor.Finished())
                 {

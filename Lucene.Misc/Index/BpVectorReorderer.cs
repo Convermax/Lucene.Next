@@ -192,7 +192,7 @@ public class BpVectorReorderer : AbstractBPReorderer
             }
             else
             {
-                if (!(Sorted(ids)))
+                if (Asserts.Enabled && !(Sorted(ids)))
                     throw new InvalidOperationException("Sorted(ids)");
             }
 
@@ -425,7 +425,7 @@ public class BpVectorReorderer : AbstractBPReorderer
 
         private static void SwapIdsAndCentroids(IntsRef ids, int from, int to, int midPoint, FloatVectorValues vectors, float[] leftCentroid, float[] rightCentroid, float[] scratch, int count, VectorSimilarityFunction vectorScore)
         {
-            if (!(from < to))
+            if (Asserts.Enabled && !(from < to))
                 throw new InvalidOperationException("from<to");
             int[] idArr = ids.ints;
             int fromId = idArr[from];
@@ -453,9 +453,9 @@ public class BpVectorReorderer : AbstractBPReorderer
             idArr[to] = fromId;
             if (count <= MAX_CENTROID_UPDATES)
             {
-                if (!(CentroidValid(leftCentroid, vectors, new IntsRef(idArr, ids.offset, midPoint - ids.offset), count)))
+                if (Asserts.Enabled && !(CentroidValid(leftCentroid, vectors, new IntsRef(idArr, ids.offset, midPoint - ids.offset), count)))
                     throw new InvalidOperationException("CentroidValid(leftCentroid,vectors,newIntsRef(idArr,ids.offset,midPoint-ids.offset),count)");
-                if (!(CentroidValid(rightCentroid, vectors, new IntsRef(ids.ints, midPoint, ids.length - midPoint + ids.offset), count)))
+                if (Asserts.Enabled && !(CentroidValid(rightCentroid, vectors, new IntsRef(ids.ints, midPoint, ids.length - midPoint + ids.offset), count)))
                     throw new InvalidOperationException("CentroidValid(rightCentroid,vectors,newIntsRef(ids.ints,midPoint,ids.length-midPoint+ids.offset),count)");
             }
         }
@@ -779,7 +779,7 @@ public class BpVectorReorderer : AbstractBPReorderer
             }
 
             // check me
-            if (!(docid == nextDoc))
+            if (Asserts.Enabled && !(docid == nextDoc))
                 throw new InvalidOperationException("docid==nextDoc");
             int newOrd = valueMap.OldToNew(ord);
             oldToNew[docid] = newOrd;

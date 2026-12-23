@@ -41,7 +41,7 @@ internal sealed class PForUtil
 
     static PForUtil()
     {
-        if (!(ForUtil.BLOCK_SIZE <= 256))
+        if (Asserts.Enabled && !(ForUtil.BLOCK_SIZE <= 256))
             throw new InvalidOperationException("blocksize must fit in one byte. got " + ForUtil.BLOCK_SIZE);
     }
 
@@ -100,7 +100,7 @@ internal sealed class PForUtil
                 }
             }
 
-            if (!(exceptionCount == numExceptions))
+            if (Asserts.Enabled && !(exceptionCount == numExceptions))
                 throw new InvalidOperationException(exceptionCount + " " + numExceptions);
         }
 

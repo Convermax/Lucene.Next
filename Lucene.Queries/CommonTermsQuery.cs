@@ -227,7 +227,7 @@ public class CommonTermsQuery : Query
                 }
 
                 termsEnum = terms.GetEnumerator();
-                if (!(termsEnum != null))
+                if (Asserts.Enabled && !(termsEnum != null))
                     throw new InvalidOperationException("termsEnum!=null");
                 if (termsEnum == TermsEnum.EMPTY)
                     continue;

@@ -89,7 +89,7 @@ public abstract class QueryRescorer : Rescorer
                 else
                 {
                     // Query did not match this doc:
-                    if (!(actualDoc > targetDoc))
+                    if (Asserts.Enabled && !(actualDoc > targetDoc))
                         throw new InvalidOperationException("actualDoc>targetDoc");
                     hit.score = Combine(hit.score, false, 0.0F);
                 }

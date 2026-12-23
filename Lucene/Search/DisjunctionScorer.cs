@@ -113,7 +113,7 @@ internal abstract class DisjunctionScorer : Scorer
             }
 
             unverifiedMatches.Clear();
-            if (!(AssertVerifiedMatchesApproximationDocID()))
+            if (Asserts.Enabled && !(AssertVerifiedMatchesApproximationDocID()))
                 throw new InvalidOperationException("AssertVerifiedMatchesApproximationDocID()");
             return verifiedMatches;
         }

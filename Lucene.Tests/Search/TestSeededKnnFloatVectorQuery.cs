@@ -158,7 +158,7 @@ public class TestSeededKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
                     int n = Random().NextInt(100) + 1;
                     // we may get fewer results than requested if there are deletions, but this test doesn't
                     // check that
-                    if (!(reader.HasDeletions() == false))
+                    if (Asserts.Enabled && !(reader.HasDeletions() == false))
                         throw new InvalidOperationException("reader.HasDeletions()==false");
                     // All documents as seeds
                     AtomicInt32 seedCalls = new AtomicInt32();

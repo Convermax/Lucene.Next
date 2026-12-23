@@ -453,9 +453,9 @@ public abstract class StringHelper
         // toByteArray() always returns a sign bit, so it may require an extra byte (always zero)
         if (bits.Length > ID_LENGTH)
         {
-            if (!(bits.Length == ID_LENGTH + 1))
+            if (Asserts.Enabled && !(bits.Length == ID_LENGTH + 1))
                 throw new InvalidOperationException("bits.length==ID_LENGTH+1");
-            if (!(bits[0] == 0))
+            if (Asserts.Enabled && !(bits[0] == 0))
                 throw new InvalidOperationException("bits[0]==0");
             return ArrayUtil.CopyOfSubArray(bits, 1, bits.Length);
         }

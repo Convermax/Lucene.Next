@@ -33,7 +33,7 @@ public class SimpleTextLiveDocsFormat : LiveDocsFormat
     internal static readonly BytesRef END = new BytesRef("END");
     public override Bits ReadLiveDocs(Lucene.Store.Directory dir, SegmentCommitInfo info, Lucene.Store.IOContext context)
     {
-        if (!(info.HasDeletions()))
+        if (Asserts.Enabled && !(info.HasDeletions()))
             throw new InvalidOperationException("info.HasDeletions()");
         BytesRefBuilder scratch = new BytesRefBuilder();
         CharsRefBuilder scratchUTF16 = new CharsRefBuilder();
@@ -41,14 +41,14 @@ public class SimpleTextLiveDocsFormat : LiveDocsFormat
         using (Lucene.Store.ChecksumIndexInput @in = dir.OpenChecksumInput(fileName))
         {
             SimpleTextUtil.ReadLine(@in, scratch);
-            if (!(StringHelper.StartsWith(scratch.Get(), SIZE)))
+            if (Asserts.Enabled && !(StringHelper.StartsWith(scratch.Get(), SIZE)))
                 throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),SIZE)");
             int size = ParseIntAt(scratch.Get(), SIZE.length, scratchUTF16);
             System.BitSet bits = new System.BitSet(size);
             SimpleTextUtil.ReadLine(@in, scratch);
             while (!scratch.Get().Equals(END))
             {
-                if (!(StringHelper.StartsWith(scratch.Get(), DOC)))
+                if (Asserts.Enabled && !(StringHelper.StartsWith(scratch.Get(), DOC)))
                     throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),DOC)");
                 int docid = ParseIntAt(scratch.Get(), DOC.length, scratchUTF16);
                 bits.Set(docid);

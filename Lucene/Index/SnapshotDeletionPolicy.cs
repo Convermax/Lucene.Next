@@ -111,7 +111,7 @@ public class SnapshotDeletionPolicy : IndexDeletionPolicy
         }
 
         int refCountInt = refCount.Value;
-        if (!(refCountInt > 0))
+        if (Asserts.Enabled && !(refCountInt > 0))
             throw new InvalidOperationException("refCountInt>0");
         refCountInt--;
         if (refCountInt == 0)

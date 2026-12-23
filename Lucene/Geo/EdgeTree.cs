@@ -143,7 +143,7 @@ internal sealed class EdgeTree
             }
         }
 
-        if (!(res >= FALSE && res <= ON_EDGE))
+        if (Asserts.Enabled && !(res >= FALSE && res <= ON_EDGE))
             throw new InvalidOperationException("res>=FALSE&&res<=ON_EDGE");
         return res;
     }

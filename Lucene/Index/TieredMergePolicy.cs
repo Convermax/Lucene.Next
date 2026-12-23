@@ -337,9 +337,9 @@ public class TieredMergePolicy : MergePolicy
         {
             sortedInfos.Remove(item);
         }
-        if (!(totalMaxDoc >= 0))
+        if (Asserts.Enabled && !(totalMaxDoc >= 0))
             throw new InvalidOperationException("totalMaxDoc>=0");
-        if (!(totalDelDocs >= 0))
+        if (Asserts.Enabled && !(totalDelDocs >= 0))
             throw new InvalidOperationException("totalDelDocs>=0");
         double totalDelPct = 100 * (double)(totalDelDocs) / totalMaxDoc;
         int allowedDelCount = (int)((deletesPctAllowed * totalMaxDoc / 100));
@@ -525,7 +525,7 @@ public class TieredMergePolicy : MergePolicy
 
                 // We should never see an empty candidate: we iterated over maxMergeAtOnce
                 // segments, and already pre-excluded the too-large segments:
-                if (!(candidate.Count > 0))
+                if (Asserts.Enabled && !(candidate.Count > 0))
                     throw new InvalidOperationException("candidate.Count>0");
                 SegmentSizeAndDocs maxCandidateSegmentSize = segInfosSizes[candidate[0]];
                 if (hitTooLarge == false && mergeType == MERGE_TYPE.NATURAL && bytesThisMerge < maxCandidateSegmentSize.sizeInBytes * 1.5 && maxCandidateSegmentSize.delCount < maxCandidateSegmentSize.maxDoc * deletesPctAllowed / 100)
@@ -916,7 +916,7 @@ public class TieredMergePolicy : MergePolicy
         foreach (SegmentCommitInfo info in infos)
         {
             int delCount = mergeContext.NumDeletesToMerge(info);
-            if (!(AssertDelCount(delCount, info)))
+            if (Asserts.Enabled && !(AssertDelCount(delCount, info)))
                 throw new InvalidOperationException("AssertDelCount(delCount,info)");
             totalDelCount += delCount;
             double pctDeletes = 100.0 * ((double)(delCount)) / info.info.MaxDoc();

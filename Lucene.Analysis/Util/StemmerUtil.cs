@@ -92,7 +92,7 @@ public class StemmerUtil
     /// <returns>length of input buffer after deletion</returns>
     public static int Delete(char[] s, int pos, int len)
     {
-        if (!(pos < len))
+        if (Asserts.Enabled && !(pos < len))
             throw new InvalidOperationException("pos<len");
         if (pos < len - 1)
         {
@@ -113,7 +113,7 @@ public class StemmerUtil
     /// <returns>length of input buffer after deletion</returns>
     public static int DeleteN(char[] s, int pos, int len, int nChars)
     {
-        if (!(pos + nChars <= len))
+        if (Asserts.Enabled && !(pos + nChars <= len))
             throw new InvalidOperationException("pos+nChars<=len");
         if (pos + nChars < len)
         {

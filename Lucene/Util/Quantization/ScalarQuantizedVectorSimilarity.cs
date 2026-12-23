@@ -80,7 +80,7 @@ public interface ScalarQuantizedVectorSimilarity
         {
             int dotProduct = comparator(storedVector, queryVector);
             // For the current implementation of scalar quantization, all dotproducts should be >= 0;
-            if (!(dotProduct >= 0))
+            if (Asserts.Enabled && !(dotProduct >= 0))
                 throw new InvalidOperationException("dotProduct>=0");
             float adjustedDistance = dotProduct * constMultiplier + queryOffset + vectorOffset;
             return Math.Max((1 + adjustedDistance) / 2, 0);
@@ -104,7 +104,7 @@ public interface ScalarQuantizedVectorSimilarity
         {
             int dotProduct = comparator(storedVector, queryVector);
             // For the current implementation of scalar quantization, all dotproducts should be >= 0;
-            if (!(dotProduct >= 0))
+            if (Asserts.Enabled && !(dotProduct >= 0))
                 throw new InvalidOperationException("dotProduct>=0");
             float adjustedDistance = dotProduct * constMultiplier + queryOffset + vectorOffset;
             return ScaleMaxInnerProductScore(adjustedDistance);

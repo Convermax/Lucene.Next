@@ -195,7 +195,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet, Bits
 
         this.numBits = numBits;
         this.bits = storedBits;
-        if (!(VerifyGhostBitsClear()))
+        if (Asserts.Enabled && !(VerifyGhostBitsClear()))
             throw new InvalidOperationException("VerifyGhostBitsClear()");
     }
 
@@ -277,7 +277,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet, Bits
 
             cardinality += LongUtils.BitCount(bits);
             from += numBitsTilNextWord;
-            if (!((from & 0x3F) == 0))
+            if (Asserts.Enabled && !((from & 0x3F) == 0))
                 throw new InvalidOperationException("(from&0x3F)==0");
         }
 
@@ -321,7 +321,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet, Bits
 
     public override bool Get(int index)
     {
-        if (!(index >= 0 && index < numBits))
+        if (Asserts.Enabled && !(index >= 0 && index < numBits))
             throw new InvalidOperationException("index=" + index + ", numBits=" + numBits);
         // div 64
         int i = index >> 6;
@@ -333,7 +333,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet, Bits
 
     public override void Set(int index)
     {
-        if (!(index >= 0 && index < numBits))
+        if (Asserts.Enabled && !(index >= 0 && index < numBits))
             throw new InvalidOperationException("index=" + index + ", numBits=" + numBits);
         // div 64
         int wordNum = index >> 6;
@@ -351,7 +351,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet, Bits
     /// <param name = "maskLen">the number of significant bits in the mask (e.g., 2, 4, or 8)</param>
     public void OrMask(int startBit, long mask, int maskLen)
     {
-        if (!(startBit >= 0 && startBit + maskLen <= numBits))
+        if (Asserts.Enabled && !(startBit >= 0 && startBit + maskLen <= numBits))
             throw new InvalidOperationException("startBit=" + startBit + ", maskLen=" + maskLen + ", numBits=" + numBits);
         int wordIndex = startBit >> 6;
         int bitOffset = startBit & 63;
@@ -368,7 +368,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet, Bits
 
     public override bool GetAndSet(int index)
     {
-        if (!(index >= 0 && index < numBits))
+        if (Asserts.Enabled && !(index >= 0 && index < numBits))
             throw new InvalidOperationException("index=" + index + ", numBits=" + numBits);
         // div 64
         int wordNum = index >> 6;
@@ -380,7 +380,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet, Bits
 
     public override void Clear(int index)
     {
-        if (!(index >= 0 && index < numBits))
+        if (Asserts.Enabled && !(index >= 0 && index < numBits))
             throw new InvalidOperationException("index=" + index + ", numBits=" + numBits);
         int wordNum = index >> 6;
         long bitmask = 1L << index;
@@ -389,7 +389,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet, Bits
 
     public bool GetAndClear(int index)
     {
-        if (!(index >= 0 && index < numBits))
+        if (Asserts.Enabled && !(index >= 0 && index < numBits))
             throw new InvalidOperationException("index=" + index + ", numBits=" + numBits);
         // div 64
         int wordNum = index >> 6;
@@ -434,11 +434,11 @@ public sealed class FixedBitSet : Lucene.Util.BitSet, Bits
     private int NextClearBitInRange(int start, int upperBound)
     {
         // Depends on the ghost bits being clear!
-        if (!(start >= 0 && start < numBits))
+        if (Asserts.Enabled && !(start >= 0 && start < numBits))
             throw new InvalidOperationException("index=" + start + ", numBits=" + numBits);
-        if (!(start < upperBound))
+        if (Asserts.Enabled && !(start < upperBound))
             throw new InvalidOperationException("index=" + start + ", upperBound=" + upperBound);
-        if (!(upperBound <= numBits))
+        if (Asserts.Enabled && !(upperBound <= numBits))
             throw new InvalidOperationException("upperBound=" + upperBound + ", numBits=" + numBits);
         int i = start >> 6;
         long word = ~(bits[i] >> start);
@@ -468,11 +468,11 @@ public sealed class FixedBitSet : Lucene.Util.BitSet, Bits
     private int NextSetBitInRange(int start, int upperBound)
     {
         // Depends on the ghost bits being clear!
-        if (!(start >= 0 && start < numBits))
+        if (Asserts.Enabled && !(start >= 0 && start < numBits))
             throw new InvalidOperationException("index=" + start + ", numBits=" + numBits);
-        if (!(start < upperBound))
+        if (Asserts.Enabled && !(start < upperBound))
             throw new InvalidOperationException("index=" + start + ", upperBound=" + upperBound);
-        if (!(upperBound <= numBits))
+        if (Asserts.Enabled && !(upperBound <= numBits))
             throw new InvalidOperationException("upperBound=" + upperBound + ", numBits=" + numBits);
         int i = start >> 6;
         // skip all the bits to the right of index
@@ -497,7 +497,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet, Bits
 
     public override int PrevSetBit(int index)
     {
-        if (!(index >= 0 && index < numBits))
+        if (Asserts.Enabled && !(index >= 0 && index < numBits))
             throw new InvalidOperationException("index=" + index + " numBits=" + numBits);
         int i = index >> 6;
         // index within the word
@@ -534,7 +534,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet, Bits
     /// </summary>
     private static long ReadNBits(long[] bitSet, int from, int numBits)
     {
-        if (!(numBits > 0 && numBits < (sizeof(long) * 8)))
+        if (Asserts.Enabled && !(numBits > 0 && numBits < (sizeof(long) * 8)))
             throw new InvalidOperationException("numBits>0&&numBits<(sizeof(long) * 8)");
         long bits = bitSet[from >> 6] >>> from;
         int numBitsSoFar = (sizeof(long) * 8) - (from & 0x3F);
@@ -552,7 +552,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet, Bits
     /// </summary>
     public static void OrRange(FixedBitSet source, int sourceFrom, FixedBitSet dest, int destFrom, int length)
     {
-        if (!(length >= 0))
+        if (Asserts.Enabled && !(length >= 0))
             throw new InvalidOperationException("length>=0");
         Objects.CheckFromIndexSize(sourceFrom, length, source.Length());
         Objects.CheckFromIndexSize(destFrom, length, dest.Length());
@@ -579,7 +579,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet, Bits
             return;
         }
 
-        if (!((destFrom & 0x3F) == 0))
+        if (Asserts.Enabled && !((destFrom & 0x3F) == 0))
             throw new InvalidOperationException("(destFrom&0x3F)==0");
         // Now OR at the word level
         int numFullWords = length >> 6;
@@ -619,7 +619,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet, Bits
     /// </summary>
     public static void AndRange(FixedBitSet source, int sourceFrom, FixedBitSet dest, int destFrom, int length)
     {
-        if (!(length >= 0))
+        if (Asserts.Enabled && !(length >= 0))
             throw new InvalidOperationException(length.ToString(CultureInfo.InvariantCulture));
         Objects.CheckFromIndexSize(sourceFrom, length, source.Length());
         Objects.CheckFromIndexSize(destFrom, length, dest.Length());
@@ -647,7 +647,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet, Bits
             return;
         }
 
-        if (!((destFrom & 0x3F) == 0))
+        if (Asserts.Enabled && !((destFrom & 0x3F) == 0))
             throw new InvalidOperationException("(destFrom&0x3F)==0");
         // Now AND at the word level
         int numFullWords = length >> 6;
@@ -720,7 +720,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet, Bits
 
     private void Xor(long[] otherBits, int otherNumWords)
     {
-        if (!(otherNumWords <= numWords))
+        if (Asserts.Enabled && !(otherNumWords <= numWords))
             throw new InvalidOperationException("numWords=" + numWords + ", other.numWords=" + otherNumWords);
         long[] thisBits = this.bits;
         int pos = Math.Min(numWords, otherNumWords);
@@ -775,7 +775,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet, Bits
         {
             CheckUnpositioned(iter);
             FixedBitSet bits = BitSetIterator.GetFixedBitSetOrNull(iter);
-            if (!(bits != null))
+            if (Asserts.Enabled && !(bits != null))
                 throw new InvalidOperationException("bits!=null");
             AndNot(bits);
         }
@@ -848,9 +848,9 @@ public sealed class FixedBitSet : Lucene.Util.BitSet, Bits
     /// <param name = "endIndex">one-past the last bit to flip</param>
     public void Flip(int startIndex, int endIndex)
     {
-        if (!(startIndex >= 0 && startIndex < numBits))
+        if (Asserts.Enabled && !(startIndex >= 0 && startIndex < numBits))
             throw new InvalidOperationException("startIndex>=0&&startIndex<numBits");
-        if (!(endIndex >= 0 && endIndex <= numBits))
+        if (Asserts.Enabled && !(endIndex >= 0 && endIndex <= numBits))
             throw new InvalidOperationException("endIndex>=0&&endIndex<=numBits");
         if (endIndex <= startIndex)
         {
@@ -881,7 +881,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet, Bits
     /// </summary>
     public void Flip(int index)
     {
-        if (!(index >= 0 && index < numBits))
+        if (Asserts.Enabled && !(index >= 0 && index < numBits))
             throw new InvalidOperationException("index=" + index + " numBits=" + numBits);
         // div 64
         int wordNum = index >> 6;
@@ -897,9 +897,9 @@ public sealed class FixedBitSet : Lucene.Util.BitSet, Bits
     /// <param name = "endIndex">one-past the last bit to set</param>
     public void Set(int startIndex, int endIndex)
     {
-        if (!(startIndex >= 0 && startIndex < numBits))
+        if (Asserts.Enabled && !(startIndex >= 0 && startIndex < numBits))
             throw new InvalidOperationException("startIndex=" + startIndex + ", numBits=" + numBits);
-        if (!(endIndex >= 0 && endIndex <= numBits))
+        if (Asserts.Enabled && !(endIndex >= 0 && endIndex <= numBits))
             throw new InvalidOperationException("endIndex=" + endIndex + ", numBits=" + numBits);
         if (endIndex <= startIndex)
         {
@@ -923,9 +923,9 @@ public sealed class FixedBitSet : Lucene.Util.BitSet, Bits
 
     public override void Clear(int startIndex, int endIndex)
     {
-        if (!(startIndex >= 0 && startIndex < numBits))
+        if (Asserts.Enabled && !(startIndex >= 0 && startIndex < numBits))
             throw new InvalidOperationException("startIndex=" + startIndex + ", numBits=" + numBits);
-        if (!(endIndex >= 0 && endIndex <= numBits))
+        if (Asserts.Enabled && !(endIndex >= 0 && endIndex <= numBits))
             throw new InvalidOperationException("endIndex=" + endIndex + ", numBits=" + numBits);
         if (endIndex <= startIndex)
         {
@@ -1085,7 +1085,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet, Bits
 
             ForEach(bits, from + @base, consumer);
             from += numBitsTilNextWord;
-            if (!((from & 0x3F) == 0))
+            if (Asserts.Enabled && !((from & 0x3F) == 0))
                 throw new InvalidOperationException("(from&0x3F)==0");
         }
 
@@ -1138,7 +1138,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet, Bits
 
             offset = Word2Array(word, from + @base, array, offset);
             from += numBitsTilNextWord;
-            if (!((from & 0x3F) == 0))
+            if (Asserts.Enabled && !((from & 0x3F) == 0))
                 throw new InvalidOperationException("(from&0x3F)==0");
         }
 
@@ -1179,7 +1179,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet, Bits
 
     private static int DenseWord2Array(long word, int @base, int[] docs, int offset)
     {
-        if (!(docs.Length - offset >= LongUtils.BitCount(word) + 1))
+        if (Asserts.Enabled && !(docs.Length - offset >= LongUtils.BitCount(word) + 1))
             throw new InvalidOperationException("docs.length-offset>=Long.BitCount(word)+1");
         int lWord = (int)(word);
         int hWord = (int)((word >>> 32));

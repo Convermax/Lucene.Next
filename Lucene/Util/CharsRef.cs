@@ -61,7 +61,7 @@ public sealed class CharsRef : IComparable<CharsRef>, ICharSequence, ICloneable
         this.chars = chars;
         this.offset = offset;
         this.length = length;
-        if (!(IsValid()))
+        if (Asserts.Enabled && !(IsValid()))
             throw new InvalidOperationException("IsValid()");
     }
 

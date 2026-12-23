@@ -690,7 +690,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
                 }
                 else
                 {
-                    if (!(x == 2))
+                    if (Asserts.Enabled && !(x == 2))
                         throw new InvalidOperationException("x==2");
                     // Fully identical point:
                     xs[id] = xs[oldID];

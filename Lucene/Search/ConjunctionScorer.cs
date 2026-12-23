@@ -31,7 +31,7 @@ internal class ConjunctionScorer : Scorer
     /// </summary>
     internal ConjunctionScorer(ICollection<Scorer> required, ICollection<Scorer> scorers)
     {
-        if (!(required.ContainsAll(scorers)))
+        if (Asserts.Enabled && !(required.ContainsAll(scorers)))
             throw new InvalidOperationException("required.ContainsAll(scorers)");
         this.disi = ConjunctionUtils.IntersectScorers(required);
         this.scorers = scorers.ToArray();

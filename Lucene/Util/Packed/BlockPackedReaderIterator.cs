@@ -75,7 +75,7 @@ public sealed class BlockPackedReaderIterator
     public void Reset(Lucene.Store.DataInput @in, long valueCount)
     {
         this.@in = @in;
-        if (!(valueCount >= 0))
+        if (Asserts.Enabled && !(valueCount >= 0))
             throw new InvalidOperationException("valueCount>=0");
         this.valueCount = valueCount;
         off = blockSize;
@@ -87,7 +87,7 @@ public sealed class BlockPackedReaderIterator
     /// </summary>
     public void Skip(long count)
     {
-        if (!(count >= 0))
+        if (Asserts.Enabled && !(count >= 0))
             throw new InvalidOperationException("count>=0");
         if (ord + count > valueCount || ord + count < 0)
         {
@@ -105,7 +105,7 @@ public sealed class BlockPackedReaderIterator
         }
 
         // 2. skip as many blocks as necessary
-        if (!(off == blockSize))
+        if (Asserts.Enabled && !(off == blockSize))
             throw new InvalidOperationException("off==blockSize");
         while (count >= blockSize)
         {
@@ -133,7 +133,7 @@ public sealed class BlockPackedReaderIterator
         }
 
         // 3. skip last values
-        if (!(count < blockSize))
+        if (Asserts.Enabled && !(count < blockSize))
             throw new InvalidOperationException("count<blockSize");
         Refill();
         ord += count;
@@ -188,7 +188,7 @@ public sealed class BlockPackedReaderIterator
     /// </summary>
     public LongsRef Next(int count)
     {
-        if (!(count > 0))
+        if (Asserts.Enabled && !(count > 0))
             throw new InvalidOperationException("count>0");
         if (ord == valueCount)
         {
@@ -220,7 +220,7 @@ public sealed class BlockPackedReaderIterator
         }
 
         long minValue = minEquals0 ? 0L : ZigZagDecode(1L + ReadVLong(@in));
-        if (!(minEquals0 || minValue != 0))
+        if (Asserts.Enabled && !(minEquals0 || minValue != 0))
             throw new InvalidOperationException("minEquals0||minValue!=0");
         if (bitsPerValue == 0)
         {

@@ -210,7 +210,7 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
             else
             {
                 // we've already seen this format, so just grab its suffix
-                if (!(suffixes.ContainsKey(formatName)))
+                if (Asserts.Enabled && !(suffixes.ContainsKey(formatName)))
                     throw new InvalidOperationException("suffixes.ContainsKey(formatName)");
                 suffix = consumer.suffix;
             }
@@ -265,7 +265,7 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
             foreach (IntObjectHashMap<DocValuesProducer>.IntObjectCursor<DocValuesProducer> ent in other.fields)
             {
                 DocValuesProducer producer = oldToNew[ent.value];
-                if (!(producer != null))
+                if (Asserts.Enabled && !(producer != null))
                     throw new InvalidOperationException("producer!=null");
                 fields.Put(ent.key, producer);
             }

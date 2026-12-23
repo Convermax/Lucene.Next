@@ -97,7 +97,7 @@ public sealed class SynonymFilter : TokenFilter
 
         public virtual CharsRef PullNext()
         {
-            if (!(upto < count))
+            if (Asserts.Enabled && !(upto < count))
                 throw new InvalidOperationException("upto<count");
             lastEndOffset = endOffsets[upto];
             lastPosLength = posLengths[upto];
@@ -220,7 +220,7 @@ public sealed class SynonymFilter : TokenFilter
         input.term.CopyChars(termAtt.Buffer, 0, termAtt.Length);
         nextWrite = RollIncr(nextWrite);
         // Buffer head should never catch up to tail:
-        if (!(nextWrite != nextRead))
+        if (Asserts.Enabled && !(nextWrite != nextRead))
             throw new InvalidOperationException("nextWrite!=nextRead");
     }
 
@@ -237,7 +237,7 @@ public sealed class SynonymFilter : TokenFilter
     private int lastEndOffset;
     private void Parse()
     {
-        if (!(inputSkipCount == 0))
+        if (Asserts.Enabled && !(inputSkipCount == 0))
             throw new InvalidOperationException("inputSkipCount==0");
         int curNextRead = nextRead;
         // Holds the longest match we've seen so far:
@@ -246,7 +246,7 @@ public sealed class SynonymFilter : TokenFilter
         int matchEndOffset = -1;
         BytesRef pendingOutput = fst.outputs.GetNoOutput();
         fst.GetFirstArc(scratchArc);
-        if (!(scratchArc.Output() == fst.outputs.GetNoOutput()))
+        if (Asserts.Enabled && !(scratchArc.Output() == fst.outputs.GetNoOutput()))
             throw new InvalidOperationException("scratchArc.Output()==fst.outputs.GetNoOutput()");
         int tokenCount = 0;
             while (true)
@@ -264,7 +264,7 @@ public sealed class SynonymFilter : TokenFilter
                     else
                     {
                         // System.out.println("  input.incrToken");
-                        if (!(futureInputs[nextWrite].consumed))
+                        if (Asserts.Enabled && !(futureInputs[nextWrite].consumed))
                             throw new InvalidOperationException("futureInputs[nextWrite].consumed");
                         // Not correct: a syn match whose output is longer
                         // than its input can set future inputs keepOrig
@@ -378,7 +378,7 @@ public sealed class SynonymFilter : TokenFilter
         }
         else
         {
-            if (!(finished))
+            if (Asserts.Enabled && !(finished))
                 throw new InvalidOperationException("finished");
         } // System.out.println("  parse done inputSkipCount=" + inputSkipCount + " nextRead=" + nextRead
     // + " nextWrite=" + nextWrite);
@@ -407,7 +407,7 @@ public sealed class SynonymFilter : TokenFilter
                     int outputLen = chIDX - lastStart;
                     // Caller is not allowed to have empty string in
                     // the output:
-                    if (!(outputLen > 0))
+                    if (Asserts.Enabled && !(outputLen > 0))
                         throw new InvalidOperationException("output contains empty string: " + scratchChars);
                     int endOffset;
                     int posLen;
@@ -436,7 +436,7 @@ public sealed class SynonymFilter : TokenFilter
                     lastStart = 1 + chIDX;
                     // System.out.println("  slot=" + outputUpto + " keepOrig=" + keepOrig);
                     outputUpto = RollIncr(outputUpto);
-                    if (!(futureOutputs[outputUpto].posIncr == 1))
+                    if (Asserts.Enabled && !(futureOutputs[outputUpto].posIncr == 1))
                         throw new InvalidOperationException("outputUpto=" + outputUpto + " vs nextWrite=" + nextWrite);
                 }
             }
@@ -497,7 +497,7 @@ public sealed class SynonymFilter : TokenFilter
                     {
                         // Pass-through case: return token we just pulled
                         // but didn't capture:
-                        if (!(inputSkipCount == 1))
+                        if (Asserts.Enabled && !(inputSkipCount == 1))
                             throw new InvalidOperationException("inputSkipCount=" + inputSkipCount + " nextRead=" + nextRead);
                     }
 

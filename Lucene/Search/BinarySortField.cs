@@ -109,7 +109,7 @@ public class BinarySortField : SortField
 
         public override void WriteSortField(SortField sf, Lucene.Store.DataOutput @out)
         {
-            if (!(sf is BinarySortField))
+            if (Asserts.Enabled && !(sf is BinarySortField))
                 throw new InvalidOperationException("sfisBinarySortField");
             ((BinarySortField)(sf)).Serialize(@out);
         }

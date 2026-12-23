@@ -44,7 +44,7 @@ public sealed class AssertingQuery : Query
 
     public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
     {
-        if (!(boost >= 0))
+        if (Asserts.Enabled && !(boost >= 0))
             throw new InvalidOperationException("boost>=0");
         return new AssertingWeight(new Random(random.NextInt()), @in.CreateWeight(searcher, scoreMode, boost), scoreMode);
     }

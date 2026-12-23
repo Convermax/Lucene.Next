@@ -470,7 +470,7 @@ public sealed class Tessellator
     /// </summary>
     internal static Node GetSharedInsideVertex(Node holeVertex, Node candidateA, Node candidateB)
     {
-        if (!(IsVertexEquals(holeVertex, candidateA) && IsVertexEquals(holeVertex, candidateB)))
+        if (Asserts.Enabled && !(IsVertexEquals(holeVertex, candidateA) && IsVertexEquals(holeVertex, candidateB)))
             throw new InvalidOperationException("IsVertexEquals(holeVertex,candidateA)&&IsVertexEquals(holeVertex,candidateB)");
         // we are joining candidate.prevNode -> holeVertex.node -> holeVertex.nextNode.
         // A negative area means a convex angle. if both are convex/reflex choose the point of
@@ -935,7 +935,7 @@ public sealed class Tessellator
             double b2 = b.GetX() - b.next.GetX();
             double c2 = a2 * (b.GetX()) + b2 * (b.GetY());
             double determinant = a1 * b2 - a2 * b1;
-            if (!(determinant != 0))
+            if (Asserts.Enabled && !(determinant != 0))
                 throw new InvalidOperationException("determinant!=0");
             double x = (b2 * c1 - b1 * c2) / determinant;
             double y = (a1 * c2 - a2 * c1) / determinant;

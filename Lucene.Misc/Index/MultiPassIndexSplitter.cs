@@ -272,7 +272,7 @@ public class MultiPassIndexSplitter
             if (@in.HasDeletions())
             {
                 Bits oldLiveDocs = @in.GetLiveDocs();
-                if (!(oldLiveDocs != null))
+                if (Asserts.Enabled && !(oldLiveDocs != null))
                     throw new InvalidOperationException("oldLiveDocs!=null");
                 // this loop is a little bit ineffective, as Bits has no nextSetBit():
                 for (int i = 0; i < maxDoc; i++)

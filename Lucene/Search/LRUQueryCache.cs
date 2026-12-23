@@ -251,7 +251,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     /// </remarks>
     protected virtual void OnMiss(object readerCoreKey, Query query)
     {
-        if (!(query != null))
+        if (Asserts.Enabled && !(query != null))
             throw new InvalidOperationException("query!=null");
         missCount.Add(1);
     }
@@ -323,9 +323,9 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
 
     public virtual CacheAndCount Get(Query key, IndexReader.CacheHelper cacheHelper)
     {
-        if (!(key is BoostQuery == false))
+        if (Asserts.Enabled && !(key is BoostQuery == false))
             throw new InvalidOperationException("keyisBoostQuery==false");
-        if (!(key is ConstantScoreQuery == false))
+        if (Asserts.Enabled && !(key is ConstantScoreQuery == false))
             throw new InvalidOperationException("keyisConstantScoreQuery==false");
         IndexReader.CacheKey readerKey = cacheHelper.GetKey();
         int queryHash = key.GetHashCode();
@@ -336,9 +336,9 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
 
     public virtual void PutIfAbsent(Query query, CacheAndCount cached, IndexReader.CacheHelper cacheHelper)
     {
-        if (!(query is BoostQuery == false))
+        if (Asserts.Enabled && !(query is BoostQuery == false))
             throw new InvalidOperationException("queryisBoostQuery==false");
-        if (!(query is ConstantScoreQuery == false))
+        if (Asserts.Enabled && !(query is ConstantScoreQuery == false))
             throw new InvalidOperationException("queryisConstantScoreQuery==false");
         IndexReader.CacheKey key = cacheHelper.GetKey();
         // This saves computing the hash twice for the cache lookup and the routing.
@@ -808,7 +808,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
                 }
             }
 
-            if (!(cached != null))
+            if (Asserts.Enabled && !(cached != null))
                 throw new InvalidOperationException("cached!=null");
             if (cached == CacheAndCount.EMPTY)
             {
@@ -991,7 +991,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
         /// </summary>
         private QueryRef AcquireQuery(Query query)
         {
-            if (!(writeLock.IsHeldByCurrentThread()))
+            if (Asserts.Enabled && !(writeLock.IsHeldByCurrentThread()))
                 throw new InvalidOperationException("writeLock.IsHeldByCurrentThread()");
             if (!uniqueQueries.TryGetValue(query, out QueryRef @ref))
             {
@@ -1012,7 +1012,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
         /// </summary>
         private QueryRef ReleaseQuery(Query query)
         {
-            if (!(writeLock.IsHeldByCurrentThread()))
+            if (Asserts.Enabled && !(writeLock.IsHeldByCurrentThread()))
                 throw new InvalidOperationException("writeLock.IsHeldByCurrentThread()");
             if (!uniqueQueries.TryGetValue(query, out QueryRef @ref))
             {
@@ -1091,9 +1091,9 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
 
         internal virtual LRUQueryCache.CacheAndCount Get(QueryCacheKey queryCacheKey, Query key, IndexReader.CacheHelper cacheHelper)
         {
-            if (!(key is BoostQuery == false))
+            if (Asserts.Enabled && !(key is BoostQuery == false))
                 throw new InvalidOperationException("keyisBoostQuery==false");
-            if (!(key is ConstantScoreQuery == false))
+            if (Asserts.Enabled && !(key is ConstantScoreQuery == false))
                 throw new InvalidOperationException("keyisConstantScoreQuery==false");
             readLock.Lock();
             try
@@ -1135,9 +1135,9 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
 
         internal virtual void PutIfAbsent(QueryCacheKey queryCacheKey, Query query, int queryHash, IndexReader.CacheHelper cacheHelper, LRUQueryCache.CacheAndCount cached)
         {
-            if (!(query is BoostQuery == false))
+            if (Asserts.Enabled && !(query is BoostQuery == false))
                 throw new InvalidOperationException("queryisBoostQuery==false");
-            if (!(query is ConstantScoreQuery == false))
+            if (Asserts.Enabled && !(query is ConstantScoreQuery == false))
                 throw new InvalidOperationException("queryisConstantScoreQuery==false");
             // Pre-calculate values outside lock. perEntryBytes is the query-independent per-entry
             // overhead. The query object is accounted separately, once per distinct query.
@@ -1187,7 +1187,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
 
         protected virtual void OnClear()
         {
-            if (!(writeLock.IsHeldByCurrentThread()))
+            if (Asserts.Enabled && !(writeLock.IsHeldByCurrentThread()))
                 throw new InvalidOperationException("writeLock.IsHeldByCurrentThread()");
             Interlocked.Exchange(ref this.ramBytesUsed, 0);
             Interlocked.Exchange(ref this.cacheSize, 0);
@@ -1293,7 +1293,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
 
         private void EvictIfNecessary()
         {
-            if (!(writeLock.IsHeldByCurrentThread()))
+            if (Asserts.Enabled && !(writeLock.IsHeldByCurrentThread()))
                 throw new InvalidOperationException("writeLock.IsHeldByCurrentThread()");
             // under a lock to make sure that mostRecentlyUsedCacheKeys and cache keep sync'ed
             if (RequiresEviction())

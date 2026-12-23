@@ -77,9 +77,9 @@ public abstract class SimilarityBase : Similarity
     protected virtual void FillBasicStats(BasicStats stats, FieldStats fieldStats, TermStats termStats)
     {
         // TODO: validate this for real, somewhere else
-        if (!(termStats.totalTermFreq <= fieldStats.sumTotalTermFreq))
+        if (Asserts.Enabled && !(termStats.totalTermFreq <= fieldStats.sumTotalTermFreq))
             throw new InvalidOperationException("termStats.TotalTermFreq()<=fieldStats.SumTotalTermFreq()");
-        if (!(termStats.docFreq <= fieldStats.sumDocFreq))
+        if (Asserts.Enabled && !(termStats.docFreq <= fieldStats.sumDocFreq))
             throw new InvalidOperationException("termStats.DocFreq()<=fieldStats.SumDocFreq()");
         // TODO: add sumDocFreq for field (numberOfFieldPostings)
         stats.SetNumberOfDocuments(fieldStats.docCount);

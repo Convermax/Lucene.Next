@@ -49,7 +49,7 @@ public class TestGraphTokenStreamFiniteStrings : LuceneTestCase
         while (ts.IncrementToken())
         {
             // verify term and increment
-            if (!(offset < terms.Length))
+            if (Asserts.Enabled && !(offset < terms.Length))
                 throw new InvalidOperationException("offset<terms.length");
             AssertEquals(terms[offset], termAtt.ToString());
             AssertEquals(increments[offset], incrAtt.GetPositionIncrement());

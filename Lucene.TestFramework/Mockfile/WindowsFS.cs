@@ -69,9 +69,9 @@ public class WindowsFS : HandleTrackingFS
             // of the path and therefore the key, meaning won't be able to find it in openFiles
             object key = GetKey(path);
             openFiles.TryGetValue(key, out Dictionary<System.IO.FileSystemInfo, int>? pathMap);
-            if (!(pathMap != null))
+            if (Asserts.Enabled && !(pathMap != null))
                 throw new InvalidOperationException("no open file for key " + key + " on path " + path);
-            if (!(pathMap.ContainsKey(path)))
+            if (Asserts.Enabled && !(pathMap.ContainsKey(path)))
                 throw new InvalidOperationException("pathMap.ContainsKey(path)");
             if (pathMap.TryGetValue(path, out int v))
             {

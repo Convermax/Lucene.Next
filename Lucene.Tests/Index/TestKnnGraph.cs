@@ -421,7 +421,7 @@ public class TestKnnGraph : LuceneTestCase
                 FloatVectorValues vectorValues = reader.GetFloatVectorValues(vectorField);
                 if (vectorValues == null)
                 {
-                    if (!(graphValues == null))
+                    if (Asserts.Enabled && !(graphValues == null))
                         throw new InvalidOperationException("graphValues==null");
                     continue;
                 }
@@ -547,7 +547,7 @@ public class TestKnnGraph : LuceneTestCase
         {
             if (ints != null)
             {
-                if (!((ints.Length <= maxConn)))
+                if (Asserts.Enabled && !((ints.Length <= maxConn)))
                     throw new InvalidOperationException("(ints.length<=maxConn)");
                 foreach (int k in ints)
                 {

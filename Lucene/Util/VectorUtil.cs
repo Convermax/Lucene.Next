@@ -41,7 +41,7 @@ public sealed class VectorUtil
         }
 
         float r = IMPL.DotProduct(a, b);
-        if (!(float.IsFinite(r)))
+        if (Asserts.Enabled && !(float.IsFinite(r)))
             throw new InvalidOperationException("not finite: " + r + " from <" + DummyArrays.ToString(a) + "," + DummyArrays.ToString(b) + ">");
         return r;
     }
@@ -54,7 +54,7 @@ public sealed class VectorUtil
         }
 
         float result = IMPL.DotProduct(a, b);
-        if (!(float.IsFinite(result)))
+        if (Asserts.Enabled && !(float.IsFinite(result)))
             throw new InvalidOperationException("not finite: " + JavaText.Format(result) + " from <" + DummyArrays.ToString(a) + "," + DummyArrays.ToString(b) + ">");
         return result;
     }
@@ -71,7 +71,7 @@ public sealed class VectorUtil
         }
 
         float r = IMPL.Cosine(a, b);
-        if (!(float.IsFinite(r)))
+        if (Asserts.Enabled && !(float.IsFinite(r)))
             throw new InvalidOperationException("Float.IsFinite(r)");
         return r;
     }
@@ -114,7 +114,7 @@ public sealed class VectorUtil
         }
 
         float r = IMPL.SquareDistance(a, b);
-        if (!(float.IsFinite(r)))
+        if (Asserts.Enabled && !(float.IsFinite(r)))
             throw new InvalidOperationException("Float.IsFinite(r)");
         return r;
     }
@@ -131,7 +131,7 @@ public sealed class VectorUtil
         }
 
         float result = IMPL.SquareDistance(a, b);
-        if (!(float.IsFinite(result)))
+        if (Asserts.Enabled && !(float.IsFinite(result)))
             throw new InvalidOperationException("float.IsFinite(result)");
         return result;
     }
@@ -612,7 +612,7 @@ public sealed class VectorUtil
     /// </summary>
     public static int FindNextGEQ(int[] buffer, int target, int from, int to)
     {
-        for (int i = 0; i < to - 1; i++)
+        for (int i = 0; Asserts.Enabled && i < to - 1; i++)
         {
             if (buffer[i] > buffer[i + 1])
                 throw new InvalidOperationException("buffer[i]<=buffer[i+1]");

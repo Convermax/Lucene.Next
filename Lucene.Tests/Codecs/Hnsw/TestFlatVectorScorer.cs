@@ -223,7 +223,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
 
             using (IndexInput @in = dir.OpenInput(fileName, IOContext.DEFAULT))
             {
-                if (!(@in.Length() == (long)(dims) * size * sizeof(byte)))
+                if (Asserts.Enabled && !(@in.Length() == (long)(dims) * size * sizeof(byte)))
                     throw new InvalidOperationException("@in.Length()==(long)(dims)*size*sizeof(byte)");
                 foreach (var sim in ListUtils.Of(COSINE, DOT_PRODUCT, EUCLIDEAN, MAXIMUM_INNER_PRODUCT))
                 {
@@ -257,7 +257,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
 
             using (IndexInput @in = dir.OpenInput(fileName, IOContext.DEFAULT))
             {
-                if (!(@in.Length() == (long)(dims) * size * sizeof(float)))
+                if (Asserts.Enabled && !(@in.Length() == (long)(dims) * size * sizeof(float)))
                     throw new InvalidOperationException("@in.Length()==(long)(dims)*size*sizeof(float)");
                 foreach (var sim in ListUtils.Of(COSINE, DOT_PRODUCT, EUCLIDEAN, MAXIMUM_INNER_PRODUCT))
                 {

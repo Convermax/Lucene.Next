@@ -55,7 +55,7 @@ public interface VectorScorer
 
         return BulkClass.Create((upTo, liveDocs, buffer) =>
         {
-            if (!(upTo > 0))
+            if (Asserts.Enabled && !(upTo > 0))
                 throw new InvalidOperationException("upTo>0");
             if (iterator.DocID() == -1)
             {
@@ -102,7 +102,7 @@ public interface VectorScorer
             DocIdSetIterator matches = matchingDocs == null ? iterator : ConjunctionUtils.CreateConjunction(new List<DocIdSetIterator> { matchingDocs, iterator }, new List<TwoPhaseIterator> { });
             return BulkClass.Create((upTo, liveDocs, buffer) =>
             {
-                if (!(upTo > 0))
+                if (Asserts.Enabled && !(upTo > 0))
                     throw new InvalidOperationException("upTo>0");
                 if (matches.DocID() == -1)
                 {
@@ -139,7 +139,7 @@ public interface VectorScorer
 
             public float NextDocsAndScores(int upTo, Bits liveDocs, DocAndFloatFeatureBuffer buffer)
             {
-                if(!(upTo > 0))
+                if (Asserts.Enabled && !(upTo > 0))
                     throw new InvalidOperationException("upTo > 0");
                 if (matches.DocID() == -1) {
                     matches.NextDoc();

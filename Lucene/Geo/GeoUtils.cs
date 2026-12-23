@@ -129,7 +129,7 @@ public sealed class GeoUtils
         // not found: this is because a user can supply an arbitrary radius, one that we will never
         // calculate exactly via our haversin method.
         double ceil = BitConverter.Int64BitsToDouble(lo);
-        if (!(HaversinMeters(ceil) > radius))
+        if (Asserts.Enabled && !(HaversinMeters(ceil) > radius))
             throw new InvalidOperationException("HaversinMeters(ceil)>radius");
         return ceil;
     }

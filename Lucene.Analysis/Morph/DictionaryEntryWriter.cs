@@ -66,7 +66,7 @@ public abstract class DictionaryEntryWriter
             // set position to 0, set limit to current position
             buffer.Flip();
             channel.Write(buffer);
-            if (!(buffer.Remaining == 0L))
+            if (Asserts.Enabled && !(buffer.Remaining == 0L))
                 throw new InvalidOperationException("buffer.Remaining()==0L");
         }
     }

@@ -105,7 +105,7 @@ public sealed class PatternCaptureGroupTokenFilter : TokenFilter
     {
         if (currentMatcher != -1 && NextCapture())
         {
-            if (!(state != null))
+            if (Asserts.Enabled && !(state != null))
                 throw new InvalidOperationException("state!=null");
             ClearAttributes();
             RestoreState(state);

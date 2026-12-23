@@ -83,7 +83,7 @@ public abstract class FilteredTermsEnum : Lucene.Index.TermsEnum
     /// <param name = "tenum">the terms enumeration to filter.</param>
     protected FilteredTermsEnum(Lucene.Index.TermsEnum tenum, bool startWithSeek)
     {
-        if (!(tenum != null))
+        if (Asserts.Enabled && !(tenum != null))
             throw new InvalidOperationException("tenum!=null");
         this.tenum = tenum;
         doSeek = startWithSeek;
@@ -212,7 +212,7 @@ public abstract class FilteredTermsEnum : Lucene.Index.TermsEnum
     /// </summary>
     public override TermState TermState()
     {
-        if (!(tenum != null))
+        if (Asserts.Enabled && !(tenum != null))
             throw new InvalidOperationException("tenum!=null");
         return tenum.TermState();
     }
@@ -231,7 +231,7 @@ public abstract class FilteredTermsEnum : Lucene.Index.TermsEnum
                 // System.out.println("  seek to t=" + (t == null ? "null" : t.utf8ToString()) + " tenum=" +
                 // tenum);
                 // Make sure we always seek forward:
-                if (!(actualTerm == null || t == null || t.CompareTo(actualTerm) > 0))
+                if (Asserts.Enabled && !(actualTerm == null || t == null || t.CompareTo(actualTerm) > 0))
                     throw new InvalidOperationException("curTerm=" + actualTerm + " seekTerm=" + t);
                 if (t == null || tenum.SeekCeil(t) == SeekStatus.END)
                 {

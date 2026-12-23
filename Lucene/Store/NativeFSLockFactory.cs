@@ -200,9 +200,9 @@ public sealed class NativeFSLockFactory : FSLockFactory
                     using (FileChannel channel = this.channel)
                     using (FileLock @lock = this.@lock)
                     {
-                        if (!(@lock != null))
+                        if (Asserts.Enabled && !(@lock != null))
                             throw new InvalidOperationException("@lock!=null");
-                        if (!(channel != null))
+                        if (Asserts.Enabled && !(channel != null))
                             throw new InvalidOperationException("channel!=null");
                     }
                 }

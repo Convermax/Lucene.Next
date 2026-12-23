@@ -113,7 +113,7 @@ public class TestMaxFailuresRule : WithNestedTests
         [BeforeClass]
         public static void Setup()
         {
-            if (!(zombie == null))
+            if (Asserts.Enabled && !(zombie == null))
                 throw new InvalidOperationException("zombie==null");
             die = new CountDownLatch(1);
             testNum = 0;

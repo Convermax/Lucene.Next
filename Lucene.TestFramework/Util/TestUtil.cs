@@ -128,10 +128,10 @@ public sealed class TestUtil
         for (long i = 0; i < expectedSize; i++)
         {
             bool hasNext = iterator.MoveNext();
-            if (!(hasNext))
+            if (Asserts.Enabled && !(hasNext))
                 throw new InvalidOperationException("hasNext");
             T v = iterator.Current;
-            if (!(allowNull || v != null))
+            if (Asserts.Enabled && !(allowNull || v != null))
                 throw new InvalidOperationException("allowNull||v!=null");
         }
 
@@ -162,7 +162,7 @@ public sealed class TestUtil
         while (iterator.MoveNext())
         {
             T v = iterator.Current;
-            if (!(v != null))
+            if (Asserts.Enabled && !(v != null))
                 throw new InvalidOperationException("v!=null");
         }
 
@@ -507,7 +507,7 @@ public sealed class TestUtil
     /// </summary>
     public static long NextLong(Random r, long start, long end)
     {
-        if (!(end >= start))
+        if (Asserts.Enabled && !(end >= start))
             throw new InvalidOperationException("start=" + start + ",end=" + end);
         BigInteger range = new BigInteger(end) +new BigInteger(1) - new BigInteger(start);
         if (range.CompareTo(new BigInteger(int.MaxValue)) <= 0)
@@ -519,9 +519,9 @@ public sealed class TestUtil
             // probably not evenly distributed when range is large, but OK for tests
             BigInteger augend = (new BigDecimal(range) * new BigDecimal(r.NextDouble())).ToBigInteger();
             long result = (new BigInteger(start) + (augend)).LongValue();
-            if (!(result >= start))
+            if (Asserts.Enabled && !(result >= start))
                 throw new InvalidOperationException("result>=start");
-            if (!(result <= end))
+            if (Asserts.Enabled && !(result <= end))
                 throw new InvalidOperationException("result<=end");
             return result;
         }
@@ -2204,7 +2204,7 @@ public sealed class TestUtil
 
     public static string RandomAnalysisString(Random random, int maxLength, bool simple)
     {
-        if (!(maxLength >= 0))
+        if (Asserts.Enabled && !(maxLength >= 0))
             throw new InvalidOperationException("maxLength>=0");
         // sometimes just a purely random string
         if (random.NextInt(31) == 0)
@@ -2262,7 +2262,7 @@ public sealed class TestUtil
                 else if (evilness < 15)
                 {
                     // we should always get wordLength back!
-                    if (!(sb.Length == 0))
+                    if (Asserts.Enabled && !(sb.Length == 0))
                         throw new InvalidOperationException("sb.IsEmpty()");
                     sb.Append(TestUtil.RandomRealisticUnicodeString(random, wordLength, wordLength));
                 }
@@ -2295,7 +2295,7 @@ public sealed class TestUtil
         {
             // mix up case
             string mixedUp = TestUtil.RandomlyRecaseCodePoints(random, sb.ToString());
-            if (!(mixedUp.Length == sb.Length))
+            if (Asserts.Enabled && !(mixedUp.Length == sb.Length))
                 throw new InvalidOperationException("mixedUp.Length()==sb.Length()");
             return mixedUp;
         }

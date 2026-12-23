@@ -176,7 +176,7 @@ public sealed class DocIdSetBuilder
             this.numValuesPerDoc = (double)(valueCount) / docCount;
         }
 
-        if (!(numValuesPerDoc >= 1))
+        if (Asserts.Enabled && !(numValuesPerDoc >= 1))
             throw new InvalidOperationException("valueCount=" + valueCount + " docCount=" + docCount);
         // For ridiculously small sets, we'll just use a sorted int[]
         // maxDoc >>> 7 is a good value if you want to save memory, lower values
@@ -320,7 +320,7 @@ public sealed class DocIdSetBuilder
 
     private void UpgradeToBitSet()
     {
-        if (!(this.bitSet == null))
+        if (Asserts.Enabled && !(this.bitSet == null))
             throw new InvalidOperationException("bitSet==null");
         FixedBitSet bitSet = new FixedBitSet(maxDoc);
         long counter = 0;
@@ -350,7 +350,7 @@ public sealed class DocIdSetBuilder
         {
             if (bitSet != null)
             {
-                if (!(counter >= 0))
+                if (Asserts.Enabled && !(counter >= 0))
                     throw new InvalidOperationException("counter>=0");
                 long cost = (long)MathUtils.Round(counter / numValuesPerDoc);
                 return new BitDocIdSet(bitSet, cost);
@@ -367,12 +367,12 @@ public sealed class DocIdSetBuilder
                 }
                 else
                 {
-                    if (!(NoDups(concatenated.array, concatenated.length)))
+                    if (Asserts.Enabled && !(NoDups(concatenated.array, concatenated.length)))
                         throw new InvalidOperationException("NoDups(concatenated.array,concatenated.length)");
                     l = concatenated.length;
                 }
 
-                if (!(l <= concatenated.length))
+                if (Asserts.Enabled && !(l <= concatenated.length))
                     throw new InvalidOperationException("l<=concatenated.length");
                 concatenated.array[l] = DocIdSetIterator.NO_MORE_DOCS;
                 return new IntArrayDocIdSet(concatenated.array, l);
@@ -438,7 +438,7 @@ public sealed class DocIdSetBuilder
         for (int i = 1; i < length; ++i)
         {
             int value = arr[i];
-            if (!(value >= previous))
+            if (Asserts.Enabled && !(value >= previous))
                 throw new InvalidOperationException("value>=previous");
             if (value != previous)
             {
@@ -454,7 +454,7 @@ public sealed class DocIdSetBuilder
     {
         for (int i = 1; i < len; ++i)
         {
-            if (!(a[i - 1] < a[i]))
+            if (Asserts.Enabled && !(a[i - 1] < a[i]))
                 throw new InvalidOperationException("a[i-1]<a[i]");
         }
 

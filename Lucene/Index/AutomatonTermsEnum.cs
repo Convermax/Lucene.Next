@@ -115,7 +115,7 @@ public class AutomatonTermsEnum : FilteredTermsEnum
         // System.out.println("ATE.nextSeekTerm term=" + term);
         if (term == null)
         {
-            if (!(seekBytesRef.Length() == 0))
+            if (Asserts.Enabled && !(seekBytesRef.Length() == 0))
                 throw new InvalidOperationException("seekBytesRef.Length()==0");
             // return the empty term, as it's valid
             if (byteRunnable.IsAccept(0))
@@ -147,7 +147,7 @@ public class AutomatonTermsEnum : FilteredTermsEnum
     /// </summary>
     private void SetLinear(int position)
     {
-        if (!(linear == false))
+        if (Asserts.Enabled && !(linear == false))
             throw new InvalidOperationException("linear==false");
         int state = 0;
         int maxInterval = 0xff;
@@ -155,7 +155,7 @@ public class AutomatonTermsEnum : FilteredTermsEnum
         for (int i = 0; i < position; i++)
         {
             state = byteRunnable.Step(state, seekBytesRef.ByteAt(i) & 0xff);
-            if (!(state >= 0))
+            if (Asserts.Enabled && !(state >= 0))
                 throw new InvalidOperationException("state=" + state);
         }
 

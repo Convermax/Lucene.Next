@@ -81,12 +81,12 @@ internal class Packed64 : PackedInts.MutableImpl
 
     public override int Get(int index, long[] arr, int off, int len)
     {
-        if (!(len > 0))
+        if (Asserts.Enabled && !(len > 0))
             throw new InvalidOperationException("len must be > 0 (got " + len + ")");
-        if (!(index >= 0 && index < valueCount))
+        if (Asserts.Enabled && !(index >= 0 && index < valueCount))
             throw new InvalidOperationException("index>=0&&index<valueCount");
         len = Math.Min(len, valueCount - index);
-        if (!(off + len <= arr.Length))
+        if (Asserts.Enabled && !(off + len <= arr.Length))
             throw new InvalidOperationException("off+len<=arr.length");
         int originalIndex = index;
         PackedInts.Decoder decoder = BulkOperation.Of(PackedInts.Format.PACKED, bitsPerValue);
@@ -107,17 +107,17 @@ internal class Packed64 : PackedInts.MutableImpl
         }
 
         // bulk get
-        if (!(index % decoder.LongValueCount() == 0))
+        if (Asserts.Enabled && !(index % decoder.LongValueCount() == 0))
             throw new InvalidOperationException("index%decoder.LongValueCount()==0");
         int blockIndex = (int)((((long)(index) * bitsPerValue) >>> BLOCK_BITS));
-        if (!((((long)(index) * bitsPerValue) & MOD_MASK) == 0))
+        if (Asserts.Enabled && !((((long)(index) * bitsPerValue) & MOD_MASK) == 0))
             throw new InvalidOperationException("(((long)(index)*bitsPerValue)&MOD_MASK)==0");
         int iterations = len / decoder.LongValueCount();
         decoder.Decode(blocks, blockIndex, arr, off, iterations);
         int gotValues = iterations * decoder.LongValueCount();
         index += gotValues;
         len -= gotValues;
-        if (!(len >= 0))
+        if (Asserts.Enabled && !(len >= 0))
             throw new InvalidOperationException("len>=0");
         if (index > originalIndex)
         {
@@ -127,7 +127,7 @@ internal class Packed64 : PackedInts.MutableImpl
         else
         {
             // no progress so far => already at a block boundary but no full block to get
-            if (!(index == originalIndex))
+            if (Asserts.Enabled && !(index == originalIndex))
                 throw new InvalidOperationException("index==originalIndex");
             return base.Get(index, arr, off, len);
         }
@@ -156,12 +156,12 @@ internal class Packed64 : PackedInts.MutableImpl
 
     public override int Set(int index, long[] arr, int off, int len)
     {
-        if (!(len > 0))
+        if (Asserts.Enabled && !(len > 0))
             throw new InvalidOperationException("len must be > 0 (got " + len + ")");
-        if (!(index >= 0 && index < valueCount))
+        if (Asserts.Enabled && !(index >= 0 && index < valueCount))
             throw new InvalidOperationException("index>=0&&index<valueCount");
         len = Math.Min(len, valueCount - index);
-        if (!(off + len <= arr.Length))
+        if (Asserts.Enabled && !(off + len <= arr.Length))
             throw new InvalidOperationException("off+len<=arr.length");
         int originalIndex = index;
         PackedInts.Encoder encoder = BulkOperation.Of(PackedInts.Format.PACKED, bitsPerValue);
@@ -182,17 +182,17 @@ internal class Packed64 : PackedInts.MutableImpl
         }
 
         // bulk set
-        if (!(index % encoder.LongValueCount() == 0))
+        if (Asserts.Enabled && !(index % encoder.LongValueCount() == 0))
             throw new InvalidOperationException("index%encoder.LongValueCount()==0");
         int blockIndex = (int)((((long)(index) * bitsPerValue) >>> BLOCK_BITS));
-        if (!((((long)(index) * bitsPerValue) & MOD_MASK) == 0))
+        if (Asserts.Enabled && !((((long)(index) * bitsPerValue) & MOD_MASK) == 0))
             throw new InvalidOperationException("(((long)(index)*bitsPerValue)&MOD_MASK)==0");
         int iterations = len / encoder.LongValueCount();
         encoder.Encode(arr, off, blocks, blockIndex, iterations);
         int setValues = iterations * encoder.LongValueCount();
         index += setValues;
         len -= setValues;
-        if (!(len >= 0))
+        if (Asserts.Enabled && !(len >= 0))
             throw new InvalidOperationException("len>=0");
         if (index > originalIndex)
         {
@@ -202,7 +202,7 @@ internal class Packed64 : PackedInts.MutableImpl
         else
         {
             // no progress so far => already at a block boundary but no full block to get
-            if (!(index == originalIndex))
+            if (Asserts.Enabled && !(index == originalIndex))
                 throw new InvalidOperationException("index==originalIndex");
             return base.Set(index, arr, off, len);
         }
@@ -220,9 +220,9 @@ internal class Packed64 : PackedInts.MutableImpl
 
     public override void Fill(int fromIndex, int toIndex, long val)
     {
-        if (!(PackedInts.UnsignedBitsRequired(val) <= GetBitsPerValue()))
+        if (Asserts.Enabled && !(PackedInts.UnsignedBitsRequired(val) <= GetBitsPerValue()))
             throw new InvalidOperationException("PackedInts.UnsignedBitsRequired(val)<=GetBitsPerValue()");
-        if (!(fromIndex <= toIndex))
+        if (Asserts.Enabled && !(fromIndex <= toIndex))
             throw new InvalidOperationException("fromIndex<=toIndex");
         // minimum number of values that use an exact number of full blocks
         int nAlignedValues = 64 / Gcd(64, bitsPerValue);
@@ -245,7 +245,7 @@ internal class Packed64 : PackedInts.MutableImpl
             }
         }
 
-        if (!(fromIndex % nAlignedValues == 0))
+        if (Asserts.Enabled && !(fromIndex % nAlignedValues == 0))
             throw new InvalidOperationException("fromIndex%nAlignedValues==0");
         // compute the long[] blocks for nAlignedValues consecutive values and
         // use them to set as many values as possible without applying any mask
@@ -260,7 +260,7 @@ internal class Packed64 : PackedInts.MutableImpl
             }
 
             nAlignedValuesBlocks = values.blocks;
-            if (!(nAlignedBlocks <= nAlignedValuesBlocks.Length))
+            if (Asserts.Enabled && !(nAlignedBlocks <= nAlignedValuesBlocks.Length))
                 throw new InvalidOperationException("nAlignedBlocks<=nAlignedValuesBlocks.length");
         }
 

@@ -50,7 +50,7 @@ public class DummyCompressingCodec : CompressingCodec
     {
         public override void Decompress(Lucene.Store.DataInput @in, int originalLength, int offset, int length, BytesRef bytes)
         {
-            if (!(offset + length <= originalLength))
+            if (Asserts.Enabled && !(offset + length <= originalLength))
                 throw new InvalidOperationException("offset+length<=originalLength");
             if (bytes.bytes.Length < originalLength)
             {

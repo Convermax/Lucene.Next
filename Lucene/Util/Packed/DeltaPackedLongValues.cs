@@ -29,7 +29,7 @@ internal class DeltaPackedLongValues : PackedLongValues
     internal readonly long[] mins;
     internal DeltaPackedLongValues(int pageShift, int pageMask, PackedInts.Reader[] values, long[] mins, long size, long ramBytesUsed) : base(pageShift, pageMask, values, size, ramBytesUsed)
     {
-        if (!(values.Length == mins.Length))
+        if (Asserts.Enabled && !(values.Length == mins.Length))
             throw new InvalidOperationException("values.length==mins.length");
         this.mins = mins;
     }

@@ -44,7 +44,7 @@ public class BlockTermsWriter : FieldsConsumer
     {
         protected override void Validate()
         {
-            if (!(numTerms > 0))
+            if (Asserts.Enabled && !(numTerms > 0))
                 throw new InvalidOperationException("numTerms>0");
         }
     }
@@ -104,7 +104,7 @@ public class BlockTermsWriter : FieldsConsumer
     private TermsWriter AddField(FieldInfo field)
     {
         // System.out.println("\nBTW.addField seg=" + segment + " field=" + field.name);
-        if (!(currentField == null || string.CompareOrdinal(currentField.name, field.name) < 0))
+        if (Asserts.Enabled && !(currentField == null || string.CompareOrdinal(currentField.name, field.name) < 0))
             throw new InvalidOperationException("currentField==null||currentField.name.CompareTo(field.name)<0");
         currentField = field;
         TermsIndexWriterBase.FieldWriter fieldIndexWriter = termsIndexWriter.AddField(field, @out.GetFilePointer());
@@ -197,7 +197,7 @@ public class BlockTermsWriter : FieldsConsumer
 
             sumDocFreq += state.docFreq;
             sumTotalTermFreq += state.totalTermFreq;
-            if (!(state.docFreq > 0))
+            if (Asserts.Enabled && !(state.docFreq > 0))
                 throw new InvalidOperationException("state.docFreq>0");
             TermStats stats = new TermStats(state.docFreq, state.totalTermFreq);
             bool isIndexTerm = fieldIndexWriter.CheckIndexTerm(text, stats);
@@ -246,9 +246,9 @@ public class BlockTermsWriter : FieldsConsumer
 
         private int SharedPrefix(BytesRef term1, BytesRef term2)
         {
-            if (!(term1.offset == 0))
+            if (Asserts.Enabled && !(term1.offset == 0))
                 throw new InvalidOperationException("term1.offset==0");
-            if (!(term2.offset == 0))
+            if (Asserts.Enabled && !(term2.offset == 0))
                 throw new InvalidOperationException("term2.offset==0");
             int pos1 = 0;
             int pos1End = pos1 + Math.Min(term1.length, term2.length);
@@ -302,7 +302,7 @@ public class BlockTermsWriter : FieldsConsumer
             for (int termCount = 0; termCount < pendingCount; termCount++)
             {
                 BlockTermState state = pendingTerms[termCount].state;
-                if (!(state != null))
+                if (Asserts.Enabled && !(state != null))
                     throw new InvalidOperationException("state!=null");
                 bytesWriter.WriteVInt(state.docFreq);
                 if (fieldInfo.GetIndexOptions() != IndexOptions.DOCS)

@@ -71,7 +71,7 @@ public class GrowableWriter : PackedInts.Mutable
         }
 
         int bitsRequired = PackedInts.UnsignedBitsRequired(value);
-        if (!(bitsRequired > current.GetBitsPerValue()))
+        if (Asserts.Enabled && !(bitsRequired > current.GetBitsPerValue()))
             throw new InvalidOperationException("bitsRequired>current.GetBitsPerValue()");
         int valueCount = Size();
         PackedInts.Mutable next = PackedInts.GetMutable(valueCount, bitsRequired, acceptableOverheadRatio);

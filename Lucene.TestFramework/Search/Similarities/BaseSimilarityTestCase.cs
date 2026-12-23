@@ -192,7 +192,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
                 break;
             default:
                 // random repetition
-                if (!(sumDocFreq - 1 + lowerBound <= upperBound))
+                if (Asserts.Enabled && !(sumDocFreq - 1 + lowerBound <= upperBound))
                     throw new InvalidOperationException("sumDocFreq-1+lowerBound<=upperBound");
                 sumTotalTermFreq = TestUtil.NextLong(random, sumDocFreq - 1 + lowerBound, upperBound);
                 break;

@@ -114,7 +114,7 @@ public class TestAllFilesDetectTruncation : LuceneTestCase
             dirCopy.SetCheckIndexOnClose(false);
             long victimLength = dir.FileLength(victim);
             int lostBytes = TestUtil.NextInt(Random(), 1, (int)(Math.Min(100, victimLength)));
-            if (!(victimLength > 0))
+            if (Asserts.Enabled && !(victimLength > 0))
                 throw new InvalidOperationException("victimLength>0");
             if (VERBOSE)
             {

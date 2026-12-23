@@ -258,7 +258,7 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
             foreach (KeyValuePair<string, FieldsProducer> ent in other.fields.EntrySet())
             {
                 FieldsProducer producer = oldToNew[ent.GetValue()];
-                if (!(producer != null))
+                if (Asserts.Enabled && !(producer != null))
                     throw new InvalidOperationException("producer!=null");
                 fields.Put(ent.GetKey(), producer);
             }

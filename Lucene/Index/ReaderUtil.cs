@@ -201,7 +201,7 @@ public sealed class ReaderUtil
             }
 
             int count = to - from;
-            if (!(count > 0))
+            if (Asserts.Enabled && !(count > 0))
                 throw new InvalidOperationException("count>0");
             int[] leafDocs = new int[count];
             int[] leafOrds = new int[count];

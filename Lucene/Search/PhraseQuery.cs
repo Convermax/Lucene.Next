@@ -479,7 +479,7 @@ public class PhraseQuery : Query
     public static float TermPositionsCost(Lucene.Index.TermsEnum termsEnum)
     {
         int docFreq = termsEnum.DocFreq();
-        if (!(docFreq > 0))
+        if (Asserts.Enabled && !(docFreq > 0))
             throw new InvalidOperationException("docFreq>0");
         long totalTermFreq = termsEnum.TotalTermFreq();
         float expOccurrencesInMatchingDoc = totalTermFreq / (float)(docFreq);
@@ -536,7 +536,7 @@ public class PhraseQuery : Query
 
         protected override PhraseMatcher GetPhraseMatcher(LeafReaderContext context, Lucene.Search.Similarities.Similarity.SimScorer scorer, bool exposeOffsets)
         {
-            if (!(this.pclass.terms.Length > 0))
+            if (Asserts.Enabled && !(this.pclass.terms.Length > 0))
                 throw new InvalidOperationException("terms.length>0");
             LeafReader reader = context.Reader();
             PostingsAndFreq[] postingsFreqs = new PostingsAndFreq[this.pclass.terms.Length];
@@ -562,7 +562,7 @@ public class PhraseQuery : Query
                 if (state == null)
                 {
                     /* term doesnt exist in this segment */
-                    if (!(TermNotInReader(reader, t)))
+                    if (Asserts.Enabled && !(TermNotInReader(reader, t)))
                         throw new InvalidOperationException("no termstate found but term exists in reader");
                     return null;
                 }

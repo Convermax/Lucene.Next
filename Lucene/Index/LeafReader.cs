@@ -132,9 +132,9 @@ public abstract class LeafReader : IndexReader
     /// <remarks>@seeTermsEnum#postings(PostingsEnum)</remarks>
     public PostingsEnum Postings(Term term, int flags)
     {
-        if (!(term.Field() != null))
+        if (Asserts.Enabled && !(term.Field() != null))
             throw new InvalidOperationException("term.Field()!=null");
-        if (!(term.Bytes() != null))
+        if (Asserts.Enabled && !(term.Bytes() != null))
             throw new InvalidOperationException("term.Bytes()!=null");
         Terms terms = Index.Terms.GetTerms(this, term.Field());
         Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();

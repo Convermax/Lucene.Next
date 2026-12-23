@@ -83,7 +83,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
     /// </summary>
     public Lucene.Index.TermsEnum Reset(TermsEnumIndex[] termsEnumsIndex)
     {
-        if (!(termsEnumsIndex.Length <= top.Length))
+        if (Asserts.Enabled && !(termsEnumsIndex.Length <= top.Length))
             throw new InvalidOperationException("termsEnumsIndex.length<=top.length");
         numSubs = 0;
         numTop = 0;
@@ -91,7 +91,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
         for (int i = 0; i < termsEnumsIndex.Length; i++)
         {
             TermsEnumIndex termsEnumIndex = termsEnumsIndex[i];
-            if (!(termsEnumIndex != null))
+            if (Asserts.Enabled && !(termsEnumIndex != null))
                 throw new InvalidOperationException("termsEnumIndex!=null");
             BytesRef term = termsEnumIndex.Next();
             if (term != null)
@@ -170,7 +170,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
             {
                 top[numTop++] = currentSubs[i];
                 current = currentSubs[i].Term();
-                if (!(term.Equals(currentSubs[i].Term())))
+                if (Asserts.Enabled && !(term.Equals(currentSubs[i].Term())))
                     throw new InvalidOperationException("term.Equals(currentSubs[i].Term())");
             }
         }
@@ -241,13 +241,13 @@ public sealed class MultiTermsEnum : BaseTermsEnum
             {
                 if (status == SeekStatus.NOT_FOUND)
                 {
-                    if (!(currentSubs[i].Term() != null))
+                    if (Asserts.Enabled && !(currentSubs[i].Term() != null))
                         throw new InvalidOperationException("currentSubs[i].Term()!=null");
                     queue.Add(currentSubs[i]);
                 }
                 else
                 {
-                    if (!(status == SeekStatus.END))
+                    if (Asserts.Enabled && !(status == SeekStatus.END))
                         throw new InvalidOperationException("status==SeekStatus.END");
                 }
             }
@@ -286,7 +286,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
     {
         // extract all subs from the queue that have the same
         // top term
-        if (!(numTop == 0))
+        if (Asserts.Enabled && !(numTop == 0))
             throw new InvalidOperationException("numTop==0");
         numTop = queue.FillTop(top);
         current = top[0].Term();
@@ -322,7 +322,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
             // most impls short-circuit if you seekCeil to term
             // they are already on.
             Lucene.Index.TermsEnum.SeekStatus status = SeekCeil(current);
-            if (!(status == SeekStatus.FOUND))
+            if (Asserts.Enabled && !(status == SeekStatus.FOUND))
                 throw new InvalidOperationException("status==SeekStatus.FOUND");
             lastSeekExact = false;
         }
@@ -362,7 +362,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
         for (int i = 0; i < numTop; i++)
         {
             long v = top[i].termsEnum.TotalTermFreq();
-            if (!(v != -1))
+            if (Asserts.Enabled && !(v != -1))
                 throw new InvalidOperationException("v!=-1");
             sum += v;
         }
@@ -393,10 +393,10 @@ public sealed class MultiTermsEnum : BaseTermsEnum
         for (int i = 0; i < numTop; i++)
         {
             TermsEnumWithSlice entry = top[i];
-            if (!(entry.subIndex < docsEnum.subPostingsEnums.Length))
+            if (Asserts.Enabled && !(entry.subIndex < docsEnum.subPostingsEnums.Length))
                 throw new InvalidOperationException(entry.subIndex + " vs " + docsEnum.subPostingsEnums.Length + "; " + subs.Length);
             PostingsEnum subPostingsEnum = entry.termsEnum.Postings(docsEnum.subPostingsEnums[entry.subIndex], flags);
-            if (!(subPostingsEnum != null))
+            if (Asserts.Enabled && !(subPostingsEnum != null))
                 throw new InvalidOperationException("subPostingsEnum!=null");
             docsEnum.subPostingsEnums[entry.subIndex] = subPostingsEnum;
             subDocs[upto].postingsEnum = subPostingsEnum;
@@ -419,7 +419,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
         public TermsEnumWithSlice(int index, ReaderSlice subSlice) : base(null, index)
         {
             this.subSlice = subSlice;
-            if (!(subSlice.length >= 0))
+            if (Asserts.Enabled && !(subSlice.length >= 0))
                 throw new InvalidOperationException("length=" + subSlice.length);
         }
 

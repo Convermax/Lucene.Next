@@ -78,7 +78,7 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
         {
             foreach (TwoPhaseIterator twoPhase in this.pclass.twoPhases)
             {
-                if (!(twoPhase.approximation.DocID() == this.pclass.DocID()))
+                if (Asserts.Enabled && !(twoPhase.approximation.DocID() == this.pclass.DocID()))
                     throw new InvalidOperationException("twoPhase.approximation.DocID()==DocID()");
                 if (twoPhase.Matches() == false)
                 {
@@ -143,7 +143,7 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
 
             while (true)
             {
-                if (!(upTo >= target))
+                if (Asserts.Enabled && !(upTo >= target))
                     throw new InvalidOperationException("upTo>=target");
                 if (maxScore >= this.pclass.minScore)
                 {
@@ -174,7 +174,7 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
         {
                 for (;;)
                 {
-                    if (!(doc == lead.DocID()))
+                    if (Asserts.Enabled && !(doc == lead.DocID()))
                         throw new InvalidOperationException("doc==lead.DocID()");
                     if (doc == NO_MORE_DOCS)
                     {
@@ -195,7 +195,7 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
                         }
                     }
 
-                    if (!(doc <= upTo))
+                    if (Asserts.Enabled && !(doc <= upTo))
                         throw new InvalidOperationException("doc<=upTo");
                     // then find agreement with other iterators
                     for (int i = 1; i < this.pclass.approximations.Length; ++i)
@@ -215,7 +215,7 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
                             }
                         }
 
-                        if (!(other.DocID() == doc))
+                        if (Asserts.Enabled && !(other.DocID() == doc))
                             throw new InvalidOperationException("other.DocID()==doc");
                     }
 

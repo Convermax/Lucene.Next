@@ -29,7 +29,7 @@ internal abstract class MinimizingConjunctionIntervalsSource : IntervalsSource
     protected readonly int maxGaps;
     protected MinimizingConjunctionIntervalsSource(IList<IntervalsSource> subSources, int maxGaps)
     {
-        if (!(subSources.Count > 1))
+        if (Asserts.Enabled && !(subSources.Count > 1))
             throw new InvalidOperationException("subSources.Count>1");
         this.subSources = subSources;
         this.maxGaps = maxGaps;

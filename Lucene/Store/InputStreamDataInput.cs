@@ -65,7 +65,7 @@ public class InputStreamDataInput : Lucene.Store.DataInput, IDisposable
         }
 
         long skipped = @is.Skip(numBytes);
-        if (!(skipped <= numBytes))
+        if (Asserts.Enabled && !(skipped <= numBytes))
             throw new InvalidOperationException("skipped<=numBytes");
         if (skipped < numBytes)
         {

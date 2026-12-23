@@ -72,7 +72,7 @@ internal sealed class NumericDocValuesFieldUpdates : DocValuesFieldUpdates
 
     internal NumericDocValuesFieldUpdates(long delGen, string field, DocValuesType type, long minValue, long maxValue, int maxDoc) : base(maxDoc, delGen, field, type)
     {
-        if (!(minValue <= maxValue))
+        if (Asserts.Enabled && !(minValue <= maxValue))
             throw new InvalidOperationException("minValue must be <= maxValue [" + minValue + " > " + maxValue + "]");
         int bitsPerValue = PackedInts.UnsignedBitsRequired(maxValue - minValue);
         values = new PagedMutable(1, PAGE_SIZE, bitsPerValue, PackedInts.DEFAULT);
@@ -153,7 +153,7 @@ internal sealed class NumericDocValuesFieldUpdates : DocValuesFieldUpdates
 
         internal override void Add(int doc, long value)
         {
-            if (!(this.value == value))
+            if (Asserts.Enabled && !(this.value == value))
                 throw new InvalidOperationException("this.value==value");
             bitSet.Set(doc);
             this.hasAtLeastOneValue = true;

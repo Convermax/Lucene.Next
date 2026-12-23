@@ -74,7 +74,7 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
         public SoftDeletesSubReaderWrapper(IDictionary<Lucene.Index.IndexReader.CacheKey, LeafReader> oldReadersCache, string field)
         {
             Objects.RequireNonNull(field, "Field must not be null");
-            if (!(oldReadersCache != null))
+            if (Asserts.Enabled && !(oldReadersCache != null))
                 throw new InvalidOperationException("oldReadersCache!=null");
             this.mapping = oldReadersCache;
             this.field = field;
@@ -86,7 +86,7 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
             foreach (LeafReader reader in readers)
             {
                 LeafReader wrap = Wrap(reader);
-                if (!(wrap != null))
+                if (Asserts.Enabled && !(wrap != null))
                     throw new InvalidOperationException("wrap!=null");
                 if (wrap.NumDocs() != 0)
                 {
@@ -146,7 +146,7 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
 
         int numDeletes = reader.NumDeletedDocs() + numSoftDeletes;
         int numDocs = reader.MaxDoc() - numDeletes;
-        if (!(AssertDocCounts(numDocs, numSoftDeletes, reader)))
+        if (Asserts.Enabled && !(AssertDocCounts(numDocs, numSoftDeletes, reader)))
             throw new InvalidOperationException("AssertDocCounts(numDocs,numSoftDeletes,reader)");
         return reader is CodecReader ? new SoftDeletesFilterCodecReader((CodecReader)(reader), bits, numDocs) : new SoftDeletesFilterLeafReader(reader, bits, numDocs);
     }
@@ -159,7 +159,7 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
             if (segmentReader.isNRT == false)
             {
                 int numDocs = segmentInfo.info.MaxDoc() - segmentInfo.GetSoftDelCount() - segmentInfo.GetDelCount();
-                if (!(numDocs == expectedNumDocs))
+                if (Asserts.Enabled && !(numDocs == expectedNumDocs))
                     throw new InvalidOperationException("numDocs: " + numDocs + " expected: " + expectedNumDocs + " maxDoc: " + segmentInfo.info.MaxDoc() + " getDelCount: " + segmentInfo.GetDelCount() + " getSoftDelCount: " + segmentInfo.GetSoftDelCount() + " numSoftDeletes: " + numSoftDeletes + " reader.numDeletedDocs(): " + reader.NumDeletedDocs());
             } // in the NRT case we don't have accurate numbers for getDelCount and getSoftDelCount since
         // they might not be

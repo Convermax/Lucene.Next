@@ -181,7 +181,7 @@ public class ThaiTokenizer : SegmentingTokenizerBase
         {
             int remaining = sentenceEnd - (sentenceStart + start);
             int maxLen = Math.Min(maxDictWordLen, remaining);
-            if (!(minDictWordLen > 0))
+            if (Asserts.Enabled && !(minDictWordLen > 0))
                 throw new InvalidOperationException("minDictWordLen>0");
             for (int l = maxLen; l >= minDictWordLen; l--)
             {

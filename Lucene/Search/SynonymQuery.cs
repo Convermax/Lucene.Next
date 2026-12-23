@@ -212,7 +212,7 @@ public sealed class SynonymQuery : Query
         private readonly ScoreMode scoreMode;
         internal SynonymWeight(SynonymQuery query, IndexSearcher searcher, ScoreMode scoreMode, float boost) : base(query)
         {
-            if (!(scoreMode.NeedsScores()))
+            if (Asserts.Enabled && !(scoreMode.NeedsScores()))
                 throw new InvalidOperationException("scoreMode.NeedsScores()");
             this.pclass = query;
             this.scoreMode = scoreMode;
@@ -277,7 +277,7 @@ public sealed class SynonymQuery : Query
                     }
                     else
                     {
-                        if (!(scorer is TermScorer))
+                        if (Asserts.Enabled && !(scorer is TermScorer))
                             throw new InvalidOperationException("scorerisTermScorer");
                         freq = ((TermScorer)(scorer)).Freq();
                     }
@@ -452,7 +452,7 @@ public sealed class SynonymQuery : Query
     /// </summary>
     internal static ImpactsSource MergeImpacts(ImpactsEnum[] impactsEnums, float[] boosts)
     {
-        if (!(impactsEnums.Length == boosts.Length))
+        if (Asserts.Enabled && !(impactsEnums.Length == boosts.Length))
             throw new InvalidOperationException("impactsEnums.length==boosts.length");
         return new AnonymousImpactsSource(impactsEnums, boosts);
     }
@@ -559,7 +559,7 @@ public sealed class SynonymQuery : Query
                 }
             }
 
-            if (!(toMerge.Count > 0))
+            if (Asserts.Enabled && !(toMerge.Count > 0))
                 throw new InvalidOperationException("toMerge.Count>0"); // otherwise it would mean the docID is > docIdUpTo, which is wrong
             if (toMerge.Count == 1)
             {
@@ -600,7 +600,7 @@ public sealed class SynonymQuery : Query
                 {
                     int prevFreq = mergedImpacts.freqs[mergedImpacts.size - 1];
                     long prevNorm = mergedImpacts.norms[mergedImpacts.size - 1];
-                    if (!(LongUtils.CompareUnsigned(prevNorm, norm) < 0))
+                    if (Asserts.Enabled && !(LongUtils.CompareUnsigned(prevNorm, norm) < 0))
                         throw new InvalidOperationException("Long.CompareUnsigned(prevNorm,norm)<0");
                     if (freqUpperBound > prevFreq)
                     {

@@ -67,7 +67,7 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
 
         public void Before()
         {
-            if (!(executed.IsEmpty()))
+            if (Asserts.Enabled && !(executed.IsEmpty()))
                 throw new InvalidOperationException("executed.IsEmpty()");
             foreach (var c in callbacks)
             {

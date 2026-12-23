@@ -35,7 +35,7 @@ internal sealed class OverlaySortedNumericDocValues : SortedNumericDocValues
 
     internal OverlaySortedNumericDocValues(SortedNumericDocValues[] layers)
     {
-        if (!(layers != null && layers.Length > 0))
+        if (Asserts.Enabled && !(layers != null && layers.Length > 0))
             throw new InvalidOperationException("layers!=null&&layers.Length>0");
         this.layers = layers;
         this.merger = new DocValuesOverlayMerger(layers);

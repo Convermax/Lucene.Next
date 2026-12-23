@@ -888,7 +888,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
 
         public override long ComputeNorm(FieldInvertState state)
         {
-            if (!(state.GetLength() > 0))
+            if (Asserts.Enabled && !(state.GetLength() > 0))
                 throw new InvalidOperationException("state.GetLength()>0");
             while (true)
             {

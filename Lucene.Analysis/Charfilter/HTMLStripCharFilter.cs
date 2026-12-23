@@ -1067,7 +1067,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
         /// </summary>
         internal virtual int NextChar()
         {
-            if (!((!IsRead())))
+            if (Asserts.Enabled && !((!IsRead())))
                 throw new InvalidOperationException("Attempting to read past the end of a segment.");
             return buf[pos++];
         }
@@ -1589,7 +1589,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                             }
                             catch (Exception e)
                             {
-                                if (!(false))
+                                if (Asserts.Enabled && !(false))
                                     throw new InvalidOperationException("Exception parsing code point '" + decimalCharRef + "'");
                             }
 
@@ -1926,7 +1926,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                             }
                             catch (Exception e)
                             {
-                                if (!(false))
+                                if (Asserts.Enabled && !(false))
                                     throw new InvalidOperationException("Exception parsing hex code point '" + hexCharRef + "'");
                             }
 
@@ -2239,7 +2239,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                         catch (Exception e)
                         {
                             // should never happen
-                            if (!(false))
+                            if (Asserts.Enabled && !(false))
                                 throw new InvalidOperationException("Exception parsing high surrogate '" + surrogatePair.SubstringFromTo(1, 6) + "'");
                         }
 
@@ -2254,7 +2254,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                             catch (Exception e)
                             {
                                 // should never happen
-                                if (!(false))
+                                if (Asserts.Enabled && !(false))
                                     throw new InvalidOperationException("Exception parsing low surrogate '" + surrogatePair.SubstringFromTo(9, 14) + "'");
                             }
 
@@ -2295,7 +2295,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                         catch (Exception e)
                         {
                             // should never happen
-                            if (!(false))
+                            if (Asserts.Enabled && !(false))
                                 throw new InvalidOperationException("Exception parsing high surrogate '" + surrogatePair.SubstringFromTo(1, 6) + "'");
                         }
 
@@ -2310,7 +2310,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                             catch (Exception e)
                             {
                                 // should never happen
-                                if (!(false))
+                                if (Asserts.Enabled && !(false))
                                     throw new InvalidOperationException("Exception parsing low surrogate '" + surrogatePair.SubstringFromTo(10, 14) + "'");
                             }
 
@@ -2345,7 +2345,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                         catch (Exception e)
                         {
                             // should never happen
-                            if (!(false))
+                            if (Asserts.Enabled && !(false))
                                 throw new InvalidOperationException("Exception parsing high surrogate '" + surrogatePair.SubstringFromTo(2, 6) + "'");
                         }
 
@@ -2357,7 +2357,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                         catch (Exception e)
                         {
                             // should never happen
-                            if (!(false))
+                            if (Asserts.Enabled && !(false))
                                 throw new InvalidOperationException("Exception parsing low surrogate '" + surrogatePair.SubstringFromTo(9, 14) + "'");
                         }
 
@@ -2398,7 +2398,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                         catch (Exception e)
                         {
                             // should never happen
-                            if (!(false))
+                            if (Asserts.Enabled && !(false))
                                 throw new InvalidOperationException("Exception parsing high surrogate '" + surrogatePair.SubstringFromTo(2, 6) + "'");
                         }
 
@@ -2409,7 +2409,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                         catch (Exception e)
                         {
                             // should never happen
-                            if (!(false))
+                            if (Asserts.Enabled && !(false))
                                 throw new InvalidOperationException("Exception parsing low surrogate '" + surrogatePair.SubstringFromTo(10, 14) + "'");
                         }
 

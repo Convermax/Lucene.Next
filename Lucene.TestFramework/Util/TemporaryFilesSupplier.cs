@@ -80,7 +80,7 @@ public sealed class TemporaryFilesSupplier : BeforeAfterCallback
     /// </summary>
     internal void RegisterToCloseAfterSuite(System.IO.FileSystemInfo f)
     {
-        if (!(f != null))
+        if (Asserts.Enabled && !(f != null))
             throw new InvalidOperationException("f!=null");
         if (LuceneTestCase.LEAVE_TEMPORARY)
         {
@@ -96,9 +96,9 @@ public sealed class TemporaryFilesSupplier : BeforeAfterCallback
 
     public void Before()
     {
-        if (!(tempDirBase == null))
+        if (Asserts.Enabled && !(tempDirBase == null))
             throw new InvalidOperationException("tempDirBase==null");
-        if (!(pathQueue.IsEmpty() && closeableQueue.IsEmpty()))
+        if (Asserts.Enabled && !(pathQueue.IsEmpty() && closeableQueue.IsEmpty()))
             throw new InvalidOperationException("pathQueue.IsEmpty()&&closeableQueue.IsEmpty()");
         fileSystem = InitializeFileSystem();
         if (fileSystem != FileSystems.GetDefault())
@@ -200,7 +200,7 @@ public sealed class TemporaryFilesSupplier : BeforeAfterCallback
     {
         System.IO.FileSystemInfo javaTempDir = fileSystem.GetPath(DummySystem.GetProperty("tempDir", DummySystem.GetProperty("java.io.tmpdir")));
         Files.CreateDirectories(javaTempDir);
-        if (!(Files.IsDirectory(javaTempDir)))
+        if (Asserts.Enabled && !(Files.IsDirectory(javaTempDir)))
             throw new InvalidOperationException("Files.IsDirectory(javaTempDir)&&Files.IsWritable(javaTempDir)");
         return javaTempDir.ToRealPath();
     }

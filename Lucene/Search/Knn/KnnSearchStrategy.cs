@@ -72,7 +72,7 @@ public abstract class KnnSearchStrategy
         /// <returns>true if filtered search should be used</returns>
         public bool UseFilteredSearch(float ratioPassingFilter)
         {
-            if (!(ratioPassingFilter >= 0 && ratioPassingFilter <= 1))
+            if (Asserts.Enabled && !(ratioPassingFilter >= 0 && ratioPassingFilter <= 1))
                 throw new InvalidOperationException("ratioPassingFilter>=0&&ratioPassingFilter<=1");
             return ratioPassingFilter * 100 < filteredSearchThreshold;
         }

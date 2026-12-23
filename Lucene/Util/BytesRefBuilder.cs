@@ -136,7 +136,7 @@ public class BytesRefBuilder
     /// </summary>
     public virtual void CopyBytes(byte[] b, int off, int len)
     {
-        if (!(@ref.offset == 0))
+        if (Asserts.Enabled && !(@ref.offset == 0))
             throw new InvalidOperationException("@ref.offset==0");
         @ref.length = len;
         GrowNoCopy(len);
@@ -196,7 +196,7 @@ public class BytesRefBuilder
     /// </summary>
     public virtual BytesRef Get()
     {
-        if (!(@ref.offset == 0))
+        if (Asserts.Enabled && !(@ref.offset == 0))
             throw new InvalidOperationException("Modifying the offset of the returned ref is illegal");
         return @ref;
     }

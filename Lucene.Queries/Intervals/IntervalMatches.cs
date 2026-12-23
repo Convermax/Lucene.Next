@@ -130,7 +130,7 @@ internal sealed class IntervalMatches
                 return NO_MORE_INTERVALS;
             }
 
-            if (!(state == State.ITERATING))
+            if (Asserts.Enabled && !(state == State.ITERATING))
                 throw new InvalidOperationException("state==State.ITERATING");
             return mi.StartPosition();
         }
@@ -142,28 +142,28 @@ internal sealed class IntervalMatches
                 return NO_MORE_INTERVALS;
             }
 
-            if (!(state == State.ITERATING))
+            if (Asserts.Enabled && !(state == State.ITERATING))
                 throw new InvalidOperationException("state==State.ITERATING");
             return mi.EndPosition();
         }
 
         public override int Gaps()
         {
-            if (!(state == State.ITERATING))
+            if (Asserts.Enabled && !(state == State.ITERATING))
                 throw new InvalidOperationException("state==State.ITERATING");
             return mi.Gaps();
         }
 
         public override int Width()
         {
-            if (!(state == State.ITERATING))
+            if (Asserts.Enabled && !(state == State.ITERATING))
                 throw new InvalidOperationException("state==State.ITERATING");
             return mi.Width();
         }
 
         public override int NextInterval()
         {
-            if (!(state == State.ITERATING))
+            if (Asserts.Enabled && !(state == State.ITERATING))
                 throw new InvalidOperationException("state==State.ITERATING");
             if (mi.Next())
             {

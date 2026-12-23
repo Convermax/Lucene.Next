@@ -57,9 +57,9 @@ public sealed class AssertingBulkScorer : BulkScorer
 
     public override int Score(LeafCollector collector, Bits acceptDocs, int min, int max)
     {
-        if (!(min >= this.max))
+        if (Asserts.Enabled && !(min >= this.max))
             throw new InvalidOperationException("Scoring backward: min=" + min + " while previous max was max=" + this.max);
-        if (!(min <= max))
+        if (Asserts.Enabled && !(min <= max))
             throw new InvalidOperationException("max must be greater than min, got min=" + min + ", and max=" + max);
         this.max = max;
         collector = new AssertingLeafCollector(collector, min, max);
@@ -91,7 +91,7 @@ public sealed class AssertingBulkScorer : BulkScorer
         while (next < max);
         if (max >= maxDoc || next >= maxDoc)
         {
-            if (!(next == DocIdSetIterator.NO_MORE_DOCS))
+            if (Asserts.Enabled && !(next == DocIdSetIterator.NO_MORE_DOCS))
                 throw new InvalidOperationException("next==DocIdSetIterator.NO_MORE_DOCS");
             return DocIdSetIterator.NO_MORE_DOCS;
         }

@@ -110,7 +110,7 @@ internal sealed class ConstantScoreBulkScorer : BulkScorer
         for (int doc = iterator.DocID(); doc < max;)
         {
             // invariant
-            if (!(competitiveIterator.DocID() <= doc))
+            if (Asserts.Enabled && !(competitiveIterator.DocID() <= doc))
                 throw new InvalidOperationException("competitiveIterator.DocID()<=doc");
             if (competitiveIterator.DocID() < doc)
             {
@@ -149,7 +149,7 @@ internal sealed class ConstantScoreBulkScorer : BulkScorer
         {
             int windowBase = doc;
             int windowMax = MathUtil.UnsignedMin(max, windowBase + DenseConjunctionBulkScorer.WINDOW_SIZE);
-            if (!(windowMatches.ScanIsEmpty()))
+            if (Asserts.Enabled && !(windowMatches.ScanIsEmpty()))
                 throw new InvalidOperationException("windowMatches.ScanIsEmpty()");
             if (twoPhase == null)
             {

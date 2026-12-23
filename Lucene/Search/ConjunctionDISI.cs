@@ -159,7 +159,7 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
     internal readonly DocIdSetIterator[] others;
     private ConjunctionDISI(IList<DocIdSetIterator> iterators) : base(iterators[0])
     {
-        if (!(iterators.Count >= 2))
+        if (Asserts.Enabled && !(iterators.Count >= 2))
             throw new InvalidOperationException("iterators.Count>=2");
         lead1 = iterators[0];
         lead2 = iterators[1];
@@ -171,7 +171,7 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
         advanceHead:
             for (;;)
             {
-                if (!(doc == lead1.DocID()))
+                if (Asserts.Enabled && !(doc == lead1.DocID()))
                     throw new InvalidOperationException("doc==lead1.DocID()");
                 // find agreement between the two iterators with the lower costs
                 // we special case them because they do not need the
@@ -210,14 +210,14 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
 
     public override int Advance(int target)
     {
-        if (!(AssertItersOnSameDoc()))
+        if (Asserts.Enabled && !(AssertItersOnSameDoc()))
             throw new InvalidOperationException("Sub-iterators of ConjunctionDISI are not on the same document!");
         return DoNext(lead1.Advance(target));
     }
 
     public override int NextDoc()
     {
-        if (!(AssertItersOnSameDoc()))
+        if (Asserts.Enabled && !(AssertItersOnSameDoc()))
             throw new InvalidOperationException("Sub-iterators of ConjunctionDISI are not on the same document!");
         return DoNext(lead1.NextDoc());
     }
@@ -248,7 +248,7 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
         internal BitSetConjunctionDISI(DocIdSetIterator lead, ICollection<BitSetIterator> bitSetIterators) : base(lead)
         {
             this.lead = lead;
-            if (!(bitSetIterators.Count > 0))
+            if (Asserts.Enabled && !(bitSetIterators.Count > 0))
                 throw new InvalidOperationException("bitSetIterators.Count>0");
             this.bitSetIterators = bitSetIterators.ToArray();
             // Put the least costly iterators first so that we exit as soon as possible
@@ -267,21 +267,21 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
 
         public override int NextDoc()
         {
-            if (!(AssertItersOnSameDoc()))
+            if (Asserts.Enabled && !(AssertItersOnSameDoc()))
                 throw new InvalidOperationException("Sub-iterators of ConjunctionDISI are not on the same document!");
             return DoNext(lead.NextDoc());
         }
 
         public override int Advance(int target)
         {
-            if (!(AssertItersOnSameDoc()))
+            if (Asserts.Enabled && !(AssertItersOnSameDoc()))
                 throw new InvalidOperationException("Sub-iterators of ConjunctionDISI are not on the same document!");
             return DoNext(lead.Advance(target));
         }
 
         public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
         {
-            if (!(offset <= DocID()))
+            if (Asserts.Enabled && !(offset <= DocID()))
                 throw new InvalidOperationException("offset=" + offset + " docID()=" + DocID() + " upTo=" + upTo);
             int doc = DocID();
             if (doc >= upTo)
@@ -390,7 +390,7 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
         private readonly float matchCost;
         internal ConjunctionTwoPhaseIterator(DocIdSetIterator approximation, IList<TwoPhaseIterator> twoPhaseIterators) : base(approximation)
         {
-            if (!(twoPhaseIterators.Count > 0))
+            if (Asserts.Enabled && !(twoPhaseIterators.Count > 0))
                 throw new InvalidOperationException("twoPhaseIterators.Count>0");
             CollectionUtil.TimSort(twoPhaseIterators,WrapperUtils.Create<TwoPhaseIterator>((o1, o2) => FloatUtils.Compare(o1.MatchCost(), o2.MatchCost())));
             this.twoPhaseIterators = twoPhaseIterators.ToArray();

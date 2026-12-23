@@ -137,7 +137,7 @@ public class TopScoreDocCollector : TopDocsCollector<ScoreDoc>, IDocCollectorBas
 
         private void UpdateGlobalMinCompetitiveScore(Scorable scorer)
         {
-            if (!(this.pclass.minScoreAcc != null))
+            if (Asserts.Enabled && !(this.pclass.minScoreAcc != null))
                 throw new InvalidOperationException("minScoreAcc!=null");
             long maxMinScore = this.pclass.minScoreAcc.GetRaw();
             if (maxMinScore != long.MinValue)

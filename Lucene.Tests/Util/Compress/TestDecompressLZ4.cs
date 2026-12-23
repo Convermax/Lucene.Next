@@ -76,7 +76,7 @@ public class TestDecompressLZ4 : LuceneTestCase
     /// </summary>
     private static byte[] EncodeMatchAndLastLiterals(int distance, int length, byte[] lastLiterals)
     {
-        if (!(lastLiterals.Length == 5))
+        if (Asserts.Enabled && !(lastLiterals.Length == 5))
             throw new InvalidOperationException("lastLiterals.Length==5");
         var @out = ByteBuffersDataOutput.NewResettableInstance();
 

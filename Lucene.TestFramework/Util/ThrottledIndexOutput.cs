@@ -53,7 +53,7 @@ public class ThrottledIndexOutput : FilterIndexOutput
 
     public ThrottledIndexOutput(int bytesPerSecond, long flushDelayMillis, long closeDelayMillis, long seekDelayMillis, long minBytesWritten, Lucene.Store.IndexOutput @out) : base("ThrottledIndexOutput(" + @out + ")", @out == null ? "n/a" : @out.GetName(), @out)
     {
-        if (!(bytesPerSecond > 0))
+        if (Asserts.Enabled && !(bytesPerSecond > 0))
             throw new InvalidOperationException("bytesPerSecond>0");
         this.bytesPerSecond = bytesPerSecond;
         this.flushDelayMillis = flushDelayMillis;

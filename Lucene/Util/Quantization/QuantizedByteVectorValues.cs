@@ -217,9 +217,9 @@ public  static class ScalarEncodingUtils
             // so we discretize to the same as single bit encoding
             int docDiscretized = (dimensions + 7) / 8 * 8;
             int maxDiscretized = Math.Max(queryDiscretized, docDiscretized);
-            if(!(maxDiscretized % (8.0 / 4) == 0 ))
+            if (Asserts.Enabled && !(maxDiscretized % (8.0 / 4) == 0))
                 throw new InvalidOperationException("bad discretized=" + maxDiscretized + " for dim=" + dimensions);
-            if(!(maxDiscretized % (8.0 / 2) == 0 ))
+            if (Asserts.Enabled && !(maxDiscretized % (8.0 / 2) == 0))
                 throw new InvalidOperationException("bad discretized=" + maxDiscretized + " for dim=" + dimensions);
             return maxDiscretized;
         } 
@@ -233,9 +233,9 @@ public  static class ScalarEncodingUtils
             int queryDiscretized = (dimensions * Map[enc].queryBitsPerDim + 7) / 8 * 8 / Map[enc].queryBitsPerDim;
             int docDiscretized = (dimensions * Map[enc].bitsPerDim + 7) / 8 * 8 / Map[enc].bitsPerDim;
             int maxDiscretized = Math.Max(queryDiscretized, docDiscretized);
-            if(!( maxDiscretized % (8.0 / Map[enc].queryBitsPerDim) == 0))
+            if (Asserts.Enabled && !(maxDiscretized % (8.0 / Map[enc].queryBitsPerDim) == 0))
                 throw new InvalidOperationException("bad discretized=" + maxDiscretized + " for dim=" + dimensions);
-            if (!(maxDiscretized % (8.0 / Map[enc].bitsPerDim) == 0))
+            if (Asserts.Enabled && !(maxDiscretized % (8.0 / Map[enc].bitsPerDim) == 0))
                 throw new InvalidOperationException("bad discretized=" + maxDiscretized + " for dim=" + dimensions);
             return maxDiscretized;
         }

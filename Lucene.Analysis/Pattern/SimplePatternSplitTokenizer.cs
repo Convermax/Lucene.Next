@@ -204,7 +204,7 @@ public sealed class SimplePatternSplitTokenizer : Tokenizer
     private void PushBack(int count)
     {
         tokenUpto -= count;
-        if (!(tokenUpto >= 0))
+        if (Asserts.Enabled && !(tokenUpto >= 0))
             throw new InvalidOperationException("tokenUpto>=0");
         if (pendingLimit == 0)
         {
@@ -228,7 +228,7 @@ public sealed class SimplePatternSplitTokenizer : Tokenizer
         {
             // we are pushing back what is already in our pending buffer
             pendingUpto -= count;
-            if (!(pendingUpto >= 0))
+            if (Asserts.Enabled && !(pendingUpto >= 0))
                 throw new InvalidOperationException("pendingUpto>=0");
         }
 
@@ -269,7 +269,7 @@ public sealed class SimplePatternSplitTokenizer : Tokenizer
         }
         else
         {
-            if (!(bufferNextRead <= bufferLimit))
+            if (Asserts.Enabled && !(bufferNextRead <= bufferLimit))
                 throw new InvalidOperationException("bufferNextRead=" + bufferNextRead + " bufferLimit=" + bufferLimit);
             if (bufferNextRead == bufferLimit)
             {

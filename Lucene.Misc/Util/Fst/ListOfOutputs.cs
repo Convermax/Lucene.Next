@@ -94,7 +94,7 @@ public sealed class ListOfOutputs<T> : Outputs<object>
 
     public override object Add(object prefix, object output)
     {
-        if (!(!(prefix is IList<T>)))
+        if (Asserts.Enabled && !(!(prefix is IList<T>)))
             throw new InvalidOperationException("!(prefixisIList)");
         if (!(output is IList<T>))
         {
@@ -115,7 +115,7 @@ public sealed class ListOfOutputs<T> : Outputs<object>
 
     public override void Write(object output, Lucene.Store.DataOutput @out)
     {
-        if (!(!(output is IList<T>)))
+        if (Asserts.Enabled && !(!(output is IList<T>)))
             throw new InvalidOperationException("!(outputisIList)");
         outputs.Write(Cast(output), @out);
     }

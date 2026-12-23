@@ -95,7 +95,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             string vectorsStreamFN = IndexFileNames.SegmentFileName(segment, segmentSuffix, VECTORS_EXTENSION);
             vectorsStream = d.OpenInput(vectorsStreamFN, context.OverrideHints(FileTypeHint.DATA, DataAccessHint.RANDOM, NoReuseHint.INSTANCE));
             version = CodecUtil.CheckIndexHeader(vectorsStream, formatName, VERSION_START, VERSION_CURRENT, si.GetId(), segmentSuffix);
-            if (!(CodecUtil.IndexHeaderLength(formatName, segmentSuffix) == vectorsStream.GetFilePointer()))
+            if (Asserts.Enabled && !(CodecUtil.IndexHeaderLength(formatName, segmentSuffix) == vectorsStream.GetFilePointer()))
                 throw new InvalidOperationException("CodecUtil.IndexHeaderLength(formatName,segmentSuffix)==vectorsStream.GetFilePointer()");
             string metaStreamFN = IndexFileNames.SegmentFileName(segment, segmentSuffix, VECTORS_META_EXTENSION);
             metaIn = d.OpenChecksumInput(metaStreamFN);
@@ -198,7 +198,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             throw new InvalidOperationException("getNumDirtyDocs should only ever get called when the reader is on the current version");
         }
 
-        if (!(numDirtyDocs >= 0))
+        if (Asserts.Enabled && !(numDirtyDocs >= 0))
             throw new InvalidOperationException("numDirtyDocs>=0");
         return numDirtyDocs;
     }
@@ -210,7 +210,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             throw new InvalidOperationException("getNumDirtyChunks should only ever get called when the reader is on the current version");
         }
 
-        if (!(numDirtyChunks >= 0))
+        if (Asserts.Enabled && !(numDirtyChunks >= 0))
             throw new InvalidOperationException("numDirtyChunks>=0");
         return numDirtyChunks;
     }
@@ -222,7 +222,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             throw new InvalidOperationException("getNumChunks should only ever get called when the reader is on the current version");
         }
 
-        if (!(numChunks >= 0))
+        if (Asserts.Enabled && !(numChunks >= 0))
             throw new InvalidOperationException("numChunks>=0");
         return numChunks;
     }
@@ -370,7 +370,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
         {
             int token = vectorsStream.ReadByte() & 0xFF;
             // means no term vectors, cannot happen since we checked for numFields == 0
-            if (!(token != 0))
+            if (Asserts.Enabled && !(token != 0))
                 throw new InvalidOperationException("token!=0");
             int bitsPerFieldNum = token & 0x1F;
             int totalDistinctFields = token >>> 5;
@@ -404,7 +404,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
                     for (int i = 0; i < totalFields; ++i)
                     {
                         int fieldNumOff = (int)(allFieldNumOffs[i]);
-                        if (!(fieldNumOff >= 0 && fieldNumOff < fieldNums.Length))
+                        if (Asserts.Enabled && !(fieldNumOff >= 0 && fieldNumOff < fieldNums.Length))
                             throw new InvalidOperationException("fieldNumOff>=0&&fieldNumOff<fieldNums.length");
                         writer.Add(fieldFlagsInst[fieldNumOff]);
                     }
@@ -552,7 +552,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
                 }
             }
 
-            if (!(i != totalFields - 1 || termIndex == totalTerms))
+            if (Asserts.Enabled && !(i != totalFields - 1 || termIndex == totalTerms))
                 throw new InvalidOperationException(termIndex + " " + totalTerms);
         }
 
@@ -691,7 +691,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
                         }
                     }
 
-                    if (!(posIdx == totalFreq))
+                    if (Asserts.Enabled && !(posIdx == totalFreq))
                         throw new InvalidOperationException("posIdx==totalFreq");
                 }
 
@@ -718,7 +718,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
                 termIndex += termCount;
             }
 
-            if (!(termIndex == totalTerms))
+            if (Asserts.Enabled && !(termIndex == totalTerms))
                 throw new InvalidOperationException(termIndex + " " + totalTerms);
         }
 
@@ -765,7 +765,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             }
         }
 
-        if (!(Sum(fieldLengths) == docLen))
+        if (Asserts.Enabled && !(Sum(fieldLengths) == docLen))
             throw new InvalidOperationException(Sum(fieldLengths) + " != " + docLen);
         return new TVFields(fieldNums, fieldFlags, fieldNumOffs, fieldNumTerms, fieldLengths, prefixLengths, suffixLengths, fieldTermFreqs, positionIndex, positions, startOffsets, lengths, payloadBytes, payloadIndex, suffixBytes, this);
     }
@@ -947,7 +947,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
                 }
             }
 
-            if (!(fieldLen >= 0))
+            if (Asserts.Enabled && !(fieldLen >= 0))
                 throw new InvalidOperationException("fieldLen>=0");
             return new TVTerms(numTerms[idx], fieldFlags[idx], prefixLengths[idx], suffixLengths[idx], termFreqs[idx], positionIndex[idx], positions[idx], startOffsets[idx], lengths[idx], payloadIndex[idx], payloadBytes, new BytesRef(suffixBytes.bytes, suffixBytes.offset + fieldOff, fieldLen));
         }
@@ -1081,7 +1081,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             }
             else
             {
-                if (!(ord < numTerms))
+                if (Asserts.Enabled && !(ord < numTerms))
                     throw new InvalidOperationException("ord<numTerms");
                 ++ord;
             }

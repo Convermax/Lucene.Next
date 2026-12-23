@@ -76,7 +76,7 @@ internal sealed class DefaultVectorUtilSupport : VectorUtilSupport
 
     public float DotProduct(short[] a, short[] b)
     {
-        if (!(a.Length == b.Length))
+        if (Asserts.Enabled && !(a.Length == b.Length))
             throw new InvalidOperationException("Vector lengths must match");
 
         float sum = 0F;
@@ -366,7 +366,7 @@ internal sealed class DefaultVectorUtilSupport : VectorUtilSupport
 
     public static long Int4BitDotProductImpl(byte[] q, byte[] d)
     {
-        if (!(q.Length == d.Length * 4))
+        if (Asserts.Enabled && !(q.Length == d.Length * 4))
             throw new InvalidOperationException("q.length==d.length*4");
         return Int4BitDotProductImpl(q, d, 0, d.Length);
     }
@@ -386,7 +386,7 @@ internal sealed class DefaultVectorUtilSupport : VectorUtilSupport
     /// <returns>the dot product</returns>
     public static long Int4DibitDotProductImpl(byte[] q, byte[] d)
     {
-        if (!(q.Length == d.Length * 2))
+        if (Asserts.Enabled && !(q.Length == d.Length * 2))
             throw new InvalidOperationException("q.length==d.length*2");
         int stripeSize = d.Length / 2;
         long ret0 = Int4BitDotProductImpl(q, d, 0, stripeSize);
@@ -450,7 +450,7 @@ internal sealed class DefaultVectorUtilSupport : VectorUtilSupport
 
         internal virtual float Quantize(float[] vector, byte[] dest, int start)
         {
-            if (!(vector.Length == dest.Length))
+            if (Asserts.Enabled && !(vector.Length == dest.Length))
                 throw new InvalidOperationException("vector.length==dest.length");
             float correction = 0;
             for (int i = start; i < vector.Length; i++)
@@ -476,7 +476,7 @@ internal sealed class DefaultVectorUtilSupport : VectorUtilSupport
 
         private float QuantizeFloat(float v, byte[] dest, int destIndex)
         {
-            if (!(dest == null || destIndex < dest.Length))
+            if (Asserts.Enabled && !(dest == null || destIndex < dest.Length))
                 throw new InvalidOperationException("dest==null||destIndex<dest.length");
             // Make sure the value is within the quantile range, cutting off the tails
             // see first parenthesis in equation: byte = (float - minQuantile) * 127/(maxQuantile -

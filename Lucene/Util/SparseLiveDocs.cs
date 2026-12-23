@@ -77,7 +77,7 @@ public sealed class SparseLiveDocs : LiveDocs
                 throw new ArgumentException("deletedCount=" + count + " is outside valid range [0, " + maxDoc + "]");
             }
 
-            if (!(count == deletedDocs.Cardinality()))
+            if (Asserts.Enabled && !(count == deletedDocs.Cardinality()))
                 throw new InvalidOperationException("deletedCount=" + count + " does not match deletedDocs.cardinality()=" + deletedDocs.Cardinality());
             return new SparseLiveDocs(deletedDocs, maxDoc, count);
         }
@@ -85,7 +85,7 @@ public sealed class SparseLiveDocs : LiveDocs
 
     private SparseLiveDocs(SparseFixedBitSet deletedDocs, int maxDoc, int deletedCount)
     {
-        if (!(deletedDocs.length >= maxDoc))
+        if (Asserts.Enabled && !(deletedDocs.length >= maxDoc))
             throw new InvalidOperationException("deletedDocs.length>=maxDoc");
         this.maxDoc = maxDoc;
         this.deletedDocs = deletedDocs;

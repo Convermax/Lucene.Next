@@ -43,7 +43,7 @@ internal class PointValuesWriter
     {
         // If Lucene ever supports packed points > BYTES_SCRATCH_SIZE either the buffer needs to be
         // increased or a fallback indexing code-path bypassing the buffer needs to be added.
-        if (!(SharedIndexingScratch.BYTES_SCRATCH_SIZE >= PointValues.MAX_NUM_BYTES * BKDConfig.MAX_DIMS))
+        if (Asserts.Enabled && !(SharedIndexingScratch.BYTES_SCRATCH_SIZE >= PointValues.MAX_NUM_BYTES * BKDConfig.MAX_DIMS))
             throw new InvalidOperationException("BYTES_SCRATCH_SIZE=" + SharedIndexingScratch.BYTES_SCRATCH_SIZE + " must be >= MAX_NUM_BYTES * MAX_DIMS=" + (PointValues.MAX_NUM_BYTES * BKDConfig.MAX_DIMS));
     }
 
@@ -171,7 +171,7 @@ internal class PointValuesWriter
 
     private long ReserveDenseRange(int firstDocID, int size)
     {
-        if (!(firstDocID > lastDocID))
+        if (Asserts.Enabled && !(firstDocID > lastDocID))
             throw new InvalidOperationException("firstDocID=" + firstDocID + " must be > lastDocID=" + lastDocID);
         int oldLength = docIDs.Length;
         if (oldLength < numPoints + size)
@@ -250,7 +250,7 @@ internal class PointValuesWriter
             for (int i = 0; i < this.pclass.numPoints; i++)
             {
                 GetValue(i, scratch);
-                if (!(scratch.length == packedValue.Length))
+                if (Asserts.Enabled && !(scratch.length == packedValue.Length))
                     throw new InvalidOperationException("scratch.length==packedValue.length");
                 Array.Copy(scratch.bytes, scratch.offset, packedValue, 0, this.pclass.packedBytesLength);
                 visitor.Visit(GetDocID(i), packedValue);

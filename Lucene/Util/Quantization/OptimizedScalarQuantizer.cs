@@ -128,11 +128,11 @@ public class OptimizedScalarQuantizer
     /// <returns>array of quantization results</returns>
     public virtual QuantizationResult[] MultiScalarQuantize(float[] vector, byte[][] destinations, byte[] bits, float[] centroid)
     {
-        if (!(similarityFunction != COSINE || VectorUtil.IsUnitVector(vector)))
+        if (Asserts.Enabled && !(similarityFunction != COSINE || VectorUtil.IsUnitVector(vector)))
             throw new InvalidOperationException("similarityFunction!=COSINE||VectorUtil.IsUnitVector(vector)");
-        if (!(similarityFunction != COSINE || VectorUtil.IsUnitVector(centroid)))
+        if (Asserts.Enabled && !(similarityFunction != COSINE || VectorUtil.IsUnitVector(centroid)))
             throw new InvalidOperationException("similarityFunction!=COSINE||VectorUtil.IsUnitVector(centroid)");
-        if (!(bits.Length == destinations.Length))
+        if (Asserts.Enabled && !(bits.Length == destinations.Length))
             throw new InvalidOperationException("bits.length==destinations.length");
         float[] intervalScratch = new float[2];
         double vecMean = 0;
@@ -162,7 +162,7 @@ public class OptimizedScalarQuantizer
         QuantizationResult[] results = new QuantizationResult[bits.Length];
         for (int i = 0; i < bits.Length; ++i)
         {
-            if (!(bits[i] > 0 && bits[i] <= 8))
+            if (Asserts.Enabled && !(bits[i] > 0 && bits[i] <= 8))
                 throw new InvalidOperationException("bits[i]>0&&bits[i]<=8");
             int points = (1 << bits[i]);
             // Linearly scale the interval to the standard deviation of the vector, ensuring we are within
@@ -200,13 +200,13 @@ public class OptimizedScalarQuantizer
     /// <returns>quantization result</returns>
     public virtual QuantizationResult ScalarQuantize(float[] vector, byte[] destination, byte bits, float[] centroid)
     {
-        if (!(similarityFunction != COSINE || VectorUtil.IsUnitVector(vector)))
+        if (Asserts.Enabled && !(similarityFunction != COSINE || VectorUtil.IsUnitVector(vector)))
             throw new InvalidOperationException("similarityFunction!=COSINE||VectorUtil.IsUnitVector(vector)");
-        if (!(similarityFunction != COSINE || VectorUtil.IsUnitVector(centroid)))
+        if (Asserts.Enabled && !(similarityFunction != COSINE || VectorUtil.IsUnitVector(centroid)))
             throw new InvalidOperationException("similarityFunction!=COSINE||VectorUtil.IsUnitVector(centroid)");
-        if (!(vector.Length <= destination.Length))
+        if (Asserts.Enabled && !(vector.Length <= destination.Length))
             throw new InvalidOperationException("vector.length<=destination.length");
-        if (!(bits > 0 && bits <= 8))
+        if (Asserts.Enabled && !(bits > 0 && bits <= 8))
             throw new InvalidOperationException("bits>0&&bits<=8");
         float[] intervalScratch = new float[2];
         int points = 1 << bits;
@@ -438,7 +438,7 @@ public class OptimizedScalarQuantizer
     {
         for (int i = 0; i < q.Length;)
         {
-            if (!(q[i] >= 0 && q[i] <= 15))
+            if (Asserts.Enabled && !(q[i] >= 0 && q[i] <= 15))
                 throw new InvalidOperationException("q[i]>=0&&q[i]<=15");
             int lowerByte = 0;
             int lowerMiddleByte = 0;
@@ -473,14 +473,14 @@ public class OptimizedScalarQuantizer
             byte result = 0;
             for (int j = 7; j >= 0 && i < vector.Length; j--)
             {
-                if (!(vector[i] == 0 || vector[i] == 1))
+                if (Asserts.Enabled && !(vector[i] == 0 || vector[i] == 1))
                     throw new InvalidOperationException("vector[i]==0||vector[i]==1");
                 result |= (byte)(((vector[i] & 1) << j));
                 ++i;
             }
 
             int index = ((i + 7) / 8) - 1;
-            if (!(index < packed.Length))
+            if (Asserts.Enabled && !(index < packed.Length))
                 throw new InvalidOperationException("index<packed.length");
             packed[index] = result;
         }
@@ -533,7 +533,7 @@ public class OptimizedScalarQuantizer
         int upperByte = 0;
         for (int j = 7; i < vector.Length; j--, i++)
         {
-            if (!(vector[i] >= 0 && vector[i] <= 3))
+            if (Asserts.Enabled && !(vector[i] >= 0 && vector[i] <= 3))
                 throw new InvalidOperationException("vector[i]>=0&&vector[i]<=3");
             lowerByte |= (vector[i] & 1) << j;
             upperByte |= ((vector[i] >> 1) & 1) << j;

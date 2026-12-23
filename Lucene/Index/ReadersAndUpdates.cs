@@ -78,21 +78,21 @@ internal sealed class ReadersAndUpdates
     public void IncRef()
     {
         int rc = refCount.IncrementAndGet();
-        if (!(rc > 1))
+        if (Asserts.Enabled && !(rc > 1))
             throw new InvalidOperationException("seg=" + info);
     }
 
     public void DecRef()
     {
         int rc = refCount.DecrementAndGet();
-        if (!(rc >= 0))
+        if (Asserts.Enabled && !(rc >= 0))
             throw new InvalidOperationException("seg=" + info);
     }
 
     public int RefCount()
     {
         int rc = refCount.Get();
-        if (!(rc >= 0))
+        if (Asserts.Enabled && !(rc >= 0))
             throw new InvalidOperationException("rc>=0");
         return rc;
     }
@@ -137,7 +137,7 @@ internal sealed class ReadersAndUpdates
             }
 
             IList<DocValuesFieldUpdates> fieldUpdates = pendingDVUpdates.ComputeIfAbsent(update.field, ((_) => new List<DocValuesFieldUpdates>()));
-            if (!(AssertNoDupGen(fieldUpdates, update)))
+            if (Asserts.Enabled && !(AssertNoDupGen(fieldUpdates, update)))
                 throw new InvalidOperationException("AssertNoDupGen(fieldUpdates,update)");
             ramBytesUsed.AddAndGet(update.RamBytesUsed());
             fieldUpdates.Add(update);
@@ -201,7 +201,7 @@ internal sealed class ReadersAndUpdates
     {
         lock (this)
         {
-            if (!(info == sr.GetOriginalSegmentInfo()))
+            if (Asserts.Enabled && !(info == sr.GetOriginalSegmentInfo()))
                 throw new InvalidOperationException("info==sr.GetOriginalSegmentInfo()");
             sr.DecRef();
         }
@@ -256,7 +256,7 @@ internal sealed class ReadersAndUpdates
             if (reader == null)
             {
                 GetReader(context).DecRef();
-                if (!(reader != null))
+                if (Asserts.Enabled && !(reader != null))
                     throw new InvalidOperationException("reader!=null");
             }
 
@@ -269,7 +269,7 @@ internal sealed class ReadersAndUpdates
             else
             {
                 // liveDocs == null and reader != null. That can only be if there are no deletes
-                if (!(reader.GetLiveDocs() == null))
+                if (Asserts.Enabled && !(reader.GetLiveDocs() == null))
                     throw new InvalidOperationException("reader.GetLiveDocs()==null");
                 reader.IncRef();
                 return reader;
@@ -363,7 +363,7 @@ internal sealed class ReadersAndUpdates
                 string field = ent.GetKey();
                 IList<DocValuesFieldUpdates> updates = ent.GetValue();
                 DocValuesType type = updates[0].type;
-                if (!(type == DocValuesType.NUMERIC || type == DocValuesType.BINARY || type == DocValuesType.SORTED_NUMERIC))
+                if (Asserts.Enabled && !(type == DocValuesType.NUMERIC || type == DocValuesType.BINARY || type == DocValuesType.SORTED_NUMERIC))
                     throw new InvalidOperationException("unsupported type: " + type);
                 IList<DocValuesFieldUpdates> updatesToApply = new List<DocValuesFieldUpdates>();
                 long bytes = 0;
@@ -392,7 +392,7 @@ internal sealed class ReadersAndUpdates
                 string segmentSuffix = LongUtils.ToString(nextDocValuesGen, Character.MaxRadix);
                 Lucene.Store.IOContext updatesContext = IOContext.Flush(new FlushInfo(info.info.MaxDoc(), bytes));
                 FieldInfo fieldInfo = infos.FieldInfo(field);
-                if (!(fieldInfo != null))
+                if (Asserts.Enabled && !(fieldInfo != null))
                     throw new InvalidOperationException("fieldInfo!=null");
                 // The field's current overlay {baseGen, deltas...} (or null). baseGen is the recorded base
                 // once the field has deltas, otherwise the field's current column (-1 = core, or an earlier
@@ -492,7 +492,7 @@ internal sealed class ReadersAndUpdates
                         }
                         else
                         {
-                            if (!(type == DocValuesType.SORTED_NUMERIC))
+                            if (Asserts.Enabled && !(type == DocValuesType.SORTED_NUMERIC))
                                 throw new InvalidOperationException("unsupported type: " + type);
                             // The update is single-valued but the base column may be multi-valued, so merge/overlay
                             // natively as sorted-numeric (the update wins per doc, other docs keep their whole set).
@@ -535,7 +535,7 @@ internal sealed class ReadersAndUpdates
                     newOverlays.Put(fieldInfo.number, new long[] { -1 });
                 }
                 info.AdvanceDocValuesGen();
-                if (!(!fieldFiles.ContainsKey(fieldInfo.number)))
+                if (Asserts.Enabled && !(!fieldFiles.ContainsKey(fieldInfo.number)))
                     throw new InvalidOperationException("!fieldFiles.ContainsKey(fieldInfo.number)");
                 fieldFiles.Put(fieldInfo.number, trackingDir.GetCreatedFiles());
             }
@@ -1111,7 +1111,7 @@ internal sealed class ReadersAndUpdates
                         {
                             // the field already exists in this segment
                             FieldInfo fi = byName[update.field];
-                            if (!(fi.GetDocValuesType() == update.type))
+                            if (Asserts.Enabled && !(fi.GetDocValuesType() == update.type))
                                 throw new InvalidOperationException("fi.GetDocValuesType()==update.type");
                         }
                         else
@@ -1119,7 +1119,7 @@ internal sealed class ReadersAndUpdates
                             // the field is not present in this segment so we clone the global field
                             // (which is guaranteed to exist) and remaps its field number locally.
                             FieldInfo fi = fieldNumbers.ConstructFieldInfo(update.field, update.type, maxFieldNumber + 1);
-                            if (!(fi != null))
+                            if (Asserts.Enabled && !(fi != null))
                                 throw new InvalidOperationException("fi!=null");
                             maxFieldNumber++;
                             byName.Put(fi.name, fi);
@@ -1200,16 +1200,16 @@ internal sealed class ReadersAndUpdates
                 pendingDVUpdates.Remove(item);
             }
             long bytes = ramBytesUsed.AddAndGet(-bytesFreed);
-            if (!(bytes >= 0))
+            if (Asserts.Enabled && !(bytes >= 0))
                 throw new InvalidOperationException("bytes>=0");
             // writing field updates succeeded
-            if (!(fieldInfosFiles != null))
+            if (Asserts.Enabled && !(fieldInfosFiles != null))
                 throw new InvalidOperationException("fieldInfosFiles!=null");
             info.SetFieldInfosFiles(fieldInfosFiles);
             // A field's live update files are those of the generations its overlay still references (the
             // core column, baseGen -1, lives in the segment's own files). Carry over untouched fields; for
             // the rest keep this session's files plus prior files whose generation is still referenced.
-            if (!(newDVFiles.IsEmpty() == false))
+            if (Asserts.Enabled && !(newDVFiles.IsEmpty() == false))
                 throw new InvalidOperationException("newDVFiles.IsEmpty()==false");
             foreach (var e in info.GetDocValuesUpdatesFiles().EntrySet())
             {
@@ -1270,9 +1270,9 @@ internal sealed class ReadersAndUpdates
 
     private SegmentReader CreateNewReaderWithLatestLiveDocs(SegmentReader reader)
     {
-        if (!(reader != null))
+        if (Asserts.Enabled && !(reader != null))
             throw new InvalidOperationException("reader!=null");
-        if (!(ThreadingUtils.HoldsLock(this)))
+        if (Asserts.Enabled && !(ThreadingUtils.HoldsLock(this)))
             throw new InvalidOperationException(Thread.CurrentThread.GetName());
         SegmentReader newReader = new SegmentReader(info, reader, pendingDeletes.GetLiveDocs(), pendingDeletes.GetHardLiveDocs(), pendingDeletes.NumDocs(), true);
         try
@@ -1359,12 +1359,12 @@ internal sealed class ReadersAndUpdates
             if (pendingDeletes.NeedsRefresh(reader) || reader.GetSegmentInfo().GetDelGen() != pendingDeletes.info.GetDelGen())
             {
                 // beware of zombies:
-                if (!(pendingDeletes.GetLiveDocs() != null))
+                if (Asserts.Enabled && !(pendingDeletes.GetLiveDocs() != null))
                     throw new InvalidOperationException("pendingDeletes.GetLiveDocs()!=null");
                 reader = ReplaceWithNewReaderWithLatestLiveDocs(reader);
             }
 
-            if (!(pendingDeletes.VerifyDocCounts(reader)))
+            if (Asserts.Enabled && !(pendingDeletes.VerifyDocCounts(reader)))
                 throw new InvalidOperationException("pendingDeletes.VerifyDocCounts(reader)");
             MergePolicy.MergeReader mergeReader = new MergePolicy.MergeReader(reader, pendingDeletes.GetHardLiveDocs());
             readerConsumer(mergeReader);

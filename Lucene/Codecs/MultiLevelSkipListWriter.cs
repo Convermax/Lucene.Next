@@ -117,7 +117,7 @@ public abstract class MultiLevelSkipListWriter
     /// <exception cref = "IOException">If an I/O error occurs</exception>
     public virtual void BufferSkip(int df)
     {
-        if (!(df % skipInterval == 0))
+        if (Asserts.Enabled && !(df % skipInterval == 0))
             throw new InvalidOperationException("df%skipInterval==0");
         int numLevels = 1;
         // This optimizes the most common case i.e. numLevels = 1, it does a single modulo check to

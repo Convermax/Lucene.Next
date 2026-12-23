@@ -157,9 +157,9 @@ public class UsageTrackingQueryCachingPolicy : QueryCachingPolicy
 
     public virtual void OnUse(Query query)
     {
-        if (!(query is BoostQuery == false))
+        if (Asserts.Enabled && !(query is BoostQuery == false))
             throw new InvalidOperationException("queryisBoostQuery==false");
-        if (!(query is ConstantScoreQuery == false))
+        if (Asserts.Enabled && !(query is ConstantScoreQuery == false))
             throw new InvalidOperationException("queryisConstantScoreQuery==false");
         if (ShouldNeverCache(query))
         {
@@ -175,9 +175,9 @@ public class UsageTrackingQueryCachingPolicy : QueryCachingPolicy
 
     internal virtual int Frequency(Query query)
     {
-        if (!(query is BoostQuery == false))
+        if (Asserts.Enabled && !(query is BoostQuery == false))
             throw new InvalidOperationException("queryisBoostQuery==false");
-        if (!(query is ConstantScoreQuery == false))
+        if (Asserts.Enabled && !(query is ConstantScoreQuery == false))
             throw new InvalidOperationException("queryisConstantScoreQuery==false");
         int hashCode = query.GetHashCode();
         return recentlyUsedFilters.Frequency(hashCode);

@@ -606,7 +606,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             {
                 BigInteger min = NumericUtils.SortableBytesToBigInt(minPacked, dim * numBytesPerDim, numBytesPerDim);
                 BigInteger max = NumericUtils.SortableBytesToBigInt(maxPacked, dim * numBytesPerDim, numBytesPerDim);
-                if (!(max.CompareTo(min) >= 0))
+                if (Asserts.Enabled && !(max.CompareTo(min) >= 0))
                     throw new InvalidOperationException("max.CompareTo(min)>=0");
                 if (max.CompareTo(queryMin[dim]) < 0 || min.CompareTo(queryMax[dim]) > 0)
                 {

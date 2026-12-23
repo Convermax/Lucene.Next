@@ -785,7 +785,7 @@ public class TestTermsEnum : LuceneTestCase
                 }
                 else
                 {
-                    if (!(loc >= -validTerms.Length))
+                    if (Asserts.Enabled && !(loc >= -validTerms.Length))
                         throw new InvalidOperationException("loc>=-validTerms.length");
                     AssertEquals(TermsEnum.SeekStatus.NOT_FOUND, result);
                 }

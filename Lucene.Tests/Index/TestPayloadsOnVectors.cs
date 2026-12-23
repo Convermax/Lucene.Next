@@ -62,7 +62,7 @@ public class TestPayloadsOnVectors : LuceneTestCase
         writer.AddDocument(doc);
         Lucene.Index.DirectoryReader reader = writer.GetReader();
         Terms terms = reader.TermVectors().Get(1, "field");
-        if (!(terms != null))
+        if (Asserts.Enabled && !(terms != null))
             throw new InvalidOperationException("terms!=null");
         Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
         AssertTrue(termsEnum.SeekExact(new BytesRef("withPayload")));
@@ -105,7 +105,7 @@ public class TestPayloadsOnVectors : LuceneTestCase
         writer.AddDocument(doc);
         Lucene.Index.DirectoryReader reader = writer.GetReader();
         Terms terms = reader.TermVectors().Get(0, "field");
-        if (!(terms != null))
+        if (Asserts.Enabled && !(terms != null))
             throw new InvalidOperationException("terms!=null");
         Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
         AssertTrue(termsEnum.SeekExact(new BytesRef("withPayload")));

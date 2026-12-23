@@ -54,7 +54,7 @@ public sealed class LeafReaderContext : IndexReaderContext
             throw new NotSupportedException("This is not a top-level context.");
         }
 
-        if (!(leaves != null))
+        if (Asserts.Enabled && !(leaves != null))
             throw new InvalidOperationException("leaves!=null");
         return leaves;
     }

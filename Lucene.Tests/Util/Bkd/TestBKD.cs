@@ -1515,16 +1515,16 @@ public class TestBKD : LuceneTestCase
 
         public override void Visit(int docID, byte[] packedValue)
         {
-            if (!(packedValue.Length == numDims * bytesPerDim))
+            if (Asserts.Enabled && !(packedValue.Length == numDims * bytesPerDim))
                 throw new InvalidOperationException("packedValue.length==numDims*bytesPerDim");
             Visit(docID);
         }
 
         public override Lucene.Index.PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
         {
-            if (!(minPacked.Length == numIndexDims * bytesPerDim))
+            if (Asserts.Enabled && !(minPacked.Length == numIndexDims * bytesPerDim))
                 throw new InvalidOperationException("minPacked.length==numIndexDims*bytesPerDim");
-            if (!(maxPacked.Length == numIndexDims * bytesPerDim))
+            if (Asserts.Enabled && !(maxPacked.Length == numIndexDims * bytesPerDim))
                 throw new InvalidOperationException("maxPacked.length==numIndexDims*bytesPerDim");
             if (Random().NextInt(7) == 1)
             {

@@ -139,7 +139,7 @@ public class FixedGapTermsIndexReader : TermsIndexReaderBase
                 }
                 else
                 {
-                    if (!(mid >= 0))
+                    if (Asserts.Enabled && !(mid >= 0))
                         throw new InvalidOperationException("mid>=0");
                     ord = mid * this.pclass.indexInterval;
                     return fieldIndex.termsStart + fieldIndex.termsDictOffsets[mid];
@@ -148,7 +148,7 @@ public class FixedGapTermsIndexReader : TermsIndexReaderBase
 
             if (hi < 0)
             {
-                if (!(hi == -1))
+                if (Asserts.Enabled && !(hi == -1))
                     throw new InvalidOperationException("hi==-1");
                 hi = 0;
             }
@@ -185,7 +185,7 @@ public class FixedGapTermsIndexReader : TermsIndexReaderBase
         {
             long idx = ord / this.pclass.indexInterval;
             // caller must ensure ord is in bounds
-            if (!(idx < fieldIndex.numIndexTerms))
+            if (Asserts.Enabled && !(idx < fieldIndex.numIndexTerms))
                 throw new InvalidOperationException("idx<fieldIndex.numIndexTerms");
             long offset = fieldIndex.termOffsets[idx];
             int length = (int)((fieldIndex.termOffsets[1 + idx] - offset));
@@ -221,7 +221,7 @@ public class FixedGapTermsIndexReader : TermsIndexReaderBase
             IndexInput clone = @in.Clone();
             clone.Seek(indexStart);
             this.numIndexTerms = numIndexTerms;
-            if (!(this.numIndexTerms > 0))
+            if (Asserts.Enabled && !(this.numIndexTerms > 0))
                 throw new InvalidOperationException("numIndexTerms=" + numIndexTerms);
             using (clone)
             {

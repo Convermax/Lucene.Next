@@ -142,7 +142,7 @@ public class BKDWriter : IDisposable
 
     private void InitPointWriter()
     {
-        if (!(pointWriter == null))
+        if (Asserts.Enabled && !(pointWriter == null))
             throw new InvalidOperationException("Point writer is already initialized");
         // Total point count is an estimation but the final point count must be equal or lower to that
         // number.
@@ -238,12 +238,12 @@ public class BKDWriter : IDisposable
                 {
                     if (CollectNextLeaf() == false)
                     {
-                        if (!(mergeIntersectsVisitor.docsInBlock == 0))
+                        if (Asserts.Enabled && !(mergeIntersectsVisitor.docsInBlock == 0))
                             throw new InvalidOperationException("mergeIntersectsVisitor.docsInBlock==0");
                         return false;
                     }
 
-                    if (!(mergeIntersectsVisitor.docsInBlock > 0))
+                    if (Asserts.Enabled && !(mergeIntersectsVisitor.docsInBlock > 0))
                         throw new InvalidOperationException("mergeIntersectsVisitor.docsInBlock>0");
                     docBlockUpto = 0;
                 }
@@ -272,7 +272,7 @@ public class BKDWriter : IDisposable
 
         private bool CollectNextLeaf()
         {
-            if (!(pointTree.MoveToChild() == false))
+            if (Asserts.Enabled && !(pointTree.MoveToChild() == false))
                 throw new InvalidOperationException("pointTree.MoveToChild()==false");
             mergeIntersectsVisitor.Reset();
             do
@@ -313,7 +313,7 @@ public class BKDWriter : IDisposable
 
         public override void Grow(int count)
         {
-            if (!(docsInBlock == 0))
+            if (Asserts.Enabled && !(docsInBlock == 0))
                 throw new InvalidOperationException("docsInBlock==0");
             if (docIDs.Length < count)
             {
@@ -350,7 +350,7 @@ public class BKDWriter : IDisposable
         Lucene.Util.ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(bytesPerDim);
         return ((IComparer<MergeReader>)WrapperUtils.Create<MergeReader>(((a, b) =>
         {
-            if (!(a != b))
+            if (Asserts.Enabled && !(a != b))
                 throw new InvalidOperationException("a!=b");
             return comparator(a.packedValue, 0, b.packedValue, 0);
         }))).ThenComparingInt(((mr) => mr.docID)); // Tie break by sorting smaller docIDs earlier
@@ -469,7 +469,7 @@ public class BKDWriter : IDisposable
         long dataStartFP = dataOut.GetFilePointer();
         int[] parentSplits = new int[config.numIndexDims];
         Build(0, numLeaves, values, 0, checked((int)pointCount), dataOut, (byte[])minPackedValue.Clone(), (byte[])maxPackedValue.Clone(), parentSplits, splitPackedValues, splitDimensionValues, leafBlockFPs, new int[config.maxPointsInLeafNode]);
-        if (!(DummyArrays.Equals(parentSplits, new int[config.numIndexDims])))
+        if (Asserts.Enabled && !(DummyArrays.Equals(parentSplits, new int[config.numIndexDims])))
             throw new InvalidOperationException("DummyArrays.Equals(parentSplits,newint[config.numIndexDims])");
         scratchBytesRef1.length = config.bytesPerDim;
         scratchBytesRef1.bytes = splitPackedValues;
@@ -533,13 +533,13 @@ public class BKDWriter : IDisposable
     /// </summary>
     public virtual IORunnable Merge(Lucene.Store.IndexOutput metaOut, Lucene.Store.IndexOutput indexOut, Lucene.Store.IndexOutput dataOut, IList<MergeState.DocMap> docMaps, IList<PointValues> readers)
     {
-        if (!(docMaps == null || readers.Count == docMaps.Count))
+        if (Asserts.Enabled && !(docMaps == null || readers.Count == docMaps.Count))
             throw new InvalidOperationException("docMaps==null||readers.Count==docMaps.Count");
         PriorityQueue<MergeReader> queue = PriorityQueue<MergeReader>.UsingComparator(readers.Count, MergeComparator(config.bytesPerDim));
         for (int i = 0; i < readers.Count; i++)
         {
             PointValues pointValues = readers[i];
-            if (!(pointValues.GetNumDimensions() == config.numDims && pointValues.GetBytesPerDimension() == config.bytesPerDim && pointValues.GetNumIndexDimensions() == config.numIndexDims))
+            if (Asserts.Enabled && !(pointValues.GetNumDimensions() == config.numDims && pointValues.GetBytesPerDimension() == config.bytesPerDim && pointValues.GetNumIndexDimensions() == config.numIndexDims))
                 throw new InvalidOperationException("pointValues.GetNumDimensions()==config.NumDims()&&pointValues.GetBytesPerDimension()==config.bytesPerDim&&pointValues.GetNumIndexDimensions()==config.numIndexDims");
             MergeState.DocMap docMap;
             if (docMaps == null)
@@ -626,7 +626,7 @@ public class BKDWriter : IDisposable
         private int lastDocID;
         internal virtual void Add(byte[] packedValue, int docID)
         {
-            if (!(ValueInOrder(this.pclass.config, valueCount + leafCount, 0, lastPackedValue, packedValue, 0, docID, lastDocID)))
+            if (Asserts.Enabled && !(ValueInOrder(this.pclass.config, valueCount + leafCount, 0, lastPackedValue, packedValue, 0, docID, lastDocID)))
                 throw new InvalidOperationException("ValueInOrder(config,valueCount+leafCount,0,lastPackedValue,packedValue,0,docID,lastDocID)");
             if (leafCount == 0 || this.pclass.equalsPredicate(leafValues, (leafCount - 1) * this.pclass.config.bytesPerDim, packedValue, 0) == false)
             {
@@ -653,7 +653,7 @@ public class BKDWriter : IDisposable
             }
 
             // only assign when asserts are enabled
-            if (!((lastDocID = docID) >= 0))
+            if (Asserts.Enabled && !((lastDocID = docID) >= 0))
                 throw new InvalidOperationException("(lastDocID=docID)>=0");
         }
 
@@ -674,7 +674,7 @@ public class BKDWriter : IDisposable
             this.pclass.pointCount = valueCount;
             this.pclass.scratchBytesRef1.length = this.pclass.config.PackedIndexBytesLength();
             this.pclass.scratchBytesRef1.offset = 0;
-            if (!(leafBlockStartValues.Size() + 1 == leafBlockFPs.Size()))
+            if (Asserts.Enabled && !(leafBlockStartValues.Size() + 1 == leafBlockFPs.Size()))
                 throw new InvalidOperationException("leafBlockStartValues.Count+1==leafBlockFPs.Count");
             Lucene.Util.LongValues leafFPLongValues = leafBlockFPs.Build();
             BKDTreeLeafNodes leafNodes = new AnonymousBKDTreeLeafNodes(this, leafFPLongValues);
@@ -717,7 +717,7 @@ public class BKDWriter : IDisposable
 
         private void WriteLeafBlock(int leafCardinality)
         {
-            if (!(leafCount != 0))
+            if (Asserts.Enabled && !(leafCount != 0))
                 throw new InvalidOperationException("leafCount!=0");
             if (valueCount == 0)
             {
@@ -749,7 +749,7 @@ public class BKDWriter : IDisposable
                 this.pclass.scratchBytesRef1.offset = this.pclass.config.PackedBytesLength() * i;
                 return this.pclass.scratchBytesRef1;
             });
-            if (!(ValuesInOrderAndBounds(this.pclass.config, leafCount, 0, ArrayUtil.CopyOfSubArray(leafValues, 0, this.pclass.config.PackedBytesLength()), ArrayUtil.CopyOfSubArray(leafValues, (leafCount - 1) * this.pclass.config.PackedBytesLength(), leafCount * this.pclass.config.PackedBytesLength()), packedValues, leafDocs, 0)))
+            if (Asserts.Enabled && !(ValuesInOrderAndBounds(this.pclass.config, leafCount, 0, ArrayUtil.CopyOfSubArray(leafValues, 0, this.pclass.config.PackedBytesLength()), ArrayUtil.CopyOfSubArray(leafValues, (leafCount - 1) * this.pclass.config.PackedBytesLength(), leafCount * this.pclass.config.PackedBytesLength()), packedValues, leafDocs, 0)))
                 throw new InvalidOperationException("ValuesInOrderAndBounds(config,leafCount,0,ArrayUtil.CopyOfSubArray(leafValues,0,config.PackedBytesLength()),ArrayUtil.CopyOfSubArray(leafValues,(leafCount-1)*config.PackedBytesLength(),leafCount*config.PackedBytesLength()),packedValues,leafDocs,0)");
             this.pclass.WriteLeafBlockPackedValues(dataOut, this.pclass.commonPrefixLengths, leafCount, 0, packedValues, leafCardinality);
         }
@@ -759,7 +759,7 @@ public class BKDWriter : IDisposable
 
     private int GetNumLeftLeafNodes(int numLeaves)
     {
-        if (!(numLeaves > 1))
+        if (Asserts.Enabled && !(numLeaves > 1))
             throw new InvalidOperationException("getNumLeftLeaveNodes() called with " + numLeaves);
         // return the level that can be filled with this number of leaves
         int lastFullLevel = 31 - Integer.NumberOfLeadingZeros(numLeaves);
@@ -772,7 +772,7 @@ public class BKDWriter : IDisposable
         // distribute unbalanced leaf nodes
         numLeftLeafNodes += Math.Min(unbalancedLeafNodes, numLeftLeafNodes);
         // we should always place unbalanced leaf nodes on the left
-        if (!(numLeftLeafNodes >= numLeaves - numLeftLeafNodes && numLeftLeafNodes <= 2L * (numLeaves - numLeftLeafNodes)))
+        if (Asserts.Enabled && !(numLeftLeafNodes >= numLeaves - numLeftLeafNodes && numLeftLeafNodes <= 2L * (numLeaves - numLeftLeafNodes)))
             throw new InvalidOperationException("numLeftLeafNodes>=numLeaves-numLeftLeafNodes&&numLeftLeafNodes<=2L*(numLeaves-numLeftLeafNodes)");
         return numLeftLeafNodes;
     }
@@ -827,7 +827,7 @@ public class BKDWriter : IDisposable
         // 7)
         PackedLongValues.Builder leafBlockFPs = PackedLongValues.MonotonicBuilder(PackedInts.COMPACT);
         // Make sure the math above "worked":
-        if (!(pointCount / numLeaves <= config.maxPointsInLeafNode))
+        if (Asserts.Enabled && !(pointCount / numLeaves <= config.maxPointsInLeafNode))
             throw new InvalidOperationException("pointCount=" + pointCount + " numLeaves=" + numLeaves + " config.maxPointsInLeafNode()=" + config.maxPointsInLeafNode);
         // We re-use the selector so we do not need to create an object every time.
         BKDRadixSelector radixSelector = new BKDRadixSelector(config, maxPointsSortInHeap, tempDir, tempFileNamePrefix);
@@ -836,12 +836,12 @@ public class BKDWriter : IDisposable
         {
             int[] parentSplits = new int[config.numIndexDims];
             Build(0, numLeaves, points, dataOut, radixSelector, (byte[])minPackedValue.Clone(), (byte[])maxPackedValue.Clone(), parentSplits, splitPackedValues, splitDimensionValues, leafBlockFPs, numLeaves, new int[config.maxPointsInLeafNode]);
-            if (!(DummyArrays.Equals(parentSplits, new int[config.numIndexDims])))
+            if (Asserts.Enabled && !(DummyArrays.Equals(parentSplits, new int[config.numIndexDims])))
                 throw new InvalidOperationException("DummyArrays.Equals(parentSplits,newint[config.numIndexDims])");
-            if (!(leafBlockFPs.Size() == numLeaves))
+            if (Asserts.Enabled && !(leafBlockFPs.Size() == numLeaves))
                 throw new InvalidOperationException("leafBlockFPs.Count==numLeaves");
             // If no exception, we should have cleaned everything up:
-            if (!(tempDir.GetCreatedFiles().IsEmpty()))
+            if (Asserts.Enabled && !(tempDir.GetCreatedFiles().IsEmpty()))
                 throw new InvalidOperationException("tempDir.GetCreatedFiles().IsEmpty()"); // System.out.println("write time: " + ((System.nanoTime() - t1) / (double)
         //   TimeUnit.SECONDS.toNanos(1)) + " ms");
         }
@@ -925,7 +925,7 @@ public class BKDWriter : IDisposable
             upto += block.Length;
         }
 
-        if (!(upto == totalSize))
+        if (Asserts.Enabled && !(upto == totalSize))
             throw new InvalidOperationException("upto==totalSize");
         return index;
     }
@@ -951,14 +951,14 @@ public class BKDWriter : IDisposable
         {
             if (isLeft)
             {
-                if (!(leafNodes.GetLeafLP(leavesOffset) - minBlockFP == 0))
+                if (Asserts.Enabled && !(leafNodes.GetLeafLP(leavesOffset) - minBlockFP == 0))
                     throw new InvalidOperationException("leafNodes.GetLeafLP(leavesOffset)-minBlockFP==0");
                 return 0;
             }
             else
             {
                 long delta = leafNodes.GetLeafLP(leavesOffset) - minBlockFP;
-                if (!(leafNodes.NumLeaves() == numLeaves || delta > 0))
+                if (Asserts.Enabled && !(leafNodes.NumLeaves() == numLeaves || delta > 0))
                     throw new InvalidOperationException("expected delta > 0; got numLeaves =" + numLeaves + " and delta=" + delta);
                 writeBuffer.WriteVLong(delta);
                 return AppendBlock(writeBuffer, blocks);
@@ -970,7 +970,7 @@ public class BKDWriter : IDisposable
             if (isLeft)
             {
                 // The left tree's left most leaf block FP is always the minimal FP:
-                if (!(leafNodes.GetLeafLP(leavesOffset) == minBlockFP))
+                if (Asserts.Enabled && !(leafNodes.GetLeafLP(leavesOffset) == minBlockFP))
                     throw new InvalidOperationException("leafNodes.GetLeafLP(leavesOffset)==minBlockFP");
                 leftBlockFP = minBlockFP;
             }
@@ -978,7 +978,7 @@ public class BKDWriter : IDisposable
             {
                 leftBlockFP = leafNodes.GetLeafLP(leavesOffset);
                 long delta = leftBlockFP - minBlockFP;
-                if (!(leafNodes.NumLeaves() == numLeaves || delta > 0))
+                if (Asserts.Enabled && !(leafNodes.NumLeaves() == numLeaves || delta > 0))
                     throw new InvalidOperationException("expected delta > 0; got numLeaves =" + numLeaves + " and delta=" + delta);
                 writeBuffer.WriteVLong(delta);
             }
@@ -1007,7 +1007,7 @@ public class BKDWriter : IDisposable
                 }
 
                 // System.out.println("  delta=" + firstDiffByteDelta);
-                if (!(firstDiffByteDelta > 0))
+                if (Asserts.Enabled && !(firstDiffByteDelta > 0))
                     throw new InvalidOperationException("firstDiffByteDelta>0");
             }
             else
@@ -1045,7 +1045,7 @@ public class BKDWriter : IDisposable
             }
             else
             {
-                if (!(leftNumBytes == 0))
+                if (Asserts.Enabled && !(leftNumBytes == 0))
                     throw new InvalidOperationException("leftNumBytes=" + leftNumBytes);
             }
 
@@ -1058,7 +1058,7 @@ public class BKDWriter : IDisposable
             negativeDeltas[splitDim] = savNegativeDelta;
             // restore lastSplitValues to what caller originally passed us:
             Array.Copy(savSplitValue, 0, lastSplitValues, splitDim * config.bytesPerDim + prefix, suffix);
-            if (!(DummyArrays.Equals(lastSplitValues, cmp)))
+            if (Asserts.Enabled && !(DummyArrays.Equals(lastSplitValues, cmp)))
                 throw new InvalidOperationException("DummyArrays.Equals(lastSplitValues,cmp)");
             return numBytes + bytes2.Length + leftNumBytes + rightNumBytes;
         }
@@ -1077,7 +1077,7 @@ public class BKDWriter : IDisposable
         metaOut.WriteVInt(config.numIndexDims);
         metaOut.WriteVInt(countPerLeaf);
         metaOut.WriteVInt(config.bytesPerDim);
-        if (!(numLeaves > 0))
+        if (Asserts.Enabled && !(numLeaves > 0))
             throw new InvalidOperationException("numLeaves>0");
         metaOut.WriteVInt(numLeaves);
         metaOut.WriteBytes(minPackedValue, 0, config.PackedIndexBytesLength());
@@ -1094,7 +1094,7 @@ public class BKDWriter : IDisposable
 
     private void WriteLeafBlockDocs(Lucene.Store.DataOutput @out, int[] docIDs, int start, int count)
     {
-        if (!(count > 0))
+        if (Asserts.Enabled && !(count > 0))
             throw new InvalidOperationException("config.maxPointsInLeafNode=" + config.maxPointsInLeafNode);
         @out.WriteVInt(count);
         docIdsWriter.WriteDocIds(docIDs, start, count, @out);
@@ -1110,7 +1110,7 @@ public class BKDWriter : IDisposable
         }
         else
         {
-            if (!(commonPrefixLengths[sortedDim] < config.bytesPerDim))
+            if (Asserts.Enabled && !(commonPrefixLengths[sortedDim] < config.bytesPerDim))
                 throw new InvalidOperationException("commonPrefixLengths[sortedDim]<config.bytesPerDim");
             // estimate if storing the values with cardinality is cheaper than storing all values.
             int compressedByteOffset = sortedDim * config.bytesPerDim + commonPrefixLengths[sortedDim];
@@ -1130,7 +1130,7 @@ public class BKDWriter : IDisposable
                 {
                     // do run-length compression on the byte at compressedByteOffset
                     int runLen = RunLen(packedValues, i, Math.Min(i + 0xff, count), compressedByteOffset);
-                    if (!(runLen <= 0xff))
+                    if (Asserts.Enabled && !(runLen <= 0xff))
                         throw new InvalidOperationException("runLen<=0xff");
                     numRunLens++;
                     i += runLen;
@@ -1209,7 +1209,7 @@ public class BKDWriter : IDisposable
         {
             // do run-length compression on the byte at compressedByteOffset
             int runLen = RunLen(packedValues, i, Math.Min(i + 0xff, count), compressedByteOffset);
-            if (!(runLen <= 0xff))
+            if (Asserts.Enabled && !(runLen <= 0xff))
                 throw new InvalidOperationException("runLen<=0xff");
             BytesRef first = packedValues(i);
             byte prefixByte = first.bytes[first.offset + compressedByteOffset];
@@ -1217,7 +1217,7 @@ public class BKDWriter : IDisposable
             @out.WriteByte((byte)(runLen));
             WriteLeafBlockPackedValuesRange(@out, commonPrefixLengths, i, i + runLen, packedValues);
             i += runLen;
-            if (!(i <= count))
+            if (Asserts.Enabled && !(i <= count))
                 throw new InvalidOperationException("i<=count");
         }
     }
@@ -1245,7 +1245,7 @@ public class BKDWriter : IDisposable
     /// </summary>
     private static BytesRef[] ComputeMinMax(int count, IntFunction<BytesRef> packedValues, int offset, int length)
     {
-        if (!(length > 0))
+        if (Asserts.Enabled && !(length > 0))
             throw new InvalidOperationException("length>0");
         BytesRefBuilder min = new BytesRefBuilder();
         BytesRefBuilder max = new BytesRefBuilder();
@@ -1277,7 +1277,7 @@ public class BKDWriter : IDisposable
         for (int i = start; i < end; ++i)
         {
             BytesRef @ref = packedValues(i);
-            if (!(@ref.length == config.PackedBytesLength()))
+            if (Asserts.Enabled && !(@ref.length == config.PackedBytesLength()))
                 throw new InvalidOperationException("@ref.length==config.PackedBytesLength()");
             for (int dim = 0; dim < config.numDims; dim++)
             {
@@ -1295,7 +1295,7 @@ public class BKDWriter : IDisposable
         {
             BytesRef @ref = packedValues(i);
             byte b2 = @ref.bytes[@ref.offset + byteOffset];
-            if (!((uint)(b2) >= (uint)(b)))
+            if (Asserts.Enabled && !((uint)(b2) >= (uint)(b)))
                 throw new InvalidOperationException("(uint)(b2)>=(uint)(b)");
             if (b != b2)
             {
@@ -1340,7 +1340,7 @@ public class BKDWriter : IDisposable
     /// </summary>
     private Exception VerifyChecksum(Exception priorException, PointWriter writer)
     {
-        if (!(priorException != null))
+        if (Asserts.Enabled && !(priorException != null))
             throw new InvalidOperationException("priorException!=null");
         // TODO: we could improve this, to always validate checksum as we recurse, if we shared left and
         // right reader after recursing to children, and possibly within recursed children,
@@ -1420,7 +1420,7 @@ public class BKDWriter : IDisposable
                 for (int i = 0; i < count; i++)
                 {
                     bool hasNext = reader.Next();
-                    if (!(hasNext))
+                    if (Asserts.Enabled && !(hasNext))
                         throw new InvalidOperationException("hasNext");
                     writer.Append(reader.PointValue());
                 }
@@ -1443,7 +1443,7 @@ public class BKDWriter : IDisposable
         {
             // leaf node
             int count = to - from;
-            if (!(count <= config.maxPointsInLeafNode))
+            if (Asserts.Enabled && !(count <= config.maxPointsInLeafNode))
                 throw new InvalidOperationException("count<=config.MaxPointsInLeafNode()");
             // Compute common prefixes
             DummyArrays.Fill(commonPrefixLengths, config.bytesPerDim);
@@ -1540,7 +1540,7 @@ public class BKDWriter : IDisposable
                 reader.GetValue(from + i, scratchBytesRef1);
                 return scratchBytesRef1;
             });
-            if (!(ValuesInOrderAndBounds(config, count, sortedDim, minPackedValue, maxPackedValue, packedValues, docIDs, 0)))
+            if (Asserts.Enabled && !(ValuesInOrderAndBounds(config, count, sortedDim, minPackedValue, maxPackedValue, packedValues, docIDs, 0)))
                 throw new InvalidOperationException("ValuesInOrderAndBounds(config,count,sortedDim,minPackedValue,maxPackedValue,packedValues,docIDs,0)");
             WriteLeafBlockPackedValues(@out, commonPrefixLengths, count, sortedDim, packedValues, leafCardinality);
         }
@@ -1697,9 +1697,9 @@ public class BKDWriter : IDisposable
             // Write docIDs first, as their own chunk, so that at intersect time we can add all docIDs w/o
             // loading the values:
             int count = to - from;
-            if (!(count > 0))
+            if (Asserts.Enabled && !(count > 0))
                 throw new InvalidOperationException("numLeaves=" + numLeaves + " leavesOffset=" + leavesOffset);
-            if (!(count <= spareDocIds.Length))
+            if (Asserts.Enabled && !(count <= spareDocIds.Length))
                 throw new InvalidOperationException("count=" + count + " > length=" + spareDocIds.Length);
             // Write doc IDs
             int[] docIDs = spareDocIds;
@@ -1716,7 +1716,7 @@ public class BKDWriter : IDisposable
             WriteCommonPrefixes(@out, commonPrefixLengths, scratch);
             // Write the full values:
             IntFunction<BytesRef> packedValues = ((i) => heapSource.GetPackedValueSlice(from + i).PackedValue());
-            if (!(ValuesInOrderAndBounds(config, count, sortedDim, minPackedValue, maxPackedValue, packedValues, docIDs, 0)))
+            if (Asserts.Enabled && !(ValuesInOrderAndBounds(config, count, sortedDim, minPackedValue, maxPackedValue, packedValues, docIDs, 0)))
                 throw new InvalidOperationException("ValuesInOrderAndBounds(config,count,sortedDim,minPackedValue,maxPackedValue,packedValues,docIDs,0)");
             WriteLeafBlockPackedValues(@out, commonPrefixLengths, count, sortedDim, packedValues, leafCardinality);
         }
@@ -1742,7 +1742,7 @@ public class BKDWriter : IDisposable
                 splitDim = Split(minPackedValue, maxPackedValue, parentSplits);
             }
 
-            if (!(numLeaves <= totalNumLeaves))
+            if (Asserts.Enabled && !(numLeaves <= totalNumLeaves))
                 throw new InvalidOperationException("numLeaves=" + numLeaves + " totalNumLeaves=" + totalNumLeaves);
             // How many leaves will be in the left tree:
             int numLeftLeafNodes = GetNumLeftLeafNodes(numLeaves);
@@ -1803,13 +1803,13 @@ public class BKDWriter : IDisposable
         for (int i = 0; i < count; i++)
         {
             BytesRef packedValue = values(i);
-            if (!(packedValue.length == config.PackedBytesLength()))
+            if (Asserts.Enabled && !(packedValue.length == config.PackedBytesLength()))
                 throw new InvalidOperationException("packedValue.length==config.PackedBytesLength()");
-            if (!(ValueInOrder(config, i, sortedDim, lastPackedValue, packedValue.bytes, packedValue.offset, docs[docsOffset + i], lastDoc)))
+            if (Asserts.Enabled && !(ValueInOrder(config, i, sortedDim, lastPackedValue, packedValue.bytes, packedValue.offset, docs[docsOffset + i], lastDoc)))
                 throw new InvalidOperationException("ValueInOrder(config,i,sortedDim,lastPackedValue,packedValue.bytes,packedValue.offset,docs[docsOffset+i],lastDoc)");
             lastDoc = docs[docsOffset + i];
             // Make sure this value does in fact fall within this leaf cell:
-            if (!(ValueInBounds(config, packedValue, minPackedValue, maxPackedValue)))
+            if (Asserts.Enabled && !(ValueInBounds(config, packedValue, minPackedValue, maxPackedValue)))
                 throw new InvalidOperationException("ValueInBounds(config,packedValue,minPackedValue,maxPackedValue)");
         }
 

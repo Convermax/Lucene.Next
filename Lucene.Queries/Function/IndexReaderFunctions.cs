@@ -220,7 +220,7 @@ public sealed class IndexReaderFunctions
             }
 
             PostingsEnum pe = te.Postings(null);
-            if (!(pe != null))
+            if (Asserts.Enabled && !(pe != null))
                 throw new InvalidOperationException("pe!=null");
             return new AnonymousDoubleValues(pe);
         }

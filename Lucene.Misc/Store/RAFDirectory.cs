@@ -159,7 +159,7 @@ public class RAFDirectory : FSDirectory
                             throw new System.IO.EndOfStreamException("read past EOF: " + this + " off: " + b.Position() + " len: " + b.Remaining() + " chunkLen: " + toRead + " end: " + end);
                         }
 
-                        if (!(i > 0))
+                        if (Asserts.Enabled && !(i > 0))
                             throw new InvalidOperationException("RandomAccessFile.read with non zero-length toRead must always read at least one byte");
                         b.Position(b.Position() + i);
                     }

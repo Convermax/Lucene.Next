@@ -87,7 +87,7 @@ public abstract class AbstractPagedMutable<T> : LongValues, Accountable, IWithSu
 
     public override long Get(long index)
     {
-        if (!(index >= 0 && index < size))
+        if (Asserts.Enabled && !(index >= 0 && index < size))
             throw new InvalidOperationException("index=" + index + " size=" + size);
         int pageIndex = PageIndex(index);
         int indexInPage = IndexInPage(index);
@@ -99,7 +99,7 @@ public abstract class AbstractPagedMutable<T> : LongValues, Accountable, IWithSu
     /// </summary>
     public void Set(long index, long value)
     {
-        if (!(index >= 0 && index < size))
+        if (Asserts.Enabled && !(index >= 0 && index < size))
             throw new InvalidOperationException("index>=0&&index<size");
         int pageIndex = PageIndex(index);
         int indexInPage = IndexInPage(index);
@@ -153,7 +153,7 @@ public abstract class AbstractPagedMutable<T> : LongValues, Accountable, IWithSu
     /// </summary>
     public T Grow(long minSize)
     {
-        if (!(minSize >= 0))
+        if (Asserts.Enabled && !(minSize >= 0))
             throw new InvalidOperationException("minSize>=0");
         if (minSize <= Size())
         {

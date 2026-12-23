@@ -65,7 +65,7 @@ public class AssertingStoredFieldsFormat : StoredFieldsFormat
             this.merging = merging;
             this.creationThread = Thread.CurrentThread;
             // do a few simple checks on init
-            if (!(ToString() != null))
+            if (Asserts.Enabled && !(ToString() != null))
                 throw new InvalidOperationException("ToString()!=null");
         }
 
@@ -79,7 +79,7 @@ public class AssertingStoredFieldsFormat : StoredFieldsFormat
         public override void Document(int n, StoredFieldVisitor visitor)
         {
             AssertingCodec.AssertThread("StoredFieldsReader", creationThread);
-            if (!(n >= 0 && n < maxDoc))
+            if (Asserts.Enabled && !(n >= 0 && n < maxDoc))
                 throw new InvalidOperationException("n>=0&&n<maxDoc");
             @in.Document(n, visitor);
         }
@@ -87,14 +87,14 @@ public class AssertingStoredFieldsFormat : StoredFieldsFormat
         public override void Prefetch(int docID)
         {
             AssertingCodec.AssertThread("StoredFieldsReader", creationThread);
-            if (!(docID >= 0 && docID < maxDoc))
+            if (Asserts.Enabled && !(docID >= 0 && docID < maxDoc))
                 throw new InvalidOperationException("docID>=0&&docID<maxDoc");
             @in.Prefetch(docID);
         }
 
         public override StoredFieldsReader Clone()
         {
-            if (!(merging == false))
+            if (Asserts.Enabled && !(merging == false))
                 throw new InvalidOperationException("Merge instances do not support cloning");
             return new AssertingStoredFieldsReader(@in.Clone(), maxDoc, false);
         }
@@ -140,7 +140,7 @@ public class AssertingStoredFieldsFormat : StoredFieldsFormat
 
         public override void StartDocument()
         {
-            if (!(docStatus != Status.STARTED))
+            if (Asserts.Enabled && !(docStatus != Status.STARTED))
                 throw new InvalidOperationException("docStatus!=Status.STARTED");
             @in.StartDocument();
             numWritten++;
@@ -149,7 +149,7 @@ public class AssertingStoredFieldsFormat : StoredFieldsFormat
 
         public override void FinishDocument()
         {
-            if (!(docStatus == Status.STARTED))
+            if (Asserts.Enabled && !(docStatus == Status.STARTED))
                 throw new InvalidOperationException("docStatus==Status.STARTED");
             @in.FinishDocument();
             docStatus = Status.FINISHED;
@@ -157,59 +157,59 @@ public class AssertingStoredFieldsFormat : StoredFieldsFormat
 
         public override void WriteField(FieldInfo info, int value)
         {
-            if (!(docStatus == Status.STARTED))
+            if (Asserts.Enabled && !(docStatus == Status.STARTED))
                 throw new InvalidOperationException("docStatus==Status.STARTED");
             @in.WriteField(info, value);
         }
 
         public override void WriteField(FieldInfo info, long value)
         {
-            if (!(docStatus == Status.STARTED))
+            if (Asserts.Enabled && !(docStatus == Status.STARTED))
                 throw new InvalidOperationException("docStatus==Status.STARTED");
             @in.WriteField(info, value);
         }
 
         public override void WriteField(FieldInfo info, float value)
         {
-            if (!(docStatus == Status.STARTED))
+            if (Asserts.Enabled && !(docStatus == Status.STARTED))
                 throw new InvalidOperationException("docStatus==Status.STARTED");
             @in.WriteField(info, value);
         }
 
         public override void WriteField(FieldInfo info, double value)
         {
-            if (!(docStatus == Status.STARTED))
+            if (Asserts.Enabled && !(docStatus == Status.STARTED))
                 throw new InvalidOperationException("docStatus==Status.STARTED");
             @in.WriteField(info, value);
         }
 
         public override void WriteField(FieldInfo info, BytesRef value)
         {
-            if (!(docStatus == Status.STARTED))
+            if (Asserts.Enabled && !(docStatus == Status.STARTED))
                 throw new InvalidOperationException("docStatus==Status.STARTED");
             @in.WriteField(info, value);
         }
 
         public override void WriteField(FieldInfo info, StoredFieldDataInput value)
         {
-            if (!(docStatus == Status.STARTED))
+            if (Asserts.Enabled && !(docStatus == Status.STARTED))
                 throw new InvalidOperationException("docStatus==Status.STARTED");
             @in.WriteField(info, value);
         }
 
         public override void WriteField(FieldInfo info, string value)
         {
-            if (!(docStatus == Status.STARTED))
+            if (Asserts.Enabled && !(docStatus == Status.STARTED))
                 throw new InvalidOperationException("docStatus==Status.STARTED");
             @in.WriteField(info, value);
         }
 
         public override void Finish(int numDocs)
         {
-            if (!(docStatus == (numDocs > 0 ? Status.FINISHED : Status.UNDEFINED)))
+            if (Asserts.Enabled && !(docStatus == (numDocs > 0 ? Status.FINISHED : Status.UNDEFINED)))
                 throw new InvalidOperationException("docStatus==(numDocs>0?Status.FINISHED:Status.UNDEFINED)");
             @in.Finish(numDocs);
-            if (!(numDocs == numWritten))
+            if (Asserts.Enabled && !(numDocs == numWritten))
                 throw new InvalidOperationException("numDocs==numWritten");
         }
 
@@ -217,7 +217,7 @@ public class AssertingStoredFieldsFormat : StoredFieldsFormat
         {
             // note that there's a direct concrete type check in Lucene90CompressingStoredFieldsWriter
             // that this will skip
-            if (!(docStatus == Status.UNDEFINED))
+            if (Asserts.Enabled && !(docStatus == Status.UNDEFINED))
                 throw new InvalidOperationException("docStatus==Status.UNDEFINED");
             StoredFieldsReader[] readers = mergeState.storedFieldsReaders;
             for (int i = 0; i < readers.Length; i++)

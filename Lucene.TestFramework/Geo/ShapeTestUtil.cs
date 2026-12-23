@@ -98,7 +98,7 @@ public class ShapeTestUtil
             radius = Random().NextFloat() * float.MaxValue / 2;
         }
 
-        if (!(radius != 0))
+        if (Asserts.Enabled && !(radius != 0))
             throw new InvalidOperationException("radius!=0");
         return new XYCircle(x, y, radius);
     }

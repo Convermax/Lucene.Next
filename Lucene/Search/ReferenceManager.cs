@@ -88,7 +88,7 @@ public abstract class ReferenceManager<G> : IDisposable
 
             if (GetRefCount(@ref) == 0 && current == @ref)
             {
-                if (!(@ref != null))
+                if (Asserts.Enabled && !(@ref != null))
                     throw new InvalidOperationException("@ref!=null");
                 /* if we can't increment the reader but we are
                  still the current reference the RM is in an
@@ -165,7 +165,7 @@ public abstract class ReferenceManager<G> : IDisposable
                 G newReference = RefreshIfNeeded(reference);
                 if (newReference != null)
                 {
-                    if (!(newReference != reference))
+                    if (Asserts.Enabled && !(newReference != reference))
                         throw new InvalidOperationException("refreshIfNeeded should return null if refresh wasn't needed");
                     try
                     {
@@ -274,7 +274,7 @@ public abstract class ReferenceManager<G> : IDisposable
     ///     IOException}</exception>
     public void Release(G reference)
     {
-        if (!(reference != null))
+        if (Asserts.Enabled && !(reference != null))
             throw new InvalidOperationException("reference!=null");
         DecRef(reference);
     }

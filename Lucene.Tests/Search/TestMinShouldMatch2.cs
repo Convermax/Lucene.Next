@@ -392,9 +392,9 @@ public class TestMinShouldMatch2 : LuceneTestCase
             this.sims = new Lucene.Search.Similarities.Similarity.SimScorer[(int)(dv.GetValueCount())];
             foreach (BooleanClause clause in bq.Clauses())
             {
-                if (!(!clause.IsProhibited()))
+                if (Asserts.Enabled && !(!clause.IsProhibited()))
                     throw new InvalidOperationException("!clause.IsProhibited()");
-                if (!(!clause.IsRequired()))
+                if (Asserts.Enabled && !(!clause.IsRequired()))
                     throw new InvalidOperationException("!clause.IsRequired()");
                 Term term = ((TermQuery)(clause.query)).GetTerm();
                 long ord = dv.LookupTerm(term.Bytes());
@@ -402,7 +402,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
                 {
                     bool success = ords.Add(ord);
                     // no dups
-                    if (!(success))
+                    if (Asserts.Enabled && !(success))
                         throw new InvalidOperationException("success");
                     TermStates ts = TermStates.Build(searcher, term, true);
                     sims[(int)(ord)] = weight.similarity.Scorer(1F, searcher.FieldStats("field"), searcher.TermStats(term, ts.DocFreq(), ts.TotalTermFreq()));
@@ -414,7 +414,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
 
         public override float Score()
         {
-            if (!(score != 0))
+            if (Asserts.Enabled && !(score != 0))
                 throw new InvalidOperationException(Convert.ToString(currentMatched));
             return (float)(score);
         }
@@ -438,7 +438,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
         {
             public override int NextDoc()
             {
-                if (!(this.pclass.currentDoc != NO_MORE_DOCS))
+                if (Asserts.Enabled && !(this.pclass.currentDoc != NO_MORE_DOCS))
                     throw new InvalidOperationException("currentDoc!=NO_MORE_DOCS");
                 for (this.pclass.currentDoc = this.pclass.currentDoc + 1; this.pclass.currentDoc < this.pclass.maxDoc; this.pclass.currentDoc++)
                 {

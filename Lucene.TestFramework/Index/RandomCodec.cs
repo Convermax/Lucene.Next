@@ -175,7 +175,7 @@ public class RandomCodec : AssertingCodec
             codec = formats[Math.Abs(perFieldSeed ^ TestUtil.StableHashCode(name)) % formats.Count];
             previousMappings.Put(name, codec);
             // Safety:
-            if (!(previousMappings.Count < 10000))
+            if (Asserts.Enabled && !(previousMappings.Count < 10000))
                 throw new InvalidOperationException("test went insane");
         }
 
@@ -189,7 +189,7 @@ public class RandomCodec : AssertingCodec
             codec = dvFormats[Math.Abs(perFieldSeed ^ TestUtil.StableHashCode(name)) % dvFormats.Count];
             previousDVMappings.Put(name, codec);
             // Safety:
-            if (!(previousDVMappings.Count < 10000))
+            if (Asserts.Enabled && !(previousDVMappings.Count < 10000))
                 throw new InvalidOperationException("test went insane");
         }
 
@@ -203,7 +203,7 @@ public class RandomCodec : AssertingCodec
             format = knnFormats[Math.Abs(perFieldSeed ^ TestUtil.StableHashCode(name)) % knnFormats.Count];
             previousKnnMappings.Put(name, format);
             // Safety:
-            if (!(previousKnnMappings.Count < 10000))
+            if (Asserts.Enabled && !(previousKnnMappings.Count < 10000))
                 throw new InvalidOperationException("test went insane");
         }
 

@@ -45,7 +45,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
                 DocIdSetIterator postings = iterator.NextTerm(term.Field(), term.Bytes());
                 if (postings != null)
                 {
-                    if (!(docId < PostingsEnum.NO_MORE_DOCS))
+                    if (Asserts.Enabled && !(docId < PostingsEnum.NO_MORE_DOCS))
                         throw new InvalidOperationException("docId<PostingsEnum.NO_MORE_DOCS");
                     int doc;
                     while ((doc = postings.NextDoc()) < docId)
@@ -77,7 +77,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
             if (perField.GetNumTerms() > 0)
             {
                 perField.SortTerms();
-                if (!(perField.indexOptions != IndexOptions.NONE))
+                if (Asserts.Enabled && !(perField.indexOptions != IndexOptions.NONE))
                     throw new InvalidOperationException("perField.indexOptions!=IndexOptions.NONE");
                 allFields.Add(perField);
             }
@@ -85,7 +85,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
 
         if (!state.fieldInfos.HasPostings())
         {
-            if (!(allFields.IsEmpty()))
+            if (Asserts.Enabled && !(allFields.IsEmpty()))
                 throw new InvalidOperationException("allFields.IsEmpty()");
             return;
         }

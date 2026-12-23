@@ -194,9 +194,9 @@ public sealed class BlendedTermQuery : Query
     private readonly RewriteMethod rewriteMethod;
     private BlendedTermQuery(Term[] terms, float[] boosts, TermStates[] contexts, RewriteMethod rewriteMethod)
     {
-        if (!(terms.Length == boosts.Length))
+        if (Asserts.Enabled && !(terms.Length == boosts.Length))
             throw new InvalidOperationException("terms.length==boosts.length");
-        if (!(terms.Length == contexts.Length))
+        if (Asserts.Enabled && !(terms.Length == contexts.Length))
             throw new InvalidOperationException("terms.length==contexts.length");
         this.terms = terms;
         this.boosts = boosts;

@@ -127,7 +127,7 @@ public sealed class FuzzyTermsEnum : BaseTermsEnum
     /// </summary>
     private Lucene.Index.TermsEnum GetAutomatonEnum(int editDistance, BytesRef lastTerm)
     {
-        if (!(editDistance < automata.Length))
+        if (Asserts.Enabled && !(editDistance < automata.Length))
             throw new InvalidOperationException("editDistance<automata.length");
         CompiledAutomaton compiled = automata[editDistance];
         BytesRef initialSeekTerm;

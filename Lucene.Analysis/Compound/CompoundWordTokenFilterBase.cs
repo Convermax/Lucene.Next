@@ -92,7 +92,7 @@ public abstract class CompoundWordTokenFilterBase : TokenFilter
     {
         if (!tokens.IsEmpty())
         {
-            if (!(current != null))
+            if (Asserts.Enabled && !(current != null))
                 throw new InvalidOperationException("current!=null");
             CompoundToken token = tokens.RemoveFirstAt();
             // keep all other attributes untouched

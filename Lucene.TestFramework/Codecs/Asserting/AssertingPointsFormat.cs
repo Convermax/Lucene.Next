@@ -72,7 +72,7 @@ public class AssertingPointsFormat : PointsFormat
             this.merging = merging;
             this.creationThread = Thread.CurrentThread;
             // do a few simple checks on init
-            if (!(ToString() != null))
+            if (Asserts.Enabled && !(ToString() != null))
                 throw new InvalidOperationException("ToString()!=null");
         }
 
@@ -86,7 +86,7 @@ public class AssertingPointsFormat : PointsFormat
         public override PointValues GetValues(string field)
         {
             FieldInfo fi = fis.FieldInfo(field);
-            if (!(fi != null && fi.GetPointDimensionCount() > 0))
+            if (Asserts.Enabled && !(fi != null && fi.GetPointDimensionCount() > 0))
                 throw new InvalidOperationException("fi!=null&&fi.GetPointDimensionCount()>0");
             if (merging)
             {

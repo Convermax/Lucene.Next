@@ -91,7 +91,7 @@ public sealed class IntsRefFSTEnum<T> : FSTEnum<T>
         targetLength = target.length;
         if (DoSeekExact())
         {
-            if (!(upto == 1 + target.length))
+            if (Asserts.Enabled && !(upto == 1 + target.length))
                 throw new InvalidOperationException("upto==1+target.length");
             return SetResult();
         }

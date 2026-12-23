@@ -104,7 +104,7 @@ public class LazyDocument
         Lucene.Document.Document d = GetDocument();
         IList<LazyField> lazyValues = fields[fieldNum];
         IndexableField[] realValues = d.GetFields(name);
-        if (!(realValues.Length <= lazyValues.Count))
+        if (Asserts.Enabled && !(realValues.Length <= lazyValues.Count))
             throw new InvalidOperationException("More lazy values then real values for field: " + name);
         for (int i = 0; i < lazyValues.Count; i++)
         {
@@ -148,9 +148,9 @@ public class LazyDocument
                 this.pclass.FetchRealValues(name, fieldNum);
             }
 
-            if (!(HasBeenLoaded()))
+            if (Asserts.Enabled && !(HasBeenLoaded()))
                 throw new InvalidOperationException("field value was not lazy loaded");
-            if (!(realValue.Name().Equals(Name())))
+            if (Asserts.Enabled && !(realValue.Name().Equals(Name())))
                 throw new InvalidOperationException("realvalue name != name: " + realValue.Name() + " != " + Name());
             return realValue;
         }

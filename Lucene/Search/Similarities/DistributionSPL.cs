@@ -31,7 +31,7 @@ public class DistributionSPL : Distribution
 
     public override double Score(BasicStats stats, double tfn, double lambda)
     {
-        if (!(lambda != 1))
+        if (Asserts.Enabled && !(lambda != 1))
             throw new InvalidOperationException("lambda!=1");
         // tfn/(tfn+1) -> 1 - 1/(tfn+1), guaranteed to be non decreasing when tfn increases
         double q = 1 - 1 / (tfn + 1);

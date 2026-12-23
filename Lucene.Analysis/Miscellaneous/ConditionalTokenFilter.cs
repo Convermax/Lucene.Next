@@ -57,7 +57,7 @@ public abstract class ConditionalTokenFilter : TokenFilter
                 return true;
             }
 
-            if (!(this.pclass.state == TokenState.DELEGATING))
+            if (Asserts.Enabled && !(this.pclass.state == TokenState.DELEGATING))
                 throw new InvalidOperationException("state==TokenState.DELEGATING");
             if (this.pclass.input.IncrementToken())
             {
@@ -243,7 +243,7 @@ public abstract class ConditionalTokenFilter : TokenFilter
     {
         if (bufferedState == null)
         {
-            if (!(exhausted == true))
+            if (Asserts.Enabled && !(exhausted == true))
                 throw new InvalidOperationException("exhausted==true");
             return false;
         }

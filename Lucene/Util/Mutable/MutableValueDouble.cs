@@ -25,7 +25,7 @@ public class MutableValueDouble : MutableValue
     public double value = 0.0D;
     public override object ToObject()
     {
-        if (!(exists || 0.0D == value))
+        if (Asserts.Enabled && !(exists || 0.0D == value))
             throw new InvalidOperationException("exists||0.0D==value");
         return exists ? value : null;
     }
@@ -47,7 +47,7 @@ public class MutableValueDouble : MutableValue
 
     public override bool EqualsSameType(object other)
     {
-        if (!(exists || 0.0D == value))
+        if (Asserts.Enabled && !(exists || 0.0D == value))
             throw new InvalidOperationException("exists||0.0D==value");
         MutableValueDouble b = (MutableValueDouble)(other);
         return value == b.value && exists == b.exists;
@@ -55,7 +55,7 @@ public class MutableValueDouble : MutableValue
 
     public override int CompareSameType(object other)
     {
-        if (!(exists || 0.0D == value))
+        if (Asserts.Enabled && !(exists || 0.0D == value))
             throw new InvalidOperationException("exists||0.0D==value");
         MutableValueDouble b = (MutableValueDouble)(other);
         int c = DoubleUtils.Compare(value, b.value);
@@ -68,7 +68,7 @@ public class MutableValueDouble : MutableValue
 
     public override int GetHashCode()
     {
-        if (!(exists || 0.0D == value))
+        if (Asserts.Enabled && !(exists || 0.0D == value))
             throw new InvalidOperationException("exists||0.0D==value");
         long x = DoubleUtils.DoubleToInt64Bits(value);
         return (int)(x) + (int)((x >>> 32));

@@ -192,7 +192,7 @@ public class TestFullPrecisionFloat16VectorSimilarityValuesSource : LuceneTestCa
                         quantizedSimValues.AdvanceExact(doc);
                         int idValue = int.Parse(Objects.RequireNonNull(storedFields.Document(doc).Get("id")));
                         short[] docVector = vectors[idValue];
-                        if (!(docVector != null))
+                        if (Asserts.Enabled && !(docVector != null))
                             throw new InvalidOperationException("Vector for id " + idValue + " not found");
                         // validate full precision vector scores
                         double expectedFpScore = rerankSimilarityFunction.Compare(queryVector, docVector);

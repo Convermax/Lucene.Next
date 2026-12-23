@@ -34,7 +34,7 @@ public class TestTernaryLongHeap : LuceneTestCase
             int lastChild = Math.Min(firstChild + d - 1, size);
             for (int c = firstChild; c <= lastChild; c++)
             {
-                if (!(heapArray[parent] <= heapArray[c]))
+                if (Asserts.Enabled && !(heapArray[parent] <= heapArray[c]))
                     throw new InvalidOperationException("heapArray[parent]<=heapArray[c]");
             }
         }

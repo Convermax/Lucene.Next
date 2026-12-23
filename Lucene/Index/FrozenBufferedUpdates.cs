@@ -57,7 +57,7 @@ internal sealed class FrozenBufferedUpdates
     {
         this.infoStream = infoStream;
         this.privateSegment = privateSegment;
-        if (!(privateSegment == null || updates.deleteTerms.IsEmpty()))
+        if (Asserts.Enabled && !(privateSegment == null || updates.deleteTerms.IsEmpty()))
             throw new InvalidOperationException("segment private packet should only have del queries");
         PrefixCodedTerms.Builder builder = new PrefixCodedTerms.Builder();
         updates.deleteTerms.ForEachOrdered<BytesRef>(((term, _) => builder.Add(term)));
@@ -116,7 +116,7 @@ internal sealed class FrozenBufferedUpdates
     /// </summary>
     internal bool IsApplied()
     {
-        if (!(applyLock.IsHeldByCurrentThread()))
+        if (Asserts.Enabled && !(applyLock.IsHeldByCurrentThread()))
             throw new InvalidOperationException("applyLock.IsHeldByCurrentThread()");
         return applied.GetCount() == 0;
     }
@@ -127,7 +127,7 @@ internal sealed class FrozenBufferedUpdates
     /// </summary>
     internal long Apply(BufferedUpdatesStream.SegmentState[] segStates)
     {
-        if (!(applyLock.IsHeldByCurrentThread()))
+        if (Asserts.Enabled && !(applyLock.IsHeldByCurrentThread()))
             throw new InvalidOperationException("applyLock.IsHeldByCurrentThread()");
         if (delGen == -1)
         {
@@ -135,13 +135,13 @@ internal sealed class FrozenBufferedUpdates
             throw new ArgumentException("gen is not yet set; call BufferedUpdatesStream.push first");
         }
 
-        if (!(applied.GetCount() != 0))
+        if (Asserts.Enabled && !(applied.GetCount() != 0))
             throw new InvalidOperationException("applied.GetCount()!=0");
         if (privateSegment != null)
         {
-            if (!(segStates.Length == 1))
+            if (Asserts.Enabled && !(segStates.Length == 1))
                 throw new InvalidOperationException("segStates.length==1");
-            if (!(privateSegment == segStates[0].reader.GetOriginalSegmentInfo()))
+            if (Asserts.Enabled && !(privateSegment == segStates[0].reader.GetOriginalSegmentInfo()))
                 throw new InvalidOperationException("privateSegment==segStates[0].reader.GetOriginalSegmentInfo()");
         }
 
@@ -224,7 +224,7 @@ internal sealed class FrozenBufferedUpdates
                     int limit;
                     if (delGen == segState.delGen)
                     {
-                        if (!(segmentPrivateDeletes))
+                        if (Asserts.Enabled && !(segmentPrivateDeletes))
                             throw new InvalidOperationException("segmentPrivateDeletes");
                         limit = bufferedUpdate.docUpTo;
                     }
@@ -370,7 +370,7 @@ internal sealed class FrozenBufferedUpdates
                 int limit;
                 if (delGen == segState.delGen)
                 {
-                    if (!(privateSegment != null))
+                    if (Asserts.Enabled && !(privateSegment != null))
                         throw new InvalidOperationException("privateSegment!=null");
                     limit = deleteQueryLimits[i];
                 }
@@ -389,7 +389,7 @@ internal sealed class FrozenBufferedUpdates
                     DocIdSetIterator it = scorer.GetEnumerator();
                     if (segState.rld.sortMap != null && limit != int.MaxValue)
                     {
-                        if (!(privateSegment != null))
+                        if (Asserts.Enabled && !(privateSegment != null))
                             throw new InvalidOperationException("privateSegment!=null");
                         // This segment was sorted on flush; we must apply seg-private deletes carefully in this
                         // case:
@@ -437,13 +437,13 @@ internal sealed class FrozenBufferedUpdates
         }
 
         // We apply segment-private deletes on flush:
-        if (!(privateSegment == null))
+        if (Asserts.Enabled && !(privateSegment == null))
             throw new InvalidOperationException("privateSegment==null");
         long startNS = DummySystem.NanoTime();
         long delCount = 0;
         foreach (BufferedUpdatesStream.SegmentState segState in segStates)
         {
-            if (!(segState.delGen != delGen))
+            if (Asserts.Enabled && !(segState.delGen != delGen))
                 throw new InvalidOperationException("segState.delGen=" + segState.delGen + " vs this.gen=" + delGen);
             if (segState.delGen > delGen)
             {
@@ -494,14 +494,14 @@ internal sealed class FrozenBufferedUpdates
 
     public void SetDelGen(long delGen)
     {
-        if (!(this.delGen == -1))
+        if (Asserts.Enabled && !(this.delGen == -1))
             throw new InvalidOperationException("delGen was already previously set to " + this.delGen);
         this.delGen = delGen;
     }
 
     public long DelGen()
     {
-        if (!(delGen != -1))
+        if (Asserts.Enabled && !(delGen != -1))
             throw new InvalidOperationException("delGen!=-1");
         return delGen;
     }
@@ -584,7 +584,7 @@ internal sealed class FrozenBufferedUpdates
                     if (sortedTerms)
                     {
                         // need to reset otherwise we fail the assertSorted below since we sort per field
-                        if (!((lastTerm = null) == null))
+                        if (Asserts.Enabled && !((lastTerm = null) == null))
                             throw new InvalidOperationException("(lastTerm=null)==null");
                         readerTerm = termsEnum.Next();
                     }
@@ -603,7 +603,7 @@ internal sealed class FrozenBufferedUpdates
             {
                 if (sortedTerms && !termsEnum.PreferSeekExact())
                 {
-                    if (!(AssertSorted(term)))
+                    if (Asserts.Enabled && !(AssertSorted(term)))
                         throw new InvalidOperationException("AssertSorted(term)");
                     // in the sorted case we can take advantage of the "seeking forward" property
                     // this allows us depending on the term dict impl to reuse data-structures internally
@@ -649,9 +649,9 @@ internal sealed class FrozenBufferedUpdates
 
         private bool AssertSorted(BytesRef term)
         {
-            if (!(sortedTerms))
+            if (Asserts.Enabled && !(sortedTerms))
                 throw new InvalidOperationException("sortedTerms");
-            if (!(lastTerm == null || term.CompareTo(lastTerm) >= 0))
+            if (Asserts.Enabled && !(lastTerm == null || term.CompareTo(lastTerm) >= 0))
                 throw new InvalidOperationException("boom: " + term.Utf8ToString() + " last: " + lastTerm.Utf8ToString());
             lastTerm = BytesRef.DeepCopyOf(term);
             return true;
@@ -659,7 +659,7 @@ internal sealed class FrozenBufferedUpdates
 
         private DocIdSetIterator GetDocs()
         {
-            if (!(termsEnum != null))
+            if (Asserts.Enabled && !(termsEnum != null))
                 throw new InvalidOperationException("termsEnum!=null");
             return postingsEnum = termsEnum.Postings(postingsEnum, PostingsEnum.NONE);
         }

@@ -199,7 +199,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
         private void ProcessEventsInternal()
         {
-            if (!(int.MaxValue - permits.AvailablePermits() > 0))
+            if (Asserts.Enabled && !(int.MaxValue - permits.AvailablePermits() > 0))
                 throw new InvalidOperationException("must acquire a permit before processing events");
             IOConsumer<Lucene.Index.IndexWriter> @event;
             while ((@event = queue.Poll()) != null)
@@ -213,7 +213,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             lock (this)
             {
                 // synced to prevent double closing
-                if (!(closed == false))
+                if (Asserts.Enabled && !(closed == false))
                     throw new InvalidOperationException("we should never close this twice");
                 closed = true;
                 // it's possible that we close this queue while we are in a processEvents call
@@ -424,7 +424,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             ReadersAndUpdates rld = GetPooledInstance(sci, true);
             try
             {
-                if (!(ThreadingUtils.HoldsLock(this)))
+                if (Asserts.Enabled && !(ThreadingUtils.HoldsLock(this)))
                     throw new InvalidOperationException("Thread.HoldsLock(this)");
                 SegmentReader segmentReader = rld.GetReadOnlyClone(IOContext.DEFAULT);
                 // only track this if we actually do fullFlush merges
@@ -519,7 +519,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                             openingSegmentInfos = r.GetSegmentInfos().Clone();
                             onGetReaderMerges = PreparePointInTimeMerge(openingSegmentInfos, stopCollectingMergedReaders.Get, MergeTrigger.GET_READER, ((sci) =>
                             {
-                                if (!(stopCollectingMergedReaders.Get() == false))
+                                if (Asserts.Enabled && !(stopCollectingMergedReaders.Get() == false))
                                     throw new InvalidOperationException("illegal state  merge reader must be not pulled since we already stopped waiting for merges");
                                 SegmentReader apply = readerFactory(sci);
                                 mergedReaders.Put(sci.info.name, apply);
@@ -557,7 +557,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 }
 
                 // Done: finish the full flush!
-                if (!(ThreadingUtils.HoldsLock(fullFlushLock)))
+                if (Asserts.Enabled && !(ThreadingUtils.HoldsLock(fullFlushLock)))
                     throw new InvalidOperationException("Thread.HoldsLock(fullFlushLock)");
                 docWriter.FinishFullFlush(true);
                 ProcessEvents(false);
@@ -618,7 +618,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
     private StandardDirectoryReader FinishGetReaderMerge(AtomicBoolean stopCollectingMergedReaders, Dictionary<string, SegmentReader> mergedReaders, Dictionary<string, SegmentReader> openedReadOnlyClones, SegmentInfos openingSegmentInfos, bool applyAllDeletes, bool writeAllDeletes, MergePolicy.MergeSpecification pointInTimeMerges, long maxCommitMergeWaitMillis)
     {
-        if (!(openingSegmentInfos != null))
+        if (Asserts.Enabled && !(openingSegmentInfos != null))
             throw new InvalidOperationException("openingSegmentInfos!=null");
         mergeScheduler.Merge(mergeSource, MergeTrigger.GET_READER);
         pointInTimeMerges.Await(maxCommitMergeWaitMillis, TimeUnit.MILLISECONDS);
@@ -634,7 +634,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
     private StandardDirectoryReader MaybeReopenMergedNRTReader(Dictionary<string, SegmentReader> mergedReaders, Dictionary<string, SegmentReader> openedReadOnlyClones, SegmentInfos openingSegmentInfos, bool applyAllDeletes, bool writeAllDeletes)
     {
-        if (!(ThreadingUtils.HoldsLock(this)))
+        if (Asserts.Enabled && !(ThreadingUtils.HoldsLock(this)))
             throw new InvalidOperationException("Thread.HoldsLock(this)");
         if (mergedReaders.IsEmpty() == false)
         {
@@ -650,7 +650,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                     if (remove == null)
                     {
                         remove = openedReadOnlyClones.RemoveAt(sci.info.name);
-                        if (!(remove != null))
+                        if (Asserts.Enabled && !(remove != null))
                             throw new InvalidOperationException("remove!=null");
                         // each of the readers we reuse from the previous reader needs to be incRef'd
                         // since we reuse them but don't have an implicit incRef in the SDR:open call
@@ -785,7 +785,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         else
         {
             int delCount = info.GetDelCount(softDeletesEnabled);
-            if (!(delCount <= info.info.MaxDoc()))
+            if (Asserts.Enabled && !(delCount <= info.info.MaxDoc()))
                 throw new InvalidOperationException("delCount: " + delCount + " maxDoc: " + info.info.MaxDoc());
             return delCount;
         }
@@ -960,7 +960,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 if (reader.writer != null)
                 {
                     // The old writer better be closed (we have the write lock now!):
-                    if (!(reader.writer.closed))
+                    if (Asserts.Enabled && !(reader.writer.closed))
                         throw new InvalidOperationException("reader.writer.closed");
                     // In case the old writer wrote further segments (which we are now dropping),
                     // update SIS metadata so we remain write-once:
@@ -1039,7 +1039,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 deleter = new IndexFileDeleter(files, directoryOrig, directory, config.GetIndexDeletionPolicy(), segmentInfos, infoStream, this, indexExists, reader != null);
                 // We incRef all files when we return an NRT reader from IW, so all files must exist even in
                 // the NRT case:
-                if (!(create || FilesExist(segmentInfos)))
+                if (Asserts.Enabled && !(create || FilesExist(segmentInfos)))
                     throw new InvalidOperationException("create||FilesExist(segmentInfos)");
             }
 
@@ -1749,9 +1749,9 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 int subIndex = ReaderUtil.SubIndex(docID, leaves);
                 reader = leaves[subIndex].Reader();
                 docID -= leaves[subIndex].docBase;
-                if (!(docID >= 0))
+                if (Asserts.Enabled && !(docID >= 0))
                     throw new InvalidOperationException("docID>=0");
-                if (!(docID < reader.MaxDoc()))
+                if (Asserts.Enabled && !(docID < reader.MaxDoc()))
                     throw new InvalidOperationException("docID<reader.MaxDoc()");
             }
 
@@ -2246,7 +2246,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             segmentsToMerge.Clear();
             foreach (SegmentCommitInfo info in segmentInfos)
             {
-                if (!(info != null))
+                if (Asserts.Enabled && !(info != null))
                     throw new InvalidOperationException("info!=null");
                 segmentsToMerge.Put(info, true);
             }
@@ -2484,9 +2484,9 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             // In case infoStream was disabled on init, but then enabled at some
             // point, try again to log the config here:
             MessageState();
-            if (!(maxNumSegments == UNBOUNDED_MAX_MERGE_SEGMENTS || maxNumSegments > 0))
+            if (Asserts.Enabled && !(maxNumSegments == UNBOUNDED_MAX_MERGE_SEGMENTS || maxNumSegments > 0))
                 throw new InvalidOperationException("maxNumSegments==UNBOUNDED_MAX_MERGE_SEGMENTS||maxNumSegments>0");
-            if (!(trigger != null))
+            if (Asserts.Enabled && !(trigger != null))
                 throw new InvalidOperationException("trigger!=null");
             if (merges.AreEnabled() == false)
             {
@@ -2503,7 +2503,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             CachingMergeContext cachingMergeContext = new CachingMergeContext(this);
             if (maxNumSegments != UNBOUNDED_MAX_MERGE_SEGMENTS)
             {
-                if (!(trigger == MergeTrigger.EXPLICIT || trigger == MergeTrigger.MERGE_FINISHED))
+                if (Asserts.Enabled && !(trigger == MergeTrigger.EXPLICIT || trigger == MergeTrigger.MERGE_FINISHED))
                     throw new InvalidOperationException("Expected EXPLICIT or MERGE_FINISHED as trigger even with maxNumSegments set but was: " + trigger.Name());
                 spec = mergePolicy.FindForcedMerges(segmentInfos, maxNumSegments, Collections.UnmodifiableMap(segmentsToMerge), cachingMergeContext);
                 if (spec != null)
@@ -2637,7 +2637,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         lock (commitLock)
         {
             RollbackInternalNoCommit();
-            if (!(pendingNumDocs.Get() == segmentInfos.TotalMaxDoc()))
+            if (Asserts.Enabled && !(pendingNumDocs.Get() == segmentInfos.TotalMaxDoc()))
                 throw new InvalidOperationException("pendingNumDocs " + pendingNumDocs.Get() + " != " + segmentInfos.TotalMaxDoc() + " totalMaxDoc");
         }
     }
@@ -2651,7 +2651,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
         IDisposable cleanupAndNotify = WrapperUtils.Create((Action)(() =>
         {
-            if (!(ThreadingUtils.HoldsLock(this)))
+            if (Asserts.Enabled && !(ThreadingUtils.HoldsLock(this)))
                 throw new InvalidOperationException("Thread.HoldsLock(this)");
             writeLock = null;
             closed = true;
@@ -2668,7 +2668,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 // changes concurrently, abortMerges is synced as well
                 // this disables merges forever since we are closing and can't reenable them
                 AbortMerges();
-                if (!(mergingSegments.IsEmpty()))
+                if (Asserts.Enabled && !(mergingSegments.IsEmpty()))
                     throw new InvalidOperationException("we aborted all merges but still have merging segments: " + mergingSegments);
             }
 
@@ -2682,7 +2682,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             mergeScheduler.Dispose();
             // mark it as closed first to prevent subsequent indexing actions/flushes
             docWriter.Dispose();
-            if (!(!ThreadingUtils.HoldsLock(this)))
+            if (Asserts.Enabled && !(!ThreadingUtils.HoldsLock(this)))
                 throw new InvalidOperationException("IndexWriter lock should never be hold when aborting");
             // don't sync on IW here
             docWriter.Abort();
@@ -2851,9 +2851,9 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                             try
                             {
                                 AbortMerges();
-                                if (!(merges.AreEnabled() == false))
+                                if (Asserts.Enabled && !(merges.AreEnabled() == false))
                                     throw new InvalidOperationException("merges should be disabled - who enabled them?");
-                                if (!(mergingSegments.IsEmpty()))
+                                if (Asserts.Enabled && !(mergingSegments.IsEmpty()))
                                     throw new InvalidOperationException("found merging segments but merges are disabled: " + mergingSegments);
                             }
                             finally
@@ -2994,7 +2994,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             }
 
             // sanity check
-            if (!(0 == mergingSegments.Count))
+            if (Asserts.Enabled && !(0 == mergingSegments.Count))
                 throw new InvalidOperationException("0==mergingSegments.Count");
             if (infoStream.IsEnabled("IW"))
             {
@@ -3045,7 +3045,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     {
         lock (this)
         {
-            if (!(packet != null && packet.Any()))
+            if (Asserts.Enabled && !(packet != null && packet.Any()))
                 throw new InvalidOperationException("packet!=null&&packet.Any()");
             long nextGen = bufferedUpdatesStream.Push(packet);
             // Do this as an event so it applies higher in the stack when we are not holding
@@ -3290,7 +3290,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 {
                     foreach (SegmentCommitInfo info in sis)
                     {
-                        if (!(!infos.Contains(info)))
+                        if (Asserts.Enabled && !(!infos.Contains(info)))
                             throw new InvalidOperationException("dup info dir=" + info.info.dir + " name=" + info.info.name);
                         Sort segmentIndexSort = info.info.GetIndexSort();
                         if (indexSort != null && (segmentIndexSort == null || IsCongruentSort(indexSort, segmentIndexSort) == false))
@@ -3868,7 +3868,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             throw;
         }
 
-        if (!(copiedFiles.SetEquals(newInfoPerCommit.Files())))
+        if (Asserts.Enabled && !(copiedFiles.SetEquals(newInfoPerCommit.Files())))
             throw new InvalidOperationException("copiedFiles=" + string.Join(',', copiedFiles) + " vs " + string.Join(',', newInfoPerCommit.Files()));
         return newInfoPerCommit;
     }
@@ -4067,7 +4067,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                     }
                     finally
                     {
-                        if (!(ThreadingUtils.HoldsLock(fullFlushLock)))
+                        if (Asserts.Enabled && !(ThreadingUtils.HoldsLock(fullFlushLock)))
                             throw new InvalidOperationException("Thread.HoldsLock(fullFlushLock)");
                         // Done: finish the full flush!
                         docWriter.FinishFullFlush(flushed);
@@ -4170,9 +4170,9 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// </summary>
     private MergePolicy.MergeSpecification PreparePointInTimeMerge(SegmentInfos mergingSegmentInfos, Func<bool> stopCollectingMergeResults, MergeTrigger trigger, IOConsumer<SegmentCommitInfo> mergeFinished)
     {
-        if (!(ThreadingUtils.HoldsLock(this)))
+        if (Asserts.Enabled && !(ThreadingUtils.HoldsLock(this)))
             throw new InvalidOperationException("Thread.HoldsLock(this)");
-        if (!(trigger == MergeTrigger.GET_READER || trigger == MergeTrigger.COMMIT))
+        if (Asserts.Enabled && !(trigger == MergeTrigger.GET_READER || trigger == MergeTrigger.COMMIT))
             throw new InvalidOperationException("illegal trigger: " + trigger);
         MergePolicy.MergeSpecification pointInTimeMerges = UpdatePendingMerges(new OneMergeWrappingMergePolicy(config.GetMergePolicy(), ((toWrap) => new AnonymousLuceneIndexMergePolicyOneMerge(toWrap, this, stopCollectingMergeResults, trigger, mergingSegmentInfos, mergeFinished))), trigger, UNBOUNDED_MAX_MERGE_SEGMENTS);
         if (pointInTimeMerges != null)
@@ -4201,7 +4201,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                         // that merge is broken we need to clean up after it - it's fine we still have the
                         // IW lock to do this
                         bool removed = pendingMerges.Remove(merge);
-                        if (!(removed))
+                        if (Asserts.Enabled && !(removed))
                             throw new InvalidOperationException("merge should be pending but isn't: " + merge.SegString());
                         try
                         {
@@ -4226,7 +4226,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         internal readonly AtomicBoolean onlyOnce = new AtomicBoolean(false);
         public override void MergeFinished(bool committed, bool segmentDropped)
         {
-            if (!(ThreadingUtils.HoldsLock(this.pclass)))
+            if (Asserts.Enabled && !(ThreadingUtils.HoldsLock(this.pclass)))
                 throw new InvalidOperationException("Thread.HoldsLock(this)");
             // includedInCommit will be set (above, by our caller) to false if the
             // allowed max wall clock
@@ -4236,7 +4236,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             if (segmentDropped == false && committed && stopCollectingMergeResults() == false && EveryOutputKept())
             {
                 // make sure onMergeComplete really was called:
-                if (!(origInfos.IsEmpty() == false))
+                if (Asserts.Enabled && !(origInfos.IsEmpty() == false))
                     throw new InvalidOperationException("origInfos.IsEmpty()==false");
                 if (this.pclass.infoStream.IsEnabled("IW"))
                 {
@@ -4305,7 +4305,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         /// </summary>
         private bool EveryOutputKept()
         {
-            if (!(ThreadingUtils.HoldsLock(this.pclass)))
+            if (Asserts.Enabled && !(ThreadingUtils.HoldsLock(this.pclass)))
                 throw new InvalidOperationException("Thread.HoldsLock(this)");
             foreach (SegmentCommitInfo @out in GetMergeInfos())
             {
@@ -4320,7 +4320,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
         internal override void OnMergeComplete()
         {
-            if (!(ThreadingUtils.HoldsLock(this.pclass)))
+            if (Asserts.Enabled && !(ThreadingUtils.HoldsLock(this.pclass)))
                 throw new InvalidOperationException("Thread.HoldsLock(this)");
             if (stopCollectingMergeResults() == false && IsAborted() == false)
             {
@@ -4392,7 +4392,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// <param name = "writeDeletes">if <code>true</code> if deletes should be written to disk too.</param>
     private void WriteReaderPool(bool writeDeletes)
     {
-        if (!(ThreadingUtils.HoldsLock(this)))
+        if (Asserts.Enabled && !(ThreadingUtils.HoldsLock(this)))
             throw new InvalidOperationException("Thread.HoldsLock(this)");
         if (writeDeletes)
         {
@@ -4646,7 +4646,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 }
                 else
                 {
-                    if (!(filesToCommit == null))
+                    if (Asserts.Enabled && !(filesToCommit == null))
                         throw new InvalidOperationException("filesToCommit==null");
                     if (infoStream.IsEnabled("IW"))
                     {
@@ -4749,7 +4749,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 }
                 finally
                 {
-                    if (!(ThreadingUtils.HoldsLock(fullFlushLock)))
+                    if (Asserts.Enabled && !(ThreadingUtils.HoldsLock(fullFlushLock)))
                         throw new InvalidOperationException("Thread.HoldsLock(fullFlushLock)");
                     docWriter.FinishFullFlush(flushSuccess);
                     ProcessEvents(false);
@@ -4788,7 +4788,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
     private void ApplyAllDeletesAndUpdates()
     {
-        if (!(ThreadingUtils.HoldsLock(this) == false))
+        if (Asserts.Enabled && !(ThreadingUtils.HoldsLock(this) == false))
             throw new InvalidOperationException("Thread.HoldsLock(this)==false");
         flushDeletesCount.IncrementAndGet();
         if (infoStream.IsEnabled("IW"))
@@ -4863,7 +4863,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             ReadersAndUpdates mergedDeletesAndUpdates = GetPooledInstance(target, true);
             int numDeletesBefore = mergedDeletesAndUpdates.GetDelCount();
             // field -> delGen -> dv field updates
-            if (!(sourceSegments.Count == docMaps.Length))
+            if (Asserts.Enabled && !(sourceSegments.Count == docMaps.Length))
                 throw new InvalidOperationException("sourceSegments.Count==docMaps.length");
             for (int i = 0; i < sourceSegments.Count; i++)
             {
@@ -4873,7 +4873,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 ReadersAndUpdates rld = GetPooledInstance(info, false);
                 // We hold a ref, from when we opened the readers during mergeInit, so it better still be in
                 // the pool:
-                if (!(rld != null))
+                if (Asserts.Enabled && !(rld != null))
                     throw new InvalidOperationException("seg=" + info.info.name);
                 MergeState.DocMap segDocMap = docMaps[i];
                 CarryOverHardDeletes(mergedDeletesAndUpdates, maxDoc, merge.GetMergeReader()[i].hardLiveDocs, rld.GetHardLiveDocs(), segDocMap);
@@ -5005,7 +5005,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                     if (fi != null)
                     {
                         AddDiskDiffToPacket(fi, baseline, current, segDocMap, diskDelGen, mergedMaxDoc, byGen);
-                        if (!(byGen.ContainsKey(diskDelGen) == false || diskDelGen > minGen))
+                        if (Asserts.Enabled && !(byGen.ContainsKey(diskDelGen) == false || diskDelGen > minGen))
                             throw new InvalidOperationException("diskDelGen " + diskDelGen + " <= minGen " + minGen);
                     }
 
@@ -5227,11 +5227,11 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         {
             // If we had deletions on starting the merge we must
             // still have deletions now:
-            if (!(currentHardLiveDocs != null))
+            if (Asserts.Enabled && !(currentHardLiveDocs != null))
                 throw new InvalidOperationException("currentHardLiveDocs!=null");
-            if (!(prevHardLiveDocs.Length() == maxDoc))
+            if (Asserts.Enabled && !(prevHardLiveDocs.Length() == maxDoc))
                 throw new InvalidOperationException("prevHardLiveDocs.Length()==maxDoc");
-            if (!(currentHardLiveDocs.Length() == maxDoc))
+            if (Asserts.Enabled && !(currentHardLiveDocs.Length() == maxDoc))
                 throw new InvalidOperationException("currentHardLiveDocs.Length()==maxDoc");
             // There were deletes on this segment when the merge
             // started.  The merge has collapsed away those
@@ -5254,7 +5254,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                     if (prevHardLiveDocs[j] == false)
                     {
                         // if the document was deleted before, it better still be deleted!
-                        if (!(currentHardLiveDocs[j] == false))
+                        if (Asserts.Enabled && !(currentHardLiveDocs[j] == false))
                             throw new InvalidOperationException("currentHardLiveDocs[j]==false");
                     }
                     else if (carryOverDelete(j))
@@ -5267,7 +5267,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         }
         else if (currentHardLiveDocs != null)
         {
-            if (!(currentHardLiveDocs.Length() == maxDoc))
+            if (Asserts.Enabled && !(currentHardLiveDocs.Length() == maxDoc))
                 throw new InvalidOperationException("currentHardLiveDocs.Length()==maxDoc");
             // This segment had no deletes before but now it
             // does:
@@ -5314,7 +5314,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 infoStream.Message("IW", "commitMerge: " + SegString(merge.segments) + " index=" + SegString());
             }
 
-            if (!(merge.registerDone))
+            if (Asserts.Enabled && !(merge.registerDone))
                 throw new InvalidOperationException("merge.registerDone");
             // If merge was explicitly aborted, or, if rollback() or
             // rollbackTransaction() had been called since our merge
@@ -5354,7 +5354,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             for (int output = 0; output < outputs.Count; output++)
             {
                 SegmentCommitInfo info = outputs[output];
-                if (!(!segmentInfos.Contains(info)))
+                if (Asserts.Enabled && !(!segmentInfos.Contains(info)))
                     throw new InvalidOperationException("!segmentInfos.Contains(info)");
                 ReadersAndUpdates mergedUpdates = info.info.MaxDoc() == 0 ? null : CommitMergedDeletesAndUpdates(merge, info, docMapsPerOutput[output]);
                 bool allDeleted = merge.segments.Count == 0 || info.info.MaxDoc() == 0 || (mergedUpdates != null && IsFullyDeleted(mergedUpdates));
@@ -5365,9 +5365,9 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 }
                 // If we merged no segments then we better be dropping
                 // the new segment:
-                if (!(merge.segments.Count > 0 || allDeleted))
+                if (Asserts.Enabled && !(merge.segments.Count > 0 || allDeleted))
                     throw new InvalidOperationException("merge.segments.Size()>0||allDeleted");
-                if (!(info.info.MaxDoc() != 0 || allDeleted))
+                if (Asserts.Enabled && !(info.info.MaxDoc() != 0 || allDeleted))
                     throw new InvalidOperationException("info.info.MaxDoc()!=0||allDeleted");
                 if (mergedUpdates != null)
                 {
@@ -5408,7 +5408,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             // the single-output path spells out separately: we never drop the docs when applying deletes to
             // a segment that is currently merging.
             int delDocCount = merge.totalMaxDoc - keptDocs;
-            if (!(delDocCount >= 0))
+            if (Asserts.Enabled && !(delDocCount >= 0))
                 throw new InvalidOperationException("totalMaxDoc=" + merge.totalMaxDoc + " kept=" + keptDocs);
             AdjustPendingNumDocs(-delDocCount);
 
@@ -5417,7 +5417,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 if (dropped[output])
                 {
                     SegmentCommitInfo info = outputs[output];
-                    if (!(!segmentInfos.Contains(info)))
+                    if (Asserts.Enabled && !(!segmentInfos.Contains(info)))
                         throw new InvalidOperationException("!segmentInfos.Contains(info)");
                     readerPool.Drop(info);
                     // Safe: these files must exist
@@ -5491,7 +5491,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         }
         else
         {
-            if (!(t != null))
+            if (Asserts.Enabled && !(t != null))
                 throw new InvalidOperationException("t!=null");
             throw IOUtils.RethrowAlways(t);
         }
@@ -5598,16 +5598,16 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// </summary>
     internal virtual void AddEstimatedBytesToMerge(MergePolicy.OneMerge merge)
     {
-        if (!(merge.estimatedMergeBytes == 0))
+        if (Asserts.Enabled && !(merge.estimatedMergeBytes == 0))
             throw new InvalidOperationException("merge.estimatedMergeBytes==0");
-        if (!(merge.totalMergeBytes == 0))
+        if (Asserts.Enabled && !(merge.totalMergeBytes == 0))
             throw new InvalidOperationException("merge.totalMergeBytes==0");
         foreach (SegmentCommitInfo info in merge.segments)
         {
             if (info.info.MaxDoc() > 0)
             {
                 int delCount = NumDeletedDocs(info);
-                if (!(delCount <= info.info.MaxDoc()))
+                if (Asserts.Enabled && !(delCount <= info.info.MaxDoc()))
                     throw new InvalidOperationException("delCount<=info.info.MaxDoc()");
                 double delRatio = ((double)(delCount)) / info.info.MaxDoc();
                 merge.estimatedMergeBytes += (long)((info.SizeInBytes() * (1.0 - delRatio)));
@@ -5630,7 +5630,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 return true;
             }
 
-            if (!(merge.segments.Count > 0))
+            if (Asserts.Enabled && !(merge.segments.Count > 0))
                 throw new InvalidOperationException("merge.segments.Count>0");
             if (merges.AreEnabled() == false)
             {
@@ -5725,7 +5725,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// </summary>
     internal void MergeInit(MergePolicy.OneMerge merge)
     {
-        if (!(ThreadingUtils.HoldsLock(this) == false))
+        if (Asserts.Enabled && !(ThreadingUtils.HoldsLock(this) == false))
             throw new InvalidOperationException("Thread.HoldsLock(this)==false");
         // Make sure any deletes that must be resolved before we commit the merge are complete:
         bufferedUpdatesStream.WaitApplyForMerge(merge.segments, this);
@@ -5750,9 +5750,9 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         lock (this)
         {
             TestPoint("startMergeInit");
-            if (!(merge.registerDone))
+            if (Asserts.Enabled && !(merge.registerDone))
                 throw new InvalidOperationException("merge.registerDone");
-            if (!(merge.maxNumSegments == UNBOUNDED_MAX_MERGE_SEGMENTS || merge.maxNumSegments > 0))
+            if (Asserts.Enabled && !(merge.maxNumSegments == UNBOUNDED_MAX_MERGE_SEGMENTS || merge.maxNumSegments > 0))
                 throw new InvalidOperationException("merge.maxNumSegments==UNBOUNDED_MAX_MERGE_SEGMENTS||merge.maxNumSegments>0");
             if (tragedy.Get() != null)
             {
@@ -5884,7 +5884,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                         SegmentReader sr = mr.reader;
                         ReadersAndUpdates rld = GetPooledInstance(sr.GetOriginalSegmentInfo(), false);
                         // We still hold a ref so it should not have been removed:
-                        if (!(rld != null))
+                        if (Asserts.Enabled && !(rld != null))
                             throw new InvalidOperationException("rld!=null");
                         if (drop)
                         {
@@ -5909,9 +5909,9 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             }
             else
             {
-                if (!(merge.GetMergeReader().IsEmpty()))
+                if (Asserts.Enabled && !(merge.GetMergeReader().IsEmpty()))
                     throw new InvalidOperationException("we are done but still have readers: " + merge.GetMergeReader());
-                if (!(suppressExceptions))
+                if (Asserts.Enabled && !(suppressExceptions))
                     throw new InvalidOperationException("can't be done and not suppressing exceptions");
             }
         }
@@ -5950,7 +5950,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         Counter count = Counter.NewCounter(false);
         Counter hardDeletes = Counter.NewCounter(false);
         CountSoftDeletes(reader, reader.GetLiveDocs(), null, count, hardDeletes);
-        if (!(count.Get() == expectedCount))
+        if (Asserts.Enabled && !(count.Get() == expectedCount))
             throw new InvalidOperationException("soft-deletes count mismatch expected: " + expectedCount + " but actual: " + count.Get());
         return true;
     }
@@ -6313,7 +6313,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                         // null and countSoftDeletes handles that.
                         Counter hardDeleteCounter = Counter.NewCounter(false);
                         CountSoftDeletes(wrapped, wrapped.GetLiveDocs(), mergeReader.hardLiveDocs, softDeleteCount, hardDeleteCounter);
-                        if (!(hardDeleteCounter.Get() == 0))
+                        if (Asserts.Enabled && !(hardDeleteCounter.Get() == 0))
                             throw new InvalidOperationException("hard-deleted documents reached an output: " + hardDeleteCounter.Get());
                     }
 
@@ -6470,9 +6470,9 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                         else
                         {
                             int carryOverSoftDeletes = reader.GetSegmentInfo().GetSoftDelCount() - wrappedReader.NumDeletedDocs();
-                            if (!(carryOverSoftDeletes >= 0))
+                            if (Asserts.Enabled && !(carryOverSoftDeletes >= 0))
                                 throw new InvalidOperationException("carry-over soft-deletes must be positive");
-                            if (!(AssertSoftDeletesCount(wrappedReader, carryOverSoftDeletes)))
+                            if (Asserts.Enabled && !(AssertSoftDeletesCount(wrappedReader, carryOverSoftDeletes)))
                                 throw new InvalidOperationException("AssertSoftDeletesCount(wrappedReader,carryOverSoftDeletes)");
                             softDeleteCount.AddAndGet(carryOverSoftDeletes);
                         }
@@ -6532,7 +6532,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                     // Since the reader was reordered, we passed a merged view to MergeState and from its
                     // perspective there is a single input segment to the merge and the
                     // SlowCompositeCodecReaderWrapper is effectively doing the merge.
-                    if (!(mergeState.docMaps.Length == 1))
+                    if (Asserts.Enabled && !(mergeState.docMaps.Length == 1))
                         throw new InvalidOperationException("Got " + mergeState.docMaps.Length + " docMaps, but expected 1");
                     MergeState.DocMap compactionDocMap = mergeState.docMaps[0];
                     docMaps = new MergeState.DocMap[reorderDocMaps.Length];
@@ -6555,7 +6555,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 merger.CleanupMerge();
             }
 
-            if (!(mergeState.segmentInfo == merge.info.info))
+            if (Asserts.Enabled && !(mergeState.segmentInfo == merge.info.info))
                 throw new InvalidOperationException("mergeState.segmentInfo==merge.info.info");
             merge.info.info.SetFiles(new HashSet<string>(dirWrapper.GetCreatedFiles()));
             Codec codec = config.GetCodec();
@@ -6584,13 +6584,13 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             {
                 // Merge would produce a 0-doc segment, so we do nothing except commit the merge to remove
                 // all the 0-doc segments that we "merged":
-                if (!(merge.info.info.MaxDoc() == 0))
+                if (Asserts.Enabled && !(merge.info.info.MaxDoc() == 0))
                     throw new InvalidOperationException("merge.info.info.MaxDoc()==0");
                 success = CommitMerge(merge, docMaps);
                 return 0;
             }
 
-            if (!(merge.info.info.MaxDoc() > 0))
+            if (Asserts.Enabled && !(merge.info.info.MaxDoc() > 0))
                 throw new InvalidOperationException("merge.info.info.MaxDoc()>0");
             merge.SetMergeInfo(merge.info);
             // So that, if we hit an exception below or in commitMerge (later), we close the
@@ -6661,7 +6661,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     {
         lock (this)
         {
-            if (!(merge.GetException() != null))
+            if (Asserts.Enabled && !(merge.GetException() != null))
                 throw new InvalidOperationException("merge.GetException()!=null");
             if (!mergeExceptions.Contains(merge) && mergeGen == merge.mergeGen)
             {
@@ -6749,7 +6749,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             // are called, deleter should know about every
             // file referenced by the current head
             // segmentInfos:
-            if (!(deleter.Exists(fileName)))
+            if (Asserts.Enabled && !(deleter.Exists(fileName)))
                 throw new InvalidOperationException("IndexFileDeleter doesn't know about file " + fileName);
         }
 
@@ -6792,7 +6792,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     private void StartCommit(SegmentInfos toSync)
     {
         TestPoint("startStartCommit");
-        if (!(pendingCommit == null))
+        if (Asserts.Enabled && !(pendingCommit == null))
             throw new InvalidOperationException("pendingCommit==null");
         if (tragedy.Get() != null)
         {
@@ -6837,7 +6837,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                     infoStream.Message("IW", "startCommit index=" + SegString(ToLiveInfos(toSync)) + " changeCount=" + changeCount);
                 }
 
-                if (!(FilesExist(toSync)))
+                if (Asserts.Enabled && !(FilesExist(toSync)))
                     throw new InvalidOperationException("FilesExist(toSync)");
             }
 
@@ -6848,9 +6848,9 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 TestPoint("midStartCommit2");
                 lock (this)
                 {
-                    if (!(pendingCommit == null))
+                    if (Asserts.Enabled && !(pendingCommit == null))
                         throw new InvalidOperationException("pendingCommit==null");
-                    if (!(segmentInfos.GetGeneration() == toSync.GetGeneration()))
+                    if (Asserts.Enabled && !(segmentInfos.GetGeneration() == toSync.GetGeneration()))
                         throw new InvalidOperationException("segmentInfos.GetGeneration()==toSync.GetGeneration()");
                     // Exception here means nothing is prepared
                     // (this method unwinds everything it did on
@@ -6968,10 +6968,10 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     {
         // This is not supposed to be tragic: IW is supposed to catch this and
         // ignore, because it means we asked the merge to abort:
-        if (!(tragedy is MergePolicy.MergeAbortedException == false))
+        if (Asserts.Enabled && !(tragedy is MergePolicy.MergeAbortedException == false))
             throw new InvalidOperationException("tragedyisMergePolicy.MergeAbortedException==false");
         // How can it be a tragedy when nothing happened?
-        if (!(tragedy != null))
+        if (Asserts.Enabled && !(tragedy != null))
             throw new InvalidOperationException("tragedy!=null");
         try
         {
@@ -7008,9 +7008,9 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     private void MaybeCloseOnTragicEvent()
     {
         // We cannot hold IW's lock here else it can lead to deadlock:
-        if (!(ThreadingUtils.HoldsLock(this) == false))
+        if (Asserts.Enabled && !(ThreadingUtils.HoldsLock(this) == false))
             throw new InvalidOperationException("Thread.HoldsLock(this)==false");
-        if (!(ThreadingUtils.HoldsLock(fullFlushLock) == false))
+        if (Asserts.Enabled && !(ThreadingUtils.HoldsLock(fullFlushLock) == false))
             throw new InvalidOperationException("Thread.HoldsLock(fullFlushLock)==false");
         // if we are already closed (e.g. called by rollback), this will be a no-op.
         if (this.tragedy.Get() != null && ShouldClose(false))
@@ -7053,7 +7053,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         if (enableTestPoints)
         {
             // don't enable unless you need them.
-            if (!(infoStream.IsEnabled("TP")))
+            if (Asserts.Enabled && !(infoStream.IsEnabled("TP")))
                 throw new InvalidOperationException("infoStream.IsEnabled(\"TP\")");
             infoStream.Message("TP", message);
         }
@@ -7225,7 +7225,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             }
             else
             {
-                if (!(newSegment.segmentInfo != null))
+                if (Asserts.Enabled && !(newSegment.segmentInfo != null))
                     throw new InvalidOperationException("newSegment.segmentInfo!=null");
                 if (infoStream.IsEnabled("IW"))
                 {
@@ -7314,7 +7314,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// </summary>
     private void ReserveDocs(long addedNumDocs)
     {
-        if (!(addedNumDocs >= 0))
+        if (Asserts.Enabled && !(addedNumDocs >= 0))
             throw new InvalidOperationException("addedNumDocs>=0");
         if (AdjustPendingNumDocs(addedNumDocs) > actualMaxDocs)
         {
@@ -7331,7 +7331,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// <exception cref = "IllegalArgumentException">if there would be too many docs</exception>
     private void TestReserveDocs(long addedNumDocs)
     {
-        if (!(addedNumDocs >= 0))
+        if (Asserts.Enabled && !(addedNumDocs >= 0))
             throw new InvalidOperationException("addedNumDocs>=0");
         if (pendingNumDocs.Get() + addedNumDocs > actualMaxDocs)
         {
@@ -7341,7 +7341,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
     private void TooManyDocs(long addedNumDocs)
     {
-        if (!(addedNumDocs >= 0))
+        if (Asserts.Enabled && !(addedNumDocs >= 0))
             throw new InvalidOperationException("addedNumDocs>=0");
         throw new ArgumentException("number of documents in the index cannot exceed " + actualMaxDocs + " (current document count is " + pendingNumDocs.Get() + "; added numDocs is " + addedNumDocs + ")");
     }
@@ -7371,7 +7371,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     private long AdjustPendingNumDocs(long numDocs)
     {
         long count = pendingNumDocs.AddAndGet(numDocs);
-        if (!(count >= 0))
+        if (Asserts.Enabled && !(count >= 0))
             throw new InvalidOperationException("pendingNumDocs is negative: " + count);
         return count;
     }
@@ -7380,7 +7380,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     {
         if (readersAndUpdates.IsFullyDeleted())
         {
-            if (!(ThreadingUtils.HoldsLock(this)))
+            if (Asserts.Enabled && !(ThreadingUtils.HoldsLock(this)))
                 throw new InvalidOperationException("Thread.HoldsLock(this)");
             return readersAndUpdates.KeepFullyDeletedSegment(config.GetMergePolicy()) == false;
         }
@@ -7413,7 +7413,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             numDeletesToMerge = info.GetDelCount();
         }
 
-        if (!(numDeletesToMerge <= info.info.MaxDoc()))
+        if (Asserts.Enabled && !(numDeletesToMerge <= info.info.MaxDoc()))
             throw new InvalidOperationException("numDeletesToMerge: " + numDeletesToMerge + " > maxDoc: " + info.info.MaxDoc());
         return numDeletesToMerge;
     }
@@ -7425,13 +7425,13 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
     private void Release(ReadersAndUpdates readersAndUpdates, bool assertLiveInfo)
     {
-        if (!(ThreadingUtils.HoldsLock(this)))
+        if (Asserts.Enabled && !(ThreadingUtils.HoldsLock(this)))
             throw new InvalidOperationException("Thread.HoldsLock(this)");
         if (readerPool.Release(readersAndUpdates, assertLiveInfo))
         {
             // if we write anything here we have to hold the lock otherwise IDF will delete files
             // underneath us
-            if (!(ThreadingUtils.HoldsLock(this)))
+            if (Asserts.Enabled && !(ThreadingUtils.HoldsLock(this)))
                 throw new InvalidOperationException("Thread.HoldsLock(this)");
             CheckpointNoSIS();
         }
@@ -7486,7 +7486,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             }
 
             long startNS = DummySystem.NanoTime();
-            if (!(updates.Any()))
+            if (Asserts.Enabled && !(updates.Any()))
                 throw new InvalidOperationException("updates.Any()");
             HashSet<SegmentCommitInfo> seenSegments = new HashSet<SegmentCommitInfo>();
             int iter = 0;
@@ -7721,7 +7721,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 {
                     totDelCount += segState.rld.GetDelCount() - segState.startDelCount;
                     int fullDelCount = segState.rld.GetDelCount();
-                    if (!(fullDelCount <= segState.rld.info.info.MaxDoc()))
+                    if (Asserts.Enabled && !(fullDelCount <= segState.rld.info.info.MaxDoc()))
                         throw new InvalidOperationException(fullDelCount + " > " + segState.rld.info.info.MaxDoc());
                     if (segState.rld.IsFullyDeleted() && GetConfig().GetMergePolicy().KeepFullyDeletedSegment((() => segState.reader)) == false)
                     {
@@ -7827,7 +7827,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 numDocs += info.info.MaxDoc() - NumDeletedDocs(info);
             }
 
-            if (!(maxDoc >= numDocs))
+            if (Asserts.Enabled && !(maxDoc >= numDocs))
                 throw new InvalidOperationException("maxDoc is less than numDocs: " + maxDoc + " < " + numDocs);
             return new DocStats(maxDoc, numDocs);
         }
@@ -7884,7 +7884,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
         public virtual void Merge(MergePolicy.OneMerge merge)
         {
-            if (!(ThreadingUtils.HoldsLock(writer) == false))
+            if (Asserts.Enabled && !(ThreadingUtils.HoldsLock(writer) == false))
                 throw new InvalidOperationException("Thread.HoldsLock(writer)==false");
             writer.Merge(merge);
         }
@@ -7904,14 +7904,14 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         }
         internal virtual bool AreEnabled()
         {
-            if (!(ThreadingUtils.HoldsLock(this.pclass)))
+            if (Asserts.Enabled && !(ThreadingUtils.HoldsLock(this.pclass)))
                 throw new InvalidOperationException("Thread.HoldsLock(this)");
             return mergesEnabled;
         }
 
         internal virtual void Disable()
         {
-            if (!(ThreadingUtils.HoldsLock(this.pclass)))
+            if (Asserts.Enabled && !(ThreadingUtils.HoldsLock(this.pclass)))
                 throw new InvalidOperationException("Thread.HoldsLock(this)");
             mergesEnabled = false;
         }
@@ -7919,7 +7919,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         internal virtual void Enable()
         {
             this.pclass.EnsureOpen();
-            if (!(ThreadingUtils.HoldsLock(this.pclass)))
+            if (Asserts.Enabled && !(ThreadingUtils.HoldsLock(this.pclass)))
                 throw new InvalidOperationException("Thread.HoldsLock(this)");
             mergesEnabled = true;
         }

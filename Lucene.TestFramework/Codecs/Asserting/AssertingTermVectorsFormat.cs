@@ -63,7 +63,7 @@ public class AssertingTermVectorsFormat : TermVectorsFormat
             this.@in = @in;
             this.maxDoc = maxDoc;
             // do a few simple checks on init
-            if (!(ToString() != null))
+            if (Asserts.Enabled && !(ToString() != null))
                 throw new InvalidOperationException("ToString()!=null");
         }
 
@@ -76,7 +76,7 @@ public class AssertingTermVectorsFormat : TermVectorsFormat
 
         public override void Prefetch(int docID)
         {
-            if (!(docID >= 0 && docID < maxDoc))
+            if (Asserts.Enabled && !(docID >= 0 && docID < maxDoc))
                 throw new InvalidOperationException("docID>=0&&docID<maxDoc");
             @in.Prefetch(docID);
         }
@@ -132,9 +132,9 @@ public class AssertingTermVectorsFormat : TermVectorsFormat
 
         public override void StartDocument(int numVectorFields)
         {
-            if (!(fieldCount == 0))
+            if (Asserts.Enabled && !(fieldCount == 0))
                 throw new InvalidOperationException("fieldCount==0");
-            if (!(docStatus != Status.STARTED))
+            if (Asserts.Enabled && !(docStatus != Status.STARTED))
                 throw new InvalidOperationException("docStatus!=Status.STARTED");
             @in.StartDocument(numVectorFields);
             docStatus = Status.STARTED;
@@ -144,9 +144,9 @@ public class AssertingTermVectorsFormat : TermVectorsFormat
 
         public override void FinishDocument()
         {
-            if (!(fieldCount == 0))
+            if (Asserts.Enabled && !(fieldCount == 0))
                 throw new InvalidOperationException("fieldCount==0");
-            if (!(docStatus == Status.STARTED))
+            if (Asserts.Enabled && !(docStatus == Status.STARTED))
                 throw new InvalidOperationException("docStatus==Status.STARTED");
             @in.FinishDocument();
             docStatus = Status.FINISHED;
@@ -154,11 +154,11 @@ public class AssertingTermVectorsFormat : TermVectorsFormat
 
         public override void StartField(FieldInfo info, int numTerms, bool positions, bool offsets, bool payloads)
         {
-            if (!(termCount == 0))
+            if (Asserts.Enabled && !(termCount == 0))
                 throw new InvalidOperationException("termCount==0");
-            if (!(docStatus == Status.STARTED))
+            if (Asserts.Enabled && !(docStatus == Status.STARTED))
                 throw new InvalidOperationException("docStatus==Status.STARTED");
-            if (!(fieldStatus != Status.STARTED))
+            if (Asserts.Enabled && !(fieldStatus != Status.STARTED))
                 throw new InvalidOperationException("fieldStatus!=Status.STARTED");
             @in.StartField(info, numTerms, positions, offsets, payloads);
             fieldStatus = Status.STARTED;
@@ -168,9 +168,9 @@ public class AssertingTermVectorsFormat : TermVectorsFormat
 
         public override void FinishField()
         {
-            if (!(termCount == 0))
+            if (Asserts.Enabled && !(termCount == 0))
                 throw new InvalidOperationException("termCount==0");
-            if (!(fieldStatus == Status.STARTED))
+            if (Asserts.Enabled && !(fieldStatus == Status.STARTED))
                 throw new InvalidOperationException("fieldStatus==Status.STARTED");
             @in.FinishField();
             fieldStatus = Status.FINISHED;
@@ -179,11 +179,11 @@ public class AssertingTermVectorsFormat : TermVectorsFormat
 
         public override void StartTerm(BytesRef term, int freq)
         {
-            if (!(docStatus == Status.STARTED))
+            if (Asserts.Enabled && !(docStatus == Status.STARTED))
                 throw new InvalidOperationException("docStatus==Status.STARTED");
-            if (!(fieldStatus == Status.STARTED))
+            if (Asserts.Enabled && !(fieldStatus == Status.STARTED))
                 throw new InvalidOperationException("fieldStatus==Status.STARTED");
-            if (!(termStatus != Status.STARTED))
+            if (Asserts.Enabled && !(termStatus != Status.STARTED))
                 throw new InvalidOperationException("termStatus!=Status.STARTED");
             @in.StartTerm(term, freq);
             termStatus = Status.STARTED;
@@ -192,13 +192,13 @@ public class AssertingTermVectorsFormat : TermVectorsFormat
 
         public override void FinishTerm()
         {
-            if (!(positionCount == 0))
+            if (Asserts.Enabled && !(positionCount == 0))
                 throw new InvalidOperationException("positionCount==0");
-            if (!(docStatus == Status.STARTED))
+            if (Asserts.Enabled && !(docStatus == Status.STARTED))
                 throw new InvalidOperationException("docStatus==Status.STARTED");
-            if (!(fieldStatus == Status.STARTED))
+            if (Asserts.Enabled && !(fieldStatus == Status.STARTED))
                 throw new InvalidOperationException("fieldStatus==Status.STARTED");
-            if (!(termStatus == Status.STARTED))
+            if (Asserts.Enabled && !(termStatus == Status.STARTED))
                 throw new InvalidOperationException("termStatus==Status.STARTED");
             @in.FinishTerm();
             termStatus = Status.FINISHED;
@@ -207,11 +207,11 @@ public class AssertingTermVectorsFormat : TermVectorsFormat
 
         public override void AddPosition(int position, int startOffset, int endOffset, BytesRef payload)
         {
-            if (!(docStatus == Status.STARTED))
+            if (Asserts.Enabled && !(docStatus == Status.STARTED))
                 throw new InvalidOperationException("docStatus==Status.STARTED");
-            if (!(fieldStatus == Status.STARTED))
+            if (Asserts.Enabled && !(fieldStatus == Status.STARTED))
                 throw new InvalidOperationException("fieldStatus==Status.STARTED");
-            if (!(termStatus == Status.STARTED))
+            if (Asserts.Enabled && !(termStatus == Status.STARTED))
                 throw new InvalidOperationException("termStatus==Status.STARTED");
             @in.AddPosition(position, startOffset, endOffset, payload);
             --positionCount;
@@ -221,7 +221,7 @@ public class AssertingTermVectorsFormat : TermVectorsFormat
         {
             // note that there's a direct concrete type check in Lucene90CompressingTermVectorsWriter
             // that this will skip
-            if (!(docStatus == Status.UNDEFINED))
+            if (Asserts.Enabled && !(docStatus == Status.UNDEFINED))
                 throw new InvalidOperationException("docStatus==Status.UNDEFINED");
             TermVectorsReader[] readers = mergeState.termVectorsReaders;
             for (int i = 0; i < readers.Length; i++)
@@ -237,13 +237,13 @@ public class AssertingTermVectorsFormat : TermVectorsFormat
 
         public override void Finish(int numDocs)
         {
-            if (!(docCount == numDocs))
+            if (Asserts.Enabled && !(docCount == numDocs))
                 throw new InvalidOperationException("docCount==numDocs");
-            if (!(docStatus == (numDocs > 0 ? Status.FINISHED : Status.UNDEFINED)))
+            if (Asserts.Enabled && !(docStatus == (numDocs > 0 ? Status.FINISHED : Status.UNDEFINED)))
                 throw new InvalidOperationException("docStatus==(numDocs>0?Status.FINISHED:Status.UNDEFINED)");
-            if (!(fieldStatus != Status.STARTED))
+            if (Asserts.Enabled && !(fieldStatus != Status.STARTED))
                 throw new InvalidOperationException("fieldStatus!=Status.STARTED");
-            if (!(termStatus != Status.STARTED))
+            if (Asserts.Enabled && !(termStatus != Status.STARTED))
                 throw new InvalidOperationException("termStatus!=Status.STARTED");
             @in.Finish(numDocs);
         }

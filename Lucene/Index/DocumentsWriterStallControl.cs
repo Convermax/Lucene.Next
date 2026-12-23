@@ -92,18 +92,18 @@ public sealed class DocumentsWriterStallControl
     private void IncWaiters()
     {
         numWaiting++;
-        if (!(waiting.Put(Thread.CurrentThread, true) == null))
+        if (Asserts.Enabled && !(waiting.Put(Thread.CurrentThread, true) == null))
             throw new InvalidOperationException("waiting.Put(Thread.CurrentThread(),true)==null");
-        if (!(numWaiting > 0))
+        if (Asserts.Enabled && !(numWaiting > 0))
             throw new InvalidOperationException("numWaiting>0");
     }
 
     private void DecrWaiters()
     {
         numWaiting--;
-        if (!(waiting.Remove(Thread.CurrentThread) != null))
+        if (Asserts.Enabled && !(waiting.Remove(Thread.CurrentThread) != null))
             throw new InvalidOperationException("waiting.Remove(Thread.CurrentThread())!=null");
-        if (!(numWaiting >= 0))
+        if (Asserts.Enabled && !(numWaiting >= 0))
             throw new InvalidOperationException("numWaiting>=0");
     }
 

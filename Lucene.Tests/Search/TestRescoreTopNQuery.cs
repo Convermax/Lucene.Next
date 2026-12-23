@@ -117,7 +117,7 @@ public class TestRescoreTopNQuery : LuceneTestCase
                 Lucene.Document.Document retrievedDoc = searcher.StoredFields().Document(scoreDoc.doc);
                 int id = retrievedDoc.GetField("id").NumericValue().IntValue();
                 float[] docVector = vectors[id];
-                if (!(docVector != null))
+                if (Asserts.Enabled && !(docVector != null))
                     throw new InvalidOperationException("Vector for id " + id + " not found");
                 float expectedScore = VECTOR_SIMILARITY_FUNCTION.Compare(targetVector, docVector);
                 DummyAssert.AssertEquals("Score does not match expected similarity for doc ord: " + scoreDoc.doc + ", id: " + id, expectedScore, scoreDoc.score, 1E-5);
@@ -204,7 +204,7 @@ public class TestRescoreTopNQuery : LuceneTestCase
                 Lucene.Document.Document retrievedDoc = searcher.StoredFields().Document(scoreDoc.doc);
                 int id = retrievedDoc.GetField("id").NumericValue().IntValue();
                 short[] docVector = vectors.GetValueOrDefault(id);
-                if (!(docVector != null))
+                if (Asserts.Enabled && !(docVector != null))
                     throw new InvalidOperationException("Vector for id " + id + " not found");
                 float expectedScore = VECTOR_SIMILARITY_FUNCTION.Compare(targetVector, docVector);
                 AssertEquals("Score does not match expected similarity for doc ord: " + scoreDoc.doc + ", id: " + id, expectedScore, scoreDoc.score, 1e-5);

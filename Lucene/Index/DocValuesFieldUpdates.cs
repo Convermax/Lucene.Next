@@ -210,7 +210,7 @@ internal abstract class DocValuesFieldUpdates : Accountable
                 int newDoc = queue.Top().DocID();
                 if (newDoc != doc)
                 {
-                    if (!(newDoc > doc))
+                    if (Asserts.Enabled && !(newDoc > doc))
                         throw new InvalidOperationException("doc=" + doc + " newDoc=" + newDoc);
                     doc = newDoc;
                     break;
@@ -469,7 +469,7 @@ internal abstract class DocValuesFieldUpdates : Accountable
                 throw new InvalidOperationException("already finished");
             }
 
-            if (!(doc < maxDoc))
+            if (Asserts.Enabled && !(doc < maxDoc))
                 throw new InvalidOperationException("doc<maxDoc");
             // TODO: if the Sorter interface changes to take long indexes, we can remove that limitation
             if (size == int.MaxValue)

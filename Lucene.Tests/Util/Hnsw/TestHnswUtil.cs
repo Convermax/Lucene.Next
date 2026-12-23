@@ -424,11 +424,11 @@ public class TestHnswUtil : LuceneTestCase
 
         public override void Seek(int level, int target)
         {
-            if (!(level >= 0 && level < nodes.Length))
+            if (Asserts.Enabled && !(level >= 0 && level < nodes.Length))
                 throw new InvalidOperationException("level>=0&&level<nodes.length");
-            if (!(target >= 0 && target < nodes[level].Length))
+            if (Asserts.Enabled && !(target >= 0 && target < nodes[level].Length))
                 throw new InvalidOperationException("target out of range: " + target + " for level " + level + "; should be less than " + nodes[level].Length);
-            if (!(nodes[level][target] != null))
+            if (Asserts.Enabled && !(nodes[level][target] != null))
                 throw new InvalidOperationException("target " + target + " not on level " + level);
             currentLevel = level;
             currentNode = target;

@@ -147,7 +147,7 @@ internal abstract class OffHeapScalarQuantizedFloatVectorValues : FloatVectorVal
             return new OffHeapScalarQuantizedFloatVectorValues.EmptyOffHeapVectorValues(dimension, similarityFunction, vectorsScorer);
         }
 
-        if (!(centroid != null))
+        if (Asserts.Enabled && !(centroid != null))
             throw new InvalidOperationException("centroid!=null");
         IndexInput bytesSlice = vectorData.Slice("scalar-quantized-float-vector-data", quantizedVectorDataOffset, quantizedVectorDataLength);
         if (configuration.IsDense())

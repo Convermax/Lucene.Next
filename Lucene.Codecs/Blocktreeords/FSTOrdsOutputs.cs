@@ -35,9 +35,9 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
     {
         protected override void Validate()
         {
-            if (!(startOrd >= 0))
+            if (Asserts.Enabled && !(startOrd >= 0))
                 throw new InvalidOperationException("startOrd=" + startOrd);
-            if (!(endOrd >= 0))
+            if (Asserts.Enabled && !(endOrd >= 0))
                 throw new InvalidOperationException("endOrd=" + endOrd);
         }
 
@@ -50,7 +50,7 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
             }
             else
             {
-                if (!(endOrd >= 0))
+                if (Asserts.Enabled && !(endOrd >= 0))
                     throw new InvalidOperationException("endOrd>=0");
                 x = -endOrd;
             }
@@ -63,9 +63,9 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
     {
         BytesRef bytes1 = output1.bytes;
         BytesRef bytes2 = output2.bytes;
-        if (!(bytes1 != null))
+        if (Asserts.Enabled && !(bytes1 != null))
             throw new InvalidOperationException("bytes1!=null");
-        if (!(bytes2 != null))
+        if (Asserts.Enabled && !(bytes2 != null))
             throw new InvalidOperationException("bytes2!=null");
         int pos1 = bytes1.offset;
         int pos2 = bytes2.offset;
@@ -107,9 +107,9 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
 
     public override Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output Subtract(Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output output, Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output inc)
     {
-        if (!(output != null))
+        if (Asserts.Enabled && !(output != null))
             throw new InvalidOperationException("output!=null");
-        if (!(inc != null))
+        if (Asserts.Enabled && !(inc != null))
             throw new InvalidOperationException("inc!=null");
         if (inc == NO_OUTPUT)
         {
@@ -118,7 +118,7 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
         }
         else
         {
-            if (!(StringHelper.StartsWith(output.bytes, inc.bytes)))
+            if (Asserts.Enabled && !(StringHelper.StartsWith(output.bytes, inc.bytes)))
                 throw new InvalidOperationException("StringHelper.StartsWith(output.bytes,inc.bytes)");
             BytesRef suffix;
             if (inc.bytes.length == output.bytes.length)
@@ -132,16 +132,16 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
             }
             else
             {
-                if (!(inc.bytes.length < output.bytes.length))
+                if (Asserts.Enabled && !(inc.bytes.length < output.bytes.length))
                     throw new InvalidOperationException("inc.length=" + inc.bytes.length + " vs output.length=" + output.bytes.length);
-                if (!(inc.bytes.length > 0))
+                if (Asserts.Enabled && !(inc.bytes.length > 0))
                     throw new InvalidOperationException("inc.bytes.length>0");
                 suffix = new BytesRef(output.bytes.bytes, output.bytes.offset + inc.bytes.length, output.bytes.length - inc.bytes.length);
             }
 
-            if (!(output.startOrd >= inc.startOrd))
+            if (Asserts.Enabled && !(output.startOrd >= inc.startOrd))
                 throw new InvalidOperationException("output.startOrd>=inc.startOrd");
-            if (!(output.endOrd >= inc.endOrd))
+            if (Asserts.Enabled && !(output.endOrd >= inc.endOrd))
                 throw new InvalidOperationException("output.endOrd>=inc.endOrd");
             return NewOutput(suffix, output.startOrd - inc.startOrd, output.endOrd - inc.endOrd);
         }
@@ -149,9 +149,9 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
 
     public override Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output Add(Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output prefix, Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output output)
     {
-        if (!(prefix != null))
+        if (Asserts.Enabled && !(prefix != null))
             throw new InvalidOperationException("prefix!=null");
-        if (!(output != null))
+        if (Asserts.Enabled && !(output != null))
             throw new InvalidOperationException("output!=null");
         if (prefix == NO_OUTPUT)
         {

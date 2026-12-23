@@ -42,7 +42,7 @@ internal sealed class DocRangeCodecReader : FilterCodecReader
     {
         this.start = start;
         this.end = end;
-        if (!(start >= 0 && end <= @in.MaxDoc() && start <= end))
+        if (Asserts.Enabled && !(start >= 0 && end <= @in.MaxDoc() && start <= end))
             throw new InvalidOperationException("bad range [" + start + "," + end + ") maxDoc=" + @in.MaxDoc());
         // An output can legitimately own no document in this reader: a key missing here makes two cuts
         // land on the same offset.

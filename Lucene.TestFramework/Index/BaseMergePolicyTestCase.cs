@@ -347,7 +347,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
         IList<SegmentCommitInfo> newInfoList = new List<SegmentCommitInfo>();
         for (int i = 0; i < infoList.Count; ++i)
         {
-            if (!(numDeletes >= 0))
+            if (Asserts.Enabled && !(numDeletes >= 0))
                 throw new InvalidOperationException("numDeletes>=0");
             SegmentCommitInfo sci = infoList[i];
             int segDeletes;
@@ -361,7 +361,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
             }
 
             int newDelCount = sci.GetDelCount() + segDeletes;
-            if (!(newDelCount <= sci.info.MaxDoc()))
+            if (Asserts.Enabled && !(newDelCount <= sci.info.MaxDoc()))
                 throw new InvalidOperationException("newDelCount<=sci.info.MaxDoc()");
             if (newDelCount < sci.info.MaxDoc())
             {
@@ -373,7 +373,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
             numDeletes -= segDeletes;
         }
 
-        if (!(numDeletes == 0))
+        if (Asserts.Enabled && !(numDeletes == 0))
             throw new InvalidOperationException("numDeletes==0");
         SegmentInfos newInfos = new SegmentInfos(Version.LATEST.major);
         newInfos.AddAll(newInfoList);

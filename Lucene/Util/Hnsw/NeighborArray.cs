@@ -54,7 +54,7 @@ public class NeighborArray
     /// </summary>
     public virtual void AddInOrder(int newNode, float newScore)
     {
-        if (!(size == sortedNodeSize))
+        if (Asserts.Enabled && !(size == sortedNodeSize))
             throw new InvalidOperationException("cannot call addInOrder after addOutOfOrder");
         if (size == maxSize)
         {
@@ -64,7 +64,7 @@ public class NeighborArray
         if (size > 0)
         {
             float previousScore = scores[size - 1];
-            if (!(((scoresDescOrder && (previousScore >= newScore)) || (scoresDescOrder == false && (previousScore <= newScore)))))
+            if (Asserts.Enabled && !(((scoresDescOrder && (previousScore >= newScore)) || (scoresDescOrder == false && (previousScore <= newScore)))))
                 throw new InvalidOperationException("Nodes are added in an incorrect order! Comparing " + newScore + " to " + IntStream.Range(0, size).MapToObj(((i) => "" + scores[i])).Collect(Collectors.Joining(", ", "[", "]")));
         }
 
@@ -138,7 +138,7 @@ public class NeighborArray
         // we're oversize, need to do diversity check and pop out the least diverse neighbour
         scorer.SetScoringOrdinal(nodeId);
         RemoveIndex(FindWorstNonDiverse(scorer));
-        if (!(size == maxSize - 1))
+        if (Asserts.Enabled && !(size == maxSize - 1))
             throw new InvalidOperationException("size==maxSize-1");
     }
 
@@ -156,7 +156,7 @@ public class NeighborArray
             return null;
         }
 
-        if (!(sortedNodeSize < size))
+        if (Asserts.Enabled && !(sortedNodeSize < size))
             throw new InvalidOperationException("sortedNodeSize<size");
         int[] uncheckedIndexes = new int[size - sortedNodeSize];
         int count = 0;
@@ -188,7 +188,7 @@ public class NeighborArray
     /// </summary>
     private int InsertSortedInternal(RandomVectorScorer scorer)
     {
-        if (!(sortedNodeSize < size))
+        if (Asserts.Enabled && !(sortedNodeSize < size))
             throw new InvalidOperationException("Call this method only when there's unsorted node");
         int tmpNode = nodes[sortedNodeSize];
         float tmpScore = scores[sortedNodeSize];
@@ -249,7 +249,7 @@ public class NeighborArray
 
     internal virtual void RemoveLast()
     {
-        if (!(size > 0))
+        if (Asserts.Enabled && !(size > 0))
             throw new InvalidOperationException("size>0");
         size--;
         sortedNodeSize = Math.Min(sortedNodeSize, size);
@@ -322,7 +322,7 @@ public class NeighborArray
     private int FindWorstNonDiverse(UpdateableRandomVectorScorer scorer)
     {
         int[] uncheckedIndexes = Sort(scorer);
-        if (!(uncheckedIndexes != null))
+        if (Asserts.Enabled && !(uncheckedIndexes != null))
             throw new InvalidOperationException("We will always have something unchecked");
         int uncheckedCursor = uncheckedIndexes.Length - 1;
         for (int i = size - 1; i > 0; i--)
@@ -368,7 +368,7 @@ public class NeighborArray
         {
             // else we just need to make sure candidate does not violate diversity with the (newly
             // inserted) unchecked nodes
-            if (!(candidateIndex > uncheckedIndexes[uncheckedCursor]))
+            if (Asserts.Enabled && !(candidateIndex > uncheckedIndexes[uncheckedCursor]))
                 throw new InvalidOperationException("candidateIndex>uncheckedIndexes[uncheckedCursor]");
             for (int i = uncheckedCursor; i >= 0; i--)
             {

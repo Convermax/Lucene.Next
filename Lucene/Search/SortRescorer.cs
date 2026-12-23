@@ -75,7 +75,7 @@ public class SortRescorer : Rescorer
 
         TopDocs rescoredDocs = collector.TopDocs();
         // set scores from the original score docs
-        if (!(hits.Length == rescoredDocs.scoreDocs.Length))
+        if (Asserts.Enabled && !(hits.Length == rescoredDocs.scoreDocs.Length))
             throw new InvalidOperationException("hits.length==rescoredDocs.scoreDocs.length");
         ScoreDoc[] rescoredDocsClone = (ScoreDoc[])rescoredDocs.scoreDocs.Clone();
         DummyArrays.Sort(rescoredDocsClone, docIdComparator);
@@ -91,7 +91,7 @@ public class SortRescorer : Rescorer
     {
         TopDocs oneHit = new TopDocs(new TotalHits(1, Relation.EQUAL_TO), new ScoreDoc[] { new ScoreDoc(docID, firstPassExplanation.GetValue().FloatValue()) });
         TopDocs hits = Rescore(searcher, oneHit, 1);
-        if (!(hits.totalHits.value == 1))
+        if (Asserts.Enabled && !(hits.totalHits.value == 1))
             throw new InvalidOperationException("hits.totalHits.Value()==1");
         IList<Explanation> subs = new List<Explanation>();
         // Add first pass:

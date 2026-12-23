@@ -134,7 +134,7 @@ public class TestKnnVectorsFormatCustomWriter : BaseKnnVectorsFormatTestCase
                 throw new ArgumentException("VectorValuesField \"" + fieldInfo.name + "\" appears more than once in this document (only one value is allowed per field)");
             }
 
-            if (!(docID > lastDocID))
+            if (Asserts.Enabled && !(docID > lastDocID))
                 throw new InvalidOperationException("docID>lastDocID");
             lastDocID = docID;
             if (size % VECTORS_PER_PAGE == 0)

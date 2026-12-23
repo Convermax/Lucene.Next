@@ -320,7 +320,7 @@ public class BufferedUpdates : Accountable
 
         internal bool Put(BytesRef key, int value)
         {
-            if (!(value >= 0))
+            if (Asserts.Enabled && !(value >= 0))
                 throw new InvalidOperationException("value>=0");
             int e = bytesRefHash.Add(key);
             if (e < 0)

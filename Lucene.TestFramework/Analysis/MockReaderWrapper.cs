@@ -41,7 +41,7 @@ public class MockReaderWrapper : System.IO.TextReader, IDisposable
     {
         excAtChar = charUpto;
         // You should only call this on init!:
-        if (!(readSoFar == 0))
+        if (Asserts.Enabled && !(readSoFar == 0))
             throw new InvalidOperationException("readSoFar==0");
     }
 
@@ -91,10 +91,10 @@ public class MockReaderWrapper : System.IO.TextReader, IDisposable
         if (excAtChar != -1)
         {
             int left = excAtChar - readSoFar;
-            if (!(left != 0))
+            if (Asserts.Enabled && !(left != 0))
                 throw new InvalidOperationException("left!=0");
             read = @in.Read(cbuf, off, Math.Min(realLen, left));
-            if (!(read != -1))
+            if (Asserts.Enabled && !(read != -1))
                 throw new InvalidOperationException("read!=-1");
             readSoFar += read;
         }

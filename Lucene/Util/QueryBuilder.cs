@@ -236,7 +236,7 @@ public class QueryBuilder
     /// <param name = "phraseSlop">slop factor for phrase/multiphrase queries</param>
     protected virtual Query CreateFieldQuery(Analyzer analyzer, BooleanClause.Occur @operator, string field, string queryText, bool quoted, int phraseSlop)
     {
-        if (!(@operator == BooleanClause.Occur.SHOULD || @operator == BooleanClause.Occur.MUST))
+        if (Asserts.Enabled && !(@operator == BooleanClause.Occur.SHOULD || @operator == BooleanClause.Occur.MUST))
             throw new InvalidOperationException("@operator==BooleanClause.Occur.SHOULD||@operator==BooleanClause.Occur.MUST");
         // Use the analyzer to get all the tokens, and then build an appropriate
         // query based on the analysis chain.
@@ -291,7 +291,7 @@ public class QueryBuilder
     /// <param name = "phraseSlop">slop factor for phrase/multiphrase queries</param>
     protected virtual Query CreateFieldQuery(TokenStream source, BooleanClause.Occur @operator, string field, bool quoted, int phraseSlop)
     {
-        if (!(@operator == BooleanClause.Occur.SHOULD || @operator == BooleanClause.Occur.MUST))
+        if (Asserts.Enabled && !(@operator == BooleanClause.Occur.SHOULD || @operator == BooleanClause.Occur.MUST))
             throw new InvalidOperationException("@operator==BooleanClause.Occur.SHOULD||@operator==BooleanClause.Occur.MUST");
         // Build an appropriate query based on the analysis chain.
         try
@@ -599,7 +599,7 @@ public class QueryBuilder
                     BoostAttribute b = s.AddAttribute<BoostAttribute>(typeof(BoostAttribute));
                     return new TermAndBoost(t.GetBytesRef(), b.GetBoost());
                 })).ToArray();
-                if (!(terms.Length > 0))
+                if (Asserts.Enabled && !(terms.Length > 0))
                     throw new InvalidOperationException("terms.length>0");
                 if (terms.Length == 1)
                 {

@@ -100,7 +100,7 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
 
     public virtual int Put(int key, int value)
     {
-        if (!(assigned < this.mask + 1))
+        if (Asserts.Enabled && !(assigned < this.mask + 1))
             throw new InvalidOperationException("assigned<mask+1");
         int mask = this.mask;
         if (((key) == 0))
@@ -189,7 +189,7 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
     /// <returns>Returns the current value associated with <code>key</code> (after changes).</returns>
     public virtual int PutOrAdd(int key, int putValue, int incrementValue)
     {
-        if (!(assigned < mask + 1))
+        if (Asserts.Enabled && !(assigned < mask + 1))
             throw new InvalidOperationException("assigned<mask+1");
         int keyIndex = IndexOf(key);
         if (IndexExists(keyIndex))
@@ -359,25 +359,25 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
 
     public virtual bool IndexExists(int index)
     {
-        if (!(index < 0 || index <= mask || (index == mask + 1 && hasEmptyKey)))
+        if (Asserts.Enabled && !(index < 0 || index <= mask || (index == mask + 1 && hasEmptyKey)))
             throw new InvalidOperationException("index<0||index<=mask||(index==mask+1&&hasEmptyKey)");
         return index >= 0;
     }
 
     public virtual int IndexGet(int index)
     {
-        if (!(index >= 0))
+        if (Asserts.Enabled && !(index >= 0))
             throw new InvalidOperationException("The index must point at an existing key.");
-        if (!(index <= mask || (index == mask + 1 && hasEmptyKey)))
+        if (Asserts.Enabled && !(index <= mask || (index == mask + 1 && hasEmptyKey)))
             throw new InvalidOperationException("index<=mask||(index==mask+1&&hasEmptyKey)");
         return values[index];
     }
 
     public virtual int IndexReplace(int index, int newValue)
     {
-        if (!(index >= 0))
+        if (Asserts.Enabled && !(index >= 0))
             throw new InvalidOperationException("The index must point at an existing key.");
-        if (!(index <= mask || (index == mask + 1 && hasEmptyKey)))
+        if (Asserts.Enabled && !(index <= mask || (index == mask + 1 && hasEmptyKey)))
             throw new InvalidOperationException("index<=mask||(index==mask+1&&hasEmptyKey)");
         int previousValue = values[index];
         values[index] = newValue;
@@ -386,19 +386,19 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
 
     public virtual void IndexInsert(int index, int key, int value)
     {
-        if (!(index < 0))
+        if (Asserts.Enabled && !(index < 0))
             throw new InvalidOperationException("The index must not point at an existing key.");
         index = ~index;
         if (((key) == 0))
         {
-            if (!(index == mask + 1))
+            if (Asserts.Enabled && !(index == mask + 1))
                 throw new InvalidOperationException("index==mask+1");
             values[index] = value;
             hasEmptyKey = true;
         }
         else
         {
-            if (!(((keys[index]) == 0)))
+            if (Asserts.Enabled && !(((keys[index]) == 0)))
                 throw new InvalidOperationException("((keys[index])==0)");
             if (assigned == resizeAt)
             {
@@ -416,14 +416,14 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
 
     public virtual int IndexRemove(int index)
     {
-        if (!(index >= 0))
+        if (Asserts.Enabled && !(index >= 0))
             throw new InvalidOperationException("The index must point at an existing key.");
-        if (!(index <= mask || (index == mask + 1 && hasEmptyKey)))
+        if (Asserts.Enabled && !(index <= mask || (index == mask + 1 && hasEmptyKey)))
             throw new InvalidOperationException("index<=mask||(index==mask+1&&hasEmptyKey)");
         int previousValue = values[index];
         if (index > mask)
         {
-            if (!(index == mask + 1))
+            if (Asserts.Enabled && !(index == mask + 1))
                 throw new InvalidOperationException("index==mask+1");
             hasEmptyKey = false;
             values[index] = 0;
@@ -837,7 +837,7 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
     protected virtual int HashKey(int key)
     {
         // Handled as a special case (empty slot marker).
-        if (!(!((key) == 0)))
+        if (Asserts.Enabled && !(!((key) == 0)))
             throw new InvalidOperationException("!((key)==0)");
         return BitMixer.MixPhi(key);
     }
@@ -857,7 +857,7 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
     /// </summary>
     protected virtual void Rehash(int[] fromKeys, int[] fromValues)
     {
-        if (!(fromKeys.Length == fromValues.Length && CheckPowerOfTwo(fromKeys.Length - 1)))
+        if (Asserts.Enabled && !(fromKeys.Length == fromValues.Length && CheckPowerOfTwo(fromKeys.Length - 1)))
             throw new InvalidOperationException("fromKeys.length==fromValues.length&&CheckPowerOfTwo(fromKeys.length-1)");
         // Rehash all stored key/value pairs into the new buffers.
         int[] keys = this.keys;
@@ -890,7 +890,7 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
     /// </summary>
     protected virtual void AllocateBuffers(int arraySize)
     {
-        if (!(Integer.BitCount(arraySize) == 1))
+        if (Asserts.Enabled && !(Integer.BitCount(arraySize) == 1))
             throw new InvalidOperationException("Integer.BitCount(arraySize)==1");
         // Ensure no change is done if we hit an OOM.
         int[] prevKeys = this.keys;
@@ -922,13 +922,13 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
     /// </summary>
     protected virtual void AllocateThenInsertThenRehash(int slot, int pendingKey, int pendingValue)
     {
-        if (!(assigned == resizeAt && ((keys[slot]) == 0) && !((pendingKey) == 0)))
+        if (Asserts.Enabled && !(assigned == resizeAt && ((keys[slot]) == 0) && !((pendingKey) == 0)))
             throw new InvalidOperationException("assigned==resizeAt&&((keys[slot])==0)&&!((pendingKey)==0)");
         // Try to allocate new buffers first. If we OOM, we leave in a consistent state.
         int[] prevKeys = this.keys;
         int[] prevValues = this.values;
         AllocateBuffers(NextBufferSize(mask + 1, Size(), loadFactor));
-        if (!(this.keys.Length > prevKeys.Length))
+        if (Asserts.Enabled && !(this.keys.Length > prevKeys.Length))
             throw new InvalidOperationException("this.keys.length>prevKeys.length");
         // We have succeeded at allocating new data so insert the pending key/value at
         // the free slot in the old arrays before rehashing.

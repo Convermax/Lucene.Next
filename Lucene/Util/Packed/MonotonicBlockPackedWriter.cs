@@ -35,14 +35,14 @@ public sealed class MonotonicBlockPackedWriter : AbstractBlockPackedWriter
 
     public override void Add(long l)
     {
-        if (!(l >= 0))
+        if (Asserts.Enabled && !(l >= 0))
             throw new InvalidOperationException("l>=0");
         base.Add(l);
     }
 
     protected override void Flush()
     {
-        if (!(off > 0))
+        if (Asserts.Enabled && !(off > 0))
             throw new InvalidOperationException("off>0");
         float avg = off == 1 ? 0F : (float)((values[off - 1] - values[0])) / (off - 1);
         long min = values[0];

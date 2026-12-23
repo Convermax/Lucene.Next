@@ -42,7 +42,7 @@ The namespace `J2N` holds both our stand-ins and the NuGet package J2N, and they
 | --- | --- | --- |
 | `catch (Error e)`, `e instanceof Error` | `catch (Exception e)`, `e is Exception`: every failure becomes a fatal one | `catch (Exception e) when (e.IsBad())`, `e.IsBad()` |
 | `catch (Throwable t) { ...; throw t; }` | `throw t;`, which resets the stack trace | `throw;` |
-| `assert cond : msg;` | `Trace.Fail`, which ends the process, or `Debug.Fail`, which does nothing in Release | `throw new InvalidOperationException(msg)`: run `throw-asserts.py` |
+| `assert cond : msg;` | `Trace.Fail`, which ends the process, `Debug.Fail`, which does nothing in Release, or a check that always runs: one that looks at a whole block in every step made phrases three times slower | `if (Asserts.Enabled && !(cond)) throw new InvalidOperationException(msg);`. A loop that only feeds an assert needs the switch too. On `main`, without the switch: run `throw-asserts.py` |
 | `future.get()` | `Task.Result` or `Wait`, which wrap the failure in an `AggregateException` no translated `catch` expects | The exception Java names: `ExecutionException`, `TimeoutException` |
 | `catch (IOException e)` for a refused access | The same. .NET throws `UnauthorizedAccessException`, which is not an `IOException` | Every file operation goes through `Files` or `FileChannel`: they throw `AccessDeniedException` and the other types Java has |
 | `catch (NumberFormatException e)`, and other exceptions of the JDK | The stand-in of that name, which nothing throws | What .NET throws there: `FormatException` or `OverflowException`, `DecoderFallbackException`. `find-translator-defects.py` lists what is left |
@@ -121,7 +121,8 @@ Known to do less, and accepted:
 
 ## Different on purpose
 
-- A failed assert throws `InvalidOperationException` in every configuration. Its message is the condition without spaces, such as `lastField==null||lastField.CompareTo(field)<0`: that is how to recognise one in a log.
+- Asserts run where the program sets the switch `Lucene.Asserts`, which is to us what `-ea` is to Java: `Directory.Build.props` sets it for the tests and the check programs. The JIT drops the checks when it is off. To look for a fault in a running program, set it in its `runtimeconfig.template.json`, `"configProperties": { "Lucene.Asserts": true }`. On `main` asserts always run.
+- A failed assert throws `InvalidOperationException`. Its message is the condition without spaces, such as `lastField==null||lastField.CompareTo(field)<0`: that is how to recognise one in a log.
 - `IsBad()` names the exceptions that stand for Java's `Error`: out of memory, broken type loading and the stand-ins `LinkageError`, `UnknownError` and `ServiceConfigurationError`. Only these close an `IndexWriter` for good.
 - Float vector similarity uses `System.Numerics.Vector` (`Lucene/Internal/Vectorization/Simd*.cs`) in place of Java's Panama classes. Byte vectors use the scalar code.
 - `main` labels its indexes 10.1.0 (`Version.LATEST`), where its Java says 11.0.0. The indexes in use carry that label, so it stays. The port says 11.0.0.

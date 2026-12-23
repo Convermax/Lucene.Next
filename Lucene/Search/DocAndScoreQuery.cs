@@ -98,7 +98,7 @@ public class DocAndScoreQuery : Query
     public static Query CreateDocAndScoreQuery(IndexReader reader, TopDocs topK, int reentryCount, NoMatchExplainer noMatchExplainer)
     {
         int len = topK.scoreDocs.Length;
-        if (!(len > 0))
+        if (Asserts.Enabled && !(len > 0))
             throw new InvalidOperationException("len>0");
         float maxScore = topK.scoreDocs[0].score;
         DummyArrays.Sort(topK.scoreDocs, Comparator.ComparingInt<ScoreDoc>(((a) => a.doc)));

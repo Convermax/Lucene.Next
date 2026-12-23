@@ -26,12 +26,12 @@ internal class Lev1TParametricDescription : Lucene.Util.Automaton.LevenshteinAut
     internal override int Transition(int absState, int position, int vector)
     {
         // null absState should never be passed in
-        if (!(absState != -1))
+        if (Asserts.Enabled && !(absState != -1))
             throw new InvalidOperationException("absState!=-1");
         // decode absState -> state, offset
         int state = absState / (w + 1);
         int offset = absState % (w + 1);
-        if (!(offset >= 0))
+        if (Asserts.Enabled && !(offset >= 0))
             throw new InvalidOperationException("offset>=0");
         if (position == w)
         {

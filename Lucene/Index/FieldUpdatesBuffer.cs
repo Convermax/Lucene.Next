@@ -118,7 +118,7 @@ internal sealed class FieldUpdatesBuffer
 
     internal long GetMaxNumeric()
     {
-        if (!(isNumeric))
+        if (Asserts.Enabled && !(isNumeric))
             throw new InvalidOperationException("isNumeric");
         if (minNumeric == long.MaxValue && maxNumeric == long.MinValue)
         {
@@ -131,7 +131,7 @@ internal sealed class FieldUpdatesBuffer
 
     internal long GetMinNumeric()
     {
-        if (!(isNumeric))
+        if (Asserts.Enabled && !(isNumeric))
             throw new InvalidOperationException("isNumeric");
         if (minNumeric == long.MaxValue && maxNumeric == long.MinValue)
         {
@@ -144,7 +144,7 @@ internal sealed class FieldUpdatesBuffer
 
     internal void Add(string field, int docUpTo, int ord, bool hasValue)
     {
-        if (!(finished == false))
+        if (Asserts.Enabled && !(finished == false))
             throw new InvalidOperationException("buffer was finished already");
         if (fields[0].Equals(field) == false || fields.Length != 1)
         {
@@ -210,7 +210,7 @@ internal sealed class FieldUpdatesBuffer
 
     internal void AddUpdate(Term term, long value, int docUpTo)
     {
-        if (!(isNumeric))
+        if (Asserts.Enabled && !(isNumeric))
             throw new InvalidOperationException("isNumeric");
         int ord = Append(term);
         string field = term.field;
@@ -243,7 +243,7 @@ internal sealed class FieldUpdatesBuffer
 
     internal void AddUpdate(Term term, BytesRef value, int docUpTo)
     {
-        if (!(isNumeric == false))
+        if (Asserts.Enabled && !(isNumeric == false))
             throw new InvalidOperationException("isNumeric==false");
         int ord = Append(term);
         byteValues.Append(value);
@@ -268,7 +268,7 @@ internal sealed class FieldUpdatesBuffer
         if (sortedTerms)
         {
             termSortState = termValues.Sort(BytesRefComparator.NATURAL, true);
-            if (!(AssertTermAndDocInOrder()))
+            if (Asserts.Enabled && !(AssertTermAndDocInOrder()))
                 throw new InvalidOperationException("AssertTermAndDocInOrder()");
             bytesUsed.AddAndGet(termSortState.RamBytesUsed());
         }
@@ -287,9 +287,9 @@ internal sealed class FieldUpdatesBuffer
                 if (last != null)
                 {
                     int cmp = current.CompareTo(last);
-                    if (!(cmp >= 0))
+                    if (Asserts.Enabled && !(cmp >= 0))
                         throw new InvalidOperationException("term in reverse order");
-                    if (!(cmp != 0 || docsUpTo[GetArrayIndex(docsUpTo.Length, lastOrd)] <= docsUpTo[GetArrayIndex(docsUpTo.Length, iterator.Ord())]))
+                    if (Asserts.Enabled && !(cmp != 0 || docsUpTo[GetArrayIndex(docsUpTo.Length, lastOrd)] <= docsUpTo[GetArrayIndex(docsUpTo.Length, iterator.Ord())]))
                         throw new InvalidOperationException("doc id in reverse order");
                 }
 
@@ -299,7 +299,7 @@ internal sealed class FieldUpdatesBuffer
         }
         catch (System.IO.IOException e)
         {
-            if (!(false))
+            if (Asserts.Enabled && !(false))
                 throw new InvalidOperationException(e.GetMessage());
         }
 
@@ -318,7 +318,7 @@ internal sealed class FieldUpdatesBuffer
 
     internal bool IsNumeric()
     {
-        if (!(isNumeric || byteValues != null))
+        if (Asserts.Enabled && !(isNumeric || byteValues != null))
             throw new InvalidOperationException("isNumeric||byteValues!=null");
         return isNumeric;
     }
@@ -481,7 +481,7 @@ internal sealed class FieldUpdatesBuffer
 
     private static int GetArrayIndex(int arrayLength, int index)
     {
-        if (!(arrayLength == 1 || arrayLength > index))
+        if (Asserts.Enabled && !(arrayLength == 1 || arrayLength > index))
             throw new InvalidOperationException("illegal array index length: " + arrayLength + " index: " + index);
         return Math.Min(arrayLength - 1, index);
     }

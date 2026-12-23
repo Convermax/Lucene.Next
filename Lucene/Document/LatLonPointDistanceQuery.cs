@@ -126,7 +126,7 @@ internal sealed class LatLonPointDistanceQuery : Query
                 cost = values.EstimateDocCount(visitor);
             }
 
-            if (!(cost >= 0))
+            if (Asserts.Enabled && !(cost >= 0))
                 throw new InvalidOperationException("cost>=0");
             return cost;
         }

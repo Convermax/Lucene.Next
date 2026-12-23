@@ -36,7 +36,7 @@ public class TestRuleRestoreSystemProperties : TestRuleAdapter
     protected override void Before()
     {
         base.Before();
-        if (!(restore.IsEmpty()))
+        if (Asserts.Enabled && !(restore.IsEmpty()))
             throw new InvalidOperationException("restore.IsEmpty()");
         foreach (string key in propertyNames)
         {

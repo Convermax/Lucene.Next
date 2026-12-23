@@ -81,7 +81,7 @@ public sealed class SpanWithinQuery : SpanContainQuery
             internal override bool TwoPhaseCurrentDocMatches()
             {
                 oneExhaustedInCurrentDoc = false;
-                if (!(littleSpans.StartPosition() == -1))
+                if (Asserts.Enabled && !(littleSpans.StartPosition() == -1))
                     throw new InvalidOperationException("littleSpans.StartPosition()==-1");
                 while (littleSpans.NextStartPosition() != NO_MORE_POSITIONS)
                 {

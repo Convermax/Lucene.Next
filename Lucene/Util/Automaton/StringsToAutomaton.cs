@@ -119,7 +119,7 @@ internal sealed class StringsToAutomaton
         /// </summary>
         internal State NewState(int label)
         {
-            if (!(DummyArrays.BinarySearch(labels, label) < 0))
+            if (Asserts.Enabled && !(DummyArrays.BinarySearch(labels, label) < 0))
                 throw new InvalidOperationException("State already has transition labeled: " + label);
             labels = ArrayUtil.GrowExact(labels, labels.Length + 1);
             states = ArrayUtil.GrowExact(states, states.Length + 1);
@@ -132,7 +132,7 @@ internal sealed class StringsToAutomaton
         /// </summary>
         internal State LastChild()
         {
-            if (!(HasChildren()))
+            if (Asserts.Enabled && !(HasChildren()))
                 throw new InvalidOperationException("No outgoing transitions.");
             return states[states.Length - 1];
         }
@@ -149,7 +149,7 @@ internal sealed class StringsToAutomaton
                 s = states[index];
             }
 
-            if (!(s == GetState(label)))
+            if (Asserts.Enabled && !(s == GetState(label)))
                 throw new InvalidOperationException("s==GetState(label)");
             return s;
         }
@@ -159,7 +159,7 @@ internal sealed class StringsToAutomaton
         /// </summary>
         internal void ReplaceLastChild(State state)
         {
-            if (!(HasChildren()))
+            if (Asserts.Enabled && !(HasChildren()))
                 throw new InvalidOperationException("No outgoing transitions.");
             states[states.Length - 1] = state;
         }
@@ -295,7 +295,7 @@ internal sealed class StringsToAutomaton
             throw new ArgumentException("This builder doesn't allow terms that are larger than " + Automata.MAX_STRING_UNION_TERM_LENGTH + " UTF-8 bytes, got " + current);
         }
 
-        if (!(stateRegistry != null))
+        if (Asserts.Enabled && !(stateRegistry != null))
             throw new InvalidOperationException("Automaton already built.");
         if (previous != null && previous.Get().CompareTo(current) > 0)
         {

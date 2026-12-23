@@ -53,9 +53,9 @@ public sealed class CharacterUtils
     /// <param name = "limit">the max char in the buffer to lower case</param>
     public static void ToLowerCase(char[] buffer, int offset, int limit)
     {
-        if (!(buffer.Length >= limit))
+        if (Asserts.Enabled && !(buffer.Length >= limit))
             throw new InvalidOperationException("buffer.length>=limit");
-        if (!(0 <= offset && offset <= buffer.Length))
+        if (Asserts.Enabled && !(0 <= offset && offset <= buffer.Length))
             throw new InvalidOperationException("0<=offset&&offset<=buffer.length");
         for (int i = offset; i < limit; i++)
         {
@@ -85,9 +85,9 @@ public sealed class CharacterUtils
     /// <param name = "limit">the max char in the buffer to fold</param>
     public static void SimpleCaseFold(char[] buffer, int offset, int limit)
     {
-        if (!(buffer.Length >= limit))
+        if (Asserts.Enabled && !(buffer.Length >= limit))
             throw new InvalidOperationException("buffer.Length>=limit");
-        if (!(0 <= offset && offset <= buffer.Length))
+        if (Asserts.Enabled && !(0 <= offset && offset <= buffer.Length))
             throw new InvalidOperationException("0<=offset&&offset<=buffer.Length");
         for (int i = offset; i < limit; i++)
         {
@@ -117,9 +117,9 @@ public sealed class CharacterUtils
     /// <param name = "limit">the max char in the buffer to lower case</param>
     public static void ToUpperCase(char[] buffer, int offset, int limit)
     {
-        if (!(buffer.Length >= limit))
+        if (Asserts.Enabled && !(buffer.Length >= limit))
             throw new InvalidOperationException("buffer.length>=limit");
-        if (!(0 <= offset && offset <= buffer.Length))
+        if (Asserts.Enabled && !(0 <= offset && offset <= buffer.Length))
             throw new InvalidOperationException("0<=offset&&offset<=buffer.length");
         for (int i = offset; i < limit;)
         {
@@ -195,7 +195,7 @@ public sealed class CharacterUtils
     /// <exception cref = "IOException">if the reader throws an {@link IOException}.</exception>
     public static bool Fill(CharacterBuffer buffer, System.IO.TextReader reader, int numChars)
     {
-        if (!(buffer.buffer.Length >= 2))
+        if (Asserts.Enabled && !(buffer.buffer.Length >= 2))
             throw new InvalidOperationException("buffer.buffer.length>=2");
         if (numChars < 2 || numChars > buffer.buffer.Length)
         {

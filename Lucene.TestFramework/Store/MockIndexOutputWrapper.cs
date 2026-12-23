@@ -111,7 +111,7 @@ public class MockIndexOutputWrapper : FilterIndexOutput
         {
             using (IDisposable @out = this.@out)
             {
-                if (!(@out != null))
+                if (Asserts.Enabled && !(@out != null))
                     throw new InvalidOperationException("@out!=null");
                 dir.MaybeThrowDeterministicException();
             }

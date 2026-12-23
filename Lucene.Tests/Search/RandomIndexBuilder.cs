@@ -41,7 +41,7 @@ internal class RandomIndexBuilder
         int w = DenseConjunctionBulkScorer.WINDOW_SIZE;
         // BooleanScorer's window and the DV skip-index interval (Lucene90DocValuesFormat, private)
         // are the same size today; if this trips, add their boundaries separately.
-        if (!(BooleanScorer.SIZE == w))
+        if (Asserts.Enabled && !(BooleanScorer.SIZE == w))
             throw new InvalidOperationException(Convert.ToString(BooleanScorer.SIZE));
         return new int[] { 0, 1, w / 8, w / 4, w / 2 - 1, w / 2, w / 2 + 1, w - 1, w, w + 1, 2 * w, 2 * w + 1 };
     }

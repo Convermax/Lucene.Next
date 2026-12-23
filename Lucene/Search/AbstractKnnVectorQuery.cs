@@ -128,9 +128,9 @@ public abstract class AbstractKnnVectorQuery : Query
                 leafReaderContexts.Remove(item);
             }
 
-            if (!(leafReaderContexts.Count == tasks.Count))
+            if (Asserts.Enabled && !(leafReaderContexts.Count == tasks.Count))
                 throw new InvalidOperationException("leafReaderContexts.Count==tasks.Count");
-            if (!(perLeafResults.Count == reader.Leaves().Count))
+            if (Asserts.Enabled && !(perLeafResults.Count == reader.Leaves().Count))
                 throw new InvalidOperationException("perLeafResults.Count==reader.Leaves().Count");
             if (tasks.Count > 0)
             {
@@ -319,7 +319,7 @@ public abstract class AbstractKnnVectorQuery : Query
                 float leafProportion = context.Reader().MaxDoc() / (float)(context.parent.Reader().MaxDoc());
                 int perLeafTopK = PerLeafTopKCalculation(k, leafProportion);
                 // if we divided by zero above, leafProportion can be NaN and then this would be 0
-                if (!(perLeafTopK > 0))
+                if (Asserts.Enabled && !(perLeafTopK > 0))
                     throw new InvalidOperationException("perLeafTopK>0");
                 return @delegate.NewOptimisticCollector(visitedLimit, searchStrategy, context, perLeafTopK);
             }
@@ -444,7 +444,7 @@ public abstract class AbstractKnnVectorQuery : Query
             if (seedTopDocs.totalHits.value == 0 || scorer == null)
             {
                 // shouldn't happen - we only come here when there are results
-                if (!(false))
+                if (Asserts.Enabled && !(false))
                     throw new InvalidOperationException("false");
                 // on the other hand, it should be safe to return no results?
                 return delegateCollector;
@@ -465,7 +465,7 @@ public abstract class AbstractKnnVectorQuery : Query
             }
 
             // could lead to an infinite loop if this ever happens
-            if (!(false))
+            if (Asserts.Enabled && !(false))
                 throw new InvalidOperationException("false");
             return delegateCollector;
         }

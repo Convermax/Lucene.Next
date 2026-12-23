@@ -144,10 +144,10 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
         // We "mirror" DocValues enum values with the constants below; let's try to ensure if we add a
         // new DocValuesType while this format is
         // still used for writing, we remember to fix this encoding:
-        if (!(Enum.GetValues<DocValuesType>().Length == 6))
+        if (Asserts.Enabled && !(Enum.GetValues<DocValuesType>().Length == 6))
             throw new InvalidOperationException("DocValuesType.Values().length==6"); ;
         // still used for writing, we remember to fix this encoding:
-        if (!(Enum.GetValues<IndexOptions>().Length == 6))
+        if (Asserts.Enabled && !(Enum.GetValues<IndexOptions>().Length == 6))
             throw new InvalidOperationException("IndexOptions.Values().length==6");
     }
 

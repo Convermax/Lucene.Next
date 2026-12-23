@@ -198,7 +198,7 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
     {
         lock (this)
         {
-            if (!(original == this))
+            if (Asserts.Enabled && !(original == this))
                 throw new InvalidOperationException("original==this");
             EnsureOpen();
             if (mergeVectorData == null)
@@ -217,7 +217,7 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
     {
         lock (this)
         {
-            if (!(original == this))
+            if (Asserts.Enabled && !(original == this))
                 throw new InvalidOperationException("original==this");
             EnsureOpen();
 

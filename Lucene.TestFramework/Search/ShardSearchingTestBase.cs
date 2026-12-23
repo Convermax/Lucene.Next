@@ -125,7 +125,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
             else
             {
                 // not supported yet
-                if (!(searchAfter == null))
+                if (Asserts.Enabled && !(searchAfter == null))
                     throw new InvalidOperationException("searchAfter==null");
                 return s.LocalSearch(q, numHits, sort);
             }
@@ -194,7 +194,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
                 this.pclass = pclass;
                 this.nodeVersions = nodeVersions;
                 myNodeID = nodeID;
-                if (!(myNodeID == this.pclass.myNodeID))
+                if (Asserts.Enabled && !(myNodeID == this.pclass.myNodeID))
                     throw new InvalidOperationException("myNodeID=" + nodeID + " NodeState.this.myNodeID=" + this.myNodeID);
             }
 
@@ -241,7 +241,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
 
             public override TermStats TermStats(Term term, int docFreq, long totalTermFreq)
             {
-                if (!(term != null))
+                if (Asserts.Enabled && !(term != null))
                     throw new InvalidOperationException("term!=null");
                 long distributedDocFreq = 0;
                 long distributedTotalTermFreq = 0;
@@ -269,7 +269,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
                     distributedTotalTermFreq += nodeTotalTermFreq;
                 }
 
-                if (!(distributedDocFreq > 0))
+                if (Asserts.Enabled && !(distributedDocFreq > 0))
                     throw new InvalidOperationException("distributedDocFreq>0");
                 return new TermStats(term.Bytes(), distributedDocFreq, distributedTotalTermFreq);
             }
@@ -308,7 +308,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
                     sumTotalTermFreq += nodeSumTotalTermFreq;
                     long nodeSumDocFreq = nodeStats.sumDocFreq;
                     sumDocFreq += nodeSumDocFreq;
-                    if (!(nodeStats.maxDoc >= 0))
+                    if (Asserts.Enabled && !(nodeStats.maxDoc >= 0))
                         throw new InvalidOperationException("nodeStats.MaxDoc()>=0");
                     maxDoc += nodeStats.maxDoc;
                 }
@@ -433,7 +433,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
 
             public override TopFieldDocs Search(Query query, int numHits, Sort sort)
             {
-                if (!(sort != null))
+                if (Asserts.Enabled && !(sort != null))
                     throw new InvalidOperationException("sort!=null");
                 TopFieldDocs[] shardHits = new TopFieldDocs[nodeVersions.Length];
                 for (int nodeID = 0; nodeID < nodeVersions.Length; nodeID++)
@@ -493,7 +493,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
 
         public void InitSearcher(long[] nodeVersions)
         {
-            if (!(currentShardSearcher == null))
+            if (Asserts.Enabled && !(currentShardSearcher == null))
                 throw new InvalidOperationException("currentShardSearcher==null");
             Array.Copy(nodeVersions, 0, currentNodeVersions, 0, currentNodeVersions.Length);
             currentShardSearcher = new ShardIndexSearcher(this, (long[])currentNodeVersions.Clone(), mgr.Acquire().GetIndexReader(), myNodeID);
@@ -673,9 +673,9 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
         for (int nodeID = 0; nodeID < numNodes; nodeID++)
         {
             IndexSearcher s = nodes[nodeID].mgr.Acquire();
-            if (!(nodeVersions[nodeID] == nodes[nodeID].searchers.Record(s)))
+            if (Asserts.Enabled && !(nodeVersions[nodeID] == nodes[nodeID].searchers.Record(s)))
                 throw new InvalidOperationException("nodeVersions[nodeID]==nodes[nodeID].searchers.Record(s)");
-            if (!(s != null))
+            if (Asserts.Enabled && !(s != null))
                 throw new InvalidOperationException("s!=null");
             try
             {

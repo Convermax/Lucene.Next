@@ -34,11 +34,11 @@ public sealed class ByteSliceReader : Lucene.Store.DataInput
     public int endIndex;
     public void Init(ByteBlockPool pool, int startIndex, int endIndex)
     {
-        if (!(endIndex - startIndex >= 0))
+        if (Asserts.Enabled && !(endIndex - startIndex >= 0))
             throw new InvalidOperationException("endIndex-startIndex>=0");
-        if (!(startIndex >= 0))
+        if (Asserts.Enabled && !(startIndex >= 0))
             throw new InvalidOperationException("startIndex>=0");
-        if (!(endIndex >= 0))
+        if (Asserts.Enabled && !(endIndex >= 0))
             throw new InvalidOperationException("endIndex>=0");
         this.pool = pool;
         this.endIndex = endIndex;
@@ -59,16 +59,16 @@ public sealed class ByteSliceReader : Lucene.Store.DataInput
 
     public bool Eof()
     {
-        if (!(upto + bufferOffset <= endIndex))
+        if (Asserts.Enabled && !(upto + bufferOffset <= endIndex))
             throw new InvalidOperationException("upto+bufferOffset<=endIndex");
         return upto + bufferOffset == endIndex;
     }
 
     public override byte ReadByte()
     {
-        if (!(!Eof()))
+        if (Asserts.Enabled && !(!Eof()))
             throw new InvalidOperationException("!Eof()");
-        if (!(upto <= limit))
+        if (Asserts.Enabled && !(upto <= limit))
             throw new InvalidOperationException("upto<=limit");
         if (upto == limit)
             NextSlice();
@@ -82,7 +82,7 @@ public sealed class ByteSliceReader : Lucene.Store.DataInput
         {
             if (limit + bufferOffset == endIndex)
             {
-                if (!(endIndex - bufferOffset >= upto))
+                if (Asserts.Enabled && !(endIndex - bufferOffset >= upto))
                     throw new InvalidOperationException("endIndex-bufferOffset>=upto");
                 @out.WriteBytes(buffer, upto, limit - upto);
                 size += limit - upto;
@@ -112,7 +112,7 @@ public sealed class ByteSliceReader : Lucene.Store.DataInput
         if (nextIndex + newSize >= endIndex)
         {
             // We are advancing to the final slice
-            if (!(endIndex - nextIndex > 0))
+            if (Asserts.Enabled && !(endIndex - nextIndex > 0))
                 throw new InvalidOperationException("endIndex-nextIndex>0");
             limit = endIndex - bufferOffset;
         }

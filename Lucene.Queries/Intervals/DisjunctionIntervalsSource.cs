@@ -239,7 +239,7 @@ internal class DisjunctionIntervalsSource : IntervalsSource
 
         internal virtual int CurrentOrd()
         {
-            if (!(current != EMPTY && current != EXHAUSTED))
+            if (Asserts.Enabled && !(current != EMPTY && current != EXHAUSTED))
                 throw new InvalidOperationException("current!=EMPTY&&current!=EXHAUSTED");
             for (int i = 0; i < iterators.Count; i++)
             {

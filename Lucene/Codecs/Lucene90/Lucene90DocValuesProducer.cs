@@ -509,14 +509,14 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
     /// </summary>
     internal static long[] TransformGcdBounds(long minValue, long maxValue, long mul, long delta, int bitsPerValue)
     {
-        if (!(mul > 0))
+        if (Asserts.Enabled && !(mul > 0))
             throw new InvalidOperationException("mul>0");
         if (maxValue < delta)
         {
             return null;
         }
 
-        if (!(CanTransformGcdBounds(minValue, maxValue, delta, bitsPerValue)))
+        if (Asserts.Enabled && !(CanTransformGcdBounds(minValue, maxValue, delta, bitsPerValue)))
             throw new InvalidOperationException("CanTransformGcdBounds(minValue,maxValue,delta,bitsPerValue)");
         long encodedMin = minValue <= delta ? 0 : MathUtils.CeilDiv(minValue - delta, mul);
         long encodedMax = maxValue == long.MaxValue ? long.MaxValue : MathUtils.FloorDiv(maxValue - delta, mul);
@@ -791,7 +791,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
         public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
         {
-            if (!(offset <= doc))
+            if (Asserts.Enabled && !(offset <= doc))
                 throw new InvalidOperationException("offset<=doc");
             upTo = Math.Min(upTo, maxDoc);
             if (upTo > doc)
@@ -881,9 +881,9 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                 skipper.Advance(target);
             }
 
-            if (!(skipper.MinDocID(0) <= target && target <= skipper.MaxDocID(0)))
+            if (Asserts.Enabled && !(skipper.MinDocID(0) <= target && target <= skipper.MaxDocID(0)))
                 throw new InvalidOperationException("skipper.MinDocID(0)<=target&&target<=skipper.MaxDocID(0)");
-            if (!(skipper.MinValue(0) == skipper.MaxValue(0)))
+            if (Asserts.Enabled && !(skipper.MinValue(0) == skipper.MaxValue(0)))
                 throw new InvalidOperationException("skipper.MinValue(0)==skipper.MaxValue(0)");
         }
 
@@ -1521,7 +1521,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
         public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
         {
-            if (!(offset <= doc))
+            if (Asserts.Enabled && !(offset <= doc))
                 throw new InvalidOperationException("offset<=doc");
             upTo = Math.Min(upTo, maxDoc);
             if (upTo > doc)
@@ -1895,7 +1895,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
         public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
         {
-            if (!(offset <= doc))
+            if (Asserts.Enabled && !(offset <= doc))
                 throw new InvalidOperationException("offset<=doc");
             upTo = Math.Min(upTo, maxDoc);
             if (upTo > doc)
@@ -2220,7 +2220,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
         private BytesRef GetTermFromIndex(long index)
         {
-            if (!(index >= 0 && index <= (entry.termsDictSize - 1) >>> entry.termsDictIndexShift))
+            if (Asserts.Enabled && !(index >= 0 && index <= (entry.termsDictSize - 1) >>> entry.termsDictIndexShift))
                 throw new InvalidOperationException("index>=0&&index<=(entry.termsDictSize-1)>>>entry.termsDictIndexShift");
             long start = indexAddresses[index];
             term.length = (int)((indexAddresses[index + 1] - start));
@@ -2247,19 +2247,19 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                 }
             }
 
-            if (!(hi < 0 || GetTermFromIndex(hi).CompareTo(text) <= 0))
+            if (Asserts.Enabled && !(hi < 0 || GetTermFromIndex(hi).CompareTo(text) <= 0))
                 throw new InvalidOperationException("hi<0||GetTermFromIndex(hi).CompareTo(text)<=0");
-            if (!(hi == ((entry.termsDictSize - 1) >> entry.termsDictIndexShift) || GetTermFromIndex(hi + 1).CompareTo(text) > 0))
+            if (Asserts.Enabled && !(hi == ((entry.termsDictSize - 1) >> entry.termsDictIndexShift) || GetTermFromIndex(hi + 1).CompareTo(text) > 0))
                 throw new InvalidOperationException("hi==((entry.termsDictSize-1)>>entry.termsDictIndexShift)||GetTermFromIndex(hi+1).CompareTo(text)>0");
             // return -1 iff empty term dict
-            if (!(hi < 0 ^ entry.termsDictSize > 0))
+            if (Asserts.Enabled && !(hi < 0 ^ entry.termsDictSize > 0))
                 throw new InvalidOperationException("hi<0^entry.termsDictSize>0");
             return hi;
         }
 
         private BytesRef GetFirstTermFromBlock(long block)
         {
-            if (!(block >= 0 && block <= (entry.termsDictSize - 1) >>> Lucene.Codecs.Lucene90.Lucene90DocValuesFormat.TERMS_DICT_BLOCK_LZ4_SHIFT))
+            if (Asserts.Enabled && !(block >= 0 && block <= (entry.termsDictSize - 1) >>> Lucene.Codecs.Lucene90.Lucene90DocValuesFormat.TERMS_DICT_BLOCK_LZ4_SHIFT))
                 throw new InvalidOperationException("block>=0&&block<=(entry.termsDictSize-1)>>>TERMS_DICT_BLOCK_LZ4_SHIFT");
             long blockAddress = blockAddresses[block];
             bytes.Seek(blockAddress);
@@ -2297,12 +2297,12 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                 }
             }
 
-            if (!(blockHi < 0 || GetFirstTermFromBlock(blockHi).CompareTo(text) <= 0))
+            if (Asserts.Enabled && !(blockHi < 0 || GetFirstTermFromBlock(blockHi).CompareTo(text) <= 0))
                 throw new InvalidOperationException("blockHi<0||GetFirstTermFromBlock(blockHi).CompareTo(text)<=0");
-            if (!(blockHi == ((entry.termsDictSize - 1) >>> Lucene.Codecs.Lucene90.Lucene90DocValuesFormat.TERMS_DICT_BLOCK_LZ4_SHIFT) || GetFirstTermFromBlock(blockHi + 1).CompareTo(text) > 0))
+            if (Asserts.Enabled && !(blockHi == ((entry.termsDictSize - 1) >>> Lucene.Codecs.Lucene90.Lucene90DocValuesFormat.TERMS_DICT_BLOCK_LZ4_SHIFT) || GetFirstTermFromBlock(blockHi + 1).CompareTo(text) > 0))
                 throw new InvalidOperationException("blockHi==((entry.termsDictSize-1)>>>TERMS_DICT_BLOCK_LZ4_SHIFT)||GetFirstTermFromBlock(blockHi+1).CompareTo(text)>0");
             // read the block only if term dict is not empty
-            if (!(entry.termsDictSize > 0))
+            if (Asserts.Enabled && !(entry.termsDictSize > 0))
                 throw new InvalidOperationException("entry.termsDictSize>0");
             // reset ord and bytes to the ceiling block even if
             // text is before the first term (blockHi == -1)
@@ -2320,7 +2320,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             if (block == -2)
             {
                 // empty terms dict
-                if (!(entry.termsDictSize == 0))
+                if (Asserts.Enabled && !(entry.termsDictSize == 0))
                     throw new InvalidOperationException("entry.termsDictSize==0");
                 return SeekStatus.END;
             }
@@ -2579,7 +2579,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
         public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
         {
-            if (!(offset <= doc))
+            if (Asserts.Enabled && !(offset <= doc))
                 throw new InvalidOperationException("offset<=doc");
             upTo = Math.Min(upTo, this.pclass.maxDoc);
             if (upTo > doc)
@@ -2879,7 +2879,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
         public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
         {
-            if (!(offset <= doc))
+            if (Asserts.Enabled && !(offset <= doc))
                 throw new InvalidOperationException("offset<=doc");
             upTo = Math.Min(upTo, maxDoc);
             if (upTo > doc)
@@ -3191,12 +3191,12 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             else
             {
                 // find next interval
-                if (!(target > maxDocID[0]))
+                if (Asserts.Enabled && !(target > maxDocID[0]))
                     throw new InvalidOperationException("target " + target + " must be bigger that current interval " + maxDocID[0]);
                 while (true)
                 {
                     levels = input.ReadByte();
-                    if (!(levels <= Lucene.Codecs.Lucene90.Lucene90DocValuesFormat.SKIP_INDEX_MAX_LEVEL && levels > 0))
+                    if (Asserts.Enabled && !(levels <= Lucene.Codecs.Lucene90.Lucene90DocValuesFormat.SKIP_INDEX_MAX_LEVEL && levels > 0))
                         throw new InvalidOperationException("level out of range [" + levels + "]");
                     bool valid = true;
                     // check if current interval is competitive or we can jump to the next position

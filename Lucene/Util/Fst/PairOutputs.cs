@@ -99,7 +99,7 @@ public class PairOutputs<A, B> : Outputs<PairOutputs<A, B>.Pair<A, B>>
         else
         {
             Pair<A, B> p = new Pair<A, B>(a, b);
-            if (!(Valid(p)))
+            if (Asserts.Enabled && !(Valid(p)))
                 throw new InvalidOperationException("Valid(p)");
             return p;
         }
@@ -139,34 +139,34 @@ public class PairOutputs<A, B> : Outputs<PairOutputs<A, B>.Pair<A, B>>
 
     public override Pair<A, B> Common(Pair<A, B> pair1, Pair<A, B> pair2)
     {
-        if (!(Valid(pair1)))
+        if (Asserts.Enabled && !(Valid(pair1)))
             throw new InvalidOperationException("Valid(pair1)");
-        if (!(Valid(pair2)))
+        if (Asserts.Enabled && !(Valid(pair2)))
             throw new InvalidOperationException("Valid(pair2)");
         return NewPair(outputs1.Common(pair1.output1, pair2.output1), outputs2.Common(pair1.output2, pair2.output2));
     }
 
     public override Pair<A, B> Subtract(Pair<A, B> output, Pair<A, B> inc)
     {
-        if (!(Valid(output)))
+        if (Asserts.Enabled && !(Valid(output)))
             throw new InvalidOperationException("Valid(output)");
-        if (!(Valid(inc)))
+        if (Asserts.Enabled && !(Valid(inc)))
             throw new InvalidOperationException("Valid(inc)");
         return NewPair(outputs1.Subtract(output.output1, inc.output1), outputs2.Subtract(output.output2, inc.output2));
     }
 
     public override Pair<A, B> Add(Pair<A, B> prefix, Pair<A, B> output)
     {
-        if (!(Valid(prefix)))
+        if (Asserts.Enabled && !(Valid(prefix)))
             throw new InvalidOperationException("Valid(prefix)");
-        if (!(Valid(output)))
+        if (Asserts.Enabled && !(Valid(output)))
             throw new InvalidOperationException("Valid(output)");
         return NewPair(outputs1.Add(prefix.output1, output.output1), outputs2.Add(prefix.output2, output.output2));
     }
 
     public override void Write(Pair<A, B> output, Lucene.Store.DataOutput writer)
     {
-        if (!(Valid(output)))
+        if (Asserts.Enabled && !(Valid(output)))
             throw new InvalidOperationException("Valid(output)");
         outputs1.Write(output.output1, writer);
         outputs2.Write(output.output2, writer);
@@ -191,7 +191,7 @@ public class PairOutputs<A, B> : Outputs<PairOutputs<A, B>.Pair<A, B>>
 
     public override string OutputToString(Pair<A, B> output)
     {
-        if (!(Valid(output)))
+        if (Asserts.Enabled && !(Valid(output)))
             throw new InvalidOperationException("Valid(output)");
         return "<pair:" + outputs1.OutputToString(output.output1) + "," + outputs2.OutputToString(output.output2) + ">";
     }

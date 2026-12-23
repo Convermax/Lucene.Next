@@ -191,7 +191,7 @@ public class TestLucene104HnswScalarQuantizedVectorsFormat : BaseKnnVectorsForma
                     LeafReader r = GetOnlyLeafReader(reader);
                     FloatVectorValues vectorValues = r.GetFloatVectorValues("f");
                     KnnVectorValues.DocIndexIterator docIndexIterator = vectorValues.GetEnumerator();
-                    if (!((vectorValues.Size() == 1)))
+                    if (Asserts.Enabled && !((vectorValues.Size() == 1)))
                         throw new InvalidOperationException("(vectorValues.Count==1)");
                     while (docIndexIterator.NextDoc() != NO_MORE_DOCS)
                     {

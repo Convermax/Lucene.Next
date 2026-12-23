@@ -51,7 +51,7 @@ internal class HashContainers
 
     internal static int NextBufferSize(int arraySize, int elements, double loadFactor)
     {
-        if (!(CheckPowerOfTwo(arraySize)))
+        if (Asserts.Enabled && !(CheckPowerOfTwo(arraySize)))
             throw new InvalidOperationException("CheckPowerOfTwo(arraySize)");
         if (arraySize == MAX_HASH_ARRAY_LENGTH)
         {
@@ -63,7 +63,7 @@ internal class HashContainers
 
     internal static int ExpandAtCount(int arraySize, double loadFactor)
     {
-        if (!(CheckPowerOfTwo(arraySize)))
+        if (Asserts.Enabled && !(CheckPowerOfTwo(arraySize)))
             throw new InvalidOperationException("CheckPowerOfTwo(arraySize)");
         // Take care of hash container invariant (there has to be at least one empty slot to ensure
         // the lookup loop finds either the element or an empty slot).
@@ -73,9 +73,9 @@ internal class HashContainers
     internal static bool CheckPowerOfTwo(int arraySize)
     {
         // These are internals, we can just assert without retrying.
-        if (!(arraySize > 1))
+        if (Asserts.Enabled && !(arraySize > 1))
             throw new InvalidOperationException("arraySize>1");
-        if (!(NextHighestPowerOfTwo(arraySize) == arraySize))
+        if (Asserts.Enabled && !(NextHighestPowerOfTwo(arraySize) == arraySize))
             throw new InvalidOperationException("NextHighestPowerOfTwo(arraySize)==arraySize");
         return true;
     }

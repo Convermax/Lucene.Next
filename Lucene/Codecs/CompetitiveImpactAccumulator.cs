@@ -57,7 +57,7 @@ public sealed class CompetitiveImpactAccumulator
     {
         DummyArrays.Fill(maxFreqs, 0);
         otherFreqNormPairs.Clear();
-        if (!(AssertConsistent()))
+        if (Asserts.Enabled && !(AssertConsistent()))
             throw new InvalidOperationException("AssertConsistent()");
     }
 
@@ -77,7 +77,7 @@ public sealed class CompetitiveImpactAccumulator
             Add(new Impact(freq, norm), otherFreqNormPairs);
         }
 
-        if (!(AssertConsistent()))
+        if (Asserts.Enabled && !(AssertConsistent()))
             throw new InvalidOperationException("AssertConsistent()");
     }
 
@@ -98,7 +98,7 @@ public sealed class CompetitiveImpactAccumulator
             Add(entry, otherFreqNormPairs);
         }
 
-        if (!(AssertConsistent()))
+        if (Asserts.Enabled && !(AssertConsistent()))
             throw new InvalidOperationException("AssertConsistent()");
     }
 
@@ -112,7 +112,7 @@ public sealed class CompetitiveImpactAccumulator
         Array.Copy(otherMaxFreqs, 0, maxFreqs, 0, maxFreqs.Length);
         otherFreqNormPairs.Clear();
         otherFreqNormPairs.AddAll(acc.otherFreqNormPairs);
-        if (!(AssertConsistent()))
+        if (Asserts.Enabled && !(AssertConsistent()))
             throw new InvalidOperationException("AssertConsistent()");
     }
 
@@ -202,11 +202,11 @@ public sealed class CompetitiveImpactAccumulator
         long previousNorm = 0;
         foreach (Impact impact in otherFreqNormPairs)
         {
-            if (!(impact.norm < byte.MinValue || impact.norm > byte.MaxValue))
+            if (Asserts.Enabled && !(impact.norm < byte.MinValue || impact.norm > byte.MaxValue))
                 throw new InvalidOperationException("impact.norm<byte.MinValue||impact.norm>byte.MaxValue");
-            if (!(previousFreq < impact.freq))
+            if (Asserts.Enabled && !(previousFreq < impact.freq))
                 throw new InvalidOperationException("previousFreq<impact.freq");
-            if (!(LongUtils.CompareUnsigned(previousNorm, impact.norm) < 0))
+            if (Asserts.Enabled && !(LongUtils.CompareUnsigned(previousNorm, impact.norm) < 0))
                 throw new InvalidOperationException("Long.CompareUnsigned(previousNorm,impact.norm)<0");
             previousFreq = impact.freq;
             previousNorm = impact.norm;

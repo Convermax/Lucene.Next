@@ -58,7 +58,7 @@ public class BlockLine : Accountable
     /// </summary>
     protected virtual BlockLine Reset(TermBytes termBytes, int termStateRelativeOffset)
     {
-        if (!(termState == null))
+        if (Asserts.Enabled && !(termState == null))
             throw new InvalidOperationException("termState==null");
         this.termBytes = termBytes;
         this.termStateRelativeOffset = termStateRelativeOffset;
@@ -134,7 +134,7 @@ public class BlockLine : Accountable
         /// <param name = "termStatesOutput">The output pointing to the details region.</param>
         public virtual void WriteLineTermState(Lucene.Store.DataOutput termStatesOutput, BlockLine line, FieldInfo fieldInfo, DeltaBaseTermStateSerializer encoder)
         {
-            if (!(line.termState != null))
+            if (Asserts.Enabled && !(line.termState != null))
                 throw new InvalidOperationException("line.termState!=null");
             encoder.WriteTermState(termStatesOutput, fieldInfo, line.termState);
         }
@@ -142,7 +142,7 @@ public class BlockLine : Accountable
         protected virtual void WriteIncrementallyEncodedTerm(TermBytes termBytes, TermBytes previousTermBytes, bool isIncrementalEncodingSeed, Lucene.Store.DataOutput blockOutput)
         {
             BytesRef term = termBytes.GetTerm();
-            if (!(term.offset == 0))
+            if (Asserts.Enabled && !(term.offset == 0))
                 throw new InvalidOperationException("term.offset==0");
             if (isIncrementalEncodingSeed)
             {
@@ -159,15 +159,15 @@ public class BlockLine : Accountable
                 return;
             }
 
-            if (!(previousTermBytes != null))
+            if (Asserts.Enabled && !(previousTermBytes != null))
                 throw new InvalidOperationException("previousTermBytes!=null");
-            if (!(termBytes.GetMdpLength() >= 1))
+            if (Asserts.Enabled && !(termBytes.GetMdpLength() >= 1))
                 throw new InvalidOperationException("termBytes.GetMdpLength()>=1");
             int numMdpBits = NumBitsToEncode(previousTermBytes.GetTerm().length);
-            if (!(NumBitsToEncode(termBytes.GetMdpLength() - 1) <= numMdpBits))
+            if (Asserts.Enabled && !(NumBitsToEncode(termBytes.GetMdpLength() - 1) <= numMdpBits))
                 throw new InvalidOperationException("NumBitsToEncode(termBytes.GetMdpLength()-1)<=numMdpBits");
             long mdpAndSuffixLengths = (((long)(termBytes.GetSuffixLength())) << numMdpBits) | (termBytes.GetMdpLength() - 1L);
-            if (!(mdpAndSuffixLengths != 0))
+            if (Asserts.Enabled && !(mdpAndSuffixLengths != 0))
                 throw new InvalidOperationException("mdpAndSuffixLengths!=0");
             blockOutput.WriteVLong(mdpAndSuffixLengths);
             blockOutput.WriteBytes(term.bytes, termBytes.GetSuffixOffset(), termBytes.GetSuffixLength());
@@ -175,7 +175,7 @@ public class BlockLine : Accountable
 
         protected virtual TermBytes ReadIncrementallyEncodedTerm(Lucene.Store.DataInput blockInput, bool isIncrementalEncodingSeed, TermBytes reuse)
         {
-            if (!(currentTerm.offset == 0))
+            if (Asserts.Enabled && !(currentTerm.offset == 0))
                 throw new InvalidOperationException("currentTerm.offset==0");
             int mdpLength;
             if (isIncrementalEncodingSeed)
@@ -199,9 +199,9 @@ public class BlockLine : Accountable
                     mdpLength = (int)((mdpAndSuffixLengths & ((1 << numMdpBits) - 1))) + 1; // Get rightmost numMdpBits.
                     // Get remaining left bits.
                     int suffixLength = (int)((mdpAndSuffixLengths >>> numMdpBits));
-                    if (!(mdpLength >= 1))
+                    if (Asserts.Enabled && !(mdpLength >= 1))
                         throw new InvalidOperationException("mdpLength>=1");
-                    if (!(suffixLength >= 1))
+                    if (Asserts.Enabled && !(suffixLength >= 1))
                         throw new InvalidOperationException("suffixLength>=1");
                     ReadBytes(blockInput, currentTerm, mdpLength - 1, suffixLength);
                 }
@@ -216,7 +216,7 @@ public class BlockLine : Accountable
         /// </summary>
         protected virtual void ReadBytes(Lucene.Store.DataInput input, BytesRef bytes, int offset, int length)
         {
-            if (!(bytes.offset == 0))
+            if (Asserts.Enabled && !(bytes.offset == 0))
                 throw new InvalidOperationException("bytes.offset==0");
             bytes.length = offset + length;
             bytes.bytes = ArrayUtil.Grow(bytes.bytes, bytes.length);

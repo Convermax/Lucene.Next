@@ -182,7 +182,7 @@ public abstract class SegmentingTokenizerBase : Tokenizer
     /// </summary>
     private static int Read(System.IO.TextReader input, char[] buffer, int offset, int length)
     {
-        if (!(length >= 0))
+        if (Asserts.Enabled && !(length >= 0))
             throw new InvalidOperationException("length must not be negative: " + length);
         int remaining = length;
         while (remaining > 0)

@@ -54,7 +54,7 @@ internal sealed class OverlayNumericDocValues : NumericDocValues
 
     internal OverlayNumericDocValues(NumericDocValues[] layers)
     {
-        if (!(layers != null && layers.Length > 0))
+        if (Asserts.Enabled && !(layers != null && layers.Length > 0))
             throw new InvalidOperationException("layers!=null&&layers.Length>0");
         this.@base = layers[layers.Length - 1];
         this.deltas = new NumericDocValues[layers.Length - 1];

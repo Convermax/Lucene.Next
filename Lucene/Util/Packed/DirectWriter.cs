@@ -42,7 +42,7 @@ public sealed class DirectWriter
         int memoryBudgetInBits = ((sizeof(byte) * 8) *  PackedInts.DEFAULT_BUFFER_SIZE);
         // For every value we need 64 bits for the value and bitsPerValue for the encoded value
         int bufferSize = memoryBudgetInBits / ((sizeof(long) * 8) + bitsPerValue);
-        if (!(bufferSize > 0))
+        if (Asserts.Enabled && !(bufferSize > 0))
             throw new InvalidOperationException("bufferSize>0");
         // Round to the next multiple of 64
         bufferSize = checked((int)(bufferSize + 63)) & unchecked((int)0xFFFFFFC0);
@@ -56,9 +56,9 @@ public sealed class DirectWriter
     /// </summary>
     public void Add(long l)
     {
-        if (!(bitsPerValue == 64 || (l >= 0 && l <= PackedInts.MaxValue(bitsPerValue))))
+        if (Asserts.Enabled && !(bitsPerValue == 64 || (l >= 0 && l <= PackedInts.MaxValue(bitsPerValue))))
             throw new InvalidOperationException(Convert.ToString(bitsPerValue, CultureInfo.InvariantCulture));
-        if (!(!finished))
+        if (Asserts.Enabled && !(!finished))
             throw new InvalidOperationException("!finished");
         if (count >= numValues)
         {
@@ -163,7 +163,7 @@ public sealed class DirectWriter
             throw new InvalidOperationException("Wrong number of values added, expected: " + numValues + ", got: " + count);
         }
 
-        if (!(!finished))
+        if (Asserts.Enabled && !(!finished))
             throw new InvalidOperationException("!finished");
         Flush();
         // add padding bytes for fast io
@@ -199,10 +199,10 @@ public sealed class DirectWriter
             paddingBitsNeeded = 0;
         }
 
-        if (!(paddingBitsNeeded >= 0))
+        if (Asserts.Enabled && !(paddingBitsNeeded >= 0))
             throw new InvalidOperationException("paddingBitsNeeded>=0");
         int paddingBytesNeeded = (paddingBitsNeeded + (sizeof(byte) * 8) - 1) / (sizeof(byte) * 8);
-        if (!(paddingBytesNeeded <= 3))
+        if (Asserts.Enabled && !(paddingBytesNeeded <= 3))
             throw new InvalidOperationException("paddingBytesNeeded<=3");
         return paddingBytesNeeded;
     }

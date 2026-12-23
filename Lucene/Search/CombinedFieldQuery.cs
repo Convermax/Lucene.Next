@@ -242,7 +242,7 @@ public sealed class CombinedFieldQuery : Query, Accountable
         internal CombinedFieldWeight(CombinedFieldQuery query, IndexSearcher searcher, ScoreMode scoreMode, float boost) : base(query)
         {
             this.pclass = query;
-            if (!(scoreMode.NeedsScores()))
+            if (Asserts.Enabled && !(scoreMode.NeedsScores()))
                 throw new InvalidOperationException("scoreMode.NeedsScores()");
             this.searcher = searcher;
             long docFreq = 0;
@@ -308,7 +308,7 @@ public sealed class CombinedFieldQuery : Query, Accountable
                 int newDoc = scorer.GetEnumerator().Advance(doc);
                 if (newDoc == doc)
                 {
-                    if (!(scorer is CombinedFieldScorer))
+                    if (Asserts.Enabled && !(scorer is CombinedFieldScorer))
                         throw new InvalidOperationException("scorerisCombinedFieldScorer");
                     float freq = ((CombinedFieldScorer)(scorer)).Freq();
                     MultiNormsLeafSimScorer docScorer = new MultiNormsLeafSimScorer(simWeight, context.Reader(), this.pclass.fieldAndWeights.Values(), true);
@@ -363,7 +363,7 @@ public sealed class CombinedFieldQuery : Query, Accountable
                     Scorer scorer = new TermScorer(iterators[i], this.pclass.simWeight, null);
                     DisiWrapper w = new DisiWrapper(scorer, false, weight);
                     // needed to access term frequencies
-                    if (!(w.postingsEnum != null))
+                    if (Asserts.Enabled && !(w.postingsEnum != null))
                         throw new InvalidOperationException("w.postingsEnum!=null");
                     wrappers.Add(w);
                 }

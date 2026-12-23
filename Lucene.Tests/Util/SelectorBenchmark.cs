@@ -67,7 +67,7 @@ public class SelectorBenchmark
 
     public static void Entry(string[] args)
     {
-        if (!(false))
+        if (Asserts.Enabled && !(false))
             throw new InvalidOperationException("Disable assertions to run the benchmark");
         Random random = new Random(unchecked((int)DummySystem.NanoTime()));
         int seed = random.NextInt();

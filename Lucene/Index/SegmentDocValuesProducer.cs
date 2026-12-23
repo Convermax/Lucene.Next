@@ -162,7 +162,7 @@ internal class SegmentDocValuesProducer : DocValuesProducer
     public override NumericDocValues GetNumeric(FieldInfo field)
     {
         DocValuesProducer[] producers = dvProducersByField[field.number];
-        if (!(producers != null))
+        if (Asserts.Enabled && !(producers != null))
             throw new InvalidOperationException("producers!=null");
         if (producers.Length == 1)
         {
@@ -181,7 +181,7 @@ internal class SegmentDocValuesProducer : DocValuesProducer
     public override BinaryDocValues GetBinary(FieldInfo field)
     {
         DocValuesProducer[] producers = dvProducersByField[field.number];
-        if (!(producers != null))
+        if (Asserts.Enabled && !(producers != null))
             throw new InvalidOperationException("producers!=null");
         if (producers.Length == 1)
         {
@@ -202,7 +202,7 @@ internal class SegmentDocValuesProducer : DocValuesProducer
     private DocValuesProducer Single(FieldInfo field)
     {
         DocValuesProducer[] producers = dvProducersByField.Get(field.number);
-        if (!(producers != null && producers.Length == 1))
+        if (Asserts.Enabled && !(producers != null && producers.Length == 1))
             throw new InvalidOperationException("field is not a single-generation field: " + field.name);
         return producers[0];
     }
@@ -215,7 +215,7 @@ internal class SegmentDocValuesProducer : DocValuesProducer
     public override SortedNumericDocValues GetSortedNumeric(FieldInfo field)
     {
         DocValuesProducer[] producers = dvProducersByField.Get(field.number);
-        if (!(producers != null))
+        if (Asserts.Enabled && !(producers != null))
             throw new InvalidOperationException("producers!=null");
         if (producers.Length == 1)
         {

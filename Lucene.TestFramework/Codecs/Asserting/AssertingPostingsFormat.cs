@@ -59,7 +59,7 @@ public class AssertingPostingsFormat : PostingsFormat
         {
             this.@in = @in;
             // do a few simple checks on init
-            if (!(ToString() != null))
+            if (Asserts.Enabled && !(ToString() != null))
                 throw new InvalidOperationException("ToString()!=null");
         }
 
@@ -73,7 +73,7 @@ public class AssertingPostingsFormat : PostingsFormat
         public override IEnumerator<string> GetEnumerator()
         {
             IEnumerator<string> iterator = @in.GetEnumerator();
-            if (!(iterator != null))
+            if (Asserts.Enabled && !(iterator != null))
                 throw new InvalidOperationException("iterator!=null");
             return iterator;
         }
@@ -122,9 +122,9 @@ public class AssertingPostingsFormat : PostingsFormat
             foreach (string field in fields)
             {
                 FieldInfo fieldInfo = writeState.fieldInfos.FieldInfo(field);
-                if (!(fieldInfo != null))
+                if (Asserts.Enabled && !(fieldInfo != null))
                     throw new InvalidOperationException("fieldInfo!=null");
-                if (!(lastField == null || string.CompareOrdinal(lastField, field) < 0))
+                if (Asserts.Enabled && !(lastField == null || string.CompareOrdinal(lastField, field) < 0))
                     throw new InvalidOperationException("lastField==null||lastField.CompareTo(field)<0");
                 lastField = field;
                 Terms terms = fields.Terms(field);
@@ -133,7 +133,7 @@ public class AssertingPostingsFormat : PostingsFormat
                     continue;
                 }
 
-                if (!(terms != null))
+                if (Asserts.Enabled && !(terms != null))
                     throw new InvalidOperationException("terms!=null");
                 Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
                 BytesRefBuilder lastTerm = null;
@@ -142,9 +142,9 @@ public class AssertingPostingsFormat : PostingsFormat
                 bool hasPositions = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
                 bool hasOffsets = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
                 bool hasPayloads = terms.HasPayloads();
-                if (!(hasPositions == terms.HasPositions()))
+                if (Asserts.Enabled && !(hasPositions == terms.HasPositions()))
                     throw new InvalidOperationException("hasPositions==terms.HasPositions()");
-                if (!(hasOffsets == terms.HasOffsets()))
+                if (Asserts.Enabled && !(hasOffsets == terms.HasOffsets()))
                     throw new InvalidOperationException("hasOffsets==terms.HasOffsets()");
                 while (true)
                 {
@@ -154,7 +154,7 @@ public class AssertingPostingsFormat : PostingsFormat
                         break;
                     }
 
-                    if (!(lastTerm == null || lastTerm.Get().CompareTo(term) < 0))
+                    if (Asserts.Enabled && !(lastTerm == null || lastTerm.Get().CompareTo(term) < 0))
                         throw new InvalidOperationException("lastTerm==null||lastTerm.Get().CompareTo(term)<0");
                     if (lastTerm == null)
                     {
@@ -192,7 +192,7 @@ public class AssertingPostingsFormat : PostingsFormat
                         postingsEnum = termsEnum.Postings(postingsEnum, flags);
                     }
 
-                    if (!(postingsEnum != null))
+                    if (Asserts.Enabled && !(postingsEnum != null))
                         throw new InvalidOperationException("termsEnum=" + termsEnum + " hasPositions=" + hasPositions);
                     int lastDocID = -1;
                     while (true)
@@ -203,13 +203,13 @@ public class AssertingPostingsFormat : PostingsFormat
                             break;
                         }
 
-                        if (!(docID > lastDocID))
+                        if (Asserts.Enabled && !(docID > lastDocID))
                             throw new InvalidOperationException("docID>lastDocID");
                         lastDocID = docID;
                         if (hasFreqs)
                         {
                             int freq = postingsEnum.Freq();
-                            if (!(freq > 0))
+                            if (Asserts.Enabled && !(freq > 0))
                                 throw new InvalidOperationException("freq>0");
                             if (hasPositions)
                             {
@@ -218,18 +218,18 @@ public class AssertingPostingsFormat : PostingsFormat
                                 for (int i = 0; i < freq; i++)
                                 {
                                     int pos = postingsEnum.NextPosition();
-                                    if (!(pos >= lastPos))
+                                    if (Asserts.Enabled && !(pos >= lastPos))
                                         throw new InvalidOperationException("pos=" + pos + " vs lastPos=" + lastPos + " i=" + i + " freq=" + freq);
-                                    if (!(pos <= IndexWriter.MAX_POSITION))
+                                    if (Asserts.Enabled && !(pos <= IndexWriter.MAX_POSITION))
                                         throw new InvalidOperationException("pos=" + pos + " is > IndexWriter.MAX_POSITION=" + IndexWriter.MAX_POSITION);
                                     lastPos = pos;
                                     if (hasOffsets)
                                     {
                                         int startOffset = postingsEnum.StartOffset();
                                         int endOffset = postingsEnum.EndOffset();
-                                        if (!(endOffset >= startOffset))
+                                        if (Asserts.Enabled && !(endOffset >= startOffset))
                                             throw new InvalidOperationException("endOffset>=startOffset");
-                                        if (!(startOffset >= lastStartOffset))
+                                        if (Asserts.Enabled && !(startOffset >= lastStartOffset))
                                             throw new InvalidOperationException("startOffset>=lastStartOffset");
                                         lastStartOffset = startOffset;
                                     }

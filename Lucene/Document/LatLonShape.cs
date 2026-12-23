@@ -170,7 +170,7 @@ public class LatLonShape
         foreach (Lucene.Document.Field f in indexableFields)
         {
             BytesRef br = f.BinaryValue();
-            if (!(br.length == 7 * ShapeField.BYTES))
+            if (Asserts.Enabled && !(br.length == 7 * ShapeField.BYTES))
                 throw new InvalidOperationException("br.length==7*ShapeField.BYTES");
             Array.Copy(br.bytes, br.offset, scratch, 0, 7 * ShapeField.BYTES);
             ShapeField.DecodedTriangle t = new ShapeField.DecodedTriangle();

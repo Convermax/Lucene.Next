@@ -62,7 +62,7 @@ internal sealed class SegmentMerger
             }
         }
 
-        if (!(segmentInfo.minVersion == null))
+        if (Asserts.Enabled && !(segmentInfo.minVersion == null))
             throw new InvalidOperationException("The min version should be set by SegmentMerger for merged segments");
         segmentInfo.minVersion = minVersion;
         if (mergeState.infoStream.IsEnabled("SM"))
@@ -84,7 +84,7 @@ internal sealed class SegmentMerger
 
     private MergeState MergeState()
     {
-        if (!(Thread.CurrentThread == mergeStateCreationThread))
+        if (Asserts.Enabled && !(Thread.CurrentThread == mergeStateCreationThread))
             throw new InvalidOperationException("Thread.CurrentThread()==mergeStateCreationThread");
         return mergeState;
     }
@@ -105,7 +105,7 @@ internal sealed class SegmentMerger
 
         MergeFieldInfos();
         int numMerged = MergeWithLogging(this.MergeFields, "stored fields");
-        if (!(numMerged == mergeState.segmentInfo.MaxDoc()))
+        if (Asserts.Enabled && !(numMerged == mergeState.segmentInfo.MaxDoc()))
             throw new InvalidOperationException("numMerged=" + numMerged + " vs mergeState.segmentInfo.maxDoc()=" + mergeState.segmentInfo.MaxDoc());
         SegmentWriteState segmentWriteState = new SegmentWriteState(mergeState.infoStream, directory, mergeState.segmentInfo, mergeState.mergeFieldInfos, null, context);
         SegmentReadState segmentReadState = new SegmentReadState(directory, mergeState.segmentInfo, mergeState.mergeFieldInfos, IOContext.DEFAULT, segmentWriteState.segmentSuffix);
@@ -285,7 +285,7 @@ internal sealed class SegmentMerger
         try
         {
             numMerged = termVectorsWriter.Merge(mergeState);
-            if (!(numMerged == mergeState.segmentInfo.MaxDoc()))
+            if (Asserts.Enabled && !(numMerged == mergeState.segmentInfo.MaxDoc()))
                 throw new InvalidOperationException("numMerged==mergeState.segmentInfo.MaxDoc()");
         }
         catch (Exception t)

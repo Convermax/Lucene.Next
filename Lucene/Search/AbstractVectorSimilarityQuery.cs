@@ -358,7 +358,7 @@ public abstract class AbstractVectorSimilarityQuery : Query
             protected override bool Match(int doc)
             {
                 // Advance the scorer
-                if (!(doc == vectorIterator.DocID()))
+                if (Asserts.Enabled && !(doc == vectorIterator.DocID()))
                     throw new InvalidOperationException("doc==vectorIterator.DocID()");
                 // Compute the dot product
                 float score = scorer.Score();

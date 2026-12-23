@@ -58,7 +58,7 @@ public class RoaringDocIdSet : DocIdSet
 
         private void Flush()
         {
-            if (!(currentBlockCardinality <= BLOCK_SIZE))
+            if (Asserts.Enabled && !(currentBlockCardinality <= BLOCK_SIZE))
                 throw new InvalidOperationException("currentBlockCardinality<=BLOCK_SIZE");
             if (currentBlockCardinality == BLOCK_SIZE)
             {
@@ -73,7 +73,7 @@ public class RoaringDocIdSet : DocIdSet
             else if (currentBlockCardinality <= MAX_ARRAY_LENGTH)
             {
                 // Use sparse encoding
-                if (!(denseBuffer == null))
+                if (Asserts.Enabled && !(denseBuffer == null))
                     throw new InvalidOperationException("denseBuffer==null");
                 if (currentBlockCardinality > 0)
                 {
@@ -82,9 +82,9 @@ public class RoaringDocIdSet : DocIdSet
             }
             else
             {
-                if (!(denseBuffer != null))
+                if (Asserts.Enabled && !(denseBuffer != null))
                     throw new InvalidOperationException("denseBuffer!=null");
-                if (!(denseBuffer.Cardinality() == currentBlockCardinality))
+                if (Asserts.Enabled && !(denseBuffer.Cardinality() == currentBlockCardinality))
                     throw new InvalidOperationException("denseBuffer.Cardinality()==currentBlockCardinality");
                 if (denseBuffer.Length() == BLOCK_SIZE && BLOCK_SIZE - currentBlockCardinality < MAX_ARRAY_LENGTH)
                 {
@@ -95,12 +95,12 @@ public class RoaringDocIdSet : DocIdSet
                     for (int i = 0; i < excludedDocs.Length; ++i)
                     {
                         excludedDoc = denseBuffer.NextSetBit(excludedDoc + 1);
-                        if (!(excludedDoc != DocIdSetIterator.NO_MORE_DOCS))
+                        if (Asserts.Enabled && !(excludedDoc != DocIdSetIterator.NO_MORE_DOCS))
                             throw new InvalidOperationException("excludedDoc!=DocIdSetIterator.NO_MORE_DOCS");
                         excludedDocs[i] = (short)(excludedDoc);
                     }
 
-                    if (!(excludedDoc + 1 == denseBuffer.Length() || denseBuffer.NextSetBit(excludedDoc + 1) == DocIdSetIterator.NO_MORE_DOCS))
+                    if (Asserts.Enabled && !(excludedDoc + 1 == denseBuffer.Length() || denseBuffer.NextSetBit(excludedDoc + 1) == DocIdSetIterator.NO_MORE_DOCS))
                         throw new InvalidOperationException("excludedDoc+1==denseBuffer.Length()||denseBuffer.NextSetBit(excludedDoc+1)==DocIdSetIterator.NO_MORE_DOCS");
                     sets[currentBlock] = new NotDocIdSet(BLOCK_SIZE, new ShortArrayDocIdSet(excludedDocs));
                 }
@@ -193,7 +193,7 @@ public class RoaringDocIdSet : DocIdSet
 
         private void AppendDocInCurrentBlock(int docId, int block)
         {
-            if (!(docId >= firstDocId))
+            if (Asserts.Enabled && !(docId >= firstDocId))
                 throw new InvalidOperationException("docId>=firstDocId");
             if (currentBlockCardinality < MAX_ARRAY_LENGTH)
             {
@@ -221,13 +221,13 @@ public class RoaringDocIdSet : DocIdSet
 
         private void AppendRangeInCurrentBlock(int fromDoc, int toDocExclusive, int block)
         {
-            if (!(fromDoc >= firstDocId))
+            if (Asserts.Enabled && !(fromDoc >= firstDocId))
                 throw new InvalidOperationException("fromDoc>=firstDocId");
-            if (!((fromDoc >>> 16) == block))
+            if (Asserts.Enabled && !((fromDoc >>> 16) == block))
                 throw new InvalidOperationException("(fromDoc>>>16)==block");
-            if (!((toDocExclusive >>> 16) == block || toDocExclusive == (block + 1) << 16))
+            if (Asserts.Enabled && !((toDocExclusive >>> 16) == block || toDocExclusive == (block + 1) << 16))
                 throw new InvalidOperationException("(toDocExclusive>>>16)==block||toDocExclusive==(block+1)<<16");
-            if (!(fromDoc < toDocExclusive))
+            if (Asserts.Enabled && !(fromDoc < toDocExclusive))
                 throw new InvalidOperationException("fromDoc<toDocExclusive");
             int span = toDocExclusive - fromDoc;
             if (currentBlockCardinality + span <= MAX_ARRAY_LENGTH)
@@ -535,7 +535,7 @@ public class RoaringDocIdSet : DocIdSet
                 {
                     sub = this.pclass.docIdSets[block].GetEnumerator();
                     int subNext = sub.NextDoc();
-                    if (!(subNext != NO_MORE_DOCS))
+                    if (Asserts.Enabled && !(subNext != NO_MORE_DOCS))
                         throw new InvalidOperationException("subNext!=NO_MORE_DOCS");
                     return doc = (block << 16) | subNext;
                 }
@@ -576,7 +576,7 @@ public class RoaringDocIdSet : DocIdSet
 
         public override int DocIDRunEnd()
         {
-            if (!(doc != NO_MORE_DOCS && sub != null))
+            if (Asserts.Enabled && !(doc != NO_MORE_DOCS && sub != null))
                 throw new InvalidOperationException("doc!=NO_MORE_DOCS&&sub!=null");
             int b = block;
             long globalEnd = ((long)(b) << 16) + (long)(sub.DocIDRunEnd());

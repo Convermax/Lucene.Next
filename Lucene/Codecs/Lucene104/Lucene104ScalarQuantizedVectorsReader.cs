@@ -347,7 +347,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
         var fieldEntry = fields.GetValueOrDefault(fieldInfo.name);
         if (fieldEntry == null)
         {
-            if (!(fieldInfo.GetVectorEncoding() == VectorEncoding.BYTE))
+            if (Asserts.Enabled && !(fieldInfo.GetVectorEncoding() == VectorEncoding.BYTE))
                 throw new InvalidOperationException("fieldInfo.GetVectorEncoding()==VectorEncoding.BYTE");
             return raw;
         }
@@ -362,7 +362,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
         FieldEntry fieldEntry = fields.GetValueOrDefault(fieldInfo.name);
         if (fieldEntry == null)
         {
-            if (!(fieldInfo.GetVectorEncoding() == VectorEncoding.BYTE))
+            if (Asserts.Enabled && !(fieldInfo.GetVectorEncoding() == VectorEncoding.BYTE))
                 throw new InvalidOperationException("fieldInfo.GetVectorEncoding()==VectorEncoding.BYTE");
             return rawVectorsReader.GetVectorCount(fieldInfo);
         }
@@ -489,7 +489,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
             throw;
         }
 
-        if (!(docsWithField.Cardinality() == vectorValues.Size()))
+        if (Asserts.Enabled && !(docsWithField.Cardinality() == vectorValues.Size()))
             throw new InvalidOperationException("docsWithField.Cardinality()==vectorValues.Size()");
         return MergeScorerSupplier(fieldInfo, vectorValues, vectorScorer, segmentWriteState.directory, segmentWriteState.context, tempScoreQuantizedVectorName);
     }

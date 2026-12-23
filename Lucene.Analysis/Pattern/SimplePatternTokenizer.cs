@@ -195,7 +195,7 @@ public sealed class SimplePatternTokenizer : Tokenizer
         {
             // we are pushing back what is already in our pending buffer
             pendingUpto -= count;
-            if (!(pendingUpto >= 0))
+            if (Asserts.Enabled && !(pendingUpto >= 0))
                 throw new InvalidOperationException("pendingUpto>=0");
         }
 
@@ -235,7 +235,7 @@ public sealed class SimplePatternTokenizer : Tokenizer
         }
         else
         {
-            if (!(bufferNextRead <= bufferLimit))
+            if (Asserts.Enabled && !(bufferNextRead <= bufferLimit))
                 throw new InvalidOperationException("bufferNextRead=" + bufferNextRead + " bufferLimit=" + bufferLimit);
             if (bufferNextRead == bufferLimit)
             {

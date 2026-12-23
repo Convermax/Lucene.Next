@@ -44,7 +44,7 @@ public sealed class GraphTokenStreamFiniteStrings
         private int offset;
         internal FiniteStringsTokenStream(IntsRef ids, GraphTokenStreamFiniteStrings pclass) : base(pclass.tokens[0].CloneAttributes())
         {
-            if (!(ids != null))
+            if (Asserts.Enabled && !(ids != null))
                 throw new InvalidOperationException("ids!=null");
             this.pclass = pclass;
             this.ids = ids;

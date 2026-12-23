@@ -46,7 +46,7 @@ public class TestCustomTermFreq : LuceneTestCase
             this.termFreqs = termFreqs;
             termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
             termFreqAtt = AddAttribute<TermFrequencyAttribute>(typeof(TermFrequencyAttribute));
-            if (!(terms.Length == termFreqs.Length))
+            if (Asserts.Enabled && !(terms.Length == termFreqs.Length))
                 throw new InvalidOperationException("terms.length==termFreqs.length");
         }
 

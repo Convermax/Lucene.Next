@@ -161,7 +161,7 @@ public abstract class Viterbi<T, U>
                 }
 
                 // We will always have at least one live path:
-                if (!(leastIDX != -1))
+                if (Asserts.Enabled && !(leastIDX != -1))
                     throw new InvalidOperationException("leastIDX!=-1");
                 if (outputNBest)
                 {
@@ -204,7 +204,7 @@ public abstract class Viterbi<T, U>
                 if (pos != leastPosData.pos)
                 {
                     // We jumped into a future position:
-                    if (!(pos < leastPosData.pos))
+                    if (Asserts.Enabled && !(pos < leastPosData.pos))
                         throw new InvalidOperationException("pos<leastPosData.pos");
                     pos = leastPosData.pos;
                 }
@@ -426,7 +426,7 @@ public abstract class Viterbi<T, U>
         int leftID = morphData.GetLeftId(wordID);
         int leastCost = int.MaxValue;
         int leastIDX = -1;
-        if (!(fromPosData.count > 0))
+        if (Asserts.Enabled && !(fromPosData.count > 0))
             throw new InvalidOperationException("fromPosData.count>0");
         for (int idx = 0; idx < fromPosData.count; idx++)
         {
@@ -734,16 +734,16 @@ public abstract class Viterbi
                 }
 
                 // Should have already been reset:
-                if (!(positions[nextWrite].count == 0))
+                if (Asserts.Enabled && !(positions[nextWrite].count == 0))
                     throw new InvalidOperationException("positions[nextWrite].count==0");
                 positions[nextWrite++].pos = nextPos++;
                 count++;
             }
 
-            if (!(InBounds(pos)))
+            if (Asserts.Enabled && !(InBounds(pos)))
                 throw new InvalidOperationException("InBounds(pos)");
             int index = GetIndex(pos);
-            if (!(positions[index].pos == pos))
+            if (Asserts.Enabled && !(positions[index].pos == pos))
                 throw new InvalidOperationException("positions[index].pos==pos");
             return positions[index];
         }
@@ -773,9 +773,9 @@ public abstract class Viterbi
         public void FreeBefore(int pos)
         {
             int toFree = count - (nextPos - pos);
-            if (!(toFree >= 0))
+            if (Asserts.Enabled && !(toFree >= 0))
                 throw new InvalidOperationException("toFree>=0");
-            if (!(toFree <= count))
+            if (Asserts.Enabled && !(toFree <= count))
                 throw new InvalidOperationException("toFree<=count");
             int index = nextWrite - count;
             if (index < 0)

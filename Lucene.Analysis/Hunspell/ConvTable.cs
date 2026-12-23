@@ -41,7 +41,7 @@ internal class ConvTable
             foreach (KeyValuePair<string, string> entry in mappings.EntrySet())
             {
                 string key = entry.GetKey();
-                if (!(key.Length > 0))
+                if (Asserts.Enabled && !(key.Length > 0))
                     throw new InvalidOperationException("key.Length()>0");
                 firstCharHashes.Set(key.CharAt(0) % mod);
                 lastCharHashes.Set(key.CharAt(key.Length - 1) % mod);

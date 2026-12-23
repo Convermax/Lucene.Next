@@ -637,7 +637,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
                     // Inlining prohibited clauses is not legal if the query is a pure negation, since pure
                     // negations have no matches. It works because the inner BooleanQuery would have first
                     // rewritten to a MatchNoDocsQuery if it only had prohibited clauses.
-                    if (!(innerQuery.GetClauses(Occur.MUST_NOT).Count != innerQuery.Clauses().Count))
+                    if (Asserts.Enabled && !(innerQuery.GetClauses(Occur.MUST_NOT).Count != innerQuery.Clauses().Count))
                         throw new InvalidOperationException("innerQuery.GetClauses(Occur.MUST_NOT).Count!=innerQuery.Clauses().Count");
                     if (innerQuery.GetMinimumNumberShouldMatch() == 0 && innerQuery.GetClauses(Occur.SHOULD).IsEmpty())
                     {
@@ -651,7 +651,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
                             }
                             else
                             {
-                                if (!(outerClause.occur == Occur.FILTER && innerOccur == Occur.MUST))
+                                if (Asserts.Enabled && !(outerClause.occur == Occur.FILTER && innerOccur == Occur.MUST))
                                     throw new InvalidOperationException("outerClause.Occur()==Occur.FILTER&&innerOccur==Occur.MUST");
                                 // In this case we need to change the occur of the inner query from MUST to FILTER.
                                 builder.Add(innerClause.query, Occur.FILTER);
@@ -932,11 +932,11 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
         if (hashCode == 0)
         {
             hashCode = ComputeHashCode();
-            if (!(hashCode != 0))
+            if (Asserts.Enabled && !(hashCode != 0))
                 throw new InvalidOperationException("hashCode!=0");
         }
 
-        if (!(hashCode == ComputeHashCode()))
+        if (Asserts.Enabled && !(hashCode == ComputeHashCode()))
             throw new InvalidOperationException("hashCode==ComputeHashCode()");
         return hashCode;
     }

@@ -269,9 +269,9 @@ public class TestGeoUtils : LuceneTestCase
                 int maxLonMinCol = Math.Max(minLonCol, 1);
                 int maxLonCol = maxLonMinCol + random.NextInt(4 - maxLonMinCol);
                 double lonMax = RandomInRange(random, Math.Max(lonBounds[maxLonCol], lonMin), lonBounds[maxLonCol + 1]);
-                if (!(latMax >= latMin))
+                if (Asserts.Enabled && !(latMax >= latMin))
                     throw new InvalidOperationException("latMax>=latMin");
-                if (!(lonMax >= lonMin))
+                if (Asserts.Enabled && !(lonMax >= lonMin))
                     throw new InvalidOperationException("lonMax>=lonMin");
                 if (IsDisjoint(centerLat, centerLon, radius, axisLat, latMin, latMax, lonMin, lonMax))
                 {

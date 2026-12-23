@@ -30,7 +30,7 @@ internal sealed class IntervalBuilder
     private static readonly IntervalsSource NO_INTERVALS = Intervals.NoIntervals("No terms in analyzed text");
     internal static IntervalsSource AnalyzeText(CachingTokenFilter stream, int maxGaps, bool ordered)
     {
-        if (!(stream != null))
+        if (Asserts.Enabled && !(stream != null))
             throw new InvalidOperationException("stream!=null");
         TermToBytesRefAttribute termAtt = stream.GetAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute));
         PositionIncrementAttribute posIncAtt = stream.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
@@ -237,7 +237,7 @@ internal sealed class IntervalBuilder
                 IPeekableEnumerator<TokenStream> it = graph.GetFiniteStrings(start, end);
                 TokenStream ts = it.Next();
                 clauses.AddAll(AnalyzeTerms(ts));
-                if (!(it.HasNext() == false))
+                if (Asserts.Enabled && !(it.HasNext() == false))
                     throw new InvalidOperationException("it.HasNext()==false");
             }
         }

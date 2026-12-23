@@ -854,7 +854,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
                 while (stop.Get() == false)
                 {
                     SearcherManager mgr = mgrRef.Get();
-                    if (!(mgr != null))
+                    if (Asserts.Enabled && !(mgr != null))
                         throw new InvalidOperationException("mgr!=null");
                     mgr.Dispose();
                     closeCount++;

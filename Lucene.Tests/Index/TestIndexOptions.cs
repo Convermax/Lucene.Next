@@ -282,7 +282,7 @@ public class TestIndexOptions : LuceneTestCase
         FieldType ftB = new FieldType(TextField.TYPE_STORED);
         ftB.Freeze();
         // different instances
-        if (!(ftA != ftB))
+        if (Asserts.Enabled && !(ftA != ftB))
             throw new InvalidOperationException("ftA!=ftB");
         // First batch with ftA
         for (int i = 0; i < 10; i++)

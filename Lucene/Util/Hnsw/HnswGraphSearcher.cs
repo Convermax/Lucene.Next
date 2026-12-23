@@ -105,7 +105,7 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
     /// <param name = "filteredDocCount">the number of docs that pass the filter</param>
     public static void Search(RandomVectorScorer scorer, KnnCollector knnCollector, HnswGraph graph, Bits acceptOrds, int filteredDocCount)
     {
-        if (!(filteredDocCount >= 0 && filteredDocCount <= graph.Size()))
+        if (Asserts.Enabled && !(filteredDocCount >= 0 && filteredDocCount <= graph.Size()))
             throw new InvalidOperationException("filteredDocCount>=0&&filteredDocCount<=graph.Count");
         KnnSearchStrategy.Hnsw hnswStrategy;
         if (knnCollector.GetSearchStrategy()is KnnSearchStrategy.Hnsw hnsw)
@@ -222,7 +222,7 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
                 int numNodes = 0;
                 while ((friendOrd = GraphNextNeighbor(graph)) != NO_MORE_DOCS)
                 {
-                    if (!(friendOrd < size))
+                    if (Asserts.Enabled && !(friendOrd < size))
                         throw new InvalidOperationException("friendOrd=" + friendOrd + "; size=" + size);
                     if (visited.GetAndSet(friendOrd))
                     {
@@ -326,7 +326,7 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
             int numNodes = 0;
             while ((friendOrd = GraphNextNeighbor(graph)) != NO_MORE_DOCS)
             {
-                if (!(friendOrd < size))
+                if (Asserts.Enabled && !(friendOrd < size))
                     throw new InvalidOperationException("friendOrd=" + friendOrd + "; size=" + size);
                 if (visited.GetAndSet(friendOrd))
                 {

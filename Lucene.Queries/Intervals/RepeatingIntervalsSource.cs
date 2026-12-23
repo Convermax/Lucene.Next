@@ -31,7 +31,7 @@ internal class RepeatingIntervalsSource : IntervalsSource
             return @in;
         }
 
-        if (!(childCount > 0))
+        if (Asserts.Enabled && !(childCount > 0))
             throw new InvalidOperationException("childCount>0");
         return new RepeatingIntervalsSource(@in, childCount);
     }

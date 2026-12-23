@@ -71,7 +71,7 @@ internal sealed class IndexingChain : Accountable
         byteBlockAllocator = new ByteBlockPool.DirectTrackingAllocator(bytesUsed);
         IntBlockPool.Allocator intBlockAllocator = new IntBlockAllocator(bytesUsed);
         this.indexWriterConfig = indexWriterConfig;
-        if (!(segmentInfo.GetIndexSort() == indexWriterConfig.GetIndexSort()))
+        if (Asserts.Enabled && !(segmentInfo.GetIndexSort() == indexWriterConfig.GetIndexSort()))
             throw new InvalidOperationException("segmentInfo.GetIndexSort()==indexWriterConfig.GetIndexSort()");
         this.fieldInfos = fieldInfos;
         this.infoStream = indexWriterConfig.GetInfoStream();
@@ -106,7 +106,7 @@ internal sealed class IndexingChain : Accountable
 
     private void OnAbortingException(Exception th)
     {
-        if (!(th != null))
+        if (Asserts.Enabled && !(th != null))
             throw new InvalidOperationException("th!=null");
         this.hasHitAbortingException = true;
         abortingExceptionConsumer.Accept(th);
@@ -488,19 +488,19 @@ internal sealed class IndexingChain : Accountable
             if (state.fieldInfos.HasNorms())
             {
                 NormsFormat normsFormat = state.segmentInfo.GetCodec().NormsFormat();
-                if (!(normsFormat != null))
+                if (Asserts.Enabled && !(normsFormat != null))
                     throw new InvalidOperationException("normsFormat!=null");
                 normsConsumer = normsFormat.NormsConsumer(state);
                 foreach (FieldInfo fi in state.fieldInfos)
                 {
                     PerField perField = GetPerField(fi.name);
-                    if (!(perField != null))
+                    if (Asserts.Enabled && !(perField != null))
                         throw new InvalidOperationException("perField!=null");
                     // we must check the final value of omitNorms for the fieldinfo: it could have
                     // changed for this field since the first time we added it.
                     if (fi.OmitsNorms() == false && fi.GetIndexOptions() != IndexOptions.NONE)
                     {
-                        if (!(perField.norms != null))
+                        if (Asserts.Enabled && !(perField.norms != null))
                             throw new InvalidOperationException("field=" + fi.name);
                         perField.norms.Finish(state.segmentInfo.MaxDoc());
                         perField.norms.Flush(state, sortMap, normsConsumer);
@@ -549,7 +549,7 @@ internal sealed class IndexingChain : Accountable
     private void Rehash()
     {
         int newHashSize = (fieldHash.Length * 2);
-        if (!(newHashSize > fieldHash.Length))
+        if (Asserts.Enabled && !(newHashSize > fieldHash.Length))
             throw new InvalidOperationException("newHashSize>fieldHash.length");
         PerField[] newHashArray = new PerField[newHashSize];
         // Rehash
@@ -2015,7 +2015,7 @@ internal sealed class IndexingChain : Accountable
 
         internal void TrySetValidatedFrozenFieldType()
         {
-            if (!(fieldInfo != null))
+            if (Asserts.Enabled && !(fieldInfo != null))
                 throw new InvalidOperationException("fieldInfo!=null");
             if (candidateFieldType is FieldType ft && ft.IsFrozen())
             {
@@ -2027,7 +2027,7 @@ internal sealed class IndexingChain : Accountable
 
         internal void SetFieldInfo(FieldInfo fieldInfo)
         {
-            if (!(this.fieldInfo == null))
+            if (Asserts.Enabled && !(this.fieldInfo == null))
                 throw new InvalidOperationException("this.fieldInfo==null");
             this.fieldInfo = fieldInfo;
         }
@@ -2038,7 +2038,7 @@ internal sealed class IndexingChain : Accountable
             termsHashPerField = this.pclass.termsHash.AddField(invertState, fieldInfo);
             if (fieldInfo.OmitsNorms() == false)
             {
-                if (!(norms == null))
+                if (Asserts.Enabled && !(norms == null))
                     throw new InvalidOperationException("norms==null");
                 // Even if no documents actually succeed in setting a norm, we still write norms for this
                 // segment
@@ -2089,7 +2089,7 @@ internal sealed class IndexingChain : Accountable
         /// </summary>
         public void Invert(int docID, IndexableField field, bool first)
         {
-            if (!(field.FieldType().IndexOptions.Subsumes(IndexOptions.DOCS)))
+            if (Asserts.Enabled && !(field.FieldType().IndexOptions.Subsumes(IndexOptions.DOCS)))
                 throw new InvalidOperationException("field.FieldType().IndexOptions.Subsumes(IndexOptions.DOCS)");
             if (first)
             {

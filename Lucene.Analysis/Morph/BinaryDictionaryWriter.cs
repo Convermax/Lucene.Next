@@ -114,7 +114,7 @@ public abstract class BinaryDictionaryWriter<T>
             for (int ofs = 0; ofs < targetMapEndOffset; ofs++)
             {
                 int val = targetMap[ofs], delta = val - prev;
-                if (!(delta >= 0))
+                if (Asserts.Enabled && !(delta >= 0))
                     throw new InvalidOperationException("delta>=0");
                 if (ofs == targetMapOffsets[sourceId])
                 {

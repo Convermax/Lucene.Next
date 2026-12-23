@@ -151,7 +151,7 @@ public class TermsEnumIndex
         if (currentTermPrefix8 != that.currentTermPrefix8)
         {
             int cmp = LongUtils.CompareUnsigned(currentTermPrefix8, that.currentTermPrefix8);
-            if (!(Integer.Signum(cmp) == Integer.Signum(DummyArrays.CompareUnsigned(currentTerm.bytes, currentTerm.offset, currentTerm.offset + currentTerm.length, that.currentTerm.bytes, that.currentTerm.offset, that.currentTerm.offset + that.currentTerm.length))))
+            if (Asserts.Enabled && !(Integer.Signum(cmp) == Integer.Signum(DummyArrays.CompareUnsigned(currentTerm.bytes, currentTerm.offset, currentTerm.offset + currentTerm.length, that.currentTerm.bytes, that.currentTerm.offset, that.currentTerm.offset + that.currentTerm.length))))
                 throw new InvalidOperationException("Integer.Signum(cmp)==Integer.Signum(DummyArrays.CompareUnsigned(currentTerm.bytes,currentTerm.offset,currentTerm.offset+currentTerm.length,that.currentTerm.bytes,that.currentTerm.offset,that.currentTerm.offset+that.currentTerm.length))");
             return cmp;
         }

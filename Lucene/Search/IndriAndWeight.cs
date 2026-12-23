@@ -109,7 +109,7 @@ public class IndriAndWeight : Weight
             if (scorer != null)
             {
                 int advanced = scorer.GetEnumerator().Advance(doc);
-                if (!(advanced == doc))
+                if (Asserts.Enabled && !(advanced == doc))
                     throw new InvalidOperationException("advanced==doc");
                 return Explanation.Match(scorer.Score(), "sum of:", subs);
             }

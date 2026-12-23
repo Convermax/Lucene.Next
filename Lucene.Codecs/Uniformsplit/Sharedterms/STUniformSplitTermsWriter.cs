@@ -68,7 +68,7 @@ public class STUniformSplitTermsWriter : UniformSplitTermsWriter
         while (fieldTermsQueue.Count() != 0)
         {
             TermIterator<FieldTerms> topFieldTerms = fieldTermsQueue.Pop();
-            if (!(topFieldTerms != null && topFieldTerms.term != null))
+            if (Asserts.Enabled && !(topFieldTerms != null && topFieldTerms.term != null))
                 throw new InvalidOperationException("topFieldTerms!=null&&topFieldTerms.term!=null");
             BytesRef term = BytesRef.DeepCopyOf(topFieldTerms.term);
             GroupByTerm(fieldTermsQueue, topFieldTerms, groupedFieldTerms);
@@ -242,7 +242,7 @@ public class STUniformSplitTermsWriter : UniformSplitTermsWriter
         while (segmentTermsQueue.Count() != 0)
         {
             TermIterator<SegmentTerms> topSegmentTerms = segmentTermsQueue.Pop();
-            if (!(topSegmentTerms != null && topSegmentTerms.term != null))
+            if (Asserts.Enabled && !(topSegmentTerms != null && topSegmentTerms.term != null))
                 throw new InvalidOperationException("topSegmentTerms!=null&&topSegmentTerms.term!=null");
             BytesRef term = BytesRef.DeepCopyOf(topSegmentTerms.term);
             GroupByTerm(segmentTermsQueue, topSegmentTerms, groupedSegmentTerms);
@@ -345,7 +345,7 @@ public class STUniformSplitTermsWriter : UniformSplitTermsWriter
         internal abstract bool NextTerm();
         public virtual int CompareTo(TermIterator<T> other)
         {
-            if (!(term != null))
+            if (Asserts.Enabled && !(term != null))
                 throw new InvalidOperationException("Should not be compared when the iterator is exhausted");
             int comparison = term.CompareTo(other.term);
             if (comparison == 0)

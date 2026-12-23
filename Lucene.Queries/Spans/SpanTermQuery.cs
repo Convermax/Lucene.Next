@@ -103,7 +103,7 @@ public class SpanTermQuery : SpanQuery
         {
             this.pclass = pclass;
             this.termStates = termStates;
-            if (!(termStates != null))
+            if (Asserts.Enabled && !(termStates != null))
                 throw new InvalidOperationException("TermStates must not be null");
         }
 
@@ -119,14 +119,14 @@ public class SpanTermQuery : SpanQuery
 
         public override Spans GetSpans(LeafReaderContext context, Postings requiredPostings)
         {
-            if (!(termStates.WasBuiltFor(ReaderUtil.GetTopLevelContext(context))))
+            if (Asserts.Enabled && !(termStates.WasBuiltFor(ReaderUtil.GetTopLevelContext(context))))
                 throw new InvalidOperationException("The top-reader used to create Weight is not the same as the current reader's top-reader (" + ReaderUtil.GetTopLevelContext(context));
             IOSupplier<TermState> supplier = termStates[context];
             TermState state = supplier == null ? null : supplier();
             if (state == null)
             {
                 // term is not present in that reader
-                if (!(context.Reader().DocFreq(this.pclass.term) == 0))
+                if (Asserts.Enabled && !(context.Reader().DocFreq(this.pclass.term) == 0))
                     throw new InvalidOperationException("no termstate found but term exists in reader term=" + this.pclass.term);
                 return null;
             }
@@ -164,10 +164,10 @@ public class SpanTermQuery : SpanQuery
     internal static float TermPositionsCost(Lucene.Index.TermsEnum termsEnum)
     {
         int docFreq = termsEnum.DocFreq();
-        if (!(docFreq > 0))
+        if (Asserts.Enabled && !(docFreq > 0))
             throw new InvalidOperationException("docFreq>0");
         long totalTermFreq = termsEnum.TotalTermFreq();
-        if (!(totalTermFreq > 0))
+        if (Asserts.Enabled && !(totalTermFreq > 0))
             throw new InvalidOperationException("totalTermFreq>0");
         float expOccurrencesInMatchingDoc = totalTermFreq / (float)(docFreq);
         return TERM_POSNS_SEEK_OPS_PER_DOC + expOccurrencesInMatchingDoc * TERM_OPS_PER_POS;

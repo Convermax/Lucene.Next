@@ -111,7 +111,7 @@ public sealed class RamUsageTester
             seen.Add(ob);
             long obSize;
             Type obClazz = ob.GetType();
-            if (!(obClazz != null))
+            if (Asserts.Enabled && !(obClazz != null))
                 throw new InvalidOperationException("jvm bug detected (Object.getClass() == null). please report this to your vendor");
             if (obClazz.IsArray)
             {

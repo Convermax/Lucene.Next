@@ -73,7 +73,7 @@ public class FSTTester<T>: DummyAssert
         for (int i = 0; i < ir.length; i++)
         {
             int x = ir.ints[ir.offset + i];
-            if (!(x >= 0 && x <= 255))
+            if (Asserts.Enabled && !(x >= 0 && x <= 255))
                 throw new InvalidOperationException("x>=0&&x<=255");
             br.bytes[i] = (byte)(x);
         }
@@ -189,7 +189,7 @@ public class FSTTester<T>: DummyAssert
     // of the term prefix that matches
     private T Run(FST<T> fst, IntsRef term, int[] prefixLength)
     {
-        if (!(prefixLength == null || prefixLength.Length == 1))
+        if (Asserts.Enabled && !(prefixLength == null || prefixLength.Length == 1))
             throw new InvalidOperationException("prefixLength==null||prefixLength.length==1");
         FST.Arc<T> arc = fst.GetFirstArc(new FST.Arc<T>());
         T output = fst.outputs.GetNoOutput();
@@ -629,7 +629,7 @@ public class FSTTester<T>: DummyAssert
                         if (!termsMap.ContainsKey(term) && term.CompareTo(pairs[upto].input) > 0)
                         {
                             int pos = pairs.BinarySearch(new InputOutput<T>(term, default));
-                            if (!(pos < 0))
+                            if (Asserts.Enabled && !(pos < 0))
                                 throw new InvalidOperationException("pos<0");
                             upto = -(pos + 1);
                             if (random.NextBoolean())

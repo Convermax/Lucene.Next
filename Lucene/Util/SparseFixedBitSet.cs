@@ -34,7 +34,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet, Bits
             ++blockCount;
         }
 
-        if (!(((long)(blockCount) << 12) >= length))
+        if (Asserts.Enabled && !(((long)(blockCount) << 12) >= length))
             throw new InvalidOperationException("((long)(blockCount)<<12)>=length");
         return blockCount;
     }
@@ -77,7 +77,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet, Bits
 
     private bool Consistent(int index)
     {
-        if (!(index >= 0 && index < length))
+        if (Asserts.Enabled && !(index >= 0 && index < length))
             throw new InvalidOperationException("index=" + index + ",length=" + length);
         return true;
     }
@@ -106,7 +106,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet, Bits
         // of longs that are different from zero
         // total number of longs in the space
         int totalLongs = (length + 63) >>> 6;
-        if (!(totalLongs >= nonZeroLongCount))
+        if (Asserts.Enabled && !(totalLongs >= nonZeroLongCount))
             throw new InvalidOperationException("totalLongs>=nonZeroLongCount");
         // number of longs that are zeros
         int zeroLongs = totalLongs - nonZeroLongCount;
@@ -118,7 +118,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet, Bits
 
     public override bool Get(int i)
     {
-        if (!(Consistent(i)))
+        if (Asserts.Enabled && !(Consistent(i)))
             throw new InvalidOperationException("Consistent(i)");
         int i4096 = i >>> 12;
         long index = indices[i4096];
@@ -140,7 +140,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet, Bits
 
     public override bool GetAndSet(int i)
     {
-        if (!(Consistent(i)))
+        if (Asserts.Enabled && !(Consistent(i)))
             throw new InvalidOperationException("Consistent(i)");
         int i4096 = i >>> 12;
         long index = indices[i4096];
@@ -191,7 +191,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet, Bits
     /// </summary>
     public override void Set(int i)
     {
-        if (!(Consistent(i)))
+        if (Asserts.Enabled && !(Consistent(i)))
             throw new InvalidOperationException("Consistent(i)");
         int i4096 = i >>> 12;
         long index = indices[i4096];
@@ -223,7 +223,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet, Bits
     private void InsertBlock(int i4096, long i64bit, int i)
     {
         indices[i4096] = i64bit;
-        if (!(bits[i4096] == null))
+        if (Asserts.Enabled && !(bits[i4096] == null))
             throw new InvalidOperationException("bits[i4096]==null");
         // shifts are mod 64 in java
         bits[i4096] = new long[]
@@ -276,9 +276,9 @@ public class SparseFixedBitSet : Lucene.Util.BitSet, Bits
     /// <param name = "endIndex">one-past the last bit to set</param>
     public virtual void Set(int startIndex, int endIndex)
     {
-        if (!(startIndex >= 0 && startIndex < length))
+        if (Asserts.Enabled && !(startIndex >= 0 && startIndex < length))
             throw new InvalidOperationException("startIndex=" + startIndex + ", length=" + length);
-        if (!(endIndex >= 0 && endIndex <= length))
+        if (Asserts.Enabled && !(endIndex >= 0 && endIndex <= length))
             throw new InvalidOperationException("endIndex=" + endIndex + ", length=" + length);
         if (endIndex <= startIndex)
         {
@@ -308,7 +308,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet, Bits
     /// </summary>
     public override void Clear(int i)
     {
-        if (!(Consistent(i)))
+        if (Asserts.Enabled && !(Consistent(i)))
             throw new InvalidOperationException("Consistent(i)");
         int i4096 = i >>> 12;
         int i64 = i >>> 6;
@@ -351,7 +351,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet, Bits
         else if (index == 0)
         {
             indices[i4096] = i64bit;
-            if (!(bits[i4096] == null))
+            if (Asserts.Enabled && !(bits[i4096] == null))
                 throw new InvalidOperationException("bits[i4096]==null");
             bits[i4096] = new long[]
             {
@@ -388,9 +388,9 @@ public class SparseFixedBitSet : Lucene.Util.BitSet, Bits
 
     public override void Clear(int from, int to)
     {
-        if (!(from >= 0))
+        if (Asserts.Enabled && !(from >= 0))
             throw new InvalidOperationException("from>=0");
-        if (!(to <= length))
+        if (Asserts.Enabled && !(to <= length))
             throw new InvalidOperationException("to<=length");
         if (from >= to)
         {
@@ -433,7 +433,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet, Bits
         }
         else
         {
-            if (!(firstLong < lastLong))
+            if (Asserts.Enabled && !(firstLong < lastLong))
                 throw new InvalidOperationException("firstLong<lastLong");
             And(i4096, lastLong, ~Mask(0, to));
             for (int i = lastLong - 1; i >= firstLong + 1; --i)
@@ -455,7 +455,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet, Bits
         }
         else
         {
-            if (!(firstLong < lastLong))
+            if (Asserts.Enabled && !(firstLong < lastLong))
                 throw new InvalidOperationException("firstLong<lastLong");
             OrLong(i4096, lastLong, Mask(0, to));
             for (int i = firstLong + 1; i <= lastLong - 1; ++i)
@@ -472,7 +472,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet, Bits
     /// </summary>
     private int FirstDoc(int i4096, int i4096upper)
     {
-        if (!(i4096upper <= indices.Length))
+        if (Asserts.Enabled && !(i4096upper <= indices.Length))
             throw new InvalidOperationException("i4096upper=" + i4096 + ", indices.length=" + indices.Length);
         long index = 0;
         while (i4096 < i4096upper)
@@ -587,9 +587,9 @@ public class SparseFixedBitSet : Lucene.Util.BitSet, Bits
     /// </summary>
     private int NextClearBitInRange(int start, int upperBound)
     {
-        if (!(start < length))
+        if (Asserts.Enabled && !(start < length))
             throw new InvalidOperationException("start<length");
-        if (!(upperBound > start && upperBound <= length))
+        if (Asserts.Enabled && !(upperBound > start && upperBound <= length))
             throw new InvalidOperationException("upperBound=" + upperBound + ", start=" + start + ", length=" + length);
         int i4096 = start >>> 12;
         int i4096Upper = upperBound == length ? indices.Length : BlockCount(upperBound);
@@ -616,9 +616,9 @@ public class SparseFixedBitSet : Lucene.Util.BitSet, Bits
     /// </summary>
     private int NextSetBitInRange(int start, int upperBound)
     {
-        if (!(start < length))
+        if (Asserts.Enabled && !(start < length))
             throw new InvalidOperationException("start<length");
-        if (!(upperBound > start && upperBound <= length))
+        if (Asserts.Enabled && !(upperBound > start && upperBound <= length))
             throw new InvalidOperationException("upperBound=" + upperBound + ", start=" + start + ", length=" + length);
         int i4096 = start >>> 12;
         long index = indices[i4096];
@@ -678,7 +678,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet, Bits
 
     public override int PrevSetBit(int i)
     {
-        if (!(i >= 0))
+        if (Asserts.Enabled && !(i >= 0))
             throw new InvalidOperationException("i>=0");
         int i4096 = i >>> 12;
         long index = indices[i4096];
@@ -727,7 +727,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet, Bits
 
     private void Or(int i4096, long index, long[] bits, int nonZeroLongCount)
     {
-        if (!(LongUtils.BitCount(index) == nonZeroLongCount))
+        if (Asserts.Enabled && !(LongUtils.BitCount(index) == nonZeroLongCount))
             throw new InvalidOperationException("Long.BitCount(index)==nonZeroLongCount");
         long currentIndex = indices[i4096];
         if (currentIndex == 0)
@@ -765,7 +765,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet, Bits
             // bitIndex is the index of a bit which is set in newIndex and newO is the number of 1 bits on
             // its right
             int bitIndex = 63 - i;
-            if (!(newO == LongUtils.BitCount(newIndex & ((1L << bitIndex) - 1))))
+            if (Asserts.Enabled && !(newO == LongUtils.BitCount(newIndex & ((1L << bitIndex) - 1))))
                 throw new InvalidOperationException("newO==Long.BitCount(newIndex&((1L<<bitIndex)-1))");
             newBits[newO] = LongBits(currentIndex, currentBits, bitIndex) | LongBits(index, bits, bitIndex);
         }
@@ -885,7 +885,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet, Bits
     /// source.length()} or {@code destFrom + length} exceeds {@code dest.length()}</exception>
     public static void AndNotRange(SparseFixedBitSet source, int sourceFrom, FixedBitSet dest, int destFrom, int length)
     {
-        if (!(length >= 0))
+        if (Asserts.Enabled && !(length >= 0))
             throw new InvalidOperationException(JavaText.Format(length));
         Objects.CheckFromIndexSize(sourceFrom, length, source.Length());
         Objects.CheckFromIndexSize(destFrom, length, dest.Length());
@@ -950,7 +950,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet, Bits
                 }
 
                 int destLong = i64 + destLongDelta;
-                if (!(destLong < destBits.Length))
+                if (Asserts.Enabled && !(destLong < destBits.Length))
                     throw new InvalidOperationException("destLong<destBits.Length");
                 long lowBits = word << shift;
                 if (destLong >= 0)
@@ -961,7 +961,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet, Bits
                 {
                     // The first long of the range starts before the first long of dest, so it may only
                     // contribute to the long after it.
-                    if (!(lowBits == 0))
+                    if (Asserts.Enabled && !(lowBits == 0))
                         throw new InvalidOperationException("lowBits==0");
                 }
 
@@ -976,7 +976,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet, Bits
                     {
                         // The last long of the range ends after the last long of dest, so it may only
                         // contribute to the long before it.
-                        if (!(highBits == 0))
+                        if (Asserts.Enabled && !(highBits == 0))
                             throw new InvalidOperationException("highBits==0");
                     }
                 }

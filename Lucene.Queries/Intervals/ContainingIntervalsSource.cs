@@ -37,7 +37,7 @@ internal class ContainingIntervalsSource : ConjunctionIntervalsSource
 
     protected override IntervalIterator Combine(IReadOnlyList<IntervalIterator> iterators)
     {
-        if (!(iterators.Count == 2))
+        if (Asserts.Enabled && !(iterators.Count == 2))
             throw new InvalidOperationException("iterators.Count==2");
         IntervalIterator a = iterators[0];
         IntervalIterator b = iterators[1];

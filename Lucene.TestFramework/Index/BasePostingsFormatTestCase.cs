@@ -492,7 +492,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
             bool isMerge = state.context.DoContext() == IOContext.Context.MERGE;
             // We only use one thread for flushing
             // in this test:
-            if (!(isMerge || Thread.CurrentThread == mainThread))
+            if (Asserts.Enabled && !(isMerge || Thread.CurrentThread == mainThread))
                 throw new InvalidOperationException("isMerge||Thread.CurrentThread==mainThread");
             // We iterate the provided TermsEnum
             // twice, so we exercise this new freedom
@@ -504,7 +504,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
             // addOnSecondPass);
             // Gather our own stats:
             Terms terms = fields.Terms("body");
-            if (!(terms != null))
+            if (Asserts.Enabled && !(terms != null))
                 throw new InvalidOperationException("terms!=null");
             Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
             PostingsEnum docs = null;
@@ -603,7 +603,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
                     if (isMerge == false && addOnSecondPass)
                     {
                         TermFreqs tf = termFreqs[term];
-                        if (!(tf != null))
+                        if (Asserts.Enabled && !(tf != null))
                             throw new InvalidOperationException("tf!=null");
                         tf.docFreq += docFreq;
                         tf.totalTermFreq += totalTermFreq;

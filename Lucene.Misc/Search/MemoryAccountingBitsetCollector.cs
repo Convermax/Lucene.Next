@@ -62,7 +62,7 @@ public class MemoryAccountingBitsetCollector : SimpleCollector
     public override void Collect(int doc)
     {
         int local = docBase - minDocBase + doc;
-        if (!(local > highestSetBit))
+        if (Asserts.Enabled && !(local > highestSetBit))
             throw new InvalidOperationException("collect() must receive docs in strictly ascending order; got local=" + local + " after highestSetBit=" + highestSetBit);
         bitSet.Set(local);
         highestSetBit = local;

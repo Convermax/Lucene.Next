@@ -1581,14 +1581,14 @@ public class TestIndexWriter : LuceneTestCase
         r = DirectoryReader.Open(w);
         long version2 = r.GetVersion();
         r.Dispose();
-        if (!((version2 > version)))
+        if (Asserts.Enabled && !((version2 > version)))
             throw new InvalidOperationException("(version2>version)");
         w.DeleteDocuments(new Term("id", "0"));
         r = DirectoryReader.Open(w);
         w.Dispose();
         long version3 = r.GetVersion();
         r.Dispose();
-        if (!((version3 > version2)))
+        if (Asserts.Enabled && !((version3 > version2)))
             throw new InvalidOperationException("(version3>version2)");
         d.Dispose();
     }
@@ -2923,7 +2923,7 @@ public class TestIndexWriter : LuceneTestCase
         using (FSDirectory dir = new NIOFSDirectory(root))
         using (IDisposable closeable = WrapperUtils.Create(() => IOUtils.Dispose(toClose)))
         {
-            if (!(closeable != null))
+            if (Asserts.Enabled && !(closeable != null))
                 throw new InvalidOperationException("closeable!=null");
             Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetUseCompoundFile(false).SetMergePolicy(NoMergePolicy.INSTANCE).SetMaxBufferedDocs(2).SetRAMBufferSizeMB(-1);
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
@@ -4249,7 +4249,7 @@ public class TestIndexWriter : LuceneTestCase
                     {
                         using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetIndexCreatedVersionMajor(previousMajor)))
                         {
-                            if (!(w != null))
+                            if (Asserts.Enabled && !(w != null))
                                 throw new InvalidOperationException("w!=null");
                         }
 
@@ -4257,7 +4257,7 @@ public class TestIndexWriter : LuceneTestCase
                         AssertEquals(previousMajor, infos.GetIndexCreatedVersionMajor());
                         using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetOpenMode(openMode).SetIndexCreatedVersionMajor(newMajor)))
                         {
-                            if (!(w != null))
+                            if (Asserts.Enabled && !(w != null))
                                 throw new InvalidOperationException("w!=null");
                         }
 

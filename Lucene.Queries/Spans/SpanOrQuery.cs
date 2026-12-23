@@ -309,7 +309,7 @@ public sealed class SpanOrQuery : SpanQuery
             {
                 // This may be called when asTwoPhaseIterator returned null,
                 // which happens when none of the sub spans supports approximations.
-                if (!(positionsCost > 0))
+                if (Asserts.Enabled && !(positionsCost > 0))
                     throw new InvalidOperationException("positionsCost>0");
                 return positionsCost;
             }
@@ -346,7 +346,7 @@ public sealed class SpanOrQuery : SpanQuery
             internal void FillPositionQueue()
             {
                 // called at first nextStartPosition
-                if (!(byPositionQueue.Count() == 0))
+                if (Asserts.Enabled && !(byPositionQueue.Count() == 0))
                     throw new InvalidOperationException("byPositionQueue.Count==0");
                 // add all matching Spans at current doc to byPositionQueue
                 SpanDisiWrapper listAtCurrentDoc = byDocQueue.TopList();
@@ -379,12 +379,12 @@ public sealed class SpanOrQuery : SpanQuery
 
                     if (spansAtDoc != null)
                     {
-                        if (!(spansAtDoc.DocID() == listAtCurrentDoc.doc))
+                        if (Asserts.Enabled && !(spansAtDoc.DocID() == listAtCurrentDoc.doc))
                             throw new InvalidOperationException("spansAtDoc.DocID()==listAtCurrentDoc.doc");
-                        if (!(spansAtDoc.StartPosition() == -1))
+                        if (Asserts.Enabled && !(spansAtDoc.StartPosition() == -1))
                             throw new InvalidOperationException("spansAtDoc.StartPosition()==-1");
                         spansAtDoc.NextStartPosition();
-                        if (!(spansAtDoc.StartPosition() != NO_MORE_POSITIONS))
+                        if (Asserts.Enabled && !(spansAtDoc.StartPosition() != NO_MORE_POSITIONS))
                             throw new InvalidOperationException("spansAtDoc.StartPosition()!=NO_MORE_POSITIONS");
                         byPositionQueue.Add(spansAtDoc);
                     }
@@ -392,7 +392,7 @@ public sealed class SpanOrQuery : SpanQuery
                     listAtCurrentDoc = listAtCurrentDoc.next;
                 }
 
-                if (!(byPositionQueue.Count() > 0))
+                if (Asserts.Enabled && !(byPositionQueue.Count() > 0))
                     throw new InvalidOperationException("byPositionQueue.Count>0");
             }
 

@@ -292,7 +292,7 @@ public class TestTopDocsCollector : LuceneTestCase
         internal float? minCompetitiveScore = null;
         public override void SetMinCompetitiveScore(float score)
         {
-            if (!(minCompetitiveScore == null || score >= minCompetitiveScore))
+            if (Asserts.Enabled && !(minCompetitiveScore == null || score >= minCompetitiveScore))
                 throw new InvalidOperationException("minCompetitiveScore==null||score>=minCompetitiveScore");
             this.minCompetitiveScore = score;
         }

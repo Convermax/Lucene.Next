@@ -120,7 +120,7 @@ public sealed class Lucene103BlockTreeTermsReader : FieldsProducer
                         BytesRef maxTerm = ReadBytesRef(metaIn);
                         if (numTerms == 1)
                         {
-                            if (!(maxTerm.Equals(minTerm)))
+                            if (Asserts.Enabled && !(maxTerm.Equals(minTerm)))
                                 throw new InvalidOperationException("maxTerm.Equals(minTerm)");
                             // save heap for edge case of a single term only so min == max
                             maxTerm = minTerm;
@@ -233,7 +233,7 @@ public sealed class Lucene103BlockTreeTermsReader : FieldsProducer
 
     public override Terms Terms(string field)
     {
-        if (!(field != null))
+        if (Asserts.Enabled && !(field != null))
             throw new InvalidOperationException("field!=null");
         FieldInfo fieldInfo = fieldInfos.FieldInfo(field);
         return fieldInfo == null ? null : fieldMap[fieldInfo.number];

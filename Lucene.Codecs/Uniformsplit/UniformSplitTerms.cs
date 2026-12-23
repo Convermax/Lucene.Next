@@ -38,13 +38,13 @@ public class UniformSplitTerms : Terms
     ///     decompression or decryption.</param>
     public UniformSplitTerms(IndexInput blockInput, FieldMetadata fieldMetadata, PostingsReaderBase postingsReader, BlockDecoder blockDecoder, IndexDictionary.BrowserSupplier dictionaryBrowserSupplier)
     {
-        if (!(fieldMetadata != null))
+        if (Asserts.Enabled && !(fieldMetadata != null))
             throw new InvalidOperationException("fieldMetadata!=null");
-        if (!(fieldMetadata.GetFieldInfo() != null))
+        if (Asserts.Enabled && !(fieldMetadata.GetFieldInfo() != null))
             throw new InvalidOperationException("fieldMetadata.GetFieldInfo()!=null");
-        if (!(fieldMetadata.GetLastTerm() != null))
+        if (Asserts.Enabled && !(fieldMetadata.GetLastTerm() != null))
             throw new InvalidOperationException("fieldMetadata.GetLastTerm()!=null");
-        if (!(dictionaryBrowserSupplier != null))
+        if (Asserts.Enabled && !(dictionaryBrowserSupplier != null))
             throw new InvalidOperationException("dictionaryBrowserSupplier!=null");
         this.blockInput = blockInput;
         this.fieldMetadata = fieldMetadata;

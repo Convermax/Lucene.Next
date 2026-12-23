@@ -26,7 +26,7 @@ public class MutableValueStr : MutableValue
     public BytesRefBuilder value = new BytesRefBuilder();
     public override object ToObject()
     {
-        if (!(exists || 0 == value.Length()))
+        if (Asserts.Enabled && !(exists || 0 == value.Length()))
             throw new InvalidOperationException("exists||0==value.Length()");
         return exists ? value.Get().Utf8ToString() : null;
     }
@@ -48,7 +48,7 @@ public class MutableValueStr : MutableValue
 
     public override bool EqualsSameType(object other)
     {
-        if (!(exists || 0 == value.Length()))
+        if (Asserts.Enabled && !(exists || 0 == value.Length()))
             throw new InvalidOperationException("exists||0==value.Length()");
         MutableValueStr b = (MutableValueStr)(other);
         return value.Get().Equals(b.value.Get()) && exists == b.exists;
@@ -56,7 +56,7 @@ public class MutableValueStr : MutableValue
 
     public override int CompareSameType(object other)
     {
-        if (!(exists || 0 == value.Length()))
+        if (Asserts.Enabled && !(exists || 0 == value.Length()))
             throw new InvalidOperationException("exists||0==value.Length()");
         MutableValueStr b = (MutableValueStr)(other);
         int c = value.Get().CompareTo(b.value.Get());
@@ -69,7 +69,7 @@ public class MutableValueStr : MutableValue
 
     public override int GetHashCode()
     {
-        if (!(exists || 0 == value.Length()))
+        if (Asserts.Enabled && !(exists || 0 == value.Length()))
             throw new InvalidOperationException("exists||0==value.Length()");
         return value.Get().GetHashCode();
     }

@@ -85,7 +85,7 @@ public class OrdinalMap : Accountable
         {
             newToOld = Map(weights);
             oldToNew = Inverse(newToOld);
-            if (!(DummyArrays.Equals(newToOld, Inverse(oldToNew))))
+            if (Asserts.Enabled && !(DummyArrays.Equals(newToOld, Inverse(oldToNew))))
                 throw new InvalidOperationException("DummyArrays.Equals(newToOld,Inverse(oldToNew))");
         }
 
@@ -281,7 +281,7 @@ public class OrdinalMap : Accountable
                 // for each per-segment ord, map it back to the global term; the while loop is needed
                 // in case the incoming TermsEnums don't have compact ordinals (some ordinal values
                 // are skipped), which can happen e.g. with a FilteredTermsEnum:
-                if (!(segmentOrds[segmentIndex] <= segmentOrd))
+                if (Asserts.Enabled && !(segmentOrds[segmentIndex] <= segmentOrd))
                     throw new InvalidOperationException("segmentOrds[segmentIndex]<=segmentOrd");
                 // TODO: we could specialize this case (the while loop is not needed when the ords
                 // are compact)
@@ -365,7 +365,7 @@ public class OrdinalMap : Accountable
                         newDeltas[ord] = it.Next();
                     }
 
-                    if (!(it.HasNext() == false))
+                    if (Asserts.Enabled && !(it.HasNext() == false))
                         throw new InvalidOperationException("it.HasNext()==false");
                     segmentToGlobalOrds[i] = new AnonymousLuceneUtilLongValues(newDeltas);
                     ramBytesUsed += newDeltas.RamBytesUsed();

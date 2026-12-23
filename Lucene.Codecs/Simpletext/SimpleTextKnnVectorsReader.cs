@@ -58,7 +58,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
                         docIds[i] = ReadInt(@in, EMPTY);
                     }
 
-                    if (!(fieldEntries.ContainsKey(fieldNumber) == false))
+                    if (Asserts.Enabled && !(fieldEntries.ContainsKey(fieldNumber) == false))
                         throw new InvalidOperationException("fieldEntries.ContainsKey(fieldNumber)==false");
                     fieldEntries.Put(fieldNumber, new FieldEntry(dimension, vectorDataOffset, vectorDataLength, docIds, readState.fieldInfos.FieldInfo(fieldName).GetVectorSimilarityFunction()));
                     fieldNumber = ReadInt(@in, FIELD_NUMBER);
@@ -437,7 +437,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
             // skip leading "[" and strip trailing "]"
             string s = new BytesRef(scratch.Bytes(), 1, scratch.Length() - 2).Utf8ToString();
             string[] floatStrings = s.Split(",");
-            if (!(floatStrings.Length == value.Length))
+            if (Asserts.Enabled && !(floatStrings.Length == value.Length))
                 throw new InvalidOperationException(" read " + s + " when expecting " + value.Length + " floats");
             for (int i = 0; i < floatStrings.Length; i++)
             {
@@ -546,7 +546,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
             // skip leading "[" and strip trailing "]"
             string s = new BytesRef(scratch.Bytes(), 1, scratch.Length() - 2).Utf8ToString();
             string[] shortStrings = s.Split(",");
-            if (!(shortStrings.Length == value.Length))
+            if (Asserts.Enabled && !(shortStrings.Length == value.Length))
                 throw new InvalidOperationException(" read " + s + " when expecting " + value.Length + " shorts");
             for (int i = 0; i < shortStrings.Length; i++)
             {
@@ -670,7 +670,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
             // skip leading "[" and strip trailing "]"
             string s = new BytesRef(scratch.Bytes(), 1, scratch.Length() - 2).Utf8ToString();
             string[] floatStrings = s.Split(",");
-            if (!(floatStrings.Length == value.Length))
+            if (Asserts.Enabled && !(floatStrings.Length == value.Length))
                 throw new InvalidOperationException(" read " + s + " when expecting " + value.Length + " floats");
             for (int i = 0; i < floatStrings.Length; i++)
             {
@@ -709,14 +709,14 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
 
     private int ParseInt(BytesRef prefix)
     {
-        if (!(StartsWith(prefix)))
+        if (Asserts.Enabled && !(StartsWith(prefix)))
             throw new InvalidOperationException("StartsWith(prefix)");
         return int.Parse(StripPrefix(prefix), CultureInfo.InvariantCulture);
     }
 
     private long ParseLong(BytesRef prefix)
     {
-        if (!(StartsWith(prefix)))
+        if (Asserts.Enabled && !(StartsWith(prefix)))
             throw new InvalidOperationException("StartsWith(prefix)");
         return long.Parse(StripPrefix(prefix), CultureInfo.InvariantCulture);
     }

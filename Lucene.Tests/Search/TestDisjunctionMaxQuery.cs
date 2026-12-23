@@ -575,7 +575,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
 
     private void DoTestRandomTopDocs(int numFields, params double[] freqs)
     {
-        if (!(numFields == freqs.Length))
+        if (Asserts.Enabled && !(numFields == freqs.Length))
             throw new InvalidOperationException("numFields==freqs.length");
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig(new StandardAnalyzer());

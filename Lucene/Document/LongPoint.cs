@@ -66,7 +66,7 @@ public sealed class LongPoint : Lucene.Document.Field
         }
 
         BytesRef bytes = (BytesRef)(fieldsData);
-        if (!(bytes.length == sizeof(long) ))
+        if (Asserts.Enabled && !(bytes.length == sizeof(long) ))
             throw new InvalidOperationException("bytes.length==sizeof(long) ");
         return DecodeDimension(bytes.bytes, bytes.offset);
     }
@@ -264,7 +264,7 @@ public sealed class LongPoint : Lucene.Document.Field
 
         protected override string ToString(byte[] value)
         {
-            if (!(value.Length == sizeof(long) ))
+            if (Asserts.Enabled && !(value.Length == sizeof(long) ))
                 throw new InvalidOperationException("value.length==sizeof(long) ");
             return Convert.ToString(DecodeDimension(value, 0), CultureInfo.InvariantCulture);
         }

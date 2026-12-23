@@ -116,7 +116,7 @@ public class TermQuery : Query
 
         public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
         {
-            if (!(termStates == null || termStates.WasBuiltFor(ReaderUtil.GetTopLevelContext(context))))
+            if (Asserts.Enabled && !(termStates == null || termStates.WasBuiltFor(ReaderUtil.GetTopLevelContext(context))))
                 throw new InvalidOperationException("The top-reader used to create Weight is not the same as the current reader's top-reader (" + ReaderUtil.GetTopLevelContext(context));
             IOSupplier<TermState> stateSupplier = termStates[context];
             if (stateSupplier == null)
@@ -218,16 +218,16 @@ public class TermQuery : Query
         /// </summary>
         private Lucene.Index.TermsEnum GetTermsEnum(LeafReaderContext context)
         {
-            if (!(termStates != null))
+            if (Asserts.Enabled && !(termStates != null))
                 throw new InvalidOperationException("termStates!=null");
-            if (!(termStates.WasBuiltFor(ReaderUtil.GetTopLevelContext(context))))
+            if (Asserts.Enabled && !(termStates.WasBuiltFor(ReaderUtil.GetTopLevelContext(context))))
                 throw new InvalidOperationException("The top-reader used to create Weight is not the same as the current reader's top-reader (" + ReaderUtil.GetTopLevelContext(context));
             IOSupplier<TermState> supplier = termStates[context];
             TermState state = supplier == null ? null : supplier();
             if (state == null)
             {
                 // term is not present in that reader
-                if (!(TermNotInReader(context.Reader(), this.pclass.term)))
+                if (Asserts.Enabled && !(TermNotInReader(context.Reader(), this.pclass.term)))
                     throw new InvalidOperationException("no termstate found but term exists in reader term=" + this.pclass.term);
                 return null;
             }
@@ -310,7 +310,7 @@ public class TermQuery : Query
     /// </summary>
     public TermQuery(Term t, TermStates states)
     {
-        if (!(states != null))
+        if (Asserts.Enabled && !(states != null))
             throw new InvalidOperationException("states!=null");
         term = Objects.RequireNonNull(t);
         perReaderTermState = Objects.RequireNonNull(states);

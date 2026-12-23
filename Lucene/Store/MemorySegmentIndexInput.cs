@@ -48,7 +48,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
 
     public static MemorySegmentIndexInput NewInstance(string resourceDescription, Arena arena, MemorySegment[] segments, long length, int chunkSizePower, bool confined, Func<Lucene.Store.IOContext, ReadAdvice> toReadAdvice, ReadAdvice? readAdvice)
     {
-        if (!(DummyArrays.Stream(segments).Map(v=>v.GetScope()).AllMatch(arena.Scope().Equals)))
+        if (Asserts.Enabled && !(DummyArrays.Stream(segments).Map(v=>v.GetScope()).AllMatch(arena.Scope().Equals)))
             throw new InvalidOperationException("Arrays.Stream(segments).Map(MemorySegment.Scope()).AllMatch(arena.Scope().Equals())");
         PrefetchBackoff backoff = new PrefetchBackoff();
         if (segments.Length == 1)
@@ -1005,7 +1005,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
                 throw new InvalidOperationException(nameof(IOException), ioe);
             }
 
-            if (!(curSegment != null && curSegmentIndex >= 0))
+            if (Asserts.Enabled && !(curSegment != null && curSegmentIndex >= 0))
                 throw new InvalidOperationException("curSegment!=null&&curSegmentIndex>=0");
         }
 
@@ -1016,7 +1016,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
 
         public override void Seek(long pos)
         {
-            if (!(pos >= 0L))
+            if (Asserts.Enabled && !(pos >= 0L))
                 throw new InvalidOperationException("negative position");
             base.Seek(pos + offset);
         }

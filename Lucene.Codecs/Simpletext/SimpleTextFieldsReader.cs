@@ -141,7 +141,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
 
         public override BytesRef Next()
         {
-            if (!(!ended))
+            if (Asserts.Enabled && !(!ended))
                 throw new InvalidOperationException("!ended");
             BytesRefFSTEnum<PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair>>.InputOutput<PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair>> result = fstEnum.Next();
             if (result != null)
@@ -355,7 +355,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
                 }
                 else
                 {
-                    if (!(StringHelper.StartsWith(scratch.Get(), SimpleTextSkipWriter.SKIP_LIST) || StringHelper.StartsWith(scratch.Get(), TERM) || StringHelper.StartsWith(scratch.Get(), FIELD) || StringHelper.StartsWith(scratch.Get(), END)))
+                    if (Asserts.Enabled && !(StringHelper.StartsWith(scratch.Get(), SimpleTextSkipWriter.SKIP_LIST) || StringHelper.StartsWith(scratch.Get(), TERM) || StringHelper.StartsWith(scratch.Get(), FIELD) || StringHelper.StartsWith(scratch.Get(), END)))
                         throw new InvalidOperationException("scratch=" + scratch.Get().Utf8ToString());
                     if (!first)
                     {
@@ -381,7 +381,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
                 seekTo = -1;
             }
 
-            if (!(DocID() < target))
+            if (Asserts.Enabled && !(DocID() < target))
                 throw new InvalidOperationException("DocID()<target");
             int doc;
             do
@@ -416,7 +416,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
                 nextSkipDoc = skipReader.GetNextSkipDoc();
             }
 
-            if (!(nextSkipDoc >= target))
+            if (Asserts.Enabled && !(nextSkipDoc >= target))
                 throw new InvalidOperationException("nextSkipDoc>=target");
         }
 
@@ -541,7 +541,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
                 }
                 else
                 {
-                    if (!(StringHelper.StartsWith(scratch.Get(), SimpleTextSkipWriter.SKIP_LIST) || StringHelper.StartsWith(scratch.Get(), TERM) || StringHelper.StartsWith(scratch.Get(), FIELD) || StringHelper.StartsWith(scratch.Get(), END)))
+                    if (Asserts.Enabled && !(StringHelper.StartsWith(scratch.Get(), SimpleTextSkipWriter.SKIP_LIST) || StringHelper.StartsWith(scratch.Get(), TERM) || StringHelper.StartsWith(scratch.Get(), FIELD) || StringHelper.StartsWith(scratch.Get(), END)))
                         throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),SimpleTextSkipWriter.SKIP_LIST)||StringHelper.StartsWith(scratch.Get(),TERM)||StringHelper.StartsWith(scratch.Get(),FIELD)||StringHelper.StartsWith(scratch.Get(),END)");
                     if (!first)
                     {
@@ -563,7 +563,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
                 seekTo = -1;
             }
 
-            if (!(DocID() < target))
+            if (Asserts.Enabled && !(DocID() < target))
                 throw new InvalidOperationException("DocID()<target");
             int doc;
             do
@@ -585,7 +585,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
             if (readPositions)
             {
                 SimpleTextUtil.ReadLine(@in, scratch);
-                if (!(StringHelper.StartsWith(scratch.Get(), POS)))
+                if (Asserts.Enabled && !(StringHelper.StartsWith(scratch.Get(), POS)))
                     throw new InvalidOperationException("got line=" + scratch.Get().Utf8ToString());
                 scratchUTF16_2.CopyUTF8Bytes(scratch.Bytes(), POS.length, scratch.Length() - POS.length);
                 pos = ArrayUtil.ParseInt(scratchUTF16_2.Chars(), 0, scratchUTF16_2.Length());
@@ -598,12 +598,12 @@ internal class SimpleTextFieldsReader : FieldsProducer
             if (readOffsets)
             {
                 SimpleTextUtil.ReadLine(@in, scratch);
-                if (!(StringHelper.StartsWith(scratch.Get(), START_OFFSET)))
+                if (Asserts.Enabled && !(StringHelper.StartsWith(scratch.Get(), START_OFFSET)))
                     throw new InvalidOperationException("got line=" + scratch.Get().Utf8ToString());
                 scratchUTF16_2.CopyUTF8Bytes(scratch.Bytes(), START_OFFSET.length, scratch.Length() - START_OFFSET.length);
                 startOffset = ArrayUtil.ParseInt(scratchUTF16_2.Chars(), 0, scratchUTF16_2.Length());
                 SimpleTextUtil.ReadLine(@in, scratch);
-                if (!(StringHelper.StartsWith(scratch.Get(), END_OFFSET)))
+                if (Asserts.Enabled && !(StringHelper.StartsWith(scratch.Get(), END_OFFSET)))
                     throw new InvalidOperationException("got line=" + scratch.Get().Utf8ToString());
                 scratchUTF16_2.Grow(scratch.Length() - END_OFFSET.length);
                 scratchUTF16_2.CopyUTF8Bytes(scratch.Bytes(), END_OFFSET.length, scratch.Length() - END_OFFSET.length);
@@ -661,7 +661,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
             }
 
             nextSkipDoc = skipReader.GetNextSkipDoc();
-            if (!(nextSkipDoc >= target))
+            if (Asserts.Enabled && !(nextSkipDoc >= target))
                 throw new InvalidOperationException("nextSkipDoc>=target");
         }
 

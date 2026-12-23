@@ -85,7 +85,7 @@ public abstract class DictEntry
     ///     associated with the homonym at the given entry index</returns>
     public virtual IList<string> GetMorphologicalValues(string key)
     {
-        if (!(key.Length == 3 && key.CharAt(2) == ':'))
+        if (Asserts.Enabled && !(key.Length == 3 && key.CharAt(2) == ':'))
             throw new InvalidOperationException("A morphological data key should consist of two letters followed by a semicolon, found: " + key);
         string data = GetMorphologicalData();
         if (data.IsEmpty() || !data.Contains(key))

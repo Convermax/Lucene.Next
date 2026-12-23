@@ -52,9 +52,9 @@ public class TestStandardQP : QueryParserTestBase
 
     public override Query GetQuery(string query, CommonQueryParserConfiguration cqpC)
     {
-        if (!(cqpC != null))
+        if (Asserts.Enabled && !(cqpC != null))
             throw new InvalidOperationException("Parameter must not be null");
-        if (!((cqpC is StandardQueryParser)))
+        if (Asserts.Enabled && !((cqpC is StandardQueryParser)))
             throw new InvalidOperationException("Parameter must be instance of StandardQueryParser");
         StandardQueryParser qp = (StandardQueryParser)(cqpC);
         return Parse(query, qp);
@@ -72,7 +72,7 @@ public class TestStandardQP : QueryParserTestBase
 
     public override void SetDefaultOperatorOR(CommonQueryParserConfiguration cqpC)
     {
-        if (!((cqpC is StandardQueryParser)))
+        if (Asserts.Enabled && !((cqpC is StandardQueryParser)))
             throw new InvalidOperationException("(cqpCisStandardQueryParser)");
         StandardQueryParser qp = (StandardQueryParser)(cqpC);
         qp.SetDefaultOperator(Operator.OR);
@@ -80,7 +80,7 @@ public class TestStandardQP : QueryParserTestBase
 
     public override void SetDefaultOperatorAND(CommonQueryParserConfiguration cqpC)
     {
-        if (!((cqpC is StandardQueryParser)))
+        if (Asserts.Enabled && !((cqpC is StandardQueryParser)))
             throw new InvalidOperationException("(cqpCisStandardQueryParser)");
         StandardQueryParser qp = (StandardQueryParser)(cqpC);
         qp.SetDefaultOperator(Operator.AND);
@@ -93,7 +93,7 @@ public class TestStandardQP : QueryParserTestBase
 
     public override void SetDateResolution(CommonQueryParserConfiguration cqpC, CharSequence field, Resolution value)
     {
-        if (!((cqpC is StandardQueryParser)))
+        if (Asserts.Enabled && !((cqpC is StandardQueryParser)))
             throw new InvalidOperationException("(cqpCisStandardQueryParser)");
         StandardQueryParser qp = (StandardQueryParser)(cqpC);
         qp.GetDateResolutionMap().Put(field, value);

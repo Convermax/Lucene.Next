@@ -234,7 +234,7 @@ public class VariableGapTermsIndexWriter : TermsIndexWriterBase
             if (text.length == 0)
             {
                 // We already added empty string in ctor
-                if (!(termsFilePointer == startTermsFilePointer))
+                if (Asserts.Enabled && !(termsFilePointer == startTermsFilePointer))
                     throw new InvalidOperationException("termsFilePointer==startTermsFilePointer");
                 return;
             }

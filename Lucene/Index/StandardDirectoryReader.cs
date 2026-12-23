@@ -113,7 +113,7 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
                 // actual instance of SegmentInfoPerCommit in
                 // IndexWriter's segmentInfos:
                 SegmentCommitInfo info = infos.Info(i);
-                if (!(info.info.dir == dir))
+                if (Asserts.Enabled && !(info.info.dir == dir))
                     throw new InvalidOperationException("info.info.dir==dir");
                 SegmentReader reader = readerFunction(info);
                 if (reader.NumDocs() > 0 || writer.GetConfig().mergePolicy.KeepFullyDeletedSegment((() => reader)))
@@ -301,7 +301,7 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
                 else
                 {
                     // Steal the ref returned by SegmentReader ctor:
-                    if (!(commitInfo.info.dir == oldReader.GetSegmentInfo().info.dir))
+                    if (Asserts.Enabled && !(commitInfo.info.dir == oldReader.GetSegmentInfo().info.dir))
                         throw new InvalidOperationException("commitInfo.info.dir==oldReader.GetSegmentInfo().info.dir");
                     if (oldReader.GetSegmentInfo().GetDelGen() == commitInfo.GetDelGen())
                     {

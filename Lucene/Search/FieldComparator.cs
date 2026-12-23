@@ -135,7 +135,7 @@ public abstract class FieldComparator
         public int CompareBottom(int doc)
         {
             float score = scorer.Score();
-            if (!(!float.IsNaN(score)))
+            if (Asserts.Enabled && !(!float.IsNaN(score)))
                 throw new InvalidOperationException("!Float.IsNaN(score)");
             return FloatUtils.Compare(score, bottom);
         }
@@ -143,7 +143,7 @@ public abstract class FieldComparator
         public void Copy(int slot, int doc)
         {
             scores[slot] = scorer.Score();
-            if (!(!float.IsNaN(scores[slot])))
+            if (Asserts.Enabled && !(!float.IsNaN(scores[slot])))
                 throw new InvalidOperationException("!Float.IsNaN(scores[slot])");
         }
 
@@ -183,7 +183,7 @@ public abstract class FieldComparator
         public int CompareTop(int doc)
         {
             float docValue = scorer.Score();
-            if (!(!float.IsNaN(docValue)))
+            if (Asserts.Enabled && !(!float.IsNaN(docValue)))
                 throw new InvalidOperationException("!Float.IsNaN(docValue)");
             return FloatUtils.Compare(docValue, topValue);
         }

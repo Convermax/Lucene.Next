@@ -79,7 +79,7 @@ public class TotalHitCountCollectorManager : CollectorManager<TotalHitCountColle
         // Make the same collector manager instance reusable across multiple searches. It isn't a strict
         // requirement but it is generally supported as collector managers normally don't hold state, as
         // opposed to collectors.
-        if (!(hasSegmentPartitions || earlyTerminatedMap.IsEmpty()))
+        if (Asserts.Enabled && !(hasSegmentPartitions || earlyTerminatedMap.IsEmpty()))
             throw new InvalidOperationException("hasSegmentPartitions||earlyTerminatedMap.IsEmpty()");
         if (hasSegmentPartitions)
         {

@@ -51,7 +51,7 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
 
     public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, float[] target)
     {
-        if (!(vectorValues is FloatVectorValues))
+        if (Asserts.Enabled && !(vectorValues is FloatVectorValues))
             throw new InvalidOperationException("vectorValuesisFloatVectorValues");
         if (target.Length != vectorValues.Dimension())
         {
@@ -63,7 +63,7 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
 
     public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, byte[] target)
     {
-        if (!(vectorValues is ByteVectorValues))
+        if (Asserts.Enabled && !(vectorValues is ByteVectorValues))
             throw new InvalidOperationException("vectorValuesisByteVectorValues");
         if (target.Length != vectorValues.Dimension())
         {
@@ -75,7 +75,7 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
 
     public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, short[] target)
     {
-        if (!(vectorValues is Float16VectorValues))
+        if (Asserts.Enabled && !(vectorValues is Float16VectorValues))
             throw new InvalidOperationException("vectorValuesisFloat16VectorValues");
         if (target.Length != vectorValues.Dimension())
         {

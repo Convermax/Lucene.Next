@@ -1099,7 +1099,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                         Lucene.Index.DirectoryReader ir2 = DirectoryReader.Open(this);
                         int numDocs2 = ir2.NumDocs();
                         ir2.Dispose();
-                        if (!(numDocs1 == numDocs2))
+                        if (Asserts.Enabled && !(numDocs1 == numDocs2))
                             throw new InvalidOperationException("numDocs changed after opening/closing IW: before=" + numDocs1 + " after=" + numDocs2);
                     }
                 }

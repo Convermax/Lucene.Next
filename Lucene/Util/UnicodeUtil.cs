@@ -643,7 +643,7 @@ public sealed class UnicodeUtil
             int b = utf8[offset++] & 0xff;
             if (b < 0xc0)
             {
-                if (!(b < 0x80))
+                if (Asserts.Enabled && !(b < 0x80))
                     throw new InvalidOperationException("b<0x80");
                 @out[out_offset++] = (char)(b);
             }
@@ -658,7 +658,7 @@ public sealed class UnicodeUtil
             }
             else
             {
-                if (!(b < 0xf8))
+                if (Asserts.Enabled && !(b < 0xf8))
                     throw new InvalidOperationException("b = 0x" + Integer.ToHexString(b));
                 int ch = ((b & 0x7) << 18) + ((utf8[offset] & 0x3f) << 12) + ((utf8[offset + 1] & 0x3f) << 6) + (utf8[offset + 2] & 0x3f);
                 offset += 3;

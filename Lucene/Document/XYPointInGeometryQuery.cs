@@ -147,7 +147,7 @@ internal sealed class XYPointInGeometryQuery : Query
             {
                 // Computing the cost may be expensive, so only do it if necessary
                 cost = values.EstimateDocCount(visitor);
-                if (!(cost >= 0))
+                if (Asserts.Enabled && !(cost >= 0))
                     throw new InvalidOperationException("cost>=0");
             }
 

@@ -723,7 +723,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
                     int expected = Math.Min(Math.Min(n, k), reader.NumDocs());
                     // we may get fewer results than requested if there are deletions, but this test doesn't
                     // test that
-                    if (!(reader.HasDeletions() == false))
+                    if (Asserts.Enabled && !(reader.HasDeletions() == false))
                         throw new InvalidOperationException("reader.HasDeletions()==false");
                     AssertEquals(expected, results.scoreDocs.Length);
                     AssertTrue(results.totalHits.value >= results.scoreDocs.Length);

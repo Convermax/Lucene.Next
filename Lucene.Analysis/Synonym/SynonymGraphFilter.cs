@@ -122,14 +122,14 @@ public sealed class SynonymGraphFilter : TokenFilter
 
     public override bool IncrementToken()
     {
-        if (!(lastNodeOut <= nextNodeOut))
+        if (Asserts.Enabled && !(lastNodeOut <= nextNodeOut))
             throw new InvalidOperationException("lastNodeOut<=nextNodeOut");
         if (outputBuffer.IsEmpty() == false)
         {
             // We still have pending outputs from a prior synonym match:
             ReleaseBufferedToken();
             // System.out.println("  syn: ret buffered=" + this);
-            if (!(liveToken == false))
+            if (Asserts.Enabled && !(liveToken == false))
                 throw new InvalidOperationException("liveToken==false");
             return true;
         }
@@ -139,7 +139,7 @@ public sealed class SynonymGraphFilter : TokenFilter
             // A new match was found:
             ReleaseBufferedToken();
             // System.out.println("  syn: after parse, ret buffered=" + this);
-            if (!(liveToken == false))
+            if (Asserts.Enabled && !(liveToken == false))
                 throw new InvalidOperationException("liveToken==false");
             return true;
         }
@@ -155,7 +155,7 @@ public sealed class SynonymGraphFilter : TokenFilter
                 return false;
             }
 
-            if (!(liveToken))
+            if (Asserts.Enabled && !(liveToken))
                 throw new InvalidOperationException("liveToken");
             liveToken = false; // NOTE: no need to change posInc since it's relative, i.e. whatever
         // node our output is upto will just increase by the incoming posInc.
@@ -168,7 +168,7 @@ public sealed class SynonymGraphFilter : TokenFilter
             // We still have buffered lookahead tokens from a previous
             // parse attempt that required lookahead; just replay them now:
             // System.out.println("  restore buffer");
-            if (!(lookaheadNextRead < lookaheadNextWrite))
+            if (Asserts.Enabled && !(lookaheadNextRead < lookaheadNextWrite))
                 throw new InvalidOperationException("read=" + lookaheadNextRead + " write=" + lookaheadNextWrite);
             BufferedInputToken token = lookahead[lookaheadNextRead];
             lookaheadNextRead++;
@@ -176,7 +176,7 @@ public sealed class SynonymGraphFilter : TokenFilter
             lookahead.FreeBefore(lookaheadNextRead);
             // System.out.println("  after restore offset=" + offsetAtt.startOffset() + "-" +
             // offsetAtt.endOffset());
-            if (!(liveToken == false))
+            if (Asserts.Enabled && !(liveToken == false))
                 throw new InvalidOperationException("liveToken==false");
         }
 
@@ -201,7 +201,7 @@ public sealed class SynonymGraphFilter : TokenFilter
             // System.out.println("    no state");
             termAtt.Append(token.term);
             // We better have a match already:
-            if (!(matchStartOffset != -1))
+            if (Asserts.Enabled && !(matchStartOffset != -1))
                 throw new InvalidOperationException("matchStartOffset!=-1");
             offsetAtt.SetOffset(matchStartOffset, matchEndOffset);
             // System.out.println("    startOffset=" + matchStartOffset + " endOffset=" + matchEndOffset);
@@ -225,7 +225,7 @@ public sealed class SynonymGraphFilter : TokenFilter
         int matchInputLength = 0;
         BytesRef pendingOutput = fst.outputs.GetNoOutput();
         fst.GetFirstArc(scratchArc);
-        if (!(scratchArc.Output() == fst.outputs.GetNoOutput()))
+        if (Asserts.Enabled && !(scratchArc.Output() == fst.outputs.GetNoOutput()))
             throw new InvalidOperationException("scratchArc.Output()==fst.outputs.GetNoOutput()");
         // How many tokens in the current match
         int matchLength = 0;
@@ -257,7 +257,7 @@ public sealed class SynonymGraphFilter : TokenFilter
                 }
                 else
                 {
-                    if (!(finished || liveToken == false))
+                    if (Asserts.Enabled && !(finished || liveToken == false))
                         throw new InvalidOperationException("finished||liveToken==false");
                     if (finished)
                     {
@@ -304,7 +304,7 @@ public sealed class SynonymGraphFilter : TokenFilter
                     bufUpto += Character.CharCount(codePoint);
                 }
 
-                if (!(bufUpto == bufferLen))
+                if (Asserts.Enabled && !(bufUpto == bufferLen))
                     throw new InvalidOperationException("bufUpto==bufferLen");
                 // OK, entire token matched; now see if this is a final
                 // state in the FST (a match):
@@ -387,7 +387,7 @@ public sealed class SynonymGraphFilter : TokenFilter
         int totalPathNodes;
         if (keepOrig)
         {
-            if (!(matchInputLength > 0))
+            if (Asserts.Enabled && !(matchInputLength > 0))
                 throw new InvalidOperationException("matchInputLength>0");
             totalPathNodes = matchInputLength - 1;
         }
@@ -419,7 +419,7 @@ public sealed class SynonymGraphFilter : TokenFilter
                 }
             }
 
-            if (!(path.Count > 0))
+            if (Asserts.Enabled && !(path.Count > 0))
                 throw new InvalidOperationException("path.Count>0");
             totalPathNodes += path.Count - 1;
         }
@@ -509,7 +509,7 @@ public sealed class SynonymGraphFilter : TokenFilter
     /// </summary>
     private void Capture()
     {
-        if (!(liveToken))
+        if (Asserts.Enabled && !(liveToken))
             throw new InvalidOperationException("liveToken");
         liveToken = false;
         BufferedInputToken token = lookahead[lookaheadNextWrite];
@@ -517,7 +517,7 @@ public sealed class SynonymGraphFilter : TokenFilter
         token.state = CaptureState();
         token.startOffset = offsetAtt.StartOffset();
         token.endOffset = offsetAtt.EndOffset();
-        if (!(token.term.Length() == 0))
+        if (Asserts.Enabled && !(token.term.Length() == 0))
             throw new InvalidOperationException("token.term.Length()==0");
         token.term.Append(termAtt);
         captureCount++;

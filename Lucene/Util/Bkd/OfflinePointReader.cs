@@ -110,7 +110,7 @@ public sealed class OfflinePointReader : PointReader
             }
             catch (System.IO.EndOfStreamException _)
             {
-                if (!(countLeft == -1))
+                if (Asserts.Enabled && !(countLeft == -1))
                     throw new InvalidOperationException("countLeft==-1");
                 return false;
             }

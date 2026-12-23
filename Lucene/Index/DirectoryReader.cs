@@ -209,7 +209,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     public static Lucene.Index.DirectoryReader OpenIfChanged(Lucene.Index.DirectoryReader oldReader)
     {
         Lucene.Index.DirectoryReader newReader = oldReader.DoOpenIfChanged();
-        if (!(newReader != oldReader))
+        if (Asserts.Enabled && !(newReader != oldReader))
             throw new InvalidOperationException("newReader!=oldReader");
         return newReader;
     }
@@ -234,7 +234,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     public static Lucene.Index.DirectoryReader OpenIfChanged(Lucene.Index.DirectoryReader oldReader, ExecutorService executorService)
     {
         Lucene.Index.DirectoryReader newReader = oldReader.DoOpenIfChanged(executorService);
-        if (!(newReader != oldReader))
+        if (Asserts.Enabled && !(newReader != oldReader))
             throw new InvalidOperationException("newReader!=oldReader");
         return newReader;
     }
@@ -247,7 +247,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     public static Lucene.Index.DirectoryReader OpenIfChanged(Lucene.Index.DirectoryReader oldReader, IndexCommit commit)
     {
         Lucene.Index.DirectoryReader newReader = oldReader.DoOpenIfChanged(commit);
-        if (!(newReader != oldReader))
+        if (Asserts.Enabled && !(newReader != oldReader))
             throw new InvalidOperationException("newReader!=oldReader");
         return newReader;
     }
@@ -260,7 +260,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     public static Lucene.Index.DirectoryReader OpenIfChanged(Lucene.Index.DirectoryReader oldReader, IndexCommit commit, ExecutorService executorService)
     {
         Lucene.Index.DirectoryReader newReader = oldReader.DoOpenIfChanged(commit, executorService);
-        if (!(newReader != oldReader))
+        if (Asserts.Enabled && !(newReader != oldReader))
             throw new InvalidOperationException("newReader!=oldReader");
         return newReader;
     }
@@ -366,7 +366,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     public static Lucene.Index.DirectoryReader OpenIfChanged(Lucene.Index.DirectoryReader oldReader, Lucene.Index.IndexWriter writer, bool applyAllDeletes)
     {
         Lucene.Index.DirectoryReader newReader = oldReader.DoOpenIfChanged(writer, applyAllDeletes);
-        if (!(newReader != oldReader))
+        if (Asserts.Enabled && !(newReader != oldReader))
             throw new InvalidOperationException("newReader!=oldReader");
         return newReader;
     }
@@ -390,7 +390,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     public static Lucene.Index.DirectoryReader OpenIfChanged(Lucene.Index.DirectoryReader oldReader, Lucene.Index.IndexWriter writer, bool applyAllDeletes, ExecutorService executorService)
     {
         Lucene.Index.DirectoryReader newReader = oldReader.DoOpenIfChanged(writer, applyAllDeletes, executorService);
-        if (!(newReader != oldReader))
+        if (Asserts.Enabled && !(newReader != oldReader))
             throw new InvalidOperationException("newReader!=oldReader");
         return newReader;
     }

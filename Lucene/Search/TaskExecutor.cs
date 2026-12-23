@@ -124,7 +124,7 @@ public sealed class TaskExecutor
             }
         }
 
-        if (!(AssertAllFuturesCompleted< RunnableFuture<T>,T>(futures)))
+        if (Asserts.Enabled && !(AssertAllFuturesCompleted< RunnableFuture<T>,T>(futures)))
             throw new InvalidOperationException("Some tasks are still running?");
         if (exc != null)
         {
@@ -186,7 +186,7 @@ public sealed class TaskExecutor
 
         public override bool Cancel(bool mayInterruptIfRunning)
         {
-            if (!(mayInterruptIfRunning == false))
+            if (Asserts.Enabled && !(mayInterruptIfRunning == false))
                 throw new InvalidOperationException("cancelling tasks that are running is not supported");
             /*
              Future#get (called in #collectResults) throws CancellationException when invoked against a running task that has been cancelled but

@@ -141,7 +141,7 @@ public abstract class StoredFieldsWriter : IDisposable, Accountable
                 break;
             }
 
-            if (!(sub.mappedDocID == docCount))
+            if (Asserts.Enabled && !(sub.mappedDocID == docCount))
                 throw new InvalidOperationException("sub.mappedDocID==docCount");
             StartDocument();
             sub.reader.Document(sub.docID, sub.visitor);

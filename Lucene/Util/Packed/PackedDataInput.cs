@@ -41,7 +41,7 @@ public sealed class PackedDataInput
     /// </summary>
     public long ReadLong(int bitsPerValue)
     {
-        if (!(bitsPerValue > 0 && bitsPerValue <= 64))
+        if (Asserts.Enabled && !(bitsPerValue > 0 && bitsPerValue <= 64))
             throw new InvalidOperationException(Convert.ToString(bitsPerValue, CultureInfo.InvariantCulture));
         long r = 0;
         while (bitsPerValue > 0)

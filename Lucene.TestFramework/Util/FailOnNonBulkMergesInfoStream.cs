@@ -34,7 +34,7 @@ public class FailOnNonBulkMergesInfoStream : InfoStream
 
     public override void Message(string component, string message)
     {
-        if (!(!message.Contains("non-bulk merges")))
+        if (Asserts.Enabled && !(!message.Contains("non-bulk merges")))
             throw new InvalidOperationException("!message.Contains(\"non-bulk merges\")");
     }
 }

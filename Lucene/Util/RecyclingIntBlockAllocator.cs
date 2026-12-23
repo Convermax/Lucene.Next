@@ -96,7 +96,7 @@ public sealed class RecyclingIntBlockAllocator : Lucene.Util.IntBlockPool.Alloca
         }
 
         bytesUsed.AddAndGet(-(end - stop) * ((long)(blockSize) * sizeof(int)));
-        if (!(bytesUsed.Get() >= 0))
+        if (Asserts.Enabled && !(bytesUsed.Get() >= 0))
             throw new InvalidOperationException("bytesUsed.Get()>=0");
     }
 
@@ -131,7 +131,7 @@ public sealed class RecyclingIntBlockAllocator : Lucene.Util.IntBlockPool.Alloca
     /// <returns>the number of actually removed buffers</returns>
     public int FreeBlocks(int num)
     {
-        if (!(num >= 0))
+        if (Asserts.Enabled && !(num >= 0))
             throw new InvalidOperationException("free blocks must be >= 0 but was: " + num);
         int stop;
         int count;
@@ -152,7 +152,7 @@ public sealed class RecyclingIntBlockAllocator : Lucene.Util.IntBlockPool.Alloca
         }
 
         bytesUsed.AddAndGet(-count * (long)(blockSize) * sizeof(int));
-        if (!(bytesUsed.Get() >= 0))
+        if (Asserts.Enabled && !(bytesUsed.Get() >= 0))
             throw new InvalidOperationException("bytesUsed.Get()>=0");
         return count;
     }

@@ -60,7 +60,7 @@ public class TotalTermFreqValueSource : ValueSource
         foreach (LeafReaderContext readerContext in searcher.GetTopReaderContext().Leaves())
         {
             long val = readerContext.Reader().TotalTermFreq(new Term(indexedField, indexedBytes));
-            if (!(val != -1))
+            if (Asserts.Enabled && !(val != -1))
                 throw new InvalidOperationException("val!=-1");
             totalTermFreq += val;
         }

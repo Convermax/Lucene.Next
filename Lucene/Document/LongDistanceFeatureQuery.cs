@@ -215,7 +215,7 @@ internal sealed class LongDistanceFeatureQuery : Query
                 previous = next;
             }
 
-            if (!(next < this.pclass.origin))
+            if (Asserts.Enabled && !(next < this.pclass.origin))
                 throw new InvalidOperationException("next<origin");
             return next;
         }
@@ -297,7 +297,7 @@ internal sealed class LongDistanceFeatureQuery : Query
         /// </summary>
         private long ComputeMaxDistance(float minScore, long previousMaxDistance)
         {
-            if (!(Score(0) >= minScore))
+            if (Asserts.Enabled && !(Score(0) >= minScore))
                 throw new InvalidOperationException("Score(0)>=minScore");
             if (Score(previousMaxDistance) >= minScore)
             {
@@ -305,7 +305,7 @@ internal sealed class LongDistanceFeatureQuery : Query
                 return previousMaxDistance;
             }
 
-            if (!(Score(previousMaxDistance) < minScore))
+            if (Asserts.Enabled && !(Score(previousMaxDistance) < minScore))
                 throw new InvalidOperationException("Score(previousMaxDistance)<minScore");
             long min = 0, max = previousMaxDistance;
             // invariant: score(min) >= minScore && score(max) < minScore
@@ -323,9 +323,9 @@ internal sealed class LongDistanceFeatureQuery : Query
                 }
             }
 
-            if (!(Score(min) >= minScore))
+            if (Asserts.Enabled && !(Score(min) >= minScore))
                 throw new InvalidOperationException("Score(min)>=minScore");
-            if (!(min == long.MaxValue || Score(min + 1) < minScore))
+            if (Asserts.Enabled && !(min == long.MaxValue || Score(min + 1) < minScore))
                 throw new InvalidOperationException("min==long.MaxValue||Score(min+1)<minScore");
             return min;
         }

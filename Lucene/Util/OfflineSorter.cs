@@ -296,7 +296,7 @@ public class OfflineSorter
                             partitionsInRAM.Release();
                         }
 
-                        if (!(part.exhausted))
+                        if (Asserts.Enabled && !(part.exhausted))
                             throw new InvalidOperationException("part.exhausted");
                         break;
                     }
@@ -352,7 +352,7 @@ public class OfflineSorter
 
                 // We should be explicitly removing all intermediate files ourselves unless there is an
                 // exception:
-                if (!(trackingDir.GetCreatedFiles().Count == 1 && trackingDir.GetCreatedFiles().Contains(result)))
+                if (Asserts.Enabled && !(trackingDir.GetCreatedFiles().Count == 1 && trackingDir.GetCreatedFiles().Contains(result)))
                     throw new InvalidOperationException("trackingDir.GetCreatedFiles().Count==1&&trackingDir.GetCreatedFiles().Contains(result)");
                 sortInfo.totalTimeMS = DummySystem.CurrentTimeMillis() - startMS;
                 CodecUtil.CheckFooter(@is.@in);
@@ -574,7 +574,7 @@ public class OfflineSorter
         /// <remarks>@see#write(byte[], int, int)</remarks>
         public void Write(BytesRef @ref)
         {
-            if (!(@ref != null))
+            if (Asserts.Enabled && !(@ref != null))
                 throw new InvalidOperationException("@ref!=null");
             Write(@ref.bytes, @ref.offset, @ref.length);
         }
@@ -595,11 +595,11 @@ public class OfflineSorter
         /// </summary>
         public virtual void Write(byte[] bytes, int off, int len)
         {
-            if (!(bytes != null))
+            if (Asserts.Enabled && !(bytes != null))
                 throw new InvalidOperationException("bytes!=null");
-            if (!(off >= 0 && off + len <= bytes.Length))
+            if (Asserts.Enabled && !(off >= 0 && off + len <= bytes.Length))
                 throw new InvalidOperationException("off>=0&&off+len<=bytes.length");
-            if (!(len >= 0))
+            if (Asserts.Enabled && !(len >= 0))
                 throw new InvalidOperationException("len>=0");
             if (len > short.MaxValue)
             {
@@ -710,7 +710,7 @@ public class OfflineSorter
                         count++;
                     }
 
-                    if (!(count == part.count))
+                    if (Asserts.Enabled && !(count == part.count))
                         throw new InvalidOperationException("count==part.count");
                     CodecUtil.WriteFooter(@out.@out);
                     part.buffer.Clear();
@@ -793,7 +793,7 @@ public class OfflineSorter
                             this.pclass.VerifyChecksum(t, streams[i]);
                         }
 
-                        if (!(item != null))
+                        if (Asserts.Enabled && !(item != null))
                             throw new InvalidOperationException("item!=null");
                         queue.InsertWithOverflow(new FileAndTop(i, item));
                     }

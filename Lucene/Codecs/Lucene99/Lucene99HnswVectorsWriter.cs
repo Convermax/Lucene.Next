@@ -315,7 +315,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
         // information
         for (int i = 1; i < size; i++)
         {
-            if (!(nnodes[i] < maxOrd))
+            if (Asserts.Enabled && !(nnodes[i] < maxOrd))
                 throw new InvalidOperationException("node too large: " + nnodes[i] + ">=" + maxOrd);
             if (nnodes[i - 1] == nnodes[i])
             {
@@ -483,7 +483,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
 
                 for (int i = 1; i < size; i++)
                 {
-                    if (!(nnodes[i] < countOnLevel0))
+                    if (Asserts.Enabled && !(nnodes[i] < countOnLevel0))
                         throw new InvalidOperationException("node too large: " + nnodes[i] + ">=" + countOnLevel0);
                     if (nnodes[i - 1] == nnodes[i])
                     {
@@ -543,7 +543,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
                     int[] nol = new int[nodesOnLevel.Size()];
                     int numberConsumed = nodesOnLevel.Consume(nol);
                     DummyArrays.Sort(nol);
-                    if (!(numberConsumed == nodesOnLevel.Size()))
+                    if (Asserts.Enabled && !(numberConsumed == nodesOnLevel.Size()))
                         throw new InvalidOperationException("numberConsumed==nodesOnLevel.Count");
                     // number of nodes on a level
                     meta.WriteVInt(nol.Length);
@@ -554,14 +554,14 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
 
                     foreach (int n in nol)
                     {
-                        if (!(n >= 0))
+                        if (Asserts.Enabled && !(n >= 0))
                             throw new InvalidOperationException("delta encoding for nodes failed; expected nodes to be sorted");
                         meta.WriteVInt(n);
                     }
                 }
                 else
                 {
-                    if (!(nodesOnLevel.Size() == count))
+                    if (Asserts.Enabled && !(nodesOnLevel.Size() == count))
                         throw new InvalidOperationException("Level 0 expects to have all nodes");
                 }
             }
@@ -735,7 +735,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
         /// </summary>
         public override void AddDenseValues(int firstDocID, VectorValuesCursor<T> values)
         {
-            if (!(firstDocID > lastDocID))
+            if (Asserts.Enabled && !(firstDocID > lastDocID))
                 throw new InvalidOperationException("firstDocID>lastDocID");
             int count = values.Size();
             if (count == 0)
@@ -773,7 +773,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
 
         public virtual OnHeapHnswGraph GetGraph()
         {
-            if (!(flatFieldVectorsWriter.IsFinished()))
+            if (Asserts.Enabled && !(flatFieldVectorsWriter.IsFinished()))
                 throw new InvalidOperationException("flatFieldVectorsWriter.IsFinished()");
             if (hnswGraphBuilder != null && node > 0)
             {

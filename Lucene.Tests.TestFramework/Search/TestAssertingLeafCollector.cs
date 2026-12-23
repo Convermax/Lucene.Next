@@ -132,7 +132,7 @@ public class TestAssertingLeafCollector : LuceneTestCase
 
         public override int IntoArray(int upTo, int[] array)
         {
-            if (!(array.Length > 0))
+            if (Asserts.Enabled && !(array.Length > 0))
                 throw new InvalidOperationException("array.length>0");
             if (consumed || doc >= upTo)
             {

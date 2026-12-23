@@ -59,7 +59,7 @@ public sealed class IndexFileNames
         }
         else
         {
-            if (!(gen > 0))
+            if (Asserts.Enabled && !(gen > 0))
                 throw new InvalidOperationException("gen>0");
             // The '6' part in the length is: 1 for '.', 1 for '_' and 4 as estimate
             // to the gen length as string (hopefully an upper limit so SB won't
@@ -91,7 +91,7 @@ public sealed class IndexFileNames
     {
         if (ext.Length > 0 || segmentSuffix.Length > 0)
         {
-            if (!(!ext.StartsWith(".", StringComparison.Ordinal)))
+            if (Asserts.Enabled && !(!ext.StartsWith(".", StringComparison.Ordinal)))
                 throw new InvalidOperationException("!ext.StartsWith(\".\")");
             StringBuilder sb = new StringBuilder(segmentName.Length + 2 + segmentSuffix.Length + ext.Length);
             sb.Append(segmentName);
@@ -163,7 +163,7 @@ public sealed class IndexFileNames
     /// </summary>
     public static long ParseGeneration(string filename)
     {
-        if (!(filename.StartsWith("_", StringComparison.Ordinal)))
+        if (Asserts.Enabled && !(filename.StartsWith("_", StringComparison.Ordinal)))
             throw new InvalidOperationException("filename.StartsWith(\"_\")");
         string[] parts = StripExtension(filename).Substring(1).Split("_");
         // 4 cases:

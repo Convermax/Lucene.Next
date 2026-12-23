@@ -361,12 +361,12 @@ public class TestNumericUtils : LuceneTestCase
             BigInteger v2 = NumberUtils.CreateBigInteger(8 * numBytes - 1, Random());
             byte[] v1Bytes = new byte[numBytes];
             byte[] v1RawBytes = v1.ToByteArray(isBigEndian: true);
-            if (!(v1RawBytes.Length <= numBytes))
+            if (Asserts.Enabled && !(v1RawBytes.Length <= numBytes))
                 throw new InvalidOperationException("v1RawBytes.length<=numBytes");
             Array.Copy(v1RawBytes, 0, v1Bytes, v1Bytes.Length - v1RawBytes.Length, v1RawBytes.Length);
             byte[] v2Bytes = new byte[numBytes];
             byte[] v2RawBytes = v2.ToByteArray(isBigEndian: true);
-            if (!(v1RawBytes.Length <= numBytes))
+            if (Asserts.Enabled && !(v1RawBytes.Length <= numBytes))
                 throw new InvalidOperationException("v1RawBytes.length<=numBytes");
             Array.Copy(v2RawBytes, 0, v2Bytes, v2Bytes.Length - v2RawBytes.Length, v2RawBytes.Length);
             byte[] result = new byte[numBytes];
@@ -406,14 +406,14 @@ public class TestNumericUtils : LuceneTestCase
 
             byte[] v1Bytes = new byte[numBytes];
             byte[] v1RawBytes = v1.ToByteArray(isBigEndian: true);
-            if (!(v1RawBytes.Length <= numBytes))
+            if (Asserts.Enabled && !(v1RawBytes.Length <= numBytes))
                 throw new InvalidOperationException("length=" + v1RawBytes.Length + " vs numBytes=" + numBytes);
             Array.Copy(v1RawBytes, 0, v1Bytes, v1Bytes.Length - v1RawBytes.Length, v1RawBytes.Length);
             byte[] v2Bytes = new byte[numBytes];
             byte[] v2RawBytes = v2.ToByteArray(isBigEndian: true);
-            if (!(v2RawBytes.Length <= numBytes))
+            if (Asserts.Enabled && !(v2RawBytes.Length <= numBytes))
                 throw new InvalidOperationException("v2RawBytes.length<=numBytes");
-            if (!(v2RawBytes.Length <= numBytes))
+            if (Asserts.Enabled && !(v2RawBytes.Length <= numBytes))
                 throw new InvalidOperationException("length=" + v2RawBytes.Length + " vs numBytes=" + numBytes);
             Array.Copy(v2RawBytes, 0, v2Bytes, v2Bytes.Length - v2RawBytes.Length, v2RawBytes.Length);
             byte[] result = new byte[numBytes];

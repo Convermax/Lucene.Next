@@ -93,10 +93,10 @@ public sealed class RollingCharBuffer
         else
         {
             // Cannot read from future (except by 1):
-            if (!(pos < nextPos))
+            if (Asserts.Enabled && !(pos < nextPos))
                 throw new InvalidOperationException("pos<nextPos");
             // Cannot read from already freed past:
-            if (!(nextPos - pos <= count))
+            if (Asserts.Enabled && !(nextPos - pos <= count))
                 throw new InvalidOperationException("nextPos=" + nextPos + " pos=" + pos + " count=" + count);
             return buffer[GetIndex(pos)];
         }
@@ -115,7 +115,7 @@ public sealed class RollingCharBuffer
         {
             // Wrap:
             index += buffer.Length;
-            if (!(index >= 0))
+            if (Asserts.Enabled && !(index >= 0))
                 throw new InvalidOperationException("index>=0");
         }
 
@@ -124,9 +124,9 @@ public sealed class RollingCharBuffer
 
     public char[] Get(int posStart, int length)
     {
-        if (!(length > 0))
+        if (Asserts.Enabled && !(length > 0))
             throw new InvalidOperationException("length>0");
-        if (!(InBounds(posStart)))
+        if (Asserts.Enabled && !(InBounds(posStart)))
             throw new InvalidOperationException("posStart=" + posStart + " length=" + length);
         int startIndex = GetIndex(posStart);
         int endIndex = GetIndex(posStart + length);
@@ -151,14 +151,14 @@ public sealed class RollingCharBuffer
     /// </summary>
     public void FreeBefore(int pos)
     {
-        if (!(pos >= 0))
+        if (Asserts.Enabled && !(pos >= 0))
             throw new InvalidOperationException("pos>=0");
-        if (!(pos <= nextPos))
+        if (Asserts.Enabled && !(pos <= nextPos))
             throw new InvalidOperationException("pos<=nextPos");
         int newCount = nextPos - pos;
-        if (!(newCount <= count))
+        if (Asserts.Enabled && !(newCount <= count))
             throw new InvalidOperationException("newCount=" + newCount + " count=" + count);
-        if (!(newCount <= buffer.Length))
+        if (Asserts.Enabled && !(newCount <= buffer.Length))
             throw new InvalidOperationException("newCount=" + newCount + " buf.length=" + buffer.Length);
         count = newCount;
     }

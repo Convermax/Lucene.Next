@@ -59,7 +59,7 @@ public sealed class CannedBinaryTokenStream : TokenStream
     public CannedBinaryTokenStream(params BinaryToken[] tokens) : base(Token.TOKEN_ATTRIBUTE_FACTORY)
     {
         this.tokens = tokens;
-        if (!(termAtt == GetAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute))))
+        if (Asserts.Enabled && !(termAtt == GetAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute))))
             throw new InvalidOperationException("termAtt==GetAttribute(typeof(TermToBytesRefAttribute))");
         termAtt = AddAttribute<BytesTermAttribute>(typeof(BytesTermAttribute));
         posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));

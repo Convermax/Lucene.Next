@@ -473,7 +473,7 @@ public class FieldInfos : IEnumerable<FieldInfo>
                         fieldNumber = lowestUnassignedFieldNumber;
                     }
 
-                    if (!(fieldNumber >= 0))
+                    if (Asserts.Enabled && !(fieldNumber >= 0))
                         throw new InvalidOperationException("fieldNumber>=0");
                     numberToName.Put(fieldNumber, fieldName);
                     fieldProperties = new FieldProperties(fieldNumber, fi.GetIndexOptions(), fi.GetIndexOptions() != IndexOptions.NONE ? new IndexOptionsProperties(fi.HasTermVectors(), fi.OmitsNorms()) : null, fi.GetDocValuesType(), fi.DocValuesSkipIndexType(), new FieldDimensions(fi.GetPointDimensionCount(), fi.GetPointIndexDimensionCount(), fi.GetPointNumBytes()), new FieldVectorProperties(fi.GetVectorDimension(), fi.GetVectorEncoding(), fi.GetVectorSimilarityFunction()));
@@ -670,7 +670,7 @@ public class FieldInfos : IEnumerable<FieldInfo>
         /// </summary>
         internal Builder(Lucene.Index.FieldInfos.FieldNumbers globalFieldNumbers)
         {
-            if (!(globalFieldNumbers != null))
+            if (Asserts.Enabled && !(globalFieldNumbers != null))
                 throw new InvalidOperationException("globalFieldNumbers!=null");
             this.globalFieldNumbers = globalFieldNumbers;
         }
@@ -758,7 +758,7 @@ public class FieldInfos : IEnumerable<FieldInfo>
             // so now we get a global number for this field.
             // If the field was seen before then we'll get the same name and number,
             // else we'll allocate a new one
-            if (!(AssertNotFinished()))
+            if (Asserts.Enabled && !(AssertNotFinished()))
                 throw new InvalidOperationException("AssertNotFinished()");
             int fieldNumber = globalFieldNumbers.AddOrGet(fi);
             FieldInfo fiNew = new FieldInfo(fi.GetName(), fieldNumber, fi.HasTermVectors(), fi.OmitsNorms(), fi.HasPayloads(), fi.GetIndexOptions(), fi.GetDocValuesType(), fi.DocValuesSkipIndexType(), dvGen, new Dictionary<string, string>(fi.Attributes()), fi.GetPointDimensionCount(), fi.GetPointIndexDimensionCount(), fi.GetPointNumBytes(), fi.GetVectorDimension(), fi.GetVectorEncoding(), fi.GetVectorSimilarityFunction(), fi.IsSoftDeletesField(), fi.IsParentField());

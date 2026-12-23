@@ -44,7 +44,7 @@ public class NormalizeCharMap
                     map.ReadFirstRealTargetArc(scratchArc.Target(), scratchArc, fstReader);
                     while (true)
                     {
-                        if (!(scratchArc.Label() != FST.END_LABEL))
+                        if (Asserts.Enabled && !(scratchArc.Label() != FST.END_LABEL))
                             throw new InvalidOperationException("scratchArc.Label()!=FST.END_LABEL");
                         cachedRootArcs.Put((char)(scratchArc.Label()), new FST.Arc<CharsRef>().CopyFrom(scratchArc));
                         if (scratchArc.IsLast())

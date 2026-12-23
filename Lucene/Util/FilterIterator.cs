@@ -50,7 +50,7 @@ public abstract class FilterIterator<T, InnerT> : Java2CSAdapterIterator<T>, IPe
             throw new NoSuchElementException();
         }
 
-        if (!(nextIsSet))
+        if (Asserts.Enabled && !(nextIsSet))
             throw new InvalidOperationException("nextIsSet");
         try
         {

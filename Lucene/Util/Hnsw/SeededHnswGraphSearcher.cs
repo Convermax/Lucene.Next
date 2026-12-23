@@ -44,7 +44,7 @@ internal sealed class SeededHnswGraphSearcher : AbstractHnswGraphSearcher
                 throw new ArgumentException("The number of entry points provided is less than the number of entry points requested");
             }
 
-            if (!(entryPointOrdInt < graphSize))
+            if (Asserts.Enabled && !(entryPointOrdInt < graphSize))
                 throw new InvalidOperationException("entryPointOrdInt<graphSize");
             entryPoints[idx++] = entryPointOrdInt;
         }

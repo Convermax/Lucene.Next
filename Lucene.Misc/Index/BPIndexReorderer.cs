@@ -135,7 +135,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
         public abstract DummyVoid Call();
         protected void InvokeAll(params BaseRecursiveAction[] actions)
         {
-            if (!(executor != null))
+            if (Asserts.Enabled && !(executor != null))
                 throw new InvalidOperationException("Only call invokeAll if shouldFork returned true");
             try
             {
@@ -196,11 +196,11 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
             }
             else
             {
-                if (!(Sorted(docIDs)))
+                if (Asserts.Enabled && !(Sorted(docIDs)))
                     throw new InvalidOperationException("Sorted(docIDs)");
             }
 
-            if (!(AssertParentStructure()))
+            if (Asserts.Enabled && !(AssertParentStructure()))
                 throw new InvalidOperationException("AssertParentStructure()");
             int halfLength = docIDs.length / 2;
             if (halfLength < this.pclass.minPartitionSize)
@@ -251,7 +251,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
                     }
                 }
 
-                if (!(parents[docIDs.ints[split - 1]]))
+                if (Asserts.Enabled && !(parents[docIDs.ints[split - 1]]))
                     throw new InvalidOperationException("parents[docIDs.ints[split-1]]");
                 left = new IntsRef(docIDs.ints, docIDs.offset, split - docIDs.offset);
                 right = new IntsRef(docIDs.ints, split, docIDs.offset + docIDs.length - split);
@@ -289,18 +289,18 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
                 int firstChild = docIDs.ints[i];
                 int parent = parents.NextSetBit(firstChild);
                 int numChildren = parent - firstChild;
-                if (!(i + numChildren < end))
+                if (Asserts.Enabled && !(i + numChildren < end))
                     throw new InvalidOperationException("i+numChildren<end");
                 for (int j = 1; j <= numChildren; ++j)
                 {
-                    if (!(docIDs.ints[i + j] == firstChild + j))
+                    if (Asserts.Enabled && !(docIDs.ints[i + j] == firstChild + j))
                         throw new InvalidOperationException("Parent structure has not been preserved");
                 }
 
                 i += numChildren + 1;
             }
 
-            if (!(i == end))
+            if (Asserts.Enabled && !(i == end))
                 throw new InvalidOperationException("Last doc ID must be a parent doc");
             return true;
         }
@@ -321,7 +321,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
                 {
                     int firstChild = docIDs.ints[i];
                     int numChildren = parents.NextSetBit(firstChild) - firstChild;
-                    if (!(parents[docIDs.ints[i + numChildren]]))
+                    if (Asserts.Enabled && !(parents[docIDs.ints[i + numChildren]]))
                         throw new InvalidOperationException("parents[docIDs.ints[i+numChildren]]");
                     double cumulativeBias = 0;
                     for (int j = 0; j <= numChildren; ++j)
@@ -467,7 +467,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
 
         private static void SwapDocsAndFreqs(int[] docs, int left, int right, ForwardIndex forwardIndex, int[] leftDocFreqs, int[] rightDocFreqs)
         {
-            if (!(left < right))
+            if (Asserts.Enabled && !(left < right))
                 throw new InvalidOperationException("left<right");
             int leftDoc = docs[left];
             int rightDoc = docs[right];
@@ -564,9 +564,9 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
                     int termID = terms.ints[terms.offset + i];
                     int fromDocFreq = fromDocFreqs[termID];
                     int toDocFreq = toDocFreqs[termID];
-                    if (!(fromDocFreq >= 0))
+                    if (Asserts.Enabled && !(fromDocFreq >= 0))
                         throw new InvalidOperationException("fromDocFreq>=0");
-                    if (!(toDocFreq >= 0))
+                    if (Asserts.Enabled && !(toDocFreq >= 0))
                         throw new InvalidOperationException("toDocFreq>=0");
                     bias += (toDocFreq == 0 ? 0 : FastLog2(toDocFreq)) - (fromDocFreq == 0 ? 0 : FastLog2(fromDocFreq));
                 }
@@ -616,7 +616,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
         {
             if (terms.GetFilePointer() >= endOffset)
             {
-                if (!(terms.GetFilePointer() == endOffset))
+                if (Asserts.Enabled && !(terms.GetFilePointer() == endOffset))
                     throw new InvalidOperationException("terms.GetFilePointer()==endOffset");
                 bufferRef.length = 0;
             }
@@ -747,7 +747,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
                     bufferLen = 0;
                 }
 
-                if (!(doc > prevDoc))
+                if (Asserts.Enabled && !(doc > prevDoc))
                     throw new InvalidOperationException("doc>prevDoc");
                 for (int d = prevDoc + 1; d <= doc; ++d)
                 {
@@ -757,7 +757,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
                 prevDoc = doc;
             }
 
-            if (!(termID < maxTerm))
+            if (Asserts.Enabled && !(termID < maxTerm))
                 throw new InvalidOperationException(termID + " " + maxTerm);
             if (bufferLen == buffer.Length)
             {
@@ -991,7 +991,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
     /// </summary>
     internal static float FastLog2(int i)
     {
-        if (!(i > 0))
+        if (Asserts.Enabled && !(i > 0))
             throw new InvalidOperationException("Cannot compute log of i=" + i);
         // floorLog2 would be the exponent in the float representation of i
         int floorLog2 = 31 - Integer.NumberOfLeadingZeros(i);
@@ -1014,9 +1014,9 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
     /// </summary>
     internal static void WriteMonotonicInts(int[] ints, int len, Lucene.Store.DataOutput @out)
     {
-        if (!(len > 0))
+        if (Asserts.Enabled && !(len > 0))
             throw new InvalidOperationException("len>0");
-        if (!(len <= TERM_IDS_BLOCK_SIZE))
+        if (Asserts.Enabled && !(len <= TERM_IDS_BLOCK_SIZE))
             throw new InvalidOperationException("len<=TERM_IDS_BLOCK_SIZE");
         if (len >= 3 && ints[len - 1] - ints[0] <= 0xFFFF)
         {
@@ -1146,7 +1146,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
 
         private static long Encode(long fpDelta)
         {
-            if (!((fpDelta & 0x07) == 0))
+            if (Asserts.Enabled && !((fpDelta & 0x07) == 0))
                 throw new InvalidOperationException("fpDelta should be multiple of 8");
             if (fpDelta % BUFFER_BYTES == 0)
             {

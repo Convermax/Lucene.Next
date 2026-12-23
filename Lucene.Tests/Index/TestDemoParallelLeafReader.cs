@@ -375,7 +375,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
         // Returns a ref
         internal virtual LeafReader GetParallelLeafReader(LeafReader leaf, bool doCache, long schemaGen)
         {
-            if (!(leaf is SegmentReader))
+            if (Asserts.Enabled && !(leaf is SegmentReader))
                 throw new InvalidOperationException("leafisSegmentReader");
             Lucene.Index.SegmentInfo info = ((SegmentReader)(leaf)).GetSegmentInfo().info;
             long infoSchemaGen = GetSchemaGen(info);
@@ -401,7 +401,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 lock (this)
                 {
                     LeafReader? parReader = parallelReaders.GetValueOrDefaultNullable(segIDGen);
-                    if (!(doCache || parReader == null))
+                    if (Asserts.Enabled && !(doCache || parReader == null))
                         throw new InvalidOperationException("doCache||parReader==null");
                     if (parReader == null)
                     {
@@ -434,7 +434,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                         if (DEBUG)
                             DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": TEST: now check index " + dir);
                         SegmentInfos infos = SegmentInfos.ReadLatestCommit(dir);
-                        if (!(infos.Count() == 1))
+                        if (Asserts.Enabled && !(infos.Count() == 1))
                             throw new InvalidOperationException("infos.Count==1");
                         LeafReader parLeafReader = new SegmentReader(infos.Info(0), Lucene.Util.Version.LATEST.major, IOContext.DEFAULT);
                         if (DEBUG)
@@ -526,7 +526,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                     if (Files.IsDirectory(path))
                     {
                         SegmentIDAndGen segIDGen = new SegmentIDAndGen(path.GetFileName().ToString());
-                        if (!(segIDGen.schemaGen <= currentSchemaGen))
+                        if (Asserts.Enabled && !(segIDGen.schemaGen <= currentSchemaGen))
                             throw new InvalidOperationException("segIDGen.schemaGen<=currentSchemaGen");
                         if (liveIDs.Contains(segIDGen.segID) == false && (closedSegments.Contains(segIDGen) || (removeOldGens && segIDGen.schemaGen < currentSchemaGen)))
                         {

@@ -145,7 +145,7 @@ internal class SortedDocValuesWriter : DocValuesWriter<SortedDocValues>
             return;
         }
 
-        if (!(firstDocID > lastDocID))
+        if (Asserts.Enabled && !(firstDocID > lastDocID))
             throw new InvalidOperationException("firstDocID>lastDocID");
         int dictSize = dictionary.Count;
         int[] ordToHash = dictSize <= SharedIndexingScratch.INTS_SCRATCH_SIZE ? scratch.IntsScratch() : new int[dictSize];
@@ -212,7 +212,7 @@ internal class SortedDocValuesWriter : DocValuesWriter<SortedDocValues>
         {
             int valueCount = hash.Size();
             UpdateBytesUsed();
-            if (!(finalOrdMap == null && finalOrds == null))
+            if (Asserts.Enabled && !(finalOrdMap == null && finalOrds == null))
                 throw new InvalidOperationException("finalOrdMap==null&&finalOrds==null");
             finalSortedValues = hash.Sort();
             finalOrds = pending.Build();
@@ -370,9 +370,9 @@ internal class SortedDocValuesWriter : DocValuesWriter<SortedDocValues>
 
         public override BytesRef LookupOrd(int ord)
         {
-            if (!(ord >= 0 && ord < sortedValues.Length))
+            if (Asserts.Enabled && !(ord >= 0 && ord < sortedValues.Length))
                 throw new InvalidOperationException("ord>=0&&ord<sortedValues.length");
-            if (!(sortedValues[ord] >= 0 && sortedValues[ord] < sortedValues.Length))
+            if (Asserts.Enabled && !(sortedValues[ord] >= 0 && sortedValues[ord] < sortedValues.Length))
                 throw new InvalidOperationException("sortedValues[ord]>=0&&sortedValues[ord]<sortedValues.length");
             hash.Get(sortedValues[ord], scratch);
             return scratch;
@@ -393,7 +393,7 @@ internal class SortedDocValuesWriter : DocValuesWriter<SortedDocValues>
         {
             this.@in = @in;
             this.ords = ords;
-            if (!(ords != null))
+            if (Asserts.Enabled && !(ords != null))
                 throw new InvalidOperationException("ords!=null");
         }
 

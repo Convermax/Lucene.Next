@@ -53,9 +53,9 @@ internal sealed class BufferedUpdatesStream : Accountable
              * since deletes are applied to the wrong segments.
              */
             packet.SetDelGen(nextGen++);
-            if (!(packet.Any()))
+            if (Asserts.Enabled && !(packet.Any()))
                 throw new InvalidOperationException("packet.Any()");
-            if (!(CheckDeleteStats()))
+            if (Asserts.Enabled && !(CheckDeleteStats()))
                 throw new InvalidOperationException("CheckDeleteStats()");
             updates.Add(packet);
             bytesUsed.AddAndGet(packet.bytesUsed);
@@ -64,7 +64,7 @@ internal sealed class BufferedUpdatesStream : Accountable
                 infoStream.Message("BD", String.Format(Locale.ROOT, "push new packet ({0}), packetCount={1}, bytesUsed={2:F3} MB", packet, updates.Count, bytesUsed.Get() / 1024.0 / 1024.0));
             }
 
-            if (!(CheckDeleteStats()))
+            if (Asserts.Enabled && !(CheckDeleteStats()))
                 throw new InvalidOperationException("CheckDeleteStats()");
             return packet.DelGen();
         }
@@ -117,7 +117,7 @@ internal sealed class BufferedUpdatesStream : Accountable
     /// </summary>
     internal void WaitApplyAll(Lucene.Index.IndexWriter writer)
     {
-        if (!(ThreadingUtils.HoldsLock(writer) == false))
+        if (Asserts.Enabled && !(ThreadingUtils.HoldsLock(writer) == false))
             throw new InvalidOperationException("Thread.HoldsLock(writer)==false");
         HashSet<FrozenBufferedUpdates> waitFor;
         lock (this)
@@ -155,7 +155,7 @@ internal sealed class BufferedUpdatesStream : Accountable
             // it, rather than only recording here, across all segments.  But, more complex code, and more
             // CPU, and maybe not so much impact in
             // practice?
-            if (!(packet.applied.GetCount() == 1))
+            if (Asserts.Enabled && !(packet.applied.GetCount() == 1))
                 throw new InvalidOperationException("packet=" + packet);
             packet.applied.CountDown();
             updates.Remove(packet);
@@ -304,7 +304,7 @@ internal sealed class BufferedUpdatesStream : Accountable
             bytesUsed2 += packet.bytesUsed;
         }
 
-        if (!(bytesUsed2 == bytesUsed.Get()))
+        if (Asserts.Enabled && !(bytesUsed2 == bytesUsed.Get()))
             throw new InvalidOperationException("bytesUsed2=" + bytesUsed2 + " vs " + bytesUsed);
         return true;
     }

@@ -99,7 +99,7 @@ public sealed class FixedLengthBytesRefArray : SortableBytesRefArray
     public BytesRef Get(BytesRef spare, int index)
     {
         Objects.CheckIndex(index, size);
-        if (!(spare.length == valueLength))
+        if (Asserts.Enabled && !(spare.length == valueLength))
             throw new InvalidOperationException("spare.length==valueLength");
         int block = index / valuesPerBlock;
         int pos = index % valuesPerBlock;

@@ -43,7 +43,7 @@ internal class GalicianStemmer : RSLPStemmerBase
     /// <returns>new valid length, stemmed</returns>
     internal virtual int Stem(char[] s, int len)
     {
-        if (!(s.Length >= len + 1))
+        if (Asserts.Enabled && !(s.Length >= len + 1))
             throw new InvalidOperationException("this stemmer requires an oversized array of at least 1");
         len = plural.Apply(s, len);
         len = unification.Apply(s, len);

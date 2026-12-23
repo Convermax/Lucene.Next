@@ -74,7 +74,7 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
 
         FST.Arc<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> arc = fr.index.GetFirstArc(arcs[0]);
         // Empty string prefix must have an output in the index!
-        if (!(arc.IsFinal()))
+        if (Asserts.Enabled && !(arc.IsFinal()))
             throw new InvalidOperationException("arc.IsFinal()");
         // Special pushFrame since it's the first one:
         OrdsIntersectTermsEnumFrame f = stack[0];
@@ -85,7 +85,7 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
         f.outputPrefix = arc.Output();
         f.Load(fr.rootCode);
         // for assert:
-        if (!(SetSavedStartTerm(startTerm)))
+        if (Asserts.Enabled && !(SetSavedStartTerm(startTerm)))
             throw new InvalidOperationException("SetSavedStartTerm(startTerm)");
         currentFrame = f;
         if (startTerm != null)
@@ -121,7 +121,7 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
             stack = next;
         }
 
-        if (!(stack[ord].ord == ord))
+        if (Asserts.Enabled && !(stack[ord].ord == ord))
             throw new InvalidOperationException("stack[ord].ord==ord");
         return stack[ord];
     }
@@ -156,7 +156,7 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
         // possible:
         FST.Arc<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> arc = currentFrame.arc;
         int idx = currentFrame.prefix;
-        if (!(currentFrame.suffix > 0))
+        if (Asserts.Enabled && !(currentFrame.suffix > 0))
             throw new InvalidOperationException("currentFrame.suffix>0");
         Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output output = currentFrame.outputPrefix;
         while (idx < f.prefix)
@@ -166,7 +166,7 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
             // case by using current arc as starting point,
             // passed to findTargetArc
             arc = fr.index.FindTargetArc(target, arc, GetArc(1 + idx), fstReader);
-            if (!(arc != null))
+            if (Asserts.Enabled && !(arc != null))
                 throw new InvalidOperationException("arc!=null");
             output = OrdsBlockTreeTermsWriter.FST_OUTPUTS.Add(output, arc.Output());
             idx++;
@@ -174,7 +174,7 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
 
         f.arc = arc;
         f.outputPrefix = output;
-        if (!(arc.IsFinal()))
+        if (Asserts.Enabled && !(arc.IsFinal()))
             throw new InvalidOperationException("arc.IsFinal()");
         f.Load(OrdsBlockTreeTermsWriter.FST_OUTPUTS.Add(output, arc.NextFinalOutput()));
         return f;
@@ -217,7 +217,7 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
         for (int idx = 0; idx < currentFrame.suffix; idx++)
         {
             state = byteRunnable.Step(state, currentFrame.suffixBytes[currentFrame.startBytePos + idx] & 0xff);
-            if (!(state != -1))
+            if (Asserts.Enabled && !(state != -1))
                 throw new InvalidOperationException("state!=-1");
         }
 
@@ -231,7 +231,7 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
     private void SeekToStartTerm(BytesRef target)
     {
         // if (DEBUG) System.out.println("seek to startTerm=" + target.utf8ToString());
-        if (!(currentFrame.ord == 0))
+        if (Asserts.Enabled && !(currentFrame.ord == 0))
             throw new InvalidOperationException("currentFrame.ord==0");
         if (term.length < target.length)
         {
@@ -239,7 +239,7 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
         }
 
         FST.Arc<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> arc = arcs[0];
-        if (!(arc == currentFrame.arc))
+        if (Asserts.Enabled && !(arc == currentFrame.arc))
             throw new InvalidOperationException("arc==currentFrame.arc");
         for (int idx = 0; idx <= target.length; idx++)
         {
@@ -322,7 +322,7 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
             }
         }
 
-        if (!(false))
+        if (Asserts.Enabled && !(false))
             throw new InvalidOperationException("false");
     }
 
@@ -355,7 +355,7 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
 
                         long lastFP = currentFrame.fpOrig;
                         currentFrame = stack[currentFrame.ord - 1];
-                        if (!(currentFrame.lastSubFP == lastFP))
+                        if (Asserts.Enabled && !(currentFrame.lastSubFP == lastFP))
                             throw new InvalidOperationException("currentFrame.lastSubFP==lastFP"); // if (DEBUG) System.out.println("\n  frame ord=" + currentFrame.ord + " prefix=" +
                     // ToStringUtils.bytesRefToString(new BytesRef(term.bytes, term.offset,
                     // currentFrame.prefix)) +
@@ -409,7 +409,7 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
                     byte[] suffixBytes = currentFrame.suffixBytes;
                     byte[] commonSuffixBytes = commonSuffixRef.bytes;
                     int lenInPrefix = commonSuffixRef.length - currentFrame.suffix;
-                    if (!(commonSuffixRef.offset == 0))
+                    if (Asserts.Enabled && !(commonSuffixRef.offset == 0))
                         throw new InvalidOperationException("commonSuffixRef.offset==0");
                     int suffixBytesPos;
                     int commonSuffixBytesPos = 0;
@@ -420,7 +420,7 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
                         // test whether the prefix part matches:
                         byte[] termBytes = term.bytes;
                         int termBytesPos = currentFrame.prefix - lenInPrefix;
-                        if (!(termBytesPos >= 0))
+                        if (Asserts.Enabled && !(termBytesPos >= 0))
                             throw new InvalidOperationException("termBytesPos>=0");
                         int termBytesPosEnd = currentFrame.prefix;
                         while (termBytesPos < termBytesPosEnd)
@@ -495,7 +495,7 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
                     CopyTerm();
                     // if (DEBUG) System.out.println("      term match to state=" + state + "; return term=" +
                     // ToStringUtils.bytesRefToString(term));
-                    if (!(savedStartTerm == null || term.CompareTo(savedStartTerm) > 0))
+                    if (Asserts.Enabled && !(savedStartTerm == null || term.CompareTo(savedStartTerm) > 0))
                         throw new InvalidOperationException("saveStartTerm=" + savedStartTerm.Utf8ToString() + " term=" + term.Utf8ToString());
                     return term;
                 }

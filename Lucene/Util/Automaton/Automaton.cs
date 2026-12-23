@@ -153,7 +153,7 @@ public class Automaton : Accountable, TransitionAccessor
     /// </summary>
     public virtual void AddTransition(int source, int dest, int min, int max)
     {
-        if (!(nextTransition % 3 == 0))
+        if (Asserts.Enabled && !(nextTransition % 3 == 0))
             throw new InvalidOperationException("nextTransition%3==0");
         int bounds = nextState / 2;
         Objects.CheckIndex(source, bounds);
@@ -173,7 +173,7 @@ public class Automaton : Accountable, TransitionAccessor
                 throw new InvalidOperationException("from state (" + source + ") already had transitions added");
             }
 
-            if (!(states[2 * curState + 1] == 0))
+            if (Asserts.Enabled && !(states[2 * curState + 1] == 0))
                 throw new InvalidOperationException("states[2*curState+1]==0");
             states[2 * curState] = nextTransition;
         }
@@ -254,7 +254,7 @@ public class Automaton : Accountable, TransitionAccessor
     private void FinishCurrentState()
     {
         int numTransitions = states[2 * curState + 1];
-        if (!(numTransitions > 0))
+        if (Asserts.Enabled && !(numTransitions > 0))
             throw new InvalidOperationException("numTransitions>0");
         int offset = states[2 * curState];
         int start = offset / 3;
@@ -380,9 +380,9 @@ public class Automaton : Accountable, TransitionAccessor
 
     public virtual int GetNumTransitions(int state)
     {
-        if (!(state >= 0))
+        if (Asserts.Enabled && !(state >= 0))
             throw new InvalidOperationException("state>=0");
-        if (!(state < GetNumStates()))
+        if (Asserts.Enabled && !(state < GetNumStates()))
             throw new InvalidOperationException("state<GetNumStates()");
         int count = states[2 * state + 1];
         if (count == -1)
@@ -591,7 +591,7 @@ public class Automaton : Accountable, TransitionAccessor
 
     public virtual int InitTransition(int state, Transition t)
     {
-        if (!(state < nextState / 2))
+        if (Asserts.Enabled && !(state < nextState / 2))
             throw new InvalidOperationException("state=" + state + " nextState=" + nextState);
         t.source = state;
         t.transitionUpto = states[2 * state];
@@ -601,10 +601,10 @@ public class Automaton : Accountable, TransitionAccessor
     public virtual void GetNextTransition(Transition t)
     {
         // Make sure there is still a transition left:
-        if (!((t.transitionUpto + 3 - states[2 * t.source]) <= 3 * states[2 * t.source + 1]))
+        if (Asserts.Enabled && !((t.transitionUpto + 3 - states[2 * t.source]) <= 3 * states[2 * t.source + 1]))
             throw new InvalidOperationException("(t.transitionUpto+3-states[2*t.source])<=3*states[2*t.source+1]");
         // Make sure transitions are in fact sorted:
-        if (!(TransitionSorted(t)))
+        if (Asserts.Enabled && !(TransitionSorted(t)))
             throw new InvalidOperationException("TransitionSorted(t)");
         t.dest = transitions[t.transitionUpto++];
         t.min = transitions[t.transitionUpto++];
@@ -744,7 +744,7 @@ public class Automaton : Accountable, TransitionAccessor
             {
                 GetNextTransition(t);
                 // System.out.println("  t.nextTrans=" + t.transitionUpto + " t=" + t);
-                if (!(t.max >= t.min))
+                if (Asserts.Enabled && !(t.max >= t.min))
                     throw new InvalidOperationException("t.max>=t.min");
                 b.Append("  ");
                 b.Append(state);
@@ -840,9 +840,9 @@ public class Automaton : Accountable, TransitionAccessor
     /// <returns>The destination state; or -1 if no matching outgoing transition.</returns>
     private int Next(int state, int fromTransitionIndex, int label, Transition transition)
     {
-        if (!(state >= 0))
+        if (Asserts.Enabled && !(state >= 0))
             throw new InvalidOperationException("state>=0");
-        if (!(label >= 0))
+        if (Asserts.Enabled && !(label >= 0))
             throw new InvalidOperationException("label>=0");
         int stateIndex = 2 * state;
         int firstTransitionIndex = states[stateIndex];

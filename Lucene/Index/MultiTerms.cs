@@ -41,7 +41,7 @@ public sealed class MultiTerms : Terms
         // TODO make private?
         this.subs = subs;
         this.subSlices = subSlices;
-        if (!(subs.Length > 0))
+        if (Asserts.Enabled && !(subs.Length > 0))
             throw new InvalidOperationException("inefficient: don't use MultiTerms over one sub");
         bool _hasFreqs = true;
         bool _hasOffsets = true;
@@ -113,9 +113,9 @@ public sealed class MultiTerms : Terms
     /// </summary>
     public static PostingsEnum GetTermPostingsEnum(IndexReader r, string field, BytesRef term, int flags)
     {
-        if (!(field != null))
+        if (Asserts.Enabled && !(field != null))
             throw new InvalidOperationException("field!=null");
-        if (!(term != null))
+        if (Asserts.Enabled && !(term != null))
             throw new InvalidOperationException("term!=null");
         Terms terms = GetTerms(r, field);
         if (terms != null)
@@ -236,7 +236,7 @@ public sealed class MultiTerms : Terms
         foreach (Terms terms in subs)
         {
             long v = terms.GetSumTotalTermFreq();
-            if (!(v != -1))
+            if (Asserts.Enabled && !(v != -1))
                 throw new InvalidOperationException("v!=-1");
             sum += v;
         }
@@ -250,7 +250,7 @@ public sealed class MultiTerms : Terms
         foreach (Terms terms in subs)
         {
             long v = terms.GetSumDocFreq();
-            if (!(v != -1))
+            if (Asserts.Enabled && !(v != -1))
                 throw new InvalidOperationException("v!=-1");
             sum += v;
         }
@@ -264,7 +264,7 @@ public sealed class MultiTerms : Terms
         foreach (Terms terms in subs)
         {
             int v = terms.GetDocCount();
-            if (!(v != -1))
+            if (Asserts.Enabled && !(v != -1))
                 throw new InvalidOperationException("v!=-1");
             sum += v;
         }

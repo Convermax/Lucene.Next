@@ -83,7 +83,7 @@ internal sealed class IntersectTermsEnumFrame
 
     internal void LoadNextFloorBlock()
     {
-        if (!(numFollowFloorBlocks > 0))
+        if (Asserts.Enabled && !(numFollowFloorBlocks > 0))
             throw new InvalidOperationException("nextFloorLabel=" + nextFloorLabel);
         floorDataReader.Seek(floorDataPos);
         do
@@ -141,7 +141,7 @@ internal sealed class IntersectTermsEnumFrame
                 if (ite.runAutomaton.IsAccept(state) == false && transitionCount != 0)
                 {
                     // Maybe skip floor blocks:
-                    if (!(transitionIndex == 0))
+                    if (Asserts.Enabled && !(transitionIndex == 0))
                         throw new InvalidOperationException("transitionIndex=" + transitionIndex);
                     while (numFollowFloorBlocks != 0 && nextFloorLabel <= transition.min)
                     {
@@ -165,7 +165,7 @@ internal sealed class IntersectTermsEnumFrame
         ite.@in.Seek(fp);
         int code = ite.@in.ReadVInt();
         entCount = code >>> 1;
-        if (!(entCount > 0))
+        if (Asserts.Enabled && !(entCount > 0))
             throw new InvalidOperationException("entCount>0");
         isLastInFloor = (code & 1) != 0;
         // term suffixes:
@@ -254,7 +254,7 @@ internal sealed class IntersectTermsEnumFrame
 
     public void NextLeaf()
     {
-        if (!(nextEnt != -1 && nextEnt < entCount))
+        if (Asserts.Enabled && !(nextEnt != -1 && nextEnt < entCount))
             throw new InvalidOperationException("nextEnt=" + nextEnt + " entCount=" + entCount + " fp=" + fp);
         nextEnt++;
         suffixLength = suffixLengthsReader.ReadVInt();
@@ -264,7 +264,7 @@ internal sealed class IntersectTermsEnumFrame
 
     public bool NextNonLeaf()
     {
-        if (!(nextEnt != -1 && nextEnt < entCount))
+        if (Asserts.Enabled && !(nextEnt != -1 && nextEnt < entCount))
             throw new InvalidOperationException("nextEnt=" + nextEnt + " entCount=" + entCount + " fp=" + fp);
         nextEnt++;
         int code = suffixLengthsReader.ReadVInt();
@@ -295,7 +295,7 @@ internal sealed class IntersectTermsEnumFrame
         // lazily catch up on metadata decode:
         int limit = GetTermBlockOrd();
         bool absolute = metaDataUpto == 0;
-        if (!(limit > 0))
+        if (Asserts.Enabled && !(limit > 0))
             throw new InvalidOperationException("limit>0");
         // TODO: better API would be "jump straight to term=N"???
         while (metaDataUpto < limit)

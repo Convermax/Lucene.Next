@@ -151,9 +151,9 @@ public class TestDoubleRangeFieldQueries : BaseRangeFieldQueryTestCase
         internal double[] max;
         internal DoubleTestRange(double[] min, double[] max)
         {
-            if (!(min != null && max != null && min.Length > 0 && max.Length > 0))
+            if (Asserts.Enabled && !(min != null && max != null && min.Length > 0 && max.Length > 0))
                 throw new InvalidOperationException("test box: min/max cannot be null or empty");
-            if (!(min.Length == max.Length))
+            if (Asserts.Enabled && !(min.Length == max.Length))
                 throw new InvalidOperationException("test box: min/max length do not agree");
             this.min = min;
             this.max = max;

@@ -37,7 +37,7 @@ public class FloatVectorSimilarityFunction : VectorSimilarityFunction
             return 0.0F;
         }
 
-        if (!(v1.Length == v2.Length))
+        if (Asserts.Enabled && !(v1.Length == v2.Length))
             throw new InvalidOperationException("Vectors must have the same length");
         return similarityFunction.Compare(v1, v2);
     }
