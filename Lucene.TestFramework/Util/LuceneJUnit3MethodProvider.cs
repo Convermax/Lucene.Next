@@ -194,6 +194,7 @@ internal sealed class LuceneXunitTestClassRunner : XunitTestClassRunner
         }
         finally
         {
+            ctxt.Aggregator.Run(LuceneTestCaseParent.ShutdownExecutorService);
             ctxt.Aggregator.Run(() => RandomizedContext.Current().TriggerClose(LifecycleScope.TEST));
         }
     }
@@ -203,6 +204,7 @@ internal sealed class LuceneXunitTestClassRunner : XunitTestClassRunner
         if (summary.Failed > 0)
             failureMarker.MarkFailed();
 
+        ctxt.Aggregator.Run(LuceneTestCaseParent.ShutdownExecutorService);
         ctxt.Aggregator.Run(() => RandomizedContext.Current().TriggerClose(LifecycleScope.SUITE));
         if (tempFilesInitialized && tempFiles is not null)
             ctxt.Aggregator.Run(() => tempFiles.After());
