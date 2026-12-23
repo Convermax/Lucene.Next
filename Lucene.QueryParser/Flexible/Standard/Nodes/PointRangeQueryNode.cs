@@ -108,9 +108,9 @@ public class PointRangeQueryNode : AbstractRangeQueryNode<PointQueryNode>
     {
         StringBuilder sb = new StringBuilder();
         sb.Append("<pointRange lowerInclusive='");
-        sb.Append(IsLowerInclusive());
+        sb.Append(JavaText.Format(IsLowerInclusive()));
         sb.Append("' upperInclusive='");
-        sb.Append(IsUpperInclusive());
+        sb.Append(JavaText.Format(IsUpperInclusive()));
         sb.Append("' type='");
         sb.Append(numericConfig.GetType().GetSimpleName());
         sb.Append("'>\n");

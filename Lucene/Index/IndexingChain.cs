@@ -2389,7 +2389,7 @@ internal sealed class IndexingChain : Accountable
 
         private void RaiseNotSame(string label, object expected, object given)
         {
-            throw new ArgumentException(errMsg + "[" + name + "] of doc [" + docID + "]. " + label + ": expected '" + expected + "', but it has '" + given + "'.");
+            throw new ArgumentException(errMsg + "[" + name + "] of doc [" + docID + "]. " + label + ": expected '" + JavaText.Format(expected) + "', but it has '" + JavaText.Format(given) + "'.");
         }
 
         internal void UpdateAttributes(Dictionary<string, string> attrs)

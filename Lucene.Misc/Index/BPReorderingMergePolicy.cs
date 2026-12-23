@@ -158,7 +158,7 @@ public sealed class BPReorderingMergePolicy : FilterMergePolicy
                 reordered = false;
             }
 
-            info.info.AddDiagnostics(Collections.SingletonMap(REORDERED, Convert.ToString(reordered, CultureInfo.InvariantCulture)));
+            info.info.AddDiagnostics(Collections.SingletonMap(REORDERED, JavaText.Format(reordered.Value)));
             base.SetMergeInfo(info);
         }
         private readonly BPReorderingMergePolicy pclass;

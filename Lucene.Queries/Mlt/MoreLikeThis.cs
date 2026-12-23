@@ -636,7 +636,7 @@ public sealed class MoreLikeThis
         }
 
         sb.Append("\n");
-        sb.Append("\t").Append("boost          : ").Append(boost).Append("\n");
+        sb.Append("\t").Append("boost          : ").Append(JavaText.Format(boost)).Append("\n");
         sb.Append("\t").Append("minTermFreq    : ").Append(minTermFreq).Append("\n");
         sb.Append("\t").Append("minDocFreq     : ").Append(minDocFreq).Append("\n");
         return sb.ToString();

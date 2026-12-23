@@ -82,13 +82,13 @@ public class SimpleTextTermVectorsWriter : TermVectorsWriter
         Write(info.name);
         NewLine();
         Write(FIELDPOSITIONS);
-        Write(Convert.ToString(positions));
+        Write(JavaText.Format(positions));
         NewLine();
         Write(FIELDOFFSETS);
-        Write(Convert.ToString(offsets));
+        Write(JavaText.Format(offsets));
         NewLine();
         Write(FIELDPAYLOADS);
-        Write(Convert.ToString(payloads));
+        Write(JavaText.Format(payloads));
         NewLine();
         Write(FIELDTERMCOUNT);
         Write(Convert.ToString(numTerms, CultureInfo.InvariantCulture));

@@ -230,10 +230,10 @@ public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
             SimpleTextUtil.Write(output, Convert.ToString(si.MaxDoc(), CultureInfo.InvariantCulture), scratch);
             SimpleTextUtil.WriteNewline(output);
             SimpleTextUtil.Write(output, SI_USECOMPOUND);
-            SimpleTextUtil.Write(output, Convert.ToString(si.GetUseCompoundFile()), scratch);
+            SimpleTextUtil.Write(output, JavaText.Format(si.GetUseCompoundFile()), scratch);
             SimpleTextUtil.WriteNewline(output);
             SimpleTextUtil.Write(output, SI_HAS_BLOCKS);
-            SimpleTextUtil.Write(output, Convert.ToString(si.GetHasBlocks()), scratch);
+            SimpleTextUtil.Write(output, JavaText.Format(si.GetHasBlocks()), scratch);
             SimpleTextUtil.WriteNewline(output);
             IDictionary<string, string> diagnostics = si.GetDiagnostics();
             int numDiagnostics = diagnostics == null ? 0 : diagnostics.Count;

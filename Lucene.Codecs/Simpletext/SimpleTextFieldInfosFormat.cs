@@ -214,13 +214,13 @@ public class SimpleTextFieldInfosFormat : FieldInfosFormat
                 SimpleTextUtil.Write(@out, indexOptions.ToString(), scratch);
                 SimpleTextUtil.WriteNewline(@out);
                 SimpleTextUtil.Write(@out, STORETV);
-                SimpleTextUtil.Write(@out, Convert.ToString(fi.HasTermVectors()), scratch);
+                SimpleTextUtil.Write(@out, JavaText.Format(fi.HasTermVectors()), scratch);
                 SimpleTextUtil.WriteNewline(@out);
                 SimpleTextUtil.Write(@out, PAYLOADS);
-                SimpleTextUtil.Write(@out, Convert.ToString(fi.HasPayloads()), scratch);
+                SimpleTextUtil.Write(@out, JavaText.Format(fi.HasPayloads()), scratch);
                 SimpleTextUtil.WriteNewline(@out);
                 SimpleTextUtil.Write(@out, NORMS);
-                SimpleTextUtil.Write(@out, Convert.ToString(!fi.OmitsNorms()), scratch);
+                SimpleTextUtil.Write(@out, JavaText.Format(!fi.OmitsNorms()), scratch);
                 SimpleTextUtil.WriteNewline(@out);
                 SimpleTextUtil.Write(@out, DOCVALUES);
                 SimpleTextUtil.Write(@out, GetDocValuesType(fi.GetDocValuesType()), scratch);
@@ -268,10 +268,10 @@ public class SimpleTextFieldInfosFormat : FieldInfosFormat
                 SimpleTextUtil.Write(@out, fi.GetVectorSimilarityFunction().Name(), scratch);
                 SimpleTextUtil.WriteNewline(@out);
                 SimpleTextUtil.Write(@out, SOFT_DELETES);
-                SimpleTextUtil.Write(@out, Convert.ToString(fi.IsSoftDeletesField()), scratch);
+                SimpleTextUtil.Write(@out, JavaText.Format(fi.IsSoftDeletesField()), scratch);
                 SimpleTextUtil.WriteNewline(@out);
                 SimpleTextUtil.Write(@out, PARENT);
-                SimpleTextUtil.Write(@out, Convert.ToString(fi.IsParentField()), scratch);
+                SimpleTextUtil.Write(@out, JavaText.Format(fi.IsParentField()), scratch);
                 SimpleTextUtil.WriteNewline(@out);
             }
 

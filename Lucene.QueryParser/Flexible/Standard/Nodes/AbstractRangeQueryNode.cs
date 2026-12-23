@@ -193,8 +193,8 @@ public class AbstractRangeQueryNode<T> : QueryNodeImpl, RangeQueryNode<FieldValu
     public override string ToString()
     {
         StringBuilder sb = new StringBuilder("<").Append(GetType().GetCanonicalName());
-        sb.Append(" lowerInclusive=").Append(IsLowerInclusive());
-        sb.Append(" upperInclusive=").Append(IsUpperInclusive());
+        sb.Append(" lowerInclusive=").Append(JavaText.Format(IsLowerInclusive()));
+        sb.Append(" upperInclusive=").Append(JavaText.Format(IsUpperInclusive()));
         sb.Append(">\n\t");
         sb.Append(GetUpperBound()).Append("\n\t");
         sb.Append(GetLowerBound()).Append("\n");

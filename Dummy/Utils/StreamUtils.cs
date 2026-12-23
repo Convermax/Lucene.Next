@@ -237,7 +237,7 @@ public static class StreamUtils
             }
             else if (lower == 's')
             {
-                formatted = raw is null ? "null" : Convert.ToString(raw, culture) ?? "null";
+                formatted = raw is null ? "null" : raw is bool b ? JavaText.Format(b) : Convert.ToString(raw, culture) ?? "null";
                 if (precision >= 0 && formatted.Length > precision)
                     formatted = formatted.Substring(0, precision);
                 if (upper)

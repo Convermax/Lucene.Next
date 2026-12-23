@@ -1675,7 +1675,7 @@ public sealed class CheckIndex : IDisposable
             bool expectedHasFreqs = (isVectors || fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS));
             if (hasFreqs != expectedHasFreqs)
             {
-                throw new CheckIndexException("field \"" + field + "\" should have hasFreqs=" + expectedHasFreqs + " but got " + hasFreqs);
+                throw new CheckIndexException("field \"" + field + "\" should have hasFreqs=" + JavaText.Format(expectedHasFreqs) + " but got " + JavaText.Format(hasFreqs));
             }
 
             if (isVectors == false)
@@ -1683,19 +1683,19 @@ public sealed class CheckIndex : IDisposable
                 bool expectedHasPositions = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
                 if (hasPositions != expectedHasPositions)
                 {
-                    throw new CheckIndexException("field \"" + field + "\" should have hasPositions=" + expectedHasPositions + " but got " + hasPositions);
+                    throw new CheckIndexException("field \"" + field + "\" should have hasPositions=" + JavaText.Format(expectedHasPositions) + " but got " + JavaText.Format(hasPositions));
                 }
 
                 bool expectedHasPayloads = fieldInfo.HasPayloads();
                 if (hasPayloads != expectedHasPayloads)
                 {
-                    throw new CheckIndexException("field \"" + field + "\" should have hasPayloads=" + expectedHasPayloads + " but got " + hasPayloads);
+                    throw new CheckIndexException("field \"" + field + "\" should have hasPayloads=" + JavaText.Format(expectedHasPayloads) + " but got " + JavaText.Format(hasPayloads));
                 }
 
                 bool expectedHasOffsets = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
                 if (hasOffsets != expectedHasOffsets)
                 {
-                    throw new CheckIndexException("field \"" + field + "\" should have hasOffsets=" + expectedHasOffsets + " but got " + hasOffsets);
+                    throw new CheckIndexException("field \"" + field + "\" should have hasOffsets=" + JavaText.Format(expectedHasOffsets) + " but got " + JavaText.Format(hasOffsets));
                 }
             }
 
@@ -3623,7 +3623,7 @@ public sealed class CheckIndex : IDisposable
                 bool found = it2.AdvanceExact(doc - 1);
                 if ((doc - 1 == lastDoc) != found)
                 {
-                    throw new CheckIndexException("dv iterator field=" + field + ": doc=" + (doc - 1) + " disagrees about whether document exists (got: " + found + ")");
+                    throw new CheckIndexException("dv iterator field=" + field + ": doc=" + (doc - 1) + " disagrees about whether document exists (got: " + JavaText.Format(found) + ")");
                 }
 
                 if (it2.DocID() != doc - 1)
