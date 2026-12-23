@@ -136,10 +136,16 @@ def repair(log):
             elif code in ('CS0266', 'CS0029') and (m := re.search(r"to '(?:System\.Collections\.Generic\.)?(Dictionary|HashSet|List)<", says)) and re.match(rf'[^=(]*(?<![\w.]){m.group(1)}<[^=(]*=', l):
                 l = re.sub(rf'(?<![\w.]){m.group(1)}<', {'Dictionary': 'IDictionary<', 'HashSet': 'ISet<', 'List': 'IList<'}[m.group(1)], l, count=1)  # declared as the interface
             elif code == 'CS1503' and re.match(r'new \w+<>\(', after) and (m := re.search(r"to '(?:[\w.]+\.)?\w+<([\w.<>, ]+)>'", says)): l = before + after.replace('<>', '<' + re.sub(r'\b\w+\.', '', m.group(1)) + '>', 1)  # the diamond of an argument
+            elif code == 'CS1503' and "from 'J2N.Future<J2N.DummyVoid>' to 'J2N.Future<object>'" in says:  # what a Runnable gives: Future<?>
+                deep = len(l) - len(l.lstrip())
+                for i, x in enumerate(lines):
+                    if 'Future<object>' in x and abs(i - line) < 60 and len(x) - len(x.lstrip()) >= 8: lines[i] = x.replace('Future<object>', 'Future<DummyVoid>'); count += 1
+                l = lines[line - 1]; was = l
             elif code == 'CS1503' and after.startswith('Set.Of<object>()') and (m := re.search(r"to 'System\.Collections\.Generic\.(?:HashSet|ISet)<(.+)>'", says)): l = f'{before}Set.Of<{m.group(1)}>(){after[16:]}'
             elif code == 'CS1503' and "from 'method group' to 'System.IDisposable'" in says and (m := re.match(r'[\w.@]+(?=[,)])', after)): l = f'{before}WrapperUtils.Create({m.group()}){after[m.end():]}'
             elif code == 'CS0266' and (m := re.match(r"Cannot implicitly convert type 'object' to '([^']+)'", says)) and '.Clone()' in after: l = f'{before}({m.group(1)}){after}'
-            elif code == 'CS0221' and re.match(r'\(\w+\)\s*0x', after): l = before + re.sub(r'^(\(\w+\)\s*0x[0-9a-fA-F]+)', r'unchecked(\1)', after)
+            elif code == 'CS1929' and (m := re.match(r"'(long|int|float|double)' does not contain a definition for '(\w+)Value'", says)) and m.group(1) == m.group(2).lower(): l = before + after.replace(f'.{m.group(2)}Value()', '', 1)
+            elif code == 'CS0221' and re.match(r'\(\w+\)\s*(0x|\(?-\d)', after): l = before + re.sub(r'^(\(\w+\)\s*(?:0x[0-9a-fA-F]+|-\d+|\(-\d+\)))', r'unchecked(\1)', after)
             elif code == 'CS0030' and re.search(r"type 'T' to|to 'T'", says) and re.match(r'\([\w\[\]]+\)', after): l = before + re.sub(r'^(\([\w\[\]]+\))', r'\1(object)', after)
             elif code == 'CS0136' and (m := re.search(r"named '(\w+)'", says)): renamed(lines, line - 1, m.group(1)); l = lines[line - 1]
             elif code == 'CS0103' and re.match(r'\s*(case )?[A-Z][A-Z0-9_]*(:| =>)', l):

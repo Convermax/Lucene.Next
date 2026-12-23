@@ -20,6 +20,7 @@ TYPES = {'NoSuchFileException': 'FileNotFoundException', 'FileOpenHint': 'object
          'Throwable': 'Exception', 'InterruptedException': 'System.Threading.ThreadInterruptedException', 'ThreadInterruptedException': 'Lucene.Util.ThreadInterruptedException', 'RuntimeException': 'Exception', 'Error': 'Exception', 'IllegalArgumentException': 'ArgumentException', 'IllegalStateException': 'InvalidOperationException', 'UnsupportedOperationException': 'NotSupportedException', 'IOException': 'System.IO.IOException',
          'IndexOutOfBoundsException': 'IndexOutOfRangeException', 'ArrayIndexOutOfBoundsException': 'IndexOutOfRangeException', 'NullPointerException': 'NullReferenceException', 'EOFException': 'EndOfStreamException', 'AlreadyClosedException': 'ObjectDisposedException', 'ArithmeticException': 'OverflowException', 'NumberFormatException': 'FormatException',
          'Directory': 'Lucene.Store.Directory', 'Document': 'Lucene.Document.Document', 'IndexWriter': 'Lucene.Index.IndexWriter', 'IndexWriterConfig': 'Lucene.Index.IndexWriterConfig', 'IndexOutput': 'Lucene.Store.IndexOutput', 'Automaton': 'Lucene.Util.Automaton.Automaton', 'SegmentInfo': 'Lucene.Index.SegmentInfo'}
+TYPES.update({n + '?': TYPES[n] + '?' for n in ('Integer', 'Long', 'Float', 'Double', 'Boolean')})
 NUMBER = {'Integer': 'int', 'Long': 'long', 'Float': 'float', 'Double': 'double', 'Short': 'short', 'Byte': 'sbyte', 'Character': 'char'}
 CONSTANT = {'MAX_VALUE': 'MaxValue', 'MIN_VALUE': 'MinValue', 'POSITIVE_INFINITY': 'PositiveInfinity', 'NEGATIVE_INFINITY': 'NegativeInfinity', 'NaN': 'NaN'}
 STATIC = {'List.copyOf': 'ListUtils.CopyOf', 'Column.Density': 'Column.DensityEnum', 'Density.DENSE': 'Column.DensityEnum.DENSE', 'Density.SPARSE': 'Column.DensityEnum.SPARSE', 'IOContext.FileOpenHint': 'object', 'Float.floatToIntBits': 'FloatUtils.FloatToIntBits', 'Float.intBitsToFloat': 'FloatUtils.IntBitsToFloat', 'Float.floatToRawIntBits': 'FloatUtils.FloatToRawIntBits', 'Double.doubleToLongBits': 'BitConverter.DoubleToInt64Bits', 'Double.longBitsToDouble': 'BitConverter.Int64BitsToDouble', 'Long.valueOf': '(object)', 'VectorScorer.Bulk': 'VectorScorer.BulkClass', 'Bulk.fromRandomScorerDense': 'VectorScorer.BulkClass.FromRandomScorerDense', 'Bulk.fromRandomScorerSparse': 'VectorScorer.BulkClass.FromRandomScorerSparse', 'Long.SIZE': '(sizeof(long) * 8)', 'Integer.SIZE': '(sizeof(int) * 8)', 'Long.compareUnsigned': 'LongUtils.CompareUnsigned', 'Character.MAX_RADIX': 'Character.MaxRadix', 'Store.NO': 'Field.Store.NO', 'Store.YES': 'Field.Store.YES', 'java.util.Arrays.toString': 'DummyArrays.ToString', 'ByteOrder.LITTLE_ENDIAN': 'ByteOrder.LittleEndian', 'ByteOrder.BIG_ENDIAN': 'ByteOrder.BigEndian', 'Float.float16ToFloat': 'FloatUtils.Float16ToFloat', 'Float.floatToFloat16': 'FloatUtils.FloatToFloat16', 'Integer.compare': 'J2N.Numerics.Int32.Compare', 'Long.compare': 'J2N.Numerics.Int64.Compare', 'Float.compare': 'FloatUtils.Compare', 'Double.compare': 'DoubleUtils.Compare', 'Integer.parseInt': 'int.Parse', 'Long.parseLong': 'long.Parse', 'Short.parseShort': 'short.Parse',
@@ -29,13 +30,14 @@ STATIC = {'List.copyOf': 'ListUtils.CopyOf', 'Column.Density': 'Column.DensityEn
 METHOD = {'asShortBuffer': 'AsInt16Buffer', 'asIntBuffer': 'AsInt32Buffer', 'asLongBuffer': 'AsInt64Buffer', 'asFloatBuffer': 'AsSingleBuffer', 'close': 'Dispose', 'iterator': 'GetEnumerator', 'hashCode': 'GetHashCode', 'getClass': 'GetType', 'toArray': 'ToArray'}
 plain = set()  # names of ours with a twin that has type arguments: X for Java's X<?>; apply-java.py fills it too
 interfaces = set()  # names of C# interfaces, whose methods are not overridden; apply-java.py fills it
+existing = set()  # names of the interfaces that ours has already; apply-java.py fills it
 KEYWORDS = set('in out ref is as object string params delegate operator event lock base fixed checked unchecked decimal using namespace internal virtual override readonly struct uint ulong ushort sbyte typeof sizeof stackalloc explicit implicit extern goto foreach unsafe'.split())
 JAVA = set('if for while switch catch return new throw else do try synchronized case instanceof assert super this'.split())
 MODIFIERS = set('public protected private static final abstract native transient volatile synchronized default sealed'.split())
 taken = set()
 MAPS = {'Map', 'HashMap', 'LinkedHashMap', 'TreeMap', 'SortedMap', 'NavigableMap', 'ConcurrentHashMap', 'ConcurrentMap'}
 COLLECTIONS = {'List', 'ArrayList', 'Set', 'HashSet', 'Collection', 'LinkedHashSet', 'TreeSet', 'Deque', 'Queue'} | MAPS
-DELEGATES = {'DocMap': 'get', 'LongUnaryOperator': 'applyAsLong', 'IntUnaryOperator': 'applyAsInt', 'IntSupplier': 'getAsInt', 'BooleanSupplier': 'getAsBoolean', 'ByteArrayComparator': 'compare', 'ByteArrayPredicate': 'test', 'FloatToFloatFunction': 'apply', 'Runnable': 'run', 'IORunnable': 'run', 'Supplier': 'get', 'IOSupplier': 'get', 'Callable': 'call', 'Function': 'apply', 'IOFunction': 'apply', 'BiFunction': 'apply', 'UnaryOperator': 'apply', 'IntFunction': 'apply', 'IntToIntFunction': 'apply',
+DELEGATES = {'QueryTimeout': 'shouldExit', 'DocMap': 'get', 'LongUnaryOperator': 'applyAsLong', 'IntUnaryOperator': 'applyAsInt', 'IntSupplier': 'getAsInt', 'BooleanSupplier': 'getAsBoolean', 'ByteArrayComparator': 'compare', 'ByteArrayPredicate': 'test', 'FloatToFloatFunction': 'apply', 'Runnable': 'run', 'IORunnable': 'run', 'Supplier': 'get', 'IOSupplier': 'get', 'Callable': 'call', 'Function': 'apply', 'IOFunction': 'apply', 'BiFunction': 'apply', 'UnaryOperator': 'apply', 'IntFunction': 'apply', 'LongFunction': 'apply', 'IntToIntFunction': 'apply',
              'Consumer': 'accept', 'BiConsumer': 'accept', 'IOConsumer': 'accept', 'IOIntConsumer': 'accept', 'LongConsumer': 'accept', 'Predicate': 'test', 'BiPredicate': 'test', 'IntPredicate': 'test', 'LongPredicate': 'test', 'LongSupplier': 'getAsLong',
              'ToIntFunction': 'applyAsInt', 'ToLongFunction': 'applyAsLong', 'ToDoubleFunction': 'applyAsDouble', 'IntToLongFunction': 'applyAsLong', 'DoubleToLongFunction': 'applyAsLong'}
 REFS = {'BytesRef', 'CharsRef', 'IntsRef', 'LongsRef'}
@@ -335,6 +337,16 @@ def around(t, i, name='Outer'):
     return Scope(t[member:i], {}).step(i - member - 1), {} if 'static' in header else fields, name
 
 
+def boxes(t):
+    """Long[] whose elements are compared with null is long?[]"""
+    def text(i, n): return [x.text for x in t[i:i + n]]
+    may_be_null = {t[i].text for i in range(len(t) - 1) if t[i].kind == 'id' and t[i + 1].text == '[' and text(k := close(t, i + 1, '[', ']') + 1, 2) in (['==', 'null'], ['!=', 'null'])}
+    for i in range(len(t) - 3):
+        if t[i].text + '?' in TYPES and text(i + 1, 2) == ['[', ']'] and t[i + 3].text in may_be_null:
+            if text(i + 4, 3) == ['=', 'new', t[i].text]: t[i + 6].text += '?'
+            t[i].text += '?'
+
+
 def arguments(t, i):
     """how many the call has whose bracket opens at i"""
     depth, commas = 0, 0
@@ -363,6 +375,7 @@ def substitute(t, types, classes):
     while i < len(t):
         x, n, types = t[i], t[i + 1].text if i + 1 < len(t) else '', scope.step(i)
         dotted = bool(out) and out[-1].text == '.'
+        if x.mark == 'declared': put('id', x.text, x); i += 1; continue
         if x.kind == 'op' and x.text == '@' and t[i + 1].kind == 'id':
             name, k = t[i + 1].text, i + 2
             while k + 1 < len(t) and t[k].text == '.' and t[k + 1].kind == 'id': name, k = name + '.' + t[k + 1].text, k + 2
@@ -382,6 +395,7 @@ def substitute(t, types, classes):
                 continue
             two = x.text + '.' + t[i + 2].text if n == '.' and i + 2 < len(t) else ''
             if two in ('Long.toString', 'Integer.toString') and arguments(t, i + 3) == 2: put('id', 'LongUtils.ToString', x); i += 3; continue
+            if two == 'Arrays.binarySearch' and arguments(t, i + 3) == 2: put('id', 'Array.BinarySearch', x); i += 3; continue
             if two in STATIC: put('id', STATIC[two], x); i += 3; continue
             if x.text in ('addAttribute', 'getAttribute') and n == '(' and t[i + 3].text == '.' and t[i + 4].text == 'class': put('id', f'{x.text[0].upper()}{x.text[1:]}<{t[i + 2].text}>', x); i += 1; continue
             if x.text in NUMBER and n == '.':
@@ -390,6 +404,7 @@ def substitute(t, types, classes):
                 if c == 'BYTES': put('id', 'sizeof(' + NUMBER[x.text] + ')', x); i += 3; continue
             if two == 'System.out': put('id', 'DummySystem.@out', x); i += 3; continue
             if n == '.' and x.text[0].isupper() and i + 4 < len(t) and t[i + 2].text == 'values' and t[i + 3].text == '(' and t[i + 4].text == ')' and x.text not in types: put('id', f'Enum.GetValues<{x.text}>()', x); i += 5; continue
+            if n == '.' and x.text[0].isupper() and i + 6 < len(t) and t[i + 2].text[0].isupper() and not t[i + 2].text.isupper() and [y.text for y in t[i + 3:i + 7]] == ['.', 'values', '(', ')']: put('id', f'Enum.GetValues<{x.text}.{t[i + 2].text}>()', x); i += 7; continue
             if x.text in ('expectThrows', 'assertThrows') and n == '(' and t[i + 3].text == '.' and t[i + 4].text == 'class':
                 e = TYPES.get(t[i + 2].text, t[i + 2].text); put('id', f'ExpectThrows<{e}>', x); put('op', '('); put('id', f'typeof({e})'); i += 5; continue
             if n == '.' and i + 2 < len(t) and t[i + 2].text == 'class': put('id', f'typeof({TYPES.get(x.text, x.text)})', x); i += 3; continue
@@ -398,7 +413,11 @@ def substitute(t, types, classes):
             if x.text == 'Entry' and 'Map.Entry' in taken and t[i + 1].mark == 'gen': put('id', 'KeyValuePair', x); i += 1; continue
             if x.text == 'super': put('id', 'base', x); i += 1; continue
             if x.text == 'PrintStream' and n == '(' and i and t[i - 1].text == 'new' and arguments(t, i + 1) == 3:  # stream, flush, encoding
-                k = next(k for k in range(i + 2, len(t)) if t[k].text == ',' and not t[k].mark); put('id', 'System.IO.StreamWriter', x); put('op', '('); out.extend(substitute(t[i + 2:k], types, classes)); put('op', ','); put('id', 'Encoding.UTF8'); put('op', ')'); put('op', '.'); put('id', 'WithFlush'); put('op', '('); put('op', ')'); i = close(t, i + 1) + 1; continue
+                end = close(t, i + 1); commas, deep = [], 0
+                for k in range(i + 2, end):
+                    deep += (t[k].text in ('(', '[', '{')) - (t[k].text in (')', ']', '}'))
+                    if t[k].text == ',' and not deep and not t[k].mark: commas.append(k)
+                put('id', 'System.IO.StreamWriter', x); put('op', '('); out.extend(substitute(t[i + 2:commas[0]], types, classes)); put('op', ','); out.extend(substitute(t[commas[1] + 1:end], types, classes)); put('op', ')'); put('op', '.'); put('id', 'WithFlush'); put('op', '('); put('op', ')'); i = close(t, i + 1) + 1; continue
             if x.text == 'UTF_8' and x.text not in types: put('id', 'Encoding.UTF8', x); i += 1; continue
             if x.text == 'AssertionError' and i and t[i - 1].text == 'new': put('id', 'InvalidOperationException', x); i += 1; continue
             if x.text == 'instanceof': put('op', 'is', x); i += 1; continue
@@ -454,10 +473,11 @@ def substitute(t, types, classes):
         elif x.mark == 'wild':
             if n in ('extends', 'super'): i += 2; continue
             put('id', 'object', x)
+        elif x.kind == 'num' and re.fullmatch('0[xX][89a-fA-F][0-9a-fA-F]{7}', x.text) and not (len(out) > 2 and out[-1].text == ')' and out[-3].text == '('): put('num', f'unchecked((int){x.text})', x)  # a negative int in Java, a uint here
         elif x.kind == 'num': put('num', re.sub(r'\.(?=[FDL]?$)', '.0', re.sub('[fdl]$', lambda m: m.group().upper(), x.text)) if not x.text.lower().startswith('0x') else x.text, x)
         elif x.kind == 'text':
             lines = x.text[3:-3].split('\n')[1:]; pad = min((len(l) - len(l.lstrip()) for l in lines if l.strip()), default=0)
-            body = '\n'.join(l[pad:].rstrip() for l in lines); put('str', '"' + re.sub(r'\\\n', '', body).replace('\n', '\\n') + '"', x)
+            body = '\n'.join(l[pad:].rstrip() for l in lines); put('str', '"' + re.sub(r'(\\.)|"', lambda m: m.group(1) or '\\"', re.sub(r'\\\n', '', body)).replace('\n', '\\n') + '"', x)
         else: out.append(x)
         i += 1
     return out
@@ -618,6 +638,25 @@ def formats(t):
             else: break
 
 
+def functional(t):
+    """a nested interface with one method, which ours does not have as an interface, is a delegate here"""
+    opens, places = 0, []
+    for i, x in enumerate(t):
+        if x.kind == 'op': opens += (x.text == '{') - (x.text == '}')
+        elif x.kind == 'id' and x.text == 'interface' and opens and t[i - 1].text != '@' and t[i + 1].text not in existing: places.append(i)
+    for i in reversed(places):
+        b = i + 2
+        if t[b].text == '<' and t[b].mark == 'gen': b = close(t, b, '<', '>') + 1
+        if t[b].text != '{': continue
+        e = close(t, b, '{', '}'); body = [y for y in t[b + 1:e] if y.kind not in ('doc', 'line', 'block')]
+        p = next((n for n, y in enumerate(body) if y.text == '('), 0)
+        if p < 2 or body[-1].text != ';' or body[0].text == '<' or sum(y.text == ';' for y in body) != 1 or any(y.text in ('{', '=', 'default', 'static', '@') for y in body): continue
+        DELEGATES[t[i + 1].text] = body[p - 1].text
+        word = T('id', 'delegate', t[i].first, t[i].blank); word.mark = 'declared'
+        for y in body: y.first = y.blank = False
+        t[i:e + 1] = [word, *body[:p - 1], *t[i + 1:b], *body[p:close(body, p) + 1], body[-1]]
+
+
 def delegates(t, types):
     """Java's functional interfaces are delegates here: r.run() is r()"""
     scope, found = Scope(t, types), []
@@ -692,6 +731,7 @@ def modifiers(t, inside, kind='class'):
                 if word == 'record' and stop == '(' and (after := close(t, e) + 1) < len(t) and t[after].text == 'implements': t[after].kind, t[after].text = 'op', ':'
                 kind = 'interface' if word == 'interface' else ('sealed' if based else 'sealed plain') if 'sealed' in new else 'class' if based else 'plain'
                 if len(head) > 1: classes.append((len(stack), head[1].text))
+            elif word == 'delegate': new, kind = [m for m in mods if m in ('public', 'protected', 'private')] or ['internal'], 'code'
             else:
                 access = [m for m in mods if m in ('public', 'protected', 'private')] or ['internal'] if stack[-1] != 'interface' else []
                 method = stop == '('
@@ -980,6 +1020,7 @@ def translate(java, inside=True, level=1, names=None, target=''):
         if t[i].text == '<' and t[i].mark == 'gen' and t[i - 1].text == '.':
             k = close(t, i, '<', '>') + 1
             t[i:k + 1] = [t[k]] + t[i:k]
+    boxes(t)
     unchecked(t)
     packages(t)
     wildcards(t)
@@ -995,9 +1036,14 @@ def translate(java, inside=True, level=1, names=None, target=''):
     switches(t)
     iterators(t)
     formats(t)
+    functional(t)
     types = {n: (re.split(r'\W', k)[0], k.endswith('[]'), k) for n, k in (names or {}).items()}
     delegates(t, {**types, **declared(t)})
-    return '\n'.join(translate_tokens(t, types, inside, level)) + '\n'
+    text = '\n'.join(translate_tokens(t, types, inside, level)) + '\n'
+    text = re.sub(r'\bThreadWrapper (\w+) = Thread\.CurrentThread\(\)', r'Thread \1 = Thread.CurrentThread', text).replace('Thread.CurrentThread()', 'Thread.CurrentThread')
+    text = re.sub(r'\bclass (\w+)((?:<[^>\n]*>)?(?:\([^)\n]*\))?) : DocIDMerger\.Sub\b', r'class \1\2 : DocIDMerger<\1>.Sub', text)
+    text = text.replace('.Stream().MapToInt(int.IntValue).ToArray()', '.ToArray()')
+    return text.replace('Runnable::run', 'WrapperUtils.Create((Runnable r) => r())')
 
 
 def added(checkout, commit, path):

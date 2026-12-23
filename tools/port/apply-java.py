@@ -313,19 +313,29 @@ def merge(ours, base, new):
             before, after = where.get(a - 1), where.get(a)
             if before is None and after is None: left.append((1, old, text, [])); continue
             start = end = so[before][1] + 1 if before is not None else so[after][0]
-            if before is not None and after is not None and after != before + 1: left.append((start, ['(put in after this line, but ours goes on differently)'], text[:3], [x[2] for x in so[before:before + 3]]))
+            member = r'\s*(///|\[|public|internal|protected|private)'  # one between two members is where it belongs
+            if before is not None and after is not None and after != before + 1 and not (so[before][2].strip() == '}' and re.match(member, text[0]) and re.match(member, so[before + 1][2])): left.append((start, ['(put in after this line, but ours goes on differently)'], text[:3], [x[2] for x in so[before:before + 3]]))
             if c and sn[c][0] > sn[c - 1][1] + 1 and before is not None and so[before][2].strip() != '{': text = [''] + text
             if d < len(sn) and sn[d][0] > sn[d - 1][1] + 1 and start < len(lines) and lines[start].strip() and not text[-1].lstrip().startswith('///'): text = text + ['']
         # the depth of our lines, not the translator's
         ourself = so[at[0]] if at else so[before] if before is not None else so[after]
         like = sb[a] if at or before is None else sb[a - 1]
         move = depth(ourself[2]) - depth(like[2])
-        if not at and text and (inner := within(lines, start)) and inner[-1][0].startswith('Anonymous') and inner[-1][0] not in [x[0] for x in within(new, sn[c][0])]:
-            # ours has the anonymous class of the member before, which Java has inside of it: the new member goes after it
-            while (still := within(lines, start)) and inner[-1] in still: start += 1
-            end, move = start, depth(lines[inner[-1][1]]) - depth(next(l for l in text if l.strip()))
+        leave, first = None, next((l for l in text if l.strip()), '')
+        if not at and first and (inner := within(lines, start)):
+            mine, theirs = [x[0] for x in inner], [x[0] for x in within(new, sn[c][0])]
+            if re.match(member, first) and theirs and theirs[-1] in mine[:-1]: leave = inner[max(i for i, x in enumerate(mine) if x == theirs[-1]) + 1]
+            elif mine[-1].startswith('Anonymous') and mine[-1] not in theirs: leave = inner[-1]
+        if leave:
+            # ours has a class of the member before, which Java has inside of it: the new member goes after it
+            while leave in within(lines, start): start += 1
+            end, move = start, depth(lines[leave[1]]) - depth(first)
             text = ([''] if text[0].strip() else []) + text + ([''] if start < len(lines) and lines[start].strip() not in ('', '}') and text[-1].strip() else [])
             while text[-1:] == [''] and start < len(lines) and lines[start].strip() in ('', '}'): text.pop()
+        elif not at and re.match(r'\s*(///|\[|public|internal|protected|private)', first):
+            # Java's class around it and ours should have the same base
+            of = [next(iter(re.findall(r'(?:class|record) .*? : ([\w.]+)', some[w[-1][1]])), '').split('.')[-1] if (w := within(some, k)) else '' for some, k in ((new, sn[c][0]), (lines, start))]
+            if of[0] != of[1]: left.append((start, [f'(Java has this in a {of[0] or "class of its own"}, here it went into a {of[1] or "class of its own"})'], text[:4], [x[2] for x in so[before:before + 3]] if before is not None else []))
         if not text and start and end < len(lines) and not lines[end].strip() and (not lines[start - 1].strip() or lines[start - 1].strip() == '{'): end += 1
         lines[start:end] = [' ' * max(0, depth(l) + move) + l.strip() if l.strip() else '' for l in text]
         done += 1
@@ -363,8 +373,9 @@ def spelled(lines, ours):
     for m in re.finditer(r'(?<![\w.])((?:Lucene|System)(?:\.\w+)*\.)([A-Z]\w*)\b(?!\.[A-Z]\w*\.)', code): full.setdefault(m.group(2), m.group(1))
     full = {n: f for n, f in full.items() if not re.search(rf'(?<![\w.]){n}\b(?!\s*[;,)=(])', code)}
     if not full: return lines
-    names = re.compile(r'"(?:\\.|[^"\\])*"|(?<![\w."])(' + '|'.join(full) + r')\b(?=[\s.<>(),\[])')
-    return [l if l.lstrip().startswith('//') else names.sub(lambda m: full[m.group(1)] + m.group(1) if m.group(1) else m.group(), l) for l in lines]
+    any = '|'.join(full)
+    names = re.compile(rf'"(?:\\.|[^"\\])*"|(?<![\w."])(?:(?<=new )({any})\b(?=[\s.<>(),\[])|({any})\b(?=[\s.<>),\[]))')  # a method may have the name of a type
+    return [l if l.lstrip().startswith('//') else names.sub(lambda m: full[n] + n if (n := m.group(1) or m.group(2)) else m.group(), l) for l in lines]
 
 
 def translate(java):
@@ -374,6 +385,7 @@ def translate(java):
 def main(java, commit, *parts):
     found = twins()
     known = set(re.findall(r'\binterface (\w+)', git('.', 'grep', '-hoE', r'\binterface \w+', '--', '*.cs')))
+    java2cs.existing.update(known)
     start, commit = commit.split('..') if '..' in commit else (commit + '^', commit)  # a..b: what came of several commits
     declared = git('.', 'grep', '-hoE', r'\b(class|interface) \w+<?', '--', '*.cs').split('\n')
     java2cs.plain.update({l.split()[1] for l in declared if l and not l.endswith('<')} & {l.split()[1][:-1] for l in declared if l.endswith('<')})
