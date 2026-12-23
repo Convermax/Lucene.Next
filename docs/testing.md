@@ -7,7 +7,7 @@ dotnet run --project tools/port/query-check -c Release
 dotnet run --project tools/port/writer-check -c Release
 ```
 
-`query-check` indexes random documents and compares thirteen query shapes, top hits, sorting and nearest vectors with a brute-force answer, and scores with their explanations. `writer-check` uses an index the way a server does: many threads, operations that fail, readers reopened again and again, commits that must reach the disk. Both take about a minute, and both have failed on packages we shipped, so they do find things.
+`query-check` indexes random documents and compares thirteen query shapes, top hits, sorting and nearest vectors with a brute-force answer, and scores with their explanations. `writer-check` uses an index the way a server does: many threads, operations that fail, readers reopened again and again, commits that must reach the disk. Both take about a minute, and both have failed on packages we shipped, so they do find things. `writer-check startup` also starts processes of its own, in which twenty threads use the codecs for the first time: static constructors that wait for each other show only there. The Java test for that starts a JVM and is left out.
 
 Their first line names the build they loaded: `Lucene 1.0.0+<commit>` for a checkout, the version for a package. Read it. The commit is the one that was checked out; changes not committed do not show.
 
@@ -37,7 +37,7 @@ The first build takes up to five minutes. With 9 jobs on a quiet machine `Lucene
 
 **How much to run.** After a change: the gate, and the classes that test what you touched. All of `Lucene.Tests` only when the change is in something that much of the library uses. All seven projects before a release.
 
-**Many tests fail, and some fail at random.** A total says nothing; only `compare` does. The baseline lists every test that failed in at least one of several runs of the same code, so what `compare` calls worse deserves a look. When your change makes tests pass, or fail for a reason you accept, run the project three times, `merge` the runs into a new baseline and commit it with the change:
+**On `main` many tests fail, on the port a few, and some fail at random.** A total says nothing; only `compare` does. The baseline lists every test that failed in at least one of several runs of the same code, so what `compare` calls worse deserves a look. When your change makes tests pass, or fail for a reason you accept, run the project three times, `merge` the runs into a new baseline and commit it with the change:
 
 ```
 node tools/port/run-tests.mjs merge tools/port/baseline/Lucene.Tests.tsv .tmp/run/1.tsv .tmp/run/2.tsv .tmp/run/3.tsv

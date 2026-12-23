@@ -46,6 +46,7 @@ The namespace `J2N` holds both our stand-ins and the NuGet package J2N, and they
 | `catch (IOException e)` for a refused access | The same. .NET throws `UnauthorizedAccessException`, which is not an `IOException` | Every file operation goes through `Files` or `FileChannel`: they throw `AccessDeniedException` and the other types Java has |
 | `catch (NumberFormatException e)`, and other exceptions of the JDK | The stand-in of that name, which nothing throws | What .NET throws there: `FormatException` or `OverflowException`, `DecoderFallbackException`. `find-translator-defects.py` lists what is left |
 | `catch (FileAlreadyExistsException e)` | A check of `HResult` against the Windows code | `HResult` holds the errno on Linux: 17 there, `0x80070050` on Windows |
+| `expectThrows(AssertionError.class, ...)` | `InvalidOperationException` everywhere | That where an `assert` fails; `Xunit.Sdk.XunitException` where an assertion of JUnit does |
 | `try (var x = ...) { ... }` | `using (var x = ...)`: when the body and then `Dispose()` throw, the second error replaces the first | `catch (Exception t) { IOUtils.CloseWhileSuppressingExceptions(t, x); throw; }` and `x.Dispose()` at the normal end, where a caller looks at the error or where closing can fail: token streams, writers. So far on the port only |
 
 ### Numbers and bytes
@@ -73,7 +74,8 @@ The namespace `J2N` holds both our stand-ins and the NuGet package J2N, and they
 | `Character.toLowerCase(c)`, `toUpperCase` | `Character.ToLower(c)`, `char.ToLower(c)`, in the machine's culture: in Turkish `I` becomes `ı` | `CharUtils.ToLower(c)`, `ToUpper`. Analyzer rule CA1304 lists the others |
 | `Double.parseDouble(s)`, `"" + x`, `Double.toString(x)` | `double.Parse(s)`, `x.ToString()`, in the machine's culture. .NET also writes `3` and `True` where Java writes `3.0` and `true` | `CultureInfo.InvariantCulture`; in descriptions and explanations `JavaText.Format(x)`, so far on the port only. Analyzer rule CA1305 lists the calls that follow the culture |
 | `String.format("%d", n)` | `String.Format("%d", n)`, which prints `%d` | `{0}`. Analyzer rule CA2241 finds what does not match its arguments |
-| `s.substring(start, end)`, `sb.append(s, start, end)` | `s.Substring(start, end)`, `sb.Append(s, start, end)`, which take a length | `s.SubstringFromTo(start, end)`, `sb.AppendFromTo(s, start, end)` |
+| `s.substring(start, end)`, `sb.append(s, start, end)` | `s.Substring(start, end)`, `sb.Append(s, start, end)`, which take a length | `s.SubstringFromTo(start, end)`, `sb.AppendFromTo(s, start, end)`. `find-silent-defects` lists the calls whose last argument is called an end; `substring(2, 11)` it does not see |
+| A text block, `"""` | A literal with the indentation of the source and with `\r\n` | Without the indentation its lines have in common, and with `\n` |
 | `s.split("\\s+")`, `s.split(" +")` | `s.Split("\\s+")`, which looks for that literal text | `s.SplitRegex("\\s+")` |
 | `s.split(" ")` | The same call. Java drops the empty strings at the end, .NET keeps them | `s.SplitJava(" ")`, so far on the port only |
 | `s.matches(regex)` | `Regex.IsMatch`, which is content with a part of the text | `s.Matches(regex)`, on the port: the whole text |
@@ -92,6 +94,7 @@ The namespace `J2N` holds both our stand-ins and the NuGet package J2N, and they
 | `list.equals(other)`, `buffer.equals(other)` | The same call. .NET compares the objects, not what is in them, so a query never equals its copy and is never found in the query cache | `Objects.Equals(a, b)` and `Objects.Hash(a)`, which look at the content of lists, sets and maps; `SequenceEqual` with `Take(n)` for `subList(0, n)`; `Equals` and `GetHashCode` on the stand-in |
 | A `Set` or `List` as a key or inside a set, compared by content | `HashSet` or `List`, compared by identity: nothing is ever found | A comparer: `new HashSetComparer<T>()` |
 | `a.equals(b)`, `hashCode()` on null | A call on null | `Objects.Equals`, `?.GetHashCode() ?? 0` |
+| `while (it.hasNext()) { x = it.next(); }` | `while (it.MoveNext()) { x = it.Next(); }`. Our `Next()` moves on as well, so every second element is skipped | `it.Current`. `find-silent-defects` lists them |
 | `iterator.remove()` | Commented out | A loop that removes from the collection itself |
 | `list.remove(i)`, `iterator.remove()` on a list | `Remove(object)`, which looks for an equal element and may find none | `RemoveAt(i)` |
 | `Collections.synchronizedX`, `CopyOnWriteArrayX` | Plain collections | The stand-ins of that name in `Dummy/`: they lock per call and enumerate a copy |
@@ -122,6 +125,8 @@ Known to do less, and accepted:
 - Java finds out who calls by walking the stack. .NET leaves frames out: it inlines small methods, and it jumps where a call is the last statement. So on the port `VectorizationProvider` forbids inlining on the way to its check, and the setters of `TestSecrets` do without the stack. Written as in Java, the port did not start with tiered compilation off.
 - `DocValuesStats` for doubles starts its maximum at the most negative double. Java 10 starts at the smallest positive one, which is wrong for fields with only negative values; Java 11 fixed it.
 - `Thread.Interrupt` also strikes where a `lock` has to wait; Java's `synchronized` never throws. So it can cut a cleanup short and leave files open: do not interrupt a thread that works on an index. `TestIndexWriter.TestThreadInterruptDeadlock` fails for that reason, in one run of six on the port and in two of three on `main`.
+- What is `final` in Java is not `sealed` here, so `TokenStream` does not check that token streams are final, and `TestAssertions` leaves that part out.
+- `BufferedIndexInput.BUFFER_SIZE` is 4096, like .NET's own file buffers, not 1024.
 - A test gets 60 seconds. One second, as it was, failed hundreds of sound tests.
 
 Not done yet, on both branches: in the classic query parser's date ranges a two-digit year is not read as a date, and the upper bound ignores the parser's time zone.
