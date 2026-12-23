@@ -339,7 +339,7 @@ public class MMapDirectory : FSDirectory
         }
 
         string key = group.Get();
-        var refCountedArena = arenas.ComputeIfAbsent(key, ((s) => new RefCountedSharedArena(s, (() => arenas.Remove(s, out _)), SHARED_ARENA_PERMITS)));
+        var refCountedArena = arenas.ComputeIfAbsent(key, s => new RefCountedSharedArena(s, a => arenas.TryRemove(KeyValuePair.Create(s, a)), SHARED_ARENA_PERMITS));
         if (refCountedArena.Acquire())
         {
             return refCountedArena;
@@ -354,7 +354,7 @@ public class MMapDirectory : FSDirectory
                 }
                 else
                 {
-                    v = new RefCountedSharedArena(s, (() => arenas.Remove(s, out _)), SHARED_ARENA_PERMITS);
+                    v = new RefCountedSharedArena(s, a => arenas.TryRemove(KeyValuePair.Create(s, a)), SHARED_ARENA_PERMITS);
                     // guaranteed to succeed
                     v.Acquire();
                     return v;

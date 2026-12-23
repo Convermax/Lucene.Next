@@ -209,7 +209,7 @@ f85446cb1af	2026-10-28	core	7	26	todo		Address RescoreTopNQuery bug when inner q
 b40f497d736	2026-10-29	core	8	0	ported		Remove Version 10.7 (#16930)
 e8eeb385048	2026-10-29	core,test-framework	14	162	ported		[Backport] Use bulk applyMask in FixedBitSet.copyOf for LiveDocs (#16946)
 203699279f5	2026-10-29	core	583	317	todo		Consolidate Sort pruning logic (#16857)
-603af870375	2026-10-29	core	35	52	todo		Fix MMapDirectory shared arena grouping being lost when an old arena closes (#16931)
+603af870375	2026-10-29	core	35	52	ported		Fix MMapDirectory shared arena grouping being lost when an old arena closes (#16931)
 cdfe8aa7829	2026-10-30	core	20	130	todo		Avoid overflows in IndexWriter's delete buffer (#16867)
 e5c8f72f00f	2026-10-30	core	7	72	todo		Disable sort-based early termination for indexes with document blocks (#16947)
 92a00fdffbd	2026-10-30	core	0	2	todo		Fix flaky TestSortOptimization.testDocSortOptimization (#16954)

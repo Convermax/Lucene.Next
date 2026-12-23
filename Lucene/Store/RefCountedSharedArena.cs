@@ -24,6 +24,11 @@ internal sealed class RefCountedSharedArena : Arena
 {
     // default maximum permits
     internal static readonly int DEFAULT_MAX_PERMITS = 64;
+
+    // the largest configurable number of permits, since the remaining permits are tracked in the high
+    // 16 bits of the (signed) state
+    internal static readonly int MAX_PERMITS = 0x7FFF;
+
     private static readonly int CLOSED = 0;
     // minimum value, beyond which permits are exhausted
     private static readonly int REMAINING_UNIT = 1 << 16;
@@ -33,15 +38,15 @@ internal sealed class RefCountedSharedArena : Arena
     private readonly string segmentName;
     // onClose could be called multiple times when the inner Arena's close fails with
     // IllegalStateException
-    private readonly Runnable onClose;
+    private readonly Action<RefCountedSharedArena> onClose;
     // high 16 bits contain the total remaining acquires; monotonically decreasing
     // low 16 bit contain the current ref count
     private readonly AtomicInt32 state;
-    internal RefCountedSharedArena(string segmentName, Runnable onClose) : this(segmentName, onClose, DEFAULT_MAX_PERMITS)
+    internal RefCountedSharedArena(string segmentName, Action<RefCountedSharedArena> onClose) : this(segmentName, onClose, DEFAULT_MAX_PERMITS)
     {
     }
 
-    internal RefCountedSharedArena(string segmentName, Runnable onClose, int maxPermits)
+    internal RefCountedSharedArena(string segmentName, Action<RefCountedSharedArena> onClose, int maxPermits)
     {
         if (ValidMaxPermits(maxPermits) == false)
         {
@@ -55,7 +60,7 @@ internal sealed class RefCountedSharedArena : Arena
 
     internal static bool ValidMaxPermits(int v)
     {
-        return v > 0 && v <= 0x7FFF;
+        return v > 0 && v <= MAX_PERMITS;
     }
 
     // for debugging
@@ -100,7 +105,7 @@ internal sealed class RefCountedSharedArena : Arena
             {
                 if (newValue == CLOSED)
                 {
-                    onClose();
+                    onClose(this);
                     // The segments subscribe to this arena itself, so its own disposal unmaps them.
                     base.Dispose();
                 }
@@ -118,6 +123,18 @@ internal sealed class RefCountedSharedArena : Arena
     public MemorySegment Allocate(long byteSize, long byteAlignment)
     {
         throw new NotSupportedException();
+    }
+
+    // equals and hashCode are intentionally identity based and final: MMapDirectory's
+    // arenas.remove(key, arena) relies on that.
+    public sealed override bool Equals(object obj)
+    {
+        return base.Equals(obj);
+    }
+
+    public sealed override int GetHashCode()
+    {
+        return base.GetHashCode();
     }
 
     public override string ToString()

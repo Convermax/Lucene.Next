@@ -422,6 +422,69 @@ public class TestMMapDirectory : BaseDirectoryTestCase
         }
     }
 
+    // When the permits of a group's arena are exhausted, a newer arena replaces it in the arenas map
+    // while the older one is still alive. Closing the older arena must not evict the newer one.
+    public virtual void TestArenasOldArenaCloseKeepsNewerArena()
+    {
+        string name = "_1.dat";
+        byte[] bytes = new byte[4];
+        Random().NextBytes(bytes);
+
+        using (var dir = new MMapDirectory(CreateTempDir("testArenasOldArenaCloseKeepsNewerArena")))
+        {
+            using (Lucene.Store.IndexOutput @out = dir.CreateOutput(name, IOContext.DEFAULT))
+            {
+                @out.WriteBytes(bytes, 0, bytes.Length);
+            }
+
+            string key = MMapDirectory.GROUP_BY_SEGMENT.Apply(name).OrElseThrow();
+
+            // Open the same file until the permits of the first arena are exhausted, and the arenas map
+            // holds a newer arena for the group. The number of permits is at most MAX_PERMITS, so the
+            // loop is bounded by one more open than that.
+            IList<IndexInput> oldInputs = new List<IndexInput>();
+            oldInputs.Add(dir.OpenInput(name, IOContext.DEFAULT));
+            RefCountedSharedArena oldArena = dir.arenas.GetValueOrDefault(key);
+            AssertNotNull(oldArena);
+
+            IndexInput newInput = null;
+            for (int i = 0; i <= RefCountedSharedArena.MAX_PERMITS && newInput == null; i++)
+            {
+                IndexInput @in = dir.OpenInput(name, IOContext.DEFAULT);
+                if (dir.arenas.GetValueOrDefault(key) == oldArena)
+                {
+                    oldInputs.Add(@in);
+                }
+                else
+                {
+                    newInput = @in;
+                }
+            }
+
+            AssertNotNull("permits were never exhausted", newInput);
+            RefCountedSharedArena newArena = dir.arenas.GetValueOrDefault(key);
+            AssertNotNull(newArena);
+            AssertNotSame(oldArena, newArena);
+
+            // Closing all inputs of the old arena closes it, but the newer arena is still live
+            foreach (IndexInput @in in oldInputs)
+            {
+                @in.Dispose();
+            }
+
+            AssertSame("old arena's close evicted the newer arena", newArena, dir.arenas.GetValueOrDefault(key));
+
+            // Further opens of the group still share the newer arena
+            IndexInput another = dir.OpenInput(name, IOContext.DEFAULT);
+            AssertSame(newArena, dir.arenas.GetValueOrDefault(key));
+            AssertEquals(1, dir.arenas.Count);
+            another.Dispose();
+
+            newInput.Dispose();
+            AssertEquals(0, dir.arenas.Count);
+        }
+    }
+
     public virtual void TestGroupBySegmentFunc()
     {
         var func = MMapDirectory.GROUP_BY_SEGMENT;
