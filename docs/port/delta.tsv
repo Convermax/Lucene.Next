@@ -166,7 +166,7 @@ cbad01e83ef	2026-10-06	core	34	34	ported		Propagate getMergeInstance() through t
 7787f8bc1a4	2026-10-06	test-framework	0	640	ported	TestLuceneTestCaseParentSanity is a JVM bytecode check not applicable to C#	Clean up parent test class references to junit. (#16763)
 dba8f5e9534	2026-10-07	core	103	243	ported		Fix the vectors merge mapping from #16749, and map again for Faiss merges (#16769)
 ccd61ff0356	2026-10-08	core	3	33	ported		Write stored fields data sequentially, not reused (#16797)
-48a97520c26	2026-10-08	core	13	3	todo		Optimize MUST_NOT scoring based on required-clause selectivity (#16715)
+48a97520c26	2026-10-08	core	13	3	ported		Optimize MUST_NOT scoring based on required-clause selectivity (#16715)
 31c4511e591	2026-10-08	core	18	98	ported		Fix Lucene104ScalarQuantizedVectorsWriter to skip deleted docs when recomputing merge centroid (#16764)
 d8468fd9375	2026-10-08	core	436	331	ported		Parallelize the repair process for disconnected nodes during HNSW merge-re-use (#16627)
 c177939f5eb	2026-10-09	core	26	7	todo		Use shallow size for all boxed primitives in RamUsageEstimator.sizeOfObject (#16743)

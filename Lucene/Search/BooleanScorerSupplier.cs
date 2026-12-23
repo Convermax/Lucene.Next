@@ -194,6 +194,13 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
         int numOptionalClauses = subs[Occur.SHOULD].Count;
         int numMustClauses = subs[Occur.MUST].Count;
         int numRequiredClauses = numMustClauses + subs[Occur.FILTER].Count;
+        // ReqExclScorer avoids the overhead of bulk-loading prohibited matches when required clauses
+        // match at most 0.3% of documents; denser required clauses benefit from ReqExclBulkScorer.
+        if (subs.GetValueOrDefault(BooleanClause.Occur.MUST_NOT).IsEmpty() == false && Cost() <= 3L * maxDoc / 1000)
+        {
+            return null;
+        }
+
         BulkScorer positiveScorer;
         if (numRequiredClauses == 0)
         {
@@ -245,11 +252,13 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
             return null;
         }
 
-        long positiveScorerCost = positiveScorer.Cost();
+        // Prohibited clauses are bulk-loaded within each window, so use an unbounded lead cost
+        // when selecting their implementations. Keep positiveScorerCost for the disjunction
+        // since the positive side drives which windows need exclusion.
         IList<Scorer> prohibited = new List<Scorer>();
         foreach (ScorerSupplier ss in subs[Occur.MUST_NOT])
         {
-            prohibited.Add(ss[positiveScorerCost]);
+            prohibited.Add(ss[long.MaxValue]);
         }
 
         if (prohibited.IsEmpty())
@@ -258,6 +267,7 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
         }
         else
         {
+            long positiveScorerCost = positiveScorer.Cost();
             Scorer prohibitedScorer = prohibited.Count == 1 ? prohibited[0] : new DisjunctionSumScorer(prohibited, ScoreMode.COMPLETE_NO_SCORES, positiveScorerCost);
             return new ReqExclBulkScorer(positiveScorer, prohibitedScorer);
         }

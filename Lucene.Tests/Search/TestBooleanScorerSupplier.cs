@@ -379,6 +379,9 @@ public class TestBooleanScorerSupplier : LuceneTestCase
         subs[Occur.MUST].Add(new FakeScorerSupplier(42, 42));
         subs[Occur.MUST_NOT].Add(new FakeScorerSupplier(80, 42));
         _ = new BooleanScorerSupplier(new FakeWeight(), subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 0, 100)[100]; // triggers assertions as a side-effect
+        subs.GetValueOrDefault(BooleanClause.Occur.MUST_NOT).Clear();
+        // MUST_NOT clauses must use an unbounded lead cost for bulk scoring.
+        subs.GetValueOrDefault(BooleanClause.Occur.MUST_NOT).Add(new FakeScorerSupplier(80, long.MaxValue));
         new BooleanScorerSupplier(new FakeWeight(), subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 0, 100).BulkScorer(); // triggers assertions as a side-effect
         subs[Occur.MUST].Clear();
         subs[Occur.MUST_NOT].Clear();
