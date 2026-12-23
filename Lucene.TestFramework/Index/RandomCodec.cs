@@ -117,7 +117,7 @@ public class RandomCodec : AssertingCodec
         {
             PointValues.PointTree values = reader.GetValues(fieldInfo.name).GetPointTree();
             BKDConfig config = new BKDConfig(fieldInfo.GetPointDimensionCount(), fieldInfo.GetPointIndexDimensionCount(), fieldInfo.GetPointNumBytes(), maxPointsInLeafNode);
-            using (BKDWriter writer = new RandomlySplittingBKDWriter(writeState.segmentInfo.MaxDoc(), writeState.directory, writeState.segmentInfo.name, config, maxMBSortInHeap, values.Size(), this.pclass.bkdSplitRandomSeed ^ fieldInfo.name.GetHashCode()))
+            using (BKDWriter writer = new RandomlySplittingBKDWriter(writeState.segmentInfo.MaxDoc(), writeState.directory, writeState.segmentInfo.name, config, maxMBSortInHeap, values.Size(), this.pclass.bkdSplitRandomSeed ^ TestUtil.StableHashCode(fieldInfo.name)))
             {
                 values.VisitDocValues(new AnonymousLuceneIndexPointValuesIntersectVisitor(writer));
                 // We could have 0 points on merge since all docs with dimensional fields may be
@@ -172,7 +172,7 @@ public class RandomCodec : AssertingCodec
     {
         if (!previousMappings.TryGetValue(name, out PostingsFormat? codec))
         {
-            codec = formats[Math.Abs(perFieldSeed ^ name.GetHashCode()) % formats.Count];
+            codec = formats[Math.Abs(perFieldSeed ^ TestUtil.StableHashCode(name)) % formats.Count];
             previousMappings.Put(name, codec);
             // Safety:
             if (!(previousMappings.Count < 10000))
@@ -186,7 +186,7 @@ public class RandomCodec : AssertingCodec
     {
         if (!previousDVMappings.TryGetValue(name, out DocValuesFormat? codec))
         {
-            codec = dvFormats[Math.Abs(perFieldSeed ^ name.GetHashCode()) % dvFormats.Count];
+            codec = dvFormats[Math.Abs(perFieldSeed ^ TestUtil.StableHashCode(name)) % dvFormats.Count];
             previousDVMappings.Put(name, codec);
             // Safety:
             if (!(previousDVMappings.Count < 10000))
@@ -200,7 +200,7 @@ public class RandomCodec : AssertingCodec
     {
         if (!previousKnnMappings.TryGetValue(name, out KnnVectorsFormat? format))
         {
-            format = knnFormats[Math.Abs(perFieldSeed ^ name.GetHashCode()) % knnFormats.Count];
+            format = knnFormats[Math.Abs(perFieldSeed ^ TestUtil.StableHashCode(name)) % knnFormats.Count];
             previousKnnMappings.Put(name, format);
             // Safety:
             if (!(previousKnnMappings.Count < 10000))

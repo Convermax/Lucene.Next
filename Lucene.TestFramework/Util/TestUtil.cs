@@ -44,6 +44,15 @@ public sealed class TestUtil
     }
 
     /// <summary>
+    /// The hash code of a string as Java calculates it. .NET's own differs from run to run, and a
+    /// seed has to lead to the same choices again.
+    /// </summary>
+    public static int StableHashCode(string value)
+    {
+        return CharsRef.StringHashCode(value.ToCharArray(), 0, value.Length);
+    }
+
+    /// <summary>
     /// A comparator that compares UTF-16 strings / char sequences according to Unicode code point
     /// order. This can be used to verify {@link BytesRef} order.
     /// 

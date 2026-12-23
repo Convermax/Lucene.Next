@@ -51,7 +51,7 @@ public class VirusCheckingFS : FilterFileSystemProvider
     public override void Delete(System.IO.FileSystemInfo path)
     {
         // Fake but deterministic and hopefully portable like-randomness:
-        long hash = state.IncrementAndGet() * path.GetFileName().GetHashCode();
+        long hash = state.IncrementAndGet() * TestUtil.StableHashCode(path.GetFileName().ToString());
         if (enabled && Files.Exists(path) && path.GetFileName().ToString().Equals(IndexWriter.WRITE_LOCK_NAME) == false && (hash % 5) == 1)
         {
             if (LuceneTestCase.VERBOSE)

@@ -1,3 +1,4 @@
+using Lucene.Tests.Util;
 using Lucene.Search.Similarities;
 using J2N;
 using J2N.IO;
@@ -41,7 +42,7 @@ public class RandomSimilarity : PerFieldSimilarityWrapper
         {
             if (!(field != null))
                 throw new InvalidOperationException("field!=null");
-            return previousMappings.ComputeIfAbsent(field, ((f) => knownSims[Math.Max(0, Math.Abs(perFieldSeed ^ f.GetHashCode())) % knownSims.Count]));
+            return previousMappings.ComputeIfAbsent(field, ((f) => knownSims[Math.Max(0, Math.Abs(perFieldSeed ^ TestUtil.StableHashCode(f))) % knownSims.Count]));
         }
     }
 

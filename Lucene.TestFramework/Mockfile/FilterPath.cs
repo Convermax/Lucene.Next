@@ -1,3 +1,4 @@
+using Lucene.Tests.Util;
 using Lucene.Util;
 using J2N;
 using J2N.IO;
@@ -240,7 +241,7 @@ public class FilterPath : DummyFileSystemInfo, /*System.IO.FileSystemInfo,*/ Unw
 
     public override int GetHashCode()
     {
-        return @delegate.GetHashCode();
+        return @delegate is FilterPath ? @delegate.GetHashCode() : TestUtil.StableHashCode(@delegate.FullName);
     }
 
     public override bool Equals(object obj)
@@ -257,7 +258,7 @@ public class FilterPath : DummyFileSystemInfo, /*System.IO.FileSystemInfo,*/ Unw
             if (other.@delegate != null)
                 return false;
         }
-        else if (!@delegate.Equals(other.@delegate))
+        else if (@delegate is FilterPath ? !@delegate.Equals(other.@delegate) : @delegate.FullName != other.@delegate?.FullName)
             return false;
         if (fileSystem == null)
         {
