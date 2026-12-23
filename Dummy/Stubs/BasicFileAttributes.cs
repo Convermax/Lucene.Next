@@ -38,12 +38,26 @@ public class BasicFileAttributes
             return new FileKeyId(info.dwVolumeSerialNumber, index);
         }
 
+        if (OperatingSystem.IsLinux())
+        {
+            byte[] buf = new byte[256];
+            if (Statx(AtFdcwd, fileInfo.FullName, 0, StatxIno, buf) != 0)
+                return null;
+            ulong ino = BitConverter.ToUInt64(buf, 32);
+            uint devMajor = BitConverter.ToUInt32(buf, 136);
+            uint devMinor = BitConverter.ToUInt32(buf, 140);
+            return new LinuxFileKeyId(devMajor, devMinor, ino);
+        }
+
         return null;
     }
 
     private const uint FileFlagBackupSemantics = 0x02000000;
+    private const int AtFdcwd = -100;
+    private const uint StatxIno = 0x00000100u;
 
     private readonly record struct FileKeyId(uint VolumeSerialNumber, ulong FileIndex);
+    private readonly record struct LinuxFileKeyId(uint DevMajor, uint DevMinor, ulong Inode);
 
     [StructLayout(LayoutKind.Sequential)]
     private struct BY_HANDLE_FILE_INFORMATION
@@ -77,4 +91,13 @@ public class BasicFileAttributes
     private static extern bool GetFileInformationByHandle(
         SafeFileHandle hFile,
         out BY_HANDLE_FILE_INFORMATION lpFileInformation);
+
+    // Offsets follow Linux UAPI struct statx: stx_ino@32, stx_dev_major@136, stx_dev_minor@140.
+    [DllImport("libc", EntryPoint = "statx", SetLastError = true)]
+    private static extern int Statx(
+        int dirfd,
+        [MarshalAs(UnmanagedType.LPUTF8Str)] string pathname,
+        int flags,
+        uint mask,
+        byte[] statxbuf);
 }
