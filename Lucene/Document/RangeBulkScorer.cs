@@ -87,7 +87,10 @@ internal sealed class RangeBulkScorer : BulkScorer
             iterator.Advance(filteredMin);
             if (acceptDocs == null)
             {
-                collector.CollectRange(filteredMin, filteredMax);
+                if (filteredMin < filteredMax)
+                {
+                    collector.CollectRange(filteredMin, filteredMax);
+                }
             }
             else
             {

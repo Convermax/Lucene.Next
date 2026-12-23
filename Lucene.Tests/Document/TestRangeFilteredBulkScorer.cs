@@ -52,6 +52,15 @@ public class TestRangeFilteredBulkScorer : LuceneTestCase
         AssertEquals(DocIdSetIterator.NO_MORE_DOCS, next);
     }
 
+    public virtual void TestEmptyScoringWindowInsideRange()
+    {
+        BulkScorer bs = NewBulkScorer(20, 80);
+        var collector = new RangeRecordingCollector();
+        int next = bs.Score(collector, null, 40, 40);
+        AssertTrue(collector.ranges.IsEmpty());
+        AssertEquals(40, next);
+    }
+
     public virtual void TestCost()
     {
         AssertEquals(30L, NewBulkScorer(10, 40).Cost());
