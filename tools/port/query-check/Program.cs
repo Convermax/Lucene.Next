@@ -58,7 +58,19 @@ for (int seed = 1; seed <= seeds; seed++)
         Same("dvRange", NumericDocValuesField.NewSlowRangeQuery("q", lo, hi), x => x.num >= lo && x.num <= hi);
         Same("skipRange+terms", B().Add(NumericDocValuesField.NewSlowRangeQuery("p", lo, hi), BooleanClause.Occur.FILTER).Add(T(a), BooleanClause.Occur.FILTER).Add(T(b), BooleanClause.Occur.MUST).Build(), x => x.num >= lo && x.num <= hi && x.w.Contains(a) && x.w.Contains(b));
         Guard("sort", () => { var f = s.Search(T(a), 20, new Sort(new SortField("p", SortField.Type.INT))).scoreDocs.Select(h => docs[int.Parse(s.StoredFields().Document(h.doc).Get("id"))].num).ToArray(); var want = Want(x => x.w.Contains(a)).Select(i => docs[i].num).OrderBy(x => x).Take(20).ToArray(); Check("sort", f.SequenceEqual(want), $"seed {seed}"); });
-        Guard("knn", () => { var q = Enumerable.Range(0, dim).Select(_ => (float)(r.NextDouble() - 0.5)).ToArray(); var got = Ids(new KnnFloatVectorQuery("v", q, 10)); var want = live.OrderBy(i => docs[i].v.Zip(q).Sum(z => (z.First - z.Second) * (z.First - z.Second))).Take(10).ToHashSet(); Check("knn recall", got.Count == Math.Min(10, live.Count) && got.Intersect(want).Count() >= 5, $"seed {seed} n {n} got {got.Count} overlap {got.Intersect(want).Count()}"); });
+        // The search is approximate and one may find only four of the ten: their average is what tells a broken graph.
+        Guard("knn", () =>
+        {
+            int found = 0, wanted = 0;
+            for (int i = 0; i < 20; i++)
+            {
+                var q = Enumerable.Range(0, dim).Select(_ => (float)(r.NextDouble() - 0.5)).ToArray(); var got = Ids(new KnnFloatVectorQuery("v", q, 10));
+                var want = live.OrderBy(i => docs[i].v.Zip(q).Sum(z => (z.First - z.Second) * (z.First - z.Second))).Take(10).ToHashSet();
+                Check("knn count", got.Count == want.Count, $"seed {seed} n {n} got {got.Count}"); found += got.Intersect(want).Count(); wanted += want.Count;
+            }
+
+            Check("knn recall", found > 0.75 * wanted, $"seed {seed} n {n} found {found} of {wanted}");
+        });
     }
     Guard("close", () => { reader.Dispose(); dir.Dispose(); if (mmap) System.IO.Directory.Delete(path, true); });
 }
