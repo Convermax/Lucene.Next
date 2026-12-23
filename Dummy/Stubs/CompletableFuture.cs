@@ -31,7 +31,19 @@ public class CompletableFuture<T1>:Future<T1>
 
     public static CompletableFuture<R> SupplyAsync<R>(Func<R> func, ExecutorService executorService)
     {
-        return new CompletableFuture<R>(func());
+        var future = new CompletableFuture<R>();
+        try
+        {
+            future.Complete(func());
+        }
+        catch (Exception ex)
+        {
+            Exception cause = ex is CompletionException ce && ce.InnerException is not null
+                ? ce.InnerException
+                : ex;
+            future.CompleteExceptionally(cause);
+        }
+        return future;
     }
 
     public bool Complete(T1 success)
@@ -76,7 +88,7 @@ public class CompletableFuture<T1>:Future<T1>
         if (this.tcs.Task.IsCanceled)
             throw new TaskCanceledException();
         if (this.tcs.Task.IsFaulted)
-            throw new CompletionException("Faulted", null);
+            throw new CompletionException("Faulted", this.tcs.Task.Exception!.InnerExceptions[0]);
         return value;
     }
 
