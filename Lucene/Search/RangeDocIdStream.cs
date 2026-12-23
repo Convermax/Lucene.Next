@@ -36,6 +36,19 @@ internal sealed class RangeDocIdStream : DocIdStream
         this.max = max;
     }
 
+    private RangeDocIdStream(RangeDocIdStream other)
+    {
+        // Doesn't go through the public constructor, which rejects empty ranges, so that exhausted
+        // streams can be forked too.
+        this.upTo = other.upTo;
+        this.max = other.max;
+    }
+
+    public override DocIdStream Fork()
+    {
+        return new RangeDocIdStream(this);
+    }
+
     public override bool MayHaveRemaining()
     {
         return upTo < max;

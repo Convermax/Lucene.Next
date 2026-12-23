@@ -4,6 +4,7 @@ using Lucene.Store;
 using Lucene.Tests.Index;
 using Lucene.Tests.Search;
 using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -642,6 +643,403 @@ public class TestMultiCollector : LuceneTestCase
                     AssertEquals(ScoreMode.COMPLETE_NO_SCORES, c.ScoreMode());
                 }
             }
+        }
+    }
+
+    public virtual void TestCollectDocIdStream()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
+        iw.AddDocument(new Lucene.Document.Document());
+        DirectoryReader reader = iw.GetReader();
+        iw.Dispose();
+        LeafReaderContext ctx = reader.Leaves()[0];
+
+        IList<DocIdStreamRecordingCollector> collectors = new List<DocIdStreamRecordingCollector>();
+        for (int i = TestUtil.NextInt(Random(), 2, 5); i > 0; --i)
+        {
+            collectors.Add(new DocIdStreamRecordingCollector(Random().NextBoolean(), int.MaxValue));
+        }
+
+        LeafCollector lc = MultiCollector.Wrap(collectors).GetLeafCollector(ctx);
+
+        FixedBitSet window1 = RandomWindow();
+        FixedBitSet window2 = RandomWindow();
+        int base2 = window1.Length();
+        lc.Collect(new BitSetDocIdStream(window1, 0));
+        lc.Collect(new BitSetDocIdStream(window2, base2));
+        lc.Finish();
+
+        IList<int> expected = new List<int>();
+        expected.AddAll(Docs(window1, 0));
+        expected.AddAll(Docs(window2, base2));
+        foreach (DocIdStreamRecordingCollector collector in collectors)
+        {
+            // Every collector got the DocIdStreams, rather than doc IDs one by one
+            AssertEquals(2, collector.streamCalls);
+            AssertEquals(0, collector.docCalls);
+            AssertEquals(expected, collector.docs);
+        }
+
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestCollectDocIdStreamWithoutForkSupport()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
+        iw.AddDocument(new Lucene.Document.Document());
+        DirectoryReader reader = iw.GetReader();
+        iw.Dispose();
+        LeafReaderContext ctx = reader.Leaves()[0];
+
+        IList<DocIdStreamRecordingCollector> collectors = new List<DocIdStreamRecordingCollector>();
+        IList<string> events = new List<string>();
+        for (int i = TestUtil.NextInt(Random(), 2, 5); i > 0; --i)
+        {
+            DocIdStreamRecordingCollector collector = new DocIdStreamRecordingCollector(Random().NextBoolean(), int.MaxValue);
+            collector.name = "c" + collectors.Count;
+            collector.events = events;
+            collectors.Add(collector);
+        }
+
+        LeafCollector lc = MultiCollector.Wrap(collectors).GetLeafCollector(ctx);
+
+        FixedBitSet window = RandomWindow();
+        DocIdStream stream = NotForkable(new BitSetDocIdStream(window, 0));
+        AssertNull(stream.Fork());
+        lc.Collect(stream);
+
+        IList<int> expected = Docs(window, 0);
+        IList<string> expectedEvents = new List<string>();
+        foreach (int doc in expected)
+        {
+            foreach (DocIdStreamRecordingCollector collector in collectors)
+            {
+                expectedEvents.Add(collector.name + ":" + doc);
+            }
+        }
+
+        foreach (DocIdStreamRecordingCollector collector in collectors)
+        {
+            // Falls back to collecting doc by doc
+            AssertEquals(0, collector.streamCalls);
+            AssertEquals(expected.Count, collector.docCalls);
+            AssertEquals(expected, collector.docs);
+        }
+        // Each doc is passed to all collectors before moving on to the next doc, like before forking
+        // was supported
+        AssertEquals(expectedEvents, events);
+
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestCollectDocIdStreamCollectionTermination()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
+        iw.AddDocument(new Lucene.Document.Document());
+        DirectoryReader reader = iw.GetReader();
+        iw.Dispose();
+        LeafReaderContext ctx = reader.Leaves()[0];
+
+        FixedBitSet window1 = RandomWindow();
+        FixedBitSet window2 = RandomWindow();
+        int base2 = window1.Length();
+        IList<int> docs1 = Docs(window1, 0);
+        IList<int> docs2 = Docs(window2, base2);
+
+        // c1 terminates on the first window, c2 on the second one
+        int terminateAfter1 = Random().NextInt(docs1.Count);
+        int terminateAfter2 = docs1.Count + Random().NextInt(docs2.Count);
+        DocIdStreamRecordingCollector c1 = new DocIdStreamRecordingCollector(Random().NextBoolean(), terminateAfter1);
+        DocIdStreamRecordingCollector c2 = new DocIdStreamRecordingCollector(Random().NextBoolean(), terminateAfter2);
+        LeafCollector lc = MultiCollector.Wrap(c1, c2).GetLeafCollector(ctx);
+
+        lc.Collect(new BitSetDocIdStream(window1, 0));
+        AssertTrue(c1.finishCalled);
+        AssertFalse(c2.finishCalled);
+        AssertEquals(docs1.SubList(0, terminateAfter1), c1.docs);
+        AssertEquals(docs1, c2.docs);
+
+        ExpectThrows<CollectionTerminatedException>(typeof(CollectionTerminatedException), () => lc.Collect(new BitSetDocIdStream(window2, base2)));
+        AssertEquals(1, c1.streamCalls);
+        AssertTrue(c2.finishCalled);
+        IList<int> expected2 = new List<int>(docs1);
+        expected2.AddAll(docs2);
+        AssertEquals(expected2.SubList(0, terminateAfter2), c2.docs);
+
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestCollectDocIdStreamWithoutForkSupportCollectionTermination()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
+        iw.AddDocument(new Lucene.Document.Document());
+        DirectoryReader reader = iw.GetReader();
+        iw.Dispose();
+        LeafReaderContext ctx = reader.Leaves()[0];
+
+        FixedBitSet window = RandomWindow();
+        IList<int> docs = Docs(window, 0);
+
+        // c1 terminates within the window, c2 doesn't: the stream is fully collected into c2
+        int terminateAfter = Random().NextInt(docs.Count);
+        DocIdStreamRecordingCollector c1 = new DocIdStreamRecordingCollector(Random().NextBoolean(), terminateAfter);
+        DocIdStreamRecordingCollector c2 = new DocIdStreamRecordingCollector(Random().NextBoolean(), int.MaxValue);
+        LeafCollector lc1 = MultiCollector.Wrap(c1, c2).GetLeafCollector(ctx);
+        lc1.Collect(NotForkable(new BitSetDocIdStream(window, 0)));
+        AssertTrue(c1.finishCalled);
+        AssertFalse(c2.finishCalled);
+        AssertEquals(docs.SubList(0, terminateAfter), c1.docs);
+        AssertEquals(docs, c2.docs);
+        AssertEquals(0, c1.streamCalls);
+        AssertEquals(0, c2.streamCalls);
+
+        // Both collectors terminate within the window: the exception propagates so that the caller
+        // stops collecting this leaf
+        int terminateAfter3 = Random().NextInt(docs.Count);
+        int terminateAfter4 = Random().NextInt(docs.Count);
+        DocIdStreamRecordingCollector c3 = new DocIdStreamRecordingCollector(Random().NextBoolean(), terminateAfter3);
+        DocIdStreamRecordingCollector c4 = new DocIdStreamRecordingCollector(Random().NextBoolean(), terminateAfter4);
+        LeafCollector lc2 = MultiCollector.Wrap(c3, c4).GetLeafCollector(ctx);
+        ExpectThrows<CollectionTerminatedException>(typeof(CollectionTerminatedException), () => lc2.Collect(NotForkable(new BitSetDocIdStream(window, 0))));
+        AssertTrue(c3.finishCalled);
+        AssertTrue(c4.finishCalled);
+        AssertEquals(docs.SubList(0, terminateAfter3), c3.docs);
+        AssertEquals(docs.SubList(0, terminateAfter4), c4.docs);
+
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    /// <summary>
+    /// Wrap the given stream so that it doesn't support forking.
+    /// </summary>
+    private static DocIdStream NotForkable(DocIdStream @in)
+    {
+        return new AnonymousDocIdStream(@in);
+    }
+
+    private sealed class AnonymousDocIdStream(DocIdStream @in) : DocIdStream
+    {
+        public override void ForEach(int upTo, IOIntConsumer consumer)
+        {
+            @in.ForEach(upTo, consumer);
+        }
+
+        public override int Count(int upTo)
+        {
+            return @in.Count(upTo);
+        }
+
+        public override int IntoArray(int upTo, int[] array)
+        {
+            return @in.IntoArray(upTo, array);
+        }
+
+        public override bool MayHaveRemaining()
+        {
+            return @in.MayHaveRemaining();
+        }
+    }
+
+    public virtual void TestCollectDocIdStreamRandomQueries()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
+        int numDocs = AtLeast(5000);
+        for (int i = 0; i < numDocs; ++i)
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            if (Random().NextBoolean())
+            {
+                doc.Add(new StringField("f", "a", Field.Store.NO));
+            }
+
+            if (Random().NextInt(3) == 0)
+            {
+                doc.Add(new StringField("g", "b", Field.Store.NO));
+            }
+
+            w.AddDocument(doc);
+        }
+
+        IndexReader reader = w.GetReader();
+        w.Dispose();
+        IndexSearcher searcher = NewSearcher(reader);
+
+        Query a = new TermQuery(new Term("f", "a"));
+        Query b = new TermQuery(new Term("g", "b"));
+        Query[] queries = new Query[] { a, new ConstantScoreQuery(b), new BooleanQuery.Builder().Add(a, BooleanClause.Occur.SHOULD).Add(b, BooleanClause.Occur.SHOULD).Build(), new BooleanQuery.Builder().Add(a, BooleanClause.Occur.FILTER).Add(b, BooleanClause.Occur.FILTER).Build(), MatchAllDocsQuery.INSTANCE };
+        foreach (Query query in queries)
+        {
+            IList<int> expected = CollectDocs(searcher, query, 1)[0];
+            foreach (IList<int> actual in CollectDocs(searcher, query, TestUtil.NextInt(Random(), 2, 4)))
+            {
+                AssertEquals(query.ToString(), expected, actual);
+            }
+        }
+
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    /// <summary>
+    /// Collect matches of {@code query} into {@code numCollectors} collectors.
+    /// </summary>
+    private static IList<IList<int>> CollectDocs(IndexSearcher searcher, Query query, int numCollectors)
+    {
+        IList<IList<DocIdStreamRecordingCollector>> collectorsPerSlice = new List<IList<DocIdStreamRecordingCollector>>();
+        searcher.Search(query, new AnonymousCollectorManager1(numCollectors, collectorsPerSlice));
+        IList<IList<int>> docs = new List<IList<int>>();
+        for (int i = 0; i < numCollectors; ++i)
+        {
+            IList<int> collectorDocs = new List<int>();
+            foreach (IList<DocIdStreamRecordingCollector> collectors in collectorsPerSlice)
+            {
+                collectorDocs.AddAll(collectors[i].docs);
+            }
+
+            Collections.Sort(collectorDocs);
+            docs.Add(collectorDocs);
+        }
+
+        return docs;
+    }
+
+    private sealed class AnonymousCollectorManager1(int numCollectors, IList<IList<DocIdStreamRecordingCollector>> collectorsPerSlice) : CollectorManager<Collector, DummyVoid>
+    {
+        public Collector NewCollector()
+        {
+            IList<DocIdStreamRecordingCollector> collectors = new List<DocIdStreamRecordingCollector>();
+            for (int i = 0; i < numCollectors; ++i)
+            {
+                collectors.Add(new DocIdStreamRecordingCollector(Random().NextBoolean(), int.MaxValue));
+            }
+
+            collectorsPerSlice.Add(collectors);
+            return MultiCollector.Wrap(collectors);
+        }
+
+        public DummyVoid Reduce(ICollection<Collector> collectors)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Return a random window of matches, with at least one match.
+    /// </summary>
+    private static FixedBitSet RandomWindow()
+    {
+        FixedBitSet window = new FixedBitSet(TestUtil.NextInt(Random(), 1, 300));
+        for (int i = 0; i < window.Length(); ++i)
+        {
+            if (Random().NextBoolean())
+            {
+                window.Set(i);
+            }
+        }
+
+        window.Set(Random().NextInt(window.Length()));
+        return window;
+    }
+
+    private static IList<int> Docs(FixedBitSet window, int @base)
+    {
+        IList<int> docs = new List<int>();
+        for (int i = 0; i < window.Length(); ++i)
+        {
+            if (window.Get(i))
+            {
+                docs.Add(@base + i);
+            }
+        }
+
+        return docs;
+    }
+
+    /// <summary>
+    /// Records collected doc IDs, and whether they were collected one by one or through a {@link
+    /// DocIdStream}. Throws a {@link CollectionTerminatedException} after {@code terminateAfter} docs.
+    /// </summary>
+    private class DocIdStreamRecordingCollector : SimpleCollector, LeafCollector
+    {
+        internal readonly IList<int> docs = new List<int>();
+        private readonly bool useIntoArray;
+        private readonly int terminateAfter;
+        private int docBase;
+        internal int streamCalls;
+        internal int docCalls;
+        internal bool finishCalled;
+        // Optional log of "name:doc" events, which can be shared across collectors
+        internal string name;
+        internal IList<string> events;
+
+        internal DocIdStreamRecordingCollector(bool useIntoArray, int terminateAfter)
+        {
+            this.useIntoArray = useIntoArray;
+            this.terminateAfter = terminateAfter;
+        }
+
+        protected override void DoSetNextReader(LeafReaderContext context)
+        {
+            docBase = context.docBase;
+        }
+
+        public override void Collect(int doc)
+        {
+            docCalls++;
+            Record(doc);
+        }
+
+        public void Collect(DocIdStream stream)
+        {
+            streamCalls++;
+            if (useIntoArray)
+            {
+                int[] buffer = new int[7];
+                for (int count = stream.IntoArray(buffer); count != 0; count = stream.IntoArray(buffer))
+                {
+                    for (int i = 0; i < count; ++i)
+                    {
+                        Record(buffer[i]);
+                    }
+                }
+            }
+            else
+            {
+                stream.ForEach(this.Record);
+            }
+        }
+
+        private void Record(int doc)
+        {
+            if (docs.Count >= terminateAfter)
+            {
+                throw new CollectionTerminatedException();
+            }
+
+            docs.Add(docBase + doc);
+            if (events != null)
+            {
+                events.Add(name + ":" + (docBase + doc));
+            }
+        }
+
+        public void Finish()
+        {
+            finishCalled = true;
+        }
+
+        public override ScoreMode ScoreMode()
+        {
+            return Lucene.Search.ScoreMode.COMPLETE_NO_SCORES;
         }
     }
 

@@ -1,5 +1,6 @@
 using Lucene.Tests.Util;
 using Lucene.Util;
+using Lucene.Tests.Search;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,169 +23,39 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Search;
-public class TestBitSetDocIdStream : LuceneTestCase
+public class TestBitSetDocIdStream : BaseDocIdStreamTestCase
 {
-    private static FixedBitSet RandomBitSet()
+    protected override int[] RandomDocs()
     {
-        FixedBitSet set = new FixedBitSet(100);
-        for (int i = TestUtil.NextInt(Random(), 0, 5); i < set.Length(); i += TestUtil.NextInt(Random(), 1, 5))
+        int min = Random().NextInt(1000);
+        int length = Random().NextInt(300);
+        // From fully dense to ~10% dense
+        int inverseDensity = TestUtil.NextInt(Random(), 1, 10);
+        int[] docs = new int[length];
+        int numDocs = 0;
+        for (int i = 0; i < length; ++i)
         {
-            set.Set(i);
-        }
-
-        return set;
-    }
-
-    public virtual void TestForEach()
-    {
-        FixedBitSet bitSet = RandomBitSet();
-        int @base = 42;
-        BitSetDocIdStream stream = new BitSetDocIdStream(bitSet, @base);
-        BitSetIterator iterator = new BitSetIterator(bitSet, bitSet.ApproximateCardinality());
-        stream.ForEach(((doc) =>
-        {
-            AssertEquals(@base + iterator.NextDoc(), doc);
-        }));
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, iterator.NextDoc());
-    }
-
-    public virtual void TestCount()
-    {
-        FixedBitSet bitSet = RandomBitSet();
-        int @base = 42;
-        BitSetDocIdStream stream = new BitSetDocIdStream(bitSet, @base);
-        AssertEquals(bitSet.Cardinality(), stream.Count());
-    }
-
-    public virtual void TestIntoArray()
-    {
-        FixedBitSet bitSet = RandomBitSet();
-        BitSetIterator bitSetIterator = new BitSetIterator(bitSet, 0L);
-        int @base = 42;
-        BitSetDocIdStream stream = new BitSetDocIdStream(bitSet, @base);
-        int[] array = new int[16];
-        int o = array.Length;
-        int count = array.Length;
-        for (int expected = bitSetIterator.NextDoc(); expected != DocIdSetIterator.NO_MORE_DOCS; expected = bitSetIterator.NextDoc())
-        {
-            if (o == count)
+            if (Random().NextInt(inverseDensity) == 0)
             {
-                count = stream.IntoArray(array);
-                o = 0;
+                docs[numDocs++] = min + i;
             }
-
-            AssertEquals(expected + @base, array[o++]);
         }
 
-        AssertEquals(count, o);
-        AssertEquals(0, stream.IntoArray(array));
+        return ArrayUtil.CopyOfSubArray(docs, 0, numDocs);
     }
 
-    public virtual void TestIntoBitSet()
+    protected override DocIdStream NewStream(int[] docs)
     {
-        FixedBitSet bitSet = RandomBitSet();
-        int @base = 42;
-        BitSetDocIdStream stream = new BitSetDocIdStream(bitSet, @base);
-        FixedBitSet dest = new FixedBitSet(bitSet.Length());
-
-        stream.IntoBitSet(DocIdSetIterator.NO_MORE_DOCS, dest, @base);
-
-        AssertEquals(bitSet, dest);
-        AssertFalse(stream.MayHaveRemaining());
-    }
-
-    public virtual void TestForEachUpTo()
-    {
-        FixedBitSet bitSet = RandomBitSet();
-        int @base = 42;
-        BitSetDocIdStream stream = new BitSetDocIdStream(bitSet, @base);
-        BitSetIterator iterator = new BitSetIterator(bitSet, bitSet.ApproximateCardinality());
-        AssertTrue(stream.MayHaveRemaining());
-        stream.ForEach(20, ((_) => Fail()));
-        AssertTrue(stream.MayHaveRemaining());
-        stream.ForEach(100, ((doc) =>
+        // The bit set may start before the first doc and end after the last doc
+        int first = docs.Length == 0 ? Random().NextInt(1000) : docs[0];
+        int end = docs.Length == 0 ? first : docs[docs.Length - 1] + 1;
+        int offset = first - Random().NextInt(Math.Min(first, 100) + 1);
+        FixedBitSet bitSet = new FixedBitSet(end - offset + Random().NextInt(100));
+        foreach (int doc in docs)
         {
-            AssertEquals(@base + iterator.NextDoc(), doc);
-        }));
-        AssertEquals(bitSet.PrevSetBit(99 - @base), iterator.DocID());
-        AssertTrue(stream.MayHaveRemaining());
-        stream.ForEach(200, ((doc) =>
-        {
-            AssertEquals(@base + iterator.NextDoc(), doc);
-        }));
-        AssertEquals(bitSet.PrevSetBit(bitSet.Length() - 1), iterator.DocID());
-        AssertFalse(stream.MayHaveRemaining());
-    }
-
-    public virtual void TestCountUpTo()
-    {
-        FixedBitSet bitSet = RandomBitSet();
-        int @base = 42;
-        BitSetDocIdStream stream = new BitSetDocIdStream(bitSet, @base);
-        AssertTrue(stream.MayHaveRemaining());
-        AssertEquals(0, stream.Count(20));
-        AssertTrue(stream.MayHaveRemaining());
-        AssertEquals(bitSet.Cardinality(0, 100 - 42), stream.Count(100));
-        AssertTrue(stream.MayHaveRemaining());
-        AssertEquals(bitSet.Cardinality(100 - 42, bitSet.Length()), stream.Count(200));
-        AssertFalse(stream.MayHaveRemaining());
-    }
-
-    public virtual void TestIntoArrayUpTo()
-    {
-        FixedBitSet bitSet = RandomBitSet();
-        BitSetIterator bitSetIterator = new BitSetIterator(bitSet, 0L);
-        bitSetIterator.NextDoc();
-        int @base = 42;
-        BitSetDocIdStream stream = new BitSetDocIdStream(bitSet, @base);
-        int[] array = new int[16];
-        int o = array.Length;
-        int count = array.Length;
-        for (int upTo = 0; upTo < bitSet.Length();)
-        {
-            int newUpTo = Math.Min(upTo + Random().NextInt(40), 100);
-            for (int expected = bitSetIterator.DocID(); expected < newUpTo; expected = bitSetIterator.NextDoc())
-            {
-                if (o == count)
-                {
-                    count = stream.IntoArray(@base + newUpTo, array);
-                    o = 0;
-                }
-
-                AssertEquals(expected + @base, array[o++]);
-            }
-
-            AssertEquals(count, o);
-            AssertEquals(0, stream.IntoArray(@base + newUpTo, array));
-            upTo = newUpTo;
+            bitSet.Set(doc - offset);
         }
-    }
 
-    public virtual void TestMixForEachCountUpTo()
-    {
-        FixedBitSet bitSet = RandomBitSet();
-        int @base = 42;
-        BitSetDocIdStream stream = new BitSetDocIdStream(bitSet, @base);
-        BitSetIterator iterator = new BitSetIterator(bitSet, bitSet.ApproximateCardinality());
-        AssertTrue(stream.MayHaveRemaining());
-        stream.ForEach(20, ((_) => Fail()));
-        AssertTrue(stream.MayHaveRemaining());
-        AssertEquals(0, stream.Count(30));
-        AssertTrue(stream.MayHaveRemaining());
-        stream.ForEach(100, ((doc) =>
-        {
-            AssertEquals(@base + iterator.NextDoc(), doc);
-        }));
-        AssertEquals(bitSet.PrevSetBit(99 - @base), iterator.DocID());
-        AssertTrue(stream.MayHaveRemaining());
-        AssertEquals(bitSet.Cardinality(100 - 42, 120 - 42), stream.Count(120));
-        AssertTrue(stream.MayHaveRemaining());
-        iterator.Advance(bitSet.PrevSetBit(120 - 1 - 42));
-        stream.ForEach(200, ((doc) =>
-        {
-            AssertEquals(@base + iterator.NextDoc(), doc);
-        }));
-        AssertEquals(bitSet.PrevSetBit(bitSet.Length() - 1), iterator.DocID());
-        AssertFalse(stream.MayHaveRemaining());
+        return new BitSetDocIdStream(bitSet, offset);
     }
 }

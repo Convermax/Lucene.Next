@@ -34,6 +34,20 @@ internal sealed class BitSetDocIdStream : DocIdStream
         max = MathUtil.UnsignedMin(int.MaxValue, offset + bitSet.Length());
     }
 
+    private BitSetDocIdStream(BitSetDocIdStream other)
+    {
+        this.bitSet = other.bitSet;
+        this.offset = other.offset;
+        this.upTo = other.upTo;
+        this.max = other.max;
+    }
+
+    public override DocIdStream Fork()
+    {
+        // The bit set is not modified while this stream is valid, so it can be shared.
+        return new BitSetDocIdStream(this);
+    }
+
     public override bool MayHaveRemaining()
     {
         return upTo < max;

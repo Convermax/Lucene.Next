@@ -31,6 +31,8 @@ internal class AssertingLeafCollector : FilterLeafCollector
     private bool finishCalled;
     private int[] docBuffer;
     private int batchCollectionDepth;
+    private int streamGeneration;
+
     internal AssertingLeafCollector(LeafCollector collector, int min, int max) : base(collector)
     {
         this.min = min;
@@ -106,11 +108,13 @@ internal class AssertingLeafCollector : FilterLeafCollector
             batchCollectionDepth++;
             try
             {
-                @in.Collect(new AssertingDocIdStream(this, stream));
+                @in.Collect(new AssertingDocIdStream(this, stream, -1, lastCollected));
             }
             finally
             {
                 batchCollectionDepth--;
+                // The stream and its forks are no longer valid
+                streamGeneration++;
             }
         }
     }
@@ -219,27 +223,66 @@ internal class AssertingLeafCollector : FilterLeafCollector
     {
         private readonly AssertingLeafCollector pclass;
         private readonly DocIdStream stream;
-        private int lastUpTo = -1;
-        internal AssertingDocIdStream(AssertingLeafCollector pclass, DocIdStream stream)
+        private readonly int generation;
+        private int lastUpTo;
+        // Last doc returned by this stream. Tracked per stream rather than via lastCollected, since
+        // forks return the same doc IDs as the stream they were forked from.
+        private int lastDoc;
+
+        internal AssertingDocIdStream(AssertingLeafCollector pclass, DocIdStream stream, int lastUpTo, int lastDoc)
         {
             this.pclass = pclass;
             this.stream = stream;
+            this.generation = pclass.streamGeneration;
+            this.lastUpTo = lastUpTo;
+            this.lastDoc = lastDoc;
+        }
+
+        private void AssertValid()
+        {
+            if (!(generation == pclass.streamGeneration))
+                throw new InvalidOperationException("DocIdStream used after the call to collect(DocIdStream) returned");
+        }
+
+        private void OnDoc(int doc)
+        {
+            if (!(doc > lastDoc))
+                throw new InvalidOperationException("Out of order : " + lastDoc + " " + doc);
+            if (!(doc >= pclass.min))
+                throw new InvalidOperationException("Out of range: " + doc + " < " + pclass.min);
+            if (!(doc < pclass.max))
+                throw new InvalidOperationException("Out of range: " + doc + " >= " + pclass.max);
+            lastDoc = doc;
+            pclass.lastCollected = Math.Max(pclass.lastCollected, doc);
+        }
+
+        public override DocIdStream Fork()
+        {
+            AssertValid();
+            if (Lucene.Tests.Util.LuceneTestCase.Rarely())
+            {
+                // Forking is optional, exercise callers' fallback path.
+                return null;
+            }
+
+            DocIdStream fork = stream.Fork();
+            if (fork == null)
+            {
+                return null;
+            }
+
+            return new AssertingDocIdStream(pclass, fork, lastUpTo, lastDoc);
         }
 
         public override void ForEach(IOIntConsumer consumer)
         {
+            AssertValid();
             if (!(lastUpTo != DocIdSetIterator.NO_MORE_DOCS))
                 throw new InvalidOperationException("exhausted");
             stream.ForEach(((doc) =>
             {
-                if (!(doc > this.pclass.lastCollected))
-                    throw new InvalidOperationException("Out of order : " + this.pclass.lastCollected + " " + doc);
-                if (!(doc >= this.pclass.min))
-                    throw new InvalidOperationException("Out of range: " + doc + " < " + this.pclass.min);
-                if (!(doc < this.pclass.max))
-                    throw new InvalidOperationException("Out of range: " + doc + " >= " + this.pclass.max);
+                OnDoc(doc);
                 consumer(doc);
-                this.pclass.lastCollected = doc;
             }));
             lastUpTo = DocIdSetIterator.NO_MORE_DOCS;
             if (!(stream.MayHaveRemaining() == false))
@@ -248,19 +291,16 @@ internal class AssertingLeafCollector : FilterLeafCollector
 
         public override void ForEach(int upTo, IOIntConsumer consumer)
         {
+            AssertValid();
             if (!(lastUpTo < upTo))
                 throw new InvalidOperationException("upTo=" + upTo + " but previous upTo=" + lastUpTo);
-            stream.ForEach(((doc) =>
+            stream.ForEach(upTo, doc =>
             {
-                if (!(doc > this.pclass.lastCollected))
-                    throw new InvalidOperationException("Out of order : " + this.pclass.lastCollected + " " + doc);
-                if (!(doc >= this.pclass.min))
-                    throw new InvalidOperationException("Out of range: " + doc + " < " + this.pclass.min);
-                if (!(doc < this.pclass.max))
-                    throw new InvalidOperationException("Out of range: " + doc + " >= " + this.pclass.max);
+                if (!(doc < upTo))
+                    throw new InvalidOperationException("Out of range: " + doc + " >= upTo=" + upTo);
+                OnDoc(doc);
                 consumer(doc);
-                this.pclass.lastCollected = doc;
-            }));
+            });
             lastUpTo = upTo;
             if (upTo == DocIdSetIterator.NO_MORE_DOCS)
             {
@@ -271,6 +311,7 @@ internal class AssertingLeafCollector : FilterLeafCollector
 
         public override int Count()
         {
+            AssertValid();
             if (!(lastUpTo != DocIdSetIterator.NO_MORE_DOCS))
                 throw new InvalidOperationException("exhausted");
             int count = stream.Count();
@@ -282,6 +323,7 @@ internal class AssertingLeafCollector : FilterLeafCollector
 
         public override int Count(int upTo)
         {
+            AssertValid();
             if (!(lastUpTo < upTo))
                 throw new InvalidOperationException("upTo=" + upTo + " but previous upTo=" + lastUpTo);
             int count = stream.Count(upTo);
@@ -297,11 +339,17 @@ internal class AssertingLeafCollector : FilterLeafCollector
 
         public override int IntoArray(int[] array)
         {
+            AssertValid();
             if (!(array.Length > 0))
                 throw new InvalidOperationException("array.length>0");
             int count = stream.IntoArray(array);
             if (!(lastUpTo != DocIdSetIterator.NO_MORE_DOCS || count == 0))
                 throw new InvalidOperationException("lastUpTo!=DocIdSetIterator.NO_MORE_DOCS||count==0");
+            for (int i = 0; i < count; ++i)
+            {
+                OnDoc(array[i]);
+            }
+
             if (count < array.Length)
             {
                 lastUpTo = DocIdSetIterator.NO_MORE_DOCS;
@@ -318,6 +366,7 @@ internal class AssertingLeafCollector : FilterLeafCollector
 
         public override int IntoArray(int upTo, int[] array)
         {
+            AssertValid();
             if (!(array.Length > 0))
                 throw new InvalidOperationException("array.length>0");
             if (!(lastUpTo <= upTo))
@@ -329,6 +378,11 @@ internal class AssertingLeafCollector : FilterLeafCollector
             {
                 if (!(array[count - 1] < upTo))
                     throw new InvalidOperationException("array[count-1]<upTo");
+            }
+
+            for (int i = 0; i < count; ++i)
+            {
+                OnDoc(array[i]);
             }
 
             if (count < array.Length)
@@ -351,6 +405,7 @@ internal class AssertingLeafCollector : FilterLeafCollector
 
         public override bool MayHaveRemaining()
         {
+            AssertValid();
             bool mayHaveRemaining = stream.MayHaveRemaining();
             if (lastUpTo == DocIdSetIterator.NO_MORE_DOCS)
             {
