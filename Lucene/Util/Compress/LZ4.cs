@@ -43,6 +43,13 @@ public sealed class LZ4
     // log size of the dictionary for compressHC
     internal static readonly int HASH_LOG_HC = 15;
     internal static readonly int HASH_TABLE_SIZE_HC = 1 << HASH_LOG_HC;
+
+    /// <summary>
+    /// Minimum length of an overlapping match to expand with bulk copies instead of byte by byte. See
+    /// https://github.com/apache/lucene/pull/16746.
+    /// </summary>
+    internal static readonly int MIN_BULK_OVERLAP_LEN = 274;
+
     private static int Hash(int i, int hashBits)
     {
         return (i * -1640531535) >>> (32 - hashBits);
@@ -133,6 +140,11 @@ public sealed class LZ4
             int fastLen = (matchLen + 7) & unchecked((int) 0xFFFFFFF8);
             if (matchDec < matchLen || dOff + fastLen > destEnd)
             {
+                if (matchLen >= MIN_BULK_OVERLAP_LEN && matchDec < matchLen)
+                {
+                    dOff = CopyLongOverlap(matchLen, matchDec, dest, dOff);
+                    continue;
+                }
                 // overlap -> naive incremental copy
                 for (int @ref = dOff - matchDec, end = dOff + matchLen; dOff < end; ++@ref, ++dOff)
                 {
@@ -148,6 +160,27 @@ public sealed class LZ4
         }
         while (dOff < destEnd);
         return dOff;
+    }
+
+    private static int CopyLongOverlap(int matchLen, int matchDec, byte[] dest, int dOff)
+    {
+        if (matchDec == 1)
+        {
+            DummyArrays.Fill(dest, dOff, dOff + matchLen, dest[dOff - 1]);
+        }
+        else
+        {
+            Array.Copy(dest, dOff - matchDec, dest, dOff, matchDec);
+            int copied = matchDec;
+            while (copied < matchLen)
+            {
+                int next = Math.Min(copied, matchLen - copied);
+                Array.Copy(dest, dOff, dest, dOff + copied, next);
+                copied += next;
+            }
+        }
+
+        return dOff + matchLen;
     }
 
     private static void EncodeLen(int l, Lucene.Store.DataOutput @out)
