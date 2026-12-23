@@ -436,36 +436,7 @@ public class QueryUtils: DummyAssert
                 // System.out.println(op==skip_op ?
                 // "skip("+(sdoc[0]+1)+")":"next()");
                 bool more = op == skip_op ? iterator.Advance(scorer.DocID() + 1) != DocIdSetIterator.NO_MORE_DOCS : iterator.NextDoc() != DocIdSetIterator.NO_MORE_DOCS;
-                int scorerDoc = scorer.DocID();
-                float scorerScore = scorer.Score();
-                float scorerScore2 = scorer.Score();
-                float scoreDiff = Math.Abs(score - scorerScore);
-                float scorerDiff = Math.Abs(scorerScore2 - scorerScore);
-                bool success = false;
-                try
-                {
-                    AssertTrue(more);
-                    AssertEquals("scorerDoc=" + scorerDoc + ",doc=" + doc, scorerDoc, doc);
-                    AssertTrue("score=" + score + ", scorerScore=" + scorerScore, scoreDiff <= maxDiff);
-                    AssertTrue("scorerScorer=" + scorerScore + ", scorerScore2=" + scorerScore2, scorerDiff <= maxDiff);
-                    success = true;
-                }
-                finally
-                {
-                    if (!success)
-                    {
-                        if (LuceneTestCase.VERBOSE)
-                        {
-                            StringBuilder sbord = new StringBuilder();
-                            for (int i = 0; i < order.Length; i++)
-                            {
-                                sbord.Append(order[i] == skip_op ? " skip()" : " next()");
-                            }
-
-                            DummySystem.@out.Println("ERROR matching docs:" + "\n\t" + (doc != scorerDoc ? "--> " : "") + "doc=" + doc + ", scorerDoc=" + scorerDoc + "\n\t" + (!more ? "--> " : "") + "tscorer.more=" + more + "\n\t" + (scoreDiff > maxDiff ? "--> " : "") + "scorerScore=" + scorerScore + " scoreDiff=" + scoreDiff + " maxDiff=" + maxDiff + "\n\t" + (scorerDiff > maxDiff ? "--> " : "") + "scorerScore2=" + scorerScore2 + " scorerDiff=" + scorerDiff + "\n\thitCollector.doc=" + doc + " score=" + score + "\n\t Scorer=" + scorer + "\n\t Query=" + q + "  " + q.GetType().GetName() + "\n\t Searcher=" + s + "\n\t Order=" + sbord + "\n\t Op=" + (op == skip_op ? " skip()" : " next()"));
-                        }
-                    }
-                }
+                AssertDocAndScore(doc, score, more, scorer, maxDiff, order, op, skip_op, q, s);
             }
             catch (System.IO.IOException e)
             {
@@ -560,14 +531,7 @@ public class QueryUtils: DummyAssert
                 // every single doc in the interval, then after 32 docs we check every 2 docs, etc.
                 for (int i = lastDoc[0] + 1; i <= doc; i += (int)(intervalTimes32++ / 1024))
                 {
-                    ScorerSupplier supplier = w.ScorerSupplier(context[leafPtr]);
-                    // only checking one doc, so leadCost = 1
-                    Scorer scorer = supplier[1L];
-                    AssertTrue("query collected " + doc + " but advance(" + i + ") says no more docs!", scorer.GetEnumerator().Advance(i) != DocIdSetIterator.NO_MORE_DOCS);
-                    AssertEquals("query collected " + doc + " but advance(" + i + ") got to " + scorer.DocID(), doc, scorer.DocID());
-                    float advanceScore = scorer.Score();
-                    AssertEquals("unstable advance(" + i + ") score!", advanceScore, scorer.Score(), maxDiff);
-                    AssertEquals("query assigned doc " + doc + " a score of <" + score + "> but advance(" + i + ") has <" + advanceScore + ">!", score, advanceScore, maxDiff);
+                    AssertAdvanceTo(doc, i, score, w, context[leafPtr], maxDiff);
                 }
 
                 lastDoc[0] = doc;
@@ -625,6 +589,59 @@ public class QueryUtils: DummyAssert
 
             AssertFalse("query's last doc was " + lastDoc + " but advance(" + (lastDoc + 1) + ") got to " + scorer.DocID(), more);
         }
+    }
+
+    /// <summary>
+    /// Verifies that the shadow scorer's position and score match the outer scorer's for {@code doc}.
+    /// Prints a detailed diagnostic on failure when {@link LuceneTestCase#VERBOSE} is set.
+    /// </summary>
+    private static void AssertDocAndScore(int doc, float score, bool more, Scorer scorer, float maxDiff, int[] order, int op, int skipOp, Query q, IndexSearcher s)
+    {
+        int scorerDoc = scorer.DocID();
+        float scorerScore = scorer.Score();
+        float scorerScore2 = scorer.Score();
+        float scoreDiff = Math.Abs(score - scorerScore);
+        float scorerDiff = Math.Abs(scorerScore2 - scorerScore);
+        bool success = false;
+        try
+        {
+            AssertTrue(more);
+            AssertEquals("scorerDoc=" + scorerDoc + ",doc=" + doc, scorerDoc, doc);
+            AssertTrue("score=" + score + ", scorerScore=" + scorerScore, scoreDiff <= maxDiff);
+            AssertTrue("scorerScorer=" + scorerScore + ", scorerScore2=" + scorerScore2, scorerDiff <= maxDiff);
+            success = true;
+        }
+        finally
+        {
+            if (!success)
+            {
+                if (LuceneTestCase.VERBOSE)
+                {
+                    StringBuilder sbord = new StringBuilder();
+                    for (int i = 0; i < order.Length; i++)
+                    {
+                        sbord.Append(order[i] == skipOp ? " skip()" : " next()");
+                    }
+
+                    DummySystem.@out.Println("ERROR matching docs:" + "\n\t" + (doc != scorerDoc ? "--> " : "") + "doc=" + doc + ", scorerDoc=" + scorerDoc + "\n\t" + (!more ? "--> " : "") + "tscorer.more=" + more + "\n\t" + (scoreDiff > maxDiff ? "--> " : "") + "scorerScore=" + scorerScore + " scoreDiff=" + scoreDiff + " maxDiff=" + maxDiff + "\n\t" + (scorerDiff > maxDiff ? "--> " : "") + "scorerScore2=" + scorerScore2 + " scorerDiff=" + scorerDiff + "\n\thitCollector.doc=" + doc + " score=" + score + "\n\t Scorer=" + scorer + "\n\t Query=" + q + "  " + q.GetType().GetName() + "\n\t Searcher=" + s + "\n\t Order=" + sbord + "\n\t Op=" + (op == skipOp ? " skip()" : " next()"));
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a freshly created scorer can advance to {@code doc} from position {@code i}.
+    /// </summary>
+    private static void AssertAdvanceTo(int doc, int i, float score, Weight w, LeafReaderContext leafContext, float maxDiff)
+    {
+        ScorerSupplier supplier = w.ScorerSupplier(leafContext);
+        // only checking one doc, so leadCost = 1
+        Scorer scorer = supplier[1L];
+        AssertTrue("query collected " + doc + " but advance(" + i + ") says no more docs!", scorer.GetEnumerator().Advance(i) != DocIdSetIterator.NO_MORE_DOCS);
+        AssertEquals("query collected " + doc + " but advance(" + i + ") got to " + scorer.DocID(), doc, scorer.DocID());
+        float advanceScore = scorer.Score();
+        AssertEquals("unstable advance(" + i + ") score!", advanceScore, scorer.Score(), maxDiff);
+        AssertEquals("query assigned doc " + doc + " a score of <" + score + "> but advance(" + i + ") has <" + advanceScore + ">!", score, advanceScore, maxDiff);
     }
 
     /// <summary>
