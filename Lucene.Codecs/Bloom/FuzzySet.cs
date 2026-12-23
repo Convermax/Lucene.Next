@@ -48,7 +48,9 @@ public class FuzzySet : Accountable
     internal static readonly int[] usableBitSetSizes;
     static FuzzySet()
     {
-        usableBitSetSizes = new int[26];
+        // Sizes stop at 2^30-1: a size is used as an all-ones mask, so the backing bit set needs
+        // size+1 bits, and FixedBitSet addresses bits with an int.
+        usableBitSetSizes = new int[25];
         for (int i = 0; i < usableBitSetSizes.Length; i++)
         {
             usableBitSetSizes[i] = (1 << (i + 6)) - 1;
@@ -57,9 +59,10 @@ public class FuzzySet : Accountable
 
     /// <summary>
     /// Rounds down required maxNumberOfBits to the nearest number that is made up of all ones as a
-    /// binary number. Use this method where controlling memory use is paramount.
+    /// binary number. Use this method where controlling memory use is paramount. Requests above the
+    /// largest usable size are clamped to it.
     /// </summary>
-    private static int GetNearestSetSize(int maxNumberOfBits)
+    private static int GetNearestSetSize(long maxNumberOfBits)
     {
         int result = usableBitSetSizes[0];
         foreach (int usableBitSetSize in usableBitSetSizes)
@@ -75,15 +78,25 @@ public class FuzzySet : Accountable
 
     public static FuzzySet CreateSetBasedOnMaxMemory(int maxNumBytes)
     {
-        int setSize = GetNearestSetSize(maxNumBytes * (sizeof(byte) * 8));
+        int setSize = GetNearestSetSize((long)maxNumBytes * (sizeof(byte) * 8));
         return new FuzzySet(new FixedBitSet(setSize + 1), setSize, 1);
     }
 
+    /// <summary>
+    /// Returns a set sized to hold maxNumUniqueValues at no worse than targetMaxFpp.
+    ///
+    /// <p>The target is best effort. A value count needing more bits than this class can address gets
+    /// the largest available set, and its false-positive rate degrades from there as the value count
+    /// grows, far enough that most lookups can end up false positives. Such a set still occupies its
+    /// full size while rejecting correspondingly fewer values, so callers sizing well beyond the
+    /// addressable range may prefer to forgo a filter entirely.
+    /// </summary>
     public static FuzzySet CreateOptimalSet(int maxNumUniqueValues, float targetMaxFpp)
     {
-        int setSize = (int)(Math.Ceiling((maxNumUniqueValues * Math.Log(targetMaxFpp)) / Math.Log(1 / Math.Pow(2, Math.Log(2)))));
-        setSize = GetNearestSetSize(2 * setSize);
-        int optimalK = (int)(MathUtils.Round(((double)(setSize) / maxNumUniqueValues) * Math.Log(2)));
+        double optimalNumBits = Math.Ceiling((maxNumUniqueValues * Math.Log(targetMaxFpp)) / Math.Log(1 / Math.Pow(2, Math.Log(2))));
+        int setSize = GetNearestSetSize((long)(2 * optimalNumBits));
+        // A set with no hash functions can never answer NO, so always keep at least one.
+        int optimalK = Math.Max(1, (int)MathUtils.Round(((double)setSize / maxNumUniqueValues) * Math.Log(2)));
         return new FuzzySet(new FixedBitSet(setSize + 1), setSize, optimalK);
     }
 
