@@ -37,8 +37,8 @@ public class TestFunctionMatchQuery : FunctionTestSetup
     }
     public override void Dispose()
     {
-        base.Dispose();
         reader.Dispose();
+        base.Dispose();
     }
 
     public virtual void TestRangeMatching()
