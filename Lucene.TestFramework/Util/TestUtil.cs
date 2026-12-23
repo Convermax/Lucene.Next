@@ -99,7 +99,7 @@ public sealed class TestUtil
                 {
                     System.IO.Stream @out = Files.NewOutputStream(targetFile);
                     int len;
-                    while ((len = zipInput.Read(buffer)) >= 0)
+                    while ((len = zipInput.Read(buffer)) > 0)
                     {
                         @out.Write(buffer, 0, len);
                     }
