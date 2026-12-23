@@ -82,10 +82,6 @@ public sealed class Constants
     /// </summary>
     public static readonly bool IS_HOTSPOT_VM = HotspotVMOptions.IS_HOTSPOT_VM;
     /// <summary>
-    /// True if jvmci is enabled (e.g. graalvm)
-    /// </summary>
-    public static readonly bool IS_JVMCI_VM = HotspotVMOptions.Get("UseJVMCICompiler").Map(bool.Parse).OrElse(false);
-    /// <summary>
     /// True iff running on a 64bit JVM
     /// </summary>
     public static readonly bool JRE_IS_64BIT = Environment.Is64BitProcess;

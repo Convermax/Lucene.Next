@@ -120,21 +120,14 @@ public abstract class VectorizationProvider
         return Vector.IsHardwareAccelerated ? new SimdVectorizationProvider() : new DefaultVectorizationProvider();
 /*
         int runtimeVersion = System.Environment.Version.Major;
-        if (!(runtimeVersion >= 21))
-            throw new InvalidOperationException("runtimeVersion>=21");
+        if (!(runtimeVersion >= 25))
+            throw new InvalidOperationException("runtimeVersion>=25");
         if (runtimeVersion <= UPPER_JAVA_FEATURE_VERSION)
         {
             // only use vector module with Hotspot VM
             if (!Constants.IS_HOTSPOT_VM)
             {
                 LOG.Warning("Java runtime is not using Hotspot VM; Java vector incubator API can't be enabled.");
-                return new DefaultVectorizationProvider();
-            }
-
-            // don't use vector module with JVMCI (it does not work)
-            if (Constants.IS_JVMCI_VM && Runtime.Version().Feature() < 25)
-            {
-                LOG.Warning("Java runtime is using JVMCI Compiler; Java vector incubator API can't be enabled.");
                 return new DefaultVectorizationProvider();
             }
 
