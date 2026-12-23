@@ -22,6 +22,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Codecs.Compressing;
 public abstract class CompressionMode
@@ -277,7 +278,7 @@ public abstract class CompressionMode
             {
                 // no output
                 if (!(len == 0))
-                    throw new InvalidOperationException(Convert.ToString(len));
+                    throw new InvalidOperationException(Convert.ToString(len, CultureInfo.InvariantCulture));
                 @out.WriteVInt(0);
                 return;
             }

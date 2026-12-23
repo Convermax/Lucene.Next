@@ -22,6 +22,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Misc.Index;
 public sealed class BPReorderingMergePolicy : FilterMergePolicy
@@ -159,7 +160,7 @@ public sealed class BPReorderingMergePolicy : FilterMergePolicy
                 reordered = false;
             }
 
-            info.info.AddDiagnostics(Collections.SingletonMap(REORDERED, Convert.ToString(reordered)));
+            info.info.AddDiagnostics(Collections.SingletonMap(REORDERED, Convert.ToString(reordered, CultureInfo.InvariantCulture)));
             base.SetMergeInfo(info);
         }
         private readonly BPReorderingMergePolicy pclass;

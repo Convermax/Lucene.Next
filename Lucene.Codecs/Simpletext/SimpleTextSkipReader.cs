@@ -24,6 +24,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Codecs.Simpletext;
 internal class SimpleTextSkipReader : MultiLevelSkipListReader
@@ -137,7 +138,7 @@ internal class SimpleTextSkipReader : MultiLevelSkipListReader
             else if (StringHelper.StartsWith(scratch.Get(), NORM))
             {
                 scratchUTF16.CopyUTF8Bytes(scratch.Bytes(), NORM.length, scratch.Length() - NORM.length);
-                long norm = long.Parse(scratchUTF16.ToString());
+                long norm = long.Parse(scratchUTF16.ToString(), CultureInfo.InvariantCulture);
                 perLevelImpacts[level].Add(freq, norm);
             }
         }
@@ -149,14 +150,14 @@ internal class SimpleTextSkipReader : MultiLevelSkipListReader
     {
         SimpleTextUtil.ReadLine(skipStream, scratch);
         scratchUTF16.CopyUTF8Bytes(scratch.Bytes(), LEVEL_LENGTH.length, scratch.Length() - LEVEL_LENGTH.length);
-        return long.Parse(scratchUTF16.ToString());
+        return long.Parse(scratchUTF16.ToString(), CultureInfo.InvariantCulture);
     }
 
     protected override long ReadChildPointer(IndexInput skipStream)
     {
         SimpleTextUtil.ReadLine(skipStream, scratch);
         scratchUTF16.CopyUTF8Bytes(scratch.Bytes(), CHILD_POINTER.length, scratch.Length() - CHILD_POINTER.length);
-        return long.Parse(scratchUTF16.ToString());
+        return long.Parse(scratchUTF16.ToString(), CultureInfo.InvariantCulture);
     }
 
     internal virtual void Reset(long skipPointer, int docFreq)

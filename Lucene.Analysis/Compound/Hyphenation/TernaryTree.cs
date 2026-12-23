@@ -19,6 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 using Nito.Collections;
+using System.Globalization;
 
 namespace Lucene.Analysis.Compound.Hyphenation;
 public class TernaryTree : ICloneable
@@ -699,10 +700,10 @@ public class TernaryTree : ICloneable
 
     public virtual void PrintStats(System.IO.Stream @out)
     {
-        @out.Println("Number of keys = " + Convert.ToString(length));
+        @out.Println("Number of keys = " + Convert.ToString(length, CultureInfo.InvariantCulture));
         @out.Println("Node count = " + Convert.ToString(freenode));
         // System.out.println("Array length = " + Integer.toString(eq.length));
-        @out.Println("Key Array length = " + Convert.ToString(kv.Length())); /*
+        @out.Println("Key Array length = " + Convert.ToString(kv.Length(), CultureInfo.InvariantCulture)); /*
      * for(int i=0; i<kv.length(); i++) if ( kv.get(i) != 0 )
      * System.out.print(kv.get(i)); else System.out.println("");
      * System.out.println("Keys:"); for(Enumeration enum = keys();

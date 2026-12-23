@@ -20,6 +20,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Queries.Spans;
 public sealed class SpanNotQuery : SpanQuery
@@ -91,9 +92,9 @@ public sealed class SpanNotQuery : SpanQuery
         buffer.Append(", ");
         buffer.Append(exclude.ToString(field));
         buffer.Append(", ");
-        buffer.Append(Convert.ToString(pre));
+        buffer.Append(Convert.ToString(pre, CultureInfo.InvariantCulture));
         buffer.Append(", ");
-        buffer.Append(Convert.ToString(post));
+        buffer.Append(Convert.ToString(post, CultureInfo.InvariantCulture));
         buffer.Append(")");
         return buffer.ToString();
     }

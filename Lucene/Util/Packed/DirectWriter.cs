@@ -20,6 +20,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Util.Packed;
 public sealed class DirectWriter
@@ -56,7 +57,7 @@ public sealed class DirectWriter
     public void Add(long l)
     {
         if (!(bitsPerValue == 64 || (l >= 0 && l <= PackedInts.MaxValue(bitsPerValue))))
-            throw new InvalidOperationException(Convert.ToString(bitsPerValue));
+            throw new InvalidOperationException(Convert.ToString(bitsPerValue, CultureInfo.InvariantCulture));
         if (!(!finished))
             throw new InvalidOperationException("!finished");
         if (count >= numValues)

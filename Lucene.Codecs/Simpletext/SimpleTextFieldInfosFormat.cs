@@ -22,6 +22,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Codecs.Simpletext;
 public class SimpleTextFieldInfosFormat : FieldInfosFormat
@@ -62,7 +63,7 @@ public class SimpleTextFieldInfosFormat : FieldInfosFormat
             SimpleTextUtil.ReadLine(input, scratch);
             if (!(StringHelper.StartsWith(scratch.Get(), NUMFIELDS)))
                 throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),NUMFIELDS)");
-            int size = int.Parse(ReadString(NUMFIELDS.length, scratch));
+            int size = int.Parse(ReadString(NUMFIELDS.length, scratch), CultureInfo.InvariantCulture);
             FieldInfo[] infos = new FieldInfo[size];
             for (int i = 0; i < size; i++)
             {
@@ -73,7 +74,7 @@ public class SimpleTextFieldInfosFormat : FieldInfosFormat
                 SimpleTextUtil.ReadLine(input, scratch);
                 if (!(StringHelper.StartsWith(scratch.Get(), NUMBER)))
                     throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),NUMBER)");
-                int fieldNumber = int.Parse(ReadString(NUMBER.length, scratch));
+                int fieldNumber = int.Parse(ReadString(NUMBER.length, scratch), CultureInfo.InvariantCulture);
                 SimpleTextUtil.ReadLine(input, scratch);
                 if (!(StringHelper.StartsWith(scratch.Get(), INDEXOPTIONS)))
                     throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),INDEXOPTIONS)");
@@ -103,11 +104,11 @@ public class SimpleTextFieldInfosFormat : FieldInfosFormat
                 SimpleTextUtil.ReadLine(input, scratch);
                 if (!(StringHelper.StartsWith(scratch.Get(), DOCVALUES_GEN)))
                     throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),DOCVALUES_GEN)");
-                long dvGen = long.Parse(ReadString(DOCVALUES_GEN.length, scratch));
+                long dvGen = long.Parse(ReadString(DOCVALUES_GEN.length, scratch), CultureInfo.InvariantCulture);
                 SimpleTextUtil.ReadLine(input, scratch);
                 if (!(StringHelper.StartsWith(scratch.Get(), NUM_ATTS)))
                     throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),NUM_ATTS)");
-                int numAtts = int.Parse(ReadString(NUM_ATTS.length, scratch));
+                int numAtts = int.Parse(ReadString(NUM_ATTS.length, scratch), CultureInfo.InvariantCulture);
                 Dictionary<string, string> atts = new Dictionary<string, string>();
                 for (int j = 0; j < numAtts; j++)
                 {
@@ -125,19 +126,19 @@ public class SimpleTextFieldInfosFormat : FieldInfosFormat
                 SimpleTextUtil.ReadLine(input, scratch);
                 if (!(StringHelper.StartsWith(scratch.Get(), DATA_DIM_COUNT)))
                     throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),DATA_DIM_COUNT)");
-                int dimensionalCount = int.Parse(ReadString(DATA_DIM_COUNT.length, scratch));
+                int dimensionalCount = int.Parse(ReadString(DATA_DIM_COUNT.length, scratch), CultureInfo.InvariantCulture);
                 SimpleTextUtil.ReadLine(input, scratch);
                 if (!(StringHelper.StartsWith(scratch.Get(), INDEX_DIM_COUNT)))
                     throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),INDEX_DIM_COUNT)");
-                int indexDimensionalCount = int.Parse(ReadString(INDEX_DIM_COUNT.length, scratch));
+                int indexDimensionalCount = int.Parse(ReadString(INDEX_DIM_COUNT.length, scratch), CultureInfo.InvariantCulture);
                 SimpleTextUtil.ReadLine(input, scratch);
                 if (!(StringHelper.StartsWith(scratch.Get(), DIM_NUM_BYTES)))
                     throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),DIM_NUM_BYTES)");
-                int dimensionalNumBytes = int.Parse(ReadString(DIM_NUM_BYTES.length, scratch));
+                int dimensionalNumBytes = int.Parse(ReadString(DIM_NUM_BYTES.length, scratch), CultureInfo.InvariantCulture);
                 SimpleTextUtil.ReadLine(input, scratch);
                 if (!(StringHelper.StartsWith(scratch.Get(), VECTOR_NUM_DIMS)))
                     throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),VECTOR_NUM_DIMS)");
-                int vectorNumDimensions = int.Parse(ReadString(VECTOR_NUM_DIMS.length, scratch));
+                int vectorNumDimensions = int.Parse(ReadString(VECTOR_NUM_DIMS.length, scratch), CultureInfo.InvariantCulture);
                 SimpleTextUtil.ReadLine(input, scratch);
                 if (!(StringHelper.StartsWith(scratch.Get(), VECTOR_ENCODING)))
                     throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),VECTOR_ENCODING)");
@@ -196,7 +197,7 @@ public class SimpleTextFieldInfosFormat : FieldInfosFormat
         using (Lucene.Store.IndexOutput @out = directory.CreateOutput(fileName, context))
         {
             SimpleTextUtil.Write(@out, NUMFIELDS);
-            SimpleTextUtil.Write(@out, Convert.ToString(infos.Size()), scratch);
+            SimpleTextUtil.Write(@out, Convert.ToString(infos.Size(), CultureInfo.InvariantCulture), scratch);
             SimpleTextUtil.WriteNewline(@out);
             foreach (FieldInfo fi in infos)
             {
@@ -204,7 +205,7 @@ public class SimpleTextFieldInfosFormat : FieldInfosFormat
                 SimpleTextUtil.Write(@out, fi.name, scratch);
                 SimpleTextUtil.WriteNewline(@out);
                 SimpleTextUtil.Write(@out, NUMBER);
-                SimpleTextUtil.Write(@out, Convert.ToString(fi.number), scratch);
+                SimpleTextUtil.Write(@out, Convert.ToString(fi.number, CultureInfo.InvariantCulture), scratch);
                 SimpleTextUtil.WriteNewline(@out);
                 SimpleTextUtil.Write(@out, INDEXOPTIONS);
                 IndexOptions indexOptions = fi.GetIndexOptions();
@@ -228,12 +229,12 @@ public class SimpleTextFieldInfosFormat : FieldInfosFormat
                 SimpleTextUtil.Write(@out, GetDocValuesSkipIndexType(fi.DocValuesSkipIndexType()), scratch);
                 SimpleTextUtil.WriteNewline(@out);
                 SimpleTextUtil.Write(@out, DOCVALUES_GEN);
-                SimpleTextUtil.Write(@out, Convert.ToString(fi.GetDocValuesGen()), scratch);
+                SimpleTextUtil.Write(@out, Convert.ToString(fi.GetDocValuesGen(), CultureInfo.InvariantCulture), scratch);
                 SimpleTextUtil.WriteNewline(@out);
                 IDictionary<string, string> atts = fi.Attributes();
                 int numAtts = atts == null ? 0 : atts.Count;
                 SimpleTextUtil.Write(@out, NUM_ATTS);
-                SimpleTextUtil.Write(@out, Convert.ToString(numAtts), scratch);
+                SimpleTextUtil.Write(@out, Convert.ToString(numAtts, CultureInfo.InvariantCulture), scratch);
                 SimpleTextUtil.WriteNewline(@out);
                 if (numAtts > 0)
                 {
@@ -249,16 +250,16 @@ public class SimpleTextFieldInfosFormat : FieldInfosFormat
                 }
 
                 SimpleTextUtil.Write(@out, DATA_DIM_COUNT);
-                SimpleTextUtil.Write(@out, Convert.ToString(fi.GetPointDimensionCount()), scratch);
+                SimpleTextUtil.Write(@out, Convert.ToString(fi.GetPointDimensionCount(), CultureInfo.InvariantCulture), scratch);
                 SimpleTextUtil.WriteNewline(@out);
                 SimpleTextUtil.Write(@out, INDEX_DIM_COUNT);
-                SimpleTextUtil.Write(@out, Convert.ToString(fi.GetPointIndexDimensionCount()), scratch);
+                SimpleTextUtil.Write(@out, Convert.ToString(fi.GetPointIndexDimensionCount(), CultureInfo.InvariantCulture), scratch);
                 SimpleTextUtil.WriteNewline(@out);
                 SimpleTextUtil.Write(@out, DIM_NUM_BYTES);
-                SimpleTextUtil.Write(@out, Convert.ToString(fi.GetPointNumBytes()), scratch);
+                SimpleTextUtil.Write(@out, Convert.ToString(fi.GetPointNumBytes(), CultureInfo.InvariantCulture), scratch);
                 SimpleTextUtil.WriteNewline(@out);
                 SimpleTextUtil.Write(@out, VECTOR_NUM_DIMS);
-                SimpleTextUtil.Write(@out, Convert.ToString(fi.GetVectorDimension()), scratch);
+                SimpleTextUtil.Write(@out, Convert.ToString(fi.GetVectorDimension(), CultureInfo.InvariantCulture), scratch);
                 SimpleTextUtil.WriteNewline(@out);
                 SimpleTextUtil.Write(@out, VECTOR_ENCODING);
                 SimpleTextUtil.Write(@out, fi.GetVectorEncoding().Name(), scratch);

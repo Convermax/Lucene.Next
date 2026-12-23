@@ -25,6 +25,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Document;
 public class LatLonPoint : Lucene.Document.Field
@@ -219,11 +220,11 @@ public class LatLonPoint : Lucene.Document.Field
         {
             if (dimension == 0)
             {
-                return Convert.ToString(DecodeLatitude(value, 0));
+                return Convert.ToString(DecodeLatitude(value, 0), CultureInfo.InvariantCulture);
             }
             else if (dimension == 1)
             {
-                return Convert.ToString(DecodeLongitude(value, 0));
+                return Convert.ToString(DecodeLongitude(value, 0), CultureInfo.InvariantCulture);
             }
             else
             {

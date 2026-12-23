@@ -24,6 +24,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Codecs.Simpletext;
 internal class SimpleTextDocValuesReader : DocValuesProducer
@@ -79,21 +80,21 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
                 ReadLine();
                 if (!(StartsWith(MINVALUE)))
                     throw new InvalidOperationException("got " + scratch.Get().Utf8ToString() + " field=" + fieldName + " ext=" + ext);
-                field.minValue = long.Parse(StripPrefix(MINVALUE));
+                field.minValue = long.Parse(StripPrefix(MINVALUE), CultureInfo.InvariantCulture);
                 ReadLine();
                 if (!(StartsWith(MAXVALUE)))
                     throw new InvalidOperationException("got " + scratch.Get().Utf8ToString() + " field=" + fieldName + " ext=" + ext);
-                field.maxValue = long.Parse(StripPrefix(MAXVALUE));
+                field.maxValue = long.Parse(StripPrefix(MAXVALUE), CultureInfo.InvariantCulture);
             }
 
             ReadLine();
             if (!(StartsWith(DOCCOUNT)))
                 throw new InvalidOperationException("got " + scratch.Get().Utf8ToString() + " field=" + fieldName + " ext=" + ext);
-            field.docCount = int.Parse(StripPrefix(DOCCOUNT));
+            field.docCount = int.Parse(StripPrefix(DOCCOUNT), CultureInfo.InvariantCulture);
             ReadLine();
             if (StartsWith(MAXVALUECOUNT))
             {
-                field.maxValueCount = int.Parse(StripPrefix(MAXVALUECOUNT));
+                field.maxValueCount = int.Parse(StripPrefix(MAXVALUECOUNT), CultureInfo.InvariantCulture);
                 ReadLine();
             }
             else if (field.docCount == 0)
@@ -113,7 +114,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
             {
                 if (!(StartsWith(ORIGIN)))
                     throw new InvalidOperationException("got " + scratch.Get().Utf8ToString() + " field=" + fieldName + " ext=" + ext);
-                field.origin = long.Parse(StripPrefix(ORIGIN));
+                field.origin = long.Parse(StripPrefix(ORIGIN), CultureInfo.InvariantCulture);
                 ReadLine();
                 if (!(StartsWith(PATTERN)))
                     throw new InvalidOperationException("StartsWith(PATTERN)");
@@ -126,7 +127,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
             {
                 if (!(StartsWith(MAXLENGTH)))
                     throw new InvalidOperationException("StartsWith(MAXLENGTH)");
-                field.maxLength = int.Parse(StripPrefix(MAXLENGTH));
+                field.maxLength = int.Parse(StripPrefix(MAXLENGTH), CultureInfo.InvariantCulture);
                 ReadLine();
                 if (!(StartsWith(PATTERN)))
                     throw new InvalidOperationException("StartsWith(PATTERN)");
@@ -142,11 +143,11 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
             {
                 if (!(StartsWith(NUMVALUES)))
                     throw new InvalidOperationException("StartsWith(NUMVALUES)");
-                field.numValues = long.Parse(StripPrefix(NUMVALUES));
+                field.numValues = long.Parse(StripPrefix(NUMVALUES), CultureInfo.InvariantCulture);
                 ReadLine();
                 if (!(StartsWith(MAXLENGTH)))
                     throw new InvalidOperationException("StartsWith(MAXLENGTH)");
-                field.maxLength = int.Parse(StripPrefix(MAXLENGTH));
+                field.maxLength = int.Parse(StripPrefix(MAXLENGTH), CultureInfo.InvariantCulture);
                 ReadLine();
                 if (!(StartsWith(PATTERN)))
                     throw new InvalidOperationException("StartsWith(PATTERN)");
@@ -190,23 +191,23 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
             ReadLine();
             if (!(StartsWith(SKIP_MIN_DOC_ID)))
                 throw new InvalidOperationException("StartsWith(SKIP_MIN_DOC_ID)");
-            int minDocID = int.Parse(StripPrefix(SKIP_MIN_DOC_ID));
+            int minDocID = int.Parse(StripPrefix(SKIP_MIN_DOC_ID), CultureInfo.InvariantCulture);
             ReadLine();
             if (!(StartsWith(SKIP_MAX_DOC_ID)))
                 throw new InvalidOperationException("StartsWith(SKIP_MAX_DOC_ID)");
-            int maxDocID = int.Parse(StripPrefix(SKIP_MAX_DOC_ID));
+            int maxDocID = int.Parse(StripPrefix(SKIP_MAX_DOC_ID), CultureInfo.InvariantCulture);
             ReadLine();
             if (!(StartsWith(SKIP_MIN_VALUE)))
                 throw new InvalidOperationException("StartsWith(SKIP_MIN_VALUE)");
-            long minValue = long.Parse(StripPrefix(SKIP_MIN_VALUE));
+            long minValue = long.Parse(StripPrefix(SKIP_MIN_VALUE), CultureInfo.InvariantCulture);
             ReadLine();
             if (!(StartsWith(SKIP_MAX_VALUE)))
                 throw new InvalidOperationException("StartsWith(SKIP_MAX_VALUE)");
-            long maxValue = long.Parse(StripPrefix(SKIP_MAX_VALUE));
+            long maxValue = long.Parse(StripPrefix(SKIP_MAX_VALUE), CultureInfo.InvariantCulture);
             ReadLine();
             if (!(StartsWith(SKIP_DOC_COUNT)))
                 throw new InvalidOperationException("StartsWith(SKIP_DOC_COUNT)");
-            int docCount = int.Parse(StripPrefix(SKIP_DOC_COUNT));
+            int docCount = int.Parse(StripPrefix(SKIP_DOC_COUNT), CultureInfo.InvariantCulture);
             intervals.Add(new SimpleTextDocValuesWriter.SkipInterval(minDocID, maxDocID, minValue, maxValue, docCount));
         }
 
@@ -806,7 +807,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
                 values = new long[s.Length];
                 for (int i = 0; i < values.Length; i++)
                 {
-                    values[i] = long.Parse(s[i]);
+                    values[i] = long.Parse(s[i], CultureInfo.InvariantCulture);
                 }
             }
 
@@ -900,7 +901,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
 
         public override long NextOrd()
         {
-            return long.Parse(currentOrds[currentIndex++]);
+            return long.Parse(currentOrds[currentIndex++], CultureInfo.InvariantCulture);
         }
 
         public override int DocValueCount()

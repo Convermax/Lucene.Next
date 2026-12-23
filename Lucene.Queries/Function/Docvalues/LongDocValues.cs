@@ -21,6 +21,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Queries.Function.Docvalues;
 public abstract class LongDocValues : FunctionValues
@@ -64,7 +65,7 @@ public abstract class LongDocValues : FunctionValues
 
     public override string StrVal(int doc)
     {
-        return Convert.ToString(LongVal(doc));
+        return Convert.ToString(LongVal(doc), CultureInfo.InvariantCulture);
     }
 
     public override object ObjectVal(int doc)
@@ -79,7 +80,7 @@ public abstract class LongDocValues : FunctionValues
 
     protected virtual long ExternalToLong(string extVal)
     {
-        return long.Parse(extVal);
+        return long.Parse(extVal, CultureInfo.InvariantCulture);
     }
 
     public override ValueSourceScorer GetRangeScorer(LeafReaderContext readerContext, string lowerVal, string upperVal, bool includeLower, bool includeUpper)

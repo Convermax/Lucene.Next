@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Reflection;
 using J2N;
+using System.Globalization;
 
 namespace System;
 
@@ -15,7 +16,7 @@ public class Seed
 
     public long Value() => value;
 
-    public override string ToString() => value.ToString("X");
+    public override string ToString() => value.ToString("X", CultureInfo.InvariantCulture);
 }
 
 public static class SeedChain

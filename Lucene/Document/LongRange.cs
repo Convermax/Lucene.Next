@@ -21,6 +21,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Document;
 public class LongRange : Lucene.Document.Field
@@ -290,6 +291,6 @@ public class LongRange : Lucene.Document.Field
     /// <returns>The string representation for the range at the provided dimension</returns>
     private static string ToString(byte[] ranges, int dimension)
     {
-        return "[" + Convert.ToString(DecodeMin(ranges, dimension)) + " : " + Convert.ToString(DecodeMax(ranges, dimension)) + "]";
+        return "[" + Convert.ToString(DecodeMin(ranges, dimension), CultureInfo.InvariantCulture) + " : " + Convert.ToString(DecodeMax(ranges, dimension), CultureInfo.InvariantCulture) + "]";
     }
 }

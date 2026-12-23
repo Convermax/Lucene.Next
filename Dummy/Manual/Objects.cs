@@ -2,6 +2,7 @@ using System.Collections;
 using System.Drawing;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Globalization;
 
 namespace J2N;
 public class Objects
@@ -237,6 +238,6 @@ public class Objects
 
     public static string ToString(object input)
     {
-        return Convert.ToString(input);
+        return Convert.ToString(input, CultureInfo.InvariantCulture);
     }
 }

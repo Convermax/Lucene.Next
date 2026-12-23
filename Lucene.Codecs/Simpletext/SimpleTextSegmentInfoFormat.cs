@@ -23,6 +23,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Codecs.Simpletext;
 public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
@@ -89,7 +90,7 @@ public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
             SimpleTextUtil.ReadLine(input, scratch);
             if (!(StringHelper.StartsWith(scratch.Get(), SI_DOCCOUNT)))
                 throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),SI_DOCCOUNT)");
-            int docCount = int.Parse(ReadString(SI_DOCCOUNT.length, scratch));
+            int docCount = int.Parse(ReadString(SI_DOCCOUNT.length, scratch), CultureInfo.InvariantCulture);
             SimpleTextUtil.ReadLine(input, scratch);
             if (!(StringHelper.StartsWith(scratch.Get(), SI_USECOMPOUND)))
                 throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),SI_USECOMPOUND)");
@@ -101,7 +102,7 @@ public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
             SimpleTextUtil.ReadLine(input, scratch);
             if (!(StringHelper.StartsWith(scratch.Get(), SI_NUM_DIAG)))
                 throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),SI_NUM_DIAG)");
-            int numDiag = int.Parse(ReadString(SI_NUM_DIAG.length, scratch));
+            int numDiag = int.Parse(ReadString(SI_NUM_DIAG.length, scratch), CultureInfo.InvariantCulture);
             Dictionary<string, string> diagnostics = new Dictionary<string, string>(numDiag);
             for (int i = 0; i < numDiag; i++)
             {
@@ -119,7 +120,7 @@ public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
             SimpleTextUtil.ReadLine(input, scratch);
             if (!(StringHelper.StartsWith(scratch.Get(), SI_NUM_ATT)))
                 throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),SI_NUM_ATT)");
-            int numAtt = int.Parse(ReadString(SI_NUM_ATT.length, scratch));
+            int numAtt = int.Parse(ReadString(SI_NUM_ATT.length, scratch), CultureInfo.InvariantCulture);
             Dictionary<string, string> attributes = new Dictionary<string, string>(numAtt);
             for (int i = 0; i < numAtt; i++)
             {
@@ -137,7 +138,7 @@ public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
             SimpleTextUtil.ReadLine(input, scratch);
             if (!(StringHelper.StartsWith(scratch.Get(), SI_NUM_FILES)))
                 throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),SI_NUM_FILES)");
-            int numFiles = int.Parse(ReadString(SI_NUM_FILES.length, scratch));
+            int numFiles = int.Parse(ReadString(SI_NUM_FILES.length, scratch), CultureInfo.InvariantCulture);
             HashSet<string> files = new HashSet<string>(numFiles);
             for (int i = 0; i < numFiles; i++)
             {
@@ -160,7 +161,7 @@ public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
             SimpleTextUtil.ReadLine(input, scratch);
             if (!(StringHelper.StartsWith(scratch.Get(), SI_SORT)))
                 throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),SI_SORT)");
-            int numSortFields = int.Parse(ReadString(SI_SORT.length, scratch));
+            int numSortFields = int.Parse(ReadString(SI_SORT.length, scratch), CultureInfo.InvariantCulture);
             SortField[] sortField = new SortField[numSortFields];
             for (int i = 0; i < numSortFields; ++i)
             {
@@ -226,7 +227,7 @@ public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
 
             SimpleTextUtil.WriteNewline(output);
             SimpleTextUtil.Write(output, SI_DOCCOUNT);
-            SimpleTextUtil.Write(output, Convert.ToString(si.MaxDoc()), scratch);
+            SimpleTextUtil.Write(output, Convert.ToString(si.MaxDoc(), CultureInfo.InvariantCulture), scratch);
             SimpleTextUtil.WriteNewline(output);
             SimpleTextUtil.Write(output, SI_USECOMPOUND);
             SimpleTextUtil.Write(output, Convert.ToString(si.GetUseCompoundFile()), scratch);
@@ -237,7 +238,7 @@ public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
             IDictionary<string, string> diagnostics = si.GetDiagnostics();
             int numDiagnostics = diagnostics == null ? 0 : diagnostics.Count;
             SimpleTextUtil.Write(output, SI_NUM_DIAG);
-            SimpleTextUtil.Write(output, Convert.ToString(numDiagnostics), scratch);
+            SimpleTextUtil.Write(output, Convert.ToString(numDiagnostics, CultureInfo.InvariantCulture), scratch);
             SimpleTextUtil.WriteNewline(output);
             if (numDiagnostics > 0)
             {
@@ -254,7 +255,7 @@ public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
 
             IDictionary<string, string> attributes = si.GetAttributes();
             SimpleTextUtil.Write(output, SI_NUM_ATT);
-            SimpleTextUtil.Write(output, Convert.ToString(attributes.Count), scratch);
+            SimpleTextUtil.Write(output, Convert.ToString(attributes.Count, CultureInfo.InvariantCulture), scratch);
             SimpleTextUtil.WriteNewline(output);
             foreach (KeyValuePair<string, string> attEntry in attributes.EntrySet())
             {
@@ -269,7 +270,7 @@ public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
             ISet<string> files = si.Files();
             int numFiles = files == null ? 0 : files.Count;
             SimpleTextUtil.Write(output, SI_NUM_FILES);
-            SimpleTextUtil.Write(output, Convert.ToString(numFiles), scratch);
+            SimpleTextUtil.Write(output, Convert.ToString(numFiles, CultureInfo.InvariantCulture), scratch);
             SimpleTextUtil.WriteNewline(output);
             if (numFiles > 0)
             {
@@ -287,7 +288,7 @@ public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
             Sort indexSort = si.GetIndexSort();
             SimpleTextUtil.Write(output, SI_SORT);
             int numSortFields = indexSort == null ? 0 : indexSort.GetSort().Length;
-            SimpleTextUtil.Write(output, Convert.ToString(numSortFields), scratch);
+            SimpleTextUtil.Write(output, Convert.ToString(numSortFields, CultureInfo.InvariantCulture), scratch);
             SimpleTextUtil.WriteNewline(output);
             for (int i = 0; i < numSortFields; ++i)
             {

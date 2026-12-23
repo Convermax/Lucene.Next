@@ -22,6 +22,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Codecs.Simpletext;
 public class SimpleTextTermVectorsWriter : TermVectorsWriter
@@ -64,10 +65,10 @@ public class SimpleTextTermVectorsWriter : TermVectorsWriter
     public override void StartDocument(int numVectorFields)
     {
         Write(DOC);
-        Write(Convert.ToString(numDocsWritten));
+        Write(Convert.ToString(numDocsWritten, CultureInfo.InvariantCulture));
         NewLine();
         Write(NUMFIELDS);
-        Write(Convert.ToString(numVectorFields));
+        Write(Convert.ToString(numVectorFields, CultureInfo.InvariantCulture));
         NewLine();
         numDocsWritten++;
     }
@@ -75,7 +76,7 @@ public class SimpleTextTermVectorsWriter : TermVectorsWriter
     public override void StartField(FieldInfo info, int numTerms, bool positions, bool offsets, bool payloads)
     {
         Write(FIELD);
-        Write(Convert.ToString(info.number));
+        Write(Convert.ToString(info.number, CultureInfo.InvariantCulture));
         NewLine();
         Write(FIELDNAME);
         Write(info.name);
@@ -90,7 +91,7 @@ public class SimpleTextTermVectorsWriter : TermVectorsWriter
         Write(Convert.ToString(payloads));
         NewLine();
         Write(FIELDTERMCOUNT);
-        Write(Convert.ToString(numTerms));
+        Write(Convert.ToString(numTerms, CultureInfo.InvariantCulture));
         NewLine();
         this.positions = positions;
         this.offsets = offsets;
@@ -103,7 +104,7 @@ public class SimpleTextTermVectorsWriter : TermVectorsWriter
         Write(term);
         NewLine();
         Write(TERMFREQ);
-        Write(Convert.ToString(freq));
+        Write(Convert.ToString(freq, CultureInfo.InvariantCulture));
         NewLine();
     }
 
@@ -114,7 +115,7 @@ public class SimpleTextTermVectorsWriter : TermVectorsWriter
         if (positions)
         {
             Write(POSITION);
-            Write(Convert.ToString(position));
+            Write(Convert.ToString(position, CultureInfo.InvariantCulture));
             NewLine();
             if (payloads)
             {
@@ -133,10 +134,10 @@ public class SimpleTextTermVectorsWriter : TermVectorsWriter
         if (offsets)
         {
             Write(STARTOFFSET);
-            Write(Convert.ToString(startOffset));
+            Write(Convert.ToString(startOffset, CultureInfo.InvariantCulture));
             NewLine();
             Write(ENDOFFSET);
-            Write(Convert.ToString(endOffset));
+            Write(Convert.ToString(endOffset, CultureInfo.InvariantCulture));
             NewLine();
         }
     }

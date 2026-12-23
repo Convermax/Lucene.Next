@@ -25,6 +25,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Queries.Mlt;
 public sealed class MoreLikeThis
@@ -700,7 +701,7 @@ public sealed class MoreLikeThis
             {
                 if (fieldValue != null)
                 {
-                    AddTermFrequencies(new System.IO.StringReader(Convert.ToString(fieldValue)), field2termFreqMap, fieldName);
+                    AddTermFrequencies(new System.IO.StringReader(Convert.ToString(fieldValue, CultureInfo.InvariantCulture)), field2termFreqMap, fieldName);
                 }
             }
         }

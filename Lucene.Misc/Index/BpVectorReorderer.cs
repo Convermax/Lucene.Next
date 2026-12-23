@@ -23,6 +23,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Misc.Index;
 public class BpVectorReorderer : AbstractBPReorderer
@@ -660,13 +661,13 @@ public class BpVectorReorderer : AbstractBPReorderer
                 switch (args[i])
                 {
                     case "--max-iters":
-                        reorderer.SetMaxIters(int.Parse(args[++i]));
+                        reorderer.SetMaxIters(int.Parse(args[++i], CultureInfo.InvariantCulture));
                         break;
                     case "--min-partition-size":
-                        reorderer.SetMinPartitionSize(int.Parse(args[++i]));
+                        reorderer.SetMinPartitionSize(int.Parse(args[++i], CultureInfo.InvariantCulture));
                         break;
                     case "--thread-count":
-                        threadCount = int.Parse(args[++i]);
+                        threadCount = int.Parse(args[++i], CultureInfo.InvariantCulture);
                         break;
                     default:
                         throw new ArgumentException("unknown argument: " + args[i]);

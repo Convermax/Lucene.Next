@@ -22,6 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 using Number = System.DummyNumber;
+using System.Globalization;
 
 namespace Lucene.Queries.Function.Valuesource;
 public class DoubleConstValueSource : ConstNumberSource
@@ -70,7 +71,7 @@ public class DoubleConstValueSource : ConstNumberSource
 
         public override string StrVal(int doc)
         {
-            return Convert.ToString(this.pclass.constant);
+            return Convert.ToString(this.pclass.constant, CultureInfo.InvariantCulture);
         }
 
         public override object ObjectVal(int doc)

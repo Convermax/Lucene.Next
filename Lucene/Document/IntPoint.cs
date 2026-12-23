@@ -22,6 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 using Number = System.DummyNumber;
+using System.Globalization;
 
 namespace Lucene.Document;
 public sealed class IntPoint : Lucene.Document.Field
@@ -215,7 +216,7 @@ public sealed class IntPoint : Lucene.Document.Field
 
         protected override string ToString(int dimension, byte[] value)
         {
-            return Convert.ToString(DecodeDimension(value, 0));
+            return Convert.ToString(DecodeDimension(value, 0), CultureInfo.InvariantCulture);
         }
     }
 
@@ -244,7 +245,7 @@ public sealed class IntPoint : Lucene.Document.Field
         {
             if (!(value.Length == sizeof(int)))
                 throw new InvalidOperationException("value.length==sizeof(int)");
-            return Convert.ToString(DecodeDimension(value, 0));
+            return Convert.ToString(DecodeDimension(value, 0), CultureInfo.InvariantCulture);
         }
     }
 

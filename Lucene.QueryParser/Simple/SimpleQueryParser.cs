@@ -23,6 +23,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Queryparser.Simple;
 public class SimpleQueryParser : QueryBuilder
@@ -540,7 +541,7 @@ public class SimpleQueryParser : QueryBuilder
                 }
                 else
                 {
-                    fuzziness = int.Parse(fuzzyString);
+                    fuzziness = int.Parse(fuzzyString, CultureInfo.InvariantCulture);
                 }
             }
             catch (Exception e) when (e is FormatException or OverflowException)

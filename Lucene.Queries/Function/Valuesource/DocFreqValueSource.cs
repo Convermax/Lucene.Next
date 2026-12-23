@@ -23,6 +23,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Queries.Function.Valuesource;
 public class DocFreqValueSource : ValueSource
@@ -88,7 +89,7 @@ public class DocFreqValueSource : ValueSource
             fval = val;
             dval = val;
             lval = val;
-            sval = Convert.ToString(val);
+            sval = Convert.ToString(val, CultureInfo.InvariantCulture);
             this.parent = parent;
         }
 
@@ -137,7 +138,7 @@ public class DocFreqValueSource : ValueSource
             fval = (float)(val);
             dval = val;
             lval = (long)(val);
-            sval = Convert.ToString(val);
+            sval = Convert.ToString(val, CultureInfo.InvariantCulture);
             this.parent = parent;
         }
 

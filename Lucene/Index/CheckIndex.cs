@@ -33,6 +33,7 @@ using Xunit;
 using Xunit.Abstractions;
 using System.IO;
 using Nito.Collections;
+using System.Globalization;
 
 namespace Lucene.Index;
 public sealed class CheckIndex : IDisposable
@@ -4425,7 +4426,7 @@ public sealed class CheckIndex : IDisposable
                 }
 
                 i++;
-                int level = int.Parse(args[i]);
+                int level = int.Parse(args[i], CultureInfo.InvariantCulture);
                 Level.CheckIfLevelInBounds(level);
                 opts.level = level;
             }
@@ -4465,7 +4466,7 @@ public sealed class CheckIndex : IDisposable
                 }
 
                 i++;
-                opts.threadCount = int.Parse(args[i]);
+                opts.threadCount = int.Parse(args[i], CultureInfo.InvariantCulture);
                 if (opts.threadCount <= 0)
                 {
                     throw new ArgumentException("-threadCount requires a number larger than 0, but got: " + opts.threadCount);

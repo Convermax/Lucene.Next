@@ -102,7 +102,7 @@ public static class StreamUtils
     }
     public static void Print(this TextWriter stream, int val)
     {
-        stream.Print(val.ToString());
+        stream.Print(val.ToString(CultureInfo.InvariantCulture));
     }
     public static void Format(this TextWriter stream, CultureInfo info, string val, params object[] args)
     {

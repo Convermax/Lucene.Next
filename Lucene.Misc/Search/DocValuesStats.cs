@@ -20,6 +20,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Misc.Search;
 
@@ -213,7 +214,7 @@ public abstract partial class DocValuesStats<T> : IDocValuesStats
             }
 
             int totalCount = this.Count() + otherStats.Count();
-            double combinedMean = (Convert.ToDouble(Sum()) + Convert.ToDouble(otherStats.Sum())) / totalCount;
+            double combinedMean = (Convert.ToDouble(Sum(), CultureInfo.InvariantCulture) + Convert.ToDouble(otherStats.Sum(), CultureInfo.InvariantCulture)) / totalCount;
             double targetDelta = this.mean - combinedMean;
             double sourceDelta = otherStats.Mean() - combinedMean;
             this.variance = this.variance + otherStats.variance + targetDelta * targetDelta * this.Count() + sourceDelta * sourceDelta * otherStats.Count();
@@ -403,7 +404,7 @@ public abstract partial class DocValuesStats<T> : IDocValuesStats
             }
 
             long totalValuesCount = this.valuesCount + otherStats.valuesCount;
-            double combinedMean = (Convert.ToDouble(Sum()) + Convert.ToDouble(otherStats.Sum())) / totalValuesCount;
+            double combinedMean = (Convert.ToDouble(Sum(), CultureInfo.InvariantCulture) + Convert.ToDouble(otherStats.Sum(), CultureInfo.InvariantCulture)) / totalValuesCount;
             double targetDelta = this.mean - combinedMean;
             double sourceDelta = otherStats.Mean() - combinedMean;
             this.variance = this.variance + otherStats.variance + targetDelta * targetDelta * this.valuesCount + sourceDelta * sourceDelta * otherStats.valuesCount;

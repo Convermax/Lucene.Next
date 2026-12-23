@@ -22,6 +22,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Index;
 public class PersistentSnapshotDeletionPolicy : SnapshotDeletionPolicy
@@ -235,7 +236,7 @@ public class PersistentSnapshotDeletionPolicy : SnapshotDeletionPolicy
             {
                 if (file.StartsWith(SNAPSHOTS_PREFIX, StringComparison.Ordinal))
                 {
-                    long gen = long.Parse(file.Substring(SNAPSHOTS_PREFIX.Length));
+                    long gen = long.Parse(file.Substring(SNAPSHOTS_PREFIX.Length), CultureInfo.InvariantCulture);
                     if (genLoaded == -1 || gen > genLoaded)
                     {
                         snapshotFiles.Add(file);

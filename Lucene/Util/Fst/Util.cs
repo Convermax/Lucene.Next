@@ -20,6 +20,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Util.Fst;
 public sealed class Util
@@ -567,7 +568,7 @@ public sealed class Util
                 finalOutput = default(T);
             }
 
-            EmitDotState(@out, Convert.ToString(startArc.Target()), isFinal ? finalStateShape : stateShape, stateColor, finalOutput == null ? "" : fst.outputs.OutputToString(finalOutput));
+            EmitDotState(@out, Convert.ToString(startArc.Target(), CultureInfo.InvariantCulture), isFinal ? finalStateShape : stateShape, stateColor, finalOutput == null ? "" : fst.outputs.OutputToString(finalOutput));
         }
 
         @out.Write("  initial -> " + startArc.Target() + "\n");
@@ -625,7 +626,7 @@ public sealed class Util
                                 finalOutput = "";
                             }
 
-                            EmitDotState(@out, Convert.ToString(arc.Target()), stateShape, stateColor, finalOutput);
+                            EmitDotState(@out, Convert.ToString(arc.Target(), CultureInfo.InvariantCulture), stateShape, stateColor, finalOutput);
                             // To see the node address, use this instead:
                             // emitDotState(out, Integer.toString(arc.target), stateShape, stateColor,
                             // String.valueOf(arc.target));

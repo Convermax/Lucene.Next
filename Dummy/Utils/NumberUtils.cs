@@ -5,6 +5,7 @@ using System.Linq;
 using System.Numerics;
 using System.Text;
 using System.Threading.Tasks;
+using System.Globalization;
 
 namespace J2N;
 
@@ -12,7 +13,7 @@ public static class NumberUtils
 {
     public static string ToString(this BigInteger num, int radix)
     {
-        return num.ToString($"x{radix}");
+        return num.ToString($"x{radix}", CultureInfo.InvariantCulture);
     }
     public static long LongValue(this BigInteger num)
     {

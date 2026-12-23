@@ -21,6 +21,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Analysis.Pattern;
 public class PatternTypingFilterFactory : TokenFilterFactory, ResourceLoaderAware
@@ -64,7 +65,7 @@ public class PatternTypingFilterFactory : TokenFilterFactory, ResourceLoaderAwar
             string line = curr;
             // no leading spaces allowed
             int firstSpace = line.IndexOf(' ');
-            int flagsVal = int.Parse(line.Substring(0, firstSpace));
+            int flagsVal = int.Parse(line.Substring(0, firstSpace), CultureInfo.InvariantCulture);
             line = line.Substring(firstSpace + 1);
             string[] split = line.Split(" ::: "); // arbitrary, unlikely to occur in a useful regex easy to read
             if (split.Length != 2)

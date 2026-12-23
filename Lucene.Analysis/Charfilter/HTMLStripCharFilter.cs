@@ -20,6 +20,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Analysis.Charfilter;
 public sealed class HTMLStripCharFilter : BaseCharFilter
@@ -1584,7 +1585,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                             int codePoint = 0;
                             try
                             {
-                                codePoint = int.Parse(decimalCharRef);
+                                codePoint = int.Parse(decimalCharRef, CultureInfo.InvariantCulture);
                             }
                             catch (Exception e)
                             {
@@ -2233,7 +2234,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                         try
                         {
                             // High surrogates are in decimal range [55296, 56319]
-                            highSurrogate = (char)(int.Parse(surrogatePair.SubstringFromTo(1, 6)));
+                            highSurrogate = (char)(int.Parse(surrogatePair.SubstringFromTo(1, 6), CultureInfo.InvariantCulture));
                         }
                         catch (Exception e)
                         {
@@ -2248,7 +2249,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                             try
                             {
                                 // Low surrogates are in decimal range [56320, 57343]
-                                lowSurrogate = (char)(int.Parse(surrogatePair.SubstringFromTo(9, 14)));
+                                lowSurrogate = (char)(int.Parse(surrogatePair.SubstringFromTo(9, 14), CultureInfo.InvariantCulture));
                             }
                             catch (Exception e)
                             {
@@ -2289,7 +2290,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                         try
                         {
                             // High surrogates are in decimal range [55296, 56319]
-                            highSurrogate = (char)(int.Parse(surrogatePair.SubstringFromTo(1, 6)));
+                            highSurrogate = (char)(int.Parse(surrogatePair.SubstringFromTo(1, 6), CultureInfo.InvariantCulture));
                         }
                         catch (Exception e)
                         {
@@ -2351,7 +2352,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                         try
                         {
                             // Low surrogates are in decimal range [56320, 57343]
-                            lowSurrogate = (char)(int.Parse(surrogatePair.SubstringFromTo(9, 14)));
+                            lowSurrogate = (char)(int.Parse(surrogatePair.SubstringFromTo(9, 14), CultureInfo.InvariantCulture));
                         }
                         catch (Exception e)
                         {

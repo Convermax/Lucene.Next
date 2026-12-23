@@ -21,6 +21,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Queries.Function.Docvalues;
 public abstract class DoubleDocValues : FunctionValues
@@ -64,7 +65,7 @@ public abstract class DoubleDocValues : FunctionValues
     public abstract override double DoubleVal(int doc);
     public override string StrVal(int doc)
     {
-        return Convert.ToString(DoubleVal(doc));
+        return Convert.ToString(DoubleVal(doc), CultureInfo.InvariantCulture);
     }
 
     public override object ObjectVal(int doc)

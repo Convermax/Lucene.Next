@@ -25,6 +25,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Codecs.Simpletext;
 public class SimpleTextKnnVectorsReader : KnnVectorsReader
@@ -530,14 +531,14 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
     {
         if (!(StartsWith(prefix)))
             throw new InvalidOperationException("StartsWith(prefix)");
-        return int.Parse(StripPrefix(prefix));
+        return int.Parse(StripPrefix(prefix), CultureInfo.InvariantCulture);
     }
 
     private long ParseLong(BytesRef prefix)
     {
         if (!(StartsWith(prefix)))
             throw new InvalidOperationException("StartsWith(prefix)");
-        return long.Parse(StripPrefix(prefix));
+        return long.Parse(StripPrefix(prefix), CultureInfo.InvariantCulture);
     }
 
     private string StripPrefix(BytesRef prefix)

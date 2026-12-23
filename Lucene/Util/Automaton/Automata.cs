@@ -20,6 +20,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Util.Automaton;
 public sealed class Automata
@@ -596,8 +597,8 @@ public sealed class Automata
     public static Lucene.Util.Automaton.Automaton MakeDecimalInterval(int min, int max, int digits)
     {
         // TODO: can this be improved to always return a DFA?
-        string x = Convert.ToString(min);
-        string y = Convert.ToString(max);
+        string x = Convert.ToString(min, CultureInfo.InvariantCulture);
+        string y = Convert.ToString(max, CultureInfo.InvariantCulture);
         if (min > max || (digits > 0 && y.Length > digits))
         {
             throw new ArgumentException();

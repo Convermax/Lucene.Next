@@ -23,6 +23,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Misc;
 [SuppressForbidden(reason: "System.out required: command line tool")]
@@ -60,7 +61,7 @@ public class IndexMergeTool
                         options.config.SetMergePolicy(clazz.GetConstructor().NewInstance<MergePolicy>());
                         break;
                     case "-max-segments":
-                        options.maxSegments = int.Parse(args[++index]);
+                        options.maxSegments = int.Parse(args[++index], CultureInfo.InvariantCulture);
                         break;
                     case "-verbose":
                         options.config.SetInfoStream(DummySystem.err);

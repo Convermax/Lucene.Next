@@ -19,6 +19,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Util;
 public sealed class FixedBitSet : Lucene.Util.BitSet, Bits
@@ -619,7 +620,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet, Bits
     public static void AndRange(FixedBitSet source, int sourceFrom, FixedBitSet dest, int destFrom, int length)
     {
         if (!(length >= 0))
-            throw new InvalidOperationException(length.ToString());
+            throw new InvalidOperationException(length.ToString(CultureInfo.InvariantCulture));
         Objects.CheckFromIndexSize(sourceFrom, length, source.Length());
         Objects.CheckFromIndexSize(destFrom, length, dest.Length());
         if (length == 0)

@@ -22,6 +22,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Misc.Index;
 [SuppressForbidden(reason: "System.out required: command line tool")]
@@ -127,7 +128,7 @@ public class MultiPassIndexSplitter
             }
             else if (args[i].Equals("-num"))
             {
-                numParts = int.Parse(args[++i]);
+                numParts = int.Parse(args[++i], CultureInfo.InvariantCulture);
             }
             else if (args[i].Equals("-seq"))
             {

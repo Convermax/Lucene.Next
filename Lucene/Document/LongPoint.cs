@@ -22,6 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 using Number = System.DummyNumber;
+using System.Globalization;
 
 namespace Lucene.Document;
 public sealed class LongPoint : Lucene.Document.Field
@@ -236,7 +237,7 @@ public sealed class LongPoint : Lucene.Document.Field
 
         protected override string ToString(int dimension, byte[] value)
         {
-            return Convert.ToString(DecodeDimension(value, 0));
+            return Convert.ToString(DecodeDimension(value, 0), CultureInfo.InvariantCulture);
         }
     }
 
@@ -265,7 +266,7 @@ public sealed class LongPoint : Lucene.Document.Field
         {
             if (!(value.Length == sizeof(long) ))
                 throw new InvalidOperationException("value.length==sizeof(long) ");
-            return Convert.ToString(DecodeDimension(value, 0));
+            return Convert.ToString(DecodeDimension(value, 0), CultureInfo.InvariantCulture);
         }
     }
 

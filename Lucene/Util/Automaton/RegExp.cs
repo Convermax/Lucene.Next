@@ -22,6 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 using System.Xml.Linq;
 using System.Diagnostics;
+using System.Globalization;
 
 namespace Lucene.Util.Automaton;
 [DebuggerDisplay("{ToDebugString()}")]
@@ -652,8 +653,8 @@ public class RegExp
                 b.Append("<").Append(s).Append(">");
                 break;
             case Kind.REGEXP_INTERVAL:
-                string s1 = Convert.ToString(min);
-                string s2 = Convert.ToString(max);
+                string s1 = Convert.ToString(min, CultureInfo.InvariantCulture);
+                string s2 = Convert.ToString(max, CultureInfo.InvariantCulture);
                 b.Append("<");
                 if (digits > 0)
                     for (int i = s1.Length; i < digits; i++)
@@ -767,8 +768,8 @@ public class RegExp
             case Kind.REGEXP_INTERVAL:
                 b.Append(indent);
                 b.Append(kind);
-                string s1 = Convert.ToString(min);
-                string s2 = Convert.ToString(max);
+                string s1 = Convert.ToString(min, CultureInfo.InvariantCulture);
+                string s2 = Convert.ToString(max, CultureInfo.InvariantCulture);
                 b.Append("<");
                 if (digits > 0)
                     for (int i = s1.Length; i < digits; i++)
@@ -1068,7 +1069,7 @@ public class RegExp
                     Next();
                 if (start == pos)
                     throw new ArgumentException("integer expected at position " + pos);
-                int n = int.Parse(originalString.SubstringFromTo(start, pos));
+                int n = int.Parse(originalString.SubstringFromTo(start, pos), CultureInfo.InvariantCulture);
                 int m = -1;
                 if (Match(','))
                 {
@@ -1076,7 +1077,7 @@ public class RegExp
                     while (Peek("0123456789"))
                         Next();
                     if (start != pos)
-                        m = int.Parse(originalString.SubstringFromTo(start, pos));
+                        m = int.Parse(originalString.SubstringFromTo(start, pos), CultureInfo.InvariantCulture);
                 }
                 else
                     m = n;
@@ -1348,8 +1349,8 @@ public class RegExp
                         throw new NumberFormatException();
                     string smin = s.SubstringFromTo(0, i);
                     string smax = s.Substring(i + 1);
-                    int imin = int.Parse(smin);
-                    int imax = int.Parse(smax);
+                    int imin = int.Parse(smin, CultureInfo.InvariantCulture);
+                    int imax = int.Parse(smax, CultureInfo.InvariantCulture);
                     int digits;
                     if (smin.Length == smax.Length)
                         digits = smin.Length;

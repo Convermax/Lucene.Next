@@ -22,6 +22,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Codecs.Simpletext;
 public class SimpleTextCompoundFormat : CompoundFormat
@@ -60,7 +61,7 @@ public class SimpleTextCompoundFormat : CompoundFormat
         SimpleTextUtil.ReadLine(@in, scratch);
         if (!(StringHelper.StartsWith(scratch.Get(), TABLE)))
             throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),TABLE)");
-        int numEntries = int.Parse(StripPrefix(scratch, TABLE));
+        int numEntries = int.Parse(StripPrefix(scratch, TABLE), CultureInfo.InvariantCulture);
         string[] fileNames = new string[numEntries];
         long[] startOffsets = new long[numEntries];
         long[] endOffsets = new long[numEntries];
@@ -80,11 +81,11 @@ public class SimpleTextCompoundFormat : CompoundFormat
             SimpleTextUtil.ReadLine(@in, scratch);
             if (!(StringHelper.StartsWith(scratch.Get(), TABLESTART)))
                 throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),TABLESTART)");
-            startOffsets[i] = long.Parse(StripPrefix(scratch, TABLESTART));
+            startOffsets[i] = long.Parse(StripPrefix(scratch, TABLESTART), CultureInfo.InvariantCulture);
             SimpleTextUtil.ReadLine(@in, scratch);
             if (!(StringHelper.StartsWith(scratch.Get(), TABLEEND)))
                 throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),TABLEEND)");
-            endOffsets[i] = long.Parse(StripPrefix(scratch, TABLEEND));
+            endOffsets[i] = long.Parse(StripPrefix(scratch, TABLEEND), CultureInfo.InvariantCulture);
         }
 
         return new AnonymousCompoundDirectory(fileNames, endOffsets, startOffsets, @in);
@@ -180,7 +181,7 @@ public class SimpleTextCompoundFormat : CompoundFormat
             long tocPos = @out.GetFilePointer();
             // write CFS table
             SimpleTextUtil.Write(@out, TABLE);
-            SimpleTextUtil.Write(@out, Convert.ToString(numFiles), scratch);
+            SimpleTextUtil.Write(@out, Convert.ToString(numFiles, CultureInfo.InvariantCulture), scratch);
             SimpleTextUtil.WriteNewline(@out);
             for (int i = 0; i < names.Length; i++)
             {
@@ -188,10 +189,10 @@ public class SimpleTextCompoundFormat : CompoundFormat
                 SimpleTextUtil.Write(@out, names[i], scratch);
                 SimpleTextUtil.WriteNewline(@out);
                 SimpleTextUtil.Write(@out, TABLESTART);
-                SimpleTextUtil.Write(@out, Convert.ToString(startOffsets[i]), scratch);
+                SimpleTextUtil.Write(@out, Convert.ToString(startOffsets[i], CultureInfo.InvariantCulture), scratch);
                 SimpleTextUtil.WriteNewline(@out);
                 SimpleTextUtil.Write(@out, TABLEEND);
-                SimpleTextUtil.Write(@out, Convert.ToString(endOffsets[i]), scratch);
+                SimpleTextUtil.Write(@out, Convert.ToString(endOffsets[i], CultureInfo.InvariantCulture), scratch);
                 SimpleTextUtil.WriteNewline(@out);
             }
 
@@ -221,7 +222,7 @@ public class SimpleTextCompoundFormat : CompoundFormat
     internal static readonly string OFFSETPATTERN;
     static SimpleTextCompoundFormat()
     {
-        int numDigits = Convert.ToString(long.MaxValue).Length;
+        int numDigits = Convert.ToString(long.MaxValue, CultureInfo.InvariantCulture).Length;
         char[] pattern = new char[numDigits];
         DummyArrays.Fill(pattern, '0');
         OFFSETPATTERN = new string (pattern);

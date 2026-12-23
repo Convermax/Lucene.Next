@@ -24,6 +24,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Analysis.Hunspell;
 public class Dictionary
@@ -436,11 +437,11 @@ public class Dictionary
             }
             else if ("MAXNGRAMSUGS".Equals(firstWord))
             {
-                maxNGramSuggestions = int.Parse(SingleArgument(reader, line));
+                maxNGramSuggestions = int.Parse(SingleArgument(reader, line), CultureInfo.InvariantCulture);
             }
             else if ("MAXDIFF".Equals(firstWord))
             {
-                int i = int.Parse(SingleArgument(reader, line));
+                int i = int.Parse(SingleArgument(reader, line), CultureInfo.InvariantCulture);
                 if (i < 0 || i > 10)
                 {
                     throw new ParseException("MAXDIFF should be between 0 and 10", reader.GetLineNumber());
@@ -691,7 +692,7 @@ public class Dictionary
 
     private int ParseNum(LineNumberReader reader, string line)
     {
-        return int.Parse(SplitBySpace(reader, line, 2, int.MaxValue)[1]);
+        return int.Parse(SplitBySpace(reader, line, 2, int.MaxValue)[1], CultureInfo.InvariantCulture);
     }
 
     private string SingleArgument(LineNumberReader reader, string line)
@@ -794,7 +795,7 @@ public class Dictionary
         int numLines;
         try
         {
-            numLines = int.Parse(args[3]);
+            numLines = int.Parse(args[3], CultureInfo.InvariantCulture);
         }
         catch (Exception e) when (e is FormatException or OverflowException)
         {
@@ -853,7 +854,7 @@ public class Dictionary
                 affixArg = affixArg.Substring(0, flagSep);
                 if (aliasCount > 0)
                 {
-                    flagPart = GetAliasValue(int.Parse(flagPart));
+                    flagPart = GetAliasValue(int.Parse(flagPart, CultureInfo.InvariantCulture));
                 }
 
                 appendFlags = flagParsingStrategy.ParseFlags(flagPart);
@@ -1321,7 +1322,7 @@ public class Dictionary
                 string flagPart = line.SubstringFromTo(flagSep + (hidden ? 2 : 1), end).Strip();
                 if (aliasCount > 0 && !flagPart.IsEmpty())
                 {
-                    flagPart = GetAliasValue(int.Parse(flagPart));
+                    flagPart = GetAliasValue(int.Parse(flagPart, CultureInfo.InvariantCulture));
                 }
 
                 wordForm = flagParsingStrategy.ParseFlags(flagPart);
@@ -1521,7 +1522,7 @@ public class Dictionary
         if (aliases == null)
         {
             // first line should be the aliases count
-            int count = int.Parse(ruleArgs[1]);
+            int count = int.Parse(ruleArgs[1], CultureInfo.InvariantCulture);
             aliases = new string[count];
         }
         else
@@ -1549,7 +1550,7 @@ public class Dictionary
         if (morphAliases == null)
         {
             // first line should be the aliases count
-            int count = int.Parse(line.Substring(3));
+            int count = int.Parse(line.Substring(3), CultureInfo.InvariantCulture);
             morphAliases = new string[count];
         }
         else
@@ -1567,7 +1568,7 @@ public class Dictionary
         {
             try
             {
-                int alias = int.Parse(morphData.Trim());
+                int alias = int.Parse(morphData.Trim(), CultureInfo.InvariantCulture);
                 morphData = morphAliases[alias - 1];
             }
             catch (Exception e) when (e is FormatException or OverflowException)
@@ -1759,7 +1760,7 @@ public class Dictionary
 
         internal override string PrintFlag(char flag)
         {
-            return Convert.ToString((int)(flag));
+            return Convert.ToString((int)(flag), CultureInfo.InvariantCulture);
         }
     }
 

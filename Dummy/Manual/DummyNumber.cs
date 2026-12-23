@@ -5,6 +5,7 @@ using System.Numerics;
 using System.Text;
 using System.Threading.Tasks;
 using static System.Runtime.InteropServices.JavaScript.JSType;
+using System.Globalization;
 
 namespace System;
 
@@ -142,11 +143,11 @@ public class DummyNumber: IComparable<DummyNumber>
     {
         if (b is float f)
         {
-            return f.ToString("f1");
+            return f.ToString("f1", CultureInfo.InvariantCulture);
         }
         if (b is double d)
         {
-            return d.ToString("f1");
+            return d.ToString("f1", CultureInfo.InvariantCulture);
         }
         return b.ToString();
     }

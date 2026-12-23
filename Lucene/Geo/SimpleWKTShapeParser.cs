@@ -19,6 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 using System.Drawing;
+using System.Globalization;
 
 namespace Lucene.Geo;
 public class SimpleWKTShapeParser

@@ -24,6 +24,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Codecs.Simpletext;
 internal sealed class SimpleTextBKDWriter : IDisposable
@@ -1162,12 +1163,12 @@ internal sealed class SimpleTextBKDWriter : IDisposable
 
     private void WriteInt(Lucene.Store.IndexOutput @out, int x)
     {
-        SimpleTextUtil.Write(@out, Convert.ToString(x), scratch);
+        SimpleTextUtil.Write(@out, Convert.ToString(x, CultureInfo.InvariantCulture), scratch);
     }
 
     private void WriteLong(Lucene.Store.IndexOutput @out, long x)
     {
-        SimpleTextUtil.Write(@out, Convert.ToString(x), scratch);
+        SimpleTextUtil.Write(@out, Convert.ToString(x, CultureInfo.InvariantCulture), scratch);
     }
 
     private void Write(Lucene.Store.IndexOutput @out, BytesRef b)

@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
 using System.Xml.Linq;
+using System.Globalization;
 
 namespace J2N;
 
@@ -119,7 +120,7 @@ public class DummySystem
 
     public static int SystemPropertyAsInt(string name, int value)
     {
-        return Environment.GetEnvironmentVariable(name) is string val ? int.Parse(val) : value;
+        return Environment.GetEnvironmentVariable(name) is string val ? int.Parse(val, CultureInfo.InvariantCulture) : value;
     }
 
     public static void RunFinalization()

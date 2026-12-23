@@ -22,6 +22,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Queryparser.Surround.Parser;
 public class QueryParser : QueryParserConstants
@@ -83,7 +84,7 @@ public class QueryParser : QueryParserConstants
     protected static int GetOpDistance(string distanceOp)
     {
         /* W, 2W, 3W etc -> 1, 2 3, etc. Same for N, 2N ... */
-        return distanceOp.Length == 1 ? 1 : int.Parse(distanceOp.Substring(0, distanceOp.Length - 1));
+        return distanceOp.Length == 1 ? 1 : int.Parse(distanceOp.Substring(0, distanceOp.Length - 1), CultureInfo.InvariantCulture);
     }
 
     protected static void CheckDistanceSubQueries(DistanceQuery distq, string opName)

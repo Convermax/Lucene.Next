@@ -254,7 +254,7 @@ public sealed class FloatPoint : Lucene.Document.Field
 
         protected override string ToString(int dimension, byte[] value)
         {
-            return Convert.ToString(DecodeDimension(value, 0));
+            return Convert.ToString(DecodeDimension(value, 0), CultureInfo.InvariantCulture);
         }
     }
 
@@ -283,7 +283,7 @@ public sealed class FloatPoint : Lucene.Document.Field
         {
             if (!(value.Length == sizeof(float)))
                 throw new InvalidOperationException("value.length==sizeof(float)");
-            return Convert.ToString(DecodeDimension(value, 0));
+            return Convert.ToString(DecodeDimension(value, 0), CultureInfo.InvariantCulture);
         }
     }
 

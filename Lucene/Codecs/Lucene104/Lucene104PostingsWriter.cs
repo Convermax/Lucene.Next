@@ -24,6 +24,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Codecs.Lucene104;
 public class Lucene104PostingsWriter : PushPostingsWriterBase
@@ -257,7 +258,7 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
                 {
                     norm = norms.LongValue();
                     if (!(norm != 0))
-                        throw new InvalidOperationException(Convert.ToString(docID));
+                        throw new InvalidOperationException(Convert.ToString(docID, CultureInfo.InvariantCulture));
                 }
             }
             else

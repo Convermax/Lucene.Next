@@ -21,6 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 using static Lucene.Analysis.Util.StemmerUtil;
+using System.Globalization;
 
 namespace Lucene.Analysis.Pt;
 public abstract class RSLPStemmerBase
@@ -236,8 +237,8 @@ public abstract class RSLPStemmerBase
         if (!(matcher.GroupCount() == 4))
             throw new InvalidOperationException("matcher.GroupCount()==4");
         string name = matcher.Group(1);
-        int min = int.Parse(matcher.Group(2));
-        int type = int.Parse(matcher.Group(3));
+        int min = int.Parse(matcher.Group(2), CultureInfo.InvariantCulture);
+        int type = int.Parse(matcher.Group(3), CultureInfo.InvariantCulture);
         string[] suffixes = ParseList(matcher.Group(4));
         Rule[] rules = ParseRules(r, type);
         return new Step(name, rules, min, suffixes);
@@ -252,14 +253,14 @@ public abstract class RSLPStemmerBase
             Matcher matcher = stripPattern.Matcher(line);
             if (matcher.Matches())
             {
-                rules.Add(new Rule(matcher.Group(1), int.Parse(matcher.Group(2)), ""));
+                rules.Add(new Rule(matcher.Group(1), int.Parse(matcher.Group(2), CultureInfo.InvariantCulture), ""));
             }
             else
             {
                 matcher = repPattern.Matcher(line);
                 if (matcher.Matches())
                 {
-                    rules.Add(new Rule(matcher.Group(1), int.Parse(matcher.Group(2)), matcher.Group(3)));
+                    rules.Add(new Rule(matcher.Group(1), int.Parse(matcher.Group(2), CultureInfo.InvariantCulture), matcher.Group(3)));
                 }
                 else
                 {
@@ -268,11 +269,11 @@ public abstract class RSLPStemmerBase
                     {
                         if (type == 0)
                         {
-                            rules.Add(new RuleWithSuffixExceptions(matcher.Group(1), int.Parse(matcher.Group(2)), matcher.Group(3), ParseList(matcher.Group(4))));
+                            rules.Add(new RuleWithSuffixExceptions(matcher.Group(1), int.Parse(matcher.Group(2), CultureInfo.InvariantCulture), matcher.Group(3), ParseList(matcher.Group(4))));
                         }
                         else
                         {
-                            rules.Add(new RuleWithSetExceptions(matcher.Group(1), int.Parse(matcher.Group(2)), matcher.Group(3), ParseList(matcher.Group(4))));
+                            rules.Add(new RuleWithSetExceptions(matcher.Group(1), int.Parse(matcher.Group(2), CultureInfo.InvariantCulture), matcher.Group(3), ParseList(matcher.Group(4))));
                         }
                     }
                     else

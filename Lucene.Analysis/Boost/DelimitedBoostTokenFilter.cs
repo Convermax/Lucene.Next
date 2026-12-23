@@ -22,6 +22,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Analysis.Boost;
 [IgnoreRandomChains(reason: "requires a special encoded token value, so it may fail with random data")]

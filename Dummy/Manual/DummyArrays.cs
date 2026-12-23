@@ -10,6 +10,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Xunit;
 using static System.Runtime.InteropServices.JavaScript.JSType;
+using System.Globalization;
 
 namespace J2N;
 
@@ -321,7 +322,7 @@ public class DummyArrays
 
     public static string? ToString<T>(T[] max)
     {
-        return $"[{string.Join(", ", max.Select(v=>Convert.ToString(v)))}]";
+        return $"[{string.Join(", ", max.Select(v=>Convert.ToString(v, CultureInfo.InvariantCulture)))}]";
     }
     public static string? ToString(Array arr)
     {

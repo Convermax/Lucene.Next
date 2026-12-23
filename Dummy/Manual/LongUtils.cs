@@ -1,5 +1,6 @@
 ﻿using System.Numerics;
 using System.Runtime.CompilerServices;
+using System.Globalization;
 
 namespace J2N;
 
@@ -44,7 +45,7 @@ public class LongUtils
 
     public static string ToHexString(long expectedChecksum)
     {
-        return expectedChecksum.ToString("X8");
+        return expectedChecksum.ToString("X8", CultureInfo.InvariantCulture);
     }
 
     public static long ToInt64(string v, int maxRadix)

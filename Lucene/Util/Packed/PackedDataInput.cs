@@ -19,6 +19,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Util.Packed;
 public sealed class PackedDataInput
@@ -41,7 +42,7 @@ public sealed class PackedDataInput
     public long ReadLong(int bitsPerValue)
     {
         if (!(bitsPerValue > 0 && bitsPerValue <= 64))
-            throw new InvalidOperationException(Convert.ToString(bitsPerValue));
+            throw new InvalidOperationException(Convert.ToString(bitsPerValue, CultureInfo.InvariantCulture));
         long r = 0;
         while (bitsPerValue > 0)
         {

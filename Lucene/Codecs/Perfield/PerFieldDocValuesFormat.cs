@@ -22,6 +22,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Codecs.Perfield;
 public abstract class PerFieldDocValuesFormat : DocValuesFormat
@@ -183,7 +184,7 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
                     // attributes yet.
                     if (suffixAtt != null)
                     {
-                        suffix = int.Parse(suffixAtt);
+                        suffix = int.Parse(suffixAtt, CultureInfo.InvariantCulture);
                     }
                 }
 
@@ -202,7 +203,7 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
                 }
 
                 suffixes.Put(formatName, suffix.Value);
-                string segmentSuffix = GetFullSegmentSuffix(segmentWriteState.segmentSuffix, GetSuffix(formatName, Convert.ToString(suffix)));
+                string segmentSuffix = GetFullSegmentSuffix(segmentWriteState.segmentSuffix, GetSuffix(formatName, Convert.ToString(suffix, CultureInfo.InvariantCulture)));
                 consumer = new ConsumerAndSuffix(format.FieldsConsumer(new SegmentWriteState(segmentWriteState, segmentSuffix)), suffix);
                 formats.Put(format, consumer);
             }
@@ -214,7 +215,7 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
                 suffix = consumer.suffix;
             }
 
-            field.PutAttributes(Map.Of(PER_FIELD_FORMAT_KEY, formatName, PER_FIELD_SUFFIX_KEY, Convert.ToString(suffix)));
+            field.PutAttributes(Map.Of(PER_FIELD_FORMAT_KEY, formatName, PER_FIELD_SUFFIX_KEY, Convert.ToString(suffix, CultureInfo.InvariantCulture)));
             // TODO: we should only provide the "slice" of FIS
             // that this DVF actually sees ...
             return consumer.consumer;

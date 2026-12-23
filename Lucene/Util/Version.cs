@@ -19,6 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 using System.Reflection;
+using System.Globalization;
 
 namespace Lucene.Util;
 public sealed class Version
@@ -176,7 +177,7 @@ public sealed class Version
         string token = tokens.NextToken();
         try
         {
-            major = int.Parse(token);
+            major = int.Parse(token, CultureInfo.InvariantCulture);
         }
         catch (Exception nfe) when (nfe is FormatException or OverflowException)
         {
@@ -193,7 +194,7 @@ public sealed class Version
         token = tokens.NextToken();
         try
         {
-            minor = int.Parse(token);
+            minor = int.Parse(token, CultureInfo.InvariantCulture);
         }
         catch (Exception nfe) when (nfe is FormatException or OverflowException)
         {
@@ -208,7 +209,7 @@ public sealed class Version
             token = tokens.NextToken();
             try
             {
-                bugfix = int.Parse(token);
+                bugfix = int.Parse(token, CultureInfo.InvariantCulture);
             }
             catch (Exception nfe) when (nfe is FormatException or OverflowException)
             {
@@ -221,7 +222,7 @@ public sealed class Version
                 token = tokens.NextToken();
                 try
                 {
-                    prerelease = int.Parse(token);
+                    prerelease = int.Parse(token, CultureInfo.InvariantCulture);
                 }
                 catch (Exception nfe) when (nfe is FormatException or OverflowException)
                 {

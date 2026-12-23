@@ -22,6 +22,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Index;
 public class ConcurrentMergeScheduler : MergeScheduler
@@ -166,7 +167,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
                     string value = DummySystem.GetProperty(DEFAULT_CPU_CORE_COUNT_PROPERTY);
                     if (value != null)
                     {
-                        coreCount = int.Parse(value);
+                        coreCount = int.Parse(value, CultureInfo.InvariantCulture);
                     }
                 }
                 catch (Exception _)

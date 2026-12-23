@@ -18,6 +18,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Util;
 public abstract class MSBRadixSorter : Lucene.Util.Sorter
@@ -235,7 +236,7 @@ public abstract class MSBRadixSorter : Lucene.Util.Sorter
         else
         {
             if (!(commonPrefixLength == 0))
-                throw new InvalidOperationException(Convert.ToString(commonPrefixLength));
+                throw new InvalidOperationException(Convert.ToString(commonPrefixLength, CultureInfo.InvariantCulture));
         }
 
         return true;

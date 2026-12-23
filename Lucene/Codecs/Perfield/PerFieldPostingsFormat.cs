@@ -22,6 +22,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Codecs.Perfield;
 public abstract class PerFieldPostingsFormat : PostingsFormat
@@ -206,7 +207,7 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
                     }
 
                     suffixes.Put(formatName, suffix.Value);
-                    string segmentSuffix = GetFullSegmentSuffix(field, writeState.segmentSuffix, GetSuffix(formatName, Convert.ToString(suffix)));
+                    string segmentSuffix = GetFullSegmentSuffix(field, writeState.segmentSuffix, GetSuffix(formatName, Convert.ToString(suffix, CultureInfo.InvariantCulture)));
                     groupBuilder = new FieldsGroup.Builder(suffix.Value, new SegmentWriteState(writeState, segmentSuffix));
                     formatToGroupBuilders.Put(format, groupBuilder);
                 }
@@ -220,7 +221,7 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
                 }
 
                 groupBuilder.AddField(field);
-                fieldInfo.PutAttributes(Map.Of(PER_FIELD_FORMAT_KEY, formatName, PER_FIELD_SUFFIX_KEY, Convert.ToString(groupBuilder.suffix)));
+                fieldInfo.PutAttributes(Map.Of(PER_FIELD_FORMAT_KEY, formatName, PER_FIELD_SUFFIX_KEY, Convert.ToString(groupBuilder.suffix, CultureInfo.InvariantCulture)));
             }
 
             Dictionary<PostingsFormat, FieldsGroup> formatToGroups = CollectionUtil.NewHashMap<PostingsFormat, FieldsGroup>(formatToGroupBuilders.Count);

@@ -23,6 +23,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Codecs.Simpletext;
 public class SimpleTextStoredFieldsReader : StoredFieldsReader
@@ -165,12 +166,12 @@ public class SimpleTextStoredFieldsReader : StoredFieldsReader
         else if (type == TYPE_INT)
         {
             scratchUTF16.CopyUTF8Bytes(scratch.Bytes(), VALUE.length, scratch.Length() - VALUE.length);
-            visitor.IntField(fieldInfo, int.Parse(scratchUTF16.ToString()));
+            visitor.IntField(fieldInfo, int.Parse(scratchUTF16.ToString(), CultureInfo.InvariantCulture));
         }
         else if (type == TYPE_LONG)
         {
             scratchUTF16.CopyUTF8Bytes(scratch.Bytes(), VALUE.length, scratch.Length() - VALUE.length);
-            visitor.LongField(fieldInfo, long.Parse(scratchUTF16.ToString()));
+            visitor.LongField(fieldInfo, long.Parse(scratchUTF16.ToString(), CultureInfo.InvariantCulture));
         }
         else if (type == TYPE_FLOAT)
         {

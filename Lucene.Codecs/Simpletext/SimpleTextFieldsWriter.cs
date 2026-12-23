@@ -22,6 +22,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Codecs.Simpletext;
 internal class SimpleTextFieldsWriter : FieldsConsumer
@@ -161,13 +162,13 @@ internal class SimpleTextFieldsWriter : FieldsConsumer
                     }
 
                     Write(DOC);
-                    Write(Convert.ToString(doc));
+                    Write(Convert.ToString(doc, CultureInfo.InvariantCulture));
                     Newline();
                     if (hasFreqs)
                     {
                         int freq = postingsEnum.Freq();
                         Write(FREQ);
-                        Write(Convert.ToString(freq));
+                        Write(Convert.ToString(freq, CultureInfo.InvariantCulture));
                         Newline();
                         if (hasPositions)
                         {
@@ -178,7 +179,7 @@ internal class SimpleTextFieldsWriter : FieldsConsumer
                             {
                                 int position = postingsEnum.NextPosition();
                                 Write(POS);
-                                Write(Convert.ToString(position));
+                                Write(Convert.ToString(position, CultureInfo.InvariantCulture));
                                 Newline();
                                 if (hasOffsets)
                                 {
@@ -190,10 +191,10 @@ internal class SimpleTextFieldsWriter : FieldsConsumer
                                         throw new InvalidOperationException("startOffset=" + startOffset + " lastStartOffset=" + lastStartOffset);
                                     lastStartOffset = startOffset;
                                     Write(START_OFFSET);
-                                    Write(Convert.ToString(startOffset));
+                                    Write(Convert.ToString(startOffset, CultureInfo.InvariantCulture));
                                     Newline();
                                     Write(END_OFFSET);
-                                    Write(Convert.ToString(endOffset));
+                                    Write(Convert.ToString(endOffset, CultureInfo.InvariantCulture));
                                     Newline();
                                 }
 

@@ -21,6 +21,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Queries.Function.Docvalues;
 public abstract class IntDocValues : FunctionValues
@@ -59,7 +60,7 @@ public abstract class IntDocValues : FunctionValues
 
     public override string StrVal(int doc)
     {
-        return Convert.ToString(IntVal(doc));
+        return Convert.ToString(IntVal(doc), CultureInfo.InvariantCulture);
     }
 
     public override object ObjectVal(int doc)
@@ -81,7 +82,7 @@ public abstract class IntDocValues : FunctionValues
         }
         else
         {
-            lower = int.Parse(lowerVal);
+            lower = int.Parse(lowerVal, CultureInfo.InvariantCulture);
             if (!includeLower && lower < int.MaxValue)
                 lower++;
         }
@@ -92,7 +93,7 @@ public abstract class IntDocValues : FunctionValues
         }
         else
         {
-            upper = int.Parse(upperVal);
+            upper = int.Parse(upperVal, CultureInfo.InvariantCulture);
             if (!includeUpper && upper > int.MinValue)
                 upper--;
         }

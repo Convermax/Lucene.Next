@@ -20,6 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 using System.Runtime.InteropServices;
+using System.Globalization;
 
 namespace Lucene.Analysis;
 public abstract class AbstractAnalysisFactory
@@ -207,13 +208,13 @@ public abstract class AbstractAnalysisFactory
 
     protected int RequireInt(Dictionary<string, string> args, string name)
     {
-        return int.Parse(Require(args, name));
+        return int.Parse(Require(args, name), CultureInfo.InvariantCulture);
     }
 
     protected int GetInt(Dictionary<string, string> args, string name, int defaultVal)
     {
         string? s = args.RemoveAt(name);
-        return s == null ? defaultVal : int.Parse(s);
+        return s == null ? defaultVal : int.Parse(s, CultureInfo.InvariantCulture);
     }
 
     protected bool RequireBoolean(Dictionary<string, string> args, string name)

@@ -22,6 +22,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Codecs.Simpletext;
 public class SimpleTextStoredFieldsWriter : StoredFieldsWriter
@@ -58,7 +59,7 @@ public class SimpleTextStoredFieldsWriter : StoredFieldsWriter
     public override void StartDocument()
     {
         Write(DOC);
-        Write(Convert.ToString(numDocsWritten));
+        Write(Convert.ToString(numDocsWritten, CultureInfo.InvariantCulture));
         NewLine();
         numDocsWritten++;
     }
@@ -70,7 +71,7 @@ public class SimpleTextStoredFieldsWriter : StoredFieldsWriter
         Write(TYPE_INT);
         NewLine();
         Write(VALUE);
-        Write(Convert.ToString(value));
+        Write(Convert.ToString(value, CultureInfo.InvariantCulture));
         NewLine();
     }
 
@@ -81,7 +82,7 @@ public class SimpleTextStoredFieldsWriter : StoredFieldsWriter
         Write(TYPE_LONG);
         NewLine();
         Write(VALUE);
-        Write(Convert.ToString(value));
+        Write(Convert.ToString(value, CultureInfo.InvariantCulture));
         NewLine();
     }
 
@@ -92,7 +93,7 @@ public class SimpleTextStoredFieldsWriter : StoredFieldsWriter
         Write(TYPE_FLOAT);
         NewLine();
         Write(VALUE);
-        Write(Convert.ToString(value));
+        Write(Convert.ToString(value, CultureInfo.InvariantCulture));
         NewLine();
     }
 
@@ -103,7 +104,7 @@ public class SimpleTextStoredFieldsWriter : StoredFieldsWriter
         Write(TYPE_DOUBLE);
         NewLine();
         Write(VALUE);
-        Write(Convert.ToString(value));
+        Write(Convert.ToString(value, CultureInfo.InvariantCulture));
         NewLine();
     }
 
@@ -132,7 +133,7 @@ public class SimpleTextStoredFieldsWriter : StoredFieldsWriter
     private void WriteField(FieldInfo info)
     {
         Write(FIELD);
-        Write(Convert.ToString(info.number));
+        Write(Convert.ToString(info.number, CultureInfo.InvariantCulture));
         NewLine();
         Write(NAME);
         Write(info.name);

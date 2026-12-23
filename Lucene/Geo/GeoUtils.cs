@@ -22,6 +22,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Geo;
 public sealed class GeoUtils
@@ -76,7 +77,7 @@ public sealed class GeoUtils
     {
         if (double.IsNaN(latitude) || latitude < MIN_LAT_INCL || latitude > MAX_LAT_INCL)
         {
-            throw new ArgumentException("invalid latitude " + latitude + "; must be between " + MIN_LAT_INCL.ToString("F1") + " and " + MAX_LAT_INCL.ToString("F1"));
+            throw new ArgumentException("invalid latitude " + latitude.ToString(CultureInfo.InvariantCulture) + "; must be between " + MIN_LAT_INCL.ToString("F1", CultureInfo.InvariantCulture) + " and " + MAX_LAT_INCL.ToString("F1", CultureInfo.InvariantCulture));
         }
     }
 
@@ -87,7 +88,7 @@ public sealed class GeoUtils
     {
         if (double.IsNaN(longitude) || longitude < MIN_LON_INCL || longitude > MAX_LON_INCL)
         {
-            throw new ArgumentException("invalid longitude " + longitude + "; must be between " + MIN_LON_INCL.ToString("F1") + " and " + MAX_LON_INCL.ToString("F1"));
+            throw new ArgumentException("invalid longitude " + longitude.ToString(CultureInfo.InvariantCulture) + "; must be between " + MIN_LON_INCL.ToString("F1", CultureInfo.InvariantCulture) + " and " + MAX_LON_INCL.ToString("F1", CultureInfo.InvariantCulture));
         }
     }
 

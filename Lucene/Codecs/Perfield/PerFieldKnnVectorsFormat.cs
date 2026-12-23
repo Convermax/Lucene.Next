@@ -25,6 +25,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Codecs.Perfield;
 public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
@@ -140,7 +141,7 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
                 }
 
                 suffixes.Put(formatName, suffix.Value);
-                string segmentSuffix = GetFullSegmentSuffix(segmentWriteState.segmentSuffix, GetSuffix(formatName, Convert.ToString(suffix)));
+                string segmentSuffix = GetFullSegmentSuffix(segmentWriteState.segmentSuffix, GetSuffix(formatName, Convert.ToString(suffix, CultureInfo.InvariantCulture)));
                 writerAndSuffix = new WriterAndSuffix(format.FieldsWriter(new SegmentWriteState(segmentWriteState, segmentSuffix)), suffix.Value);
                 formats.Put(format, writerAndSuffix);
             }
@@ -152,7 +153,7 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
                 suffix = writerAndSuffix.suffix;
             }
 
-            field.PutAttributes(Map.Of(PER_FIELD_FORMAT_KEY, formatName, PER_FIELD_SUFFIX_KEY, Convert.ToString(suffix)));
+            field.PutAttributes(Map.Of(PER_FIELD_FORMAT_KEY, formatName, PER_FIELD_SUFFIX_KEY, Convert.ToString(suffix, CultureInfo.InvariantCulture)));
             return writerAndSuffix.writer;
         }
 

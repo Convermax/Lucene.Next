@@ -20,6 +20,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Queries.Function.Valuesource;
 public abstract class VectorSimilarityFunction : ValueSource
@@ -55,7 +56,7 @@ public abstract class VectorSimilarityFunction : ValueSource
 
         public override string StrVal(int doc)
         {
-            return Convert.ToString(FloatVal(doc));
+            return Convert.ToString(FloatVal(doc), CultureInfo.InvariantCulture);
         }
 
         public override bool Exists(int doc)

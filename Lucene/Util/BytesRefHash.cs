@@ -19,6 +19,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Util;
 public sealed class BytesRefHash : Accountable
@@ -555,7 +556,7 @@ public sealed class BytesRefHash : Accountable
         if (!(bytesStart != null))
             throw new InvalidOperationException("bytesStart is null - not initialized");
         if (!(bytesID >= 0 && bytesID < count))
-            throw new InvalidOperationException(Convert.ToString(bytesID));
+            throw new InvalidOperationException(Convert.ToString(bytesID, CultureInfo.InvariantCulture));
         return bytesStart[bytesID];
     }
 

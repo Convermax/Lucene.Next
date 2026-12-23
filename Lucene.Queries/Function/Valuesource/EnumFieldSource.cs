@@ -21,6 +21,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Queries.Function.Valuesource;
 public class EnumFieldSource : FieldCacheSource
@@ -39,7 +40,7 @@ public class EnumFieldSource : FieldCacheSource
         int? intValue = null;
         try
         {
-            intValue = int.Parse(valueStr);
+            intValue = int.Parse(valueStr, CultureInfo.InvariantCulture);
         }
         catch (Exception e) when (e is FormatException or OverflowException)
         {
@@ -62,7 +63,7 @@ public class EnumFieldSource : FieldCacheSource
         }
 
         // can't find matching enum name - return DEFAULT_VALUE.toString()
-        return DEFAULT_VALUE.ToString();
+        return DEFAULT_VALUE.ToString(CultureInfo.InvariantCulture);
     }
 
     private int? StringValueToIntValue(string stringVal)

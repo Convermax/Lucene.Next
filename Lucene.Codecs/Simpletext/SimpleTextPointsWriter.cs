@@ -24,6 +24,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Codecs.Simpletext;
 internal class SimpleTextPointsWriter : PointsWriter
@@ -119,7 +120,7 @@ internal class SimpleTextPointsWriter : PointsWriter
             {
                 int count = indexFPs.Count;
                 Write(indexOut, FIELD_COUNT);
-                Write(indexOut, Convert.ToString(count));
+                Write(indexOut, Convert.ToString(count, CultureInfo.InvariantCulture));
                 Newline(indexOut);
                 foreach (KeyValuePair<string, long> ent in indexFPs.EntrySet())
                 {
@@ -127,7 +128,7 @@ internal class SimpleTextPointsWriter : PointsWriter
                     Write(indexOut, ent.GetKey());
                     Newline(indexOut);
                     Write(indexOut, FIELD_FP);
-                    Write(indexOut, Convert.ToString(ent.GetValue()));
+                    Write(indexOut, Convert.ToString(ent.GetValue(), CultureInfo.InvariantCulture));
                     Newline(indexOut);
                 }
 

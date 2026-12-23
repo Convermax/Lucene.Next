@@ -24,6 +24,7 @@ using System.Threading;
 using Xunit;
 using Xunit.Abstractions;
 using static System.Runtime.InteropServices.JavaScript.JSType;
+using System.Globalization;
 
 namespace Lucene.Codecs.Lucene90;
 public sealed class IndexedDISI : AbstractDocIdSetIterator
@@ -682,7 +683,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
     internal static void RankSkip(IndexedDISI disi, int targetInBlock)
     {
         if (!(disi.denseRankPower >= 0))
-            throw new InvalidOperationException(Convert.ToString(disi.denseRankPower));
+            throw new InvalidOperationException(Convert.ToString(disi.denseRankPower, CultureInfo.InvariantCulture));
         // Resolve the rank as close to targetInBlock as possible (maximum distance is 8 longs)
         // Note: rankOrigoOffset is tracked on block open, so it is absolute (e.g. don't add origo)
         int rankIndex = targetInBlock >> disi.denseRankPower; // Default is 9 (8 longs: 2^3 * 2^6 = 512 docIDs)

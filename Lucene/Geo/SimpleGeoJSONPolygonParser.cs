@@ -19,6 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 using Number = System.DummyNumber;
+using System.Globalization;
 
 namespace Lucene.Geo;
 internal class SimpleGeoJSONPolygonParser

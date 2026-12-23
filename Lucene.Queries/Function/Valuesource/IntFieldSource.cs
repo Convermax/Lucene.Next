@@ -23,6 +23,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Queries.Function.Valuesource;
 public class IntFieldSource : FieldCacheSource
@@ -64,7 +65,7 @@ public class IntFieldSource : FieldCacheSource
 
         public override string StrVal(int doc)
         {
-            return Convert.ToString(IntVal(doc));
+            return Convert.ToString(IntVal(doc), CultureInfo.InvariantCulture);
         }
 
         public override bool Exists(int doc)

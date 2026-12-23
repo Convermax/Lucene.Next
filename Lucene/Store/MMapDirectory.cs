@@ -21,6 +21,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Store;
 public class MMapDirectory : FSDirectory
@@ -414,7 +415,7 @@ public class MMapDirectory : FSDirectory
             string str = DummySystem.GetProperty(SHARED_ARENA_MAX_PERMITS_SYSPROP);
             if (str != null)
             {
-                ret = int.Parse(str);
+                ret = int.Parse(str, CultureInfo.InvariantCulture);
             }
         }
         catch (Exception e) when (e is FormatException or OverflowException)

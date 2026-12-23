@@ -35,6 +35,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Index;
 public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy.MergeContext
@@ -5388,7 +5389,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(directoryOrig, Util.Version.LATEST, null, mergeSegmentName, -1, false, hasBlocks, config.GetCodec(), Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), config.GetIndexSort());
             Dictionary<string, string> details = new Dictionary<string, string>();
             details.Put("mergeMaxNumSegments", "" + merge.maxNumSegments);
-            details.Put("mergeFactor", Convert.ToString(merge.segments.Count));
+            details.Put("mergeFactor", Convert.ToString(merge.segments.Count, CultureInfo.InvariantCulture));
             SetDiagnostics(si, SOURCE_MERGE, details);
             merge.SetMergeInfo(new SegmentCommitInfo(si, 0, 0, -1L, -1L, -1L, StringHelper.RandomId()));
             if (infoStream.IsEnabled("IW"))
@@ -5413,7 +5414,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         diagnostics.Put("os.version", Constants.OS_VERSION);
         diagnostics.Put("java.runtime.version", System.Environment.Version.ToString());
         diagnostics.Put("java.vendor", Constants.JAVA_VENDOR);
-        diagnostics.Put("timestamp", Convert.ToString(Instant.Now().ToEpochMilli()));
+        diagnostics.Put("timestamp", Convert.ToString(Instant.Now().ToEpochMilli(), CultureInfo.InvariantCulture));
         if (details != null)
         {
             diagnostics.PutAll(details);

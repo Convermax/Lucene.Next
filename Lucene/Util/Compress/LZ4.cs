@@ -20,6 +20,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Util.Compress;
 public sealed class LZ4
@@ -553,7 +554,7 @@ public sealed class LZ4
             for (int i = 0; i < chainTable.Length; ++i)
             {
                 if (!(chainTable[i] == unchecked((short)(0xFFFF))))
-                    throw new InvalidOperationException(Convert.ToString(i));
+                    throw new InvalidOperationException(Convert.ToString(i, CultureInfo.InvariantCulture));
             }
 
             return true;

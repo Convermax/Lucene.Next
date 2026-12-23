@@ -300,19 +300,19 @@ public class Field : IndexableField
         }
         else if (fieldsData is long l)
         {
-            return l.ToString();
+            return l.ToString(CultureInfo.InvariantCulture);
         }
         else if (fieldsData is int i)
         {
-            return i.ToString();
+            return i.ToString(CultureInfo.InvariantCulture);
         }
         else if (fieldsData is float f)
         {
-            return f.ToString();
+            return f.ToString(CultureInfo.InvariantCulture);
         }
         else if (fieldsData is double d)
         {
-            return d.ToString();
+            return d.ToString(CultureInfo.InvariantCulture);
         }
         else
         {

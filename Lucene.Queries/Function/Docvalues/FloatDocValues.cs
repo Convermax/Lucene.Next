@@ -20,6 +20,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Queries.Function.Docvalues;
 public abstract class FloatDocValues : FunctionValues
@@ -63,7 +64,7 @@ public abstract class FloatDocValues : FunctionValues
 
     public override string StrVal(int doc)
     {
-        return Convert.ToString(FloatVal(doc));
+        return Convert.ToString(FloatVal(doc), CultureInfo.InvariantCulture);
     }
 
     public override object ObjectVal(int doc)

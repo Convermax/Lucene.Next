@@ -22,6 +22,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Codecs.Simpletext;
 public class SimpleTextLiveDocsFormat : LiveDocsFormat
@@ -73,14 +74,14 @@ public class SimpleTextLiveDocsFormat : LiveDocsFormat
         using (Lucene.Store.IndexOutput @out = dir.CreateOutput(fileName, context))
         {
             SimpleTextUtil.Write(@out, SIZE);
-            SimpleTextUtil.Write(@out, Convert.ToString(size), scratch);
+            SimpleTextUtil.Write(@out, Convert.ToString(size, CultureInfo.InvariantCulture), scratch);
             SimpleTextUtil.WriteNewline(@out);
             for (int i = 0; i < size; ++i)
             {
                 if (bits[i])
                 {
                     SimpleTextUtil.Write(@out, DOC);
-                    SimpleTextUtil.Write(@out, Convert.ToString(i), scratch);
+                    SimpleTextUtil.Write(@out, Convert.ToString(i, CultureInfo.InvariantCulture), scratch);
                     SimpleTextUtil.WriteNewline(@out);
                 }
             }

@@ -19,6 +19,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Analysis.Synonym.Word2vec;
 public class Dl4jModelReader : IDisposable
@@ -41,8 +42,8 @@ public class Dl4jModelReader : IDisposable
                 System.IO.StreamReader reader = new System.IO.StreamReader(word2VecModelZipFile, Encoding.UTF8);
                 string header = reader.ReadLine();
                 string[] headerValues = header.Split(" ");
-                int dictionarySize = int.Parse(headerValues[0]);
-                int vectorDimension = int.Parse(headerValues[1]);
+                int dictionarySize = int.Parse(headerValues[0], CultureInfo.InvariantCulture);
+                int vectorDimension = int.Parse(headerValues[1], CultureInfo.InvariantCulture);
                 Word2VecModel model = new Word2VecModel(dictionarySize, vectorDimension);
                 string line = reader.ReadLine();
                 bool isTermB64Encoded = false;

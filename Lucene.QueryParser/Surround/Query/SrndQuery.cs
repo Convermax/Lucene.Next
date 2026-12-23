@@ -19,6 +19,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Queryparser.Surround.Query;
 public abstract class SrndQuery : ICloneable
@@ -48,7 +49,7 @@ public abstract class SrndQuery : ICloneable
 
     public virtual string GetWeightString()
     {
-        return Convert.ToString(GetWeight());
+        return Convert.ToString(GetWeight(), CultureInfo.InvariantCulture);
     }
 
     public virtual string GetWeightOperator()

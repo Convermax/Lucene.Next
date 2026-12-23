@@ -27,6 +27,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Codecs.Lucene90.Compressing;
 public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, Accountable
@@ -359,7 +360,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, Ac
             throw new InvalidOperationException("force!=TriggerFlush()");
         int chunkDocs = pendingDocs.Count();
         if (!(chunkDocs > 0))
-            throw new InvalidOperationException(Convert.ToString(chunkDocs));
+            throw new InvalidOperationException(Convert.ToString(chunkDocs, CultureInfo.InvariantCulture));
         numChunks++;
         if (force)
         {

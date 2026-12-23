@@ -1,11 +1,12 @@
 
 using System.Numerics;
+using System.Globalization;
 
 namespace J2N;
 public class Integer
 {
     public static int ValueOf(int v) => v;
-    public static int ValueOf(string s) => int.Parse(s);
+    public static int ValueOf(string s) => int.Parse(s, CultureInfo.InvariantCulture);
 
     public static int BitCount(int n)
     {
@@ -67,9 +68,9 @@ public class Integer
     public static string ToHexString(int v)
     {
         if((v & 0xff) == v)
-            return v.ToString("x2");
+            return v.ToString("x2", CultureInfo.InvariantCulture);
         if ((v & 0xffff) == v)
-            return v.ToString("x4");
-        return v.ToString("x8");
+            return v.ToString("x4", CultureInfo.InvariantCulture);
+        return v.ToString("x8", CultureInfo.InvariantCulture);
     }
 }

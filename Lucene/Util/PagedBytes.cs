@@ -19,6 +19,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Util;
 public sealed class PagedBytes : Accountable
@@ -156,7 +157,7 @@ public sealed class PagedBytes : Accountable
     public PagedBytes(int blockBits)
     {
         if (!(blockBits > 0 && blockBits <= 31))
-            throw new InvalidOperationException(Convert.ToString(blockBits));
+            throw new InvalidOperationException(Convert.ToString(blockBits, CultureInfo.InvariantCulture));
         this.blockSize = 1 << blockBits;
         this.blockBits = blockBits;
         blockMask = blockSize - 1;

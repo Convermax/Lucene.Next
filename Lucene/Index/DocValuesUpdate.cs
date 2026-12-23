@@ -22,6 +22,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Index;
 internal abstract class DocValuesUpdate
@@ -185,7 +186,7 @@ internal abstract class DocValuesUpdate
 
         internal override string ValueToString()
         {
-            return hasValue ? Convert.ToString(value) : "null";
+            return hasValue ? Convert.ToString(value, CultureInfo.InvariantCulture) : "null";
         }
 
         internal override void WriteTo(Lucene.Store.DataOutput @out)

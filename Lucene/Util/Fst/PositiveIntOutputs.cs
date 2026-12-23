@@ -21,6 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 using Int64 = J2N.Numerics.Int64;
+using System.Globalization;
 
 namespace Lucene.Util.Fst;
 public sealed class PositiveIntOutputs : Outputs<Int64>
@@ -134,7 +135,7 @@ public sealed class PositiveIntOutputs : Outputs<Int64>
 
     public override string OutputToString(Int64 output)
     {
-        return output.ToString();
+        return output.ToString(CultureInfo.InvariantCulture);
     }
 
     public override string ToString()

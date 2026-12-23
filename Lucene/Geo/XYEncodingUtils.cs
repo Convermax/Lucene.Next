@@ -38,7 +38,7 @@ public sealed class XYEncodingUtils
     {
         if (float.IsFinite(x) == false)
         {
-            throw new ArgumentException("invalid value " + x.ToString(CultureInfo.InvariantCulture) + "; must be between " + MIN_VAL_INCL.ToString("F1") + " and " + MAX_VAL_INCL.ToString("F1"));
+            throw new ArgumentException("invalid value " + x.ToString(CultureInfo.InvariantCulture) + "; must be between " + MIN_VAL_INCL.ToString("F1", CultureInfo.InvariantCulture) + " and " + MAX_VAL_INCL.ToString("F1", CultureInfo.InvariantCulture));
         }
 
         return x;

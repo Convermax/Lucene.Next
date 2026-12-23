@@ -23,6 +23,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Queries.Function.Valuesource;
 public class LongFieldSource : FieldCacheSource
@@ -38,7 +39,7 @@ public class LongFieldSource : FieldCacheSource
 
     public virtual long ExternalToLong(string extVal)
     {
-        return long.Parse(extVal);
+        return long.Parse(extVal, CultureInfo.InvariantCulture);
     }
 
     public virtual object LongToObject(long val)

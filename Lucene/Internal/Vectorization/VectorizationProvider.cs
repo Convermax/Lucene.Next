@@ -22,6 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 using System.Diagnostics;
+using System.Globalization;
 
 namespace Lucene.Internal.Vectorization;
 public abstract class VectorizationProvider
@@ -52,7 +53,7 @@ public abstract class VectorizationProvider
             string str = DummySystem.GetProperty(UPPER_JAVA_FEATURE_VERSION_SYSPROP);
             if (str != null)
             {
-                runtimeVersion = Math.Max(int.Parse(str), runtimeVersion);
+                runtimeVersion = Math.Max(int.Parse(str, CultureInfo.InvariantCulture), runtimeVersion);
             }
         }
         catch (Exception e) when (e is FormatException or OverflowException)

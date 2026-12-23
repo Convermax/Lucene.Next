@@ -45,7 +45,7 @@ public sealed class Circle : LatLonGeometry
         if (double.IsFinite(radiusMeters) == false || radiusMeters < 0)
         {
             var radius = double.IsFinite(radiusMeters)
-                ? radiusMeters.ToString("F1")
+                ? radiusMeters.ToString("F1", CultureInfo.InvariantCulture)
                 : radiusMeters.ToString(CultureInfo.InvariantCulture);
             throw new ArgumentException("radiusMeters: '" + radius + "' is invalid");
         }
@@ -108,8 +108,8 @@ public sealed class Circle : LatLonGeometry
     {
         StringBuilder sb = new StringBuilder();
         sb.Append("Circle(");
-        sb.Append("[" + lat + "," + lon + "]");
-        sb.Append(" radius = " + radiusMeters + " meters");
+        sb.Append("[" + lat.ToString(CultureInfo.InvariantCulture) + "," + lon.ToString(CultureInfo.InvariantCulture) + "]");
+        sb.Append(" radius = " + radiusMeters.ToString(CultureInfo.InvariantCulture) + " meters");
         sb.Append(')');
         return sb.ToString();
     }

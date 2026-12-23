@@ -23,6 +23,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Codecs.Simpletext;
 internal sealed class SimpleTextBKDReader : PointValues
@@ -425,7 +426,7 @@ internal sealed class SimpleTextBKDReader : PointValues
         {
             if (!(StartsWith(scratch, prefix)))
                 throw new InvalidOperationException("StartsWith(scratch,prefix)");
-            return int.Parse(StripPrefix(scratch, prefix));
+            return int.Parse(StripPrefix(scratch, prefix), CultureInfo.InvariantCulture);
         }
 
         private string StripPrefix(BytesRefBuilder scratch, BytesRef prefix)

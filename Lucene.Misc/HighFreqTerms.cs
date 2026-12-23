@@ -21,6 +21,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Misc;
 public class HighFreqTerms
@@ -50,7 +51,7 @@ public class HighFreqTerms
             {
                 try
                 {
-                    numTerms = int.Parse(args[i]);
+                    numTerms = int.Parse(args[i], CultureInfo.InvariantCulture);
                 }
                 catch (Exception e) when (e is FormatException or OverflowException)
                 {

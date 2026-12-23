@@ -15,15 +15,15 @@ public class DecimalFormat:NumberFormat
 
     public string Format(float v)
     {
-        return v.ToString(format);
+        return v.ToString(format, CultureInfo.InvariantCulture);
     }
     public string Format(int v)
     {
-        return v.ToString(format);
+        return v.ToString(format, CultureInfo.InvariantCulture);
     }
     public string Format(long v)
     {
-        return v.ToString(format);
+        return v.ToString(format, CultureInfo.InvariantCulture);
     }
 
 
@@ -33,26 +33,26 @@ public class DecimalFormat:NumberFormat
         switch(delta.Value)
         {
             case long l:
-                return l.ToString(format);
+                return l.ToString(format, CultureInfo.InvariantCulture);
             case double d:
-                return d.ToString(format);
+                return d.ToString(format, CultureInfo.InvariantCulture);
             case BigInteger bi:
-                return bi.ToString(format);
+                return bi.ToString(format, CultureInfo.InvariantCulture);
         }
         throw new NotImplementedException(delta.Value.GetType().Name);
     }
 
     public DummyNumber Parse(string v)
     {
-        if(int.TryParse(v, out var i))
+        if (int.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out var i))
         {
             return i;
         }
-        if (long.TryParse(v, out long l))
+        if (long.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out long l))
         {
             return l;
         }
-        if (float.TryParse(v, out float f))
+        if (float.TryParse(v, NumberStyles.Float | NumberStyles.AllowThousands, CultureInfo.InvariantCulture, out float f))
         {
             return f;
         }
