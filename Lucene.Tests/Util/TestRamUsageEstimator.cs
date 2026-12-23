@@ -104,6 +104,14 @@ public class TestRamUsageEstimator : LuceneTestCase
         AssertEquals(actual, estimated);
     }
 
+    public virtual void TestBoxedPrimitives()
+    {
+        foreach (object value in new object[] { true, (byte)1, 'c', (short)1, 1, 1.0F, 1L, 1.0D })
+        {
+            AssertEquals(value.GetType().GetName(), RamUsed(value), RamUsageEstimator.SizeOfObject(value));
+        }
+    }
+
     public virtual void TestBytesRefHash()
     {
         BytesRefHash bytes = new BytesRefHash();

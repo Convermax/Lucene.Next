@@ -101,7 +101,7 @@ public sealed class RamUsageEstimator
         primitiveSizes = Collections.UnmodifiableMap(primitiveSizesMap);
     }
 
-    internal static readonly int INTEGER_SIZE, LONG_SIZE, STRING_SIZE;
+    internal static readonly int BOOLEAN_SIZE, BYTE_SIZE, CHARACTER_SIZE, SHORT_SIZE, INTEGER_SIZE, FLOAT_SIZE, LONG_SIZE, DOUBLE_SIZE, STRING_SIZE;
     /// <summary>
     /// For testing only
     /// </summary>
@@ -135,8 +135,15 @@ public sealed class RamUsageEstimator
             NUM_BYTES_ARRAY_HEADER = NUM_BYTES_OBJECT_HEADER + sizeof(int);
         }
 
-        INTEGER_SIZE = (int)(ShallowSizeOfInstance(typeof(int)));
-        LONG_SIZE = (int)(ShallowSizeOfInstance(typeof(long)));
+        // C# has no separate boxed wrapper Type with IsPrimitive == false (unlike Java's Integer.class).
+        BOOLEAN_SIZE = (int)AlignObjectSize(NUM_BYTES_OBJECT_HEADER + primitiveSizes[typeof(bool)]);
+        BYTE_SIZE = (int)AlignObjectSize(NUM_BYTES_OBJECT_HEADER + primitiveSizes[typeof(byte)]);
+        CHARACTER_SIZE = (int)AlignObjectSize(NUM_BYTES_OBJECT_HEADER + primitiveSizes[typeof(char)]);
+        SHORT_SIZE = (int)AlignObjectSize(NUM_BYTES_OBJECT_HEADER + primitiveSizes[typeof(short)]);
+        INTEGER_SIZE = (int)AlignObjectSize(NUM_BYTES_OBJECT_HEADER + primitiveSizes[typeof(int)]);
+        FLOAT_SIZE = (int)AlignObjectSize(NUM_BYTES_OBJECT_HEADER + primitiveSizes[typeof(float)]);
+        LONG_SIZE = (int)AlignObjectSize(NUM_BYTES_OBJECT_HEADER + primitiveSizes[typeof(long)]);
+        DOUBLE_SIZE = (int)AlignObjectSize(NUM_BYTES_OBJECT_HEADER + primitiveSizes[typeof(double)]);
         STRING_SIZE = (int)(ShallowSizeOfInstance(typeof(string)));
         HASHTABLE_RAM_BYTES_PER_ENTRY = (2L * NUM_BYTES_OBJECT_REF) * 2;
         LINKED_HASHTABLE_RAM_BYTES_PER_ENTRY = HASHTABLE_RAM_BYTES_PER_ENTRY + 2L * NUM_BYTES_OBJECT_REF; // previous & next references
@@ -493,32 +500,50 @@ public sealed class RamUsageEstimator
             case bool[] ba:
                 size = SizeOf(ba);
                 break;
+            case bool _:
+                size = BOOLEAN_SIZE;
+                break;
             case byte[] ba:
                 size = SizeOf(ba);
+                break;
+            case byte _:
+                size = BYTE_SIZE;
                 break;
             case char[] ca:
                 size = SizeOf(ca);
                 break;
+            case char _:
+                size = CHARACTER_SIZE;
+                break;
             case double[] da:
                 size = SizeOf(da);
+                break;
+            case double _:
+                size = DOUBLE_SIZE;
                 break;
             case float[] fa:
                 size = SizeOf(fa);
                 break;
+            case float _:
+                size = FLOAT_SIZE;
+                break;
             case int[] ia:
                 size = SizeOf(ia);
                 break;
-            case int i:
-                size = SizeOf(i);
+            case int _:
+                size = INTEGER_SIZE;
                 break;
-            case long l:
-                size = SizeOf(l);
+            case long _:
+                size = LONG_SIZE;
                 break;
             case long[] la:
                 size = SizeOf(la);
                 break;
             case short[] sa:
                 size = SizeOf(sa);
+                break;
+            case short _:
+                size = SHORT_SIZE;
                 break;
             case string[] sa:
                 size = SizeOf(sa);
