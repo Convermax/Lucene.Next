@@ -45,7 +45,6 @@ public sealed class NumericFieldStats
     /// <param name = "field">the name of the numeric field</param>
     /// <returns>a {@link Stats} containing the global min, max, and doc count, or {@code null} if
     ///     neither {@link PointValues} nor {@link DocValuesSkipper} are available for the field</returns>
-    /// <exception cref = "IOException">if an I/O error occurs</exception>
     public static Stats GetStats(IndexReader reader, string field)
     {
         Stats result = GetStatsFromPoints(reader, field);

@@ -2980,13 +2980,14 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
     {
         DocValuesSkipperEntry entry = skippers[field.number];
         IndexInput skipperSource = skipIndexData != null ? skipIndexData : data;
-        IndexInput input = skipperSource.Slice("doc value skipper", entry.offset, entry.length);
         // TODO: should we write to disk the actual max level for this segment?
-        return new AnonymousDocValuesSkipper(entry, input);
+        return new AnonymousDocValuesSkipper(skipperSource, entry);
     }
 
     private sealed class AnonymousDocValuesSkipper : DocValuesSkipper
     {
+        internal IndexInput input;
+
         internal readonly int[] minDocID = new int[Lucene.Codecs.Lucene90.Lucene90DocValuesFormat.SKIP_INDEX_MAX_LEVEL];
         internal readonly int[] maxDocID = new int[Lucene.Codecs.Lucene90.Lucene90DocValuesFormat.SKIP_INDEX_MAX_LEVEL];
         AnonymousDocValuesSkipper()
@@ -3003,6 +3004,11 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         internal int levels = 1;
         public override void Advance(int target)
         {
+            if (input == null)
+            {
+                input = skipperSource.Slice("doc value skipper", entry.offset, entry.length);
+            }
+
             if (target > entry.maxDocId)
             {
                 // skipper is exhausted
@@ -3104,11 +3110,11 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         }
 
         private readonly DocValuesSkipperEntry entry;
-        private readonly IndexInput input;
-        public AnonymousDocValuesSkipper(DocValuesSkipperEntry entry, IndexInput input):this()
+        private readonly IndexInput skipperSource;
+        public AnonymousDocValuesSkipper(IndexInput skipperSource, DocValuesSkipperEntry entry):this()
         {
+            this.skipperSource = skipperSource;
             this.entry = entry;
-            this.input = input;
         }
     }
 }

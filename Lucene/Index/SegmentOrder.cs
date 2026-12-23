@@ -133,56 +133,47 @@ public abstract class SegmentOrder
 
         private long LoadSortValue(LeafReader reader)
         {
-            try
+            DocValuesSkipper skipper = reader.GetDocValuesSkipper(field);
+            if (skipper != null)
             {
-                DocValuesSkipper skipper = reader.GetDocValuesSkipper(field);
-                if (skipper != null)
+                if (skipper.DocCount() == reader.MaxDoc() || missingValue == null)
                 {
-                    if (skipper.DocCount() == reader.MaxDoc() || missingValue == null)
-                    {
-                        return reverse ? skipper.MaxValue() : skipper.MinValue();
-                    }
-
-                    if (reverse)
-                    {
-                        return Math.Max(skipper.MaxValue(), missingValue.Value);
-                    }
-                    else
-                    {
-                        return Math.Min(skipper.MinValue(), missingValue.Value);
-                    }
+                    return reverse ? skipper.MaxValue() : skipper.MinValue();
                 }
 
-                PointValues pointValues = reader.GetPointValues(field);
-                if (pointValues != null)
+                if (reverse)
                 {
-                    if (pointValues.GetDocCount() == reader.MaxDoc() || missingValue == null)
-                    {
-                        if (reverse)
-                        {
-                            return pointDecoder(pointValues.GetMaxPackedValue());
-                        }
-                        else
-                        {
-                            return pointDecoder(pointValues.GetMinPackedValue());
-                        }
-                    }
-
-                    if (reverse)
-                    {
-                        return Math.Max(pointDecoder(pointValues.GetMaxPackedValue()), missingValue.Value);
-                    }
-                    else
-                    {
-                        return Math.Min(pointDecoder(pointValues.GetMinPackedValue()), missingValue.Value);
-                    }
+                    return Math.Max(skipper.MaxValue(), missingValue.Value);
+                }
+                else
+                {
+                    return Math.Min(skipper.MinValue(), missingValue.Value);
                 }
             }
-            catch (System.IO.IOException _)
+
+            PointValues pointValues = reader.GetPointValues(field);
+            if (pointValues != null)
             {
-                // We can't rethrow exceptions from inside a Comparator, so we instead
-                // return as if there are no index structures to read values from.
-                return reverse ? long.MaxValue : long.MinValue;
+                if (pointValues.GetDocCount() == reader.MaxDoc() || missingValue == null)
+                {
+                    if (reverse)
+                    {
+                        return pointDecoder(pointValues.GetMaxPackedValue());
+                    }
+                    else
+                    {
+                        return pointDecoder(pointValues.GetMinPackedValue());
+                    }
+                }
+
+                if (reverse)
+                {
+                    return Math.Max(pointDecoder(pointValues.GetMaxPackedValue()), missingValue.Value);
+                }
+                else
+                {
+                    return Math.Min(pointDecoder(pointValues.GetMinPackedValue()), missingValue.Value);
+                }
             }
 
             return reverse ? long.MaxValue : long.MinValue;
