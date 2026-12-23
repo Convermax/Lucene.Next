@@ -130,7 +130,7 @@ cab6cfcb604	2026-09-18	core	852	941	reverted	by c72bc6abf18	Implement data-blind
 c80c9f53674	2026-09-23	core	555	1236	ported	as it stands after c72bc6abf18, without what that one took back	Stop reading merged float vectors back to build the HNSW merge scorer (#16696)
 c5fa32ce49f	2026-09-24	core	96	158	todo		Use intoBitSet to speed up ReqExclBulkScorer (#16669)
 c72bc6abf18	2026-09-25	core	852	1002	reverted	reverts cab6cfcb604	"Revert ""Implement data-blind scalar quantization (#16030)"""
-df6f71a3729	2026-09-25	analysis/common,core,queryparser,test-framework	24	81	todo		Go back to the official google-java-format distribution  (#16713)
+df6f71a3729	2026-09-25	analysis/common,core,queryparser,test-framework	24	81	skipped	only the layout of the source	Go back to the official google-java-format distribution  (#16713)
 e357029271b	2026-09-25	codecs,core	44	0	ported		Make SimpleCodec return docvalues singletons (#16714)
 e64ae25dcd8	2026-09-27	analysis/common	588	354	ported		Add ThaiCharFilter, ThaiNormalizationFilter, and ThaiNormalizer (#16716) (#16717)
 b0ae596a78b	2026-09-27	analysis/common	42	16	ported		Curate Thai stopwords to prevent over-filtering of compound words (#5323, #14730) (#16718)
