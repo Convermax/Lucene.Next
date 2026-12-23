@@ -32,19 +32,19 @@ internal sealed class SegmentMerger
     private readonly FieldInfos.Builder fieldInfosBuilder;
     internal readonly ThreadWrapper mergeStateCreationThread;
     // note, just like in codec apis Directory 'dir' is NOT the same as segmentInfo.dir!!
-    internal SegmentMerger(IReadOnlyList<CodecReader> readers, Lucene.Index.SegmentInfo segmentInfo, InfoStream infoStream, Lucene.Store.Directory dir, FieldInfos.FieldNumbers fieldNumbers, Lucene.Store.IOContext context, Executor intraMergeTaskExecutor)
+    internal SegmentMerger(IReadOnlyList<CodecReader> readers, Lucene.Index.SegmentInfo segmentInfo, InfoStream infoStream, Lucene.Store.Directory dir, FieldInfos.FieldNumbers fieldNumbers, Lucene.Store.IOContext context, Executor intraMergeTaskExecutor, MergePolicy.OneMerge oneMerge)
     {
         if (context.DoContext() != IOContext.Context.MERGE)
         {
             throw new ArgumentException("IOContext.context should be MERGE; got: " + context.DoContext());
         }
 
-        mergeState = new MergeState(readers, segmentInfo, infoStream, intraMergeTaskExecutor);
         mergeStateCreationThread = ThreadWrapper.Create(Thread.CurrentThread);
         directory = dir;
         this.codec = segmentInfo.GetCodec();
         this.context = context;
         this.fieldInfosBuilder = new FieldInfos.Builder(fieldNumbers);
+        this.mergeState = new MergeState(readers, segmentInfo, infoStream, intraMergeTaskExecutor, oneMerge);
         Lucene.Util.Version minVersion = Util.Version.LATEST;
         foreach (CodecReader reader in readers)
         {

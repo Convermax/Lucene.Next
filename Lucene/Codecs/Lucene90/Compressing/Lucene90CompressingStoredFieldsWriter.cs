@@ -619,6 +619,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
         for (int i = 0; i < mergeState.storedFieldsReaders.Length; i++)
         {
             StoredFieldsReader reader = mergeState.storedFieldsReaders[i];
+            mergeState.CheckAborted();
             reader.CheckIntegrity();
             MergeStrategy mergeStrategy = GetMergeStrategy(mergeState, matchingReaders, i);
             if (mergeStrategy == MergeStrategy.VISITOR)

@@ -69,6 +69,7 @@ public abstract class FieldsConsumer : IDisposable
             int maxDoc = mergeState.maxDocs[readerIndex];
             if (f != null)
             {
+                mergeState.CheckAborted();
                 f.CheckIntegrity();
                 slices.Add(new ReaderSlice(docBase, maxDoc, readerIndex));
                 fields.Add(f);

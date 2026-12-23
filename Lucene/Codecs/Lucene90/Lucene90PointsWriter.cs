@@ -161,6 +161,7 @@ public class Lucene90PointsWriter : PointsWriter
         {
             if (reader != null)
             {
+                mergeState.CheckAborted();
                 reader.CheckIntegrity();
             }
         }

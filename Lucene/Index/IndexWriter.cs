@@ -3693,7 +3693,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             }
         }
 
-        SegmentMerger merger = new SegmentMerger(readers, segInfo, infoStream, trackingDir, globalFieldNumberMap, context, intraMergeExecutor);
+        SegmentMerger merger = new SegmentMerger(readers, segInfo, infoStream, trackingDir, globalFieldNumberMap, context, intraMergeExecutor, merge);
         try
         {
             if (!merger.ShouldMerge())
@@ -5670,7 +5670,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 }
             }
 
-            SegmentMerger merger = new SegmentMerger(mergeReaders, merge.info.info, infoStream, dirWrapper, globalFieldNumberMap, context, intraMergeExecutor);
+            SegmentMerger merger = new SegmentMerger(mergeReaders, merge.info.info, infoStream, dirWrapper, globalFieldNumberMap, context, intraMergeExecutor, merge);
             MergeState mergeState = merger.mergeState;
             MergeState.DocMap[] docMaps;
             try

@@ -3,7 +3,7 @@ commit	date	modules	main_lines	test_lines	status	note	title
 cd87d56dd43	2026-06-17	core	3	19	ported		Fix NPE in RoaringDocIdSet.Iterator#intoBitSet (#16252)
 4923c96dae6	2026-06-17	core	22	0	ported		Align batch exception handling with document method (#16270)
 180be1179b2	2026-06-18	core	34	99	ported		Support updateDocuments methods for ColumnBatch (#16168)
-a34cefd33cb	2026-06-19	core	51	10	todo		Check if merge is aborted before executing file integrity checks (#16264)
+a34cefd33cb	2026-06-19	core	51	10	ported		Check if merge is aborted before executing file integrity checks (#16264)
 ef119c0ac2f	2026-06-19	core	8	0	todo		Add next minor version 10.6.0
 d8d6b6ac77a	2026-06-19	core	4	0	todo		Fix output of addVersion.py
 e5742cfec54	2026-06-19	test-framework	0	10	todo		Reduce K in KNN test to avoid occasional (expected) random test fails (#16275)

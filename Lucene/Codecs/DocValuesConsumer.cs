@@ -82,6 +82,7 @@ public abstract class DocValuesConsumer : IDisposable
         {
             if (docValuesProducer != null)
             {
+                mergeState.CheckAborted();
                 docValuesProducer.CheckIntegrity();
             }
         }

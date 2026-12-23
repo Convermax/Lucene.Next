@@ -194,6 +194,7 @@ public abstract class TermVectorsWriter : IDisposable, Accountable
             TermVectorsReader reader = mergeState.termVectorsReaders[i];
             if (reader != null)
             {
+                mergeState.CheckAborted();
                 reader.CheckIntegrity();
             }
 

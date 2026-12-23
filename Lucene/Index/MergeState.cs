@@ -92,11 +92,18 @@ public class MergeState
     /// </summary>
     public bool needsIndexSort;
     /// <summary>
+    /// The merge that this state is associated with, or {@code null} if this merge state is not
+    /// associated with an {@link IndexWriter} merge (e.g. for addIndexes).
+    /// </summary>
+    /// <remarks>@lucene.internal</remarks>
+    public readonly MergePolicy.OneMerge oneMerge;
+    /// <summary>
     /// Sole constructor.
     /// </summary>
-    internal MergeState(IReadOnlyList<CodecReader> readers, Lucene.Index.SegmentInfo segmentInfo, InfoStream infoStream, Executor intraMergeTaskExecutor)
+    internal MergeState(IReadOnlyList<CodecReader> readers, Lucene.Index.SegmentInfo segmentInfo, InfoStream infoStream, Executor intraMergeTaskExecutor, MergePolicy.OneMerge oneMerge)
     {
         VerifyIndexSort(readers, segmentInfo);
+        this.oneMerge = oneMerge;
         this.infoStream = infoStream;
         int numReaders = readers.Count;
         this.intraMergeTaskExecutor = intraMergeTaskExecutor;
@@ -242,6 +249,18 @@ public class MergeState
         }
     }
 
+    /// <summary>
+    /// Checks if the merge has been aborted, throwing {@link MergePolicy.MergeAbortedException} if so.
+    /// This is a no-op if this merge state is not associated with an {@link IndexWriter} merge.
+    /// </summary>
+    public virtual void CheckAborted()
+    {
+        if (oneMerge != null)
+        {
+            oneMerge.CheckAborted();
+        }
+    }
+
     private static void VerifyIndexSort(IReadOnlyList<CodecReader> readers, Lucene.Index.SegmentInfo segmentInfo)
     {
         Sort indexSort = segmentInfo.GetIndexSort();
@@ -289,7 +308,7 @@ public class MergeState
     /// <summary>
     /// Create a new merge instance.
     /// </summary>
-    public MergeState(DocMap[] docMaps, Lucene.Index.SegmentInfo segmentInfo, FieldInfos mergeFieldInfos, StoredFieldsReader[] storedFieldsReaders, TermVectorsReader[] termVectorsReaders, NormsProducer[] normsProducers, DocValuesProducer[] docValuesProducers, FieldInfos[] fieldInfos, Bits[] liveDocs, FieldsProducer[] fieldsProducers, PointsReader[] pointsReaders, KnnVectorsReader[] knnVectorsReaders, int[] maxDocs, InfoStream infoStream, Executor intraMergeTaskExecutor, bool needsIndexSort)
+    public MergeState(DocMap[] docMaps, Lucene.Index.SegmentInfo segmentInfo, FieldInfos mergeFieldInfos, StoredFieldsReader[] storedFieldsReaders, TermVectorsReader[] termVectorsReaders, NormsProducer[] normsProducers, DocValuesProducer[] docValuesProducers, FieldInfos[] fieldInfos, Bits[] liveDocs, FieldsProducer[] fieldsProducers, PointsReader[] pointsReaders, KnnVectorsReader[] knnVectorsReaders, int[] maxDocs, InfoStream infoStream, Executor intraMergeTaskExecutor, bool needsIndexSort, MergePolicy.OneMerge oneMerge)
     {
         this.docMaps = docMaps;
         this.segmentInfo = segmentInfo;
@@ -307,5 +326,6 @@ public class MergeState
         this.infoStream = infoStream;
         this.intraMergeTaskExecutor = intraMergeTaskExecutor;
         this.needsIndexSort = needsIndexSort;
+        this.oneMerge = oneMerge;
     }
 }

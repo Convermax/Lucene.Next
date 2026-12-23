@@ -109,6 +109,7 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
                 throw new InvalidOperationException("reader!=null||mergeState.fieldInfos[i].HasVectorValues()==false");
             if (reader != null)
             {
+                mergeState.CheckAborted();
                 reader.CheckIntegrity();
             }
         }

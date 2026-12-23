@@ -49,6 +49,7 @@ public abstract class NormsConsumer : IDisposable
         {
             if (normsProducer != null)
             {
+                mergeState.CheckAborted();
                 normsProducer.CheckIntegrity();
             }
         }

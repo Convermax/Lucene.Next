@@ -290,6 +290,7 @@ public abstract class PointsWriter : IDisposable
         {
             if (reader != null)
             {
+                mergeState.CheckAborted();
                 reader.CheckIntegrity();
             }
         }

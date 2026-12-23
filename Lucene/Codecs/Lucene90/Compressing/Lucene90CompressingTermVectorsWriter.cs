@@ -1005,6 +1005,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, Ac
             TermVectorsReader reader = mergeState.termVectorsReaders[i];
             if (reader != null)
             {
+                mergeState.CheckAborted();
                 reader.CheckIntegrity();
             }
 
