@@ -28,7 +28,7 @@ ffb86f9bdc2	2026-07-03	core	4	4	ported		Fix integer underflow in assertion in Sp
 8fe701c0873	2026-07-03	core	2	6	ported		SkipBlockRangeIterator should report docCount as its cost (#16352)
 446dda96692	2026-07-06	core	11	0	ported		Skip runs of excluded docs in ReqExclBulkScorer for two-phase clauses (#16307)
 4a724291f04	2026-07-06	analysis/common	150	0	todo		feat: Add API to use custom dictionary suggester (#16363)
-a9eb52b6f89	2026-07-06	core	16	0	todo		Add ASCII fast-path to CharacterUtils.toLowerCase (#16355)
+a9eb52b6f89	2026-07-06	core	16	0	ported		Add ASCII fast-path to CharacterUtils.toLowerCase (#16355)
 4c9b5e65674	2026-07-07	core	0	38	todo		Fix occasional ConcurrentModificationException in TestInfoStream (#16364)
 9b6ca1356f5	2026-07-07	core	126	706	todo		Add TwoPhaseIterator.applyMask() method (#16362)
 c4e4e9b1cf8	2026-07-07	core	6	85	todo		Order two-phase iterators in DenseConjunctionBulkScorer by matchCost (#16370)

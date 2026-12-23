@@ -56,9 +56,23 @@ public sealed class CharacterUtils
             throw new InvalidOperationException("buffer.length>=limit");
         if (!(0 <= offset && offset <= buffer.Length))
             throw new InvalidOperationException("0<=offset&&offset<=buffer.length");
-        for (int i = offset; i < limit;)
+        for (int i = offset; i < limit; i++)
         {
-            i += Character.ToChars(CharUtils.ToLower(Character.CodePointAt(buffer, i, limit)), buffer, i);
+            char c = buffer[i];
+            if (c > 127)
+            {
+                // non-ASCII: switch to full Unicode path from here onward
+                while (i < limit)
+                {
+                    i += Character.ToChars(CharUtils.ToLower(Character.CodePointAt(buffer, i, limit)), buffer, i);
+                }
+
+                return;
+            }
+            else if (c >= 'A' && c <= 'Z')
+            {
+                buffer[i] = (char)(c | 32); // set bit 5 to lowercase ASCII
+            }
         }
     }
 
