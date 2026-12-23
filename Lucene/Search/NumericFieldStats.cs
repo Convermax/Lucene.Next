@@ -121,7 +121,7 @@ public sealed class NumericFieldStats
     {
         if (!(packed.Length >= 1 && packed.Length <= sizeof(long) ))
             throw new InvalidOperationException("packed.length>=1&&packed.length<=sizeof(long) ");
-        long result = (byte)((packed[0] ^ 0x80));
+        long result = (sbyte)(packed[0] ^ 0x80);
         for (int i = 1; i < packed.Length; i++)
         {
             result = (result << 8) | (packed[i] & 0xFF);
