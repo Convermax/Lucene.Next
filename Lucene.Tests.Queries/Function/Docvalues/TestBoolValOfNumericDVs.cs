@@ -53,7 +53,7 @@ public class TestBoolValOfNumericDVs : LuceneTestCase
     {
         public override float FloatVal(int doc)
         {
-            return expected ? float.MinValue : 0.0F;
+            return expected ? float.Epsilon : 0.0F;
         }
 
         private readonly Lucene.Queries.Function.ValueSource vs;
@@ -68,7 +68,7 @@ public class TestBoolValOfNumericDVs : LuceneTestCase
     {
         public override double DoubleVal(int doc)
         {
-            return expected ? double.MinValue : 0.0D;
+            return expected ? double.Epsilon : 0.0D;
         }
 
         private readonly Lucene.Queries.Function.ValueSource vs;

@@ -137,7 +137,7 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
             +0.0D,
             double.NegativeInfinity,
             double.PositiveInfinity,
-            double.MinValue,
+            double.Epsilon,
             double.MaxValue,
             double.NaN
         };

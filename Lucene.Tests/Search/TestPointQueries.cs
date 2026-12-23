@@ -179,7 +179,7 @@ public class TestPointQueries : LuceneTestCase
         doc.Add(new DoublePoint("point", +0.0D));
         w.AddDocument(doc);
         doc = new Lucene.Document.Document();
-        doc.Add(new DoublePoint("point", double.MinValue));
+        doc.Add(new DoublePoint("point", double.Epsilon));
         w.AddDocument(doc);
         doc = new Lucene.Document.Document();
         doc.Add(new DoublePoint("point", double.MaxValue));
@@ -196,7 +196,7 @@ public class TestPointQueries : LuceneTestCase
         AssertEquals(1, s.Count(DoublePoint.NewExactQuery("point", double.NegativeInfinity)));
         AssertEquals(1, s.Count(DoublePoint.NewExactQuery("point", -0.0D)));
         AssertEquals(1, s.Count(DoublePoint.NewExactQuery("point", +0.0D)));
-        AssertEquals(1, s.Count(DoublePoint.NewExactQuery("point", double.MinValue)));
+        AssertEquals(1, s.Count(DoublePoint.NewExactQuery("point", double.Epsilon)));
         AssertEquals(1, s.Count(DoublePoint.NewExactQuery("point", double.MaxValue)));
         AssertEquals(1, s.Count(DoublePoint.NewExactQuery("point", double.PositiveInfinity)));
         AssertEquals(1, s.Count(DoublePoint.NewExactQuery("point", double.NaN)));
@@ -207,7 +207,7 @@ public class TestPointQueries : LuceneTestCase
             double.NaN,
             +0.0D,
             double.NegativeInfinity,
-            double.MinValue,
+            double.Epsilon,
             -0.0D,
             double.PositiveInfinity
         };
@@ -215,8 +215,8 @@ public class TestPointQueries : LuceneTestCase
         // ranges
         AssertEquals(2, s.Count(DoublePoint.NewRangeQuery("point", double.NegativeInfinity, -0.0D)));
         AssertEquals(2, s.Count(DoublePoint.NewRangeQuery("point", -0.0D, 0.0D)));
-        AssertEquals(2, s.Count(DoublePoint.NewRangeQuery("point", 0.0D, double.MinValue)));
-        AssertEquals(2, s.Count(DoublePoint.NewRangeQuery("point", double.MinValue, double.MaxValue)));
+        AssertEquals(2, s.Count(DoublePoint.NewRangeQuery("point", 0.0D, double.Epsilon)));
+        AssertEquals(2, s.Count(DoublePoint.NewRangeQuery("point", double.Epsilon, double.MaxValue)));
         AssertEquals(2, s.Count(DoublePoint.NewRangeQuery("point", double.MaxValue, double.PositiveInfinity)));
         AssertEquals(2, s.Count(DoublePoint.NewRangeQuery("point", double.PositiveInfinity, double.NaN)));
         w.Dispose();
@@ -255,7 +255,7 @@ public class TestPointQueries : LuceneTestCase
         AssertEquals(1, s.Count(FloatPoint.NewExactQuery("point", float.NegativeInfinity)));
         AssertEquals(1, s.Count(FloatPoint.NewExactQuery("point", -0.0F)));
         AssertEquals(1, s.Count(FloatPoint.NewExactQuery("point", +0.0F)));
-        AssertEquals(1, s.Count(FloatPoint.NewExactQuery("point", float.MinValue)));
+        AssertEquals(1, s.Count(FloatPoint.NewExactQuery("point", float.Epsilon)));
         AssertEquals(1, s.Count(FloatPoint.NewExactQuery("point", float.MaxValue)));
         AssertEquals(1, s.Count(FloatPoint.NewExactQuery("point", float.PositiveInfinity)));
         AssertEquals(1, s.Count(FloatPoint.NewExactQuery("point", float.NaN)));
@@ -266,7 +266,7 @@ public class TestPointQueries : LuceneTestCase
             float.NaN,
             +0.0F,
             float.NegativeInfinity,
-            float.MinValue,
+            float.Epsilon,
             -0.0F,
             float.PositiveInfinity
         };
@@ -274,8 +274,8 @@ public class TestPointQueries : LuceneTestCase
         // ranges
         AssertEquals(2, s.Count(FloatPoint.NewRangeQuery("point", float.NegativeInfinity, -0.0F)));
         AssertEquals(2, s.Count(FloatPoint.NewRangeQuery("point", -0.0F, 0.0F)));
-        AssertEquals(2, s.Count(FloatPoint.NewRangeQuery("point", 0.0F, float.MinValue)));
-        AssertEquals(2, s.Count(FloatPoint.NewRangeQuery("point", float.MinValue, float.MaxValue)));
+        AssertEquals(2, s.Count(FloatPoint.NewRangeQuery("point", 0.0F, float.Epsilon)));
+        AssertEquals(2, s.Count(FloatPoint.NewRangeQuery("point", float.Epsilon, float.MaxValue)));
         AssertEquals(2, s.Count(FloatPoint.NewRangeQuery("point", float.MaxValue, float.PositiveInfinity)));
         AssertEquals(2, s.Count(FloatPoint.NewRangeQuery("point", float.PositiveInfinity, float.NaN)));
         w.Dispose();
@@ -2317,7 +2317,7 @@ public class TestPointQueries : LuceneTestCase
     public virtual void TestNextUp()
     {
         AssertTrue(DoubleUtils.Compare(0D, DoublePoint.NextUp(-0D)) == 0);
-        AssertTrue(DoubleUtils.Compare(double.MinValue, DoublePoint.NextUp(0D)) == 0);
+        AssertTrue(DoubleUtils.Compare(double.Epsilon, DoublePoint.NextUp(0D)) == 0);
         AssertTrue(DoubleUtils.Compare(double.PositiveInfinity, DoublePoint.NextUp(double.MaxValue)) == 0);
         AssertTrue(DoubleUtils.Compare(double.PositiveInfinity, DoublePoint.NextUp(double.PositiveInfinity)) == 0);
         AssertTrue(DoubleUtils.Compare(-double.MaxValue, DoublePoint.NextUp(double.NegativeInfinity)) == 0);
@@ -2331,7 +2331,7 @@ public class TestPointQueries : LuceneTestCase
     public virtual void TestNextDown()
     {
         AssertTrue(DoubleUtils.Compare(-0D, DoublePoint.NextDown(0D)) == 0);
-        AssertTrue(DoubleUtils.Compare(-double.MinValue, DoublePoint.NextDown(-0D)) == 0);
+        AssertTrue(DoubleUtils.Compare(-double.Epsilon, DoublePoint.NextDown(-0D)) == 0);
         AssertTrue(DoubleUtils.Compare(double.NegativeInfinity, DoublePoint.NextDown(-double.MaxValue)) == 0);
         AssertTrue(DoubleUtils.Compare(double.NegativeInfinity, DoublePoint.NextDown(double.NegativeInfinity)) == 0);
         AssertTrue(DoubleUtils.Compare(double.MaxValue, DoublePoint.NextDown(double.PositiveInfinity)) == 0);

@@ -467,7 +467,7 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
             result.Set(doc);
             if (doc == 50000)
             {
-                scorable.SetMinCompetitiveScore(float.MinValue);
+                scorable.SetMinCompetitiveScore(float.Epsilon);
             }
 
             // It should never go above the doc when setMinCompetitiveScore was called, plus the

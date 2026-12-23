@@ -838,7 +838,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         TieredMergePolicy mp = new TieredMergePolicy();
         for (int i = 0; i < 31; ++i)
         {
-            segmentInfos.Add(MakeSegmentCommitInfo("_" + segNameGenerator.GetAndIncrement(), 1, 0, double.MinValue, IndexWriter.SOURCE_FLUSH));
+            segmentInfos.Add(MakeSegmentCommitInfo("_" + segNameGenerator.GetAndIncrement(), 1, 0, double.Epsilon, IndexWriter.SOURCE_FLUSH));
         }
 
         Lucene.Index.MergePolicy.MergeSpecification spec = mp.FindFullFlushMerges(MergeTrigger.FULL_FLUSH, segmentInfos, mergeContext);

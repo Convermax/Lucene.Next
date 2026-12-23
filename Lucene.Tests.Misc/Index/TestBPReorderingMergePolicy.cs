@@ -235,7 +235,7 @@ public class TestBPReorderingMergePolicy : LuceneTestCase
     {
         // This just makes sure that reordering the index on merge does not corrupt its content
         Lucene.Store.Directory dir = NewDirectory();
-        reorderer.SetRAMBudgetMB(double.MinValue);
+        reorderer.SetRAMBudgetMB(double.Epsilon);
         BPReorderingMergePolicy mp = new BPReorderingMergePolicy(NewLogMergePolicy(), reorderer);
         mp.SetMinNaturalMergeNumDocs(2);
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(mp));

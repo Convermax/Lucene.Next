@@ -26,8 +26,8 @@ public class TestFloatingPointUlpEquality : LuceneTestCase
     public static void TestDoubleEqualsWithAllowedUlps()
     {
         AssertTrue(DoubleUlpEquals(0.0, -0.0, 1));
-        AssertTrue(DoubleUlpEquals(double.MinValue, -0.0, 1));
-        AssertFalse(DoubleUlpEquals(double.MinValue, -double.MinValue, 1));
+        AssertTrue(DoubleUlpEquals(double.Epsilon, -0.0, 1));
+        AssertFalse(DoubleUlpEquals(double.Epsilon, -double.Epsilon, 1));
         AssertTrue(DoubleUlpEquals(1.0, 1 + MathUtils.Ulp(1D), 1));
         AssertFalse(DoubleUlpEquals(1.0, 1 + 2 * MathUtils.Ulp(1D), 1));
         foreach (double value in new double[]
@@ -84,8 +84,8 @@ public class TestFloatingPointUlpEquality : LuceneTestCase
     public static void TestFloatEqualsWithAllowedUlps()
     {
         AssertTrue(FloatUlpEquals(0.0F, -0.0F, (short)(1)));
-        AssertTrue(FloatUlpEquals(float.MinValue, -0.0F, (short)(1)));
-        AssertFalse(FloatUlpEquals(float.MinValue, -float.MinValue, (short)(1)));
+        AssertTrue(FloatUlpEquals(float.Epsilon, -0.0F, (short)(1)));
+        AssertFalse(FloatUlpEquals(float.Epsilon, -float.Epsilon, (short)(1)));
         AssertTrue(FloatUlpEquals(1.0F, 1F + MathUtils.Ulp(1F), (short)(1)));
         AssertFalse(FloatUlpEquals(1.0F, 1F + 2 * MathUtils.Ulp(1F), (short)(1)));
         foreach (float value in new float[]

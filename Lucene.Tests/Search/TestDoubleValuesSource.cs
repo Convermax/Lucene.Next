@@ -95,7 +95,7 @@ public class TestDoubleValuesSource : LuceneTestCase
     {
         DoubleValuesSource onefield = DoubleValuesSource.FromDoubleField("onefield");
         // sort decreasing, missing last
-        SortField oneFieldSort = onefield.GetSortField(true, double.MinValue);
+        SortField oneFieldSort = onefield.GetSortField(true, double.Epsilon);
         TopDocs results = searcher.Search(MatchAllDocsQuery.INSTANCE, 1, new Sort(oneFieldSort));
         FieldDoc first = (FieldDoc)(results.scoreDocs[0]);
         AssertEquals(LEAST_DOUBLE_VALUE, first.fields.GetValue(0));
