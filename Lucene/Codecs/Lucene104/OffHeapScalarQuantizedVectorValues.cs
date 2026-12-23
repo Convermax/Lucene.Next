@@ -141,7 +141,11 @@ public abstract class OffHeapScalarQuantizedVectorValues : QuantizedByteVectorVa
         return vectorValue.Length;
     }
 
-    internal static void PackNibbles(byte[] unpacked, byte[] packed)
+    /// <summary>
+    /// Packs two 4-bit values per output byte: the upper half holds {@code unpacked[i]}.
+    /// </summary>
+
+    public static void PackNibbles(byte[] unpacked, byte[] packed)
     {
         if (!(unpacked.Length == packed.Length * 2))
             throw new InvalidOperationException("unpacked.length==packed.length*2");
@@ -152,7 +156,11 @@ public abstract class OffHeapScalarQuantizedVectorValues : QuantizedByteVectorVa
         }
     }
 
-    internal static void UnpackNibbles(byte[] packed, byte[] unpacked)
+    /// <summary>
+    /// Unpacks two 4-bit values per input byte, the reverse of {@link #packNibbles}.
+    /// </summary>
+
+    public static void UnpackNibbles(byte[] packed, byte[] unpacked)
     {
         if (!(unpacked.Length == packed.Length * 2))
             throw new InvalidOperationException("unpacked.length==packed.length*2");
@@ -186,13 +194,17 @@ public abstract class OffHeapScalarQuantizedVectorValues : QuantizedByteVectorVa
     /// <summary>
     /// Dense off-heap scalar quantized vector values
     /// </summary>
-    internal class DenseOffHeapVectorValues : OffHeapScalarQuantizedVectorValues
+    public class DenseOffHeapVectorValues : OffHeapScalarQuantizedVectorValues
     {
         internal DenseOffHeapVectorValues(int dimension, int size, float[] centroid, float centroidDp, OptimizedScalarQuantizer quantizer, ScalarEncoding encoding, VectorSimilarityFunction similarityFunction, FlatVectorsScorer vectorsScorer, IndexInput slice) : base(dimension, size, centroid, centroidDp, quantizer, encoding, similarityFunction, vectorsScorer, slice)
         {
         }
 
-        internal DenseOffHeapVectorValues(bool isQuerySide, int dimension, int size, float[] centroid, float centroidDp, OptimizedScalarQuantizer quantizer, ScalarEncoding encoding, VectorSimilarityFunction similarityFunction, FlatVectorsScorer vectorsScorer, IndexInput slice) : base(isQuerySide, dimension, size, centroid, centroidDp, quantizer, encoding, similarityFunction, vectorsScorer, slice)
+        /// <summary>
+        /// Creates dense off-heap scalar quantized vector values over the given slice.
+        /// </summary>
+
+        public DenseOffHeapVectorValues(bool isQuerySide, int dimension, int size, float[] centroid, float centroidDp, OptimizedScalarQuantizer quantizer, ScalarEncoding encoding, VectorSimilarityFunction similarityFunction, FlatVectorsScorer vectorsScorer, IndexInput slice) : base(isQuerySide, dimension, size, centroid, centroidDp, quantizer, encoding, similarityFunction, vectorsScorer, slice)
         {
         }
 

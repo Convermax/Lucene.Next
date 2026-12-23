@@ -101,7 +101,7 @@ d85fc27bb36	2026-08-23	core	6	0	ported		Fix stale block size comments in Lucene1
 9092bda09d6	2026-09-01	core	358	295	ported		Stop buffering doc-values updates in heap during merges (#16570)
 ea248114ac4	2026-09-01	core	8	2	ported		Rename SegmentInfos.VERSION_11_0 to VERSION_10_6
 d8ffa2a6866	2026-09-01	core	24	22	ported		Fix stored-fields frame leak when PerField#finish throws (#16553)
-fb0ca7cd29d	2026-09-01	core	11	0	todo		Add a sandboxed scalar-quantized version of the de-duplicating vector format (#16506)
+fb0ca7cd29d	2026-09-01	core	11	0	ported		Add a sandboxed scalar-quantized version of the de-duplicating vector format (#16506)
 064c5d41301	2026-09-01	core,test-framework	276	261	todo		Remove unused WeakIdentityMap (#16579)
 67d97e3ab82	2026-09-02	test-framework	0	5	todo		revert inadvertent change to test file
 d2d369b6fba	2026-09-03	core	48	0	todo		Use LongHashSet for sparse ordinal sets in DocValuesRangeIterator (#16297)
