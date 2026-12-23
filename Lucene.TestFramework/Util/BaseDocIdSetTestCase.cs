@@ -145,11 +145,20 @@ public abstract class BaseDocIdSetTestCase<T> : LuceneTestCase
             int maxDoc = TestUtil.NextInt(random, 1, 1 << pow);
             int numDocs = TestUtil.NextInt(random, 0, Math.Min(maxDoc, 1 << TestUtil.NextInt(random, 0, pow)));
             System.BitSet set = BaseBitSetTestCase<Lucene.Util.BitSet>.RandomSet(maxDoc, numDocs);
-            DocIdSet copy = CopyOf(set, maxDoc);
-            long actualBytes = RamBytesUsed(copy, maxDoc);
-            long expectedBytes = copy.RamBytesUsed();
-            AssertEquals(expectedBytes, actualBytes);
+            AssertRamBytesUsed(set, maxDoc);
         }
+    }
+
+    /// <summary>
+    /// Assert that {@link DocIdSet#ramBytesUsed()} of a copy of the given {@link BitSet} matches its
+    /// measured heap usage.
+    /// </summary>
+    protected virtual void AssertRamBytesUsed(System.BitSet set, int length)
+    {
+        DocIdSet copy = CopyOf(set, length);
+        long actualBytes = RamBytesUsed(copy, length);
+        long expectedBytes = copy.RamBytesUsed();
+        AssertEquals(expectedBytes, actualBytes);
     }
 
     /// <summary>
@@ -217,7 +226,7 @@ public abstract class BaseDocIdSetTestCase<T> : LuceneTestCase
 
     private class Dummy
     {
-        internal object o1, o2;
+        internal object o1, o2, o3;
     }
 
     // same as RamUsageTester.sizeOf but tries to not take into account resources
@@ -226,9 +235,12 @@ public abstract class BaseDocIdSetTestCase<T> : LuceneTestCase
     {
         Dummy dummy = new Dummy();
         dummy.o1 = CopyOf(new System.BitSet(length), length);
-        dummy.o2 = set;
+        System.BitSet full = new System.BitSet(length);
+        full.Set(0, length);
+        dummy.o2 = CopyOf(full, length);
+        dummy.o3 = set;
         long bytes1 = RamUsageTester.RamUsed(dummy);
-        dummy.o2 = null;
+        dummy.o3 = null;
         long bytes2 = RamUsageTester.RamUsed(dummy);
         return bytes1 - bytes2;
     }

@@ -327,4 +327,16 @@ public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
         AssertEquals(DocIdSetIterator.NO_MORE_DOCS, it.DocID());
         AssertTrue(bitSet.ScanIsEmpty());
     }
+
+    public virtual void TestRamBytesUsedFullBlocks()
+    {
+        int blockSize = 1 << 16;
+        int maxDoc = blockSize * Random().NextInt(1, 5) + Random().NextInt(blockSize);
+        System.BitSet bs = new System.BitSet(maxDoc);
+        bs.Set(0, maxDoc);
+        AssertRamBytesUsed(bs, maxDoc);
+        // all blocks but the one holding the missing doc remain full
+        bs.Clear(Random().NextInt(maxDoc));
+        AssertRamBytesUsed(bs, maxDoc);
+    }
 }
