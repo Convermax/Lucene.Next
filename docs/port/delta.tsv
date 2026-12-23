@@ -7,7 +7,7 @@ a34cefd33cb	2026-06-19	core	51	10	ported		Check if merge is aborted before execu
 ef119c0ac2f	2026-06-19	core	8	0	ported		Add next minor version 10.6.0
 d8d6b6ac77a	2026-06-19	core	4	0	skipped	only the layout of the source and a build script	Fix output of addVersion.py
 e5742cfec54	2026-06-19	test-framework	0	10	ported		Reduce K in KNN test to avoid occasional (expected) random test fails (#16275)
-610484efbcd	2026-06-19	analysis/common	16383	3	todo		Refresh all regenerated resources. (#16274)
+610484efbcd	2026-06-19	analysis/common	16383	3	ported	languages.txt lacks Dutch_porter so snowball reorder hunk does not apply	Refresh all regenerated resources. (#16274)
 f3d493be971	2026-06-24	core	61	0	ported		Rename prefix to prefixLength, suffix to suffixLength in IntersectTermsEnumFrame. (#16293)
 74cb461e920	2026-06-29	core	24	0	ported		Single-pass writeString fast path for short strings in ByteBuffersDataOutput (#16280)
 955ed9e853b	2026-06-29	core	41	0	ported		Add suppressed exception details in NativeFSLockFactory lock acquisition failure (#16278)
