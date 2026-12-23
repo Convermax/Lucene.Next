@@ -14,6 +14,7 @@ using Lucene.Store;
 using Lucene.Util;
 using Lucene.Util.Quantization;
 using static Lucene.Util.Quantization.QuantizedByteVectorValues;
+using Lucene.Util.Hnsw;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -44,12 +45,14 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
     private readonly Lucene.Store.IndexOutput meta, vectorData;
     private readonly ScalarEncoding encoding;
     private readonly FlatVectorsWriter rawVectorDelegate;
+    private readonly Lucene104ScalarQuantizedVectorScorer vectorScorer;
     private bool finished;
     /// <summary>
     /// Sole constructor
     /// </summary>
     public Lucene104ScalarQuantizedVectorsWriter(SegmentWriteState state, ScalarEncoding encoding, FlatVectorsWriter rawVectorDelegate, Lucene104ScalarQuantizedVectorScorer vectorsScorer) : base(vectorsScorer)
     {
+        this.vectorScorer = vectorsScorer;
         this.encoding = encoding;
         this.segmentWriteState = state;
         string metaFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, Lucene104ScalarQuantizedVectorsFormat.META_EXTENSION);
@@ -128,29 +131,10 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         for (int i = 0; i < fieldData.GetVectors().Count; i++)
         {
             OptimizedScalarQuantizer.QuantizationResult corrections = scalarQuantizer.ScalarQuantize(fieldData.FloatVectorValue(i), scratch, encoding.GetBits(), clusterCenter);
-            switch (encoding)
-            {
-                case PACKED_NIBBLE:
-                    OffHeapScalarQuantizedVectorValues.PackNibbles(scratch, vector);
-                    break;
-                case SINGLE_BIT_QUERY_NIBBLE:
-                    OptimizedScalarQuantizer.PackAsBinary(scratch, vector);
-                    break;
-                case DIBIT_QUERY_NIBBLE:
-                    OptimizedScalarQuantizer.TransposeDibit(scratch, vector);
-                    break;
-                case UNSIGNED_BYTE:
-                case SEVEN_BIT:
-                {
-                    }
-                    break;
-            }
+            PackIndexRecord(encoding, scratch, vector);
 
             vectorData.WriteBytes(vector, vector.Length);
-            vectorData.WriteInt(FloatUtils.FloatToIntBits(corrections.lowerInterval));
-            vectorData.WriteInt(FloatUtils.FloatToIntBits(corrections.upperInterval));
-            vectorData.WriteInt(FloatUtils.FloatToIntBits(corrections.additionalCorrection));
-            vectorData.WriteInt(corrections.quantizedComponentSum);
+            WriteCorrections(vectorData, corrections);
         }
     }
 
@@ -178,29 +162,10 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         foreach (int ordinal in ordMap)
         {
             OptimizedScalarQuantizer.QuantizationResult corrections = scalarQuantizer.ScalarQuantize(fieldData.FloatVectorValue(ordinal), scratch, encoding.GetBits(), clusterCenter);
-            switch (encoding)
-            {
-                case PACKED_NIBBLE:
-                    OffHeapScalarQuantizedVectorValues.PackNibbles(scratch, vector);
-                    break;
-                case SINGLE_BIT_QUERY_NIBBLE:
-                    OptimizedScalarQuantizer.PackAsBinary(scratch, vector);
-                    break;
-                case DIBIT_QUERY_NIBBLE:
-                    OptimizedScalarQuantizer.TransposeDibit(scratch, vector);
-                    break;
-                case UNSIGNED_BYTE:
-                case SEVEN_BIT:
-                {
-                }
-                    break;
-            }
+            PackIndexRecord(encoding, scratch, vector);
 
             vectorData.WriteBytes(vector, vector.Length);
-            vectorData.WriteInt(FloatUtils.FloatToIntBits(corrections.lowerInterval));
-            vectorData.WriteInt(FloatUtils.FloatToIntBits(corrections.upperInterval));
-            vectorData.WriteInt(FloatUtils.FloatToIntBits(corrections.additionalCorrection));
-            vectorData.WriteInt(corrections.quantizedComponentSum);
+            WriteCorrections(vectorData, corrections);
         }
     }
 
@@ -248,42 +213,212 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         }
     }
 
-    private QuantizedByteVectorValues MergedQuantizedVectorValues(FieldInfo fieldInfo, MergeState mergeState, float[] centroid)
+    /// <summary>
+    /// The merged float vectors of the field, as the quantizer sees them: inflated from fp16 if need
+    /// be, and normalized for COSINE.
+    /// </summary>
+    private FloatVectorValues MergedFloatVectorValues(FieldInfo fieldInfo, MergeState mergeState)
     {
-        OptimizedScalarQuantizer quantizer = new OptimizedScalarQuantizer(fieldInfo.GetVectorSimilarityFunction());
         FloatVectorValues vectorValues = fieldInfo.GetVectorEncoding() == VectorEncoding.FLOAT16 ? new Float16AsFloatVectorValues(MergedVectorValues.MergeFloat16VectorValues(fieldInfo, mergeState)) : MergedVectorValues.MergeFloatVectorValues(fieldInfo, mergeState);
         if (fieldInfo.GetVectorSimilarityFunction() == COSINE)
         {
             vectorValues = new NormalizedFloatVectorValues(vectorValues);
         }
 
-        return new QuantizedFloatVectorValues(vectorValues, quantizer, encoding, centroid);
+        return vectorValues;
+    }
+
+    private QuantizedByteVectorValues MergedQuantizedVectorValues(FieldInfo fieldInfo, MergeState mergeState, float[] centroid)
+    {
+        OptimizedScalarQuantizer quantizer = new OptimizedScalarQuantizer(fieldInfo.GetVectorSimilarityFunction());
+
+        return new QuantizedFloatVectorValues(MergedFloatVectorValues(fieldInfo, mergeState), quantizer, encoding, centroid);
     }
 
     public override void MergeOneFlatVectorField(FieldInfo fieldInfo, MergeState mergeState)
+    {
+        MergeOneFlatVectorField(fieldInfo, mergeState, _ => false);
+    }
+
+    /// <summary>
+    /// {@inheritDoc}
+    ///
+    /// <p>HNSW merges call this overload rather than {@link #mergeOneFlatVectorField(FieldInfo,
+    /// MergeState)}, so subclasses that customize merging must override this method too.
+    /// </summary>
+    public override MergeScorerData MergeOneFlatVectorFieldForMergeScorer(FieldInfo fieldInfo, MergeState mergeState, IntPredicate needsMergeScorer)
+    {
+        return MergeOneFlatVectorField(fieldInfo, mergeState, needsMergeScorer);
+    }
+
+    private MergeScorerData MergeOneFlatVectorField(FieldInfo fieldInfo, MergeState mergeState, IntPredicate needsMergeScorer)
     {
         // Don't need access to the random vectors, we can just use the merged
         rawVectorDelegate.MergeOneFlatVectorField(fieldInfo, mergeState);
         if (fieldInfo.GetVectorEncoding().IsFloatingPoint() == false)
         {
-            return;
+            return null;
         }
 
-        float[] centroid;
         float[] mergedCentroid = new float[fieldInfo.GetVectorDimension()];
         int vectorCount = MergeAndRecalculateCentroids(mergeState, fieldInfo, mergedCentroid);
-        centroid = mergedCentroid;
         if (segmentWriteState.infoStream.IsEnabled(QUANTIZED_VECTOR_COMPONENT))
         {
             segmentWriteState.infoStream.Message(QUANTIZED_VECTOR_COMPONENT, "Vectors' count:" + vectorCount);
         }
 
-        QuantizedByteVectorValues quantizedVectorValues = MergedQuantizedVectorValues(fieldInfo, mergeState, centroid);
+        // Only asymmetric encodings have query-side records, and only FLOAT32 fields score graphs with
+        // them. FLOAT16 fields use fp16 vectors. The predicate sees vectorCount before deletions, so it
+        // can request data even when the merged field is too small to build a graph.
+        bool prepareQueryData = encoding.IsAsymmetric() && fieldInfo.GetVectorEncoding() == VectorEncoding.FLOAT32 && needsMergeScorer(vectorCount);
         long vectorDataOffset = vectorData.AlignFilePointer(sizeof(float));
-        DocsWithFieldSet docsWithField = WriteVectorData(vectorData, quantizedVectorValues);
-        long vectorDataLength = vectorData.GetFilePointer() - vectorDataOffset;
-        float centroidDp = docsWithField.Cardinality() > 0 ? VectorUtil.DotProduct(centroid, centroid) : 0;
-        WriteMeta(fieldInfo, segmentWriteState.segmentInfo.MaxDoc(), vectorDataOffset, vectorDataLength, centroid, centroidDp, docsWithField);
+        DocsWithFieldSet docsWithField;
+        MergeScorerData mergeScorerData = null;
+        if (prepareQueryData)
+        {
+            docsWithField = new DocsWithFieldSet();
+            mergeScorerData = WriteVectorAndQueryData(fieldInfo, mergeState, mergedCentroid, docsWithField);
+        }
+        else
+        {
+            QuantizedByteVectorValues quantizedVectorValues = MergedQuantizedVectorValues(fieldInfo, mergeState, mergedCentroid);
+            docsWithField = WriteVectorData(vectorData, quantizedVectorValues);
+        }
+
+        try
+        {
+            long vectorDataLength = vectorData.GetFilePointer() - vectorDataOffset;
+            float centroidDp = docsWithField.Cardinality() > 0 ? VectorUtil.DotProduct(mergedCentroid, mergedCentroid) : 0;
+            WriteMeta(fieldInfo, segmentWriteState.segmentInfo.MaxDoc(), vectorDataOffset, vectorDataLength, mergedCentroid, centroidDp, docsWithField);
+            return mergeScorerData;
+        }
+        catch (Exception t)
+        {
+            // The handle was never returned, so nobody else can release its records.
+            IOUtils.CloseWhileSuppressingExceptions(t, mergeScorerData);
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// Writes merged index-side and query-side records in one pass. Index-side records go to the
+    /// quantized vector data file, while query-side records go to a temporary file owned by the
+    /// returned handle.
+    ///
+    /// <p>{@link OptimizedScalarQuantizer#multiScalarQuantize} centers each vector once and quantizes
+    /// it at both bit widths.
+    /// </summary>
+    /// <param name = "docsWithField">filled with the documents that were written</param>
+    private MergeScorerData WriteVectorAndQueryData(FieldInfo fieldInfo, MergeState mergeState, float[] centroid, DocsWithFieldSet docsWithField)
+    {
+        if (!(encoding.IsAsymmetric()))
+            throw new InvalidOperationException("encoding.IsAsymmetric()");
+        OptimizedScalarQuantizer quantizer = new OptimizedScalarQuantizer(fieldInfo.GetVectorSimilarityFunction());
+        FloatVectorValues vectorValues = MergedFloatVectorValues(fieldInfo, mergeState);
+        int discretizedDims = encoding.GetDiscreteDimensions(vectorValues.Dimension());
+        byte[] indexQuantized = new byte[discretizedDims];
+        byte[] queryQuantized = new byte[discretizedDims];
+        byte[] indexPacked = encoding switch
+        {
+            UNSIGNED_BYTE or SEVEN_BIT => indexQuantized,
+            PACKED_NIBBLE or SINGLE_BIT_QUERY_NIBBLE or DIBIT_QUERY_NIBBLE => new byte[encoding.GetDocPackedLength(discretizedDims)]
+        };
+        byte[] queryPacked = new byte[encoding.GetQueryPackedLength(discretizedDims)];
+        byte[] bits = new byte[] { encoding.GetBits(), encoding.GetQueryBits() };
+        byte[][] destinations = new byte[][] { indexQuantized, queryQuantized };
+        string queryDataName = null;
+        try
+        {
+            using (Lucene.Store.IndexOutput queryData = segmentWriteState.directory.CreateTempOutput(segmentWriteState.segmentInfo.name, "queries", segmentWriteState.context))
+            {
+                queryDataName = queryData.GetName();
+                KnnVectorValues.DocIndexIterator iterator = vectorValues.GetEnumerator();
+                for (int docV = iterator.NextDoc(); docV != NO_MORE_DOCS; docV = iterator.NextDoc())
+                {
+                    OptimizedScalarQuantizer.QuantizationResult[] corrections = quantizer.MultiScalarQuantize(vectorValues.VectorValue(iterator.Index()), destinations, bits, centroid);
+                    // the index side, packed as QuantizedFloatVectorValues packs it
+                    PackIndexRecord(encoding, indexQuantized, indexPacked);
+                    vectorData.WriteBytes(indexPacked, indexPacked.Length);
+                    WriteCorrections(vectorData, corrections[0]);
+                    WriteQueryRecord(queryData, queryQuantized, queryPacked, corrections[1]);
+                    docsWithField.Add(docV);
+                }
+
+                CodecUtil.WriteFooter(queryData);
+            }
+        }
+        catch (Exception t)
+        {
+            if (queryDataName != null)
+            {
+                IOUtils.DeleteFilesSuppressingExceptions(t, segmentWriteState.directory, queryDataName);
+            }
+
+            throw;
+        }
+
+        return new PreparedQueryData(segmentWriteState.directory, segmentWriteState.context, fieldInfo, vectorScorer, queryDataName);
+    }
+
+    /// <summary>
+    /// Owns one field's temporary query-side records until its graph scorer takes them over.
+    /// </summary>
+    private sealed class PreparedQueryData : MergeScorerData
+    {
+        private readonly Lucene.Store.Directory directory;
+        private readonly IOContext context;
+        private readonly FieldInfo fieldInfo;
+        private readonly Lucene104ScalarQuantizedVectorScorer vectorScorer;
+        private readonly string fileName;
+        private bool spent;
+
+        internal PreparedQueryData(Lucene.Store.Directory directory, IOContext context, FieldInfo fieldInfo, Lucene104ScalarQuantizedVectorScorer vectorScorer, string fileName)
+        {
+            this.directory = directory;
+            this.context = context;
+            this.fieldInfo = fieldInfo;
+            this.vectorScorer = vectorScorer;
+            this.fileName = fileName;
+        }
+
+        public CloseableRandomVectorScorerSupplier ScorerSupplier(FlatVectorsReader mergedReader)
+        {
+            if (spent)
+            {
+                throw new InvalidOperationException("already consumed or closed: " + fileName);
+            }
+
+            spent = true;
+            bool handedOver = false;
+            try
+            {
+                QuantizedByteVectorValues indexVectors = mergedReader.UnwrapReaderForField(fieldInfo.name) is Lucene104ScalarQuantizedVectorsReader quantizedReader ? quantizedReader.GetQuantizedVectorValues(fieldInfo.name) : null;
+                if (indexVectors == null)
+                {
+                    // not this format's reader, even after unwrapping
+                    return null;
+                }
+
+                handedOver = true;
+                return Lucene104ScalarQuantizedVectorsReader.MergeScorerSupplier(fieldInfo, indexVectors, vectorScorer, directory, context, fileName);
+            }
+            finally
+            {
+                if (handedOver == false)
+                {
+                    IOUtils.DeleteFilesIgnoringExceptions(directory, fileName);
+                }
+            }
+        }
+
+        public void Dispose()
+        {
+            if (spent == false)
+            {
+                spent = true;
+                IOUtils.DeleteFilesIgnoringExceptions(directory, fileName);
+            }
+        }
     }
 
     internal static DocsWithFieldSet WriteVectorData(Lucene.Store.IndexOutput output, QuantizedByteVectorValues quantizedByteVectorValues)
@@ -295,48 +430,49 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
             // write vector
             byte[] binaryValue = quantizedByteVectorValues.VectorValue(iterator.Index());
             output.WriteBytes(binaryValue, binaryValue.Length);
-            OptimizedScalarQuantizer.QuantizationResult corrections = quantizedByteVectorValues.GetCorrectiveTerms(iterator.Index());
-            output.WriteInt(FloatUtils.FloatToIntBits(corrections.lowerInterval));
-            output.WriteInt(FloatUtils.FloatToIntBits(corrections.upperInterval));
-            output.WriteInt(FloatUtils.FloatToIntBits(corrections.additionalCorrection));
-            output.WriteInt(corrections.quantizedComponentSum);
+            WriteCorrections(output, quantizedByteVectorValues.GetCorrectiveTerms(iterator.Index()));
             docsWithField.Add(docV);
         }
 
         return docsWithField;
     }
 
-    internal static DocsWithFieldSet WriteBinarizedQueryData(QuantizedByteVectorValues quantizedByteVectorValues, ScalarEncoding encoding, Lucene.Store.IndexOutput binarizedQueryData, FloatVectorValues floatVectorValues, OptimizedScalarQuantizer binaryQuantizer)
+    /// <summary>
+    /// Packs a quantized index-side record from {@code scratch} into {@code dest}. {@link
+    /// ScalarEncoding#UNSIGNED_BYTE} and {@link ScalarEncoding#SEVEN_BIT} write the quantized bytes as
+    /// they are, so for them this is a copy, and callers that pass the same array for both save it.
+    /// </summary>
+    private static void PackIndexRecord(ScalarEncoding encoding, byte[] scratch, byte[] dest)
     {
-        if (encoding.IsAsymmetric() == false)
+        switch (encoding)
         {
-            throw new ArgumentException("encoding and queryEncoding must be different");
+            case PACKED_NIBBLE:
+                OffHeapScalarQuantizedVectorValues.PackNibbles(scratch, dest);
+                break;
+            case SINGLE_BIT_QUERY_NIBBLE:
+                OptimizedScalarQuantizer.PackAsBinary(scratch, dest);
+                break;
+            case DIBIT_QUERY_NIBBLE:
+                OptimizedScalarQuantizer.TransposeDibit(scratch, dest);
+                break;
+            case UNSIGNED_BYTE:
+            case SEVEN_BIT:
+                {
+                    if (dest != scratch)
+                    {
+                        Array.Copy(scratch, 0, dest, 0, scratch.Length);
+                    }
+                }
+
+                break;
         }
 
-        DocsWithFieldSet docsWithField = new DocsWithFieldSet();
-        int discretizedDims = encoding.GetDiscreteDimensions(floatVectorValues.Dimension());
-        byte[] quantizationScratch = new byte[discretizedDims];
-        byte[] toQuery = new byte[encoding.GetQueryPackedLength(discretizedDims)];
-        KnnVectorValues.DocIndexIterator iterator = floatVectorValues.GetEnumerator();
-        for (int docV = iterator.NextDoc(); docV != NO_MORE_DOCS; docV = iterator.NextDoc())
-        {
-            // write index vector
-            OptimizedScalarQuantizer.QuantizationResult r = binaryQuantizer.ScalarQuantize(floatVectorValues.VectorValue(iterator.Index()), quantizationScratch, encoding.GetQueryBits(), quantizedByteVectorValues.GetCentroid());
-            docsWithField.Add(docV);
-            // pack and store the 4bit query vector
-            TransposeHalfByte(quantizationScratch, toQuery);
-            binarizedQueryData.WriteBytes(toQuery, toQuery.Length);
-            binarizedQueryData.WriteInt(FloatUtils.FloatToIntBits(r.lowerInterval));
-            binarizedQueryData.WriteInt(FloatUtils.FloatToIntBits(r.upperInterval));
-            binarizedQueryData.WriteInt(FloatUtils.FloatToIntBits(r.additionalCorrection));
-            binarizedQueryData.WriteInt(r.quantizedComponentSum);
-        }
-
-        return docsWithField;
     }
 
     public override void Dispose()
     {
+        // Query-side records are deliberately not released here: this writer is closed before the
+        // caller can open the reader a merge scorer needs, so every handle it handed out is pending.
         IOUtils.Dispose(meta, vectorData, rawVectorDelegate);
     }
 
@@ -841,23 +977,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         private void Quantize(int ord)
         {
             corrections = quantizer.ScalarQuantize(values.VectorValue(ord), quantized, encoding.GetBits(), centroid);
-            switch (encoding)
-            {
-                case PACKED_NIBBLE:
-                    OffHeapScalarQuantizedVectorValues.PackNibbles(quantized, packed);
-                    break;
-                case SINGLE_BIT_QUERY_NIBBLE:
-                    OptimizedScalarQuantizer.PackAsBinary(quantized, packed);
-                    break;
-                case DIBIT_QUERY_NIBBLE:
-                    OptimizedScalarQuantizer.TransposeDibit(quantized, packed);
-                    break;
-                case UNSIGNED_BYTE:
-                case SEVEN_BIT:
-                {
-                }
-                    break;
-            }
+            PackIndexRecord(encoding, quantized, packed);
         }
 
         public override DocIndexIterator GetEnumerator()

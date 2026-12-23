@@ -2,6 +2,9 @@ using Lucene.Codecs.Hnsw;
 using Lucene.Codecs.Lucene99;
 using Lucene.Index;
 using static Lucene.Util.Quantization.QuantizedByteVectorValues;
+using Lucene.Store;
+using Lucene.Util.Quantization;
+using static Lucene.Util.Quantization.OptimizedScalarQuantizer;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -35,6 +38,30 @@ public class Lucene104ScalarQuantizedVectorsFormat : FlatVectorsFormat
     internal static readonly string META_EXTENSION = "vemq";
     internal static readonly string VECTOR_DATA_EXTENSION = "veq";
     internal static readonly int DIRECT_MONOTONIC_BLOCK_SHIFT = 16;
+
+    /// <summary>
+    /// Writes the corrective terms that follow a quantized record. Index-side records and query-side
+    /// records share this layout, so this is the one definition of it.
+    /// </summary>
+    internal static void WriteCorrections(Lucene.Store.IndexOutput output, OptimizedScalarQuantizer.QuantizationResult corrections)
+    {
+        output.WriteInt(FloatUtils.FloatToIntBits(corrections.lowerInterval));
+        output.WriteInt(FloatUtils.FloatToIntBits(corrections.upperInterval));
+        output.WriteInt(FloatUtils.FloatToIntBits(corrections.additionalCorrection));
+        output.WriteInt(corrections.quantizedComponentSum);
+    }
+
+    /// <summary>
+    /// Packs a quantized query-side record from {@code scratch} into {@code dest} and writes it with
+    /// its corrections. The writer and the reader produce query-side records through this method.
+    /// </summary>
+    internal static void WriteQueryRecord(Lucene.Store.IndexOutput @out, byte[] scratch, byte[] dest, QuantizationResult corrections)
+    {
+        OptimizedScalarQuantizer.TransposeHalfByte(scratch, dest);
+        @out.WriteBytes(dest, dest.Length);
+        WriteCorrections(@out, corrections);
+    }
+
     private static readonly FlatVectorsFormat rawVectorFormat = new Lucene99FlatVectorsFormat(FlatVectorScorerUtil.GetLucene99FlatVectorsScorer());
     private static readonly Lucene104ScalarQuantizedVectorScorer scorer = new Lucene104ScalarQuantizedVectorScorer(FlatVectorScorerUtil.GetLucene99FlatVectorsScorer());
     private readonly ScalarEncoding encoding;

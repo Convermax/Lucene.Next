@@ -12,6 +12,7 @@ using Lucene.Util.Hnsw;
 using static Lucene.Util.Hnsw.HnswGraph;
 using Lucene.Util.Packed;
 using Lucene.Util.Quantization;
+using static Lucene.Codecs.Hnsw.FlatVectorsWriter;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -50,6 +51,13 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
     private readonly int tinySegmentsThreshold;
     private readonly int version;
     private readonly IList<FieldWriter> fields = new List<FieldWriter>();
+
+    /// <summary>
+    /// Tracks prepared merge-scorer data so {@link #close()} can release handles that are never
+    /// consumed. Closing a consumed handle is a no-op.
+    /// </summary>
+    private readonly IList<MergeScorerData> preparedMergeScorers = new List<MergeScorerData>();
+
     private bool finished;
     public Lucene99HnswVectorsWriter(SegmentWriteState state, int M, int beamWidth, FlatVectorsFormat flatVectorsFormat, FlatVectorsWriter flatVectorWriter, int numMergeWorkers, TaskExecutor mergeExec) : this(state, M, beamWidth, flatVectorsFormat, flatVectorWriter, numMergeWorkers, mergeExec, HNSW_GRAPH_THRESHOLD, VERSION_CURRENT)
     {
@@ -333,7 +341,12 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
 
     public override IORunnable MergeOneField(FieldInfo fieldInfo, MergeState mergeState)
     {
-        flatVectorWriter.MergeOneFlatVectorField(fieldInfo, mergeState);
+        MergeScorerData mergeScorerData = flatVectorWriter.MergeOneFlatVectorFieldForMergeScorer(fieldInfo, mergeState, this.BuildsGraph);
+        if (mergeScorerData != null)
+        {
+            preparedMergeScorers.Add(mergeScorerData);
+        }
+
         return (() =>
         {
             // Bail out before the potentially heavy graph build if the merge was already aborted
@@ -347,22 +360,22 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
                 VectorEncoding.FLOAT16 => flatVectorsReader.GetFloat16VectorValues(fieldInfo.name),
                 VectorEncoding.FLOAT32 => flatVectorsReader.GetFloatVectorValues(fieldInfo.name)};
             int totalVectorCount = vectorValues == null ? 0 : vectorValues.Size();
-            if (totalVectorCount > 0 && ShouldCreateGraph(tinySegmentsThreshold, totalVectorCount))
+            if (BuildsGraph(totalVectorCount))
             {
-                if (flatVectorsReader is QuantizedVectorsReader quantizedVectorsReader && fieldInfo.GetVectorEncoding().Equals(VectorEncoding.FLOAT32))
+                CloseableRandomVectorScorerSupplier mergeScorer = MergeScorerSupplier(fieldInfo, mergeScorerData);
+                if (mergeScorer != null)
                 {
-                    CloseableRandomVectorScorerSupplier scorerSupplier = quantizedVectorsReader.GetRandomVectorScorerSupplierForMerge(fieldInfo, segmentWriteState);
                     try
                     {
-                        BuildAndWriteGraph(fieldInfo, mergeState, vectorValues, scorerSupplier, totalVectorCount);
+                        BuildAndWriteGraph(fieldInfo, mergeState, vectorValues, mergeScorer, totalVectorCount);
                     }
                     catch (Exception t)
                     {
-                        IOUtils.CloseWhileSuppressingExceptions(t, scorerSupplier);
+                        IOUtils.CloseWhileSuppressingExceptions(t, mergeScorer);
                         throw;
                     }
 
-                    IOUtils.Dispose(scorerSupplier);
+                    IOUtils.Dispose(mergeScorer);
                 }
                 else
                 {
@@ -375,6 +388,29 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
                 WriteMeta(fieldInfo, vectorIndex.GetFilePointer(), 0L, totalVectorCount, null, null);
             }
         });
+    }
+
+    /// <summary>
+    /// Returns the merge scorer the flat writer prepared, or the one the reader builds from the merged
+    /// vectors. Returns {@code null} if neither path supports the field.
+    /// </summary>
+    private CloseableRandomVectorScorerSupplier MergeScorerSupplier(FieldInfo fieldInfo, MergeScorerData prepared)
+    {
+        if (prepared != null)
+        {
+            CloseableRandomVectorScorerSupplier supplier = prepared.ScorerSupplier(flatVectorsReader);
+            if (supplier != null)
+            {
+                return supplier;
+            }
+        }
+
+        if (flatVectorsReader is QuantizedVectorsReader quantizedVectorsReader && fieldInfo.GetVectorEncoding().Equals(VectorEncoding.FLOAT32))
+        {
+            return quantizedVectorsReader.GetRandomVectorScorerSupplierForMerge(fieldInfo, segmentWriteState);
+        }
+
+        return null;
     }
 
     private void BuildAndWriteGraph(FieldInfo fieldInfo, MergeState mergeState, KnnVectorValues vectorValues, RandomVectorScorerSupplier scorerSupplier, int totalVectorCount)
@@ -565,13 +601,16 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
 
     public override void Dispose()
     {
+        // Release handles left by aborted merges, fields that built no graph after deletions, and
+        // fields skipped after another graph build failed.
+        IDisposable handles = WrapperUtils.Create(() => IOUtils.Dispose(preparedMergeScorers));
         if (flatWriterClosed)
         {
-            IOUtils.Dispose(meta, vectorIndex, flatVectorsReader);
+            IOUtils.Dispose(meta, vectorIndex, flatVectorsReader, handles);
         }
         else
         {
-            IOUtils.Dispose(meta, vectorIndex, flatVectorWriter, flatVectorsReader);
+            IOUtils.Dispose(meta, vectorIndex, flatVectorWriter, flatVectorsReader, handles);
         }
     }
 
@@ -586,6 +625,11 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
         }
 
         throw new ArgumentException("invalid distance function: " + func);
+    }
+
+    private bool BuildsGraph(int numVectors)
+    {
+        return numVectors > 0 && ShouldCreateGraph(tinySegmentsThreshold, numVectors);
     }
 
     private static bool ShouldCreateGraph(int k, int numNodes)

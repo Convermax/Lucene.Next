@@ -124,12 +124,12 @@ e2e9c7b05b7	2026-09-15	core	57	72	todo		Apply filter before scoring in MaxScoreB
 8ece74d1e21	2026-09-15	core	111	107	ported		Fix the COSINE merge scorer in Lucene104ScalarQuantizedVectorsReader (#16665)
 15f6f15cfc9	2026-09-16	core	0	12	ported		Modify `testMergeCosineWithNonUnitVectors` to avoid flat reader accessor (#16681)
 e26731b006e	2026-09-18	core	8	70	todo		Support two-phase filters in MaxScoreBulkScorer bitset path (#16520)
-cab6cfcb604	2026-09-18	core	852	941	todo		Implement data-blind scalar quantization (#16030)
+cab6cfcb604	2026-09-18	core	852	941	reverted	by c72bc6abf18	Implement data-blind scalar quantization (#16030)
 169cbffd12f	2026-09-21	core	594	835	ported		Allow single-valued updates for SortedNumericDocValues (#16581)
 0b346c5141e	2026-09-21	core	140	415	todo		Fix range query for NumericDocValues for float and double values (#16629)
-c80c9f53674	2026-09-23	core	555	1236	todo		Stop reading merged float vectors back to build the HNSW merge scorer (#16696)
+c80c9f53674	2026-09-23	core	555	1236	ported	as it stands after c72bc6abf18, without what that one took back	Stop reading merged float vectors back to build the HNSW merge scorer (#16696)
 c5fa32ce49f	2026-09-24	core	96	158	todo		Use intoBitSet to speed up ReqExclBulkScorer (#16669)
-c72bc6abf18	2026-09-25	core	852	1002	todo		"Revert ""Implement data-blind scalar quantization (#16030)"""
+c72bc6abf18	2026-09-25	core	852	1002	reverted	reverts cab6cfcb604	"Revert ""Implement data-blind scalar quantization (#16030)"""
 df6f71a3729	2026-09-25	analysis/common,core,queryparser,test-framework	24	81	todo		Go back to the official google-java-format distribution  (#16713)
 e357029271b	2026-09-25	codecs,core	44	0	todo		Make SimpleCodec return docvalues singletons (#16714)
 e64ae25dcd8	2026-09-27	analysis/common	588	354	ported		Add ThaiCharFilter, ThaiNormalizationFilter, and ThaiNormalizer (#16716) (#16717)

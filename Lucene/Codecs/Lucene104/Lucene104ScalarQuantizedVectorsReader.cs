@@ -449,21 +449,52 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
             throw;
         }
 
-        IndexInput quantizedScoreDataInput = segmentWriteState.directory.OpenInput(tempScoreQuantizedVectorName, segmentWriteState.context);
+        if (!(docsWithField.Cardinality() == vectorValues.Size()))
+            throw new InvalidOperationException("docsWithField.Cardinality()==vectorValues.Size()");
+        return MergeScorerSupplier(fieldInfo, vectorValues, vectorScorer, segmentWriteState.directory, segmentWriteState.context, tempScoreQuantizedVectorName);
+    }
+
+    /// <summary>
+    /// Builds a supplier that scores query-side records in {@code queryDataName} against the segment's
+    /// own {@code indexVectors}. The query records use the layout written by {@link
+    /// #writeBinarizedQueryData}.
+    ///
+    /// <p>This method takes ownership of the file. The returned supplier deletes it when closed, and
+    /// this method deletes it if supplier construction fails.
+    /// </summary>
+    internal static CloseableRandomVectorScorerSupplier MergeScorerSupplier(FieldInfo fieldInfo, QuantizedByteVectorValues indexVectors, Lucene104ScalarQuantizedVectorScorer vectorScorer, Lucene.Store.Directory directory, Lucene.Store.IOContext context, string queryDataName)
+    {
+        IndexInput queryData = null;
         try
         {
-            OffHeapScalarQuantizedVectorValues scoreVectorValues = new OffHeapScalarQuantizedVectorValues.DenseOffHeapVectorValues(true, fieldInfo.GetVectorDimension(), docsWithField.Cardinality(), vectorValues.GetCentroid(), vectorValues.GetCentroidDP(), quantizer, fi.scalarEncoding, fieldInfo.GetVectorSimilarityFunction(), vectorScorer, quantizedScoreDataInput);
-            RandomVectorScorerSupplier scorerSupplier = vectorScorer.GetRandomVectorScorerSupplier(fieldInfo.GetVectorSimilarityFunction(), scoreVectorValues, vectorValues);
-            string finalTempScoreQuantizedVectorName = tempScoreQuantizedVectorName;
-            return CloseableRandomVectorScorerSupplier.Create(scorerSupplier, vectorValues.Size(), WrapperUtils.Create(() =>
+            queryData = directory.OpenInput(queryDataName, context);
+            // Query-side and index-side data contain one record per field vector.
+            OffHeapScalarQuantizedVectorValues queryVectors = new OffHeapScalarQuantizedVectorValues.DenseOffHeapVectorValues(true, fieldInfo.GetVectorDimension(), indexVectors.Size(), indexVectors.GetCentroid(), indexVectors.GetCentroidDP(), new OptimizedScalarQuantizer(fieldInfo.GetVectorSimilarityFunction()), indexVectors.GetScalarEncoding(), fieldInfo.GetVectorSimilarityFunction(), vectorScorer, queryData);
+            RandomVectorScorerSupplier scorerSupplier = vectorScorer.GetRandomVectorScorerSupplier(fieldInfo.GetVectorSimilarityFunction(), queryVectors, indexVectors);
+            IndexInput queryDataInput = queryData;
+            return CloseableRandomVectorScorerSupplier.Create(scorerSupplier, indexVectors.Size(), WrapperUtils.Create(() =>
             {
-                IOUtils.Dispose(quantizedScoreDataInput);
-                IOUtils.DeleteFilesIgnoringExceptions(segmentWriteState.directory, finalTempScoreQuantizedVectorName);
+                try
+                {
+                    IOUtils.Dispose(queryDataInput);
+                }
+                finally
+                {
+                    IOUtils.DeleteFilesIgnoringExceptions(directory, queryDataName);
+                }
             }));
         }
         catch (Exception t)
         {
-            IOUtils.CloseWhileSuppressingExceptions(t, quantizedScoreDataInput);
+            try
+            {
+                IOUtils.CloseWhileSuppressingExceptions(t, queryData);
+            }
+            finally
+            {
+                IOUtils.DeleteFilesIgnoringExceptions(directory, queryDataName);
+            }
+
             throw;
         }
     }
@@ -485,13 +516,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
             // write index vector
             OptimizedScalarQuantizer.QuantizationResult r = binaryQuantizer.ScalarQuantize(floatVectorValues.VectorValue(iterator.Index()), quantizationScratch, encoding.GetQueryBits(), quantizedByteVectorValues.GetCentroid());
             docsWithField.Add(docV);
-            // pack and store the 4bit query vector
-            TransposeHalfByte(quantizationScratch, toQuery);
-            binarizedQueryData.WriteBytes(toQuery, toQuery.Length);
-            binarizedQueryData.WriteInt(FloatUtils.FloatToIntBits(r.lowerInterval));
-            binarizedQueryData.WriteInt(FloatUtils.FloatToIntBits(r.upperInterval));
-            binarizedQueryData.WriteInt(FloatUtils.FloatToIntBits(r.additionalCorrection));
-            binarizedQueryData.WriteInt(r.quantizedComponentSum);
+            WriteQueryRecord(binarizedQueryData, quantizationScratch, toQuery, r);
         }
 
         return docsWithField;

@@ -7,6 +7,9 @@ using static Lucene.Tests.Util.LuceneTestCase;
 using Lucene.Util;
 using Lucene.Codecs;
 using Lucene.Codecs.Lucene99;
+using Lucene.Codecs.Lucene104;
+using Lucene.Util.Quantization;
+using static Lucene.Util.Quantization.QuantizedByteVectorValues;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -86,6 +89,15 @@ public class TestHnswMergeAbort : LuceneTestCase
         }
     }
 
+    /// <summary>
+    /// Verifies that aborting an asymmetric scalar merge releases the query-side temporary file
+    /// prepared for its graph scorer.
+    /// </summary>
+    public virtual void TestRollbackDuringQuantizedMerge()
+    {
+        DoTestRollbackDuringMerge(true, new Lucene104HnswScalarQuantizedVectorsFormat(ScalarEncoding.SINGLE_BIT_QUERY_NIBBLE, 16, BEAM_WIDTH, 1, null, TINY_SEGMENTS_THRESHOLD), "build graph from " + LIVE_DOCS_AFTER_DELETES + " vectors");
+    }
+
     private void DoTestRollbackDuringMerge(bool withDeletes, KnnVectorsFormat format, string expectedBuildStart)
     {
         using (Lucene.Store.Directory dir = NewDirectory())
@@ -152,9 +164,19 @@ public class TestHnswMergeAbort : LuceneTestCase
                 }
             });
             merger.Start();
+            IList<string> midMerge = ListUtils.Of<string>();
             try
             {
                 AssertTrue("HNSW graph construction never started", buildStarted.Await(120, TimeUnit.SECONDS));
+                // Capture the handoff while the graph build is parked. If no tragedy is recorded, rollback
+                // can delete an unreferenced temporary file, so the final listing alone cannot prove
+                // cleanup. MockDirectoryWrapper also fails on close if the handoff remains open.
+                midMerge = TempFiles(dir);
+                if (format is Lucene104HnswScalarQuantizedVectorsFormat)
+                {
+                    AssertFalse("the quantized merge wrote no hand-off file for the abort to release", midMerge.IsEmpty());
+                }
+
                 w2.Rollback();
                 AssertTrue("merge thread was not released by the abort signal", releasedAfterAbort.Get());
                 lock (hnswMessages)
@@ -182,6 +204,8 @@ public class TestHnswMergeAbort : LuceneTestCase
                 merger.Join(TimeUnit.MINUTES.ToMillis(5));
                 AssertFalse("merge thread did not terminate", merger.IsAlive());
             }
+
+            AssertEquals("a temporary file outlived the aborted merge, which had " + midMerge + " mid-build", ListUtils.Of<string>(), TempFiles(dir));
         }
     }
 
@@ -226,5 +250,19 @@ public class TestHnswMergeAbort : LuceneTestCase
         public override void Dispose()
         {
         }
+    }
+
+    private static IList<string> TempFiles(Lucene.Store.Directory dir)
+    {
+        IList<string> temps = new List<string>();
+        foreach (string file in dir.ListAll())
+        {
+            if (file.EndsWith(".tmp"))
+            {
+                temps.Add(file);
+            }
+        }
+
+        return temps;
     }
 }

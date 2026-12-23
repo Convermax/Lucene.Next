@@ -276,6 +276,65 @@ public class TestOptimizedScalarQuantizer : LuceneTestCase
         }
     }
 
+    /// <summary>
+    /// Verifies that {@code multiScalarQuantize} matches independent {@code scalarQuantize} calls at
+    /// both bit widths. The merge path depends on byte-identical index-side and query-side records.
+    /// </summary>
+    public virtual void TestMultiScalarQuantizeMatchesScalarQuantize()
+    {
+        byte[][] bitPairs = new byte[][] { new byte[] { 1, 4 }, new byte[] { 2, 4 }, new byte[] { 4, 8 } };
+        for (int trial = 0; trial < 25; trial++)
+        {
+            int dims = RandomIntBetween(1, 1024);
+            float[] vector = new float[dims];
+            float[] centroid = new float[dims];
+            for (int i = 0; i < dims; ++i)
+            {
+                vector[i] = RandomFloat();
+                centroid[i] = RandomFloat();
+            }
+
+            foreach (VectorSimilarityFunction similarityFunction in Enum.GetValues<VectorSimilarityFunction>())
+            {
+                float[] scratch = new float[dims];
+                Array.Copy(vector, 0, scratch, 0, dims);
+                float[] centroidCopy = new float[dims];
+                Array.Copy(centroid, 0, centroidCopy, 0, dims);
+                if (similarityFunction == VectorSimilarityFunction.COSINE)
+                {
+                    VectorUtil.L2normalize(scratch);
+                    VectorUtil.L2normalize(centroidCopy);
+                }
+
+                OptimizedScalarQuantizer osq = new OptimizedScalarQuantizer(similarityFunction);
+                foreach (byte[] bits in bitPairs)
+                {
+                    byte[] multiLow = new byte[dims];
+                    byte[] multiHigh = new byte[dims];
+                    OptimizedScalarQuantizer.QuantizationResult[] multi = osq.MultiScalarQuantize(((float[]) scratch.Clone()), new byte[][] { multiLow, multiHigh }, bits, centroidCopy);
+                    byte[] singleLow = new byte[dims];
+                    byte[] singleHigh = new byte[dims];
+                    // each single-width call gets its own copy: both center the vector in place
+                    OptimizedScalarQuantizer.QuantizationResult low = osq.ScalarQuantize(((float[]) scratch.Clone()), singleLow, bits[0], centroidCopy);
+                    OptimizedScalarQuantizer.QuantizationResult high = osq.ScalarQuantize(((float[]) scratch.Clone()), singleHigh, bits[1], centroidCopy);
+                    string where = similarityFunction + " dims=" + dims + " bits=" + bits[0] + "/" + bits[1];
+                    AssertArrayEquals(where, singleLow, multiLow);
+                    AssertArrayEquals(where, singleHigh, multiHigh);
+                    AssertIdenticalResults(where, low, multi[0]);
+                    AssertIdenticalResults(where, high, multi[1]);
+                }
+            }
+        }
+    }
+
+    private static void AssertIdenticalResults(string where, OptimizedScalarQuantizer.QuantizationResult expected, OptimizedScalarQuantizer.QuantizationResult actual)
+    {
+        AssertEquals(where + " lowerInterval", FloatUtils.FloatToRawIntBits(expected.lowerInterval), FloatUtils.FloatToRawIntBits(actual.lowerInterval));
+        AssertEquals(where + " upperInterval", FloatUtils.FloatToRawIntBits(expected.upperInterval), FloatUtils.FloatToRawIntBits(actual.upperInterval));
+        AssertEquals(where + " additionalCorrection", FloatUtils.FloatToRawIntBits(expected.additionalCorrection), FloatUtils.FloatToRawIntBits(actual.additionalCorrection));
+        AssertEquals(where + " quantizedComponentSum", expected.quantizedComponentSum, actual.quantizedComponentSum);
+    }
+
     public virtual void TestUnpackBinary()
     {
         int dim = RandomIntBetween(1, 4096);
