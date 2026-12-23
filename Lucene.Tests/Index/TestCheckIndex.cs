@@ -270,4 +270,89 @@ public class TestCheckIndex : BaseTestCheckIndex
             }
         }
     }
+
+    public virtual void TestCorruptSegmentInfoNamesTheSegment()
+    {
+        foreach (string corruption in ListUtils.Of("delete-si", "truncate-si"))
+        {
+            using (MockDirectoryWrapper dir = NewMockDirectory())
+            {
+                // this test intentionally leaves a broken index behind
+                dir.SetCheckIndexOnClose(false);
+
+                Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE);
+                using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc))
+                {
+                    for (int seg = 0; seg < 2; seg++)
+                    {
+                        Lucene.Document.Document doc = new Lucene.Document.Document();
+                        doc.Add(new StringField("id", "d" + seg, Field.Store.NO));
+                        iw.AddDocument(doc);
+                        iw.Commit();
+                    }
+                }
+
+                // NOTE: relying on precise file naming, as testPriorBrokenCommitPoint above already does.
+                if (corruption.Equals("delete-si"))
+                {
+                    dir.DeleteFile("_1.si");
+                }
+                else
+                {
+                    Truncate(dir, "_1.si");
+                }
+
+                // Reading the commit point names the segment whose .si could not be read, and keeps the
+                // root cause: it is what names the file on disk.
+                CorruptSegmentInfoException e = ExpectThrows<CorruptSegmentInfoException>(typeof(CorruptSegmentInfoException), () => SegmentInfos.ReadCommit(dir, SegmentInfos.GetLastCommitSegmentsFileName(dir), 0));
+                AssertEquals(corruption, "_1", e.GetSegmentName());
+                // the root cause must be the codec's own failure, since that is what names the file on disk
+                Exception cause = e.GetCause();
+                AssertNotNull(corruption, cause);
+                if (corruption.Equals("delete-si"))
+                {
+                    AssertTrue(corruption + ": " + cause, cause is FileNotFoundException);
+                }
+                else
+                {
+                    AssertTrue(corruption + ": " + cause, cause is System.IO.IOException);
+                }
+
+                AssertTrue(corruption + ": " + cause, cause.ToString().Contains("_1.si"));
+
+                // ... and CheckIndex reports it rather than only that something was unreadable
+                MemoryStream @out = new MemoryStream();
+                using (CheckIndex checker = new CheckIndex(dir))
+                {
+                    checker.SetInfoStream(new System.IO.StreamWriter(@out, Encoding.UTF8).WithFlush(), false);
+                    CheckIndex.Status status = checker.DoCheckIndex();
+
+                    AssertFalse(corruption, status.clean);
+                    AssertTrue(corruption, status.missingSegments);
+                    AssertEquals(corruption, "_1", status.brokenSegmentName);
+                }
+
+                AssertTrue(Encoding.UTF8.GetString(@out.ToArray()), Encoding.UTF8.GetString(@out.ToArray()).Contains("could not read segment \"_1\""));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Rewrites {@code name} keeping only its first 70% of bytes.
+    /// </summary>
+    private static void Truncate(Lucene.Store.Directory dir, string name)
+    {
+        byte[] bytes;
+        using (IndexInput @in = dir.OpenInput(name, IOContext.READONCE))
+        {
+            bytes = new byte[(int)(@in.Length() * 0.7)];
+            @in.ReadBytes(bytes, 0, bytes.Length);
+        }
+
+        dir.DeleteFile(name);
+        using (Lucene.Store.IndexOutput @out = dir.CreateOutput(name, IOContext.DEFAULT))
+        {
+            @out.WriteBytes(bytes, bytes.Length);
+        }
+    }
 }

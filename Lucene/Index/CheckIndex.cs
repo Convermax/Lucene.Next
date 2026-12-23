@@ -61,6 +61,14 @@ public sealed class CheckIndex : IDisposable
         /// True if we were unable to locate and load the segments_N file.
         /// </summary>
         public bool missingSegments;
+
+        /// <summary>
+        /// Name of the segment whose {@code .si} file could not be read, when that is why {@link
+        /// #missingSegments} is set; null when the commit point itself could not be parsed far enough to
+        /// name a segment.
+        /// </summary>
+        public string brokenSegmentName;
+
         /// <summary>
         /// Name of latest segments_N file in the index.
         /// </summary>
@@ -758,14 +766,18 @@ public sealed class CheckIndex : IDisposable
                     throw IOUtils.RethrowAlways(t);
                 }
 
+                string which = isLastCommit ? "latest" : "old (not latest)";
+
                 string message;
-                if (isLastCommit)
+                if (t is CorruptSegmentInfoException corrupt)
                 {
-                    message = "ERROR: could not read latest commit point from segments file \"" + fileName + "\" in directory";
+                    // The commit point itself parsed far enough to name the segment, so say which one.
+                    result.brokenSegmentName = corrupt.GetSegmentName();
+                    message = "ERROR: could not read segment \"" + corrupt.GetSegmentName() + "\" referenced by the " + which + " commit point in segments file \"" + fileName + "\": its " + corrupt.GetSegmentName() + ".si is missing or corrupt";
                 }
                 else
                 {
-                    message = "ERROR: could not read old (not latest) commit point segments file \"" + fileName + "\" in directory";
+                    message = "ERROR: could not read " + which + " commit point from segments file \"" + fileName + "\" in directory";
                 }
 
                 Msg(infoStream, message);
@@ -1067,7 +1079,7 @@ public sealed class CheckIndex : IDisposable
         Lucene.Util.Version version = info.info.GetVersion();
         if (info.info.MaxDoc() <= 0)
         {
-            throw new CheckIndexException(" illegal number of documents: maxDoc=" + info.info.MaxDoc());
+            throw new CheckIndexException("illegal number of documents: maxDoc=" + info.info.MaxDoc());
         }
 
         int toLoseDocCount = info.info.MaxDoc();

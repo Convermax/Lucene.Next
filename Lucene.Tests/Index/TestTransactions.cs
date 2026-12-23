@@ -244,7 +244,11 @@ public class TestTransactions : LuceneTestCase
                     // can be rethrown as RuntimeException if it happens during a close listener
                     if (!e.GetMessage().Contains("on purpose"))
                     {
-                        throw;
+                        // Caught "on-purpose" IOException can be rethrown as CorruptSegmentInfoException
+                        if (e is CorruptSegmentInfoException == false)
+                        {
+                            throw;
+                        }
                     }
 
                     // release resources

@@ -353,7 +353,22 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             byte[] segmentID = new byte[StringHelper.ID_LENGTH];
             input.ReadBytes(segmentID, 0, segmentID.Length);
             Codec codec = ReadCodec(input);
-            Lucene.Index.SegmentInfo info = codec.SegmentInfoFormat().Read(directory, segName, segmentID, IOContext.READONCE);
+            Lucene.Index.SegmentInfo info;
+            try
+            {
+                info = codec.SegmentInfoFormat().Read(directory, segName, segmentID, IOContext.READONCE);
+            }
+            catch (Lucene.Util.ThreadInterruptedException)
+            {
+                throw;
+            }
+            catch (Exception e)
+            {
+                // Corruption in a .si file can surface as almost anything the codec's reader happens to do
+                // with the bad bytes, so catch broadly, but keep the root cause: it is what names the file.
+                throw new CorruptSegmentInfoException(segName, "segment info file: " + segName + ".si cannot be read - it may be missing or corrupt", input, e);
+            }
+
             info.SetCodec(codec);
             totalDocs += info.MaxDoc();
             long delGen = CodecUtil.ReadBELong(input);
