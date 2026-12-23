@@ -104,7 +104,7 @@ public sealed class Term : IComparable<Term>, IEquatable<object>, Accountable
             return decoder.GetString(termText.bytes, termText.offset, termText.length);
             //return decoder.Decode(Special.ByteBuffer.Wrap(termText.bytes, termText.offset, termText.length)).ToString();
         }
-        catch (CharacterCodingException _)
+        catch (DecoderFallbackException _)
         {
             return termText.ToString();
         }
