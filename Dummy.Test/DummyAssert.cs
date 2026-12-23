@@ -150,7 +150,10 @@ public class DummyAssert
 
     public static void AssertEquals<T>(string message, T a, T b)
     {
-        Assert.Equal(a, b);
+        if (a is System.Collections.IEnumerable and not string && !IsCollection(a))
+            Assert.True(Equals(a, b), $"{message}: {a} and {b}");
+        else
+            Assert.Equal(a, b);
     }
     public static void AssertEquals<T>(string message, ISet<T> a, ISet<T> b)
         where T : struct
@@ -205,10 +208,10 @@ public class DummyAssert
     }
 
     // JUnit asks equals(), so arrays differ unless they are the same one, and a query decides itself.
-    // xUnit compares whatever can be enumerated by its elements. Java's collections do that too.
+    // xUnit compares whatever can be enumerated by its elements, which is right for collections only.
     public static void AssertNotEquals<T>(string message, T a, T b)
     {
-        if (IsCollection(a))
+        if (IsCollection(a) && a is not Array)
             Assert.NotEqual(a, b);
         else
             Assert.False(Equals(a, b), $"{message}: {a}");
@@ -216,7 +219,7 @@ public class DummyAssert
 
     private static bool IsCollection(object value)
     {
-        return value?.GetType().Namespace?.StartsWith("System.Collections", StringComparison.Ordinal) == true;
+        return value != null && value.GetType().GetInterfaces().Any(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(ICollection<>));
     }
 
     public static void AssertArrayEquals<T>(T[] a, T[] b)
