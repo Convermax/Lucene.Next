@@ -1439,7 +1439,10 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
     public virtual void TestDeleteUnusedUpdatesFiles()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        // Asserts the dense-rewrite behavior of superseding a field's prior generation, so it disables
+        // the sparse incremental path, which intentionally retains prior overlays to layer them at read
+        // time.
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxDocValuesOverlays(0);
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new StringField("id", "d0", Field.Store.NO));

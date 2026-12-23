@@ -271,6 +271,11 @@ internal abstract class DocValuesFieldUpdates : Accountable
     protected readonly int maxDoc;
     protected PagedMutable docs;
     protected int size;
+    // true once any doc's value was reset (removed); such a buffer cannot take the sparse incremental
+    // path. Protected so
+    // subclasses that override reset() (e.g. NumericDocValuesFieldUpdates) can set it too.
+    protected bool anyReset;
+
     protected DocValuesFieldUpdates(int maxDoc, long delGen, string field, DocValuesType type)
     {
         this.maxDoc = maxDoc;
@@ -431,7 +436,19 @@ internal abstract class DocValuesFieldUpdates : Accountable
     {
         lock (this)
         {
+            anyReset = true;
             AddInternal(doc, HAS_NO_VALUE_MASK);
+        }
+    }
+
+    /// <summary>
+    /// Whether this buffer removed any doc's value (vs. only setting values).
+    /// </summary>
+    internal bool AnyReset()
+    {
+        lock (this)
+        {
+            return anyReset;
         }
     }
 

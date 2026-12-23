@@ -1025,7 +1025,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             config.GetFlushPolicy().Init(config);
             bufferedUpdatesStream = new BufferedUpdatesStream(infoStream);
             docWriter = new DocumentsWriter(flushNotifications, segmentInfos.GetIndexCreatedVersionMajor(), pendingNumDocs, enableTestPoints, this.NewSegmentName, config, directoryOrig, directory, globalFieldNumberMap);
-            readerPool = new ReaderPool(directory, directoryOrig, segmentInfos, globalFieldNumberMap, bufferedUpdatesStream.GetCompletedDelGen, infoStream, conf.GetSoftDeletesField(), reader);
+            readerPool = new ReaderPool(directory, directoryOrig, segmentInfos, globalFieldNumberMap, bufferedUpdatesStream.GetCompletedDelGen, infoStream, conf.GetSoftDeletesField(), reader, config);
             if (config.GetReaderPooling())
             {
                 readerPool.EnableReaderPooling();
@@ -3786,6 +3786,14 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         newInfo.SetFiles(info.info.Files());
         newInfoPerCommit.SetFieldInfosFiles(info.GetFieldInfosFiles());
         newInfoPerCommit.SetDocValuesUpdatesFiles(info.GetDocValuesUpdatesFiles());
+        // Carry over the incremental doc-values overlay generations (the copied update files keep their
+        // gen numbers).
+        foreach (KeyValuePair<int, long[]> e in info.GetDocValuesOverlays().EntrySet())
+        {
+            long[] packed = e.Value;
+            newInfoPerCommit.SetDocValuesOverlay(e.Key, packed[0], ArrayUtil.CopyOfSubArray(packed, 1, packed.Length));
+        }
+
         HashSet<string> copiedFiles = new HashSet<string>();
         try
         {

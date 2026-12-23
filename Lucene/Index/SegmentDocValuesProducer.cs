@@ -25,9 +25,20 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 internal class SegmentDocValuesProducer : DocValuesProducer
 {
-    internal readonly IntObjectHashMap<DocValuesProducer> dvProducersByField = new IntObjectHashMap<DocValuesProducer>();
+    // one entry per field: the producers for that field, newest generation first, authoritative base
+    // last
+    internal readonly IntObjectHashMap<DocValuesProducer[]> dvProducersByField = new IntObjectHashMap<DocValuesProducer[]>();
     internal readonly HashSet<DocValuesProducer> dvProducers = Collections.NewSetFromMap(new IdentityHashMap<DocValuesProducer, bool>());
     internal readonly LongArrayList dvGens = new LongArrayList();
+
+    private readonly SegmentCommitInfo si;
+    private readonly Lucene.Store.Directory dir;
+    private readonly FieldInfos coreInfos;
+    private readonly SegmentDocValues segDocValues;
+    // producers opened for this reader, keyed by generation, so each generation is opened (and
+    // ref-counted) once
+    private readonly LongObjectHashMap<DocValuesProducer> openedByGen = new LongObjectHashMap<DocValuesProducer>();
+
     /// <summary>
     /// Creates a new producer that handles updated docvalues fields
     /// </summary>
@@ -38,9 +49,12 @@ internal class SegmentDocValuesProducer : DocValuesProducer
     /// <param name = "segDocValues">producer map</param>
     internal SegmentDocValuesProducer(SegmentCommitInfo si, Lucene.Store.Directory dir, FieldInfos coreInfos, FieldInfos allInfos, SegmentDocValues segDocValues)
     {
+        this.si = si;
+        this.dir = dir;
+        this.coreInfos = coreInfos;
+        this.segDocValues = segDocValues;
         try
         {
-            DocValuesProducer baseProducer = null;
             foreach (FieldInfo fi in allInfos)
             {
                 if (fi.GetDocValuesType() == DocValuesType.NONE)
@@ -48,28 +62,24 @@ internal class SegmentDocValuesProducer : DocValuesProducer
                     continue;
                 }
 
+                long[] overlay = si.GetDocValuesOverlay(fi.number);
+                if (overlay != null)
+                {
+                    // incremental update: overlay the sparse delta generations over the base
+                    dvProducersByField.Put(fi.number, OpenOverlay(fi, overlay));
+                    continue;
+                }
+
                 long docValuesGen = fi.GetDocValuesGen();
                 if (docValuesGen == -1)
                 {
-                    if (baseProducer == null)
-                    {
-                        // the base producer gets the original fieldinfos it wrote
-                        baseProducer = segDocValues.GetDocValuesProducer(docValuesGen, si, dir, coreInfos);
-                        dvGens.Add(docValuesGen);
-                        dvProducers.Add(baseProducer);
-                    }
-
-                    dvProducersByField.Put(fi.number, baseProducer);
+                    // the base producer gets the original fieldinfos it wrote (shared across all base fields)
+                    dvProducersByField.Put(fi.number, new DocValuesProducer[] { GetProducer(-1, coreInfos) });
                 }
                 else
                 {
-                    if (!(!dvGens.Contains(docValuesGen)))
-                        throw new InvalidOperationException("!dvGens.Contains(docValuesGen)");
                     // otherwise, producer sees only the one fieldinfo it wrote
-                    DocValuesProducer dvp = segDocValues.GetDocValuesProducer(docValuesGen, si, dir, new FieldInfos(new FieldInfo[] { fi }));
-                    dvGens.Add(docValuesGen);
-                    dvProducers.Add(dvp);
-                    dvProducersByField.Put(fi.number, dvp);
+                    dvProducersByField.Put(fi.number, new DocValuesProducer[] { GetProducer(docValuesGen, new FieldInfos(new FieldInfo[] { fi })) });
                 }
             }
         }
@@ -88,52 +98,134 @@ internal class SegmentDocValuesProducer : DocValuesProducer
         }
     }
 
+    /// <summary>
+    /// Opens the producer for one generation, opening (and ref-counting) each generation at most once
+    /// per reader.
+    /// </summary>
+    private DocValuesProducer GetProducer(long gen, FieldInfos infos)
+    {
+        DocValuesProducer p = openedByGen.Get(gen);
+        if (p == null)
+        {
+            p = segDocValues.GetDocValuesProducer(gen, si, dir, infos);
+            openedByGen.Put(gen, p);
+            dvGens.Add(gen);
+            dvProducers.Add(p);
+        }
+
+        return p;
+    }
+
+    /// <summary>
+    /// Builds the ordered producer stack (newest delta first, base last) for an overlay field from its
+    /// {@code {baseGen, deltaGenNewestFirst...}} generations (see {@link
+    /// SegmentCommitInfo#getDocValuesOverlay}).
+    /// </summary>
+    private DocValuesProducer[] OpenOverlay(FieldInfo fi, long[] overlay)
+    {
+        long baseGen = overlay[0];
+        int numDeltas = overlay.Length - 1;
+        bool hasCoreBase = baseGen == -1 && coreInfos.FieldInfo(fi.name) != null;
+        DocValuesProducer[] producers = new DocValuesProducer[numDeltas + ((baseGen != -1 || hasCoreBase) ? 1 : 0)];
+        int i = 0;
+        for (int d = 1; d <= numDeltas; d++)
+        {
+            long gen = overlay[d];
+            producers[i++] = GetProducer(gen, new FieldInfos(new FieldInfo[] { WithGen(fi, gen) }));
+        }
+
+        if (baseGen == -1)
+        {
+            if (hasCoreBase)
+            {
+                producers[i] = GetProducer(-1, coreInfos);
+            }
+        }
+        else
+        {
+            producers[i] = GetProducer(baseGen, new FieldInfos(new FieldInfo[] { WithGen(fi, baseGen) }));
+        }
+
+        return producers;
+    }
+
+    /// <summary>
+    /// A copy of {@code fi} with its doc-values generation set to {@code gen}, so the codec reads the
+    /// right gen files.
+    /// </summary>
+    internal static FieldInfo WithGen(FieldInfo fi, long gen)
+    {
+        FieldInfo copy = new FieldInfo(fi.name, fi.number, fi.HasTermVectors(), fi.OmitsNorms(), fi.HasPayloads(), fi.GetIndexOptions(), fi.GetDocValuesType(), fi.DocValuesSkipIndexType(), gen, new Dictionary<string, string>(fi.Attributes()), fi.GetPointDimensionCount(), fi.GetPointIndexDimensionCount(), fi.GetPointNumBytes(), fi.GetVectorDimension(), fi.GetVectorEncoding(), fi.GetVectorSimilarityFunction(), fi.IsSoftDeletesField(), fi.IsParentField());
+        return copy;
+    }
+
     public override NumericDocValues GetNumeric(FieldInfo field)
     {
-        DocValuesProducer dvProducer = dvProducersByField[field.number];
-        if (!(dvProducer != null))
-            throw new InvalidOperationException("dvProducer!=null");
-        return dvProducer.GetNumeric(field);
+        DocValuesProducer[] producers = dvProducersByField[field.number];
+        if (!(producers != null))
+            throw new InvalidOperationException("producers!=null");
+        if (producers.Length == 1)
+        {
+            return producers[0].GetNumeric(field);
+        }
+
+        NumericDocValues[] layers = new NumericDocValues[producers.Length];
+        for (int i = 0; i < producers.Length; i++)
+        {
+            layers[i] = producers[i].GetNumeric(field);
+        }
+
+        return new OverlayNumericDocValues(layers);
     }
 
     public override BinaryDocValues GetBinary(FieldInfo field)
     {
-        DocValuesProducer dvProducer = dvProducersByField[field.number];
-        if (!(dvProducer != null))
-            throw new InvalidOperationException("dvProducer!=null");
-        return dvProducer.GetBinary(field);
+        DocValuesProducer[] producers = dvProducersByField[field.number];
+        if (!(producers != null))
+            throw new InvalidOperationException("producers!=null");
+        if (producers.Length == 1)
+        {
+            return producers[0].GetBinary(field);
+        }
+
+        BinaryDocValues[] layers = new BinaryDocValues[producers.Length];
+        for (int i = 0; i < producers.Length; i++)
+        {
+            layers[i] = producers[i].GetBinary(field);
+        }
+
+        return new OverlayBinaryDocValues(layers);
+    }
+
+    // sorted/sorted-set/sorted-numeric and skippers are never overlaid: only numeric/binary values
+    // can be updated in
+    // place, so these always have a single producer.
+    private DocValuesProducer Single(FieldInfo field)
+    {
+        DocValuesProducer[] producers = dvProducersByField.Get(field.number);
+        if (!(producers != null && producers.Length == 1))
+            throw new InvalidOperationException("field is not a single-generation field: " + field.name);
+        return producers[0];
     }
 
     public override SortedDocValues GetSorted(FieldInfo field)
     {
-        DocValuesProducer dvProducer = dvProducersByField[field.number];
-        if (!(dvProducer != null))
-            throw new InvalidOperationException("dvProducer!=null");
-        return dvProducer.GetSorted(field);
+        return Single(field).GetSorted(field);
     }
 
     public override SortedNumericDocValues GetSortedNumeric(FieldInfo field)
     {
-        DocValuesProducer dvProducer = dvProducersByField[field.number];
-        if (!(dvProducer != null))
-            throw new InvalidOperationException("dvProducer!=null");
-        return dvProducer.GetSortedNumeric(field);
+        return Single(field).GetSortedNumeric(field);
     }
 
     public override SortedSetDocValues GetSortedSet(FieldInfo field)
     {
-        DocValuesProducer dvProducer = dvProducersByField[field.number];
-        if (!(dvProducer != null))
-            throw new InvalidOperationException("dvProducer!=null");
-        return dvProducer.GetSortedSet(field);
+        return Single(field).GetSortedSet(field);
     }
 
     public override DocValuesSkipper GetSkipper(FieldInfo field)
     {
-        DocValuesProducer dvProducer = dvProducersByField[field.number];
-        if (!(dvProducer != null))
-            throw new InvalidOperationException("dvProducer!=null");
-        return dvProducer.GetSkipper(field);
+        return Single(field).GetSkipper(field);
     }
 
     public override void CheckIntegrity(MergePolicy.OneMerge merge)

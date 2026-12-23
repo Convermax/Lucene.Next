@@ -34,7 +34,13 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// The version that recorded SegmentCommitInfo IDs
     /// </summary>
     public static readonly int VERSION_86 = 10;
-    internal static readonly int VERSION_CURRENT = VERSION_86;
+
+    /// <summary>
+    /// The version that records per-field incremental doc-values overlay generations.
+    /// </summary>
+    public static readonly int VERSION_11_0 = 11;
+
+    internal static readonly int VERSION_CURRENT = VERSION_11_0;
     /// <summary>
     /// Name of the generation reference file name
     /// </summary>
@@ -413,6 +419,24 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             }
 
             siPerCommit.SetDocValuesUpdatesFiles(dvUpdateFiles);
+            if (format >= VERSION_11_0)
+            {
+                int numOverlayFields = CodecUtil.ReadBEInt(input);
+                for (int i = 0; i < numOverlayFields; i++)
+                {
+                    int fieldNumber = CodecUtil.ReadBEInt(input);
+                    long baseGen = CodecUtil.ReadBELong(input);
+                    int numDeltas = CodecUtil.ReadBEInt(input);
+                    long[] deltaGens = new long[numDeltas];
+                    for (int g = 0; g < numDeltas; g++)
+                    {
+                        deltaGens[g] = CodecUtil.ReadBELong(input);
+                    }
+
+                    siPerCommit.SetDocValuesOverlay(fieldNumber, baseGen, deltaGens);
+                }
+            }
+
             infos.Add(siPerCommit);
             Lucene.Util.Version segmentVersion = info.GetVersion();
             if (segmentVersion.OnOrAfter(infos.minSegmentLuceneVersion) == false)
@@ -621,6 +645,22 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             {
                 CodecUtil.WriteBEInt(@out, e.GetKey());
                 @out.WriteSetOfStrings(e.GetValue());
+            }
+            // Doc-values overlays, part of the format since VERSION_11_0 (which VERSION_CURRENT always
+            // is).
+            // field -> {baseGen, deltaGenNewestFirst...}; empty for segments without overlays.
+            IDictionary<int, long[]> overlays = siPerCommit.GetDocValuesOverlays();
+            CodecUtil.WriteBEInt(@out, overlays.Count);
+            foreach (KeyValuePair<int, long[]> e in overlays.EntrySet())
+            {
+                long[] packed = e.Value;
+                CodecUtil.WriteBEInt(@out, e.Key);
+                CodecUtil.WriteBELong(@out, packed[0]); // baseGen
+                CodecUtil.WriteBEInt(@out, packed.Length - 1); // number of delta generations
+                for (int g = 1; g < packed.Length; g++)
+                {
+                    CodecUtil.WriteBELong(@out, packed[g]);
+                }
             }
         }
 

@@ -28,6 +28,12 @@ using Lucene.Document;
 namespace Lucene.Index;
 internal sealed class ReadersAndUpdates
 {
+    private static readonly long[] EMPTY_GENS = new long[0];
+
+    // Fold the deltas back into a dense column once they cover at least this fraction of the segment,
+    // capping the read-time overlay depth. TODO: expose as a config option.
+    private static readonly double FOLD_TO_DENSE_COVERAGE_RATIO = 0.5;
+
     // Not final because we replace (clone) when we need to
     // change it and it's been shared:
     internal readonly SegmentCommitInfo info;
@@ -40,6 +46,9 @@ internal sealed class ReadersAndUpdates
     private readonly PendingDeletes pendingDeletes;
     // the major version this index was created with
     private readonly int indexCreatedVersionMajor;
+
+    private readonly LiveIndexWriterConfig config;
+
     // Indicates whether this segment is currently being merged. While a segment
     // is merging, all field updates are also registered in the
     // mergingDVUpdates map. Also, calls to writeFieldUpdates merge the
@@ -57,11 +66,12 @@ internal sealed class ReadersAndUpdates
     // Only set if there are doc values updates against this segment, and the index is sorted:
     internal Lucene.Index.Sorter.DocMap sortMap;
     internal readonly AtomicInt64 ramBytesUsed = new AtomicInt64();
-    internal ReadersAndUpdates(int indexCreatedVersionMajor, SegmentCommitInfo info, PendingDeletes pendingDeletes)
+    internal ReadersAndUpdates(int indexCreatedVersionMajor, SegmentCommitInfo info, PendingDeletes pendingDeletes, LiveIndexWriterConfig config)
     {
         this.info = info;
         this.pendingDeletes = pendingDeletes;
         this.indexCreatedVersionMajor = indexCreatedVersionMajor;
+        this.config = config;
     }
 
     /// <summary>
@@ -69,7 +79,7 @@ internal sealed class ReadersAndUpdates
     /// 
     /// <p>NOTE: steals incoming ref from reader.
     /// </summary>
-    internal ReadersAndUpdates(int indexCreatedVersionMajor, SegmentReader reader, PendingDeletes pendingDeletes) : this(indexCreatedVersionMajor, reader.GetOriginalSegmentInfo(), pendingDeletes)
+    internal ReadersAndUpdates(int indexCreatedVersionMajor, SegmentReader reader, PendingDeletes pendingDeletes, LiveIndexWriterConfig config) : this(indexCreatedVersionMajor, reader.GetOriginalSegmentInfo(), pendingDeletes, config)
     {
         this.reader = reader;
         pendingDeletes.OnNewReader(reader, info);
@@ -347,7 +357,7 @@ internal sealed class ReadersAndUpdates
         }
     }
 
-    private void HandleDVUpdates(FieldInfos infos, Lucene.Store.Directory dir, DocValuesFormat dvFormat, SegmentReader reader, Dictionary<int, ISet<string>> fieldFiles, long maxDelGen, InfoStream infoStream)
+    private void HandleDVUpdates(FieldInfos infos, Lucene.Store.Directory dir, DocValuesFormat dvFormat, SegmentReader reader, Dictionary<int, ISet<string>> fieldFiles, Dictionary<int, long[]> newOverlays, long maxDelGen, InfoStream infoStream)
     {
         lock (this)
         {
@@ -387,48 +397,130 @@ internal sealed class ReadersAndUpdates
                 FieldInfo fieldInfo = infos.FieldInfo(field);
                 if (!(fieldInfo != null))
                     throw new InvalidOperationException("fieldInfo!=null");
+                // The field's current overlay {baseGen, deltas...} (or null). baseGen is the recorded base
+                // once the field has deltas, otherwise the field's current column (-1 = core, or an earlier
+                // dense generation).
+                long[] existingOverlay = info.GetDocValuesOverlay(fieldInfo.number);
+                long baseGen = existingOverlay != null ? existingOverlay[0] : fieldInfo.GetDocValuesGen();
+                long[] priorGens = existingOverlay != null ? ArrayUtil.CopyOfSubArray(existingOverlay, 1, existingOverlay.Length) : EMPTY_GENS;
+                bool anyRemoval = false;
+                foreach (DocValuesFieldUpdates u in updatesToApply)
+                {
+                    if (u.AnyReset())
+                    {
+                        anyRemoval = true;
+                        break;
+                    }
+                }
+                // Set-only updates become a sparse delta generation overlaid at read time; a removal falls
+                // back to the dense
+                // rewrite. (Skip-indexed fields can't reach here: IndexWriter rejects doc-values updates on
+                // them.)
+                bool sparseDelta = config.GetMaxDocValuesOverlays() > 0 && anyRemoval == false;
+                // Past maxDocValuesOverlays, fold the prior deltas into this write as one sparse generation
+                // (base untouched) instead of appending another.
+                // TODO: folding all deltas each cycle rewrites the folded generation repeatedly; a
+                // size-tiered policy would help.
+                bool compact = sparseDelta && priorGens.Length >= config.GetMaxDocValuesOverlays();
+                IList<DocValuesProducer> deltaProducers = new List<DocValuesProducer>();
+                long deltaCoverage = 0; // sum of the delta generations' docs-with-value counts (>= distinct)
+                // Open the prior deltas to measure their coverage; a sparse fold keeps the base separate
+                // (the core column or an earlier dense generation) and merges only the deltas.
+                if (compact)
+                {
+                    try
+                    {
+                        foreach (long gen in priorGens)
+                        {
+                            FieldInfo fiGen = SegmentDocValuesProducer.WithGen(fieldInfo, gen);
+                            SegmentReadState srs = new SegmentReadState(info.info.dir, info.info, new FieldInfos(new FieldInfo[] { fiGen }), IOContext.DEFAULT, LongUtils.ToString(gen, Character.MaxRadix));
+                            DocValuesProducer p = dvFormat.FieldsProducer(srs);
+                            deltaProducers.Add(p);
+                            deltaCoverage += type == DocValuesType.BINARY ? p.GetBinary(fieldInfo).Cost() : p.GetNumeric(fieldInfo).Cost();
+                        }
+                    }
+                    catch (Exception t)
+                    {
+                        // The try-with-resources below owns the normal close; close here if opening a delta fails
+                        // first.
+                        IOUtils.CloseWhileHandlingException(deltaProducers);
+                        throw;
+                    }
+                }
+                // Fold into one dense column (reclaiming the base) once the deltas cover at least
+                // FOLD_TO_DENSE_COVERAGE_RATIO of the segment.
+                bool foldToDense = compact && deltaCoverage >= info.info.MaxDoc() * FOLD_TO_DENSE_COVERAGE_RATIO;
                 fieldInfo.SetDocValuesGen(nextDocValuesGen);
                 FieldInfos fieldInfos = new FieldInfos(new FieldInfo[] { fieldInfo });
                 // separately also track which files were created for this gen
                 TrackingDirectoryWrapper trackingDir = new TrackingDirectoryWrapper(dir);
                 SegmentWriteState state = new SegmentWriteState(null, trackingDir, info.info, fieldInfos, null, updatesContext, segmentSuffix);
-                DocValuesConsumer fieldsConsumer = dvFormat.FieldsConsumer(state);
                 try
                 {
-                    Func<FieldInfo, DocValuesFieldUpdates.Iterator> updateSupplier = ((info) =>
+                    DocValuesConsumer fieldsConsumer = dvFormat.FieldsConsumer(state);
+                    try
                     {
-                        if (info != fieldInfo)
+                        Func<FieldInfo, DocValuesFieldUpdates.Iterator> updateSupplier = ((info) =>
                         {
-                            throw new ArgumentException("expected field info for field: " + fieldInfo.name + " but got: " + info.name);
-                        }
+                            if (info != fieldInfo)
+                            {
+                                throw new ArgumentException("expected field info for field: " + fieldInfo.name + " but got: " + info.name);
+                            }
 
-                        DocValuesFieldUpdates.Iterator[] subs = new DocValuesFieldUpdates.Iterator[updatesToApply.Count];
-                        for (int i = 0; i < subs.Length; i++)
+                            DocValuesFieldUpdates.Iterator[] subs = new DocValuesFieldUpdates.Iterator[updatesToApply.Count];
+                            for (int i = 0; i < subs.Length; i++)
+                            {
+                                subs[i] = updatesToApply[i].GetEnumerator();
+                            }
+
+                            return DocValuesFieldUpdates.MergedIterator(subs);
+                        });
+                        pendingDeletes.OnDocValuesUpdate(fieldInfo, updateSupplier.Apply(fieldInfo));
+                        if (type == DocValuesType.BINARY)
                         {
-                            subs[i] = updatesToApply[i].GetEnumerator();
+                            fieldsConsumer.AddBinaryField(fieldInfo, new AnonymousEmptyDocValuesProducer(fieldInfo, sparseDelta, compact, foldToDense, deltaProducers, field, updateSupplier, reader));
                         }
+                        else
+                        {
+                            // write the numeric updates to a new gen'd docvalues file
+                            fieldsConsumer.AddNumericField(fieldInfo, new AnonymousEmptyDocValuesProducer1(fieldInfo, sparseDelta, compact, foldToDense, deltaProducers, updateSupplier, reader, field));
+                        }
+                    }
+                    catch (Exception t)
+                    {
+                        IOUtils.CloseWhileSuppressingExceptions(t, fieldsConsumer);
+                        throw;
+                    }
 
-                        return DocValuesFieldUpdates.MergedIterator(subs);
-                    });
-                    pendingDeletes.OnDocValuesUpdate(fieldInfo, updateSupplier.Apply(fieldInfo));
-                    if (type == DocValuesType.BINARY)
-                    {
-                        fieldsConsumer.AddBinaryField(fieldInfo, new AnonymousEmptyDocValuesProducer(fieldInfo, field, updateSupplier, reader));
-                    }
-                    else
-                    {
-                        // write the numeric updates to a new gen'd docvalues file
-                        fieldsConsumer.AddNumericField(fieldInfo, new AnonymousEmptyDocValuesProducer1(fieldInfo, updateSupplier, reader, field));
-                    }
+                    fieldsConsumer.Dispose();
                 }
-                catch (Exception t)
+                finally
                 {
-                    IOUtils.CloseWhileSuppressingExceptions(t, fieldsConsumer);
-                    throw;
+                    IOUtils.Dispose(deltaProducers);
                 }
-
-                fieldsConsumer.Dispose();
-
+                // Stage the field's overlay generations; writeFieldUpdates commits them to the commit info
+                // only if the whole batch succeeds, so a later field's failure (whose rollback deletes these
+                // gen files) never leaves info referencing them. Packed as {baseGen, deltas...}.
+                if (compact && foldToDense == false)
+                {
+                    // the single folded generation replaces the prior deltas (base kept)
+                    newOverlays.Put(fieldInfo.number, new long[] { baseGen, nextDocValuesGen });
+                }
+                else if (sparseDelta && compact == false)
+                {
+                    // prepend this generation to the field's overlay list (base unchanged; -1 = the core
+                    // column)
+                    long[] packed = new long[priorGens.Length + 2];
+                    packed[0] = baseGen;
+                    packed[1] = nextDocValuesGen;
+                    Array.Copy(priorGens, 0, packed, 2, priorGens.Length);
+                    newOverlays.Put(fieldInfo.number, packed);
+                }
+                else
+                {
+                    // a dense rewrite (removal or fold-to-dense) is a single column again: clear the overlay
+                    newOverlays.Put(fieldInfo.number, new long[] { -1 });
+                }
                 info.AdvanceDocValuesGen();
                 if (!(!fieldFiles.ContainsKey(fieldInfo.number)))
                     throw new InvalidOperationException("!fieldFiles.ContainsKey(fieldInfo.number)");
@@ -488,9 +580,17 @@ internal sealed class ReadersAndUpdates
         private Func<FieldInfo, DocValuesFieldUpdates.Iterator> updateSupplier;
         private SegmentReader reader;
 
-        public AnonymousEmptyDocValuesProducer(FieldInfo fieldInfo, string field, Func<FieldInfo, DocValuesFieldUpdates.Iterator> updateSupplier, SegmentReader reader)
+        private readonly bool sparseDelta;
+        private readonly bool compact;
+        private readonly bool foldToDense;
+        private readonly IList<DocValuesProducer> deltaProducers;
+        public AnonymousEmptyDocValuesProducer(FieldInfo fieldInfo, bool sparseDelta, bool compact, bool foldToDense, IList<DocValuesProducer> deltaProducers, string field, Func<FieldInfo, DocValuesFieldUpdates.Iterator> updateSupplier, SegmentReader reader)
         {
             this.fieldInfo = fieldInfo;
+            this.sparseDelta = sparseDelta;
+            this.compact = compact;
+            this.foldToDense = foldToDense;
+            this.deltaProducers = deltaProducers;
             this.field = field;
             this.updateSupplier = updateSupplier;
             this.reader = reader;
@@ -499,7 +599,17 @@ internal sealed class ReadersAndUpdates
         public override BinaryDocValues GetBinary(FieldInfo fieldInfoIn)
         {
             DocValuesFieldUpdates.Iterator iterator = updateSupplier.Apply(fieldInfo);
-            MergedDocValues<BinaryDocValues> mergedDocValues = new MergedDocValues<BinaryDocValues>(reader.GetBinaryDocValues(field), DocValuesFieldUpdates.Iterator.AsBinaryDocValues(iterator), iterator);
+            if (sparseDelta && compact == false)
+            {
+                // write only the updated docs; unchanged docs come from the base at read time
+                return DocValuesFieldUpdates.Iterator.AsBinaryDocValues(iterator);
+            }
+
+            // sparse fold merges the prior deltas (stays sparse); a dense rewrite (removal or
+            // fold-to-dense)
+            // merges the base column
+            BinaryDocValues onDisk = compact && foldToDense == false ? OverlayBinary(deltaProducers, fieldInfo) : reader.GetBinaryDocValues(field);
+            MergedDocValues<BinaryDocValues> mergedDocValues = new MergedDocValues<BinaryDocValues>(onDisk, DocValuesFieldUpdates.Iterator.AsBinaryDocValues(iterator), iterator);
             // Merge sort of the original doc values with updated doc values:
             return new AnonymousBinaryDocValues(mergedDocValues);
         }
@@ -556,9 +666,17 @@ internal sealed class ReadersAndUpdates
         private readonly SegmentReader reader;
         private readonly string field;
 
-        public AnonymousEmptyDocValuesProducer1(FieldInfo fieldInfo, Func<FieldInfo, DocValuesFieldUpdates.Iterator> updateSupplier, SegmentReader reader, string field)
+        private readonly bool sparseDelta;
+        private readonly bool compact;
+        private readonly bool foldToDense;
+        private readonly IList<DocValuesProducer> deltaProducers;
+        public AnonymousEmptyDocValuesProducer1(FieldInfo fieldInfo, bool sparseDelta, bool compact, bool foldToDense, IList<DocValuesProducer> deltaProducers, Func<FieldInfo, DocValuesFieldUpdates.Iterator> updateSupplier, SegmentReader reader, string field)
         {
             this.fieldInfo = fieldInfo;
+            this.sparseDelta = sparseDelta;
+            this.compact = compact;
+            this.foldToDense = foldToDense;
+            this.deltaProducers = deltaProducers;
             this.updateSupplier = updateSupplier;
             this.reader = reader;
             this.field = field;
@@ -567,10 +685,46 @@ internal sealed class ReadersAndUpdates
         public override NumericDocValues GetNumeric(FieldInfo fieldInfoIn)
         {
             DocValuesFieldUpdates.Iterator iterator = updateSupplier.Apply(fieldInfo);
-            MergedDocValues<NumericDocValues> mergedDocValues = new MergedDocValues<NumericDocValues>(reader.GetNumericDocValues(field), DocValuesFieldUpdates.Iterator.AsNumericDocValues(iterator), iterator);
+            if (sparseDelta && compact == false)
+            {
+                // write only the updated docs; unchanged docs come from the base at read time
+                return DocValuesFieldUpdates.Iterator.AsNumericDocValues(iterator);
+            }
+
+            // sparse fold merges the prior deltas (stays sparse); a dense rewrite (removal or
+            // fold-to-dense)
+            // merges the base column
+            NumericDocValues onDisk = compact && foldToDense == false ? OverlayNumeric(deltaProducers, fieldInfo) : reader.GetNumericDocValues(field);
+            MergedDocValues<NumericDocValues> mergedDocValues = new MergedDocValues<NumericDocValues>(onDisk, DocValuesFieldUpdates.Iterator.AsNumericDocValues(iterator), iterator);
             // Merge sort of the original doc values with updated doc values:
             return new AnonymousNumericDocValues(mergedDocValues);
         }
+    }
+
+    /// <summary>
+    /// Fresh overlay (newest generation first) over the given delta producers, used to fold deltas
+    /// during compaction.
+    /// </summary>
+    private static NumericDocValues OverlayNumeric(IList<DocValuesProducer> producers, FieldInfo fieldInfo)
+    {
+        NumericDocValues[] layers = new NumericDocValues[producers.Count];
+        for (int i = 0; i < layers.Length; i++)
+        {
+            layers[i] = producers[i].GetNumeric(fieldInfo);
+        }
+
+        return new OverlayNumericDocValues(layers);
+    }
+
+    private static BinaryDocValues OverlayBinary(IList<DocValuesProducer> producers, FieldInfo fieldInfo)
+    {
+        BinaryDocValues[] layers = new BinaryDocValues[producers.Count];
+        for (int i = 0; i < layers.Length; i++)
+        {
+            layers[i] = producers[i].GetBinary(fieldInfo);
+        }
+
+        return new OverlayBinaryDocValues(layers);
     }
 
     /// <summary>
@@ -759,6 +913,9 @@ internal sealed class ReadersAndUpdates
         {
             long startTimeNS = DummySystem.NanoTime();
             Dictionary<int, ISet<string>> newDVFiles = new Dictionary<int, ISet<string>>();
+            // Overlay generations staged per field (committed to info only if the whole write succeeds); it
+            // also drives file retention: a field keeps the files of the generations it still references.
+            Dictionary<int, long[]> newOverlays = new Dictionary<int, long[]>();
             HashSet<string> fieldInfosFiles = null;
             FieldInfos fieldInfos = null;
             bool any = false;
@@ -840,7 +997,7 @@ internal sealed class ReadersAndUpdates
 
                     fieldInfos = new FieldInfos(byName.Values().ToArray());
                     DocValuesFormat docValuesFormat = codec.DocValuesFormat();
-                    HandleDVUpdates(fieldInfos, trackingDir, docValuesFormat, reader, newDVFiles, maxDelGen, infoStream);
+                    HandleDVUpdates(fieldInfos, trackingDir, docValuesFormat, reader, newDVFiles, newOverlays, maxDelGen, infoStream);
                     fieldInfosFiles = WriteFieldInfosGen(fieldInfos, trackingDir, codec.FieldInfosFormat());
                 }
                 finally
@@ -918,21 +1075,48 @@ internal sealed class ReadersAndUpdates
             if (!(fieldInfosFiles != null))
                 throw new InvalidOperationException("fieldInfosFiles!=null");
             info.SetFieldInfosFiles(fieldInfosFiles);
-            // update the doc-values updates files. the files map each field to its set
-            // of files, hence we copy from the existing map all fields w/ updates that
-            // were not updated in this session, and add new mappings for fields that
-            // were updated now.
+            // A field's live update files are those of the generations its overlay still references (the
+            // core column, baseGen -1, lives in the segment's own files). Carry over untouched fields; for
+            // the rest keep this session's files plus prior files whose generation is still referenced.
             if (!(newDVFiles.IsEmpty() == false))
                 throw new InvalidOperationException("newDVFiles.IsEmpty()==false");
             foreach (var e in info.GetDocValuesUpdatesFiles().EntrySet())
             {
+                int field = e.Key;
                 if (newDVFiles.ContainsKey(e.GetKey()) == false)
                 {
                     newDVFiles.Put(e.GetKey(), e.GetValue());
+                    continue;
                 }
+
+                long[] overlay = newOverlays[field]; // {baseGen, deltas...}, or {-1} when cleared
+                HashSet<string> live = new HashSet<string>(newDVFiles[field]);
+                foreach (string f in e.Value)
+                {
+                    long gen = IndexFileNames.ParseGeneration(f);
+                    foreach (long liveGen in overlay)
+                    {
+                        if (liveGen != -1 && liveGen == gen)
+                        {
+                            live.Add(f);
+                            break;
+                        }
+                    }
+                }
+
+                newDVFiles.Put(field, live);
             }
 
             info.SetDocValuesUpdatesFiles(newDVFiles);
+
+            // Commit the staged overlay generations now that the write and file bookkeeping succeeded, and
+            // before reopening the reader below so it reflects them.
+            foreach (KeyValuePair<int, long[]> e in newOverlays.EntrySet())
+            {
+                long[] packed = e.Value;
+                info.SetDocValuesOverlay(e.Key, packed[0], ArrayUtil.CopyOfSubArray(packed, 1, packed.Length));
+            }
+
             // if there is a reader open, reopen it to reflect the updates
             if (reader != null)
             {

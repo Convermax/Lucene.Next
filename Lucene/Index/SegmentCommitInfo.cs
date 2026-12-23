@@ -53,6 +53,12 @@ public class SegmentCommitInfo
     private long nextWriteDocValuesGen;
     // Track the per-field DocValues update files
     private readonly Dictionary<int, ISet<string>> dvUpdatesFiles = new Dictionary<int, ISet<string>>();
+
+    // Per-field sparse doc-values overlay: field number -> {baseGen, deltaGenNewestFirst...}, where a
+    // baseGen of -1 is a sentinel for the core column. Absent for a field using the classic
+    // single-generation column.
+    private readonly Dictionary<int, long[]> dvOverlays = new Dictionary<int, long[]>();
+
     // TODO should we add .files() to FieldInfosFormat, like we have on
     // LiveDocsFormat?
     // track the fieldInfos update files
@@ -114,6 +120,52 @@ public class SegmentCommitInfo
 
             this.dvUpdatesFiles.Put(kv.GetKey(), set);
         }
+    }
+
+    /// <summary>
+    /// Per-field incremental doc-values overlay, as {@code field number -> {baseGen,
+    /// deltaGenNewestFirst...}}. Empty for segments whose doc-values fields all use the classic
+    /// single-generation column.
+    /// </summary>
+    /// <remarks>@lucene.internal</remarks>
+    public virtual IDictionary<int, long[]> GetDocValuesOverlays()
+    {
+        return Collections.UnmodifiableMap(dvOverlays);
+    }
+
+    /// <summary>
+    /// The {@code {baseGen, deltaGenNewestFirst...}} overlay for a field, or {@code null} if it has
+    /// none.
+    /// </summary>
+    internal virtual long[] GetDocValuesOverlay(int fieldNumber)
+    {
+        return dvOverlays.GetValueOrDefault(fieldNumber);
+    }
+
+    /// <summary>
+    /// Records the sparse doc-values overlay generations for a field (newest delta first, over {@code
+    /// baseGen}), or clears it when {@code deltaGensNewestFirst} is empty.
+    /// </summary>
+    internal virtual void SetDocValuesOverlay(int fieldNumber, long baseGen, long[] deltaGensNewestFirst)
+    {
+        if (deltaGensNewestFirst.Length == 0)
+        {
+            dvOverlays.Remove(fieldNumber);
+            return;
+        }
+
+        long[] packed = new long[deltaGensNewestFirst.Length + 1];
+        packed[0] = baseGen;
+        Array.Copy(deltaGensNewestFirst, 0, packed, 1, deltaGensNewestFirst.Length);
+        dvOverlays.Put(fieldNumber, packed);
+    }
+
+    /// <summary>
+    /// True if any field in this commit carries a sparse doc-values overlay.
+    /// </summary>
+    public virtual bool HasDocValuesOverlays()
+    {
+        return dvOverlays.IsEmpty() == false;
     }
 
     /// <summary>
@@ -473,6 +525,11 @@ public class SegmentCommitInfo
         foreach (var e in dvUpdatesFiles.EntrySet())
         {
             other.dvUpdatesFiles.Put(e.GetKey(), new HashSet<string>(e.GetValue()));
+        }
+
+        foreach (KeyValuePair<int, long[]> e in dvOverlays.EntrySet())
+        {
+            other.dvOverlays.Put(e.Key, (long[])e.Value.Clone());
         }
 
         other.fieldInfosFiles.AddAll(fieldInfosFiles);

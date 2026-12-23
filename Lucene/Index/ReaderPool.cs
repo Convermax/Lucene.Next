@@ -32,6 +32,7 @@ internal sealed class ReaderPool : IDisposable
     private readonly InfoStream infoStream;
     private readonly SegmentInfos segmentInfos;
     private readonly string softDeletesField;
+    private readonly LiveIndexWriterConfig config;
     // This is a "write once" variable (like the organic dye
     // on a DVD-R that may or may not be heated by a laser and
     // then cooled to permanently record the event): it's
@@ -46,7 +47,7 @@ internal sealed class ReaderPool : IDisposable
     // to be needed and reused ie if IndexWriter#getReader is called.
     private volatile bool poolReaders;
     private readonly AtomicBoolean closed = new AtomicBoolean(false);
-    internal ReaderPool(Lucene.Store.Directory directory, Lucene.Store.Directory originalDirectory, SegmentInfos segmentInfos, FieldInfos.FieldNumbers fieldNumbers, LongSupplier completedDelGenSupplier, InfoStream infoStream, string softDeletesField, StandardDirectoryReader reader)
+    internal ReaderPool(Lucene.Store.Directory directory, Lucene.Store.Directory originalDirectory, SegmentInfos segmentInfos, FieldInfos.FieldNumbers fieldNumbers, LongSupplier completedDelGenSupplier, InfoStream infoStream, string softDeletesField, StandardDirectoryReader reader, LiveIndexWriterConfig config)
     {
         this.directory = directory;
         this.originalDirectory = originalDirectory;
@@ -55,6 +56,7 @@ internal sealed class ReaderPool : IDisposable
         this.completedDelGenSupplier = completedDelGenSupplier;
         this.infoStream = infoStream;
         this.softDeletesField = softDeletesField;
+        this.config = config;
         if (reader != null)
         {
             // Pre-enroll all segment readers into the reader pool; this is necessary so
@@ -68,7 +70,7 @@ internal sealed class ReaderPool : IDisposable
                 LeafReaderContext leaf = leaves[i];
                 SegmentReader segReader = (SegmentReader)(leaf.Reader());
                 SegmentReader newReader = new SegmentReader(segmentInfos.Info(i), segReader, segReader.GetLiveDocs(), segReader.GetHardLiveDocs(), segReader.NumDocs(), true);
-                readerMap.Put(newReader.GetOriginalSegmentInfo(), new ReadersAndUpdates(segmentInfos.GetIndexCreatedVersionMajor(), newReader, NewPendingDeletes(newReader, newReader.GetOriginalSegmentInfo())));
+                readerMap.Put(newReader.GetOriginalSegmentInfo(), new ReadersAndUpdates(segmentInfos.GetIndexCreatedVersionMajor(), newReader, NewPendingDeletes(newReader, newReader.GetOriginalSegmentInfo()), config));
             }
         }
     }
@@ -455,7 +457,7 @@ internal sealed class ReaderPool : IDisposable
                     return null;
                 }
 
-                rld = new ReadersAndUpdates(segmentInfos.GetIndexCreatedVersionMajor(), info, NewPendingDeletes(info));
+                rld = new ReadersAndUpdates(segmentInfos.GetIndexCreatedVersionMajor(), info, NewPendingDeletes(info), config);
                 // Steal initial reference:
                 readerMap.Put(info, rld);
             }

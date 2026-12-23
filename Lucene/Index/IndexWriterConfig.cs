@@ -93,6 +93,14 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// MergePolicy} that implements {@link MergePolicy#findFullFlushMerges}).
     /// </summary>
     public static readonly long DEFAULT_MAX_FULL_FLUSH_MERGE_WAIT_MILLIS = 500;
+
+    /// <summary>
+    /// Default maximum number of sparse doc-values overlays a field keeps before they are folded into
+    /// one: {@code 16}. {@code 0} disables the feature (classic full-column rewrite); higher values
+    /// lower write amplification but keep more overlays (hence more files) live to merge at read time.
+    /// </summary>
+    public static readonly int DEFAULT_MAX_DOC_VALUES_OVERLAYS = 16;
+
     // indicates whether this config instance is already attached to a writer.
     // not final so that it can be cloned properly.
     private SetOnce<Lucene.Index.IndexWriter> writer = new SetOnce<Lucene.Index.IndexWriter>();
@@ -321,6 +329,30 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     public override bool GetReaderPooling()
     {
         return readerPooling;
+    }
+
+    /// <summary>
+    /// Sets the maximum number of sparse doc-values overlays a field may accumulate before they are
+    /// folded into a single overlay, which also enables or disables the feature. When enabled, a
+    /// doc-values update that only sets values (no removals) is written as a sparse "delta" holding
+    /// just the updated documents and overlaid on the existing column at read time, rather than
+    /// rewriting the whole column. This trades some read cost for much lower write amplification on
+    /// frequently updated fields. Pass {@code 0} to disable the feature and keep the classic
+    /// full-column rewrite; any value {@code > 0} enables it, keeping up to that many overlays before
+    /// a fold. Enabled by default (see {@link #DEFAULT_MAX_DOC_VALUES_OVERLAYS}).
+    ///
+    /// <p>Only takes effect when IndexWriter is first created.
+    /// </summary>
+    /// <remarks>@lucene.experimental</remarks>
+    public Lucene.Index.IndexWriterConfig SetMaxDocValuesOverlays(int maxDocValuesOverlays)
+    {
+        if (maxDocValuesOverlays < 0)
+        {
+            throw new ArgumentException("maxDocValuesOverlays must be >= 0; got " + maxDocValuesOverlays);
+        }
+
+        this.maxDocValuesOverlays = maxDocValuesOverlays;
+        return this;
     }
 
     /// <summary>

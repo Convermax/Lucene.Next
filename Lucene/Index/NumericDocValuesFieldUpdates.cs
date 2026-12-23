@@ -160,6 +160,7 @@ internal sealed class NumericDocValuesFieldUpdates : DocValuesFieldUpdates
         {
             lock (this)
             {
+                anyReset = true;
                 bitSet.Set(doc);
                 this.hasAtLeastOneValue = true;
                 if (hasNoValue == null)

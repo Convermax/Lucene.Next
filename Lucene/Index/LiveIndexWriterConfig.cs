@@ -92,6 +92,12 @@ public class LiveIndexWriterConfig
     /// </summary>
     protected bool commitOnClose = IndexWriterConfig.DEFAULT_COMMIT_ON_CLOSE;
     /// <summary>
+    /// Maximum number of sparse doc-values overlays a field keeps before they are folded into one;
+    /// {@code 0} disables the feature. See {@link IndexWriterConfig#setMaxDocValuesOverlays}.
+    /// </summary>
+    protected int maxDocValuesOverlays;
+
+    /// <summary>
     /// The sort order to use to write merged segments.
     /// </summary>
     protected Sort indexSort = null;
@@ -147,6 +153,7 @@ public class LiveIndexWriterConfig
         mergePolicy = new TieredMergePolicy();
         flushPolicy = new FlushByRamOrCountsPolicy();
         readerPooling = IndexWriterConfig.DEFAULT_READER_POOLING;
+        maxDocValuesOverlays = IndexWriterConfig.DEFAULT_MAX_DOC_VALUES_OVERLAYS;
         perThreadHardLimitMB = IndexWriterConfig.DEFAULT_RAM_PER_THREAD_HARD_LIMIT_MB;
         Interlocked.Exchange(ref maxFullFlushMergeWaitMillis, IndexWriterConfig.DEFAULT_MAX_FULL_FLUSH_MERGE_WAIT_MILLIS);
         eventListener = IndexWriterEventListener.NO_OP_LISTENER;
@@ -435,6 +442,16 @@ public class LiveIndexWriterConfig
     }
 
     /// <summary>
+    /// Returns the maximum number of sparse doc-values overlays a field keeps before they are folded
+    /// into one, or {@code 0} if the feature is disabled.
+    /// </summary>
+    /// <remarks>@lucene.experimental</remarks>
+    public virtual int GetMaxDocValuesOverlays()
+    {
+        return maxDocValuesOverlays;
+    }
+
+    /// <summary>
     /// Returns <code>true</code> if {@link IndexWriter#close()} should first commit before closing.
     /// </summary>
     public virtual bool GetCommitOnClose()
@@ -549,6 +566,7 @@ public class LiveIndexWriterConfig
         sb.Append("readerPooling=").Append(JavaText.Format(GetReaderPooling())).Append("\n");
         sb.Append("perThreadHardLimitMB=").Append(GetRAMPerThreadHardLimitMB()).Append("\n");
         sb.Append("useCompoundFile=").Append(JavaText.Format(GetUseCompoundFile())).Append("\n");
+        sb.Append("maxDocValuesOverlays=").Append(GetMaxDocValuesOverlays()).Append("\n");
         sb.Append("commitOnClose=").Append(JavaText.Format(GetCommitOnClose())).Append("\n");
         sb.Append("indexSort=").Append(GetIndexSort()).Append("\n");
         sb.Append("checkPendingFlushOnUpdate=").Append(JavaText.Format(IsCheckPendingFlushOnUpdate())).Append("\n");
