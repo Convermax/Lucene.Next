@@ -822,7 +822,7 @@ public sealed class Automata
     private static int[] ToCaseInsensitiveChar(int codepoint)
     {
         IntArrayList list = new IntArrayList();
-        CaseFolding.Expand(codepoint, ((int variant) =>
+        CaseExpansion.Expand(codepoint, ((int variant) =>
         {
             list.Add(variant);
         }));

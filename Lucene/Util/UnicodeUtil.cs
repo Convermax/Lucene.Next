@@ -694,4 +694,12 @@ public sealed class UnicodeUtil
     {
         return UTF8toUTF16(bytesRef.bytes, bytesRef.offset, bytesRef.length, chars);
     }
+
+    /// <summary>
+    /// Returns the Unicode simple case folding of {@code codepoint}.
+    /// </summary>
+    public static int FoldCase(int codepoint)
+    {
+        return SimpleCaseFolding.Fold(codepoint);
+    }
 }

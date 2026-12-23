@@ -472,7 +472,7 @@ public class RegExp
     private int[] ToCaseInsensitiveChar(int codepoint)
     {
         IntArrayList list = new IntArrayList();
-        CaseFolding.Expand(codepoint, ((int variant) =>
+        CaseExpansion.Expand(codepoint, ((int variant) =>
         {
             list.Add(variant);
         }));
@@ -497,7 +497,7 @@ public class RegExp
         // iterate over range, adding codepoint and any alternatives as transitions
         for (int i = start; i <= end; i++)
         {
-            CaseFolding.Expand(i, ((int ch) =>
+            CaseExpansion.Expand(i, ((int ch) =>
             {
                 scratch.AddTransition(state, state, ch);
             }));

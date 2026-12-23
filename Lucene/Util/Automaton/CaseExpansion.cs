@@ -21,9 +21,9 @@ using Xunit.Abstractions;
 using System.Globalization;
 
 namespace Lucene.Util.Automaton;
-internal sealed class CaseFolding
+internal sealed class CaseExpansion
 {
-    private CaseFolding()
+    private CaseExpansion()
     {
     }
 

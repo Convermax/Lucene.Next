@@ -1,3 +1,4 @@
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -65,6 +66,37 @@ public sealed class CharacterUtils
                 while (i < limit)
                 {
                     i += Character.ToChars(CharUtils.ToLower(Character.CodePointAt(buffer, i, limit)), buffer, i);
+                }
+
+                return;
+            }
+            else if (c >= 'A' && c <= 'Z')
+            {
+                buffer[i] = (char)(c | 32); // set bit 5 to lowercase ASCII
+            }
+        }
+    }
+
+    /// <summary>
+    /// Applies Unicode simple case folding to each codepoint starting at the given offset.
+    /// </summary>
+    /// <param name = "buffer">the char buffer to fold</param>
+    /// <param name = "offset">the offset to start at</param>
+    /// <param name = "limit">the max char in the buffer to fold</param>
+    public static void SimpleCaseFold(char[] buffer, int offset, int limit)
+    {
+        if (!(buffer.Length >= limit))
+            throw new InvalidOperationException("buffer.Length>=limit");
+        if (!(0 <= offset && offset <= buffer.Length))
+            throw new InvalidOperationException("0<=offset&&offset<=buffer.Length");
+        for (int i = offset; i < limit; i++)
+        {
+            char c = buffer[i];
+            if (c > 127)
+            { // non-ASCII: switch to full Unicode path from here onward
+                while (i < limit)
+                {
+                    i += Character.ToChars(UnicodeUtil.FoldCase(Character.CodePointAt(buffer, i, limit)), buffer, i);
                 }
 
                 return;

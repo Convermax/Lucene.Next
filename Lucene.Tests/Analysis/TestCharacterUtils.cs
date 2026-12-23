@@ -103,4 +103,51 @@ public class TestCharacterUtils : LuceneTestCase
         AssertFalse(CharacterUtils.Fill(buffer, reader));
         AssertEquals(0, buffer.GetLength());
     }
+
+    public virtual void TestAsciiFoldMatchesToLowerCase()
+    {
+        for (int c = 0; c < 128; c++)
+        {
+            AssertEquals(CharUtils.ToLower(c), UnicodeUtil.FoldCase(c));
+        }
+    }
+
+    public virtual void TestFoldExceptions()
+    {
+        AssertEquals(0x03BC, UnicodeUtil.FoldCase(0x00B5));
+        AssertEquals(0x0073, UnicodeUtil.FoldCase(0x017F));
+        AssertEquals(0x03C3, UnicodeUtil.FoldCase(0x03C2));
+        AssertEquals('0', UnicodeUtil.FoldCase('0'));
+        AssertEquals('a', UnicodeUtil.FoldCase('a'));
+        AssertEquals('a', UnicodeUtil.FoldCase('A'));
+    }
+
+    public virtual void TestFoldIdempotent()
+    {
+        for (int c = 0; c <= 0xFFFF; c++)
+        {
+            int folded = UnicodeUtil.FoldCase(c);
+            AssertEquals("Not idempotent at U+" + Integer.ToHexString(c), folded, UnicodeUtil.FoldCase(folded));
+        }
+    }
+
+    public virtual void TestSimpleCaseFold()
+    {
+        char[] buf = "ABcΣσς".ToCharArray();
+        CharacterUtils.SimpleCaseFold(buf, 0, buf.Length);
+        AssertEquals("abcσσσ", new string(buf));
+    }
+
+    public virtual void TestSimpleCaseFoldRandom()
+    {
+        for (int iter = 0; iter < 100; iter++)
+        {
+            string s = TestUtil.RandomUnicodeString(Random(), 100);
+            char[] buf = s.ToCharArray();
+            CharacterUtils.SimpleCaseFold(buf, 0, buf.Length);
+            char[] buf2 = new string(buf).ToCharArray();
+            CharacterUtils.SimpleCaseFold(buf2, 0, buf2.Length);
+            AssertArrayEquals(buf, buf2);
+        }
+    }
 }
