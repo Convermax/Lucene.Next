@@ -355,7 +355,8 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
 
     private void DoTestNumericDocValuesWithSkipper(int totalDocs)
     {
-        AssertDocValuesWithSkipper(totalDocs, new AnonymousTestDocValueSkipper());
+        RandomLongValues values = RandomLongValues.Random(Random());
+        AssertDocValuesWithSkipper(totalDocs, new AnonymousTestDocValueSkipper(values));
     }
 
     private sealed class AnonymousDocValuesWrapper : DocValuesWrapper
@@ -401,7 +402,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
     {
         public void PopulateDoc(Lucene.Document.Document doc)
         {
-            doc.Add(NumericDocValuesField.IndexedField("test", Random().NextLong()));
+            doc.Add(NumericDocValuesField.IndexedField("test", values.NextValue()));
         }
 
         public DocValuesWrapper DocValuesWrapper(LeafReader leafReader)
@@ -413,6 +414,12 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         public DocValuesSkipper DocValuesSkipper(LeafReader leafReader)
         {
             return leafReader.GetDocValuesSkipper("test");
+        }
+
+        private readonly RandomLongValues values;
+        public AnonymousTestDocValueSkipper(RandomLongValues values)
+        {
+            this.values = values;
         }
     }
 
@@ -434,7 +441,8 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
 
     private void DoTestSortedNumericDocValuesWithSkipper(int totalDocs)
     {
-        AssertDocValuesWithSkipper(totalDocs, new AnonymousTestDocValueSkipper1());
+        RandomLongValues values = RandomLongValues.Random(Random());
+        AssertDocValuesWithSkipper(totalDocs, new AnonymousTestDocValueSkipper1(values));
     }
 
     private sealed class AnonymousDocValuesWrapper1 : DocValuesWrapper
@@ -508,7 +516,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         {
             for (int j = 0; j < Random().NextInt(1, 3); j++)
             {
-                doc.Add(SortedNumericDocValuesField.IndexedField("test", Random().NextLong()));
+                doc.Add(SortedNumericDocValuesField.IndexedField("test", values.NextValue()));
             }
         }
 
@@ -521,6 +529,12 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         public DocValuesSkipper DocValuesSkipper(LeafReader leafReader)
         {
             return leafReader.GetDocValuesSkipper("test");
+        }
+
+        private readonly RandomLongValues values;
+        public AnonymousTestDocValueSkipper1(RandomLongValues values)
+        {
+            this.values = values;
         }
     }
 
@@ -886,6 +900,36 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         long MinValue();
         int DocID();
         int DocValueCount();
+    }
+
+    public virtual void TestRandomNumericBulkFuzz()
+    {
+        DoTestRandomBulkFuzz(DocValuesBulkFuzz.Kind.NUMERIC);
+    }
+
+    public virtual void TestRandomSortedNumericBulkFuzz()
+    {
+        DoTestRandomBulkFuzz(DocValuesBulkFuzz.Kind.SORTED_NUMERIC);
+    }
+
+    public virtual void TestRandomBinaryBulkFuzz()
+    {
+        DoTestRandomBulkFuzz(DocValuesBulkFuzz.Kind.BINARY);
+    }
+
+    public virtual void TestRandomSortedBulkFuzz()
+    {
+        DoTestRandomBulkFuzz(DocValuesBulkFuzz.Kind.SORTED);
+    }
+
+    public virtual void TestRandomSortedSetBulkFuzz()
+    {
+        DoTestRandomBulkFuzz(DocValuesBulkFuzz.Kind.SORTED_SET);
+    }
+
+    private void DoTestRandomBulkFuzz(DocValuesBulkFuzz.Kind kind)
+    {
+        DocValuesBulkFuzz.RunAll(kind, this.MaybeWrapWithMergingReader);
     }
 
     public virtual void TestMismatchedFields()

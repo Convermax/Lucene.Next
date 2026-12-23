@@ -1606,7 +1606,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         int numIterations = AtLeast(1);
         for (int i = 0; i < numIterations; i++)
         {
-            DoTestNumericsVsStoredFields(1, Random().NextLong);
+            DoTestNumericsVsStoredFields(1, RandomLongValues.Random(Random()).NextValue);
         }
     }
 
@@ -1615,7 +1615,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         int numIterations = AtLeast(1);
         for (int i = 0; i < numIterations; i++)
         {
-            DoTestNumericsVsStoredFields(Random().NextDouble(), Random().NextLong);
+            DoTestNumericsVsStoredFields(Random().NextDouble(), RandomLongValues.Random(Random()).NextValue);
         }
     }
 
@@ -2519,7 +2519,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         int numIterations = AtLeast(1);
         for (int i = 0; i < numIterations; i++)
         {
-            DoTestSortedNumericsVsStoredFields((() => 1), Random().NextLong);
+            DoTestSortedNumericsVsStoredFields((() => 1), RandomLongValues.Random(Random()).NextValue);
         }
     }
 
@@ -2528,7 +2528,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         int numIterations = AtLeast(1);
         for (int i = 0; i < numIterations; i++)
         {
-            DoTestSortedNumericsVsStoredFields((() => Random().NextBoolean() ? 0 : 1), Random().NextLong);
+            DoTestSortedNumericsVsStoredFields((() => Random().NextBoolean() ? 0 : 1), RandomLongValues.Random(Random()).NextValue);
         }
     }
 
@@ -2539,16 +2539,17 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         int numIterations = AtLeast(1);
         for (int i = 0; i < numIterations; i++)
         {
-            DoTestSortedNumericsVsStoredFields((() => TestUtil.NextLong(Random(), 0, 50)), Random().NextLong);
+            DoTestSortedNumericsVsStoredFields((() => TestUtil.NextLong(Random(), 0, 50)), RandomLongValues.Random(Random()).NextValue);
         }
     }
 
     public virtual void TestSortedNumericsFewUniqueSetsVsStoredFields()
     {
+        RandomLongValues distribution = RandomLongValues.Random(Random());
         long[] values = new long[TestUtil.NextInt(Random(), 2, 6)];
         for (int i = 0; i < values.Length; ++i)
         {
-            values[i] = Random().NextLong();
+            values[i] = distribution.NextValue();
         }
 
         int numIterations = AtLeast(1);
