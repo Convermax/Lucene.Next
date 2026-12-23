@@ -206,6 +206,13 @@ public sealed class Version
     public static readonly Version LUCENE_10_6_1 = new Version(10, 6, 1);
 
     /// <summary>
+    /// Match settings and bugs in Lucene's 10.6.2 release.
+    /// </summary>
+    /// <remarks>@deprecated Use latest</remarks>
+    [Obsolete]
+    public static readonly Version LUCENE_10_6_2 = new Version(10, 6, 2);
+
+    /// <summary>
     /// Match settings and bugs in Lucene's 11.0.0 release.
     /// 
     /// <p>Use this to get the latest &amp; greatest settings, bug fixes, etc, for Lucene.
