@@ -156,8 +156,8 @@ public class TestBufferedIndexInput : LuceneTestCase
     // on every call
     public virtual void TestBackwardsByteReads()
     {
-        MyBufferedIndexInput input = new MyBufferedIndexInput(1024 * 8);
-        for (int i = 2048; i > 0; i -= Random().NextInt(16))
+        MyBufferedIndexInput input = new MyBufferedIndexInput(BufferedIndexInput.BUFFER_SIZE * 8);
+        for (int i = 2 * BufferedIndexInput.BUFFER_SIZE; i > 0; i -= Random().NextInt(16))
         {
             AssertEquals(Byten(i), input.ReadByte(i));
         }
@@ -167,10 +167,10 @@ public class TestBufferedIndexInput : LuceneTestCase
 
     public virtual void TestBackwardsShortReads()
     {
-        MyBufferedIndexInput input = new MyBufferedIndexInput(1024 * 8);
+        MyBufferedIndexInput input = new MyBufferedIndexInput(BufferedIndexInput.BUFFER_SIZE * 8);
         Special.ByteBuffer bb = Special.ByteBuffer.Allocate(2);
         bb.Order(ByteOrder.LittleEndian);
-        for (int i = 2048; i > 0; i -= (Random().NextInt(16) + 1))
+        for (int i = 2 * BufferedIndexInput.BUFFER_SIZE; i > 0; i -= (Random().NextInt(16) + 1))
         {
             bb.Clear();
             bb.Put(Byten(i));
@@ -185,10 +185,10 @@ public class TestBufferedIndexInput : LuceneTestCase
 
     public virtual void TestBackwardsIntReads()
     {
-        MyBufferedIndexInput input = new MyBufferedIndexInput(1024 * 8);
+        MyBufferedIndexInput input = new MyBufferedIndexInput(BufferedIndexInput.BUFFER_SIZE * 8);
         Special.ByteBuffer bb = Special.ByteBuffer.Allocate(4);
         bb.Order(ByteOrder.LittleEndian);
-        for (int i = 2048; i > 0; i -= (Random().NextInt(16) + 3))
+        for (int i = 2 * BufferedIndexInput.BUFFER_SIZE; i > 0; i -= (Random().NextInt(16) + 3))
         {
             bb.Clear();
             bb.Put(Byten(i));
@@ -205,10 +205,10 @@ public class TestBufferedIndexInput : LuceneTestCase
 
     public virtual void TestBackwardsLongReads()
     {
-        MyBufferedIndexInput input = new MyBufferedIndexInput(1024 * 8);
+        MyBufferedIndexInput input = new MyBufferedIndexInput(BufferedIndexInput.BUFFER_SIZE * 8);
         Special.ByteBuffer bb = Special.ByteBuffer.Allocate(8);
         bb.Order(ByteOrder.LittleEndian);
-        for (int i = 2048; i > 0; i -= (Random().NextInt(16) + 7))
+        for (int i = 2 * BufferedIndexInput.BUFFER_SIZE; i > 0; i -= (Random().NextInt(16) + 7))
         {
             bb.Clear();
             bb.Put(Byten(i));
