@@ -59,7 +59,7 @@ public abstract class LogMergePolicy : MergePolicy
     /// <summary>
     /// If a segment has more than this many documents then it will never be merged.
     /// </summary>
-    protected int maxMergeDocs = DEFAULT_MAX_MERGE_DOCS;
+    protected internal int maxMergeDocs = DEFAULT_MAX_MERGE_DOCS;
     /// <summary>
     /// If true, we pro-rate a segment's size by the percentage of non-deleted documents.
     /// </summary>
@@ -148,7 +148,7 @@ public abstract class LogMergePolicy : MergePolicy
     /// Return the number of documents in the provided {@link SegmentCommitInfo}, pro-rated by
     /// percentage of non-deleted documents if {@link #setCalibrateSizeByDeletes} is set.
     /// </summary>
-    protected virtual long SizeDocs(SegmentCommitInfo info, MergeContext mergeContext)
+    protected internal virtual long SizeDocs(SegmentCommitInfo info, MergeContext mergeContext)
     {
         if (calibrateSizeByDeletes)
         {
@@ -413,8 +413,9 @@ public abstract class LogMergePolicy : MergePolicy
     }
 
     /// <summary>
-    /// Finds merges necessary to force-merge all deletes from the index. We simply merge adjacent
-    /// segments that have deletes, up to mergeFactor at a time.
+    /// Finds merges necessary to force-merge all deletes from the index. Adjacent segments with
+    /// deletes are grouped up to {@link #setMergeFactor mergeFactor}, {@code maxMergeSize}, and {@link
+    /// #setMaxMergeDocs maxMergeDocs}; a single oversized segment is merged alone.
     /// </summary>
     public override Lucene.Index.MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos segmentInfos, MergeContext mergeContext)
     {
@@ -427,6 +428,8 @@ public abstract class LogMergePolicy : MergePolicy
 
         Lucene.Index.MergePolicy.MergeSpecification spec = new Lucene.Index.MergePolicy.MergeSpecification();
         int firstSegmentWithDeletions = -1;
+        long mergeSize = 0;
+        long mergeDocs = 0;
         if (!(mergeContext != null))
             throw new InvalidOperationException("mergeContext!=null");
         for (int i = 0; i < numSegments; i++)
@@ -442,19 +445,32 @@ public abstract class LogMergePolicy : MergePolicy
                     Message("  segment " + info.info.name + " has deletions", mergeContext);
                 }
 
-                if (firstSegmentWithDeletions == -1)
-                    firstSegmentWithDeletions = i;
-                else if (i - firstSegmentWithDeletions == mergeFactor)
+                long segmentSize = Size(info, mergeContext);
+                long segmentDocs = SizeDocs(info, mergeContext);
+                // Subtract to avoid long overflow when maxMergeSize == Long.MAX_VALUE.
+                if (firstSegmentWithDeletions != -1 && (i - firstSegmentWithDeletions == mergeFactor || segmentSize > maxMergeSize - mergeSize || segmentDocs > maxMergeDocs - mergeDocs))
                 {
-                    // We've seen mergeFactor segments in a row with
-                    // deletions, so force a merge now:
                     if (Verbose(mergeContext))
                     {
                         Message("  add merge " + firstSegmentWithDeletions + " to " + (i - 1) + " inclusive", mergeContext);
                     }
 
                     spec.Add(new Lucene.Index.MergePolicy.OneMerge(segments.SubList(firstSegmentWithDeletions, i)));
+                    firstSegmentWithDeletions = -1;
+                    mergeSize = 0;
+                    mergeDocs = 0;
+                }
+
+                if (firstSegmentWithDeletions == -1)
+                {
                     firstSegmentWithDeletions = i;
+                    mergeSize = segmentSize;
+                    mergeDocs = segmentDocs;
+                }
+                else
+                {
+                    mergeSize += segmentSize;
+                    mergeDocs += segmentDocs;
                 }
             }
             else if (firstSegmentWithDeletions != -1)
@@ -469,6 +485,8 @@ public abstract class LogMergePolicy : MergePolicy
 
                 spec.Add(new Lucene.Index.MergePolicy.OneMerge(segments.SubList(firstSegmentWithDeletions, i)));
                 firstSegmentWithDeletions = -1;
+                mergeSize = 0;
+                mergeDocs = 0;
             }
         }
 
