@@ -101,8 +101,6 @@ public class SortField: IEquatable<object>
     private FieldComparatorSource comparatorSource;
     // Used for 'sortMissingFirst/Last'
     protected readonly object missingValue;
-    // Indicates if sort should be optimized with indexed data. Set to true by default.
-    private bool optimizeSortWithIndexedData = true;
     /// <summary>
     /// Creates a sort by terms in the given field with the type of term values explicitly given.
     /// </summary>
@@ -164,6 +162,33 @@ public class SortField: IEquatable<object>
         // missingValue factored into comparator source
         this.missingValue = null;
         ValidateField(field, type, null);
+    }
+
+    /// <summary>
+    /// Copies the state of an existing SortField without validating it.
+    /// </summary>
+    internal SortField(string field, Type type, bool reverse, object missingValue, FieldComparatorSource comparatorSource)
+    {
+        this.field = field;
+        this.type = type;
+        this.reverse = reverse;
+        this.missingValue = missingValue;
+        this.comparatorSource = comparatorSource;
+    }
+
+    /// <summary>
+    /// Returns a SortField that sorts like {@code sortField} but never uses indexed data (points,
+    /// terms or doc-values skippers) to skip non-competitive documents.
+    ///
+    /// <p>Pruning is enabled by default. Its requirements include that the same data is indexed with
+    /// points or terms and with doc values, and that the SortField type matches the way the field was
+    /// indexed. Use this to disable it where those requirements can't be met. Early termination when
+    /// the sort is a prefix of the index sort is not affected.
+    /// </summary>
+    /// <remarks>@lucene.experimental</remarks>
+    public static SortField WithoutPruning(SortField sortField)
+    {
+        return sortField is NonPruningSortField ? sortField : new NonPruningSortField(sortField);
     }
 
     /// <summary>
@@ -445,8 +470,9 @@ public class SortField: IEquatable<object>
     {
         if (this == o)
             return true;
-        if (!(o is SortField other))
+        if (!(o is SortField other) || o is NonPruningSortField)
         {
+            // NonPruningSortField is never equal to a plain SortField, which keeps equals symmetric
             return false;
         }
 
@@ -511,11 +537,6 @@ public class SortField: IEquatable<object>
                 break;
         }
 
-        if (GetOptimizeSortWithIndexedData() == false)
-        {
-            fieldComparator.DisableSkipping();
-        }
-
         return fieldComparator;
     }
 
@@ -576,71 +597,4 @@ public class SortField: IEquatable<object>
         }
     }
 
-    /// <summary>
-    /// Enables/disables numeric sort optimization to use the indexed data.
-    /// 
-    /// <p>Enabled by default. By default, sorting on a numeric field activates point sort optimization
-    /// that can efficiently skip over non-competitive hits. Sort optimization has a number of
-    /// requirements, one of which is that SortField.Type matches the Point type with which the field
-    /// was indexed (e.g. sort on IntPoint field should use SortField.Type.INT). Another requirement is
-    /// that the same data is indexed with points and doc values for the field.
-    /// 
-    /// <p>By default, sorting on a SORTED(_SET) field activates sort optimization that can efficiently
-    /// skip over non-competitive hits. Sort optimization requires that the same data is indexed with
-    /// term index and doc values for the field.
-    /// </summary>
-    /// <param name = "optimizeSortWithIndexedData">providing {@code false} disables the optimization, in cases
-    ///     where these requirements can't be met.</param>
-    /// <remarks>
-    /// @deprecatedshould only be used for compatibility with 8.x indices that got created with
-    ///     inconsistent data across fields, or the wrong sort configuration in the index sort
-    /// </remarks>
-    [Obsolete("Obsolete")]
-    public virtual void SetOptimizeSortWithIndexedData(bool optimizeSortWithIndexedData)
-    {
-        this.optimizeSortWithIndexedData = optimizeSortWithIndexedData;
-    }
-
-    /// <summary>
-    /// Returns whether sort optimization should be optimized with indexed data
-    /// </summary>
-    /// <returns>whether sort optimization should be optimized with indexed data</returns>
-    [Obsolete("Obsolete")]
-    public virtual bool GetOptimizeSortWithIndexedData()
-    {
-        return optimizeSortWithIndexedData;
-    }
-
-    /// <summary>
-    /// Enables/disables numeric sort optimization to use the Points index.
-    /// 
-    /// <p>Enabled by default. By default, sorting on a numeric field activates point sort optimization
-    /// that can efficiently skip over non-competitive hits. Sort optimization has a number of
-    /// requirements, one of which is that SortField.Type matches the Point type with which the field
-    /// was indexed (e.g. sort on IntPoint field should use SortField.Type.INT). Another requirement is
-    /// that the same data is indexed with points and doc values for the field.
-    /// </summary>
-    /// <param name = "optimizeSortWithPoints">providing {@code false} disables the optimization, in cases where
-    ///     these requirements can't be met.</param>
-    /// <remarks>
-    /// @deprecatedshould only be used for compatibility with 8.x indices that got created with
-    ///     inconsistent data across fields, or the wrong sort configuration in the index sort. This is
-    ///     a duplicate method for {@code SortField#setOptimizeSortWithIndexedData}.
-    /// </remarks>
-    [Obsolete("Obsolete")]
-    public virtual void SetOptimizeSortWithPoints(bool optimizeSortWithPoints)
-    {
-        SetOptimizeSortWithIndexedData(optimizeSortWithPoints);
-    }
-
-    /// <summary>
-    /// Returns whether sort optimization should be optimized with points index
-    /// </summary>
-    /// <returns>whether sort optimization should be optimized with points index</returns>
-    /// <remarks>@deprecatedThis is a duplicate method for {@code SortField#getOptimizeSortWithIndexedData}.</remarks>
-    [Obsolete("Obsolete")]
-    public virtual bool GetOptimizeSortWithPoints()
-    {
-        return GetOptimizeSortWithIndexedData();
-    }
 }

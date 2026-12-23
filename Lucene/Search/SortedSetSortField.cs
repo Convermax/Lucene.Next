@@ -176,8 +176,7 @@ public class SortedSetSortField : SortField
 
     public override FieldComparator GetComparator(int numHits, Pruning pruning)
     {
-        Pruning finalPruning = GetOptimizeSortWithIndexedData() ? pruning : Pruning.NONE;
-        return new AnonymousTermOrdValComparator(numHits, GetField(), missingValue == STRING_LAST, reverse, finalPruning, this);
+        return new AnonymousTermOrdValComparator(numHits, GetField(), missingValue == STRING_LAST, reverse, pruning, this);
     }
 
     private sealed class AnonymousTermOrdValComparator : TermOrdValComparator
@@ -191,13 +190,15 @@ public class SortedSetSortField : SortField
         private readonly string field;
         private readonly bool sortMissingLast;
         private readonly bool reverse;
-        private readonly Lucene.Search.Pruning finalPruning;
         private readonly SortedSetSortField pclass;
-        public AnonymousTermOrdValComparator(int numHits, string field, bool sortMissingLast, bool reverse, Lucene.Search.Pruning finalPruning, SortedSetSortField pclass) : base(numHits, field, sortMissingLast, reverse, finalPruning)
+        private readonly Pruning pruning;
+        public AnonymousTermOrdValComparator(int numHits, string field, bool sortMissingLast, bool reverse, Pruning pruning, SortedSetSortField pclass) : base(numHits, field, sortMissingLast, reverse, pruning)
         {
             this.numHits = numHits;
+            this.field = field;
+            this.sortMissingLast = sortMissingLast;
+            this.pruning = pruning;
             this.reverse = reverse;
-            this.finalPruning = finalPruning;
             this.pclass = pclass;
         }
     }

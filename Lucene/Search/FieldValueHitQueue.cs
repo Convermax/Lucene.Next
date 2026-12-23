@@ -166,6 +166,93 @@ public partial class FieldValueHitQueue<T> : PriorityQueue<T>
         return lessThan.reverseMul;
     }
 
+    /// <summary>
+    /// Returns a single {@link LeafFieldComparator} over all the sort fields. If the segment's index
+    /// sort starts with the search sort, the comparator terminates collection once the queue is full
+    /// of competitive hits and the hits threshold has been reached.
+    /// </summary>
+    /// <param name = "paging">whether a top value has been set on the comparators</param>
+    internal virtual LeafFieldComparator GetLeafComparator(LeafReaderContext context, bool paging)
+    {
+        LeafFieldComparator[] leafComparators = GetComparators(context);
+        int[] reverseMuls = GetReverseMul();
+        LeafFieldComparator comparator;
+        int reverseMul;
+        if (leafComparators.Length == 1)
+        {
+            comparator = leafComparators[0];
+            reverseMul = reverseMuls[0];
+        }
+        else
+        {
+            comparator = new MultiLeafFieldComparator(leafComparators, reverseMuls);
+            reverseMul = 1;
+        }
+
+        if (CanEarlyTerminate(fields, context.Reader()))
+        {
+            comparator = new IndexSortedLeafFieldComparator(comparator, reverseMul, paging);
+        }
+
+        return comparator;
+    }
+
+    /// <summary>
+    /// Whether docs in the segment are visited in the order of the search sort: the first search sort
+    /// is {@code _doc}, or the search sort is a prefix of the segment's index sort. Index sort fields
+    /// that have no effect in this segment are ignored.
+    /// </summary>
+    internal static bool CanEarlyTerminate(SortField[] searchSort, LeafReader reader)
+    {
+        if (CanEarlyTerminate(new Sort(searchSort), reader.GetMetaData().sort))
+        {
+            return true;
+        }
+        // leading index sort fields may be no-ops in this segment, in which case docs are ordered by
+        // the remaining ones
+        int primary = Sort.PrimarySortFieldIndex(reader);
+        return primary > 0 && IsPrefix(searchSort, reader.GetMetaData().sort.GetSort(), primary);
+    }
+
+    /// <summary>
+    /// Whether the first search sort is {@code _doc}, or the search sort is a prefix of the index
+    /// sort, which may be null.
+    /// </summary>
+    internal static bool CanEarlyTerminate(Sort searchSort, Sort indexSort)
+    {
+        SortField[] searchFields = searchSort.GetSort();
+        if (SortField.FIELD_DOC.Equals(Unwrap(searchFields[0])))
+        {
+            return true;
+        }
+
+        return indexSort != null && IsPrefix(searchFields, indexSort.GetSort(), 0);
+    }
+
+    private static bool IsPrefix(SortField[] searchSort, SortField[] indexSort, int offset)
+    {
+        if (searchSort.Length > indexSort.Length - offset)
+        {
+            return false;
+        }
+
+        for (int i = 0; i < searchSort.Length; i++)
+        {
+            if (Unwrap(searchSort[i]).Equals(indexSort[offset + i]) == false)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    // Disabling pruning on indexed data does not change the order docs are visited in
+    private static SortField Unwrap(SortField sortField)
+    {
+        return sortField is NonPruningSortField np ? np.GetDelegate() : sortField;
+    }
+
     public virtual LeafFieldComparator[] GetComparators(LeafReaderContext context)
     {
         LeafFieldComparator[] comparators = new LeafFieldComparator[lessThan.comparators.Length];

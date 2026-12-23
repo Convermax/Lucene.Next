@@ -70,13 +70,13 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
     /// </summary>
     internal readonly int missingSortCmp;
     /// <summary>
-    /// Whether this is the only comparator.
+    /// How this comparator is allowed to skip documents.
     /// </summary>
-    private bool singleSort;
+    private readonly Pruning pruning;
     /// <summary>
-    /// Whether this comparator is allowed to skip documents.
+    /// Whether {@link #setTopValue} has been called, even with a null value.
     /// </summary>
-    private bool canSkipDocuments;
+    private bool topValueSet;
     /// <summary>
     /// Whether the collector is done with counting hits so that we can start skipping documents.
     /// </summary>
@@ -87,7 +87,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
     /// </summary>
     public TermOrdValComparator(int numHits, string field, bool sortMissingLast, bool reverse, Pruning pruning)
     {
-        canSkipDocuments = pruning != Pruning.NONE;
+        this.pruning = pruning;
         ords = new int[numHits];
         values = new BytesRef[numHits];
         tempBRs = new BytesRefBuilder[numHits];
@@ -105,14 +105,13 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
         }
     }
 
-    public override void DisableSkipping()
+    /// <summary>
+    /// Whether there is no tie breaker: this is the only sort field and we are not paging, so
+    /// documents that compare equal to the bottom are not competitive.
+    /// </summary>
+    private bool NoTieBreaker()
     {
-        canSkipDocuments = false;
-    }
-
-    public override void SetSingleSort()
-    {
-        singleSort = true;
+        return pruning == Pruning.GREATER_THAN_OR_EQUAL_TO && topValueSet == false;
     }
 
     public override int Compare(int slot1, int slot2)
@@ -160,6 +159,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
         // null is fine: it means the last doc of the prior
         // search was missing this value
         topValue = value; // System.out.println("setTopValue " + topValue);
+        topValueSet = true;
     }
 
     public override BytesRef Value(int slot)
@@ -245,7 +245,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
             bool enableSkipping;
             Terms terms = null;
             DocValuesSkipper skipper = null;
-            if (this.pclass.canSkipDocuments == false)
+            if (this.pclass.pruning == Pruning.NONE)
             {
                 dense = false;
                 enableSkipping = false;
@@ -316,7 +316,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
                 // Missing values sort best here, so they stay competitive for as long as the queue is not
                 // full of them. With no tie breaker they stop competing once it is, so skipping is still
                 // worth enabling; updateCompetitiveIterator decides when it can actually start.
-                return this.pclass.singleSort;
+                return this.pclass.NoTieBreaker();
             }
             else
             {
@@ -498,7 +498,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
                 {
                     minOrd = 0;
                 }
-                else if (this.pclass.bottomValue == null && this.pclass.singleSort)
+                else if (this.pclass.bottomValue == null && this.pclass.NoTieBreaker())
                 {
                     // The worst entry in the queue is itself a missing value and there is no tie breaker, so
                     // another missing value can no longer compete: missing values are no longer competitive.
@@ -516,7 +516,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
                 if (bottomOrd == missingOrd)
                 {
                     // The queue still contains missing values.
-                    if (this.pclass.singleSort)
+                    if (this.pclass.NoTieBreaker())
                     {
                         // If there is no tie breaker, we can start ignoring missing values from now on.
                         maxOrd = termsIndex.GetValueCount() - 1;
@@ -530,7 +530,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
                 {
                     // If there is no tie breaker, we can start ignoring values that compare equal to the
                     // current top value too.
-                    maxOrd = this.pclass.singleSort ? bottomOrd - 1 : bottomOrd;
+                    maxOrd = this.pclass.NoTieBreaker() ? bottomOrd - 1 : bottomOrd;
                 }
                 else
                 {
@@ -542,7 +542,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
                 if (bottomOrd == missingOrd)
                 {
                     // The queue still contains missing values.
-                    if (this.pclass.singleSort)
+                    if (this.pclass.NoTieBreaker())
                     {
                         // If there is no tie breaker, we can start ignoring missing values from now on.
                         minOrd = 0;
@@ -556,7 +556,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
                 {
                     // If there is no tie breaker, we can start ignoring values that compare equal to the
                     // current top value too.
-                    minOrd = this.pclass.singleSort ? bottomOrd + 1 : bottomOrd;
+                    minOrd = this.pclass.NoTieBreaker() ? bottomOrd + 1 : bottomOrd;
                 }
                 else
                 {
@@ -588,13 +588,6 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
             if (!(maxOrd < termsIndex.GetValueCount()))
                 throw new InvalidOperationException("maxOrd<termsIndex.GetValueCount()");
             competitiveState.Update(minOrd, maxOrd);
-        }
-
-        public virtual void DisableSkipping()
-        {
-            // Drop the competitive iterator so this segment is scanned without skipping; the collector
-            // will terminate early on its own because the search sort is a prefix of this segment's sort.
-            competitiveState = null;
         }
 
         public virtual DocIdSetIterator CompetitiveIterator()

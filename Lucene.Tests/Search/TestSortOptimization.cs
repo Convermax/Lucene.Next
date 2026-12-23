@@ -321,9 +321,8 @@ public class TestSortOptimization : LuceneTestCase
         {
             // Test that sort on sorted numeric field without sort optimization and with sort optimization
             // produce the same results
-            SortField sortField = new SortField("my_field", SortField.Type.LONG, true, 0L);
+            SortField sortField = SortField.WithoutPruning(new SortField("my_field", SortField.Type.LONG, true, 0L));
             Sort sort = new Sort(sortField);
-            sortField.SetOptimizeSortWithPoints(false);
             topDocs2 = AssertSearchHits(reader, sort, numHits, null);
             // assert that the resulting hits are the same
             AssertEquals(topDocs1.scoreDocs.Length, topDocs2.scoreDocs.Length);
@@ -816,18 +815,15 @@ public class TestSortOptimization : LuceneTestCase
         SortField longSortOnIntField = new SortField("intField", SortField.Type.LONG);
         AssertThrows(typeof(ArgumentException), (() => searcher.Search(MatchAllDocsQuery.INSTANCE, 1, new Sort(longSortOnIntField))));
         // assert that when sort optimization is disabled we can use LONG sort on int field
-        longSortOnIntField.SetOptimizeSortWithIndexedData(false);
-        searcher.Search(MatchAllDocsQuery.INSTANCE, 1, new Sort(longSortOnIntField));
+        searcher.Search(MatchAllDocsQuery.INSTANCE, 1, new Sort(SortField.WithoutPruning(longSortOnIntField)));
         SortField intSortOnLongField = new SortField("longField", SortField.Type.INT);
         AssertThrows(typeof(ArgumentException), (() => searcher.Search(MatchAllDocsQuery.INSTANCE, 1, new Sort(intSortOnLongField))));
         // assert that when sort optimization is disabled we can use INT sort on long field
-        intSortOnLongField.SetOptimizeSortWithIndexedData(false);
-        searcher.Search(MatchAllDocsQuery.INSTANCE, 1, new Sort(intSortOnLongField));
+        searcher.Search(MatchAllDocsQuery.INSTANCE, 1, new Sort(SortField.WithoutPruning(intSortOnLongField)));
         SortField intSortOnIntRangeField = new SortField("intRange", SortField.Type.INT);
         AssertThrows(typeof(ArgumentException), (() => searcher.Search(MatchAllDocsQuery.INSTANCE, 1, new Sort(intSortOnIntRangeField))));
         // assert that when sort optimization is disabled we can use INT sort on intRange field
-        intSortOnIntRangeField.SetOptimizeSortWithIndexedData(false);
-        searcher.Search(MatchAllDocsQuery.INSTANCE, 1, new Sort(intSortOnIntRangeField));
+        searcher.Search(MatchAllDocsQuery.INSTANCE, 1, new Sort(SortField.WithoutPruning(intSortOnIntRangeField)));
         reader.Dispose();
         dir.Dispose();
     }
@@ -977,8 +973,7 @@ public class TestSortOptimization : LuceneTestCase
         writer.Dispose();
         SortedNumericSelector.Type type = RandomPicks.RandomFrom(Random(), Enum.GetValues<SortedNumericSelector.Type>());
         bool reverse = Random().NextBoolean();
-        SortField sortField = LongField.NewSortField("my_field", reverse, type);
-        sortField.SetOptimizeSortWithIndexedData(false);
+        SortField sortField = SortField.WithoutPruning(LongField.NewSortField("my_field", reverse, type));
         // sort without sort optimization
         Sort sort = new Sort(sortField);
         SortField sortField2 = LongField.NewSortField("my_field", reverse, type);
@@ -1232,8 +1227,7 @@ public class TestSortOptimization : LuceneTestCase
             SortField sortField = KeywordField.NewSortField("my_field", true, SortedSetSelector.Type.MIN, SortField.STRING_LAST);
             Sort sort = new Sort(sortField);
             TopDocs topDocs = AssertSearchHits(reader, sort, numHits, null);
-            sortField.SetOptimizeSortWithIndexedData(false);
-            sort = new Sort(sortField);
+            sort = new Sort(SortField.WithoutPruning(sortField));
             TopDocs unpruned = AssertSearchHits(reader, sort, numHits, null);
             CheckHits.CheckEqual(MatchAllDocsQuery.INSTANCE, topDocs.scoreDocs, unpruned.scoreDocs);
         }
@@ -1252,8 +1246,7 @@ public class TestSortOptimization : LuceneTestCase
             SortField sortField = KeywordField.NewSortField("my_field", false, SortedSetSelector.Type.MIN, SortField.STRING_FIRST);
             Sort sort = new Sort(sortField);
             TopDocs topDocs = AssertSearchHits(reader, sort, numHits, null);
-            sortField.SetOptimizeSortWithIndexedData(false);
-            sort = new Sort(sortField);
+            sort = new Sort(SortField.WithoutPruning(sortField));
             TopDocs unpruned = AssertSearchHits(reader, sort, numHits, null);
             CheckHits.CheckEqual(MatchAllDocsQuery.INSTANCE, topDocs.scoreDocs, unpruned.scoreDocs);
         }
@@ -1476,8 +1469,7 @@ public class TestSortOptimization : LuceneTestCase
 
     public virtual void DoTestStringSortOptimizationDisabled(Lucene.Index.DirectoryReader reader)
     {
-        SortField sortField = KeywordField.NewSortField("my_field", false, SortedSetSelector.Type.MIN, SortField.STRING_LAST);
-        sortField.SetOptimizeSortWithIndexedData(false);
+        SortField sortField = SortField.WithoutPruning(KeywordField.NewSortField("my_field", false, SortedSetSelector.Type.MIN, SortField.STRING_LAST));
         Sort sort = new Sort(sortField);
         int numDocs = reader.NumDocs();
         int numHits = 5;

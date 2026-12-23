@@ -107,14 +107,6 @@ public class TopFieldCollectorManager : CollectorManager<TopFieldCollector, TopF
         TopFieldCollector collector;
         if (after == null)
         {
-            // inform a comparator that sort is based on this single field
-            // to enable some optimizations for skipping over non-competitive documents
-            // We can't set single sort when the `after` parameter is non-null as it's
-            // an implicit sort over the document id.
-            if (queue.GetComparators().Length == 1)
-            {
-                queue.GetComparators()[0].SetSingleSort();
-            }
 
             collector = new TopFieldCollector.SimpleFieldCollector(sort, queue, numHits, totalHitsThreshold, minScoreAcc);
         }

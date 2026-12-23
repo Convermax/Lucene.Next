@@ -278,11 +278,6 @@ public class SortedNumericSortField : SortField
                 break;
         }
 
-        if (GetOptimizeSortWithIndexedData() == false)
-        {
-            fieldComparator.DisableSkipping();
-        }
-
         return fieldComparator;
     }
 

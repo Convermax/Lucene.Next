@@ -28,40 +28,22 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
     {
         internal readonly LeafFieldComparator comparator;
         internal readonly int reverseMul;
-        // Whether the search sort is a prefix of this segment's index sort (decided per segment).
-        internal readonly bool searchSortPartOfIndexSort;
         internal Scorable scorer;
-        internal bool collectedAllCompetitiveHits = false;
-        internal TopFieldLeafCollector(FieldValueHitQueue<FieldValueHitQueue.Entry> queue, Sort sort, LeafReaderContext context, TopFieldCollector pclass)
+        internal TopFieldLeafCollector(FieldValueHitQueue<FieldValueHitQueue.Entry> queue, LeafReaderContext context, bool paging, TopFieldCollector pclass)
         {
             this.pclass = pclass;
             // Whether the search sort is a prefix of the index sort is decided per segment: a MultiReader
-            // may combine segments with different index sorts, so this cannot be cached across leaves
-            // (GITHUB#14399).
-            Sort indexSort = context.Reader().GetMetaData().sort;
-            searchSortPartOfIndexSort = CanEarlyTerminate(sort, indexSort);
+            // may combine segments with different index sorts (GITHUB#14399).
 
-            LeafFieldComparator[] comparators = queue.GetComparators(context);
+            this.comparator = queue.GetLeafComparator(context, paging);
+            if (this.pclass.totalHitsRelation == TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO)
+            {
+                // we only get told when the threshold is crossed, which may have been in a previous segment
+                comparator.SetHitsThresholdReached();
+            }
+
             int[] reverseMuls = queue.GetReverseMul();
-            if (comparators.Length == 1)
-            {
-                this.reverseMul = reverseMuls[0];
-                this.comparator = comparators[0];
-            }
-            else
-            {
-                this.reverseMul = 1;
-                this.comparator = new MultiLeafFieldComparator(comparators, reverseMuls);
-            }
-
-            if (searchSortPartOfIndexSort)
-            {
-                // Early termination handles this segment; skipping work in the comparator is redundant.
-                foreach (LeafFieldComparator comparator in comparators)
-                {
-                    comparator.DisableSkipping();
-                }
-            }
+            this.reverseMul = reverseMuls.Length == 1 ? reverseMuls[0] : 1;
         }
 
         internal virtual void CountHit()
@@ -82,28 +64,16 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
 
         internal virtual bool ThresholdCheck(int doc)
         {
-            if (collectedAllCompetitiveHits || reverseMul * comparator.CompareBottom(doc) <= 0)
+            if (reverseMul * comparator.CompareBottom(doc) <= 0)
             {
                 // since docs are visited in doc Id order, if compare is 0, it means
                 // this document is larger than anything else in the queue, and
                 // therefore not competitive.
-                if (searchSortPartOfIndexSort)
+                if (this.pclass.totalHitsRelation == TotalHits.Relation.EQUAL_TO)
                 {
-                    if (this.pclass.totalHits > this.pclass.totalHitsThreshold)
-                    {
-                        this.pclass.totalHitsRelation = Relation.GREATER_THAN_OR_EQUAL_TO;
-                        throw new CollectionTerminatedException();
-                    }
-                    else
-                    {
-                        collectedAllCompetitiveHits = true;
-                    }
-                }
-                else if (this.pclass.totalHitsRelation == TotalHits.Relation.EQUAL_TO)
-                {
-                    this.pclass.// we can start setting the min competitive score if the
+                    // we can start setting the min competitive score if the
                     // threshold is reached for the first time here.
-                    UpdateMinCompetitiveScore(scorer);
+                    this.pclass.UpdateMinCompetitiveScore(scorer);
                 }
 
                 return true;
@@ -156,37 +126,6 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
 
         public abstract void Collect(int doc);
         private readonly TopFieldCollector pclass;
-    }
-
-    internal static bool CanEarlyTerminate(Sort searchSort, Sort indexSort)
-    {
-        return CanEarlyTerminateOnDocId(searchSort) || CanEarlyTerminateOnPrefix(searchSort, indexSort);
-    }
-
-    private static bool CanEarlyTerminateOnDocId(Sort searchSort)
-    {
-        SortField[] fields1 = searchSort.GetSort();
-        return SortField.FIELD_DOC.Equals(fields1[0]);
-    }
-
-    private static bool CanEarlyTerminateOnPrefix(Sort searchSort, Sort indexSort)
-    {
-        if (indexSort != null)
-        {
-            SortField[] fields1 = searchSort.GetSort();
-            SortField[] fields2 = indexSort.GetSort();
-            // early termination is possible if fields1 is a prefix of fields2
-            if (fields1.Length > fields2.Length)
-            {
-                return false;
-            }
-
-            return Enumerable.SequenceEqual(fields1, fields2.Take(fields1.Length));
-        }
-        else
-        {
-            return false;
-        }
     }
 
     /*
@@ -243,7 +182,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
             private readonly Lucene.Search.Sort sort;
             private readonly Lucene.Index.LeafReaderContext context;
             private readonly SimpleFieldCollector pclass;
-            public AnonymousTopFieldLeafCollector(Lucene.Search.FieldValueHitQueue<FieldValueHitQueue.Entry> queue, Lucene.Search.Sort sort, Lucene.Index.LeafReaderContext context, SimpleFieldCollector pclass) : base(queue, sort, context, pclass)
+            public AnonymousTopFieldLeafCollector(Lucene.Search.FieldValueHitQueue<FieldValueHitQueue.Entry> queue, Lucene.Search.Sort sort, Lucene.Index.LeafReaderContext context, SimpleFieldCollector pclass) : base(queue, context, false, pclass)
             {
                 this.queue = queue;
                 this.sort = sort;
@@ -336,7 +275,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
             private readonly Lucene.Index.LeafReaderContext context;
             private readonly PagingFieldCollector pclass;
             private readonly int afterDoc;
-            public AnonymousTopFieldLeafCollector1(Lucene.Search.FieldValueHitQueue<FieldValueHitQueue.Entry> queue, Lucene.Search.Sort sort, Lucene.Index.LeafReaderContext context, PagingFieldCollector pclass, int afterDoc) : base(queue, sort, context, pclass)
+            public AnonymousTopFieldLeafCollector1(Lucene.Search.FieldValueHitQueue<FieldValueHitQueue.Entry> queue, Lucene.Search.Sort sort, Lucene.Index.LeafReaderContext context, PagingFieldCollector pclass, int afterDoc) : base(queue, context, true, pclass)
             {
                 this.queue = queue;
                 this.sort = sort;

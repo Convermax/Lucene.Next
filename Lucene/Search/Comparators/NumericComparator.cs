@@ -37,10 +37,9 @@ public abstract class NumericComparator<T> : FieldComparator<T>
     private readonly int bytesCount;
     protected bool topValueSet;
     // singleSort is true, if sort is based on a single sort field.
-    protected bool singleSort;
     protected internal bool hitsThresholdReached;
     protected internal bool queueFull;
-    protected Pruning pruning;
+    protected readonly Pruning pruning;
     protected NumericComparator(string field, T missingValue, bool reverse, Pruning pruning, int bytesCount)
     {
         this.field = field;
@@ -54,16 +53,6 @@ public abstract class NumericComparator<T> : FieldComparator<T>
     public override void SetTopValue(T value)
     {
         topValueSet = true;
-    }
-
-    public override void SetSingleSort()
-    {
-        singleSort = true;
-    }
-
-    public override void DisableSkipping()
-    {
-        pruning = Pruning.NONE;
     }
 
     protected abstract long MissingValueAsComparableLong();
@@ -100,14 +89,6 @@ public abstract class NumericComparator<T> : FieldComparator<T>
             this.context = context;
             this.docValues = GetNumericDocValues(context, this.pclass.field);
             this.competitiveDISIBuilder = BuildCompetitiveDISIBuilder();
-        }
-
-        public virtual void DisableSkipping()
-        {
-            // Drop the competitive iterator so this segment is scanned without skipping; the collector
-            // has determined the search sort is a prefix of this segment's index sort and will terminate
-            // early on its own.
-            this.competitiveDISIBuilder = null;
         }
 
         protected virtual CompetitiveDISIBuilder BuildCompetitiveDISIBuilder()
@@ -328,27 +309,17 @@ public abstract class NumericComparator<T> : FieldComparator<T>
         }
 
         /// <summary>
-        /// If {@link NumericComparator#pruning} equals {@link Pruning#GREATER_THAN_OR_EQUAL_TO}, we
-        /// could better tune the {@link #minValueAsLong}/{@link #minValueAsLong}. For instance, if the
-        /// sort is ascending and top value is 3, we will use a range on [4, MAX_VALUE].
+        /// Sets the range bound that corresponds to the top value.
         /// </summary>
         private void EncodeTop()
         {
             if (this.pclass.reverse == false)
             {
                 minValueAsLong = leafComparator.TopAsComparableLong();
-                if (this.pclass.singleSort && this.pclass.pruning == Pruning.GREATER_THAN_OR_EQUAL_TO && this.pclass.queueFull && minValueAsLong != long.MaxValue)
-                {
-                    minValueAsLong++;
-                }
             }
             else
             {
                 maxValueAsLong = leafComparator.TopAsComparableLong();
-                if (this.pclass.singleSort && this.pclass.pruning == Pruning.GREATER_THAN_OR_EQUAL_TO && this.pclass.queueFull && maxValueAsLong != long.MinValue)
-                {
-                    maxValueAsLong--;
-                }
             }
         }
 

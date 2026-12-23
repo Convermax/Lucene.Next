@@ -153,19 +153,30 @@ public sealed class Sort
     /// </summary>
     public static SortField GetPrimarySortField(LeafReader reader)
     {
+        int idx = PrimarySortFieldIndex(reader);
+        return idx == -1 ? null : reader.GetMetaData().sort.fields[idx];
+    }
+
+    /// <summary>
+    /// Returns the position in the index sort of the field that {@link #getPrimarySortField} would
+    /// return, or -1 if the reader has no index sort or every field in it is a no-op.
+    /// </summary>
+    internal static int PrimarySortFieldIndex(LeafReader reader)
+    {
         Sort sort = reader.GetMetaData().sort;
         if (sort == null)
         {
-            return null;
+            return -1;
         }
 
-        foreach (SortField sf in sort.fields)
+        for (int i = 0; i < sort.fields.Length; i++)
         {
+            SortField sf = sort.fields[i];
             string field = sf.GetField();
             if (field == null)
             {
                 // Custom field that we don't know anything about, so return it as primary
-                return sf;
+                return i;
             }
 
             if (reader.GetFieldInfos().FieldInfo(field) == null)
@@ -183,9 +194,9 @@ public sealed class Sort
                 continue;
             }
 
-            return sf;
+            return i;
         }
 
-        return null;
+        return -1;
     }
 }
