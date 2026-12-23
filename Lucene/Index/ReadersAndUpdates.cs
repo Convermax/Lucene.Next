@@ -50,20 +50,9 @@ internal sealed class ReadersAndUpdates
 
     private readonly LiveIndexWriterConfig config;
 
-    // Indicates whether this segment is currently being merged. While a segment
-    // is merging, all field updates are also registered in the
-    // mergingDVUpdates map. Also, calls to writeFieldUpdates merge the
-    // updates with mergingDVUpdates.
-    // That way, when the segment is done merging, IndexWriter can apply the
-    // updates on the merged segment too.
-    private bool isMerging = false;
     // Holds resolved (to docIDs) doc values updates that have not yet been
     // written to the index
     private readonly Dictionary<string, IList<DocValuesFieldUpdates>> pendingDVUpdates = new Dictionary<string, IList<DocValuesFieldUpdates>>();
-    // Holds resolved (to docIDs) doc values updates that were resolved while
-    // this segment was being merged; at the end of the merge we carry over
-    // these updates (remapping their docIDs) to the newly merged segment
-    private readonly Dictionary<string, IList<DocValuesFieldUpdates>> mergingDVUpdates = new Dictionary<string, IList<DocValuesFieldUpdates>>();
     // Only set if there are doc values updates against this segment, and the index is sorted:
     internal Lucene.Index.Sorter.DocMap sortMap;
     internal readonly AtomicInt64 ramBytesUsed = new AtomicInt64();
@@ -152,17 +141,6 @@ internal sealed class ReadersAndUpdates
                 throw new InvalidOperationException("AssertNoDupGen(fieldUpdates,update)");
             ramBytesUsed.AddAndGet(update.RamBytesUsed());
             fieldUpdates.Add(update);
-            if (isMerging)
-            {
-                fieldUpdates = mergingDVUpdates.GetValueOrDefault(update.field);
-                if (fieldUpdates == null)
-                {
-                    fieldUpdates = new List<DocValuesFieldUpdates>();
-                    mergingDVUpdates.Put(update.field, fieldUpdates);
-                }
-
-                fieldUpdates.Add(update);
-            }
         }
     }
 
@@ -177,6 +155,25 @@ internal sealed class ReadersAndUpdates
             }
 
             return count;
+        }
+    }
+
+    /// <summary>
+    /// Copies of the currently-pending (resolved but not yet written) doc-values updates, keyed by
+    /// field. Returning copies lets the merge carry-over iterate them, and do its disk I/O, without
+    /// holding this monitor; IndexWriter still coordinates the carry-over for correctness.
+    /// </summary>
+    internal Dictionary<string, IList<DocValuesFieldUpdates>> GetPendingDVUpdatesSnapshot()
+    {
+        lock (this)
+        {
+            Dictionary<string, IList<DocValuesFieldUpdates>> copy = new Dictionary<string, IList<DocValuesFieldUpdates>>();
+            foreach (KeyValuePair<string, IList<DocValuesFieldUpdates>> ent in pendingDVUpdates.EntrySet())
+            {
+                copy.Put(ent.Key, new List<DocValuesFieldUpdates>(ent.Value));
+            }
+
+            return copy;
         }
     }
 
@@ -343,7 +340,6 @@ internal sealed class ReadersAndUpdates
             // deletes onto the newly merged segment, so we can
             // discard them on the sub-readers:
             pendingDeletes.DropChanges();
-            DropMergingUpdates();
         }
     }
 
@@ -1178,29 +1174,6 @@ internal sealed class ReadersAndUpdates
         reader = CreateNewReaderWithLatestLiveDocs(reader);
     }
 
-    internal void SetIsMerging()
-    {
-        lock (this)
-        {
-            // This ensures any newly resolved doc value updates while we are merging are
-            // saved for re-applying after this segment is done merging:
-            if (isMerging == false)
-            {
-                isMerging = true;
-                if (!(mergingDVUpdates.IsEmpty()))
-                    throw new InvalidOperationException("mergingDVUpdates.IsEmpty()");
-            }
-        }
-    }
-
-    internal bool IsMerging()
-    {
-        lock (this)
-        {
-            return isMerging;
-        }
-    }
-
     /// <summary>
     /// Returns a reader for merge, with the latest doc values updates and deletions.
     /// </summary>
@@ -1208,21 +1181,6 @@ internal sealed class ReadersAndUpdates
     {
         lock (this)
         {
-            // We must carry over any still-pending DV updates because they were not
-            // successfully written, e.g. because there was a hole in the delGens,
-            // or they arrived after we wrote all DVs for merge but before we set
-            // isMerging here:
-            foreach (KeyValuePair<string, IList<DocValuesFieldUpdates>> ent in pendingDVUpdates.EntrySet())
-            {
-                IList<DocValuesFieldUpdates> mergingUpdates = mergingDVUpdates.GetValueOrDefault(ent.GetKey());
-                if (mergingUpdates == null)
-                {
-                    mergingUpdates = new List<DocValuesFieldUpdates>();
-                    mergingDVUpdates.Put(ent.GetKey(), mergingUpdates);
-                }
-
-                mergingUpdates.AddAll(ent.GetValue());
-            }
 
             SegmentReader reader = GetReader(context);
             if (pendingDeletes.NeedsRefresh(reader) || reader.GetSegmentInfo().GetDelGen() != pendingDeletes.info.GetDelGen())
@@ -1238,30 +1196,6 @@ internal sealed class ReadersAndUpdates
             MergePolicy.MergeReader mergeReader = new MergePolicy.MergeReader(reader, pendingDeletes.GetHardLiveDocs());
             readerConsumer(mergeReader);
             return mergeReader;
-        }
-    }
-
-    /// <summary>
-    /// Drops all merging updates. Called from IndexWriter after this segment finished merging (whether
-    /// successfully or not).
-    /// </summary>
-    public void DropMergingUpdates()
-    {
-        lock (this)
-        {
-            mergingDVUpdates.Clear();
-            isMerging = false;
-        }
-    }
-
-    public Dictionary<string, IList<DocValuesFieldUpdates>> GetMergingDVUpdates()
-    {
-        lock (this)
-        {
-            // We must atomically (in single sync'd block) clear isMerging when we return the DV updates
-            // otherwise we can lose updates:
-            isMerging = false;
-            return mergingDVUpdates;
         }
     }
 

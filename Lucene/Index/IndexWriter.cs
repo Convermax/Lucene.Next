@@ -4136,10 +4136,6 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                     merge.InitMergeReaders(((sci) =>
                     {
                         ReadersAndUpdates rld = GetPooledInstance(sci, true);
-                        // calling setIsMerging is important since it causes the RaU to record all DV
-                        // updates
-                        // in a separate map in order to be applied to the merged segment after it's done
-                        rld.SetIsMerging();
                         return rld.GetReaderForMerge(context, ((mr) => deleter.IncRef(mr.reader.GetSegmentInfo().Files())));
                     }));
                 }
@@ -4780,8 +4776,6 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             ReadersAndUpdates mergedDeletesAndUpdates = GetPooledInstance(merge.info, true);
             int numDeletesBefore = mergedDeletesAndUpdates.GetDelCount();
             // field -> delGen -> dv field updates
-            Dictionary<string, LongObjectHashMap<DocValuesFieldUpdates>> mappedDVUpdates = new Dictionary<string, LongObjectHashMap<DocValuesFieldUpdates>>();
-            bool anyDVUpdates = false;
             if (!(sourceSegments.Count == docMaps.Length))
                 throw new InvalidOperationException("sourceSegments.Count==docMaps.length");
             for (int i = 0; i < sourceSegments.Count; i++)
@@ -4796,88 +4790,24 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                     throw new InvalidOperationException("seg=" + info.info.name);
                 MergeState.DocMap segDocMap = docMaps[i];
                 CarryOverHardDeletes(mergedDeletesAndUpdates, maxDoc, merge.GetMergeReader()[i].hardLiveDocs, rld.GetHardLiveDocs(), segDocMap);
-                // Now carry over all doc values updates that were resolved while we were merging, remapping
-                // the docIDs to the newly merged docIDs.
-                // We only carry over packets that finished resolving; if any are still running (concurrently)
-                // they will detect that our merge completed
-                // and re-resolve against the newly merged segment:
-                Dictionary<string, IList<DocValuesFieldUpdates>> mergingDVUpdates = rld.GetMergingDVUpdates();
-                foreach (KeyValuePair<string, IList<DocValuesFieldUpdates>> ent in mergingDVUpdates.EntrySet())
-                {
-                    string field = ent.GetKey();
-                    LongObjectHashMap<DocValuesFieldUpdates>? mappedField = mappedDVUpdates.GetValueOrDefault(field);
-                    if (mappedField == null)
-                    {
-                        mappedField = new LongObjectHashMap<DocValuesFieldUpdates>();
-                        mappedDVUpdates.Put(field, mappedField);
-                    }
-
-                    foreach (DocValuesFieldUpdates updates in ent.GetValue())
-                    {
-                        if (bufferedUpdatesStream.StillRunning(updates.delGen))
-                        {
-                            continue;
-                        }
-
-                        // sanity check:
-                        if (!(field.Equals(updates.field)))
-                            throw new InvalidOperationException("field.Equals(updates.field)");
-                        DocValuesFieldUpdates mappedUpdates = mappedField[updates.delGen];
-                        if (mappedUpdates == null)
-                        {
-                            switch (updates.type)
-                            {
-                                case DocValuesType.NUMERIC:
-                                    mappedUpdates = new NumericDocValuesFieldUpdates(updates.delGen, updates.field, merge.info.info.MaxDoc());
-                                    break;
-                                case DocValuesType.BINARY:
-                                    mappedUpdates = new BinaryDocValuesFieldUpdates(updates.delGen, updates.field, merge.info.info.MaxDoc());
-                                    break;
-                                case DocValuesType.NONE:
-                                case DocValuesType.SORTED:
-                                case DocValuesType.SORTED_SET:
-                                case DocValuesType.SORTED_NUMERIC:
-                                default:
-                                    throw new InvalidOperationException();
-                                    break;
-                            }
-
-                            mappedField.Put(updates.delGen, mappedUpdates);
-                        }
-
-                        DocValuesFieldUpdates.Iterator it = updates.GetEnumerator();
-                        int doc;
-                        while ((doc = it.NextDoc()) != NO_MORE_DOCS)
-                        {
-                            int mappedDoc = segDocMap(doc);
-                            if (mappedDoc != -1)
-                            {
-                                if (it.HasValue())
-                                {
-                                    // not deleted
-                                    mappedUpdates.Add(mappedDoc, it);
-                                }
-                                else
-                                {
-                                    mappedUpdates.Reset(mappedDoc);
-                                }
-
-                                anyDVUpdates = true;
-                            }
-                        }
-                    }
-                }
             }
 
-            if (anyDVUpdates)
+            // Carry over the doc-values updates that resolved while merging, remapping to the merged
+            // docIDs.
+            // Updates still resolving concurrently are skipped; they re-resolve against the merged segment
+            // once they complete.
+            Dictionary<string, LongObjectHashMap<DocValuesFieldUpdates>> mappedDVUpdates = BuildMappedDVUpdatesFromDisk(merge, docMaps, minGen);
+
+            bool anyDVUpdates = false;
+            if (mappedDVUpdates.IsEmpty() == false)
             {
-                // Persist the merged DV updates onto the RAU for the merged segment:
+                // Persist the merged DV updates onto the RAU for the merged segment (already finished):
                 foreach (LongObjectHashMap<DocValuesFieldUpdates> d in mappedDVUpdates.Values())
                 {
                     foreach (ObjectCursor<DocValuesFieldUpdates> updates in d.Values())
                     {
-                        updates.value.Finish();
                         mergedDeletesAndUpdates.AddDVUpdate(updates.value);
+                        anyDVUpdates = true;
                     }
                 }
             }
@@ -4898,6 +4828,227 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             merge.info.SetBufferedDeletesGen(minGen);
             return mergedDeletesAndUpdates;
         }
+    }
+
+    /// <summary>
+    /// Sentinel for "no doc-values value" (a reset, or a doc that simply has no value).
+    /// </summary>
+    private static readonly object DV_NO_VALUE = new object();
+
+    /// <summary>
+    /// Builds the doc-values-update merge carry-over from the source segments' on-disk state plus
+    /// their residual (resolved but not-yet-written) pending updates, remapping to merged docIDs.
+    /// Returns {@code field -> delGen -> updates} for the merged {@link ReadersAndUpdates} to apply.
+    ///
+    /// <p>Per source segment and updated field, the written changes are read back from disk
+    /// (current-vs-baseline diff) and collapsed into one packet, while the residual updates keep their
+    /// real delGens. Flushing advances {@code completedDelGen} as a prefix, so every residual delGen
+    /// is greater than any written one; the collapsed packet therefore uses {@code minResidualDelGen -
+    /// 1} (or {@code completedDelGen} when there is no residual), a gen below all residual and
+    /// still-running ones so newest-wins ordering holds on the merged segment.
+    /// </summary>
+    private Dictionary<string, LongObjectHashMap<DocValuesFieldUpdates>> BuildMappedDVUpdatesFromDisk(MergePolicy.OneMerge merge, MergeState.DocMap[] docMaps, long minGen)
+    {
+        int mergedMaxDoc = merge.info.info.MaxDoc();
+        Dictionary<string, LongObjectHashMap<DocValuesFieldUpdates>> mapped = new Dictionary<string, LongObjectHashMap<DocValuesFieldUpdates>>();
+        for (int i = 0; i < merge.segments.Count; i++)
+        {
+            SegmentCommitInfo info = merge.segments[i];
+            ReadersAndUpdates rld = GetPooledInstance(info, false);
+            MergeState.DocMap segDocMap = docMaps[i];
+            CodecReader baseline = merge.GetMergeReader()[i].codecReader;
+            SegmentReader current = rld.GetReader(IOContext.DEFAULT);
+            try
+            {
+                // Residual finished-but-unflushed updates for this segment, per field, skipping any packet
+                // still globally running (those re-resolve against the merged segment).
+                Dictionary<string, IList<DocValuesFieldUpdates>> residualByField = new Dictionary<string, IList<DocValuesFieldUpdates>>();
+                foreach (KeyValuePair<string, IList<DocValuesFieldUpdates>> e in rld.GetPendingDVUpdatesSnapshot().EntrySet())
+                {
+                    IList<DocValuesFieldUpdates> keep = new List<DocValuesFieldUpdates>();
+                    foreach (DocValuesFieldUpdates u in e.Value)
+                    {
+                        if (bufferedUpdatesStream.StillRunning(u.delGen) == false)
+                        {
+                            keep.Add(u);
+                        }
+                    }
+
+                    if (keep.IsEmpty() == false)
+                    {
+                        residualByField.Put(e.Key, keep);
+                    }
+                }
+                // Updated fields = those whose on-disk DV generation advanced vs the merge-reader baseline
+                // (gen advances for both classic and overlay writes), plus any field with residual updates.
+                HashSet<string> updatedFields = new HashSet<string>(residualByField.KeySet());
+                FieldInfos baseFieldInfos = baseline.GetFieldInfos();
+                foreach (FieldInfo fi in current.GetFieldInfos())
+                {
+                    DocValuesType t = fi.GetDocValuesType();
+                    if (t != DocValuesType.NUMERIC && t != DocValuesType.BINARY)
+                    {
+                        continue;
+                    }
+
+                    FieldInfo baseFi = baseFieldInfos.FieldInfo(fi.name);
+                    if (baseFi == null || baseFi.GetDocValuesGen() != fi.GetDocValuesGen())
+                    {
+                        updatedFields.Add(fi.name);
+                    }
+                }
+
+                foreach (string field in updatedFields)
+                {
+                    IList<DocValuesFieldUpdates> residual = residualByField.GetOrDefault(field, ListUtils.Of<DocValuesFieldUpdates>());
+                    long minResidual = long.MaxValue;
+                    foreach (DocValuesFieldUpdates u in residual)
+                    {
+                        minResidual = Math.Min(minResidual, u.delGen);
+                    }
+
+                    long diskDelGen = minResidual != long.MaxValue ? minResidual - 1 : bufferedUpdatesStream.GetCompletedDelGen();
+                    LongObjectHashMap<DocValuesFieldUpdates> byGen = mapped.ComputeIfAbsent(field, _ => new LongObjectHashMap<DocValuesFieldUpdates>());
+
+                    // (A) flushed changes since baseline, collapsed at diskDelGen. Only when the field has
+                    // on-disk doc values; a field whose only updates are still pending is absent from the
+                    // reader (e.g. a soft-deletes field on its first, not-yet-written update).
+                    FieldInfo fi = current.GetFieldInfos().FieldInfo(field);
+                    if (fi != null)
+                    {
+                        AddDiskDiffToPacket(fi, baseline, current, segDocMap, diskDelGen, mergedMaxDoc, byGen);
+                        if (!(byGen.ContainsKey(diskDelGen) == false || diskDelGen > minGen))
+                            throw new InvalidOperationException("diskDelGen " + diskDelGen + " <= minGen " + minGen);
+                    }
+
+                    // (B) residual updates at their real delGens, typed from the packet itself since the
+                    // field
+                    // need not exist on disk yet.
+                    foreach (DocValuesFieldUpdates u in residual)
+                    {
+                        DocValuesFieldUpdates.Iterator it = u.GetEnumerator();
+                        int doc;
+                        while ((doc = it.NextDoc()) != NO_MORE_DOCS)
+                        {
+                            int md = segDocMap(doc);
+                            if (md == -1)
+                            {
+                                continue;
+                            }
+
+                            DocValuesFieldUpdates p = byGen.Get(u.delGen);
+                            if (p == null)
+                            {
+                                p = u.type == DocValuesType.BINARY ? new BinaryDocValuesFieldUpdates(u.delGen, u.field, mergedMaxDoc) : new NumericDocValuesFieldUpdates(u.delGen, u.field, mergedMaxDoc);
+                                byGen.Put(u.delGen, p);
+                            }
+
+                            if (it.HasValue())
+                            {
+                                p.Add(md, it);
+                            }
+                            else
+                            {
+                                p.Reset(md);
+                            }
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                current.DecRef();
+            }
+        }
+
+        foreach (LongObjectHashMap<DocValuesFieldUpdates> byGen in mapped.Values())
+        {
+            foreach (ObjectCursor<DocValuesFieldUpdates> c in byGen.Values())
+            {
+                c.value.Finish();
+            }
+        }
+
+        return mapped;
+    }
+
+    private static DocValuesFieldUpdates GetOrCreatePacket(LongObjectHashMap<DocValuesFieldUpdates> byGen, long delGen, FieldInfo fi, int mergedMaxDoc)
+    {
+        DocValuesFieldUpdates p = byGen.Get(delGen);
+        if (p == null)
+        {
+            p = fi.GetDocValuesType() == DocValuesType.BINARY ? new BinaryDocValuesFieldUpdates(delGen, fi.name, mergedMaxDoc) : new NumericDocValuesFieldUpdates(delGen, fi.name, mergedMaxDoc);
+            byGen.Put(delGen, p);
+        }
+
+        return p;
+    }
+
+    /// <summary>
+    /// Emits, into a single {@code diskDelGen} packet, each merged doc of {@code fi} whose current
+    /// on-disk value differs from the merge-reader baseline (i.e. an update flushed during the merge),
+    /// remapping source docIDs to merged docIDs.
+    /// </summary>
+    private static void AddDiskDiffToPacket(FieldInfo fi, CodecReader baseline, CodecReader current, MergeState.DocMap segDocMap, long diskDelGen, int mergedMaxDoc, LongObjectHashMap<DocValuesFieldUpdates> byGen)
+    {
+        int maxDoc = current.MaxDoc();
+        bool binary = fi.GetDocValuesType() == DocValuesType.BINARY;
+        BinaryDocValues curB = binary ? current.GetBinaryDocValues(fi.name) : null;
+        BinaryDocValues baseB = binary ? baseline.GetBinaryDocValues(fi.name) : null;
+        NumericDocValues curN = binary ? null : current.GetNumericDocValues(fi.name);
+        NumericDocValues baseN = binary ? null : baseline.GetNumericDocValues(fi.name);
+        for (int doc = 0; doc < maxDoc; doc++)
+        {
+            int md = segDocMap(doc);
+            if (md == -1)
+            {
+                continue;
+            }
+
+            object curVal;
+            object baseVal;
+            if (binary)
+            {
+                // Live BytesRefs suffice to compare; only a changed value is copied, below, when it is
+                // stored.
+                curVal = (curB != null && curB.AdvanceExact(doc)) ? curB.BinaryValue() : DV_NO_VALUE;
+                baseVal = (baseB != null && baseB.AdvanceExact(doc)) ? baseB.BinaryValue() : DV_NO_VALUE;
+            }
+            else
+            {
+                curVal = (curN != null && curN.AdvanceExact(doc)) ? (object)curN.LongValue() : DV_NO_VALUE;
+                baseVal = (baseN != null && baseN.AdvanceExact(doc)) ? (object)baseN.LongValue() : DV_NO_VALUE;
+            }
+
+            if (DvEquals(curVal, baseVal))
+            {
+                continue;
+            }
+
+            DocValuesFieldUpdates p = GetOrCreatePacket(byGen, diskDelGen, fi, mergedMaxDoc);
+            if (curVal == DV_NO_VALUE)
+            {
+                p.Reset(md);
+            }
+            else if (binary)
+            {
+                ((BinaryDocValuesFieldUpdates)p).Add(md, BytesRef.DeepCopyOf((BytesRef)curVal));
+            }
+            else
+            {
+                ((NumericDocValuesFieldUpdates)p).Add(md, (long)curVal);
+            }
+        }
+    }
+
+    private static bool DvEquals(object a, object b)
+    {
+        if (a == DV_NO_VALUE || b == DV_NO_VALUE)
+        {
+            return a == b;
+        }
+
+        return a.Equals(b);
     }
 
     /// <summary>
@@ -5540,10 +5691,6 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                         {
                             rld.DropChanges();
                         }
-                        else
-                        {
-                            rld.DropMergingUpdates();
-                        }
 
                         rld.Release(sr);
                         Release(rld);
@@ -5628,7 +5775,6 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             merge.InitMergeReaders(((sci) =>
             {
                 ReadersAndUpdates rld = GetPooledInstance(sci, true);
-                rld.SetIsMerging();
                 lock (this)
                 {
                     return rld.GetReaderForMerge(context, ((mr) => deleter.IncRef(mr.reader.GetSegmentInfo().Files())));

@@ -278,7 +278,6 @@ internal sealed class ReaderPool : IDisposable
             if (rld != null)
             {
                 any |= rld.WriteFieldUpdates(directory, fieldNumbers, completedDelGenSupplier(), infoStream);
-                rld.SetIsMerging();
             }
         }
 

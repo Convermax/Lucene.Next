@@ -129,17 +129,14 @@ public class TestReaderPool : LuceneTestCase
                 if (Random().NextBoolean())
                 {
                     writtenToDisk = pool.WriteAllDocValuesUpdates();
-                    AssertFalse(readersAndUpdates.IsMerging());
                 }
                 else if (Random().NextBoolean())
                 {
                     writtenToDisk = pool.Commit(segmentInfos);
-                    AssertFalse(readersAndUpdates.IsMerging());
                 }
                 else
                 {
                     writtenToDisk = pool.WriteDocValuesUpdatesForMerge(Collections.SingletonList(commitInfo));
-                    AssertTrue(readersAndUpdates.IsMerging());
                 }
 
                 AssertFalse(pool.Release(readersAndUpdates, Random().NextBoolean()));
@@ -149,12 +146,10 @@ public class TestReaderPool : LuceneTestCase
                 if (Random().NextBoolean())
                 {
                     writtenToDisk = pool.Release(readersAndUpdates, Random().NextBoolean());
-                    AssertFalse(readersAndUpdates.IsMerging());
                 }
                 else
                 {
                     writtenToDisk = pool.WriteDocValuesUpdatesForMerge(Collections.SingletonList(commitInfo));
-                    AssertTrue(readersAndUpdates.IsMerging());
                     AssertFalse(pool.Release(readersAndUpdates, Random().NextBoolean()));
                 }
             }
