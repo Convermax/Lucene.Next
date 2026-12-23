@@ -9,12 +9,12 @@ public class OptionalLong: OptionalOfStruct<long>
 
     public static OptionalLong Empty()
     {
-        throw new NotImplementedException();
+        return new OptionalLong(null);
     }
 
     public static OptionalLong Of(long v)
     {
-        throw new NotImplementedException();
+        return new OptionalLong(v);
     }
 }
 public abstract class OptionalOfStruct<T>
@@ -34,6 +34,11 @@ public abstract class OptionalOfStruct<T>
         if (v is null)
             throw new NoSuchElementException();
         return v.Value;
+    }
+
+    public bool IsEmpty()
+    {
+        return !v.HasValue;
     }
 
     public bool IsPresent()
