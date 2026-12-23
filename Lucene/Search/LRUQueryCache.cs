@@ -568,20 +568,18 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     private static CacheAndCount CacheIntoBitSet(BulkScorer scorer, int maxDoc)
     {
         FixedBitSet bitSet = new FixedBitSet(maxDoc);
-        int[] count = new int[1];
-        scorer.Score(new AnonymousLeafCollector(count, bitSet), null, 0, DocIdSetIterator.NO_MORE_DOCS);
-        return new CacheAndCount(new BitDocIdSet(bitSet, count[0]), count[0]);
+        scorer.Score(new AnonymousLeafCollector(bitSet), null, 0, DocIdSetIterator.NO_MORE_DOCS);
+        int count = bitSet.Cardinality();
+        return new CacheAndCount(new BitDocIdSet(bitSet, count), count);
     }
 
     private sealed class AnonymousLeafCollector : LeafCollector
     {
-        private int[] buffer;
         private int[] count;
         private FixedBitSet bitSet;
 
-        public AnonymousLeafCollector(int[] count, FixedBitSet bitSet)
+        public AnonymousLeafCollector(FixedBitSet bitSet)
         {
-            this.count = count;
             this.bitSet = bitSet;
         }
 
@@ -591,32 +589,17 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
 
         public void Collect(int doc)
         {
-            count[0]++;
             bitSet.Set(doc);
         }
 
         public void CollectRange(int min, int max)
         {
-            count[0] += max - min;
             bitSet.Set(min, max);
         }
 
         public void Collect(DocIdStream stream)
         {
-            if (buffer == null)
-            {
-                buffer = new int[128];
-            }
-
-            for (int c = stream.IntoArray(buffer); c != 0; c = stream.IntoArray(buffer))
-            {
-                for (int i = 0; i < c; ++i)
-                {
-                    bitSet.Set(buffer[i]);
-                }
-
-                count[0] += c;
-            }
+            stream.IntoBitSet(DocIdSetIterator.NO_MORE_DOCS, bitSet, 0);
         }
     }
 

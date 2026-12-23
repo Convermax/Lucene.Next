@@ -1,4 +1,5 @@
 using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -65,6 +66,17 @@ public class TestRangeDocIdStream : LuceneTestCase
         }
 
         AssertEquals(count, o);
+    }
+
+    public virtual void TestIntoBitSet()
+    {
+        RangeDocIdStream stream = new RangeDocIdStream(42, 100);
+        FixedBitSet bitSet = new FixedBitSet(58);
+
+        stream.IntoBitSet(DocIdSetIterator.NO_MORE_DOCS, bitSet, 42);
+
+        AssertEquals(58, bitSet.Cardinality());
+        AssertFalse(stream.MayHaveRemaining());
     }
 
     public virtual void TestForEachUpTo()

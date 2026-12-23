@@ -82,4 +82,17 @@ internal sealed class BitSetDocIdStream : DocIdStream
 
         return 0;
     }
+
+    public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
+    {
+        if (upTo > this.upTo)
+        {
+            int actualUpTo = Math.Min(upTo, max);
+            actualUpTo = MathUtil.UnsignedMin(actualUpTo, offset + bitSet.Length());
+            FixedBitSet.OrRange(this.bitSet, this.upTo - this.offset, bitSet, this.upTo - offset, actualUpTo - this.upTo);
+            this.upTo = actualUpTo;
+        }
+
+        base.IntoBitSet(upTo, bitSet, offset);
+    }
 }

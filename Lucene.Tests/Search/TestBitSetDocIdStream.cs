@@ -80,6 +80,19 @@ public class TestBitSetDocIdStream : LuceneTestCase
         AssertEquals(0, stream.IntoArray(array));
     }
 
+    public virtual void TestIntoBitSet()
+    {
+        FixedBitSet bitSet = RandomBitSet();
+        int @base = 42;
+        BitSetDocIdStream stream = new BitSetDocIdStream(bitSet, @base);
+        FixedBitSet dest = new FixedBitSet(bitSet.Length());
+
+        stream.IntoBitSet(DocIdSetIterator.NO_MORE_DOCS, dest, @base);
+
+        AssertEquals(bitSet, dest);
+        AssertFalse(stream.MayHaveRemaining());
+    }
+
     public virtual void TestForEachUpTo()
     {
         FixedBitSet bitSet = RandomBitSet();

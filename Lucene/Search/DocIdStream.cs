@@ -77,6 +77,17 @@ public abstract class DocIdStream
     /// </summary>
     public abstract int IntoArray(int upTo, int[] array);
     /// <summary>
+    /// Load doc IDs below {@code upTo} into the provided bit set.
+    /// </summary>
+    /// <param name = "upTo">exclusive upper bound of doc IDs to load</param>
+    /// <param name = "bitSet">the bit set to fill</param>
+    /// <param name = "offset">subtracted from doc id before setting bits</param>
+    public virtual void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
+    {
+        ForEach(upTo, doc => bitSet.Set(doc - offset));
+    }
+
+    /// <summary>
     /// Return {@code true} if this stream may have remaining doc IDs. This must eventually return
     /// {@code false} when the stream is exhausted.
     /// </summary>
