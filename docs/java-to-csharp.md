@@ -85,7 +85,7 @@ The namespace `J2N` holds both our stand-ins and the NuGet package J2N, and they
 
 | Java | Written | Must be |
 | --- | --- | --- |
-| `map.get(key)` that may miss | `map[key]`, which throws | `TryGetValue` or `GetValueOrDefault` |
+| `map.get(key)` that may miss | `map[key]`, which throws | `TryGetValue` or `GetValueOrDefault`. `find-silent-defects` lists the places where the code goes on to test for null |
 | `map.put(null, x)` | The same. `HashMap` takes a null key, `Dictionary` throws | A key that is never null |
 | `list.equals(other)`, `buffer.equals(other)` | The same call. .NET compares the objects, not what is in them, so a query never equals its copy and is never found in the query cache | `Objects.Equals(a, b)` and `Objects.Hash(a)`, which look at the content of lists, sets and maps; `SequenceEqual` with `Take(n)` for `subList(0, n)`; `Equals` and `GetHashCode` on the stand-in |
 | A `Set` or `List` as a key or inside a set, compared by content | `HashSet` or `List`, compared by identity: nothing is ever found | A comparer: `new HashSetComparer<T>()` |

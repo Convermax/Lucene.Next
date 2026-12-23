@@ -6,7 +6,8 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 // Lists code that compiles and still differs from Java:
 // a decimal cast straight to a small integer type, Math.Round, a method that calls itself where Java calls super or the outer
 // instance, collections compared by reference, a type test that is never true, strings in the order of the culture, an inner
-// class that uses a field where Java captured the local variable of that name, and JDK stand-ins that ignore what they are asked.
+// class that uses a field where Java captured the local variable of that name, a dictionary read with [key] by code that is ready
+// for null, and JDK stand-ins that ignore what they are asked.
 // usage: dotnet run --project tools/port/find-silent-defects -c Release -- <built C# checkout> [project]...   the libraries by default
 string root = Path.GetFullPath(args[0]);
 string[] libraries = ["Lucene", "Lucene.Analysis", "Lucene.Codecs", "Lucene.Misc", "Lucene.Queries", "Lucene.QueryParser"];
@@ -44,6 +45,7 @@ foreach (string library in args.Length > 1 ? args[1..] : [.. libraries, "Lucene.
                 if (name == "Round" && model.GetSymbolInfo(call).Symbol?.ContainingType.ToString() is "System.Math" or "System.MathF") Report("rounds halves to even: MathUtils.Round", call);
                 Called(library, name, call);
             }
+            else if (node is ElementAccessExpressionSyntax read && ExpectsNull(read, model)) Report("throws when the key is missing, Java gives null: GetValueOrDefault", read);
             else if (TestedType(node) is { } tested && model.GetTypeInfo(tested).Type is INamedTypeSymbol { IsGenericType: true } generic
                 && generic.TypeParameters.Zip(generic.TypeArguments).Any(p => p.First.Variance == VarianceKind.None && p.Second.SpecialType == SpecialType.System_Object))
                 Report("true only for <object> itself, where Java's <?> is any type: a base type without arguments", node);
@@ -110,6 +112,32 @@ static bool CallsItself(InvocationExpressionSyntax call, SemanticModel model)
         && call.ArgumentList.Arguments.Select(a => a.ToString()).SequenceEqual(method.ParameterList.Parameters.Select(p => p.Identifier.Text))
         && SymbolEqualityComparer.Default.Equals(model.GetSymbolInfo(call).Symbol, model.GetDeclaredSymbol(method));
 }
+
+static bool ExpectsNull(ElementAccessExpressionSyntax read, SemanticModel model)
+{
+    if (model.GetTypeInfo(read.Expression).Type is not { } type || !type.AllInterfaces.Append(type).Any(i => i.Name is "IDictionary" or "IReadOnlyDictionary")) return false;
+    SyntaxNode value = read;
+    while (value.Parent is ParenthesizedExpressionSyntax or CastExpressionSyntax) value = value.Parent;
+    if (value.Parent is AssignmentExpressionSyntax written && written.Left == value) return false;
+    if (TestedForNull(value)) return true;
+    string? variable = value.Parent switch
+    {
+        EqualsValueClauseSyntax { Parent: VariableDeclaratorSyntax declared } => declared.Identifier.Text,
+        AssignmentExpressionSyntax { Left: IdentifierNameSyntax assigned } => assigned.Identifier.Text,
+        _ => null,
+    };
+    return variable != null && read.Ancestors().OfType<BlockSyntax>().First().DescendantNodes().OfType<IdentifierNameSyntax>()
+        .Any(n => n.Identifier.Text == variable && n.SpanStart > read.SpanStart && TestedForNull(n));
+}
+
+static bool TestedForNull(SyntaxNode value) => value.Parent switch
+{
+    BinaryExpressionSyntax { RawKind: (int)SyntaxKind.EqualsExpression or (int)SyntaxKind.NotEqualsExpression } test => (test.Left == value ? test.Right : test.Left).IsKind(SyntaxKind.NullLiteralExpression),
+    BinaryExpressionSyntax { RawKind: (int)SyntaxKind.CoalesceExpression } test => test.Left == value,
+    IsPatternExpressionSyntax test => test.Pattern.ToString() is "null" or "not null" or "{ }",
+    ConditionalAccessExpressionSyntax test => test.Expression == value,
+    _ => false,
+};
 
 // An anonymous class of the Java is called Anonymous... here, and reaches its outer instance as pclass.
 static IEnumerable<MemberAccessExpressionSyntax> FieldsForLocals(ObjectCreationExpressionSyntax creation, SemanticModel model)
