@@ -194,7 +194,7 @@ public class InetAddressPoint : Lucene.Document.Field
     {
         try
         {
-            return new IPAddress(value);
+            return NetworkingUtils.GetByAddress(value);
         }
         catch (UnknownHostException e)
         {
@@ -250,7 +250,7 @@ public class InetAddressPoint : Lucene.Document.Field
 
         try
         {
-            return NewRangeQuery(field, new IPAddress(lower), new IPAddress(upper));
+            return NewRangeQuery(field, NetworkingUtils.GetByAddress(lower), NetworkingUtils.GetByAddress(upper));
         }
         catch (UnknownHostException e)
         {

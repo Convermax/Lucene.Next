@@ -50,16 +50,16 @@ public class TestInetAddressRangeQueries : BaseRangeFieldQueryTestCase
         switch (Random().NextInt(5))
         {
             case 0:
-                return new IPAddress(b);
+                return NetworkingUtils.GetByAddress(b);
             case 1:
                 DummyArrays.Fill(b, (byte)(0xff));
-                return new IPAddress(b);
+                return NetworkingUtils.GetByAddress(b);
             case 2:
                 DummyArrays.Fill(b, (byte)(42));
-                return new IPAddress(b);
+                return NetworkingUtils.GetByAddress(b);
             default:
                 Random().NextBytes(b);
-                return new IPAddress(b);
+                return NetworkingUtils.GetByAddress(b);
                 break;
         }
     }
