@@ -32,7 +32,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
     /// <summary>
     /// Initial size of the lookahead buffer.
     /// </summary>
-    private static readonly int ZZ_BUFFERSIZE = 16384;
+    private static readonly int ZZ_BUFFERSIZE = 4096;
     /// <summary>
     /// Lexical states.
     /// </summary>

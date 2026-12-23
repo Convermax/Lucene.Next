@@ -287,6 +287,83 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
         }
     }
 
+    public virtual void TestMarkupAcrossRefillBoundary()
+    {
+        string[] snippets =
+        {
+            "x &amp; &#x1F600; &#128512; &lt;y&gt; &nbsp;&bogus; z",
+            "x \uD83D\uDE00 <b>bold</b>\uD83D\uDE00<i \uD83D\uDE00='\uD83D\uDE00'>i</i> z",
+            "x <!-- a comment -- with -- dashes --> <p>para</p> <br/> z",
+            "x <a href=\"h\" title='t'>link</a> <foo bar=baz\n qux> <?pi x?> z",
+            "x <![CDATA[ <kept> & ]]> <script>a<b</script><style>p{}</style> z",
+            "x < y &amp &#xZZ; &#; <b </ <!-- z",
+        };
+        AssertEquals("x & \uD83D\uDE00 \uD83D\uDE00 <y>  &bogus; z", Strip(snippets[0]));
+        AssertEquals("x  \npara\n \n z", Strip(snippets[2]));
+        int boundary = HTMLStripCharFilter.GetInitialBufferSize();
+        foreach (string snippet in snippets)
+        {
+            string expected = Strip(snippet);
+            int[] expectedOffsets = CorrectedOffsets(snippet, expected.Length);
+            for (int prefixLength = boundary - snippet.Length - 2;
+                prefixLength <= boundary + 2;
+                prefixLength++)
+            {
+                StringBuilder prefix = new StringBuilder();
+                while (prefix.Length < prefixLength)
+                {
+                    prefix.Append(prefix.Length % 8 == 7 ? ' ' : 'p');
+                }
+                string input = prefix.ToString() + snippet;
+                HTMLStripCharFilter filter = new HTMLStripCharFilter(new System.IO.StringReader(input));
+                string actual = ReadAll(filter);
+                AssertEquals("prefixLength=" + prefixLength, prefix.ToString() + expected, actual);
+                for (int i = 0; i <= expected.Length; i++)
+                {
+                    AssertEquals(
+                        "prefixLength=" + prefixLength + " offset=" + i,
+                        prefixLength + expectedOffsets[i],
+                        filter.CorrectOffset(prefixLength + i));
+                }
+                filter.Dispose();
+            }
+        }
+    }
+
+    private static string Strip(string input)
+    {
+        using (HTMLStripCharFilter filter = new HTMLStripCharFilter(new System.IO.StringReader(input)))
+        {
+            return ReadAll(filter);
+        }
+    }
+
+    private static int[] CorrectedOffsets(string input, int outputLength)
+    {
+        using (HTMLStripCharFilter filter = new HTMLStripCharFilter(new System.IO.StringReader(input)))
+        {
+            ReadAll(filter);
+            int[] offsets = new int[outputLength + 1];
+            for (int i = 0; i <= outputLength; i++)
+            {
+                offsets[i] = filter.CorrectOffset(i);
+            }
+            return offsets;
+        }
+    }
+
+    private static string ReadAll(System.IO.TextReader reader)
+    {
+        StringBuilder builder = new StringBuilder();
+        char[] buffer = new char[37];
+        int n;
+        while ((n = reader.Read(buffer, 0, buffer.Length)) > 0)
+        {
+            builder.Append(buffer, 0, n);
+        }
+        return builder.ToString();
+    }
+
     public virtual void TestComment()
     {
         string test = "<!--- three dashes, still a valid comment ---> ";
