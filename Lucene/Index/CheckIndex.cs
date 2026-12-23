@@ -1917,7 +1917,7 @@ public sealed class CheckIndex : IDisposable
 
                                 if (startOffset < lastOffset)
                                 {
-                                    throw new CheckIndexException("term " + term + ": doc " + doc + ": pos " + pos + ": startOffset " + startOffset + " < lastStartOffset " + lastOffset + "; consider using the FixBrokenOffsets tool in Lucene's backward-codecs module to correct your index");
+                                    throw new CheckIndexException("term " + term + ": doc " + doc + ": pos " + pos + ": startOffset " + startOffset + " < lastStartOffset " + lastOffset);
                                 }
 
                                 if (endOffset < 0)
