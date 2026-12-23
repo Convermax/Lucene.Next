@@ -365,7 +365,7 @@ internal class PointValuesWriter
             return new AnonymousPointValues(values);
         }
 
-        public override void CheckIntegrity()
+        public override void CheckIntegrity(MergePolicy.OneMerge merge)
         {
             throw new NotSupportedException();
         }

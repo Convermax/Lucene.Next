@@ -120,7 +120,7 @@ public abstract class KnnVectorsFormat : NamedSPILoader<KnnVectorsFormat>.NamedS
     public static readonly KnnVectorsFormat EMPTY = new AnonymousKnnVectorsFormat("EMPTY");
     private sealed class AnonymousKnnVectorsReader : KnnVectorsReader
     {
-        public override void CheckIntegrity()
+        public override void CheckIntegrity(MergePolicy.OneMerge merge)
         {
         }
 

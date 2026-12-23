@@ -72,10 +72,11 @@ public abstract class DocValuesProducer : IDisposable
     /// Checks consistency of this producer
     /// 
     /// <p>Note that this may be costly in terms of I/O, e.g. may involve computing a checksum value
-    /// against large data files.
+    /// against large data files. A {@code OneMerge} can be provided so that expensive checksum
+    /// computations can be periodically interrupted when the merge is aborted.
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
-    public abstract void CheckIntegrity();
+    /// <param name="merge">the merge to check for abort, or {@code null} for non-interruptible behavior</param>
+    public abstract void CheckIntegrity(MergePolicy.OneMerge merge);
     /// <summary>
     /// Returns an instance optimized for merging. This instance may only be consumed in the thread
     /// that called {@link #getMergeInstance()}.

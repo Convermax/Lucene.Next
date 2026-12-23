@@ -61,9 +61,9 @@ public class SimpleTextNormsFormat : NormsFormat
             impl.Dispose();
         }
 
-        public override void CheckIntegrity()
+        public override void CheckIntegrity(MergePolicy.OneMerge merge)
         {
-            impl.CheckIntegrity();
+            impl.CheckIntegrity(merge);
         }
 
         public override string ToString()

@@ -611,7 +611,7 @@ public class SimpleTextTermVectorsReader : TermVectorsReader
         return GetType().GetSimpleName();
     }
 
-    public override void CheckIntegrity()
+    public override void CheckIntegrity(MergePolicy.OneMerge merge)
     {
     }
 }

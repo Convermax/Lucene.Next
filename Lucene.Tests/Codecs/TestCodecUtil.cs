@@ -394,4 +394,71 @@ public class TestCodecUtil : LuceneTestCase
 
         dir.Dispose();
     }
+
+    public virtual void TestChecksumEntireFileWithMergeAbort()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        using (Lucene.Store.IndexOutput output = dir.CreateOutput("large", IOContext.DEFAULT))
+        {
+            CodecUtil.WriteHeader(output, "FooBar", 5);
+            byte[] data = new byte[128];
+            for (int i = 0; i < 16; i++)
+            {
+                output.WriteBytes(data, data.Length);
+            }
+
+            CodecUtil.WriteFooter(output);
+        }
+
+        Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(dir, Lucene.Util.Version.LATEST, Lucene.Util.Version.LATEST, "test", 0, false, false, null, Collections.EmptyMap<string, string>(), new byte[StringHelper.ID_LENGTH], Collections.EmptyMap<string, string>(), null);
+        SegmentCommitInfo sci = new SegmentCommitInfo(si, 0, 0, -1, -1, -1, StringHelper.RandomId());
+        MergePolicy.OneMerge merge = new MergePolicy.OneMerge(ListUtils.Of(sci));
+        merge.SetAborted();
+        using (IndexInput input = dir.OpenInput("large", IOContext.DEFAULT))
+        {
+            // Use a small abort check interval so the test triggers on a small file
+            ExpectThrows<MergePolicy.MergeAbortedException>(typeof(MergePolicy.MergeAbortedException), (() => CodecUtil.ChecksumEntireFile(input, merge, 100)));
+        }
+
+        dir.Dispose();
+    }
+
+    public virtual void TestChecksumEntireFileWithNonAbortedMerge()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        using (Lucene.Store.IndexOutput output = dir.CreateOutput("large", IOContext.DEFAULT))
+        {
+            CodecUtil.WriteHeader(output, "FooBar", 5);
+            byte[] data = new byte[128];
+            for (int i = 0; i < 16; i++)
+            {
+                output.WriteBytes(data, data.Length);
+            }
+
+            CodecUtil.WriteFooter(output);
+        }
+
+        Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(dir, Lucene.Util.Version.LATEST, Lucene.Util.Version.LATEST, "test", 0, false, false, null, Collections.EmptyMap<string, string>(), new byte[StringHelper.ID_LENGTH], Collections.EmptyMap<string, string>(), null);
+        SegmentCommitInfo sci = new SegmentCommitInfo(si, 0, 0, -1, -1, -1, StringHelper.RandomId());
+        MergePolicy.OneMerge merge = new MergePolicy.OneMerge(ListUtils.Of(sci));
+        using (IndexInput input = dir.OpenInput("large", IOContext.DEFAULT))
+        {
+            CodecUtil.ChecksumEntireFile(input, merge, 100);
+        }
+
+        dir.Dispose();
+    }
+
+    public virtual void TestChecksumEntireFileWithNullMerge()
+    {
+        ByteBuffersDataOutput @out = new ByteBuffersDataOutput();
+        Lucene.Store.IndexOutput output = new ByteBuffersIndexOutput(@out, "temp", "temp");
+        CodecUtil.WriteHeader(output, "FooBar", 5);
+        output.WriteString("this is the data");
+        CodecUtil.WriteFooter(output);
+        output.Dispose();
+        IndexInput input = new ByteBuffersIndexInput(@out.ToDataInput(), "temp");
+        CodecUtil.ChecksumEntireFile(input, null);
+        input.Dispose();
+    }
 }

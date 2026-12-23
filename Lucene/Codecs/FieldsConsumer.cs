@@ -70,7 +70,7 @@ public abstract class FieldsConsumer : IDisposable
             if (f != null)
             {
                 mergeState.CheckAborted();
-                f.CheckIntegrity();
+                f.CheckIntegrity(mergeState.oneMerge);
                 slices.Add(new ReaderSlice(docBase, maxDoc, readerIndex));
                 fields.Add(f);
             }

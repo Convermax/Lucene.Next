@@ -244,14 +244,14 @@ public sealed class Lucene103BlockTreeTermsReader : FieldsProducer
         return fieldMap.Count();
     }
 
-    public override void CheckIntegrity()
+    public override void CheckIntegrity(MergePolicy.OneMerge merge)
     {
         // terms index
-        CodecUtil.ChecksumEntireFile(indexIn);
+        CodecUtil.ChecksumEntireFile(indexIn, merge);
         // term dictionary
-        CodecUtil.ChecksumEntireFile(termsIn);
+        CodecUtil.ChecksumEntireFile(termsIn, merge);
         // postings
-        postingsReader.CheckIntegrity();
+        postingsReader.CheckIntegrity(merge);
     }
 
     public override string ToString()

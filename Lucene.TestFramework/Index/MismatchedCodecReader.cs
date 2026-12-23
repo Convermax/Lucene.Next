@@ -79,9 +79,9 @@ public class MismatchedCodecReader : FilterCodecReader
             return new MismatchedStoredFieldsReader(@in.Clone(), shuffled);
         }
 
-        public override void CheckIntegrity()
+        public override void CheckIntegrity(MergePolicy.OneMerge merge)
         {
-            @in.CheckIntegrity();
+            @in.CheckIntegrity(merge);
         }
 
         public override void Document(int docID, StoredFieldVisitor visitor)
@@ -156,9 +156,9 @@ public class MismatchedCodecReader : FilterCodecReader
             return @in.GetSkipper(RemapFieldInfo(field));
         }
 
-        public override void CheckIntegrity()
+        public override void CheckIntegrity(MergePolicy.OneMerge merge)
         {
-            @in.CheckIntegrity();
+            @in.CheckIntegrity(merge);
         }
     }
 
@@ -203,9 +203,9 @@ public class MismatchedCodecReader : FilterCodecReader
             return @in.GetNorms(RemapFieldInfo(field));
         }
 
-        public override void CheckIntegrity()
+        public override void CheckIntegrity(MergePolicy.OneMerge merge)
         {
-            @in.CheckIntegrity();
+            @in.CheckIntegrity(merge);
         }
     }
 }

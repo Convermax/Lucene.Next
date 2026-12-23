@@ -329,11 +329,11 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
             IOUtils.Dispose(formats.Values());
         }
 
-        public override void CheckIntegrity()
+        public override void CheckIntegrity(MergePolicy.OneMerge merge)
         {
             foreach (FieldsProducer producer in formats.Values())
             {
-                producer.CheckIntegrity();
+                producer.CheckIntegrity(merge);
             }
         }
 

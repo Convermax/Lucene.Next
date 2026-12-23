@@ -77,9 +77,9 @@ public class AssertingStoredFieldsFormat : StoredFieldsFormat
             return new AssertingStoredFieldsReader(@in.Clone(), maxDoc, false);
         }
 
-        public override void CheckIntegrity()
+        public override void CheckIntegrity(MergePolicy.OneMerge merge)
         {
-            @in.CheckIntegrity();
+            @in.CheckIntegrity(merge);
         }
 
         public override StoredFieldsReader GetMergeInstance()

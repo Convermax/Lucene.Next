@@ -1,3 +1,4 @@
+using Lucene.Index;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -43,9 +44,9 @@ internal abstract class FieldsIndex : ICloneable, IDisposable
     }
 
     /// <summary>
-    /// Check the integrity of the index.
+    /// Check the integrity of the index, with periodic merge abort checks.
     /// </summary>
-    internal abstract void CheckIntegrity();
+    internal abstract void CheckIntegrity(MergePolicy.OneMerge merge);
     public abstract FieldsIndex Clone();
     public abstract void Dispose();
     object System.ICloneable.Clone()

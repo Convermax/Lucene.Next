@@ -908,7 +908,7 @@ public class TestCodecs : LuceneTestCase
             return new AnonymousNumericDocValues(si);
         }
 
-        public override void CheckIntegrity()
+        public override void CheckIntegrity(MergePolicy.OneMerge merge)
         {
         }
     }

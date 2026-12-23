@@ -195,7 +195,7 @@ public abstract class TermVectorsWriter : IDisposable, Accountable
             if (reader != null)
             {
                 mergeState.CheckAborted();
-                reader.CheckIntegrity();
+                reader.CheckIntegrity(mergeState.oneMerge);
             }
 
             subs.Add(new TermVectorsMergeSub(mergeState.docMaps[i], reader, mergeState.maxDocs[i]));

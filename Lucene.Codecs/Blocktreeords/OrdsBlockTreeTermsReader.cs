@@ -180,12 +180,12 @@ public sealed class OrdsBlockTreeTermsReader : FieldsProducer
         return fields.Count();
     }
 
-    public override void CheckIntegrity()
+    public override void CheckIntegrity(MergePolicy.OneMerge merge)
     {
         // term dictionary
-        CodecUtil.ChecksumEntireFile(@in);
+        CodecUtil.ChecksumEntireFile(@in, merge);
         // postings
-        postingsReader.CheckIntegrity();
+        postingsReader.CheckIntegrity(merge);
     }
 
     public override string ToString()

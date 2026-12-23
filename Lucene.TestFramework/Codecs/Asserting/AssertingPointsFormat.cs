@@ -100,9 +100,9 @@ public sealed class AssertingPointsFormat : PointsFormat
             return new AssertingLeafReader.AssertingPointValues(values, maxDoc);
         }
 
-        public override void CheckIntegrity()
+        public override void CheckIntegrity(MergePolicy.OneMerge merge)
         {
-            @in.CheckIntegrity();
+            @in.CheckIntegrity(merge);
         }
 
         public override PointsReader GetMergeInstance()

@@ -134,10 +134,10 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
         return rawVectorsReader.GetRandomVectorScorer(field, target);
     }
 
-    public override void CheckIntegrity()
+    public override void CheckIntegrity(MergePolicy.OneMerge merge)
     {
-        rawVectorsReader.CheckIntegrity();
-        CodecUtil.ChecksumEntireFile(quantizedVectorData);
+        rawVectorsReader.CheckIntegrity(merge);
+        CodecUtil.ChecksumEntireFile(quantizedVectorData, merge);
     }
 
     public override FloatVectorValues GetFloatVectorValues(string field)

@@ -554,6 +554,13 @@ public sealed class CodecUtil
     }
 
     /// <summary>
+    /// Number of bytes between consecutive merge abort checks during {@link
+    /// #checksumEntireFile(IndexInput, MergePolicy.OneMerge)}. Files smaller than this are checksummed
+    /// in one shot without checking for abort.
+    /// </summary>
+    private static readonly long ABORT_CHECK_INTERVAL = 1024 * 1024;
+
+    /// <summary>
     /// Clones the provided input, reads all bytes from the file, and calls {@link #checkFooter}
     /// 
     /// <p>Note that this method may be slow, as it must process the entire file. If you just need to
@@ -561,17 +568,50 @@ public sealed class CodecUtil
     /// </summary>
     public static long ChecksumEntireFile(IndexInput input)
     {
+        return ChecksumEntireFile(input, null, long.MaxValue);
+    }
+
+    /// <summary>
+    /// Like {@link #checksumEntireFile(IndexInput)}, but periodically checks whether the provided
+    /// merge has been aborted. This avoids spending a long time checksumming a large file when the
+    /// merge has already been cancelled.
+    /// </summary>
+    /// <param name="input">the index input to checksum</param>
+    /// <param name="merge">the merge to check for abort, or {@code null} to behave like {@link
+    /// #checksumEntireFile(IndexInput)}</param>
+    /// <exception cref = "MergePolicy.MergeAbortedException">if the merge is aborted during checksumming</exception>
+    public static long ChecksumEntireFile(IndexInput input, MergePolicy.OneMerge merge)
+    {
+        return ChecksumEntireFile(input, merge, ABORT_CHECK_INTERVAL);
+    }
+
+    internal static long ChecksumEntireFile(IndexInput input, MergePolicy.OneMerge merge, long abortCheckInterval)
+    {
         IndexInput clone = input.Clone();
         clone.Seek(0);
         Lucene.Store.ChecksumIndexInput @in = new BufferedChecksumIndexInput(clone);
         if (!(@in.GetFilePointer() == 0))
             throw new InvalidOperationException("@in.GetFilePointer()==0");
-        if (@in.Length() < FooterLength())
+        long len = @in.Length();
+        if (len < FooterLength())
         {
-            throw new Lucene.Index.CorruptIndexException("misplaced codec footer (file truncated?): length=" + @in.Length() + " but footerLength==" + FooterLength(), input);
+            throw new Lucene.Index.CorruptIndexException("misplaced codec footer (file truncated?): length=" + len + " but footerLength==" + FooterLength(), input);
         }
 
-        @in.Seek(@in.Length() - FooterLength());
+        long target = len - FooterLength();
+        if (merge == null || target <= abortCheckInterval)
+        {
+            @in.Seek(target);
+        }
+        else
+        {
+            while (@in.GetFilePointer() < target)
+            {
+                @in.Seek(Math.Min(@in.GetFilePointer() + abortCheckInterval, target));
+                merge.CheckAborted();
+            }
+        }
+
         return CheckFooter(@in);
     }
 

@@ -612,9 +612,9 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
         data.Dispose();
     }
 
-    public override void CheckIntegrity()
+    public override void CheckIntegrity(MergePolicy.OneMerge merge)
     {
-        CodecUtil.ChecksumEntireFile(data);
+        CodecUtil.ChecksumEntireFile(data, merge);
     }
 
     public override string ToString()

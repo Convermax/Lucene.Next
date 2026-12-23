@@ -791,7 +791,7 @@ public class RandomPostingsTester : DummyAssert
             }
         }
 
-        public override void CheckIntegrity()
+        public override void CheckIntegrity(MergePolicy.OneMerge merge)
         {
         }
 

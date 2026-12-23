@@ -139,8 +139,8 @@ internal sealed class FieldsIndexReader : FieldsIndex
         return maxPointer;
     }
 
-    internal override void CheckIntegrity()
+    internal override void CheckIntegrity(MergePolicy.OneMerge merge)
     {
-        CodecUtil.ChecksumEntireFile(indexInput);
+        CodecUtil.ChecksumEntireFile(indexInput, merge);
     }
 }

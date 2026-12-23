@@ -111,14 +111,14 @@ internal class CrankyPointsFormat : PointsFormat
             this.random = random;
         }
 
-        public override void CheckIntegrity()
+        public override void CheckIntegrity(MergePolicy.OneMerge merge)
         {
             if (random.NextInt(100) == 0)
             {
                 throw new System.IO.IOException("Fake IOException");
             }
 
-            @delegate.CheckIntegrity();
+            @delegate.CheckIntegrity(merge);
             if (random.NextInt(100) == 0)
             {
                 throw new System.IO.IOException("Fake IOException");

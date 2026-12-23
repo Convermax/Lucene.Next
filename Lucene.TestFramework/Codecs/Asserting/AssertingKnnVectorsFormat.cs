@@ -117,9 +117,9 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
             this.fis = fis;
         }
 
-        public override void CheckIntegrity()
+        public override void CheckIntegrity(MergePolicy.OneMerge merge)
         {
-            @delegate.CheckIntegrity();
+            @delegate.CheckIntegrity(merge);
         }
 
         public override FloatVectorValues GetFloatVectorValues(string field)

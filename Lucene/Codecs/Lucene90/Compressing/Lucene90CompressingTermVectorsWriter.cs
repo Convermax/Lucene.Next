@@ -1006,7 +1006,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, Ac
             if (reader != null)
             {
                 mergeState.CheckAborted();
-                reader.CheckIntegrity();
+                reader.CheckIntegrity(mergeState.oneMerge);
             }
 
             bool bulkMerge = CanPerformBulkMerge(mergeState, matchingReaders, i);

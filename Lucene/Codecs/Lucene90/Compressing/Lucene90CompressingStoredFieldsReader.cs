@@ -766,10 +766,10 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
         return numDocs;
     }
 
-    public override void CheckIntegrity()
+    public override void CheckIntegrity(MergePolicy.OneMerge merge)
     {
-        indexReader.CheckIntegrity();
-        CodecUtil.ChecksumEntireFile(fieldsStream);
+        indexReader.CheckIntegrity(merge);
+        CodecUtil.ChecksumEntireFile(fieldsStream, merge);
     }
 
     public override string ToString()

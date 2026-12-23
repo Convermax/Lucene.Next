@@ -150,12 +150,12 @@ public class UniformSplitTermsReader : FieldsProducer
         }
     }
 
-    public override void CheckIntegrity()
+    public override void CheckIntegrity(MergePolicy.OneMerge merge)
     {
         // term dictionary
-        CodecUtil.ChecksumEntireFile(blockInput);
+        CodecUtil.ChecksumEntireFile(blockInput, merge);
         // postings
-        postingsReader.CheckIntegrity();
+        postingsReader.CheckIntegrity(merge);
     }
 
     public override IEnumerator<string> GetEnumerator()

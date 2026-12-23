@@ -1340,10 +1340,10 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
         return sum;
     }
 
-    public override void CheckIntegrity()
+    public override void CheckIntegrity(MergePolicy.OneMerge merge)
     {
-        indexReader.CheckIntegrity();
-        CodecUtil.ChecksumEntireFile(vectorsStream);
+        indexReader.CheckIntegrity(merge);
+        CodecUtil.ChecksumEntireFile(vectorsStream, merge);
     }
 
     public override string ToString()

@@ -190,10 +190,10 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, QuantizedVecto
         return Lucene99HnswVectorsReader.SHALLOW_SIZE + fields.RamBytesUsed() + flatVectorsReader.RamBytesUsed();
     }
 
-    public override void CheckIntegrity()
+    public override void CheckIntegrity(MergePolicy.OneMerge merge)
     {
-        flatVectorsReader.CheckIntegrity();
-        CodecUtil.ChecksumEntireFile(vectorIndex);
+        flatVectorsReader.CheckIntegrity(merge);
+        CodecUtil.ChecksumEntireFile(vectorIndex, merge);
     }
 
     public override FloatVectorValues GetFloatVectorValues(string field)

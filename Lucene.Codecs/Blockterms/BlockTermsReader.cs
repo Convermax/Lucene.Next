@@ -827,11 +827,11 @@ public class BlockTermsReader : FieldsProducer
         return GetType().GetSimpleName() + "(index=" + indexReader + ",delegate=" + postingsReader + ")";
     }
 
-    public override void CheckIntegrity()
+    public override void CheckIntegrity(MergePolicy.OneMerge merge)
     {
         // verify terms
-        CodecUtil.ChecksumEntireFile(@in);
+        CodecUtil.ChecksumEntireFile(@in, merge);
         // verify postings
-        postingsReader.CheckIntegrity();
+        postingsReader.CheckIntegrity(merge);
     }
 }

@@ -138,13 +138,13 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
             return new SlowCompositeStoredFieldsReaderWrapper(pclass, DummyArrays.Stream(readers).Map(v=>v.Clone()).ToArray(), docStarts);
         }
 
-        public override void CheckIntegrity()
+        public override void CheckIntegrity(MergePolicy.OneMerge merge)
         {
             foreach (StoredFieldsReader reader in readers)
             {
                 if (reader != null)
                 {
-                    reader.CheckIntegrity();
+                    reader.CheckIntegrity(merge);
                 }
             }
         }
@@ -237,13 +237,13 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
             return new SlowCompositeTermVectorsReaderWrapper(pclass, DummyArrays.Stream(readers).Map(v=>v.Clone()).ToArray(), docStarts);
         }
 
-        public override void CheckIntegrity()
+        public override void CheckIntegrity(MergePolicy.OneMerge merge)
         {
             foreach (TermVectorsReader reader in readers)
             {
                 if (reader != null)
                 {
-                    reader.CheckIntegrity();
+                    reader.CheckIntegrity(merge);
                 }
             }
         }
@@ -299,13 +299,13 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
             return MultiDocValues.GetNormValues(new MultiReader(codecReaders), field.name);
         }
 
-        public override void CheckIntegrity()
+        public override void CheckIntegrity(MergePolicy.OneMerge merge)
         {
             foreach (NormsProducer producer in producers)
             {
                 if (producer != null)
                 {
-                    producer.CheckIntegrity();
+                    producer.CheckIntegrity(merge);
                 }
             }
         }
@@ -420,13 +420,13 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
             IOUtils.Dispose(producers);
         }
 
-        public override void CheckIntegrity()
+        public override void CheckIntegrity(MergePolicy.OneMerge merge)
         {
             foreach (DocValuesProducer producer in producers)
             {
                 if (producer != null)
                 {
-                    producer.CheckIntegrity();
+                    producer.CheckIntegrity(merge);
                 }
             }
         }
@@ -569,13 +569,13 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
             IOUtils.Dispose(producers);
         }
 
-        public override void CheckIntegrity()
+        public override void CheckIntegrity(MergePolicy.OneMerge merge)
         {
             foreach (FieldsProducer producer in producers)
             {
                 if (producer != null)
                 {
-                    producer.CheckIntegrity();
+                    producer.CheckIntegrity(merge);
                 }
             }
         }
@@ -627,13 +627,13 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
             IOUtils.Dispose(readers);
         }
 
-        public override void CheckIntegrity()
+        public override void CheckIntegrity(MergePolicy.OneMerge merge)
         {
             foreach (PointsReader reader in readers)
             {
                 if (reader != null)
                 {
-                    reader.CheckIntegrity();
+                    reader.CheckIntegrity(merge);
                 }
             }
         }
@@ -915,13 +915,13 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
             IOUtils.Dispose(readers);
         }
 
-        public override void CheckIntegrity()
+        public override void CheckIntegrity(MergePolicy.OneMerge merge)
         {
             foreach (KnnVectorsReader reader in readers)
             {
                 if (reader != null)
                 {
-                    reader.CheckIntegrity();
+                    reader.CheckIntegrity(merge);
                 }
             }
         }

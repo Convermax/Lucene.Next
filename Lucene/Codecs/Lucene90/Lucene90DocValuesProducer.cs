@@ -2709,12 +2709,12 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         }
     }
 
-    public override void CheckIntegrity()
+    public override void CheckIntegrity(MergePolicy.OneMerge merge)
     {
-        CodecUtil.ChecksumEntireFile(data);
+        CodecUtil.ChecksumEntireFile(data, merge);
         if (skipIndexData != null)
         {
-            CodecUtil.ChecksumEntireFile(skipIndexData);
+            CodecUtil.ChecksumEntireFile(skipIndexData, merge);
         }
     }
 

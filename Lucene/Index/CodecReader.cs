@@ -310,43 +310,43 @@ public abstract class CodecReader : LeafReader
         // terms/postings
         if (GetPostingsReader() != null)
         {
-            GetPostingsReader().CheckIntegrity();
+            GetPostingsReader().CheckIntegrity(null);
         }
 
         // norms
         if (GetNormsReader() != null)
         {
-            GetNormsReader().CheckIntegrity();
+            GetNormsReader().CheckIntegrity(null);
         }
 
         // docvalues
         if (GetDocValuesReader() != null)
         {
-            GetDocValuesReader().CheckIntegrity();
+            GetDocValuesReader().CheckIntegrity(null);
         }
 
         // stored fields
         if (GetFieldsReader() != null)
         {
-            GetFieldsReader().CheckIntegrity();
+            GetFieldsReader().CheckIntegrity(null);
         }
 
         // term vectors
         if (GetTermVectorsReader() != null)
         {
-            GetTermVectorsReader().CheckIntegrity();
+            GetTermVectorsReader().CheckIntegrity(null);
         }
 
         // points
         if (GetPointsReader() != null)
         {
-            GetPointsReader().CheckIntegrity();
+            GetPointsReader().CheckIntegrity(null);
         }
 
         // vectors
         if (GetVectorReader() != null)
         {
-            GetVectorReader().CheckIntegrity();
+            GetVectorReader().CheckIntegrity(null);
         }
     }
 }

@@ -857,8 +857,8 @@ public class FSTTermsReader : FieldsProducer
         return GetType().GetSimpleName() + "(fields=" + fields.Count + ",delegate=" + postingsReader + ")";
     }
 
-    public override void CheckIntegrity()
+    public override void CheckIntegrity(MergePolicy.OneMerge merge)
     {
-        postingsReader.CheckIntegrity();
+        postingsReader.CheckIntegrity(merge);
     }
 }

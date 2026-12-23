@@ -118,10 +118,10 @@ public class Lucene90PointsReader : PointsReader
         return readers[fieldInfo.number];
     }
 
-    public override void CheckIntegrity()
+    public override void CheckIntegrity(MergePolicy.OneMerge merge)
     {
-        CodecUtil.ChecksumEntireFile(indexIn);
-        CodecUtil.ChecksumEntireFile(dataIn);
+        CodecUtil.ChecksumEntireFile(indexIn, merge);
+        CodecUtil.ChecksumEntireFile(dataIn, merge);
     }
 
     public override void Dispose()

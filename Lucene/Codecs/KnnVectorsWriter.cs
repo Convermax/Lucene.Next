@@ -110,7 +110,7 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
             if (reader != null)
             {
                 mergeState.CheckAborted();
-                reader.CheckIntegrity();
+                reader.CheckIntegrity(mergeState.oneMerge);
             }
         }
 

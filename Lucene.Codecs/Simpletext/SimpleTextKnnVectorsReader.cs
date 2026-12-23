@@ -201,7 +201,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
         }
     }
 
-    public override void CheckIntegrity()
+    public override void CheckIntegrity(MergePolicy.OneMerge merge)
     {
         IndexInput clone = dataIn.Clone();
         clone.Seek(0);

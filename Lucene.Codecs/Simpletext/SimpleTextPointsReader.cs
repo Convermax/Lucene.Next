@@ -194,7 +194,7 @@ internal class SimpleTextPointsReader : PointsReader
         return readers.GetValueOrDefault(fieldName);
     }
 
-    public override void CheckIntegrity()
+    public override void CheckIntegrity(MergePolicy.OneMerge merge)
     {
         BytesRefBuilder scratch = new BytesRefBuilder();
         IndexInput clone = dataIn.Clone();

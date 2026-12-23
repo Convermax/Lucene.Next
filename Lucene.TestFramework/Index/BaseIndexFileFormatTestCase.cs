@@ -403,7 +403,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
             return oneDocReader.GetNormValues(field.name);
         }
 
-        public override void CheckIntegrity()
+        public override void CheckIntegrity(MergePolicy.OneMerge merge)
         {
         }
 
@@ -555,7 +555,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
             return new AnonymousNumericDocValues1();
         }
 
-        public override void CheckIntegrity()
+        public override void CheckIntegrity(MergePolicy.OneMerge merge)
         {
         }
 

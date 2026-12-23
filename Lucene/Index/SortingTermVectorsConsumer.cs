@@ -45,7 +45,7 @@ internal sealed class SortingTermVectorsConsumer : TermVectorsConsumer
             TermVectorsWriter writer = codec.TermVectorsFormat().VectorsWriter(state.directory, state.segmentInfo, state.context);
             try
             {
-                reader.CheckIntegrity();
+                reader.CheckIntegrity(null);
                 for (int docID = 0; docID < state.segmentInfo.MaxDoc(); docID++)
                 {
                     Fields vectors = reader[sortMap == null ? docID : sortMap.NewToOld(docID)];

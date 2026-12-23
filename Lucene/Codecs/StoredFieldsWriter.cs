@@ -127,7 +127,7 @@ public abstract class StoredFieldsWriter : IDisposable, Accountable
         {
             StoredFieldsReader storedFieldsReader = mergeState.storedFieldsReaders[i];
             mergeState.CheckAborted();
-            storedFieldsReader.CheckIntegrity();
+            storedFieldsReader.CheckIntegrity(mergeState.oneMerge);
             subs.Add(new StoredFieldsMergeSub(new MergeVisitor(this, mergeState, i), mergeState.docMaps[i], storedFieldsReader, mergeState.maxDocs[i]));
         }
 

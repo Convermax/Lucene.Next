@@ -136,11 +136,11 @@ internal class SegmentDocValuesProducer : DocValuesProducer
         return dvProducer.GetSkipper(field);
     }
 
-    public override void CheckIntegrity()
+    public override void CheckIntegrity(MergePolicy.OneMerge merge)
     {
         foreach (DocValuesProducer producer in dvProducers)
         {
-            producer.CheckIntegrity();
+            producer.CheckIntegrity(merge);
         }
     }
 

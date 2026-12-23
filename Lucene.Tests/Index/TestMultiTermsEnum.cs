@@ -241,9 +241,9 @@ public class TestMultiTermsEnum : LuceneTestCase
                 return new BaseMigratingFieldsProducer(@delegate, newFieldInfo);
             }
 
-            public override void CheckIntegrity()
+            public override void CheckIntegrity(MergePolicy.OneMerge merge)
             {
-                @delegate.CheckIntegrity();
+                @delegate.CheckIntegrity(merge);
             }
 
             public override void Dispose()

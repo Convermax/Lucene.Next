@@ -162,7 +162,7 @@ public sealed class SlowCodecReaderWrapper
             return reader.GetPointValues(field);
         }
 
-        public override void CheckIntegrity()
+        public override void CheckIntegrity(MergePolicy.OneMerge merge)
         {
         }
 
@@ -204,7 +204,7 @@ public sealed class SlowCodecReaderWrapper
             reader.SearchNearestVectors(field, target, knnCollector, acceptDocs);
         }
 
-        public override void CheckIntegrity()
+        public override void CheckIntegrity(MergePolicy.OneMerge merge)
         {
         }
 
@@ -257,7 +257,7 @@ public sealed class SlowCodecReaderWrapper
             return reader.GetNormValues(field.name);
         }
 
-        public override void CheckIntegrity()
+        public override void CheckIntegrity(MergePolicy.OneMerge merge)
         {
         }
 
@@ -309,7 +309,7 @@ public sealed class SlowCodecReaderWrapper
             return reader.GetDocValuesSkipper(field.name);
         }
 
-        public override void CheckIntegrity()
+        public override void CheckIntegrity(MergePolicy.OneMerge merge)
         {
         }
 
@@ -356,7 +356,7 @@ public sealed class SlowCodecReaderWrapper
             return ReaderToStoredFieldsReader(reader);
         }
 
-        public override void CheckIntegrity()
+        public override void CheckIntegrity(MergePolicy.OneMerge merge)
         {
         }
 
@@ -405,7 +405,7 @@ public sealed class SlowCodecReaderWrapper
             return ReaderToTermVectorsReader(reader);
         }
 
-        public override void CheckIntegrity()
+        public override void CheckIntegrity(MergePolicy.OneMerge merge)
         {
         }
 
@@ -454,7 +454,7 @@ public sealed class SlowCodecReaderWrapper
             return indexedFields.Count;
         }
 
-        public override void CheckIntegrity()
+        public override void CheckIntegrity(MergePolicy.OneMerge merge)
         {
         }
 

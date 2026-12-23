@@ -349,9 +349,9 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
             private readonly BloomFilteredFieldsProducer pclass;
         }
 
-        public override void CheckIntegrity()
+        public override void CheckIntegrity(MergePolicy.OneMerge merge)
         {
-            delegateFieldsProducer.CheckIntegrity();
+            delegateFieldsProducer.CheckIntegrity(merge);
         }
 
         public override string ToString()

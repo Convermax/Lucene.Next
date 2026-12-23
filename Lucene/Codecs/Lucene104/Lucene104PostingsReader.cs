@@ -1686,21 +1686,21 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
         return reuse;
     }
 
-    public override void CheckIntegrity()
+    public override void CheckIntegrity(MergePolicy.OneMerge merge)
     {
         if (docIn != null)
         {
-            CodecUtil.ChecksumEntireFile(docIn);
+            CodecUtil.ChecksumEntireFile(docIn, merge);
         }
 
         if (posIn != null)
         {
-            CodecUtil.ChecksumEntireFile(posIn);
+            CodecUtil.ChecksumEntireFile(posIn, merge);
         }
 
         if (payIn != null)
         {
-            CodecUtil.ChecksumEntireFile(payIn);
+            CodecUtil.ChecksumEntireFile(payIn, merge);
         }
     }
 

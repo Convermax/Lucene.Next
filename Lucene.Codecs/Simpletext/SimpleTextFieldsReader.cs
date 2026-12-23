@@ -882,7 +882,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
         return GetType().GetSimpleName() + "(fields=" + fields.Count + ")";
     }
 
-    public override void CheckIntegrity()
+    public override void CheckIntegrity(MergePolicy.OneMerge merge)
     {
     }
 }

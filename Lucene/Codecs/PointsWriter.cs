@@ -273,7 +273,7 @@ public abstract class PointsWriter : IDisposable
             return new AnonymousPointValues(mergeState, fieldName, finalMaxPointCount);
         }
 
-        public override void CheckIntegrity()
+        public override void CheckIntegrity(MergePolicy.OneMerge merge)
         {
             throw new NotSupportedException();
         }
@@ -291,7 +291,7 @@ public abstract class PointsWriter : IDisposable
             if (reader != null)
             {
                 mergeState.CheckAborted();
-                reader.CheckIntegrity();
+                reader.CheckIntegrity(mergeState.oneMerge);
             }
         }
 

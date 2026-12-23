@@ -50,7 +50,7 @@ public abstract class NormsConsumer : IDisposable
             if (normsProducer != null)
             {
                 mergeState.CheckAborted();
-                normsProducer.CheckIntegrity();
+                normsProducer.CheckIntegrity(mergeState.oneMerge);
             }
         }
 
@@ -191,7 +191,7 @@ public abstract class NormsConsumer : IDisposable
             return new AnonymousNumericDocValues(docIDMerger);
         }
 
-        public override void CheckIntegrity()
+        public override void CheckIntegrity(MergePolicy.OneMerge merge)
         {
         }
 

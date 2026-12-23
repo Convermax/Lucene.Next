@@ -352,11 +352,11 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
             IOUtils.Dispose(formats.Values());
         }
 
-        public override void CheckIntegrity()
+        public override void CheckIntegrity(MergePolicy.OneMerge merge)
         {
             foreach (DocValuesProducer format in formats.Values())
             {
-                format.CheckIntegrity();
+                format.CheckIntegrity(merge);
             }
         }
 

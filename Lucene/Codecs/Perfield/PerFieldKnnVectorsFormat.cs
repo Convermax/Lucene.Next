@@ -255,11 +255,11 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
             return fi != null ? fields[fi.number] : this;
         }
 
-        public override void CheckIntegrity()
+        public override void CheckIntegrity(MergePolicy.OneMerge merge)
         {
             foreach (ObjectCursor<KnnVectorsReader> cursor in fields.Values())
             {
-                cursor.value.CheckIntegrity();
+                cursor.value.CheckIntegrity(merge);
             }
         }
 

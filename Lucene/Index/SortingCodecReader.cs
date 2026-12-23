@@ -462,9 +462,9 @@ public sealed class SortingCodecReader : FilterCodecReader
             postingsReader.Dispose();
         }
 
-        public override void CheckIntegrity()
+        public override void CheckIntegrity(MergePolicy.OneMerge merge)
         {
-            postingsReader.CheckIntegrity();
+            postingsReader.CheckIntegrity(merge);
         }
 
         public override IEnumerator<string> GetEnumerator()
@@ -525,9 +525,9 @@ public sealed class SortingCodecReader : FilterCodecReader
             return this.pclass.NewStoredFieldsReader(@delegate.Clone());
         }
 
-        public override void CheckIntegrity()
+        public override void CheckIntegrity(MergePolicy.OneMerge merge)
         {
-            @delegate.CheckIntegrity();
+            @delegate.CheckIntegrity(merge);
         }
 
         public override void Dispose()
@@ -570,9 +570,9 @@ public sealed class SortingCodecReader : FilterCodecReader
 
     private sealed class AnonymousPointsReader : PointsReader
     {
-        public override void CheckIntegrity()
+        public override void CheckIntegrity(MergePolicy.OneMerge merge)
         {
-            @delegate.CheckIntegrity();
+            @delegate.CheckIntegrity(merge);
         }
 
         public override PointValues GetValues(string field)
@@ -613,9 +613,9 @@ public sealed class SortingCodecReader : FilterCodecReader
 
     private sealed class AnonymousKnnVectorsReader : KnnVectorsReader
     {
-        public override void CheckIntegrity()
+        public override void CheckIntegrity(MergePolicy.OneMerge merge)
         {
-            @delegate.CheckIntegrity();
+            @delegate.CheckIntegrity(merge);
         }
 
         public override FloatVectorValues GetFloatVectorValues(string field)
@@ -675,9 +675,9 @@ public sealed class SortingCodecReader : FilterCodecReader
             return new NumericDocValuesWriter.SortingNumericDocValues(this.pclass.GetOrCreateNorms(field.name, (() => this.pclass.GetNumericDocValues(@delegate.GetNorms(field)))));
         }
 
-        public override void CheckIntegrity()
+        public override void CheckIntegrity(MergePolicy.OneMerge merge)
         {
-            @delegate.CheckIntegrity();
+            @delegate.CheckIntegrity(merge);
         }
 
         public override void Dispose()
@@ -747,9 +747,9 @@ public sealed class SortingCodecReader : FilterCodecReader
             return new SortedSetDocValuesWriter.SortingSortedSetDocValues(oldDocValues, this.pclass.GetOrCreateDV(field.name, (() => new SortedSetDocValuesWriter.DocOrds(this.pclass.MaxDoc(), this.pclass.docMap, oldDocValues, PackedInts.FAST, SortedSetDocValuesWriter.DocOrds.START_BITS_PER_VALUE))));
         }
 
-        public override void CheckIntegrity()
+        public override void CheckIntegrity(MergePolicy.OneMerge merge)
         {
-            @delegate.CheckIntegrity();
+            @delegate.CheckIntegrity(merge);
         }
 
         public override void Dispose()
@@ -814,9 +814,9 @@ public sealed class SortingCodecReader : FilterCodecReader
             return @delegate[this.pclass.docMap.NewToOld(doc)];
         }
 
-        public override void CheckIntegrity()
+        public override void CheckIntegrity(MergePolicy.OneMerge merge)
         {
-            @delegate.CheckIntegrity();
+            @delegate.CheckIntegrity(merge);
         }
 
         public override TermVectorsReader Clone()

@@ -79,9 +79,9 @@ public sealed class AssertingPostingsFormat : PostingsFormat
             return @in.Count();
         }
 
-        public override void CheckIntegrity()
+        public override void CheckIntegrity(MergePolicy.OneMerge merge)
         {
-            @in.CheckIntegrity();
+            @in.CheckIntegrity(merge);
         }
 
         public override FieldsProducer GetMergeInstance()

@@ -60,7 +60,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
             FieldsProducer loadedPostings;
             try
             {
-                postings.CheckIntegrity();
+                postings.CheckIntegrity(null);
                 loadedPostings = new DirectFields(state, postings, minSkipCount, lowFreqCutoff);
             }
             finally
@@ -107,7 +107,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
         {
         }
 
-        public override void CheckIntegrity()
+        public override void CheckIntegrity(MergePolicy.OneMerge merge)
         {
         }
 

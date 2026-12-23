@@ -988,7 +988,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
         return GetType().GetSimpleName() + "(fields=" + fields.Count + ")";
     }
 
-    public override void CheckIntegrity()
+    public override void CheckIntegrity(MergePolicy.OneMerge merge)
     {
         BytesRefBuilder scratch = new BytesRefBuilder();
         IndexInput clone = data.Clone();

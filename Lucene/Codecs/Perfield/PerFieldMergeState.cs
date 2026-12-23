@@ -228,9 +228,9 @@ internal sealed class PerFieldMergeState
             @in.Dispose();
         }
 
-        public override void CheckIntegrity()
+        public override void CheckIntegrity(MergePolicy.OneMerge merge)
         {
-            @in.CheckIntegrity();
+            @in.CheckIntegrity(merge);
         }
     }
 }

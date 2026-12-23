@@ -60,7 +60,7 @@ public abstract class EmptyDocValuesProducer : DocValuesProducer
         throw new NotSupportedException();
     }
 
-    public override void CheckIntegrity()
+    public override void CheckIntegrity(MergePolicy.OneMerge merge)
     {
         throw new NotSupportedException();
     }
