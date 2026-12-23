@@ -1906,7 +1906,7 @@ public class TestLRUQueryCache : LuceneTestCase
         AssertThat(reader.Leaves(), HasSize(1));
         LeafReaderContext singleLeaf = reader.Leaves()[0];
         AtomicInt32 visited = new AtomicInt32(0);
-        Weight weight = new AnonymousConstantScoreWeight2(new MatchAllDocsQuery(), 1.0F, numDocs, visited);
+        Weight weight = new AnonymousConstantScoreWeight2(MatchAllDocsQuery.INSTANCE, 1.0F, numDocs, visited);
         CountDownLatch latch = new CountDownLatch(numThreads);
         LRUQueryCache cache = new AnonymousLRUQueryCache2(2, 10000, ((_) => true), Float.POSITIVE_INFINITY, latch);
         Weight cachingWeight = cache.DoCache(weight, ALWAYS_CACHE);

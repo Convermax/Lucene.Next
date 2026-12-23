@@ -73,7 +73,7 @@ public class TestCheckIndex : BaseTestCheckIndex
             config.SetIndexSort(new Sort(new SortField("sort_field", SortField.Type.INT, true)));
             config.SetSoftDeletesField("soft_delete");
             // preserves soft-deletes across merges
-            config.SetMergePolicy(new SoftDeletesRetentionMergePolicy("soft_delete", () => new MatchAllDocsQuery(), config.GetMergePolicy()));
+            config.SetMergePolicy(new SoftDeletesRetentionMergePolicy("soft_delete", () => MatchAllDocsQuery.INSTANCE, config.GetMergePolicy()));
             using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, config))
             {
                 for (int i = 0; i < liveDocCount; i++)

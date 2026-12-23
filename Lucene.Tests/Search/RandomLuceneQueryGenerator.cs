@@ -144,9 +144,9 @@ internal class RandomLuceneQueryGenerator
     {
         int roll = random.NextInt(20);
         if (roll == 0)
-            return new MatchAllDocsQuery();
+            return MatchAllDocsQuery.INSTANCE;
         if (roll == 1)
-            return new MatchNoDocsQuery();
+            return MatchNoDocsQuery.INSTANCE;
         if (roll == 2)
             return new ConstantScoreQuery(RandomLeafFromField());
         return RandomLeafFromField();

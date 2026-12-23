@@ -3999,7 +3999,7 @@ public class TestIndexWriter : LuceneTestCase
 
         ArgumentException illegalError = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetSoftDeletesField("your_deletes"))));
         AssertEquals("cannot configure [your_deletes] as soft-deletes; " + "this index uses [my_deletes] as soft-deletes already", illegalError.GetMessage());
-        Lucene.Index.IndexWriterConfig softDeleteConfig = NewIndexWriterConfig().SetSoftDeletesField("my_deletes").SetMergePolicy(new SoftDeletesRetentionMergePolicy("my_deletes", () => new MatchAllDocsQuery(), NewMergePolicy()));
+        Lucene.Index.IndexWriterConfig softDeleteConfig = NewIndexWriterConfig().SetSoftDeletesField("my_deletes").SetMergePolicy(new SoftDeletesRetentionMergePolicy("my_deletes", () => MatchAllDocsQuery.INSTANCE, NewMergePolicy()));
         writer = new Lucene.Index.IndexWriter(dir, softDeleteConfig);
         Lucene.Document.Document tombstone = new Lucene.Document.Document();
         tombstone.Add(new StringField("id", "tombstone", Field.Store.YES));

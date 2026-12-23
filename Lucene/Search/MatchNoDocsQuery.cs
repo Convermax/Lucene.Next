@@ -29,11 +29,7 @@ public class MatchNoDocsQuery : Query
     /// </summary>
     /// <remarks>@see#MatchNoDocsQuery(String)</remarks>
     public static readonly MatchNoDocsQuery INSTANCE = new MatchNoDocsQuery();
-    /// <summary>
-    /// Default constructor
-    /// </summary>
-    /// <remarks>@deprecatedUse either {@link MatchAllDocsQuery#INSTANCE} or {@link #MatchNoDocsQuery(String)}</remarks>
-    public MatchNoDocsQuery() : this("")
+    private MatchNoDocsQuery() : this("")
     {
     }
 

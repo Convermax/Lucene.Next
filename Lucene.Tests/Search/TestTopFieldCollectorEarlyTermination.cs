@@ -294,7 +294,7 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
             // numHits=1, threshold=1: want the single smallest value overall, which is 1 (last docid of
             // leaf B). Correct answer is 1; the bug drops it and returns 50 (from leaf A).
             TopFieldCollectorManager manager = new TopFieldCollectorManager(ascSort, 1, null, 1);
-            TopFieldDocs td = searcher.Search(new MatchAllDocsQuery(), manager);
+            TopFieldDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, manager);
 
             AssertEquals(1, td.scoreDocs.Length);
             long topValue = (long)((FieldDoc)td.scoreDocs[0]).fields.GetValue(0);

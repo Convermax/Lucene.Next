@@ -34,7 +34,7 @@ public class TestSoftDeletesDirectoryReaderWrapper : LuceneTestCase
         Lucene.Index.IndexWriterConfig indexWriterConfig = NewIndexWriterConfig();
         string softDeletesField = "soft_delete";
         indexWriterConfig.SetSoftDeletesField(softDeletesField);
-        indexWriterConfig.SetMergePolicy(new SoftDeletesRetentionMergePolicy(softDeletesField, () => new MatchAllDocsQuery(), NoMergePolicy.INSTANCE));
+        indexWriterConfig.SetMergePolicy(new SoftDeletesRetentionMergePolicy(softDeletesField, () => MatchAllDocsQuery.INSTANCE, NoMergePolicy.INSTANCE));
         using (Lucene.Store.Directory dir = NewDirectory())
         using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, indexWriterConfig))
         {
@@ -253,7 +253,7 @@ public class TestSoftDeletesDirectoryReaderWrapper : LuceneTestCase
         string softDeletesField = "soft_deletes";
         iwc.SetSoftDeletesField(softDeletesField);
         MergePolicy mergePolicy = iwc.mergePolicy;
-        iwc.SetMergePolicy(new SoftDeletesRetentionMergePolicy(softDeletesField, () => new MatchAllDocsQuery(), mergePolicy));
+        iwc.SetMergePolicy(new SoftDeletesRetentionMergePolicy(softDeletesField, () => MatchAllDocsQuery.INSTANCE, mergePolicy));
         using (Lucene.Store.Directory dir = NewDirectory())
         using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, iwc))
         {
@@ -289,7 +289,7 @@ public class TestSoftDeletesDirectoryReaderWrapper : LuceneTestCase
                 AssertEquals(expectedNumDeletes, wrapped.NumDeletedDocs());
             }
 
-            writer.GetConfig().SetMergePolicy(new SoftDeletesRetentionMergePolicy(softDeletesField, () => new MatchNoDocsQuery(), mergePolicy));
+            writer.GetConfig().SetMergePolicy(new SoftDeletesRetentionMergePolicy(softDeletesField, () => MatchNoDocsQuery.INSTANCE, mergePolicy));
             writer.ForceMerge(1);
             using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
             {

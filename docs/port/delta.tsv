@@ -217,7 +217,7 @@ e5c8f72f00f	2026-10-30	core	7	72	todo		Disable sort-based early termination for 
 f64ce060eec	2026-11-02	core	14	5	ported		Remove deprecated MergeSpecification#segString(Directory) (#16963)
 319bdb587ce	2026-11-02	core	7	0	ported		Add missing unreleased 10.6.1 version constant
 8a06a0f4715	2026-11-02	analysis/common,core	129	52	ported		Remove deprecated FixBrokenOffsetsFilter and FixBrokenOffsetsFilterFactory (#16964)
-a6a26f9b251	2026-11-03	core	16	51	todo		Removed usage of deprecated no-args constructors of Match[All|No]DocsQuery (#16962)
+a6a26f9b251	2026-11-03	core	16	51	ported		Removed usage of deprecated no-args constructors of Match[All|No]DocsQuery (#16962)
 359b909f4c9	2026-11-03	core	25	93	todo		Expand long overlapping LZ4 matches with bulk copies (#16746)
 4a0dbcfd181	2026-11-04	analysis/common	214	135	ported		Remove deprecated SpanishMinimalStemFilter and SpanishMinimalStemmer (#16969)
 a2ad5f6d2e6	2026-11-04	core	20	44	todo		Remove deprecated RegExp.ASCII_CASE_INSENSITIVE (#16968)

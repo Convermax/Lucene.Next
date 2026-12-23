@@ -27,11 +27,7 @@ public sealed class MatchAllDocsQuery : Query
     /// A singleton instance
     /// </summary>
     public static readonly MatchAllDocsQuery INSTANCE = new MatchAllDocsQuery();
-    /// <summary>
-    /// Default constructor
-    /// </summary>
-    /// <remarks>@deprecatedUse {@link MatchAllDocsQuery#INSTANCE}</remarks>
-    public MatchAllDocsQuery() : base()
+    private MatchAllDocsQuery() : base()
     {
     }
 

@@ -2445,7 +2445,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         Analyzer analyzer = new AnonymousAnalyzer6(Analyzer.PER_FIELD_REUSE_STRATEGY);
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(analyzer).SetCommitOnClose(false).SetMaxBufferedDocs(3);
         MergePolicy mp = iwc.GetMergePolicy();
-        iwc.SetMergePolicy(new SoftDeletesRetentionMergePolicy("soft_delete", () => new MatchAllDocsQuery(), mp));
+        iwc.SetMergePolicy(new SoftDeletesRetentionMergePolicy("soft_delete", () => MatchAllDocsQuery.INSTANCE, mp));
         Lucene.Index.IndexWriter w = RandomIndexWriter.MockIndexWriter(dir, iwc, Random());
         Lucene.Document.Document newdoc = new Lucene.Document.Document();
         newdoc.Add(NewTextField("crash", "do it on token 4", Field.Store.NO));

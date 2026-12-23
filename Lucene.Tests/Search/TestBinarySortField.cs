@@ -727,7 +727,7 @@ public class TestBinarySortField : LuceneTestCase
             using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir))
             {
                 IndexSearcher searcher = NewSearcher(reader);
-                TopFieldDocs td = searcher.Search(new MatchAllDocsQuery(), reader.MaxDoc(), new Sort(new BinarySortField("dv", reverse, missingValue)));
+                TopFieldDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, reader.MaxDoc(), new Sort(new BinarySortField("dv", reverse, missingValue)));
                 BytesRef previous = null;
                 bool previousMissing = false;
                 bool first = true;
