@@ -5,6 +5,7 @@ using Lucene.Tests.Store;
 using Lucene.Tests.Util;
 using static Lucene.Tests.Util.LuceneTestCase;
 using Lucene.Util;
+using Lucene.Tests.Mockfile;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -68,7 +69,7 @@ public class TestTrackingTmpOutputDirectoryWrapper : LuceneTestCase
             ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), () => wrapper.CopyFrom(failingSource, "src", "dest", IOContext.DEFAULT));
 
             AssertFalse("dest must not remain in getTemporaryFiles() after failed copyFrom", wrapper.GetTemporaryFiles().ContainsKey("dest"));
-            AssertEquals("temp file must be deleted from backing dir after failed copyFrom", 0, backing.ListAll().Length);
+            AssertEquals("temp file must be deleted from backing dir after failed copyFrom", ListUtils.Of<string>(), DummyArrays.Stream(backing.ListAll()).Filter(f => ExtrasFS.IsExtra(f) == false).ToList());
         }
     }
 
