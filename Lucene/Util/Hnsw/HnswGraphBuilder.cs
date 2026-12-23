@@ -487,6 +487,14 @@ public class HnswGraphBuilder : HnswBuilder
                 // discover this node such that no others will modify this neighbor array as well
                 if (isLinkRepair)
                 {
+                    // there's a very small chance this is trying to add a duplicate node,
+                    // if the scoring function is estimated and the highest score is NOT
+                    // the identity function (which would already be filtered out by diversityCheck)
+                    if (Contains(neighbors, cNode))
+                    {
+                        continue;
+                    }
+
                     neighbors.AddOutOfOrder(cNode, cScore);
                 }
                 else
@@ -497,6 +505,17 @@ public class HnswGraphBuilder : HnswBuilder
         }
 
         return mask;
+    }
+
+    private static bool Contains(NeighborArray array, int node)
+    {
+        for (int i = 0; i < array.Size(); i++)
+        {
+            if (array.Nodes()[i] == node)
+                return true;
+        }
+
+        return false;
     }
 
     internal static void PopToScratch(GraphBuilderKnnCollector candidates, NeighborArray scratch)
