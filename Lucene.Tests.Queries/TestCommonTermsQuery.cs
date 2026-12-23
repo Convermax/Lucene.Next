@@ -37,7 +37,7 @@ public class TestCommonTermsQuery : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         MockAnalyzer analyzer = new MockAnalyzer(Random());
-        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, analyzer);
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, LuceneTestCase.NewIndexWriterConfig(analyzer).SetMergePolicy(LuceneTestCase.NewMergePolicy(Random(), false)));
         string[] docs = new string[]
         {
             "this is the end of the world right",
