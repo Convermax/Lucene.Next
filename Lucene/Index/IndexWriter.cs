@@ -1470,29 +1470,24 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     private long UpdateBatch(DocumentsWriterDeleteQueue.Node<object> delNode, ColumnBatch columnBatch)
     {
         EnsureOpen();
-        bool success = false;
         try
         {
-            long seqNo = MaybeProcessEvents(docWriter.UpdateBatch(columnBatch, delNode));
-            success = true;
-            return seqNo;
+            return MaybeProcessEvents(docWriter.UpdateBatch(columnBatch, delNode));
         }
-        catch (Exception tragedy) when (tragedy.IsBad())
+        catch (Exception t)
         {
-            TragicEvent(tragedy, "updateBatch");
-            throw;
-        }
-        finally
-        {
-            if (success == false)
+            if (t.IsBad())
             {
-                if (infoStream.IsEnabled("IW"))
-                {
-                    infoStream.Message("IW", "hit exception adding batch");
-                }
-
-                MaybeCloseOnTragicEvent();
+                OnTragicEvent(t, "updateBatch");
             }
+
+            if (infoStream.IsEnabled("IW"))
+            {
+                infoStream.Message("IW", "hit exception adding batch: " + t);
+            }
+
+            MaybeCloseOnTragicEvent();
+            throw;
         }
     }
 
