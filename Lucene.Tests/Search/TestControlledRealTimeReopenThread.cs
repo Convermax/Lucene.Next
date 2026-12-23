@@ -592,7 +592,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         {
             if (i > 0 && i % 50 == 0)
             {
-                ThreadWrapper commitThread = new ThreadWrapper(new AnonymousRunnable(this, sdp, iw).Run);
+                ThreadWrapper commitThread = new ThreadWrapper(new AnonymousRunnable(dir, sdp, iw).Run);
                 commitThread.Start();
                 commitThreads.Add(commitThread);
             }
@@ -634,7 +634,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
                 {
                     // distribute, and backup
                     // System.out.println(names);
-                    AssertTrue(SlowFileExists(this.pclass.dir, name));
+                    AssertTrue(SlowFileExists(dir, name));
                 }
             }
             catch (Exception e)
@@ -642,13 +642,13 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
                 throw new Exception(nameof(Exception), e);
             }
         }
-        private readonly TestControlledRealTimeReopenThread pclass;
+        private readonly Lucene.Store.Directory dir;
         private SnapshotDeletionPolicy sdp;
         private IndexWriter iw;
 
-        public AnonymousRunnable(TestControlledRealTimeReopenThread pclass, SnapshotDeletionPolicy sdp, IndexWriter iw)
+        public AnonymousRunnable(Lucene.Store.Directory dir, SnapshotDeletionPolicy sdp, IndexWriter iw)
         {
-            this.pclass = pclass;
+            this.dir = dir;
             this.sdp = sdp;
             this.iw = iw;
         }

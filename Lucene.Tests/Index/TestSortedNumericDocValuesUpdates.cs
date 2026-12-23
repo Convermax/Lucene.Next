@@ -960,7 +960,7 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
     /// </summary>
     private static IDictionary<string, long[]> Collect(DirectoryReader reader, string field)
     {
-        IDictionary<string, long[]> result = new TreeMap<string, long[]>();
+        IDictionary<string, long[]> result = new TreeMap<string, long[]>(StringComparer.Ordinal);
         foreach (LeafReaderContext ctx in reader.Leaves())
         {
             LeafReader lr = ctx.Reader();
