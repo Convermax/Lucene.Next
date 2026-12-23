@@ -36,7 +36,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
     internal readonly Arena arena;
     internal readonly MemorySegment[] segments;
     internal readonly Func<Lucene.Store.IOContext, ReadAdvice> toReadAdvice;
-    internal readonly AtomicInt32 sharedPrefetchCounter;
+    internal readonly PrefetchBackoff backoff;
     // the advice applied when this input was opened or sliced, or null if any advice reads the same
     internal readonly ReadAdvice? readAdvice;
 
@@ -44,22 +44,24 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
     internal MemorySegment curSegment; // redundant for speed: segments[curSegmentIndex], also marker if closed!
     // relative to curSegment, not globally
     internal long curPosition;
+    internal int prefetchCalls; // this input's own count, starting at nextCounterStart(); see PrefetchBackoff
+
     public static MemorySegmentIndexInput NewInstance(string resourceDescription, Arena arena, MemorySegment[] segments, long length, int chunkSizePower, bool confined, Func<Lucene.Store.IOContext, ReadAdvice> toReadAdvice, ReadAdvice? readAdvice)
     {
         if (!(DummyArrays.Stream(segments).Map(v=>v.GetScope()).AllMatch(arena.Scope().Equals)))
             throw new InvalidOperationException("Arrays.Stream(segments).Map(MemorySegment.Scope()).AllMatch(arena.Scope().Equals())");
-        AtomicInt32 sharedPrefetchCounter = new AtomicInt32();
+        PrefetchBackoff backoff = new PrefetchBackoff();
         if (segments.Length == 1)
         {
-            return new SingleSegmentImpl(resourceDescription, arena, segments[0], length, chunkSizePower, confined, toReadAdvice, readAdvice, sharedPrefetchCounter);
+            return new SingleSegmentImpl(resourceDescription, arena, segments[0], length, chunkSizePower, confined, toReadAdvice, readAdvice, backoff);
         }
         else
         {
-            return new MultiSegmentImpl(resourceDescription, arena, segments, 0, length, chunkSizePower, confined, toReadAdvice, readAdvice, sharedPrefetchCounter);
+            return new MultiSegmentImpl(resourceDescription, arena, segments, 0, length, chunkSizePower, confined, toReadAdvice, readAdvice, backoff);
         }
     }
 
-    private MemorySegmentIndexInput(string resourceDescription, Arena arena, MemorySegment[] segments, long length, int chunkSizePower, bool confined, Func<Lucene.Store.IOContext, ReadAdvice> toReadAdvice, ReadAdvice? readAdvice, AtomicInt32 sharedPrefetchCounter) : base(resourceDescription)
+    private MemorySegmentIndexInput(string resourceDescription, Arena arena, MemorySegment[] segments, long length, int chunkSizePower, bool confined, Func<Lucene.Store.IOContext, ReadAdvice> toReadAdvice, ReadAdvice? readAdvice, PrefetchBackoff backoff) : base(resourceDescription)
     {
         this.arena = arena;
         this.segments = segments;
@@ -69,8 +71,9 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
         this.chunkSizeMask = (1L << chunkSizePower) - 1L;
         this.curSegment = segments[0];
         this.toReadAdvice = toReadAdvice;
+        this.backoff = backoff;
+        this.prefetchCalls = backoff.NextCounterStart();
         this.readAdvice = readAdvice;
-        this.sharedPrefetchCounter = sharedPrefetchCounter;
     }
 
     internal virtual void EnsureOpen()
@@ -414,27 +417,23 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
         }
 
         EnsureOpen();
-        if (BitUtil.IsZeroOrPowerOfTwo(sharedPrefetchCounter.GetAndIncrement()) == false)
+        if (backoff.ShouldProbe(++prefetchCalls) == false)
         {
-            // We've had enough consecutive hits on the page cache that this number is neither zero nor a
-            // power of two. There is a good chance that a good chunk of this index input is cached in
-            // physical memory. Let's skip the overhead of the madvise system call, we'll be trying again
-            // on the next power of two of the counter.
             return false;
         }
 
         NativeAccess nativeAccess = NATIVE_ACCESS.Get();
         return Advise(offset, length, ((segment) =>
         {
-            if (segment.IsLoaded() == false)
+            if (segment.IsLoaded())
             {
-                // We have a cache miss on at least one page, let's reset the counter.
-                sharedPrefetchCounter.Set(0);
-                nativeAccess.MadviseWillNeed(segment);
-                return true;
+                backoff.OnHit();
+                return false;
             }
 
-            return false;
+            backoff.OnMiss();
+            nativeAccess.MadviseWillNeed(segment);
+            return true;
         }));
     }
 
@@ -697,11 +696,11 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
         MemorySegmentIndexInput clone;
         if (segments.Length == 1)
         {
-            clone = new SingleSegmentImpl(ToString(), null, segments[0], length, chunkSizePower, confined, toReadAdvice, readAdvice, sharedPrefetchCounter);
+            clone = new SingleSegmentImpl(ToString(), null, segments[0], length, chunkSizePower, confined, toReadAdvice, readAdvice, backoff);
         }
         else
         {
-            clone = new MultiSegmentImpl(ToString(), null, segments, ((MultiSegmentImpl)(this)).offset, length, chunkSizePower, confined, toReadAdvice, readAdvice, sharedPrefetchCounter);
+            clone = new MultiSegmentImpl(ToString(), null, segments, ((MultiSegmentImpl)(this)).offset, length, chunkSizePower, confined, toReadAdvice, readAdvice, backoff);
         }
 
         try
@@ -794,11 +793,11 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
         string newResourceDescription = GetFullSliceDescription(sliceDescription);
         if (slices.Length == 1)
         {
-            return new SingleSegmentImpl(newResourceDescription, null, isClone ? slices[0] : slices[0].AsSlice(offset, length), length, chunkSizePower, confined, toReadAdvice, readAdvice, sharedPrefetchCounter);
+            return new SingleSegmentImpl(newResourceDescription, null, isClone ? slices[0] : slices[0].AsSlice(offset, length), length, chunkSizePower, confined, toReadAdvice, readAdvice, backoff);
         }
         else
         {
-            return new MultiSegmentImpl(newResourceDescription, null, slices, offset, length, chunkSizePower, confined, toReadAdvice, readAdvice, sharedPrefetchCounter);
+            return new MultiSegmentImpl(newResourceDescription, null, slices, offset, length, chunkSizePower, confined, toReadAdvice, readAdvice, backoff);
         }
     }
 
@@ -844,7 +843,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
     /// </summary>
     internal sealed class SingleSegmentImpl : MemorySegmentIndexInput
     {
-        internal SingleSegmentImpl(string resourceDescription, Arena arena, MemorySegment segment, long length, int chunkSizePower, bool confined, Func<Lucene.Store.IOContext, ReadAdvice> toReadAdvice, ReadAdvice? readAdvice, AtomicInt32 sharedPrefetchCounter) : base(resourceDescription, arena, new MemorySegment[] { segment }, length, chunkSizePower, confined, toReadAdvice, readAdvice, sharedPrefetchCounter)
+        internal SingleSegmentImpl(string resourceDescription, Arena arena, MemorySegment segment, long length, int chunkSizePower, bool confined, Func<Lucene.Store.IOContext, ReadAdvice> toReadAdvice, ReadAdvice? readAdvice, PrefetchBackoff backoff) : base(resourceDescription, arena, new MemorySegment[] { segment }, length, chunkSizePower, confined, toReadAdvice, readAdvice, backoff)
         {
             this.curSegmentIndex = 0;
         }
@@ -994,7 +993,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
     internal sealed class MultiSegmentImpl : MemorySegmentIndexInput
     {
         internal readonly long offset;
-        internal MultiSegmentImpl(string resourceDescription, Arena arena, MemorySegment[] segments, long offset, long length, int chunkSizePower, bool confined, Func<Lucene.Store.IOContext, ReadAdvice> toReadAdvice, ReadAdvice? readAdvice, AtomicInt32 sharedPrefetchCounter) : base(resourceDescription, arena, segments, length, chunkSizePower, confined, toReadAdvice, readAdvice, sharedPrefetchCounter)
+        internal MultiSegmentImpl(string resourceDescription, Arena arena, MemorySegment[] segments, long offset, long length, int chunkSizePower, bool confined, Func<Lucene.Store.IOContext, ReadAdvice> toReadAdvice, ReadAdvice? readAdvice, PrefetchBackoff backoff) : base(resourceDescription, arena, segments, length, chunkSizePower, confined, toReadAdvice, readAdvice, backoff)
         {
             this.offset = offset;
             try

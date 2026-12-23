@@ -529,6 +529,86 @@ public class TestMMapDirectory : BaseDirectoryTestCase
         AssertFalse(func.Apply("_51a.si").IsPresent());
     }
 
+    // slice(String, long, long, IOContext) must apply the same bounds checks as the overload without
+    // a context.
+    public virtual void TestSliceWithContextBoundsCheck()
+    {
+        using (Lucene.Store.Directory dir = new MMapDirectory(CreateTempDir("testSliceWithContextBoundsCheck")))
+        {
+            using (Lucene.Store.IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
+            {
+                @out.WriteBytes(new byte[64], 0, 64);
+            }
+
+            using (var @in = dir.OpenInput("test", IOContext.DEFAULT))
+            {
+                ExpectThrows<ArgumentException>(typeof(ArgumentException), () => @in.Slice("s", 1, @in.Length(), IOContext.DEFAULT));
+                ExpectThrows<ArgumentException>(typeof(ArgumentException), () => @in.Slice("s", -1, 1, IOContext.DEFAULT));
+                ExpectThrows<ArgumentException>(typeof(ArgumentException), () => @in.Slice("s", 0, @in.Length() + 1, IOContext.DEFAULT));
+                @in.Slice("s", 0, @in.Length(), IOContext.DEFAULT).Dispose();
+            }
+        }
+    }
+
+    // A new file starts at N - 1: the first call probes, a hit switches to sampling, and a
+    // miss makes the file earn N hits again.
+    public virtual void TestFirstProbeDecides()
+    {
+        PrefetchBackoff warm = new PrefetchBackoff();
+        AssertTrue(warm.ShouldProbe(1));
+        warm.OnHit();
+        int probes = 0;
+        for (int i = 0; i < PrefetchBackoff.SKIP * 4; i++)
+        {
+            if (warm.ShouldProbe(i + 1))
+            {
+                probes++;
+            }
+        }
+
+        AssertEquals(4, probes);
+
+        PrefetchBackoff cold = new PrefetchBackoff();
+        AssertTrue(cold.ShouldProbe(1));
+        cold.OnMiss();
+        for (int i = 0; i < PrefetchBackoff.N; i++)
+        {
+            AssertTrue("call " + i, cold.ShouldProbe(i + 1));
+            cold.OnHit();
+        }
+
+        AssertFalse(cold.ShouldProbe(1));
+    }
+
+    // Inputs start at well-spread phases, so among these SKIP clones of a warm input exactly one
+    // samples on its first prefetch call.
+    public virtual void TestClonesSampleAtDifferentOffsets()
+    {
+        using (MMapDirectory dir = new MMapDirectory(CreateTempDir("testClonesSampleAtDifferentOffsets")))
+        {
+            using (Lucene.Store.IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
+            {
+                @out.WriteBytes(new byte[64], 0, 64);
+            }
+
+            using (var @in = (MemorySegmentIndexInput)dir.OpenInput("test", IOContext.DEFAULT))
+            {
+                @in.backoff.OnHit(); // the first probe hit, so the file is sampling
+                int firstCallProbes = 0;
+                for (int i = 0; i < PrefetchBackoff.SKIP; i++)
+                {
+                    MemorySegmentIndexInput clone = @in.Clone();
+                    if (clone.backoff.ShouldProbe(++clone.prefetchCalls))
+                    {
+                        firstCallProbes++;
+                    }
+                }
+
+                AssertEquals(1, firstCallProbes);
+            }
+        }
+    }
+
     public virtual void TestPrefetchWithSingleSegment()
     {
         TestPrefetchWithSegments(64 * 1024);
