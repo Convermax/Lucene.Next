@@ -26,6 +26,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 using static Lucene.Search.SortField.Type;
+using Lucene.Codecs.Lucene90;
 
 namespace Lucene.Search;
 [LuceneTestCase.SuppressCodecs("SimpleText")]
@@ -35,6 +36,10 @@ public class TestDoubleValuesSource : LuceneTestCase
     private static Lucene.Store.Directory dir;
     private static IndexReader reader;
     private static IndexSearcher searcher;
+
+    private static Lucene.Store.Directory skipIndexDir;
+    private static DirectoryReader skipIndexReader;
+
     public TestDoubleValuesSource()
     {
         dir = NewDirectory();
@@ -66,6 +71,9 @@ public class TestDoubleValuesSource : LuceneTestCase
         reader = iw.GetReader();
         iw.Dispose();
         searcher = NewSearcher(reader);
+
+        skipIndexDir = IndexWithSkipIndex();
+        skipIndexReader = new AssertingDirectoryReader(DirectoryReader.Open(skipIndexDir));
     }
 
     public override void Dispose()
@@ -73,9 +81,13 @@ public class TestDoubleValuesSource : LuceneTestCase
         base.Dispose();
         reader.Dispose();
         dir.Dispose();
+        skipIndexReader.Dispose();
+        skipIndexDir.Dispose();
         searcher = null;
         reader = null;
         dir = null;
+        skipIndexReader = null;
+        skipIndexDir = null;
     }
 
     public virtual void TestSortMissingZeroDefault()
@@ -385,5 +397,63 @@ public class TestDoubleValuesSource : LuceneTestCase
         {
             return null;
         }
+    }
+
+    private static Lucene.Store.Directory IndexWithSkipIndex()
+    {
+        Lucene.Store.Directory directory = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig();
+        conf.SetCodec(TestUtil.AlwaysDocValuesFormat(new Lucene90DocValuesFormat(16)));
+        conf.SetMergePolicy(NewLogMergePolicy()); // we rely on docids following indexing order
+        using (IndexWriter writer = new IndexWriter(directory, conf))
+        {
+            for (int i = 0; i < 200; i++)
+            {
+                Lucene.Document.Document doc = new Lucene.Document.Document();
+                doc.Add(NumericDocValuesField.IndexedField("field", i));
+                writer.AddDocument(doc);
+            }
+
+            writer.ForceMerge(1);
+        }
+
+        return directory;
+    }
+
+    private static DoubleValues SkipIndexValues()
+    {
+        LeafReaderContext context = skipIndexReader.Leaves()[0];
+        return DoubleValuesSource.FromLongField("field").GetValues(context, null);
+    }
+
+    public virtual void TestAdvanceShallow()
+    {
+        DoubleValues values = SkipIndexValues();
+        int blockEnd = values.AdvanceShallow(0);
+        AssertEquals(blockEnd, values.AdvanceShallow(blockEnd));
+        AssertTrue(values.AdvanceShallow(blockEnd + 1) > blockEnd);
+    }
+
+    public virtual void TestMaxScoreBeyondTheCurrentBlock()
+    {
+        DoubleValues values = SkipIndexValues();
+        int upTo = values.AdvanceShallow(0) + 1;
+        AssertTrue(values.AdvanceExact(upTo));
+        double score = values.DoubleValue();
+        AssertTrue(values.GetMinScore(upTo) <= score);
+        AssertTrue(score <= values.GetMaxScore(upTo));
+
+        AssertEquals(float.PositiveInfinity, values.GetMaxScore(DocIdSetIterator.NO_MORE_DOCS), 0f);
+        AssertEquals(float.NegativeInfinity, values.GetMinScore(DocIdSetIterator.NO_MORE_DOCS), 0f);
+    }
+
+    public virtual void TestMaxScoreAfterTheSkipperIsExhausted()
+    {
+        DoubleValues values = SkipIndexValues();
+        values.AdvanceShallow(0);
+
+        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, values.AdvanceShallow(DocIdSetIterator.NO_MORE_DOCS));
+        AssertEquals(float.PositiveInfinity, values.GetMaxScore(DocIdSetIterator.NO_MORE_DOCS), 0f);
+        AssertEquals(float.NegativeInfinity, values.GetMinScore(DocIdSetIterator.NO_MORE_DOCS), 0f);
     }
 }

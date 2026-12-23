@@ -579,20 +579,50 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
             {
                 if (skipper != null)
                 {
-                    skipper.Advance(target);
+                    if (target > skipper.MaxDocID(0))
+                    {
+                        skipper.Advance(target);
+                    }
+
                     return skipper.MaxDocID(0);
                 }
 
                 return DocIdSetIterator.NO_MORE_DOCS;
             }
 
+            /// <summary>
+            /// Return the first level that includes all doc IDs up to {@code upTo}, or -1 if there is no
+            /// such level.
+            /// </summary>
+            private int GetLevel(int upTo)
+            {
+                int maxDocID = skipper.MaxDocID(0);
+                if (maxDocID == -1 || maxDocID == DocIdSetIterator.NO_MORE_DOCS)
+                {
+                    // the skipper's values may not be read before it is advanced or after it is exhausted
+                    return -1;
+                }
+
+                for (int level = 0, numLevels = skipper.NumLevels(); level < numLevels; ++level)
+                {
+                    int skipperUpTo = skipper.MaxDocID(level);
+                    if (upTo <= skipperUpTo)
+                    {
+                        return level;
+                    }
+                }
+
+                return -1;
+            }
+
             public override float GetMaxScore(int upTo)
             {
                 if (skipper != null && this.pclass.monotonicity != Monotonicity.NONE)
                 {
-                    if (skipper.MinDocID(0) <= upTo)
+                    int level = GetLevel(upTo);
+                    if (level >= 0)
                     {
-                        long rawBound = (this.pclass.monotonicity == Monotonicity.INCREASING) ? skipper.MaxValue(0) : skipper.MinValue(0);
+                        long rawBound = (this.pclass.monotonicity == Monotonicity.INCREASING) ? skipper.MaxValue(level) : skipper.MinValue(level);
                         return (float)this.pclass.decoder(rawBound);
                     }
                 }
@@ -604,9 +634,10 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
             {
                 if (skipper != null && this.pclass.monotonicity != Monotonicity.NONE)
                 {
-                    if (skipper.MinDocID(0) <= upTo)
+                    int level = GetLevel(upTo);
+                    if (level >= 0)
                     {
-                        long rawBound = (this.pclass.monotonicity == Monotonicity.INCREASING) ? skipper.MinValue(0) : skipper.MaxValue(0);
+                        long rawBound = (this.pclass.monotonicity == Monotonicity.INCREASING) ? skipper.MinValue(level) : skipper.MaxValue(level);
                         return (float)this.pclass.decoder(rawBound);
                     }
                 }
