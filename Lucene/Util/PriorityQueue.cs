@@ -87,7 +87,7 @@ public class PriorityQueue<T>: IEnumerable<T>
     /// <summary>
     /// Create an empty priority queue of the configured size using the specified {@link LessThan}.
     /// </summary>
-    public PriorityQueue(int maxSize, PriorityQueue.LessThan<T> lessThan) : this(maxSize, lessThan, (() => default(T)))
+    public PriorityQueue(int maxSize, PriorityQueue.LessThan<T> lessThan) : this(maxSize, lessThan, null)
     {
     }
 
@@ -121,7 +121,7 @@ public class PriorityQueue<T>: IEnumerable<T>
     /// this method creates a new instance and behaves consistently, e.g., it cannot return null if it
     /// previously returned non-null and all returned instances must {@link LessThan compare equal}.
     /// </summary>
-    public PriorityQueue(int maxSize, PriorityQueue.LessThan<T> lessThan, Func<T> sentinelObjectSupplier)
+    public PriorityQueue(int maxSize, PriorityQueue.LessThan<T> lessThan, Func<T>? sentinelObjectSupplier)
     {
         int heapSize;
         if (0 == maxSize)
@@ -147,6 +147,11 @@ public class PriorityQueue<T>: IEnumerable<T>
         this.heap = h;
         this.maxSize = maxSize;
         this.lessThan = lessThan;
+        if (sentinelObjectSupplier is null)
+        {
+            return;
+        }
+
         // If sentinel objects are supported, populate the queue with them
         T? sentinel = sentinelObjectSupplier.Get();
         if (sentinel != null)
