@@ -192,6 +192,83 @@ public class TestSparseFixedBitSet : BaseBitSetTestCase<SparseFixedBitSet>
         }
     }
 
+    public virtual void TestAndNotRange()
+    {
+        // Three 4096-bit blocks: the first one has all 64 words of its `indices` set, the second one is
+        // strided, and the third one is empty so that the block scan has to skip it.
+        int numBits = 3 * 4096;
+        SparseFixedBitSet source = new SparseFixedBitSet(numBits);
+        for (int i = 0; i < 4096; ++i)
+        {
+            source.Set(i);
+        }
+
+        for (int i = 4096; i < 2 * 4096; i += 3)
+        {
+            source.Set(i);
+        }
+
+        // Test all possible alignments, and both a "short" (less than 64) and a long length, with the
+        // range sweeping the last word before a 4096-bit block boundary across that boundary: first
+        // into a block that has bits set, then into an empty one.
+        foreach (int blockBoundary in new int[] { 4096, 2 * 4096 })
+        {
+            for (int sourceFrom = blockBoundary - 64; sourceFrom < blockBoundary; ++sourceFrom)
+            {
+                for (int alignment = 0; alignment < 64; ++alignment)
+                {
+                    foreach (int length in new int[] { 0, TestUtil.NextInt(Random(), 1, sizeof(long) * 8 - 1), TestUtil.NextInt(Random(), sizeof(long) * 8, 512), blockBoundary - sourceFrom, /* ends exactly on the block boundary */ blockBoundary - sourceFrom + 64 /* one word past it */ })
+                    {
+                        // The general case: dest starts a few words in and ends well after the range.
+                        AssertAndNotRange(source, sourceFrom, 256 + alignment, length, 1_000);
+                        // destFrom in dest's first word: a word of source may map before dest's first word.
+                        AssertAndNotRange(source, sourceFrom, alignment, length, 1_000);
+                        if (length > 0)
+                        {
+                            // dest ends exactly where the range ends: a word of source may map past dest's last
+                            // word.
+                            AssertAndNotRange(source, sourceFrom, alignment, length, alignment + length);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Sets every other bit of a {@code destLength}-bit set, and-nots the given range of {@code
+    /// source} into it, and checks every bit of the result.
+    /// </summary>
+    private static void AssertAndNotRange(SparseFixedBitSet source, int sourceFrom, int destFrom, int length, int destLength)
+    {
+        FixedBitSet dest = new FixedBitSet(destLength);
+        for (int i = 0; i < dest.Length(); i += 2)
+        {
+            dest.Set(i);
+        }
+
+        SparseFixedBitSet.AndNotRange(source, sourceFrom, dest, destFrom, length);
+        for (int i = 0; i < dest.Length(); ++i)
+        {
+            bool destSet = i % 2 == 0;
+            bool expected;
+            if (i < destFrom || i >= destFrom + length)
+            {
+                // Outside of the range, unmodified
+                expected = destSet;
+            }
+            else
+            {
+                expected = destSet && source.Get(sourceFrom + (i - destFrom)) == false;
+            }
+
+            if (expected != dest.Get(i))
+            {
+                Fail("sourceFrom=" + sourceFrom + ", destFrom=" + destFrom + ", length=" + length + ", destLength=" + destLength + ", bit=" + i);
+            }
+        }
+    }
+
     public virtual void TestLargeValuesDoNotOverflow()
     {
         AssertEquals(524288, SparseFixedBitSet.BlockCount(2147479553));

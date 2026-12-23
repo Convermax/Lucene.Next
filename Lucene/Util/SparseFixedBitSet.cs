@@ -870,6 +870,120 @@ public class SparseFixedBitSet : Lucene.Util.BitSet, Bits
         }
     }
 
+    /// <summary>
+    /// Clears bits of {@code dest} wherever {@code source} has a set bit, for {@code length} aligned
+    /// indices starting at {@code sourceFrom} in {@code source} and {@code destFrom} in {@code dest}:
+    /// for each {@code j} in {@code [0, length)}, {@code dest.clear(destFrom + j)} is performed when
+    /// {@code source.get(sourceFrom + j)} is set; other bits of {@code dest} are unchanged. Only
+    /// {@code dest} is modified.
+    ///
+    /// <p>Only non-zero longs of {@code source} overlapping the range are visited, so cost is bounded
+    /// by {@code length / 64} and does not depend on how many bits of {@code dest} are set. This is
+    /// the AND-NOT counterpart of {@link FixedBitSet#andRange}.
+    /// </summary>
+    /// <exception cref = "IndexOutOfBoundsException">if {@code sourceFrom + length} exceeds {@code
+    /// source.length()} or {@code destFrom + length} exceeds {@code dest.length()}</exception>
+    public static void AndNotRange(SparseFixedBitSet source, int sourceFrom, FixedBitSet dest, int destFrom, int length)
+    {
+        if (!(length >= 0))
+            throw new InvalidOperationException(JavaText.Format(length));
+        Objects.CheckFromIndexSize(sourceFrom, length, source.Length());
+        Objects.CheckFromIndexSize(destFrom, length, dest.Length());
+
+        if (length == 0)
+        {
+            return;
+        }
+
+        long[] destBits = dest.GetBits();
+        int sourceTo = sourceFrom + length;
+        int firstLong = sourceFrom >>> 6;
+        int lastLong = (sourceTo - 1) >>> 6;
+        int firstBlock = sourceFrom >>> 12;
+        int lastBlock = (sourceTo - 1) >>> 12;
+        // The long of source that holds bit i64<<6 maps to the bits of dest that start at
+        // (i64<<6) + delta, that is to dest longs i64 + (delta >> 6) and the one after it, with the
+        // bits shifted left by delta modulo 64.
+        int delta = destFrom - sourceFrom;
+        int destLongDelta = delta >> 6;
+        int shift = delta & 0x3F;
+
+        for (int i4096 = firstBlock; i4096 <= lastBlock; ++i4096)
+        {
+            long index = source.indices[i4096];
+            if (index == 0)
+            {
+                continue;
+            }
+
+            long[] bitArray = source.bits[i4096];
+            // Restrict the index to the longs of this block that overlap with [sourceFrom, sourceTo).
+            long inRange = index;
+            if (i4096 == firstBlock)
+            {
+                inRange &= -1L << firstLong; // shifts are mod 64
+            }
+
+            if (i4096 == lastBlock)
+            {
+                inRange &= -1L >>> -(lastLong + 1); // shifts are mod 64
+            }
+
+            for (long remaining = inRange; remaining != 0; remaining &= remaining - 1)
+            {
+                int i = Long.NumberOfTrailingZeros(remaining);
+                int i64 = (i4096 << 6) | i;
+                long word = bitArray[Long.BitCount(index & ((1L << i) - 1))];
+                if (i64 == firstLong)
+                {
+                    word &= -1L << sourceFrom; // shifts are mod 64
+                }
+
+                if (i64 == lastLong)
+                {
+                    word &= -1L >>> -sourceTo; // shifts are mod 64
+                }
+
+                if (word == 0)
+                {
+                    continue;
+                }
+
+                int destLong = i64 + destLongDelta;
+                if (!(destLong < destBits.Length))
+                    throw new InvalidOperationException("destLong<destBits.Length");
+                long lowBits = word << shift;
+                if (destLong >= 0)
+                {
+                    destBits[destLong] &= ~lowBits;
+                }
+                else
+                {
+                    // The first long of the range starts before the first long of dest, so it may only
+                    // contribute to the long after it.
+                    if (!(lowBits == 0))
+                        throw new InvalidOperationException("lowBits==0");
+                }
+
+                if (shift != 0)
+                {
+                    long highBits = word >>> -shift;
+                    if (destLong + 1 < destBits.Length)
+                    {
+                        destBits[destLong + 1] &= ~highBits;
+                    }
+                    else
+                    {
+                        // The last long of the range ends after the last long of dest, so it may only
+                        // contribute to the long before it.
+                        if (!(highBits == 0))
+                            throw new InvalidOperationException("highBits==0");
+                    }
+                }
+            }
+        }
+    }
+
     public override long RamBytesUsed()
     {
         return ramBytesUsed;

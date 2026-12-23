@@ -24,6 +24,10 @@ using Xunit.Abstractions;
 namespace Lucene.Util;
 public class TestLiveDocs : LuceneTestCase
 {
+    private static readonly double[] DELETE_RATES = new double[] { 0, 0.001, 0.01, 0.05, 0.2, 0.5, 1.0 };
+    private static readonly double[] CANDIDATE_RATES = new double[] { 0, 0.001, 0.01, 0.5, 1.0 };
+    private static readonly int[] WINDOWS = new int[] { 64, 128, 1024, 2048, 4096 };
+
     public virtual void TestSparseLiveDocsBasic()
     {
         // GIVEN
@@ -639,5 +643,266 @@ public class TestLiveDocs : LuceneTestCase
         AssertEquals(maxDoc - 2, denseLive.Count);
         AssertEquals(1, sparseLive[0]);
         AssertEquals(maxDoc - 2, sparseLive[sparseLive.Count - 1]);
+    }
+
+    public virtual void TestApplyMaskMatchesDefault()
+    {
+        int iters = AtLeast(100);
+        for (int iter = 0; iter < iters; iter++)
+        {
+            // GIVEN
+            int maxDoc = TestUtil.NextInt(Random(), 1, 20000);
+            double deleteRate = DELETE_RATES[Random().NextInt(DELETE_RATES.Length)];
+            double candidateRate = CANDIDATE_RATES[Random().NextInt(CANDIDATE_RATES.Length)];
+            FixedBitSet deleted = RandomBitSet(maxDoc, deleteRate);
+            FixedBitSet candidates = RandomBitSet(maxDoc, candidateRate);
+
+            foreach (LiveDocs liveDocs in LiveDocsViews(maxDoc, deleted, 0))
+            {
+                FixedBitSet expected = candidates.Clone();
+                FixedBitSet actual = candidates.Clone();
+
+                // WHEN
+                DefaultApplyMask(liveDocs).ApplyMask(expected, 0);
+                liveDocs.ApplyMask(actual, 0);
+
+                // THEN
+                AssertEquals(liveDocs.ToString(), expected, actual);
+            }
+        }
+    }
+
+    public virtual void TestApplyMaskWindowedOffsets()
+    {
+        int iters = AtLeast(20);
+        for (int iter = 0; iter < iters; iter++)
+        {
+            // GIVEN
+            int maxDoc = TestUtil.NextInt(Random(), 1, 20000);
+            double deleteRate = DELETE_RATES[Random().NextInt(DELETE_RATES.Length)];
+            FixedBitSet deleted = RandomBitSet(maxDoc, deleteRate);
+
+            foreach (LiveDocs liveDocs in LiveDocsViews(maxDoc, deleted, 0))
+            {
+                foreach (int window in WINDOWS)
+                {
+                    foreach (int offset in WindowOffsets(maxDoc, window))
+                    {
+                        FixedBitSet expected = FullWindow(window, maxDoc, offset);
+                        FixedBitSet actual = expected.Clone();
+
+                        // WHEN
+                        DefaultApplyMask(liveDocs).ApplyMask(expected, offset);
+                        liveDocs.ApplyMask(actual, offset);
+
+                        // THEN
+                        AssertEquals(liveDocs + " window=" + window + ", offset=" + offset, expected, actual);
+                    }
+                }
+            }
+        }
+    }
+
+    public virtual void TestApplyMaskTailWindow()
+    {
+        int window = 1024;
+        foreach (int maxDoc in new int[] { 63, 64, 65, 1023, 1024, 1025, 4095, 4096, 4097 })
+        {
+            // GIVEN
+            FixedBitSet deleted = RandomBitSet(maxDoc, 0.2);
+            int offset = maxDoc - (maxDoc % window);
+
+            foreach (LiveDocs liveDocs in LiveDocsViews(maxDoc, deleted, 0))
+            {
+                FixedBitSet expected = FullWindow(window, maxDoc, offset);
+                FixedBitSet actual = expected.Clone();
+
+                // WHEN
+                DefaultApplyMask(liveDocs).ApplyMask(expected, offset);
+                liveDocs.ApplyMask(actual, offset);
+
+                // THEN
+                AssertEquals(liveDocs + " maxDoc=" + maxDoc, expected, actual);
+                int liveInTail = 0;
+                for (int doc = offset; doc < Math.Min(maxDoc, offset + window); doc++)
+                {
+                    if (liveDocs.Get(doc))
+                    {
+                        liveInTail++;
+                    }
+                }
+
+                AssertEquals("live docs in the tail window of " + liveDocs, liveInTail, actual.Cardinality());
+            }
+        }
+    }
+
+    public virtual void TestApplyMaskNeverSetsBits()
+    {
+        int iters = AtLeast(20);
+        for (int iter = 0; iter < iters; iter++)
+        {
+            // GIVEN
+            int maxDoc = TestUtil.NextInt(Random(), 1, 20000);
+            double deleteRate = DELETE_RATES[Random().NextInt(DELETE_RATES.Length)];
+            double candidateRate = CANDIDATE_RATES[Random().NextInt(CANDIDATE_RATES.Length)];
+            FixedBitSet deleted = RandomBitSet(maxDoc, deleteRate);
+            FixedBitSet before = RandomBitSet(maxDoc, candidateRate);
+
+            foreach (LiveDocs liveDocs in LiveDocsViews(maxDoc, deleted, 0))
+            {
+                FixedBitSet after = before.Clone();
+
+                // WHEN
+                liveDocs.ApplyMask(after, 0);
+
+                // THEN
+                AssertEquals("applyMask must only clear bits on " + liveDocs, 0, FixedBitSet.AndNotCount(after, before));
+            }
+        }
+    }
+
+    public virtual void TestApplyMaskThrowsOnBitsBeyondLiveDocs()
+    {
+        // GIVEN
+        int maxDoc = 1000;
+        FixedBitSet deleted = RandomBitSet(maxDoc, 0.2);
+
+        foreach (LiveDocs liveDocs in LiveDocsViews(maxDoc, deleted, 0))
+        {
+            FixedBitSet bitSet = new FixedBitSet(maxDoc + 64);
+            bitSet.Set(maxDoc);
+
+            // WHEN
+            ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => liveDocs.ApplyMask(bitSet, 0));
+
+            // THEN
+            AssertEquals("Some bits are set beyond the end of live docs", e.GetMessage());
+        }
+
+        // The default implementation does not throw when the backing bit set extends beyond maxDoc, so
+        // it silently reads bits that are not part of the Bits instance. The overrides are stricter on
+        // purpose: this is what FixedBitSet#applyMask has always done.
+        foreach (LiveDocs liveDocs in LiveDocsViews(maxDoc, deleted, 64))
+        {
+            FixedBitSet bitSet = new FixedBitSet(maxDoc + 64);
+            bitSet.Set(maxDoc);
+            DefaultApplyMask(liveDocs).ApplyMask(bitSet, 0);
+        }
+    }
+
+    public virtual void TestApplyMaskOffsetBeyondMaxDoc()
+    {
+        // GIVEN
+        int maxDoc = 1000;
+        int offset = maxDoc + TestUtil.NextInt(Random(), 1, 4096);
+        FixedBitSet deleted = RandomBitSet(maxDoc, 0.2);
+
+        foreach (LiveDocs liveDocs in LiveDocsViews(maxDoc, deleted, 0))
+        {
+            FixedBitSet empty = new FixedBitSet(2048);
+            FixedBitSet nonEmpty = new FixedBitSet(2048);
+            nonEmpty.Set(0);
+
+            // WHEN
+            liveDocs.ApplyMask(empty, offset);
+            ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => liveDocs.ApplyMask(nonEmpty, offset));
+
+            // THEN
+            AssertEquals("no bits may be set on " + liveDocs, 0, empty.Cardinality());
+            AssertEquals("Some bits are set beyond the end of live docs", e.GetMessage());
+        }
+    }
+
+    /// <summary>
+    /// Wraps a {@link Bits} instance so that {@link Bits#applyMask} resolves to the default
+    /// implementation, which is the specification that overrides must match.
+    /// </summary>
+    private static Bits DefaultApplyMask(Bits @in)
+    {
+        return new AnonymousBits(@in);
+    }
+
+    private sealed class AnonymousBits(Bits @in) : Bits
+    {
+        public bool Get(int index)
+        {
+            return @in.Get(index);
+        }
+
+        public int Length()
+        {
+            return @in.Length();
+        }
+    }
+
+    /// <summary>
+    /// Returns a sparse and a dense view of the same deleted docs, over the same maxDoc.
+    /// </summary>
+    private static IList<LiveDocs> LiveDocsViews(int maxDoc, FixedBitSet deleted, int padding)
+    {
+        SparseFixedBitSet sparseSet = new SparseFixedBitSet(maxDoc + padding);
+        FixedBitSet fixedSet = new FixedBitSet(maxDoc + padding);
+        fixedSet.Set(0, maxDoc);
+        for (int doc = deleted.NextSetBit(0); doc != DocIdSetIterator.NO_MORE_DOCS; doc = doc + 1 >= maxDoc ? DocIdSetIterator.NO_MORE_DOCS : deleted.NextSetBit(doc + 1))
+        {
+            sparseSet.Set(doc);
+            fixedSet.Clear(doc);
+        }
+
+        return ListUtils.Of<LiveDocs>(SparseLiveDocs.Builder(sparseSet, maxDoc).Build(), DenseLiveDocs.Builder(fixedSet, maxDoc).Build());
+    }
+
+    private static FixedBitSet RandomBitSet(int length, double setRate)
+    {
+        FixedBitSet bitSet = new FixedBitSet(length);
+        for (int i = 0; i < length; i++)
+        {
+            if (Random().NextDouble() < setRate)
+            {
+                bitSet.Set(i);
+            }
+        }
+
+        return bitSet;
+    }
+
+    /// <summary>
+    /// A fully set window of the given size, with the bits beyond maxDoc cleared.
+    /// </summary>
+    private static FixedBitSet FullWindow(int window, int maxDoc, int offset)
+    {
+        FixedBitSet bitSet = new FixedBitSet(window);
+        bitSet.Set(0, window);
+        int live = Math.Min(window, maxDoc - offset);
+        if (live < window)
+        {
+            bitSet.Clear(Math.Max(0, live), window);
+        }
+
+        return bitSet;
+    }
+
+    /// <summary>
+    /// Aligned offsets sweeping the whole segment, plus a few offsets that are not word aligned.
+    /// </summary>
+    private static IList<int> WindowOffsets(int maxDoc, int window)
+    {
+        IList<int> offsets = new List<int>();
+        for (int offset = 0; offset <= maxDoc; offset += window)
+        {
+            offsets.Add(offset);
+        }
+
+        for (int i = 0; i < 3; i++)
+        {
+            int offset = TestUtil.NextInt(Random(), 0, maxDoc);
+            if ((offset & 0x3F) != 0)
+            {
+                offsets.Add(offset);
+            }
+        }
+
+        return offsets;
     }
 }

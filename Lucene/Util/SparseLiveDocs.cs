@@ -102,6 +102,34 @@ public sealed class SparseLiveDocs : LiveDocs
         return maxDoc;
     }
 
+    /// <summary>
+    /// {@inheritDoc}
+    ///
+    /// <p>Applying a mask may only ever clear bits, and the only bits it may clear are the deleted
+    /// documents, so this is a word-level and-not of the deleted documents into the destination rather
+    /// than the per-bit loop of the default implementation. It runs one word operation per non-zero
+    /// word of the deleted documents in the window, that is at most one per 64 documents of the
+    /// window, so its cost is bounded by the size of the window and does not depend on how many bits
+    /// are set in the destination.
+    /// </summary>
+    /// <exception cref = "IllegalArgumentException">unless every set bit of {@code bitSet} at index {@code i}
+    /// satisfies {@code offset + i < maxDoc}</exception>
+    public void ApplyMask(FixedBitSet bitSet, int offset)
+    {
+        // Note: Some scorers don't track maxDoc and may thus call this method with an offset that is
+        // beyond maxDoc.
+        int length = Math.Min(bitSet.Length(), maxDoc - offset);
+        if (length > 0)
+        {
+            SparseFixedBitSet.AndNotRange(deletedDocs, offset, bitSet, 0, length);
+        }
+
+        if (length < bitSet.Length() && bitSet.NextSetBit(Math.Max(0, length)) != DocIdSetIterator.NO_MORE_DOCS)
+        {
+            throw new ArgumentException("Some bits are set beyond the end of live docs");
+        }
+    }
+
     public DocIdSetIterator LiveDocsIterator()
     {
         return new FilteredDocIdSetIterator(maxDoc, maxDoc - deletedCount, ((doc) => !deletedDocs[doc]));
