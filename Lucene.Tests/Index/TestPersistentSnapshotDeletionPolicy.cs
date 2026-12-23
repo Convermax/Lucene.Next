@@ -132,7 +132,7 @@ public class TestPersistentSnapshotDeletionPolicy : TestSnapshotDeletionPolicy
     {
         public override void Eval(MockDirectoryWrapper dir)
         {
-            if (CallStackContains(typeof(PersistentSnapshotDeletionPolicy), "persist"))
+            if (CallStackContains(typeof(PersistentSnapshotDeletionPolicy), "Persist"))
             {
                 throw new System.IO.IOException("now fail on purpose");
             }

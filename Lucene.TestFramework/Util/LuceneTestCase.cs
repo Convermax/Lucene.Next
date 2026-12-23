@@ -316,7 +316,7 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
     private sealed class AnonymousTestRuleAdapter : TestRuleAdapter
     {
         private static TestFrameworkInfra testFrameworkInfra;
-        protected void Before()
+        protected override void Before()
         {
             int maxCalls = int.Parse(DummySystem.GetProperty(SYSPROP_RANDOM_MAXCALLS, "0"));
             Func<Random> supplier = (() => RandomizedContext.Current().GetRandom());
@@ -345,7 +345,7 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
             SetTestFrameworkInfra(null, testFrameworkInfra = new AnonymousTestFrameworkInfra(finalizedSupplier));
         }
 
-        protected void AfterAlways(IList<Exception> errors)
+        protected override void AfterAlways(IList<Exception> errors)
         {
             SetTestFrameworkInfra(testFrameworkInfra, null);
         }

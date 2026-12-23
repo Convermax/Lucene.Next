@@ -1,14 +1,22 @@
+using System.Reflection;
 
 namespace J2N;
 public class StackFrame
 {
+    private readonly MethodBase method;
+
+    internal StackFrame(MethodBase method)
+    {
+        this.method = method;
+    }
+
     public string GetClassName()
     {
-        throw new NotImplementedException();
+        return method.DeclaringType!.GetName();
     }
 
     public string GetMethodName()
     {
-        throw new NotImplementedException();
+        return method.Name;
     }
 }

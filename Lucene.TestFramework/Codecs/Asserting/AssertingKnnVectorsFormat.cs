@@ -50,7 +50,7 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
         return KnnVectorsFormat.DEFAULT_MAX_DIMENSIONS;
     }
 
-    public virtual string ToString()
+    public override string ToString()
     {
         return "AssertingKnnVectorsFormat{" + "delegate=" + @delegate + '}';
     }

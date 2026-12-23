@@ -281,7 +281,7 @@ public class TestIndexWriterOnError : LuceneTestCase
             this.r = r;
         }
 
-        public void Eval(MockDirectoryWrapper dir)
+        public override void Eval(MockDirectoryWrapper dir)
         {
             if (r.NextInt(3000) == 0)
             {
@@ -308,7 +308,7 @@ public class TestIndexWriterOnError : LuceneTestCase
             this.r = r;
         }
 
-        public void Eval(MockDirectoryWrapper dir)
+        public override void Eval(MockDirectoryWrapper dir)
         {
             if (r.NextInt(3000) == 0)
             {
@@ -335,7 +335,7 @@ public class TestIndexWriterOnError : LuceneTestCase
             this.r = r;
         }
 
-        public void Eval(MockDirectoryWrapper dir)
+        public override void Eval(MockDirectoryWrapper dir)
         {
             if (r.NextInt(3000) == 0)
             {
@@ -362,7 +362,7 @@ public class TestIndexWriterOnError : LuceneTestCase
             this.r = r;
         }
 
-        public void Eval(MockDirectoryWrapper dir)
+        public override void Eval(MockDirectoryWrapper dir)
         {
             if (r.NextInt(3000) == 0)
             {
@@ -390,11 +390,11 @@ public class TestIndexWriterOnError : LuceneTestCase
             this.r = r;
         }
 
-        public void Eval(MockDirectoryWrapper dir)
+        public override void Eval(MockDirectoryWrapper dir)
         {
             if (r.NextInt(4) == 0)
             {
-                if (CallStackContains(typeof(IndexFileDeleter), "checkpoint"))
+                if (CallStackContains(typeof(IndexFileDeleter), "Checkpoint"))
                 {
                     throw new OutOfMemoryException("Fake OutOfMemoryError");
                 }

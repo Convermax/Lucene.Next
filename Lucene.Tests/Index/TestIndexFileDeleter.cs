@@ -441,7 +441,7 @@ public class TestIndexFileDeleter : LuceneTestCase
         {
             if (doFailExc.Get() && Random().NextInt(4) == 1)
             {
-                if (CallStackContains(typeof(IndexFileDeleter), "decRef"))
+                if (CallStackContains(typeof(IndexFileDeleter), "DecRef"))
                 {
                     throw new Exception("fake fail");
                 }
@@ -560,7 +560,7 @@ public class TestIndexFileDeleter : LuceneTestCase
         {
             if (doFailExc.Get() && Random().NextInt(4) == 1)
             {
-                if (CallStackContains(typeof(MockDirectoryWrapper), "deleteFile"))
+                if (CallStackContains(typeof(MockDirectoryWrapper), "DeleteFile"))
                 {
                     throw new MockDirectoryWrapper.FakeIOException();
                 }
@@ -622,7 +622,7 @@ public class TestIndexFileDeleter : LuceneTestCase
         {
             if (failOnDeleteCommits.Get())
             {
-                if (CallStackContains(typeof(IndexFileDeleter), "deleteCommits") && CallStackContains(typeof(MockDirectoryWrapper), "deleteFile") && Random().NextInt(4) == 1)
+                if (CallStackContains(typeof(IndexFileDeleter), "DeleteCommits") && CallStackContains(typeof(MockDirectoryWrapper), "DeleteFile") && Random().NextInt(4) == 1)
                 {
                     throw new MockDirectoryWrapper.FakeIOException();
                 }

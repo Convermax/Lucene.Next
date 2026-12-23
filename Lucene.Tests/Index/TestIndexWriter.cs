@@ -3490,7 +3490,7 @@ public class TestIndexWriter : LuceneTestCase
 
         public override void Eval(MockDirectoryWrapper dir)
         {
-            if (CallStackContains(typeof(DocumentsWriterPerThread), "flush"))
+            if (CallStackContains(typeof(DocumentsWriterPerThread), "Flush"))
             {
                 flushingThreads.Add(Thread.CurrentThread.GetName());
             }
@@ -3890,7 +3890,7 @@ public class TestIndexWriter : LuceneTestCase
     {
         public override Lucene.Store.IndexOutput CreateOutput(string name, Lucene.Store.IOContext context)
         {
-            if (CallStackContains(typeof(IndexingChain), "flush"))
+            if (CallStackContains(typeof(IndexingChain), "Flush"))
             {
                 try
                 {

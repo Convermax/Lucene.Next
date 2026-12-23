@@ -577,7 +577,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         {
             if (doFail)
             {
-                if (CallStackContainsAnyOf("flush") && false == CallStackContainsAnyOf("finishDocument") && count++ >= 30)
+                if (CallStackContainsAnyOf("Flush") && false == CallStackContainsAnyOf("FinishDocument") && count++ >= 30)
                 {
                     doFail = false;
                     throw new System.IO.IOException("now failing during flush");
@@ -938,7 +938,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         {
             if (doFail)
             {
-                if (CallStackContains(typeof(MockDirectoryWrapper), "sync"))
+                if (CallStackContains(typeof(MockDirectoryWrapper), "Sync"))
                 {
                     didFail = true;
                     if (VERBOSE)
@@ -994,8 +994,8 @@ public class TestIndexWriterExceptions : LuceneTestCase
         internal bool failOnCommit, failOnDeleteFile, failOnSyncMetadata;
         private readonly bool dontFailDuringGlobalFieldMap;
         private readonly bool dontFailDuringSyncMetadata;
-        internal static readonly string PREPARE_STAGE = "prepareCommit";
-        internal static readonly string FINISH_STAGE = "finishCommit";
+        internal static readonly string PREPARE_STAGE = "PrepareCommit";
+        internal static readonly string FINISH_STAGE = "FinishCommit";
         private readonly string stage;
         public FailOnlyInCommit(bool dontFailDuringGlobalFieldMap, bool dontFailDuringSyncMetadata, string stage)
         {
@@ -1007,9 +1007,9 @@ public class TestIndexWriterExceptions : LuceneTestCase
         public override void Eval(MockDirectoryWrapper dir)
         {
             bool isCommit = CallStackContains(typeof(SegmentInfos), stage);
-            bool isDelete = CallStackContains(typeof(MockDirectoryWrapper), "deleteFile");
-            bool isSyncMetadata = CallStackContains(typeof(MockDirectoryWrapper), "syncMetaData");
-            bool isInGlobalFieldMap = CallStackContains(typeof(SegmentInfos), "writeGlobalFieldMap");
+            bool isDelete = CallStackContains(typeof(MockDirectoryWrapper), "DeleteFile");
+            bool isSyncMetadata = CallStackContains(typeof(MockDirectoryWrapper), "SyncMetaData");
+            bool isInGlobalFieldMap = CallStackContains(typeof(SegmentInfos), "WriteGlobalFieldMap");
             if (isInGlobalFieldMap && dontFailDuringGlobalFieldMap)
             {
                 isCommit = false;
@@ -1459,8 +1459,8 @@ public class TestIndexWriterExceptions : LuceneTestCase
 
     private class FailOnTermVectors : MockDirectoryWrapper.Failure
     {
-        internal static readonly string INIT_STAGE = "initTermVectorsWriter";
-        internal static readonly string AFTER_INIT_STAGE = "finishDocument";
+        internal static readonly string INIT_STAGE = "InitTermVectorsWriter";
+        internal static readonly string AFTER_INIT_STAGE = "FinishDocument";
         internal static readonly string EXC_MSG = "FOTV";
         private readonly string stage;
         public FailOnTermVectors(string stage)
@@ -1852,7 +1852,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         {
             if (doFail && name.StartsWith("segments_"))
             {
-                if (CallStackContainsAnyOf("readCommit", "readLatestCommit"))
+                if (CallStackContainsAnyOf("ReadCommit", "ReadLatestCommit"))
                 {
                     throw new NotSupportedException("expected UOE");
                 }
@@ -2157,7 +2157,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
                 return;
             }
 
-            if (CallStackContainsAnyOf("rollbackInternal"))
+            if (CallStackContainsAnyOf("RollbackInternal"))
             {
                 if (VERBOSE)
                 {
@@ -2260,7 +2260,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
                 return;
             }
 
-            if (CallStackContainsAnyOf("merge"))
+            if (CallStackContainsAnyOf("Merge"))
             {
                 if (VERBOSE)
                 {

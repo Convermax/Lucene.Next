@@ -266,7 +266,7 @@ public class TestRuleLimitSysouts : TestRuleAdapter
 
     /// <summary>
     /// </summary>
-    public virtual void Before()
+    protected override void Before()
     {
         if (IsEnforced())
         {

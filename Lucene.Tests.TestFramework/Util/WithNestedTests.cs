@@ -105,7 +105,7 @@ public abstract class WithNestedTests: IDisposable
             this.marker = marker;
         }
 
-        protected void AfterAlways(IList<Exception> errors)
+        protected override void AfterAlways(IList<Exception> errors)
         {
             if (marker.HadFailures() && this.pclass.suppressOutputStreams)
             {

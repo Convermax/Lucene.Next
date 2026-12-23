@@ -48,7 +48,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
             this.syncStart = syncStart;
         }
 
-        public virtual void Run()
+        public override void Run()
         {
             try
             {
@@ -471,7 +471,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
         {
             if (doFail)
             {
-                if (CallStackContains(typeof(IndexingChain), "flush"))
+                if (CallStackContains(typeof(IndexingChain), "Flush"))
                 {
                     if (onlyOnce)
                         doFail = false;

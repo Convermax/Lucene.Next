@@ -55,7 +55,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         {
             if (doFail && this.pclass.IsTestThread())
             {
-                if (CallStackContainsAnyOf("flush") && false == CallStackContainsAnyOf("close") && Random().NextBoolean())
+                if (CallStackContainsAnyOf("Flush") && false == CallStackContainsAnyOf("Dispose") && Random().NextBoolean())
                 {
                     hitExc = true;
                     throw new System.IO.IOException(Thread.CurrentThread.GetName() + ": now failing during flush");

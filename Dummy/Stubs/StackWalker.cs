@@ -1,3 +1,6 @@
+using System.Diagnostics;
+using System.Runtime.CompilerServices;
+
 namespace System;
 
 public class StackWalker
@@ -11,5 +14,14 @@ public class StackWalker
 
     public static StackWalker GetInstance(params Option[] options) => new StackWalker();
 
-    public T Walk<T>(Func<Stream<global::J2N.StackFrame>, T> fn) => fn(new Stream<global::J2N.StackFrame>(Array.Empty<global::J2N.StackFrame>()));
+    // As in Java, the first frame is the method that called Walk.
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    public T Walk<T>(Func<Stream<global::J2N.StackFrame>, T> fn)
+    {
+        var frames = new StackTrace(1).GetFrames()
+            .Select(frame => frame.GetMethod())
+            .Where(method => method?.DeclaringType != null)
+            .Select(method => new global::J2N.StackFrame(method!));
+        return fn(new Stream<global::J2N.StackFrame>(frames));
+    }
 }

@@ -443,7 +443,7 @@ public class TestTermsEnum : LuceneTestCase
 
         if (r != null)
         {
-            Dispose();
+            Close();
         }
 
         r = w.GetReader();
@@ -451,7 +451,7 @@ public class TestTermsEnum : LuceneTestCase
         return r;
     }
 
-    private void Dispose()
+    private void Close()
     {
         r.Dispose();
         d.Dispose();
@@ -499,7 +499,7 @@ public class TestTermsEnum : LuceneTestCase
         AssertEquals(1, DocFreq(r, "bb2"));
         // Found, rewind:
         AssertEquals(1, DocFreq(r, "bb0"));
-        Dispose();
+        Close();
     }
 
     public virtual void TestFloorBlocks()
@@ -555,7 +555,7 @@ public class TestTermsEnum : LuceneTestCase
         AssertEquals("aa9", Next(te));
         AssertEquals("xx", Next(te));
         TestRandomSeeks(r, terms);
-        Dispose();
+        Close();
     }
 
     public virtual void TestZeroTerms()
@@ -639,7 +639,7 @@ public class TestTermsEnum : LuceneTestCase
 
         r = MakeIndex(terms);
         TestRandomSeeks(r, terms);
-        Dispose();
+        Close();
     }
 
     // sugar

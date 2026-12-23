@@ -942,7 +942,7 @@ public class TestIndexWriterDelete : LuceneTestCase
             new Exception().PrintStackTrace(DummySystem.@out);
             if (sawMaybe && !failed)
             {
-                bool seen = CallStackContainsAnyOf("applyDeletesAndUpdates", "slowFileExists");
+                bool seen = CallStackContainsAnyOf("ApplyDeletesAndUpdates", "SlowFileExists");
                 if (!seen)
                 {
                     // Only fail once we are no longer in applyDeletes
@@ -959,7 +959,7 @@ public class TestIndexWriterDelete : LuceneTestCase
 
             if (!failed)
             {
-                if (CallStackContainsAnyOf("applyDeletesAndUpdates"))
+                if (CallStackContainsAnyOf("ApplyDeletesAndUpdates"))
                 {
                     if (VERBOSE)
                     {

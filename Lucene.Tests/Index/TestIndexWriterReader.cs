@@ -1121,7 +1121,7 @@ public class TestIndexWriterReader : LuceneTestCase
         {
             if (shouldFail.Get())
             {
-                if (CallStackContainsAnyOf("getReadOnlyClone"))
+                if (CallStackContainsAnyOf("GetReadOnlyClone"))
                 {
                     if (VERBOSE)
                     {

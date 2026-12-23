@@ -132,18 +132,12 @@ public class TestIntObjectHashMap : LuceneTestCase
         AssertEquals(before, expands.Get());
     }
 
-    private sealed class AnonymousIntObjectHashMap : IntObjectHashMap<object>
+    private sealed class AnonymousIntObjectHashMap(int arg1, AtomicInt32 expands) : IntObjectHashMap<object>(arg1)
     {
-        protected void AllocateBuffers(int arraySize)
+        protected override void AllocateBuffers(int arraySize)
         {
             base.AllocateBuffers(arraySize);
             expands.IncrementAndGet();
-        }
-
-        private readonly AtomicInt32 expands;
-        public AnonymousIntObjectHashMap(int arg1, AtomicInt32 expands) : base(arg1)
-        {
-            this.expands = expands;
         }
     }
 
@@ -447,24 +441,18 @@ public class TestIntObjectHashMap : LuceneTestCase
         AssertEquals(reallocationsBefore + 1, reallocations.Get());
     }
 
-    private sealed class AnonymousIntObjectHashMap1 : IntObjectHashMap<object>
+    private sealed class AnonymousIntObjectHashMap1(int elements, double arg1, AtomicInt32 reallocations) : IntObjectHashMap<object>(elements, arg1)
     {
-        protected double VerifyLoadFactor(double loadFactor)
+        protected override double VerifyLoadFactor(double loadFactor)
         {
             // Skip load factor sanity range checking.
             return loadFactor;
         }
 
-        protected void AllocateBuffers(int arraySize)
+        protected override void AllocateBuffers(int arraySize)
         {
             base.AllocateBuffers(arraySize);
             reallocations.IncrementAndGet();
-        }
-
-        private readonly AtomicInt32 reallocations;
-        public AnonymousIntObjectHashMap1(int elements, double arg1, AtomicInt32 reallocations) : base(elements, arg1)
-        {
-            this.reallocations = reallocations;
         }
     }
 
@@ -541,7 +529,7 @@ public class TestIntObjectHashMap : LuceneTestCase
                 {
                     AssertEquals(other.ContainsKey(key), map.ContainsKey(key));
                     object previousValue = map.ContainsKey(key) && rnd.NextBoolean() ? map.IndexRemove(map.IndexOf(key)) : map.Remove(key);
-                    AssertEquals(other.Remove(key), previousValue);
+                    AssertEquals(other.Remove(key, out int removed) ? removed : null, previousValue);
                 }
 
                 AssertEquals(other.Count(), map.Size());

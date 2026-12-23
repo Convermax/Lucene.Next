@@ -117,15 +117,8 @@ public abstract partial class LookaheadTokenFilter<T> : TokenFilter
     protected readonly RollingBuffer<T> positions;
     private sealed class AnonymousRollingBuffer : RollingBuffer<T>
     {
-        protected T NewInstance()
+        public AnonymousRollingBuffer(LookaheadTokenFilter<T> pclass) : base(pclass.NewPosition)
         {
-            return this.pclass.NewPosition();
-        }
-
-        private readonly LookaheadTokenFilter<T> pclass;
-        public AnonymousRollingBuffer(LookaheadTokenFilter<T> pclass):base(pclass.NewPosition)
-        {
-            this.pclass = pclass;
         }
     }
 

@@ -615,13 +615,13 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                 return;
             }
 
-            if (CallStackContains(typeof(SegmentMerger), "mergeTerms") && !didFail1)
+            if (CallStackContains(typeof(SegmentMerger), "MergeTerms") && !didFail1)
             {
                 didFail1 = true;
                 throw new System.IO.IOException("fake disk full during mergeTerms");
             }
 
-            if (CallStackContains(typeof(LiveDocsFormat), "writeLiveDocs") && !didFail2)
+            if (CallStackContains(typeof(LiveDocsFormat), "WriteLiveDocs") && !didFail2)
             {
                 didFail2 = true;
                 throw new System.IO.IOException("fake disk full while writing LiveDocs");

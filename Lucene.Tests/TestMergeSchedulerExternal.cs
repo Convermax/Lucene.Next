@@ -88,7 +88,7 @@ public class TestMergeSchedulerExternal : LuceneTestCase
 
         public override void Eval(MockDirectoryWrapper dir)
         {
-            if (CallStackContainsAnyOf("doMerge"))
+            if (CallStackContainsAnyOf("DoMerge"))
             {
                 System.IO.IOException ioe = new System.IO.IOException("now failing during merge");
                 System.IO.StringWriter sw = new System.IO.StringWriter();

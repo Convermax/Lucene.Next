@@ -1664,7 +1664,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
                 return;
             }
 
-            if (CallStackContainsAnyOf("readLiveDocs"))
+            if (CallStackContainsAnyOf("ReadLiveDocs"))
             {
                 if (VERBOSE)
                 {

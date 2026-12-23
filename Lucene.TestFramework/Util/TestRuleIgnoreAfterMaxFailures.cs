@@ -43,7 +43,7 @@ public sealed class TestRuleIgnoreAfterMaxFailures : TestRule
 
     private sealed class AnonymousStatement : Statement
     {
-        public void Evaluate()
+        public override void Evaluate()
         {
             int failuresSoFar = FailureMarker.GetFailures();
             if (failuresSoFar >= this.pclass.maxFailures)

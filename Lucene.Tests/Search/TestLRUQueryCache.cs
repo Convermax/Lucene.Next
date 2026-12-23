@@ -2904,7 +2904,7 @@ public class TestLRUQueryCache : LuceneTestCase
             this.namePrefix = "query-cache-cleanup-" + Guid.NewGuid();
         }
 
-        public virtual ThreadWrapper NewThread(Runnable r)
+        public override ThreadWrapper NewThread(Runnable r)
         {
             ThreadWrapper thread = new ThreadWrapper(r, namePrefix);
             thread.SetDaemon(true);
