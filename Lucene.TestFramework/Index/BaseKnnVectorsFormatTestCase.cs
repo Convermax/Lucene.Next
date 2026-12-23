@@ -1124,8 +1124,9 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         VectorSimilarityFunction similarity = RandomSimilarity();
         int numDocs = AtLeast(20);
         IList<int> docsWithVector = new List<int>();
+        // the test relies on docids following indexing order
         using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
         {
             for (int i = 0; i < numDocs; i++)
             {
