@@ -80,6 +80,58 @@ public class TestDocIdSetBuilder : LuceneTestCase
         AssertEquals(new BitDocIdSet(@ref), result);
     }
 
+    /// <summary>
+    /// Doc IDs that are clustered in a small range of the doc ID space, in random order.
+    /// </summary>
+    public virtual void TestSparseClustered()
+    {
+        for (int iter = 0; iter < 10; ++iter)
+        {
+            int maxDoc = TestUtil.NextInt(Random(), 1 << 16, 1 << 26);
+            // sometimes cross a boundary where a high byte of doc IDs changes
+            int rangeStart = Random().NextBoolean() ? Random().NextInt(maxDoc) : Math.Max(0, (1 << TestUtil.NextInt(Random(), 8, 25)) - Random().NextInt(300));
+            int rangeLength = Math.Min(maxDoc - rangeStart, 1 << TestUtil.NextInt(Random(), 0, Random().NextBoolean() ? 9 : 20));
+            if (rangeStart >= maxDoc)
+            {
+                continue;
+            }
+
+            bool multiValued = Random().NextBoolean();
+            // few enough doc IDs that the builder does not upgrade to a bit set, even with duplicates
+            int numDocs = Math.Min((maxDoc >>> 7) / 4, TestUtil.NextInt(Random(), 1, 3000));
+            DocIdSetBuilder builder = multiValued ? new DocIdSetBuilder(maxDoc) : new DocIdSetBuilder(maxDoc, numDocs, numDocs);
+            FixedBitSet @ref = new FixedBitSet(maxDoc);
+            int numAdded = 0;
+            while (numAdded < numDocs)
+            {
+                int batchSize = TestUtil.NextInt(Random(), 1, numDocs - numAdded);
+                DocIdSetBuilder.BulkAdder adder = builder.Grow(batchSize);
+                for (int i = 0; i < batchSize; ++i)
+                {
+                    int doc = rangeStart + Random().NextInt(rangeLength);
+                    if (multiValued == false && @ref.Get(doc))
+                    {
+                        // no duplicates allowed, take the next free doc ID
+                        doc = @ref.NextClearBit(rangeStart);
+                        if (doc >= rangeStart + rangeLength)
+                        {
+                            break;
+                        }
+                    }
+
+                    adder.Add(doc);
+                    @ref.Set(doc);
+                }
+
+                numAdded += batchSize;
+            }
+
+            DocIdSet result = builder.Build();
+            AssertTrue(result is IntArrayDocIdSet);
+            AssertEquals(new BitDocIdSet(@ref), result);
+        }
+    }
+
     public virtual void TestDense()
     {
         int maxDoc = 1000000 + Random().NextInt(1000000);

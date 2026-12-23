@@ -1,3 +1,4 @@
+using Lucene.Util.Packed;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -91,6 +92,14 @@ public sealed class LSBRadixSorter
     }
 
     /// <summary>
+    /// Number of passes needed to sort values of {@code numBits} bits, 8 bits at a time.
+    /// </summary>
+    private static int NumPasses(int numBits)
+    {
+        return (numBits + 7) >>> 3;
+    }
+
+    /// <summary>
     /// Sort {@code array[0:len]} in place.
     /// </summary>
     /// <param name = "numBits">how many bits are required to store any of the values in {@code array[0:len]}.
@@ -102,6 +111,56 @@ public sealed class LSBRadixSorter
             InsertionSort(array, 0, len);
             return;
         }
+
+        // The number of passes is proportional to the number of bits of the values. Values are often
+        // clustered in a small part of their range, e.g. doc IDs that match a range query on a
+        // timestamp in a segment whose documents were indexed in timestamp order, or in a sorted
+        // index. So we sort differences with the minimum value if this saves passes. Values that need
+        // 32 bits are unsigned, so this only applies when numBits < 32.
+        if (numBits < 32)
+        {
+            int numPasses = NumPasses(numBits);
+            int min = array[0];
+            int max = array[0];
+            // The range of values can only grow as we look at more values, so stop as soon as we know
+            // that sorting differences would not save passes. This way values that span most of their
+            // range only pay for looking at the first few of them.
+            for (int from = 1; from < len && NumPasses(PackedInts.BitsRequired(max - min)) < numPasses;)
+            {
+                int to = Math.Min(len, from + 64);
+                for (; from < to; ++from)
+                {
+                    int v = array[from];
+                    min = Math.Min(min, v);
+                    max = Math.Max(max, v);
+                }
+            }
+
+            int numDeltaBits = PackedInts.BitsRequired(max - min);
+            if (NumPasses(numDeltaBits) < numPasses)
+            {
+                // Subtracting and adding back the minimum in separate loops is cheaper than applying it
+                // when computing buckets in every pass.
+                for (int i = 0; i < len; ++i)
+                {
+                    array[i] -= min;
+                }
+
+                RadixSort(numDeltaBits, array, len);
+                for (int i = 0; i < len; ++i)
+                {
+                    array[i] += min;
+                }
+
+                return;
+            }
+        }
+
+        RadixSort(numBits, array, len);
+    }
+
+    private void RadixSort(int numBits, int[] array, int len)
+    {
 
         buffer = ArrayUtil.GrowNoCopy(buffer, len);
         int[] arr = array;
