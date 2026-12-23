@@ -293,7 +293,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
                     }
                     else
                     {
-                        nodeStats = this.pclass.fieldStatsCache[key];
+                        nodeStats = this.pclass.fieldStatsCache.GetValueOrDefault(key);
                     }
 
                     if (nodeStats == null)
