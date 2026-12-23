@@ -20,6 +20,16 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Search;
+/// <summary>
+/// {@link LeafCollector} delegator.
+/// 
+/// <p>This collector inherits the default batch collection behavior from {@link LeafCollector},
+/// which decomposes batches through {@link #collect(int)}. This preserves per-document behavior for
+/// subclasses that override {@link #collect(int)}. Subclasses that only delegate and want to
+/// preserve bulk-collection optimizations may override {@link #collect(DocIdStream)} and {@link
+/// #collectRange(int, int)} to forward directly to the wrapped collector.
+/// </summary>
+/// <remarks>@lucene.experimental</remarks>
 public abstract class FilterLeafCollector : LeafCollector
 {
     protected readonly LeafCollector @in;

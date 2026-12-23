@@ -380,7 +380,15 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
                 return DenseConjunctionBulkScorer.Of(filters, maxDoc, 0F);
             }
 
-            return new DefaultBulkScorer(new ConjunctionScorer(filters, Collections.EmptyList<Scorer>()));
+            Scorer scorer = new ConjunctionScorer(filters, Collections.EmptyList<Scorer>());
+            DocIdSetIterator iterator = scorer.GetEnumerator();
+            if ((cost >> 1) >= DenseConjunctionBulkScorer.WINDOW_SIZE)
+            {
+                TwoPhaseIterator twoPhase = TwoPhaseIterator.Unwrap(iterator);
+                return twoPhase == null ? new ConstantScoreBulkScorer(0F, scoreMode, iterator) : new ConstantScoreBulkScorer(0F, scoreMode, twoPhase);
+            }
+
+            return new DefaultBulkScorer(scorer);
         }
     }
 

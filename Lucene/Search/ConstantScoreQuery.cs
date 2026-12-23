@@ -92,7 +92,7 @@ public sealed class ConstantScoreQuery : Query
     /// We return this as our {@link BulkScorer} so that if the CSQ wraps a query with its own
     /// optimized top-level scorer (e.g. BooleanScorer) we can use that top-level scorer.
     /// </summary>
-    protected class ConstantBulkScorer : BulkScorer
+    protected internal class ConstantBulkScorer : BulkScorer
     {
         internal readonly BulkScorer bulkScorer;
         internal readonly Weight weight;
@@ -129,7 +129,7 @@ public sealed class ConstantScoreQuery : Query
             }
         }
 
-        private sealed class AnonymousFilterLeafCollector : FilterLeafCollector
+        private sealed class AnonymousFilterLeafCollector : FilterLeafCollector, LeafCollector
         {
             private readonly ConstantBulkScorer pclass;
 
@@ -142,6 +142,16 @@ public sealed class ConstantScoreQuery : Query
             {
                 // we must wrap again here, but using the scorer passed in as parameter:
                 @in.SetScorer(new AnonymousFilterScorable(scorer,pclass));
+            }
+
+            public void Collect(DocIdStream stream)
+            {
+                @in.Collect(stream);
+            }
+
+            public void CollectRange(int min, int max)
+            {
+                @in.CollectRange(min, max);
             }
         }
 

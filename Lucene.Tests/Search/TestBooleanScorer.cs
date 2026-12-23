@@ -268,6 +268,296 @@ public class TestBooleanScorer : LuceneTestCase
         }
     }
 
+    public virtual void TestCachedFilterOptionalConjunctionUsesConstantScoreBulkScorerDocIdStream()
+    {
+        int maxDoc = 500_000;
+        int expectedHitCount = 10_000;
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
+        for (int doc = 0; doc < maxDoc; ++doc)
+        {
+            Lucene.Document.Document document = new Lucene.Document.Document();
+            document.Add(new StringField("filter", "yes", Field.Store.NO));
+            if (doc % 50 == 1)
+            {
+                document.Add(new StringField("optional", doc % 100 == 1 ? "a" : "b", Field.Store.NO));
+            }
+
+            w.AddDocument(document);
+        }
+
+        w.ForceMerge(1);
+        IndexReader reader = DirectoryReader.Open(w);
+        w.Dispose();
+        Query filterQuery = new TermQuery(new Term("filter", "yes"));
+        Query query = new BooleanQuery.Builder().Add(filterQuery, Occur.FILTER).Add(new TermQuery(new Term("optional", "a")), Occur.SHOULD).Add(new TermQuery(new Term("optional", "b")), Occur.SHOULD).SetMinimumNumberShouldMatch(1).Build();
+        IndexSearcher searcher = new IndexSearcher(reader);
+        LRUQueryCache queryCache = new LRUQueryCache(16, 1 << 25, ((context) => context.Reader() != null), 1F);
+        searcher.SetQueryCache(queryCache);
+        searcher.SetQueryCachingPolicy(new CacheOnly(filterQuery));
+        LeafReaderContext context = reader.Leaves()[0];
+        Weight filterWeight = searcher.CreateWeight(searcher.Rewrite(filterQuery), ScoreMode.COMPLETE_NO_SCORES, 1F);
+        ScorerSupplier filterScorerSupplier = filterWeight.ScorerSupplier(context);
+        AssertNotNull(filterScorerSupplier);
+        filterScorerSupplier[long.MaxValue].GetEnumerator().NextDoc();
+        AssertEquals(1L, queryCache.GetCacheSize());
+        Weight weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.COMPLETE_NO_SCORES, 1F);
+        Scorer scorer = weight.ScorerSupplier(context)[long.MaxValue];
+        AssertTrue(scorer.GetType().ToString(), scorer is ConjunctionScorer);
+        DocIdSetIterator iterator = scorer.GetEnumerator();
+        AssertTrue(iterator.Cost() >= MathUtils.CeilDiv(maxDoc, 512));
+        AssertNull(TwoPhaseIterator.Unwrap(iterator));
+        BulkScorer bulkScorer = weight.BulkScorer(context);
+        AssertTrue(bulkScorer.GetType().ToString(), bulkScorer is ConstantScoreBulkScorer);
+        int[] collected = new int[expectedHitCount];
+        int[] count = new int[1];
+        int[] streamCount = new int[1];
+        LeafCollector collector = new BufferingCollector(collected, count, streamCount, "Cached filtered optional conjunction should collect via ConstantScoreBulkScorer");
+        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, bulkScorer.Score(collector, null, 0, maxDoc));
+        AssertTrue(streamCount[0] > 0);
+        AssertEquals(expectedHitCount, count[0]);
+        for (int i = 0; i < count[0]; ++i)
+        {
+            AssertEquals(1 + i * 50, collected[i]);
+        }
+
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestCachedFilterTwoPhaseOptionalConjunctionUsesConstantScoreBulkScorer()
+    {
+        int maxDoc = 500_000;
+        int expectedHitCount = 10_000;
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
+        for (int doc = 0; doc < maxDoc; ++doc)
+        {
+            Lucene.Document.Document document = new Lucene.Document.Document();
+            document.Add(new StringField("filter", "yes", Field.Store.NO));
+            if (doc % 50 == 1)
+            {
+                // Phrase queries expose a TwoPhaseIterator, so the optional disjunction below is two-phase.
+                document.Add(new TextField("optional", doc % 100 == 1 ? "quick brown" : "lazy dog", Field.Store.NO));
+            }
+
+            w.AddDocument(document);
+        }
+
+        w.ForceMerge(1);
+        IndexReader reader = DirectoryReader.Open(w);
+        w.Dispose();
+        Query filterQuery = new TermQuery(new Term("filter", "yes"));
+        Query query = new BooleanQuery.Builder().Add(filterQuery, Occur.FILTER).Add(new PhraseQuery("optional", "quick", "brown"), Occur.SHOULD).Add(new PhraseQuery("optional", "lazy", "dog"), Occur.SHOULD).SetMinimumNumberShouldMatch(1).Build();
+        IndexSearcher searcher = new IndexSearcher(reader);
+        LRUQueryCache queryCache = new LRUQueryCache(16, 1 << 25, ((context) => context.Reader() != null), 1F);
+        searcher.SetQueryCache(queryCache);
+        searcher.SetQueryCachingPolicy(new CacheOnly(filterQuery));
+        LeafReaderContext context = reader.Leaves()[0];
+        Weight filterWeight = searcher.CreateWeight(searcher.Rewrite(filterQuery), ScoreMode.COMPLETE_NO_SCORES, 1F);
+        ScorerSupplier filterScorerSupplier = filterWeight.ScorerSupplier(context);
+        AssertNotNull(filterScorerSupplier);
+        filterScorerSupplier[long.MaxValue].GetEnumerator().NextDoc();
+        AssertEquals(1L, queryCache.GetCacheSize());
+        Weight weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.COMPLETE_NO_SCORES, 1F);
+        Scorer scorer = weight.ScorerSupplier(context)[long.MaxValue];
+        // The optional phrase disjunction makes the conjunction two-phase.
+        AssertNotNull(TwoPhaseIterator.Unwrap(scorer.GetEnumerator()));
+        BulkScorer bulkScorer = weight.BulkScorer(context);
+        AssertTrue(bulkScorer.GetType().ToString(), bulkScorer is ConstantScoreBulkScorer);
+        int[] collected = new int[expectedHitCount];
+        int[] count = new int[1];
+        LeafCollector collector = new BufferingCollector(collected, count, new int[1], null);
+        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, bulkScorer.Score(collector, null, 0, maxDoc));
+        AssertEquals(expectedHitCount, count[0]);
+        for (int i = 0; i < count[0]; ++i)
+        {
+            AssertEquals(1 + i * 50, collected[i]);
+        }
+
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    private sealed class CacheOnly(Query cached) : QueryCachingPolicy
+    {
+        public void OnUse(Query query)
+        {
+        }
+
+        public bool ShouldCache(Query query)
+        {
+            return cached.Equals(query);
+        }
+    }
+
+    /// <summary>
+    /// Collects doc IDs from streams, and single ones too unless there is a message that forbids it.
+    /// </summary>
+    private sealed class BufferingCollector(int[] collected, int[] count, int[] streamCount, string noSingleDocs) : LeafCollector
+    {
+        public void SetScorer(Scorable scorer)
+        {
+        }
+
+        public void Collect(int doc)
+        {
+            if (noSingleDocs != null)
+            {
+                Fail(noSingleDocs);
+            }
+
+            collected[count[0]++] = doc;
+        }
+
+        public void Collect(DocIdStream stream)
+        {
+            streamCount[0]++;
+            int[] buffer = new int[32];
+            for (int size = stream.IntoArray(buffer); size != 0; size = stream.IntoArray(buffer))
+            {
+                Array.Copy(buffer, 0, collected, count[0], size);
+                count[0] += size;
+            }
+        }
+    }
+
+    public virtual void TestFilterLeafCollectorPreservesCollectIntForDocIdStream()
+    {
+        FixedBitSet docs = new FixedBitSet(8);
+        docs.Set(1);
+        docs.Set(3);
+        int[] collected = new int[2];
+        int[] count = new int[1];
+        LeafCollector collector = new PerDocFilterCollector(new FailingCollector("Wrapped collector should not receive batch docs directly"), collected, count);
+        collector.Collect(new BitSetDocIdStream(docs, 0));
+        AssertEquals(2, count[0]);
+        AssertArrayEquals(new int[] { 1, 3 }, collected);
+    }
+
+    public virtual void TestFilterLeafCollectorPreservesCollectIntForRange()
+    {
+        int[] collected = new int[3];
+        int[] count = new int[1];
+        LeafCollector collector = new PerDocFilterCollector(new FailingCollector("Wrapped collector should not receive range docs directly"), collected, count);
+        collector.CollectRange(2, 5);
+        AssertEquals(3, count[0]);
+        AssertArrayEquals(new int[] { 2, 3, 4 }, collected);
+    }
+
+    private sealed class FailingCollector(string message) : LeafCollector
+    {
+        public void SetScorer(Scorable scorer)
+        {
+        }
+
+        public void Collect(int doc)
+        {
+            Fail(message);
+        }
+    }
+
+    private sealed class PerDocFilterCollector(LeafCollector @in, int[] collected, int[] count) : FilterLeafCollector(@in)
+    {
+        public override void SetScorer(Scorable scorer)
+        {
+        }
+
+        public override void Collect(int doc)
+        {
+            collected[count[0]++] = doc;
+        }
+    }
+
+    private sealed class PerDocCollector(int[] collected, int[] count, string noStreams) : LeafCollector
+    {
+        public void SetScorer(Scorable scorer)
+        {
+        }
+
+        public void Collect(int doc)
+        {
+            collected[count[0]++] = doc;
+        }
+
+        public void Collect(DocIdStream stream)
+        {
+            Fail(noStreams);
+        }
+    }
+
+    public virtual void TestDefaultBulkScorerKeepsNoScoreConjunctionOnPerDocPath()
+    {
+        int[] docs = new int[20];
+        for (int i = 0; i < docs.Length; ++i)
+        {
+            docs[i] = 1 + i * 100;
+        }
+
+        CountingDocIdSetIterator lead = new CountingDocIdSetIterator(docs);
+        FixedBitSet filter = new FixedBitSet(9000);
+        filter.Set(0, 9000);
+        Scorer leadScorer = new ConstantScoreScorer(0F, ScoreMode.COMPLETE_NO_SCORES, lead);
+        Scorer filterScorer = new ConstantScoreScorer(0F, ScoreMode.COMPLETE_NO_SCORES, new BitDocIdSet(filter).GetEnumerator());
+        Scorer scorer = new ConjunctionScorer(DummyArrays.AsList(leadScorer, filterScorer), Collections.EmptyList<Scorer>());
+        int[] collected = new int[docs.Length];
+        int[] count = new int[1];
+        LeafCollector collector = new PerDocCollector(collected, count, "DefaultBulkScorer should not special-case no-score conjunctions");
+        BulkScorer bulkScorer = new Weight.DefaultBulkScorer(scorer);
+        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, bulkScorer.Score(collector, null, 0, 9000));
+        AssertArrayEquals(docs, collected[..count[0]]);
+        AssertEquals(0, lead.intoBitSetCalls);
+    }
+
+    public virtual void TestDefaultBulkScorerSkipsIntoBitSetForSparseNoScoreConjunction()
+    {
+        int[] docs = new int[]
+        {
+            1,
+            2,
+            4097,
+            8195
+        };
+        CountingDocIdSetIterator lead = new CountingDocIdSetIterator(docs);
+        FixedBitSet filter = new FixedBitSet(9000);
+        filter.Set(0, 9000);
+        filter.Clear(1);
+        filter.Clear(4097);
+        Scorer leadScorer = new ConstantScoreScorer(0F, ScoreMode.COMPLETE_NO_SCORES, lead);
+        Scorer filterScorer = new ConstantScoreScorer(0F, ScoreMode.COMPLETE_NO_SCORES, new BitDocIdSet(filter).GetEnumerator());
+        Scorer scorer = new ConjunctionScorer(DummyArrays.AsList(leadScorer, filterScorer), Collections.EmptyList<Scorer>());
+        int[] collected = new int[2];
+        int[] count = new int[1];
+        LeafCollector collector = new PerDocCollector(collected, count, "Sparse conjunctions should stay on the per-doc path");
+        BulkScorer bulkScorer = new Weight.DefaultBulkScorer(scorer);
+        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, bulkScorer.Score(collector, null, 0, 9000));
+        AssertArrayEquals(new int[] { 2, 8195 }, collected[..count[0]]);
+        AssertEquals(0, lead.intoBitSetCalls);
+    }
+
+    public virtual void TestDefaultBulkScorerSkipsIntoBitSetForNonBitSetConjunction()
+    {
+        int[] docs = new int[20];
+        for (int i = 0; i < docs.Length; ++i)
+        {
+            docs[i] = 1 + i * 100;
+        }
+
+        CountingDocIdSetIterator lead = new CountingDocIdSetIterator(docs);
+        CountingDocIdSetIterator other = new CountingDocIdSetIterator(docs);
+        Scorer leadScorer = new ConstantScoreScorer(0F, ScoreMode.COMPLETE_NO_SCORES, lead);
+        Scorer otherScorer = new ConstantScoreScorer(0F, ScoreMode.COMPLETE_NO_SCORES, other);
+        Scorer scorer = new ConjunctionScorer(DummyArrays.AsList(leadScorer, otherScorer), Collections.EmptyList<Scorer>());
+        int[] collected = new int[docs.Length];
+        int[] count = new int[1];
+        LeafCollector collector = new PerDocCollector(collected, count, "Non-bitset conjunctions should stay on the per-doc path");
+        BulkScorer bulkScorer = new Weight.DefaultBulkScorer(scorer);
+        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, bulkScorer.Score(collector, null, 0, 9000));
+        AssertArrayEquals(docs, collected[..count[0]]);
+        AssertEquals(0, lead.intoBitSetCalls);
+        AssertEquals(0, other.intoBitSetCalls);
+    }
+
     public virtual void TestConstantScoreBulkScorerRejectsScoreModeThatNeedsScores()
     {
         ExpectThrows(typeof(ArgumentException), (() => new ConstantScoreBulkScorer(1F, ScoreMode.COMPLETE, new CountingDocIdSetIterator(new int[] { 1 }))));
@@ -423,11 +713,11 @@ public class TestBooleanScorer : LuceneTestCase
 
         public override int Advance(int target)
         {
-            do
+            while (doc < target)
             {
                 NextDoc();
             }
-            while (doc < target);
+
             return doc;
         }
 
@@ -438,12 +728,8 @@ public class TestBooleanScorer : LuceneTestCase
 
         public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
         {
-            intoBitSetCalls++;
-            while (doc < upTo)
-            {
-                bitSet.Set(doc - offset);
-                NextDoc();
-            }
+            ++intoBitSetCalls;
+            base.IntoBitSet(upTo, bitSet, offset);
         }
     }
 

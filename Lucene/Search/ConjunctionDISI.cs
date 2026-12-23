@@ -244,6 +244,7 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
         internal readonly BitSetIterator[] bitSetIterators;
         private readonly Lucene.Util.BitSet[] bitSets;
         private readonly int minLength;
+        private FixedBitSet scratch;
         internal BitSetConjunctionDISI(DocIdSetIterator lead, ICollection<BitSetIterator> bitSetIterators) : base(lead)
         {
             this.lead = lead;
@@ -278,6 +279,57 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
             return DoNext(lead.Advance(target));
         }
 
+        public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
+        {
+            if (!(offset <= DocID()))
+                throw new InvalidOperationException("offset=" + offset + " docID()=" + DocID() + " upTo=" + upTo);
+            int doc = DocID();
+            if (doc >= upTo)
+            {
+                return;
+            }
+
+            // Bulk masking has fixed per-window cost; sparse leads are cheaper to advance per doc.
+            if (lead.Cost() < bitSet.Length())
+            {
+                base.IntoBitSet(upTo, bitSet, offset);
+                return;
+            }
+
+            int bulkUpTo = Math.Min(upTo, minLength);
+            long destinationEnd = (long)(offset) + bitSet.Length();
+            if (destinationEnd < bulkUpTo)
+            {
+                bulkUpTo = (int)(destinationEnd);
+            }
+
+            if (doc < bulkUpTo)
+            {
+                if (scratch == null || scratch.Length() != bitSet.Length())
+                {
+                    scratch = new FixedBitSet(bitSet.Length());
+                }
+                else
+                {
+                    scratch.Clear();
+                }
+
+                lead.IntoBitSet(bulkUpTo, scratch, offset);
+                foreach (Lucene.Util.BitSet bitSetMask in bitSets)
+                {
+                    ((Bits)bitSetMask).ApplyMask(scratch, offset);
+                }
+
+                bitSet.Or(scratch);
+                DoNext(lead.DocID());
+            }
+
+            if (DocID() < upTo)
+            {
+                base.IntoBitSet(upTo, bitSet, offset);
+            }
+        }
+
         private int DoNext(int doc)
         {
                 for (;; doc = lead.NextDoc())
@@ -287,6 +339,11 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
                         if (doc != NO_MORE_DOCS)
                         {
                             lead.Advance(NO_MORE_DOCS);
+                        }
+
+                        foreach (BitSetIterator iterator in bitSetIterators)
+                        {
+                            iterator.SetDocId(NO_MORE_DOCS);
                         }
 
                         return NO_MORE_DOCS;

@@ -5,6 +5,7 @@ using Lucene.Store;
 using Lucene.Tests.Index;
 using Lucene.Tests.Search;
 using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -128,6 +129,91 @@ public class TestConstantScoreQuery : LuceneTestCase
         reader.Dispose();
         w.Dispose();
         dir.Dispose();
+    }
+
+    public virtual void TestConstantBulkScorerForwardsDocIdStream()
+    {
+        FixedBitSet docs = new FixedBitSet(8);
+        docs.Set(1);
+        docs.Set(3);
+        int[] collected = new int[2];
+        int[] count = new int[1];
+        BulkScorer scorer = new ConstantScoreQuery.ConstantBulkScorer(new CollectOnceBulkScorer(((collector) => collector.Collect(new BitSetDocIdStream(docs, 0))), 2), null, 2F);
+        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, scorer.Score(new StreamCollector(collected, count), null, 0, 8));
+        AssertArrayEquals(new int[] { 1, 3 }, collected[..count[0]]);
+    }
+
+    public virtual void TestConstantBulkScorerForwardsCollectRange()
+    {
+        BulkScorer scorer = new ConstantScoreQuery.ConstantBulkScorer(new CollectOnceBulkScorer(((collector) => collector.CollectRange(2, 5)), 3), null, 2F);
+        int[] range = new int[2];
+        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, scorer.Score(new RangeCollector(range), null, 0, 8));
+        AssertArrayEquals(new int[] { 2, 5 }, range);
+    }
+
+    private sealed class CollectOnceBulkScorer(Action<LeafCollector> collect, long cost) : BulkScorer
+    {
+        public override int Score(LeafCollector collector, Bits acceptDocs, int min, int max)
+        {
+            collector.SetScorer(new UnitScorable());
+            collect(collector);
+            return DocIdSetIterator.NO_MORE_DOCS;
+        }
+
+        public override long Cost()
+        {
+            return cost;
+        }
+    }
+
+    private sealed class StreamCollector(int[] collected, int[] count) : LeafCollector
+    {
+        public void SetScorer(Scorable scorer)
+        {
+            AssertEquals(2F, scorer.Score(), 0F);
+        }
+
+        public void Collect(int doc)
+        {
+            Fail("ConstantBulkScorer should preserve DocIdStream collection");
+        }
+
+        public void Collect(DocIdStream stream)
+        {
+            int[] buffer = new int[collected.Length];
+            for (int size = stream.IntoArray(buffer); size != 0; size = stream.IntoArray(buffer))
+            {
+                Array.Copy(buffer, 0, collected, count[0], size);
+                count[0] += size;
+            }
+        }
+    }
+
+    private sealed class RangeCollector(int[] range) : LeafCollector
+    {
+        public void SetScorer(Scorable scorer)
+        {
+            AssertEquals(2F, scorer.Score(), 0F);
+        }
+
+        public void Collect(int doc)
+        {
+            Fail("ConstantBulkScorer should preserve range collection");
+        }
+
+        public void CollectRange(int min, int max)
+        {
+            range[0] = min;
+            range[1] = max;
+        }
+    }
+
+    private sealed class UnitScorable : Scorable
+    {
+        public override float Score()
+        {
+            return 1F;
+        }
     }
 
     public virtual void TestRewriteBubblesUpMatchNoDocsQuery()

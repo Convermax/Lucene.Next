@@ -257,6 +257,18 @@ public class TestConjunctionDISI : LuceneTestCase
         return set;
     }
 
+    private static DocIdSetIterator BitSetConjunction(FixedBitSet lead, params FixedBitSet[] bitSetFilters)
+    {
+        List<DocIdSetIterator> iterators = new List<DocIdSetIterator>();
+        iterators.Add(AnonymizeIterator(new BitDocIdSet(lead).GetEnumerator()));
+        foreach (FixedBitSet filter in bitSetFilters)
+        {
+            iterators.Add(new BitDocIdSet(filter).GetEnumerator());
+        }
+
+        return ConjunctionUtils.IntersectIterators(iterators);
+    }
+
     // Test that the conjunction iterator is correct
     public virtual void TestConjunction()
     {
@@ -515,5 +527,168 @@ public class TestConjunctionDISI : LuceneTestCase
         DocIdSetIterator conjunction = ConjunctionUtils.IntersectIterators(DummyArrays.AsList(iterators));
         AssertEquals(NO_MORE_DOCS, conjunction.NextDoc());
         AssertEquals(NO_MORE_DOCS, conjunction.DocID());
+    }
+
+    public virtual void TestBitSetConjunctionIntoBitSet()
+    {
+        int maxDoc = 9000;
+        FixedBitSet lead = new FixedBitSet(maxDoc);
+        foreach (int doc in new int[] { 1, 2, 4, 4097, 4100, 8190 })
+        {
+            lead.Set(doc);
+        }
+
+        FixedBitSet filter1 = new FixedBitSet(maxDoc);
+        foreach (int doc in new int[] { 2, 4, 4100, 8190 })
+        {
+            filter1.Set(doc);
+        }
+
+        FixedBitSet filter2 = new FixedBitSet(maxDoc);
+        foreach (int doc in new int[] { 2, 4100, 8190 })
+        {
+            filter2.Set(doc);
+        }
+
+        DocIdSetIterator conjunction = BitSetConjunction(lead, filter1, filter2);
+        AssertEquals(2, conjunction.NextDoc());
+        FixedBitSet actual = new FixedBitSet(maxDoc);
+        actual.Set(1234);
+        conjunction.IntoBitSet(5000, actual, 0);
+        FixedBitSet expected = new FixedBitSet(maxDoc);
+        expected.Set(2);
+        expected.Set(1234);
+        expected.Set(4100);
+        AssertEquals(expected, actual);
+        AssertEquals(8190, conjunction.DocID());
+        AssertEquals(NO_MORE_DOCS, conjunction.NextDoc());
+    }
+
+    public virtual void TestBitSetConjunctionIntoBitSetMultipleWindows()
+    {
+        int maxDoc = 9000;
+        FixedBitSet lead = new FixedBitSet(maxDoc);
+        FixedBitSet filter = new FixedBitSet(maxDoc);
+        foreach (int doc in new int[] { 2, 4100, 8190 })
+        {
+            lead.Set(doc);
+            filter.Set(doc);
+        }
+
+        DocIdSetIterator conjunction = BitSetConjunction(lead, filter);
+        AssertEquals(2, conjunction.NextDoc());
+        FixedBitSet firstWindow = new FixedBitSet(4096);
+        conjunction.IntoBitSet(4096, firstWindow, 0);
+        AssertTrue(firstWindow[2]);
+        AssertEquals(1, firstWindow.Cardinality());
+        AssertEquals(4100, conjunction.DocID());
+        FixedBitSet secondWindow = new FixedBitSet(4096);
+        conjunction.IntoBitSet(8192, secondWindow, 4096);
+        AssertTrue(secondWindow[4]);
+        AssertTrue(secondWindow[4094]);
+        AssertEquals(2, secondWindow.Cardinality());
+        AssertEquals(NO_MORE_DOCS, conjunction.DocID());
+    }
+
+    public virtual void TestBitSetConjunctionIntoBitSetIgnoresLeadOnlyDocsPastDestination()
+    {
+        FixedBitSet lead = new FixedBitSet(20);
+        lead.Set(2);
+        lead.Set(10);
+        FixedBitSet filter = new FixedBitSet(20);
+        filter.Set(2);
+        DocIdSetIterator conjunction = BitSetConjunction(lead, filter);
+        AssertEquals(2, conjunction.NextDoc());
+        FixedBitSet actual = new FixedBitSet(5);
+        conjunction.IntoBitSet(20, actual, 0);
+        AssertTrue(actual[2]);
+        AssertEquals(1, actual.Cardinality());
+        AssertEquals(NO_MORE_DOCS, conjunction.DocID());
+    }
+
+    public virtual void TestBitSetConjunctionIntoBitSetUsesBulkPathWhenLeadCostIsHigh()
+    {
+        int maxDoc = 9000;
+        int[] docs = new int[] { 2, 4, 4100, 8190 };
+        CountingDocIdSetIterator lead = new CountingDocIdSetIterator(docs, 4096);
+        FixedBitSet filter = new FixedBitSet(maxDoc);
+        filter.Set(0, maxDoc);
+        DocIdSetIterator conjunction = ConjunctionUtils.IntersectIterators(new List<DocIdSetIterator> { lead, new BitDocIdSet(filter).GetEnumerator() });
+        AssertEquals(2, conjunction.NextDoc());
+        FixedBitSet actual = new FixedBitSet(4096);
+        conjunction.IntoBitSet(4096, actual, 0);
+        AssertTrue(actual[2]);
+        AssertTrue(actual[4]);
+        AssertEquals(2, actual.Cardinality());
+        AssertEquals(1, lead.intoBitSetCalls);
+        AssertEquals(4100, conjunction.DocID());
+    }
+
+    public virtual void TestBitSetConjunctionIntoBitSetUsesPerDocPathWhenLeadCostIsLow()
+    {
+        int maxDoc = 9000;
+        int[] docs = new int[] { 2, 4, 4100, 8190 };
+        CountingDocIdSetIterator lead = new CountingDocIdSetIterator(docs, 4);
+        FixedBitSet filter = new FixedBitSet(maxDoc);
+        filter.Set(0, maxDoc);
+        DocIdSetIterator conjunction = ConjunctionUtils.IntersectIterators(new List<DocIdSetIterator> { lead, new BitDocIdSet(filter).GetEnumerator() });
+        AssertEquals(2, conjunction.NextDoc());
+        FixedBitSet actual = new FixedBitSet(4096);
+        conjunction.IntoBitSet(4096, actual, 0);
+        AssertTrue(actual[2]);
+        AssertTrue(actual[4]);
+        AssertEquals(2, actual.Cardinality());
+        AssertEquals(0, lead.intoBitSetCalls);
+        AssertEquals(4100, conjunction.DocID());
+    }
+
+    private class CountingDocIdSetIterator : DocIdSetIterator
+    {
+        private readonly int[] docs;
+        private readonly long cost;
+        private int index = -1;
+        private int doc = -1;
+        internal int intoBitSetCalls;
+        internal CountingDocIdSetIterator(int[] docs, long cost)
+        {
+            this.docs = docs;
+            this.cost = cost;
+        }
+
+        public override int DocID()
+        {
+            return doc;
+        }
+
+        public override int NextDoc()
+        {
+            if (++index == docs.Length)
+            {
+                return doc = NO_MORE_DOCS;
+            }
+
+            return doc = docs[index];
+        }
+
+        public override int Advance(int target)
+        {
+            while (doc < target)
+            {
+                NextDoc();
+            }
+
+            return doc;
+        }
+
+        public override long Cost()
+        {
+            return cost;
+        }
+
+        public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
+        {
+            ++intoBitSetCalls;
+            base.IntoBitSet(upTo, bitSet, offset);
+        }
     }
 }
