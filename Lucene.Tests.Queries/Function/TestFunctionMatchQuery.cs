@@ -29,16 +29,18 @@ public class TestFunctionMatchQuery : FunctionTestSetup
     internal static IndexReader reader;
     internal static IndexSearcher searcher;
     private static readonly DoubleValuesSource @in = DoubleValuesSource.FromFloatField(FLOAT_FIELD);
-    public TestFunctionMatchQuery()
+    [BeforeClass]
+    public static void BeforeClass()
     {
         CreateIndex(true);
         reader = DirectoryReader.Open(dir);
         searcher = new IndexSearcher(reader);
     }
-    public override void Dispose()
+
+    [AfterClass]
+    public static void AfterClass()
     {
         reader.Dispose();
-        base.Dispose();
     }
 
     public virtual void TestRangeMatching()

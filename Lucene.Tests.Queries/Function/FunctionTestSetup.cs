@@ -90,9 +90,9 @@ public abstract class FunctionTestSetup : LuceneTestCase
     protected static Lucene.Store.Directory dir;
     protected static Analyzer anlzr;
 
-    public override void Dispose()
+    [AfterClass]
+    public static void AfterClassFunctionTestSetup()
     {
-        base.Dispose();
         dir.Dispose();
         dir = null;
         anlzr.Dispose();

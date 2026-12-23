@@ -25,7 +25,8 @@ using Xunit.Abstractions;
 namespace Lucene.Queries.Function;
 public class TestFieldScoreQuery : FunctionTestSetup
 {
-    public TestFieldScoreQuery()
+    [BeforeClass]
+    public static void BeforeClass()
     {
         CreateIndex(true);
     }

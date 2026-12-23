@@ -26,10 +26,15 @@ public class TestFunctionRangeQuery : FunctionTestSetup
 {
     internal IndexReader indexReader;
     internal IndexSearcher indexSearcher;
-    public TestFunctionRangeQuery()
+    [BeforeClass]
+    public static void BeforeClass()
     {
         // doMultiSegment
         CreateIndex(true);
+    }
+
+    public TestFunctionRangeQuery()
+    {
         Before();
     }
 
