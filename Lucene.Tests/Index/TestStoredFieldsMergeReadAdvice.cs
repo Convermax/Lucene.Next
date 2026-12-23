@@ -212,6 +212,7 @@ public class TestStoredFieldsMergeReadAdvice : LuceneTestCase
         foreach (Open open in sequential)
         {
             AssertTrue(open.ToString(), open.context.Hints().Contains(NoReuseHint.INSTANCE));
+            AssertEquals(open.ToString(), IOContext.Context.MERGE, open.context.DoContext());
         }
 
         return sequential;

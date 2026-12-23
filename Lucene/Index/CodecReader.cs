@@ -1,5 +1,6 @@
 using Lucene.Codecs;
 using Lucene.Search;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -250,15 +251,20 @@ public abstract class CodecReader : LeafReader
 
     public sealed override FloatVectorValues GetFloatVectorValues(string field)
     {
+        return HasFloatVectors(field) ? GetVectorReader().GetFloatVectorValues(field) : null;
+    }
+
+    public sealed override FloatVectorValues GetFloatVectorValues(string field, DataAccessHint access)
+    {
+        return HasFloatVectors(field) ? GetVectorReader().GetFloatVectorValues(field, access) : null;
+    }
+
+    private bool HasFloatVectors(string field)
+    {
         EnsureOpen();
         FieldInfo fi = GetFieldInfos().FieldInfo(field);
-        if (fi == null || fi.GetVectorDimension() == 0 || fi.GetVectorEncoding() != VectorEncoding.FLOAT32)
-        {
-            // Field does not exist or does not index vectors
-            return null;
-        }
-
-        return GetVectorReader().GetFloatVectorValues(field);
+        // false if the field does not exist or does not index float vectors
+        return fi != null && fi.GetVectorDimension() != 0 && fi.GetVectorEncoding() == VectorEncoding.FLOAT32;
     }
 
     public sealed override ByteVectorValues GetByteVectorValues(string field)

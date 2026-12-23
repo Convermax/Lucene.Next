@@ -30,8 +30,8 @@ using Xunit.Abstractions;
 
 namespace Lucene.Codecs.Lucene99;
 /// <summary>
-/// Raw vectors read at random get a second input for sequential reads, shared by merges and
-/// sequential values and closed with the reader.
+/// Raw vectors read at random are opened again for merges and sequential values, which share an
+/// input when it is efficient for both, closed with the reader.
 /// </summary>
 public class TestVectorsMergeReadAdvice : LuceneTestCase
 {
@@ -65,6 +65,7 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
                     foreach (Open open in sequential)
                     {
                         AssertTrue(open.ToString(), open.read);
+                        AssertEquals(open.ToString(), IOContext.Context.MERGE, open.context.DoContext());
                         AssertEquals("keeps the format's hints: " + open, format is Lucene104HnswScalarQuantizedVectorsFormat, open.context.Hints().Contains(NoReuseHint.INSTANCE));
                     }
                 }
@@ -106,6 +107,36 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
         foreach (Open open in cfsOpens)
         {
             AssertTrue("closed with the reader: " + open, open.closed);
+        }
+    }
+
+    /// <summary>
+    /// In a compound segment, merges and sequential values share one more copy of the file.
+    /// </summary>
+    public virtual void TestCompoundMergesAndSequentialValues()
+    {
+        IList<Open> opens = new CopyOnWriteArrayList<Open>();
+        using (Lucene.Store.Directory dir = new RecordingDirectory(NewDirectory(), opens))
+        {
+            using (Lucene.Index.IndexWriter w = Writer(dir, new Lucene99HnswVectorsFormat(), true))
+            {
+                AddSegments(w, 1);
+            }
+
+            using (DirectoryReader reader = DirectoryReader.Open(dir))
+            {
+                KnnVectorsReader vectors = FieldReader(reader);
+                opens.Clear();
+                for (int i = 0; i < 2; i++)
+                {
+                    vectors.GetMergeInstance();
+                    vectors.GetFloatVectorValues("field", DataAccessHint.SEQUENTIAL);
+                }
+
+                AssertEquals(opens.ToString(), 1, opens.Stream().Filter(o => o.name.EndsWith(".cfs")).Count());
+            }
+
+            AssertAllClosed(opens);
         }
     }
 
@@ -178,7 +209,7 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
     }
 
     /// <summary>
-    /// Merges and sequential values share one input, kept until the reader closes.
+    /// Sequential values and later merges share one input, kept until the reader closes.
     /// </summary>
     public virtual void TestOneSequentialInputUntilTheReaderCloses()
     {
@@ -198,6 +229,7 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
                 FloatVectorValues values = vectors.GetFloatVectorValues("field", DataAccessHint.SEQUENTIAL);
                 sequential = SequentialOpens(opens);
                 AssertEquals(opens.ToString(), 1, sequential.Count);
+                AssertEquals(IOContext.Context.DEFAULT, sequential[0].context.DoContext());
                 AssertEquals(random.Size(), values.Size());
                 for (int ord = 0; ord < random.Size(); ord++)
                 {
@@ -226,6 +258,7 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
             flat.Dispose();
             opens.Clear();
             ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () => flat.GetMergeInstance());
+            ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () => flat.GetFloatVectorValues("field", DataAccessHint.SEQUENTIAL));
             AssertEquals(opens.ToString(), ListUtils.Of(), SequentialOpens(opens));
         }
     }
@@ -263,6 +296,168 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
 
             return base.OpenInput(name, context);
         }
+    }
+
+    /// <summary>
+    /// Once the file is gone, merges and searches read through the open input.
+    /// </summary>
+    public virtual void TestMissingFileReadsThroughTheOpenInput()
+    {
+        AtomicInt32 attempts = new AtomicInt32();
+        AtomicBoolean gone = new AtomicBoolean();
+        Lucene.Store.Directory dir = new AnonymousRecordingDirectory1(gone, attempts);
+        using (dir)
+        using (DirectoryReader reader = OpenReader(dir, new Lucene99HnswVectorsFormat()))
+        {
+            KnnVectorsReader vectors = FieldReader(reader);
+            gone.Set(true);
+            for (int i = 0; i < 2; i++)
+            {
+                vectors.GetMergeInstance();
+                AssertEquals(16, vectors.GetFloatVectorValues("field", DataAccessHint.SEQUENTIAL).Size());
+            }
+
+            AssertEquals("one attempt for merges and one for searches", 2, attempts.Get());
+        }
+    }
+
+    private sealed class AnonymousRecordingDirectory1(AtomicBoolean gone, AtomicInt32 attempts) : RecordingDirectory(NewDirectory(), new CopyOnWriteArrayList<Open>())
+    {
+        public override IndexInput OpenInput(string name, IOContext context)
+        {
+            if (gone.Get() && name.EndsWith(".vec"))
+            {
+                attempts.IncrementAndGet();
+                throw new FileNotFoundException(name);
+            }
+
+            return base.OpenInput(name, context);
+        }
+    }
+
+    /// <summary>
+    /// A merge opens with a merge context, and sequential values share its input.
+    /// </summary>
+    public virtual void TestSequentialValuesShareTheMergeInput()
+    {
+        IList<Open> opens = new CopyOnWriteArrayList<Open>();
+        using (Lucene.Store.Directory dir = new RecordingDirectory(NewDirectory(), opens))
+        using (DirectoryReader reader = OpenReader(dir, new Lucene99HnswVectorsFormat()))
+        {
+            KnnVectorsReader vectors = FieldReader(reader);
+            opens.Clear();
+            vectors.GetMergeInstance();
+            vectors.GetFloatVectorValues("field", DataAccessHint.SEQUENTIAL);
+            IList<Open> sequential = SequentialOpens(opens);
+            AssertEquals(opens.ToString(), 1, sequential.Count);
+            AssertEquals(IOContext.Context.MERGE, sequential[0].context.DoContext());
+        }
+    }
+
+    /// <summary>
+    /// A directory that serves merges apart, as with direct I/O for merges, gets a merge open and a
+    /// search open, whichever comes first, and nothing more.
+    /// </summary>
+    public virtual void TestMergesServedApartOpenOnTheirOwn()
+    {
+        foreach (bool mergeFirst in new bool[] { true, false })
+        {
+            IList<Open> opens = new CopyOnWriteArrayList<Open>();
+            using (Lucene.Store.Directory dir = new RecordingDirectory(NewDirectory(), opens, true, true))
+            using (DirectoryReader reader = OpenReader(dir, new Lucene99HnswVectorsFormat()))
+            {
+                KnnVectorsReader vectors = FieldReader(reader);
+                opens.Clear();
+                for (int i = 0; i < 2; i++)
+                {
+                    if (mergeFirst)
+                    {
+                        vectors.GetMergeInstance();
+                        vectors.GetFloatVectorValues("field", DataAccessHint.SEQUENTIAL);
+                    }
+                    else
+                    {
+                        vectors.GetFloatVectorValues("field", DataAccessHint.SEQUENTIAL);
+                        vectors.GetMergeInstance();
+                    }
+                }
+
+                IList<IOContext.Context> contexts = SequentialOpens(opens).Stream().Map(o => o.context.DoContext()).ToList();
+                AssertEquals(opens.ToString(), mergeFirst ? ListUtils.Of(IOContext.Context.MERGE, IOContext.Context.DEFAULT) : ListUtils.Of(IOContext.Context.DEFAULT, IOContext.Context.MERGE), contexts);
+            }
+
+            AssertAllClosed(opens);
+        }
+    }
+
+    /// <summary>
+    /// On a reader a merge opened, merges read through it and sequential values read as searches.
+    /// </summary>
+    public virtual void TestReaderOpenedByAMerge()
+    {
+        foreach (bool mergesApart in new bool[] { true, false })
+        {
+            RecordingDirectory dir = new RecordingDirectory(NewDirectory(), new CopyOnWriteArrayList<Open>(), true, mergesApart);
+            using (dir)
+            using (DirectoryReader reader = OpenReader(dir, new Lucene99HnswVectorsFormat()))
+            using (FlatVectorsReader flat = FlatReader(dir, reader, IOContext.Merge().WithHints(DataAccessHint.SEQUENTIAL)))
+            {
+                dir.opens.Clear();
+                AssertSame(flat, flat.GetMergeInstance());
+                flat.GetFloatVectorValues("field", DataAccessHint.SEQUENTIAL);
+                IList<Open> sequential = SequentialOpens(dir.opens);
+                if (mergesApart)
+                {
+                    AssertEquals(dir.opens.ToString(), 1, sequential.Count);
+                    AssertEquals(IOContext.Context.DEFAULT, sequential[0].context.DoContext());
+                }
+                else
+                {
+                    AssertEquals(dir.opens.ToString(), ListUtils.Of(), sequential);
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// A codec reader reads sequential values through its vectors reader; a filter reader does not.
+    /// </summary>
+    public virtual void TestLeafReaderSequentialValues()
+    {
+        IList<Open> opens = new CopyOnWriteArrayList<Open>();
+        using (Lucene.Store.Directory dir = new RecordingDirectory(NewDirectory(), opens))
+        using (DirectoryReader reader = OpenReader(dir, new Lucene99HnswVectorsFormat()))
+        {
+            LeafReader leaf = GetOnlyLeafReader(reader);
+            opens.Clear();
+            LeafReader filtered = new AnonymousFilterLeafReader(leaf);
+            AssertNotNull(filtered.GetFloatVectorValues("field", DataAccessHint.SEQUENTIAL));
+            AssertEquals(opens.ToString(), ListUtils.Of(), SequentialOpens(opens));
+            AssertNotNull(leaf.GetFloatVectorValues("field", DataAccessHint.SEQUENTIAL));
+            AssertEquals(opens.ToString(), 1, SequentialOpens(opens).Count);
+            AssertNull(leaf.GetFloatVectorValues("missing", DataAccessHint.SEQUENTIAL));
+        }
+    }
+
+    private sealed class AnonymousFilterLeafReader(LeafReader leaf) : FilterLeafReader(leaf)
+    {
+        public override CacheHelper GetCoreCacheHelper()
+        {
+            return null;
+        }
+
+        public override CacheHelper GetReaderCacheHelper()
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// The vectors reader of the only field of the only segment of {@code reader}.
+    /// </summary>
+    private static KnnVectorsReader FieldReader(DirectoryReader reader)
+    {
+        return ((CodecReader)GetOnlyLeafReader(reader)).GetVectorReader().UnwrapReaderForField("field");
     }
 
     private static Lucene.Index.IndexWriter Writer(Lucene.Store.Directory dir, KnnVectorsFormat format, bool compound)
@@ -326,6 +521,14 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
         return v;
     }
 
+    private static void AssertAllClosed(IList<Open> opens)
+    {
+        foreach (Open open in opens)
+        {
+            AssertTrue("closed with the reader: " + open, open.closed);
+        }
+    }
+
     /// <summary>
     /// The opens of the vector data for sequential reads, other than integrity checks.
     /// </summary>
@@ -360,28 +563,35 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
 
     /// <summary>
     /// Records opens. Its inputs are efficient for a context like memory-mapped inputs using {@link
-    /// MMapDirectory#ADVISE_BY_CONTEXT}, or for every context.
+    /// MMapDirectory#ADVISE_BY_CONTEXT}, or for every context, and, if it serves merges apart, only
+    /// for merges if opened by one and only for other reads otherwise.
     /// </summary>
     private class RecordingDirectory : FilterDirectory
     {
         internal readonly IList<Open> opens;
         private readonly bool advises;
+        private readonly bool mergesApart;
 
         internal RecordingDirectory(Lucene.Store.Directory @in, IList<Open> opens) : this(@in, opens, true)
         {
         }
 
-        internal RecordingDirectory(Lucene.Store.Directory @in, IList<Open> opens, bool advises) : base(@in)
+        internal RecordingDirectory(Lucene.Store.Directory @in, IList<Open> opens, bool advises) : this(@in, opens, advises, false)
+        {
+        }
+
+        internal RecordingDirectory(Lucene.Store.Directory @in, IList<Open> opens, bool advises, bool mergesApart) : base(@in)
         {
             this.opens = opens;
             this.advises = advises;
+            this.mergesApart = mergesApart;
         }
 
         public override IndexInput OpenInput(string name, IOContext context)
         {
             Open open = new Open(name, context);
             opens.Add(open);
-            return new RecordingIndexInput(base.OpenInput(name, context), open, context, advises);
+            return new RecordingIndexInput(base.OpenInput(name, context), open, context, advises, mergesApart);
         }
     }
 
@@ -391,16 +601,23 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
         // the context the pages of this input were advised with
         private readonly IOContext context;
         private readonly bool advises;
+        private readonly bool mergesApart;
 
-        internal RecordingIndexInput(IndexInput @in, Open open, IOContext context, bool advises) : base("Recording(" + open.name + ")", @in)
+        internal RecordingIndexInput(IndexInput @in, Open open, IOContext context, bool advises, bool mergesApart) : base("Recording(" + open.name + ")", @in)
         {
             this.open = open;
             this.context = context;
             this.advises = advises;
+            this.mergesApart = mergesApart;
         }
 
         public override bool IsEfficientFor(IOContext other)
         {
+            if (mergesApart && (other.DoContext() == IOContext.Context.MERGE) != (context.DoContext() == IOContext.Context.MERGE))
+            {
+                return false;
+            }
+
             if (advises == false)
             {
                 return true;
@@ -419,19 +636,19 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
 
         public override IndexInput Clone()
         {
-            return new RecordingIndexInput(@in.Clone(), open, context, advises);
+            return new RecordingIndexInput(@in.Clone(), open, context, advises, mergesApart);
         }
 
         public override IndexInput Slice(string sliceDescription, long offset, long length)
         {
             open.read = true;
-            return new RecordingIndexInput(@in.Slice(sliceDescription, offset, length), open, context, advises);
+            return new RecordingIndexInput(@in.Slice(sliceDescription, offset, length), open, context, advises, mergesApart);
         }
 
         public override IndexInput Slice(string sliceDescription, long offset, long length, IOContext context)
         {
             open.read = true;
-            return new RecordingIndexInput(@in.Slice(sliceDescription, offset, length, context), open, context, advises);
+            return new RecordingIndexInput(@in.Slice(sliceDescription, offset, length, context), open, context, advises, mergesApart);
         }
     }
 }

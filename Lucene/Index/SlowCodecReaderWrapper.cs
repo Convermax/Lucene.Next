@@ -1,6 +1,7 @@
 using Lucene.Codecs;
 using Lucene.Search;
 using Lucene.Util;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -187,6 +188,11 @@ public sealed class SlowCodecReaderWrapper
         public override FloatVectorValues GetFloatVectorValues(string field)
         {
             return reader.GetFloatVectorValues(field);
+        }
+
+        public override FloatVectorValues GetFloatVectorValues(string field, DataAccessHint access)
+        {
+            return reader.GetFloatVectorValues(field, access);
         }
 
         public override ByteVectorValues GetByteVectorValues(string field)

@@ -54,14 +54,14 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
     private readonly long[] prefetchedBlockIDCache;
     private int prefetchedBlockIDCacheIndex;
     private volatile bool closed;
-    // to open the data file again for sequential reads
+    // to open the data file again for merge instances
     private readonly Lucene.Store.Directory directory;
     private readonly string fieldsStreamFN;
     private readonly Lucene.Store.IOContext dataContext;
     // the reader this one was cloned from
     private readonly Lucene90CompressingStoredFieldsReader original;
-    // the input for sequential reads, opened lazily and closed with this reader
-    private IndexInput sequentialFieldsStream;
+    // the input for merges and other sequential reads, opened lazily and closed with this reader
+    private IndexInput mergeInstanceFieldsStream;
 
     // used by clone
     private Lucene90CompressingStoredFieldsReader(Lucene90CompressingStoredFieldsReader reader, bool merging, IndexInput fieldsStream)
@@ -190,7 +190,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
     /// </summary>
     public override void Dispose()
     {
-        IndexInput sequential;
+        IndexInput merge;
         lock (this)
         {
             if (closed)
@@ -199,11 +199,11 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
             }
 
             closed = true;
-            sequential = original == this && sequentialFieldsStream != fieldsStream ? sequentialFieldsStream : null;
-            sequentialFieldsStream = null;
+            merge = original == this && mergeInstanceFieldsStream != fieldsStream ? mergeInstanceFieldsStream : null;
+            mergeInstanceFieldsStream = null;
         }
 
-        IOUtils.Dispose(indexReader, fieldsStream, sequential);
+        IOUtils.Dispose(indexReader, fieldsStream, merge);
     }
 
     internal static void ReadField(Lucene.Store.DataInput @in, StoredFieldVisitor visitor, FieldInfo info, int bits, Lucene.Store.DataInput source)
@@ -724,50 +724,50 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
     public override StoredFieldsReader GetMergeInstance()
     {
         EnsureOpen();
-        return new Lucene90CompressingStoredFieldsReader(this, true, original.SequentialFieldsStream().Clone());
+        return new Lucene90CompressingStoredFieldsReader(this, true, original.MergeInstanceFieldsStream().Clone());
     }
 
     /// <summary>
-    /// Returns the input for sequential reads, opening the data file again if needed.
+    /// Returns the input for merge instances, opening the data file again if needed.
     /// </summary>
-    private IndexInput SequentialFieldsStream()
+    private IndexInput MergeInstanceFieldsStream()
     {
         lock (this)
         {
             if (!(original == this))
                 throw new InvalidOperationException("original==this");
             EnsureOpen();
-            if (sequentialFieldsStream == null)
+            if (mergeInstanceFieldsStream == null)
             {
-                Lucene.Store.IOContext sequential = SequentialContext();
-                if (fieldsStream.IsEfficientFor(sequential))
+                Lucene.Store.IOContext context = MergeInstanceContext();
+                if (fieldsStream.IsEfficientFor(context))
                 {
-                    sequentialFieldsStream = fieldsStream;
+                    mergeInstanceFieldsStream = fieldsStream;
                 }
                 else
                 {
                     try
                     {
-                        sequentialFieldsStream = directory.OpenInput(fieldsStreamFN, sequential);
+                        mergeInstanceFieldsStream = directory.OpenInput(fieldsStreamFN, context);
                     }
                     catch (FileNotFoundException _)
                     {
                         // an open reader outlives its files, so read through the input it already holds
-                        sequentialFieldsStream = fieldsStream;
+                        mergeInstanceFieldsStream = fieldsStream;
                     }
                 }
             }
 
-            return sequentialFieldsStream;
+            return mergeInstanceFieldsStream;
         }
     }
 
     /// <summary>
-    /// Returns the context of the data file with sequential access.
+    /// Returns the context merge instances read the data file with.
     /// </summary>
-    private Lucene.Store.IOContext SequentialContext()
+    private Lucene.Store.IOContext MergeInstanceContext()
     {
-        return dataContext.WithHints([.. dataContext.Hints().Where(hint => hint is DataAccessHint == false), DataAccessHint.SEQUENTIAL]);
+        return Lucene.Store.IOContext.Merge().WithHints([.. dataContext.RemoveHints(typeof(DataAccessHint)).ToArray(), DataAccessHint.SEQUENTIAL]);
     }
 
     internal int GetVersion()

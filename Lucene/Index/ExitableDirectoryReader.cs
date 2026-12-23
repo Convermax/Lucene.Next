@@ -2,6 +2,7 @@ using static Lucene.Index.FilterLeafReader;
 using Lucene.Search;
 using Lucene.Util;
 using Lucene.Util.Automaton;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -427,6 +428,17 @@ public class ExitableDirectoryReader : FilterDirectoryReader
         public override FloatVectorValues GetFloatVectorValues(string field)
         {
             FloatVectorValues vectorValues = @in.GetFloatVectorValues(field);
+            if (vectorValues == null)
+            {
+                return null;
+            }
+
+            return new ExitableFloatVectorValues(this, vectorValues);
+        }
+
+        public override FloatVectorValues GetFloatVectorValues(string field, DataAccessHint access)
+        {
+            FloatVectorValues vectorValues = @in.GetFloatVectorValues(field, access);
             if (vectorValues == null)
             {
                 return null;

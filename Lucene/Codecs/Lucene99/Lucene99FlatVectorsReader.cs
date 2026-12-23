@@ -42,7 +42,8 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
     private readonly string vectorDataFN;
     // the reader this one was created from
     private readonly Lucene99FlatVectorsReader original;
-    // the input for sequential reads, opened lazily and closed with this reader
+    // opened lazily for merges and sequential reads, closed with this reader, guarded by this
+    private IndexInput mergeVectorData;
     private IndexInput sequentialVectorData;
     // guarded by this
     private bool closed;
@@ -174,12 +175,31 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
 
     public override FlatVectorsReader GetMergeInstance()
     {
-        IndexInput data = original.SequentialVectorData();
+        IndexInput data = original.MergeVectorData();
         return data == vectorData ? this : new Lucene99FlatVectorsReader(this, data.Clone());
     }
 
     /// <summary>
-    /// Returns the input for sequential reads, opening the data file again if needed.
+    /// Returns the input for merges, opening the data file again if needed.
+    /// </summary>
+    private IndexInput MergeVectorData()
+    {
+        lock (this)
+        {
+            if (!(original == this))
+                throw new InvalidOperationException("original==this");
+            EnsureOpen();
+            if (mergeVectorData == null)
+            {
+                mergeVectorData = VectorDataFor(Lucene.Store.IOContext.Merge().WithHints(SequentialHints()), sequentialVectorData);
+            }
+
+            return mergeVectorData;
+        }
+    }
+
+    /// <summary>
+    /// Returns the input for sequential reads by searches, opening the data file again if needed.
     /// </summary>
     private IndexInput SequentialVectorData()
     {
@@ -187,30 +207,12 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
         {
             if (!(original == this))
                 throw new InvalidOperationException("original==this");
-            if (closed)
-            {
-                throw new ObjectDisposedException("this reader is closed");
-            }
+            EnsureOpen();
 
             if (sequentialVectorData == null)
             {
-                Lucene.Store.IOContext sequential = SequentialContext();
-                if (vectorData.IsEfficientFor(sequential))
-                {
-                    sequentialVectorData = vectorData;
-                }
-                else
-                {
-                    try
-                    {
-                        sequentialVectorData = directory.OpenInput(vectorDataFN, sequential);
-                    }
-                    catch (FileNotFoundException _)
-                    {
-                        // an open reader outlives its files, so read through the input it already holds
-                        sequentialVectorData = vectorData;
-                    }
-                }
+                // read by searches, even on a reader a merge opened
+                sequentialVectorData = VectorDataFor(Lucene.Store.IOContext.DEFAULT.WithHints(SequentialHints()), mergeVectorData);
             }
 
             return sequentialVectorData;
@@ -218,11 +220,45 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
     }
 
     /// <summary>
-    /// Returns the context of the data file with sequential access.
+    /// Returns an input efficient for {@code context}, opening the data file again if none is.
     /// </summary>
-    private Lucene.Store.IOContext SequentialContext()
+    private IndexInput VectorDataFor(Lucene.Store.IOContext context, IndexInput other)
     {
-        return dataContext.WithHints([.. dataContext.Hints().Where(hint => hint is DataAccessHint == false), DataAccessHint.SEQUENTIAL]);
+        if (vectorData.IsEfficientFor(context))
+        {
+            return vectorData;
+        }
+
+        if (other != null && other.IsEfficientFor(context))
+        {
+            return other;
+        }
+
+        try
+        {
+            return directory.OpenInput(vectorDataFN, context);
+        }
+        catch (FileNotFoundException _)
+        {
+            // an open reader outlives its files, so read through the input it already holds
+            return vectorData;
+        }
+    }
+
+    private void EnsureOpen()
+    {
+        if (closed)
+        {
+            throw new ObjectDisposedException("this reader is closed");
+        }
+    }
+
+    /// <summary>
+    /// Returns the hints of the data file with sequential access.
+    /// </summary>
+    private object[] SequentialHints()
+    {
+        return [.. dataContext.RemoveHints(typeof(DataAccessHint)).ToArray(), DataAccessHint.SEQUENTIAL];
     }
 
     private FieldEntry GetFieldEntryOrThrow(string field)
@@ -302,7 +338,8 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
 
     public override void Dispose()
     {
-        IndexInput sequential;
+        // the inputs can be the same
+        HashSet<IndexInput> toClose = new LinkedHashSet<IndexInput>();
         lock (this)
         {
             if (closed)
@@ -311,10 +348,13 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
             }
 
             closed = true;
-            sequential = original == this && sequentialVectorData != vectorData ? sequentialVectorData : null;
+            toClose.Add(vectorData);
+            toClose.Add(mergeVectorData);
+            toClose.Add(sequentialVectorData);
+            mergeVectorData = null;
             sequentialVectorData = null;
         }
-        IOUtils.Dispose(vectorData, sequential);
+        IOUtils.Dispose(toClose);
     }
 
     private record FieldEntry(VectorSimilarityFunction similarityFunction, VectorEncoding vectorEncoding, long vectorDataOffset, long vectorDataLength, int dimension, int size, OrdToDocDISIReaderConfiguration ordToDoc, FieldInfo info):ValidatedRecord

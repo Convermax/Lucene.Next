@@ -1,5 +1,6 @@
 using Lucene.Search;
 using Lucene.Util;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -203,6 +204,20 @@ public abstract class LeafReader : IndexReader
     /// </summary>
     /// <remarks>@lucene.experimental</remarks>
     public abstract FloatVectorValues GetFloatVectorValues(string field);
+
+    /// <summary>
+    /// Returns {@link FloatVectorValues} for this field, to be read with the given access pattern,
+    /// such as {@link DataAccessHint#SEQUENTIAL} to read all vectors in order, or null if no {@link
+    /// FloatVectorValues} were indexed. The returned instance should only be used by a single thread.
+    ///
+    /// <p>The default implementation ignores {@code access}.
+    /// </summary>
+    /// <remarks>@lucene.experimental</remarks>
+    public virtual FloatVectorValues GetFloatVectorValues(string field, DataAccessHint access)
+    {
+        return GetFloatVectorValues(field);
+    }
+
     /// <summary>
     /// Returns {@link Float16VectorValues} for this field, or null if no {@link Float16VectorValues}
     /// were indexed. The returned instance should only be used by a single thread.
