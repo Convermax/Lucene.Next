@@ -85,9 +85,9 @@ public class XYPointField : Lucene.Document.Field
         result.Append(name);
         result.Append(':');
         byte[] bytes = ((BytesRef)(fieldsData)).bytes;
-        result.Append(XYEncodingUtils.Decode(bytes, 0));
+        result.Append(JavaText.Format(XYEncodingUtils.Decode(bytes, 0)));
         result.Append(',');
-        result.Append(XYEncodingUtils.Decode(bytes, sizeof(int)));
+        result.Append(JavaText.Format(XYEncodingUtils.Decode(bytes, sizeof(int))));
         result.Append('>');
         return result.ToString();
     }

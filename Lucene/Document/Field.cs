@@ -308,11 +308,11 @@ public class Field : IndexableField
         }
         else if (fieldsData is float f)
         {
-            return f.ToString(CultureInfo.InvariantCulture);
+            return JavaText.Format(f);
         }
         else if (fieldsData is double d)
         {
-            return d.ToString(CultureInfo.InvariantCulture);
+            return JavaText.Format(d);
         }
         else
         {

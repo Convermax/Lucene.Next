@@ -127,13 +127,13 @@ public sealed class XYRectangle : XYGeometry
     {
         StringBuilder b = new StringBuilder();
         b.Append("XYRectangle(x=");
-        b.Append(minX);
+        b.Append(JavaText.Format(minX));
         b.Append(" TO ");
-        b.Append(maxX);
+        b.Append(JavaText.Format(maxX));
         b.Append(" y=");
-        b.Append(minY);
+        b.Append(JavaText.Format(minY));
         b.Append(" TO ");
-        b.Append(maxY);
+        b.Append(JavaText.Format(maxY));
         b.Append(")");
         return b.ToString();
     }

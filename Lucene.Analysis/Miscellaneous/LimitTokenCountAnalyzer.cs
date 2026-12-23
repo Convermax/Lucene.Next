@@ -61,6 +61,6 @@ public sealed class LimitTokenCountAnalyzer : AnalyzerWrapper
 
     public override string ToString()
     {
-        return "LimitTokenCountAnalyzer(" + @delegate.ToString() + ", maxTokenCount=" + maxTokenCount + ", consumeAllTokens=" + consumeAllTokens + ")";
+        return "LimitTokenCountAnalyzer(" + @delegate.ToString() + ", maxTokenCount=" + maxTokenCount + ", consumeAllTokens=" + JavaText.Format(consumeAllTokens) + ")";
     }
 }

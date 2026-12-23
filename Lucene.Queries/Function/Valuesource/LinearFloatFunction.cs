@@ -38,7 +38,7 @@ public class LinearFloatFunction : ValueSource
 
     public override string Description()
     {
-        return slope + "*float(" + source.Description() + ")+" + intercept;
+        return JavaText.Format(slope) + "*float(" + source.Description() + ")+" + JavaText.Format(intercept);
     }
 
     public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
@@ -61,7 +61,7 @@ public class LinearFloatFunction : ValueSource
 
         public override string ToString(int doc)
         {
-            return this.pclass.slope + "*float(" + vals.ToString(doc) + ")+" + this.pclass.intercept;
+            return JavaText.Format(this.pclass.slope) + "*float(" + vals.ToString(doc) + ")+" + JavaText.Format(this.pclass.intercept);
         }
 
         private readonly Lucene.Queries.Function.ValueSource vs;

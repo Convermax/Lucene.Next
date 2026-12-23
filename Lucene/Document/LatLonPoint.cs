@@ -92,9 +92,9 @@ public class LatLonPoint : Lucene.Document.Field
         result.Append(name);
         result.Append(':');
         byte[] bytes = ((BytesRef)(fieldsData)).bytes;
-        result.Append(DecodeLatitude(bytes, 0));
+        result.Append(JavaText.Format(DecodeLatitude(bytes, 0)));
         result.Append(',');
-        result.Append(DecodeLongitude(bytes, sizeof(int)));
+        result.Append(JavaText.Format(DecodeLongitude(bytes, sizeof(int))));
         result.Append('>');
         return result.ToString();
     }
@@ -220,11 +220,11 @@ public class LatLonPoint : Lucene.Document.Field
         {
             if (dimension == 0)
             {
-                return Convert.ToString(DecodeLatitude(value, 0), CultureInfo.InvariantCulture);
+                return JavaText.Format(DecodeLatitude(value, 0));
             }
             else if (dimension == 1)
             {
-                return Convert.ToString(DecodeLongitude(value, 0), CultureInfo.InvariantCulture);
+                return JavaText.Format(DecodeLongitude(value, 0));
             }
             else
             {

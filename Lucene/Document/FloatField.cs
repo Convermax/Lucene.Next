@@ -84,7 +84,7 @@ public sealed class FloatField : Lucene.Document.Field
 
     public override string ToString()
     {
-        return GetType().GetSimpleName() + " <" + name + ':' + GetValueAsFloat().ToString("F1", CultureInfo.InvariantCulture) + '>';
+        return GetType().GetSimpleName() + " <" + name + ':' + JavaText.Format(GetValueAsFloat()) + '>';
     }
 
     public override void SetFloatValue(float value)

@@ -90,12 +90,12 @@ internal sealed class LatLonPointSortField : SortField
         builder.Append(GetField());
         builder.Append('"');
         builder.Append(" latitude=");
-        builder.Append(latitude);
+        builder.Append(JavaText.Format(latitude));
         builder.Append(" longitude=");
-        builder.Append(longitude);
+        builder.Append(JavaText.Format(longitude));
         if (double.PositiveInfinity != (double)GetMissingValue())
         {
-            builder.Append(" missingValue=").Append(GetMissingValueD());
+            builder.Append(" missingValue=").Append(JavaText.Format(GetMissingValueD()));
         }
 
         builder.Append('>');

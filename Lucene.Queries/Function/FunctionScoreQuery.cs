@@ -421,7 +421,7 @@ public sealed class FunctionScoreQuery : Query
 
         public override string ToString()
         {
-            return "queryboost(" + query + ")^" + boost;
+            return "queryboost(" + query + ")^" + JavaText.Format(boost);
         }
 
         public override bool IsCacheable(LeafReaderContext ctx)

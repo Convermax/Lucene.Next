@@ -38,7 +38,7 @@ public class ScaleFloatFunction : ValueSource
 
     public override string Description()
     {
-        return "scale(" + source.Description() + "," + min + "," + max + ")";
+        return "scale(" + source.Description() + "," + JavaText.Format(min) + "," + JavaText.Format(max) + ")";
     }
 
     private class ScaleInfo
@@ -125,7 +125,7 @@ public class ScaleFloatFunction : ValueSource
 
         public override string ToString(int doc)
         {
-            return "scale(" + vals.ToString(doc) + ",toMin=" + this.pclass.min + ",toMax=" + this.pclass.max + ",fromMin=" + minSource + ",fromMax=" + maxSource + ")";
+            return "scale(" + vals.ToString(doc) + ",toMin=" + JavaText.Format(this.pclass.min) + ",toMax=" + JavaText.Format(this.pclass.max) + ",fromMin=" + JavaText.Format(minSource) + ",fromMax=" + JavaText.Format(maxSource) + ")";
         }
 
         private readonly Lucene.Queries.Function.ValueSource vs;

@@ -162,7 +162,7 @@ public class SweetSpotSimilarity : ClassicSimilarity
     public override string ToString()
     {
         StringBuilder sb = new StringBuilder();
-        sb.Append("SweetSpotSimilarity").Append('(').Append("ln_min=").Append(ln_min).Append(", ").Append("ln_max=").Append(ln_max).Append(", ").Append("ln_steep=").Append(ln_steep).Append(", ").Append("tf_base=").Append(tf_base).Append(", ").Append("tf_min=").Append(tf_min).Append(", ").Append("tf_hyper_min=").Append(tf_hyper_min).Append(", ").Append("tf_hyper_max=").Append(tf_hyper_max).Append(", ").Append("tf_hyper_base=").Append(tf_hyper_base).Append(", ").Append("tf_hyper_xoffset=").Append(tf_hyper_xoffset).Append(")");
+        sb.Append("SweetSpotSimilarity").Append('(').Append("ln_min=").Append(ln_min).Append(", ").Append("ln_max=").Append(ln_max).Append(", ").Append("ln_steep=").Append(JavaText.Format(ln_steep)).Append(", ").Append("tf_base=").Append(JavaText.Format(tf_base)).Append(", ").Append("tf_min=").Append(JavaText.Format(tf_min)).Append(", ").Append("tf_hyper_min=").Append(JavaText.Format(tf_hyper_min)).Append(", ").Append("tf_hyper_max=").Append(JavaText.Format(tf_hyper_max)).Append(", ").Append("tf_hyper_base=").Append(JavaText.Format(tf_hyper_base)).Append(", ").Append("tf_hyper_xoffset=").Append(JavaText.Format(tf_hyper_xoffset)).Append(")");
         return sb.ToString();
     }
 }

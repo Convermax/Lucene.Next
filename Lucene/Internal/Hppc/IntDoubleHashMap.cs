@@ -809,7 +809,7 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
 
             buffer.Append(cursor.key);
             buffer.Append("=>");
-            buffer.Append(cursor.value);
+            buffer.Append(JavaText.Format(cursor.value));
             first = false;
         }
 
@@ -1006,7 +1006,7 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
         public double value;
         public override string ToString()
         {
-            return "[cursor, index: " + index + ", key: " + key + ", value: " + value + "]";
+            return "[cursor, index: " + index + ", key: " + key + ", value: " + JavaText.Format(value) + "]";
         }
     }
 

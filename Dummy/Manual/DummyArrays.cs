@@ -329,26 +329,13 @@ public class DummyArrays
         return new LongStream(buffer.Skip(v1).Take(v2));
     }
 
-    public static string? ToString<T>(T[] max)
+    public static string? ToString<T>(T[]? max)
     {
-        return $"[{string.Join(", ", max.Select(v=>Convert.ToString(v, CultureInfo.InvariantCulture)))}]";
+        return max is null ? "null" : "[" + string.Join(", ", max.Select(v => JavaText.Format(v))) + "]";
     }
     public static string? ToString(Array arr)
     {
-        return arr is null ? "null" : "[" + string.Join(", ", arr.Cast<object>().Select(JavaString)) + "]";
-    }
-
-    private static string JavaString(object value)
-    {
-        return value switch
-        {
-            null => "null",
-            bool b => b ? "true" : "false",
-            float f => J2N.Numerics.Single.ToString(f, System.Globalization.CultureInfo.InvariantCulture),
-            double d => J2N.Numerics.Double.ToString(d, System.Globalization.CultureInfo.InvariantCulture),
-            IFormattable formattable => formattable.ToString(null, System.Globalization.CultureInfo.InvariantCulture),
-            _ => value.ToString()!
-        };
+        return arr is null ? "null" : "[" + string.Join(", ", arr.Cast<object>().Select(JavaText.Format)) + "]";
     }
 
     public static void Sort<T>(T[] innerTerms, int v, int innerTermCount, IComparer<T> comparer)

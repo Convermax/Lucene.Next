@@ -740,7 +740,7 @@ public abstract class LogMergePolicy : MergePolicy
         sb.Append("mergeFactor=").Append(mergeFactor).Append(", ");
         sb.Append("maxMergeSize=").Append(maxMergeSize).Append(", ");
         sb.Append("maxMergeSizeForForcedMerge=").Append(maxMergeSizeForForcedMerge).Append(", ");
-        sb.Append("calibrateSizeByDeletes=").Append(calibrateSizeByDeletes).Append(", ");
+        sb.Append("calibrateSizeByDeletes=").Append(JavaText.Format(calibrateSizeByDeletes)).Append(", ");
         sb.Append("maxMergeDocs=").Append(maxMergeDocs).Append(", ");
         sb.Append("]");
         return sb.ToString();

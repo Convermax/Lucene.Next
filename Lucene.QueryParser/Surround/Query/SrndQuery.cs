@@ -49,7 +49,7 @@ public abstract class SrndQuery : ICloneable
 
     public virtual string GetWeightString()
     {
-        return Convert.ToString(GetWeight(), CultureInfo.InvariantCulture);
+        return JavaText.Format(GetWeight());
     }
 
     public virtual string GetWeightOperator()

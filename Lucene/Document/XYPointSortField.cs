@@ -84,12 +84,12 @@ internal sealed class XYPointSortField : SortField
         builder.Append(GetField());
         builder.Append('"');
         builder.Append(" x=");
-        builder.Append(x);
+        builder.Append(JavaText.Format(x));
         builder.Append(" y=");
-        builder.Append(y);
+        builder.Append(JavaText.Format(y));
         if (double.PositiveInfinity !=(double) GetMissingValue())
         {
-            builder.Append(" missingValue=").Append(GetMissingValueD());
+            builder.Append(" missingValue=").Append(JavaText.Format(GetMissingValueD()));
         }
 
         builder.Append('>');

@@ -58,7 +58,7 @@ public class NormalizationZ : Normalization
 
     public override string ToString()
     {
-        return "Z(" + z + ")";
+        return "Z(" + JavaText.Format(z) + ")";
     }
 
     /// <summary>

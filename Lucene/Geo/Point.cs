@@ -85,9 +85,9 @@ public sealed class Point : LatLonGeometry
     {
         StringBuilder sb = new StringBuilder();
         sb.Append("Point(");
-        sb.Append(lon);
+        sb.Append(JavaText.Format(lon));
         sb.Append(",");
-        sb.Append(lat);
+        sb.Append(JavaText.Format(lat));
         sb.Append(')');
         return sb.ToString();
     }

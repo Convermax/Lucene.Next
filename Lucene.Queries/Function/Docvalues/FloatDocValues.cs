@@ -64,7 +64,7 @@ public abstract class FloatDocValues : FunctionValues
 
     public override string StrVal(int doc)
     {
-        return Convert.ToString(FloatVal(doc), CultureInfo.InvariantCulture);
+        return JavaText.Format(FloatVal(doc));
     }
 
     public override object ObjectVal(int doc)

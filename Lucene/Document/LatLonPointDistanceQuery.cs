@@ -463,11 +463,11 @@ internal sealed class LatLonPointDistanceQuery : Query
             sb.Append(':');
         }
 
-        sb.Append(latitude);
+        sb.Append(JavaText.Format(latitude));
         sb.Append(",");
-        sb.Append(longitude);
+        sb.Append(JavaText.Format(longitude));
         sb.Append(" +/- ");
-        sb.Append(radiusMeters);
+        sb.Append(JavaText.Format(radiusMeters));
         sb.Append(" meters");
         return sb.ToString();
     }

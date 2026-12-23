@@ -132,7 +132,7 @@ public sealed class Util
 
         public override string ToString()
         {
-            return "input=" + input.Get() + " output=" + output + " context=" + context + " boost=" + boost + " payload=" + payload;
+            return "input=" + input.Get() + " output=" + output + " context=" + context + " boost=" + JavaText.Format(boost) + " payload=" + payload;
         }
     }
 

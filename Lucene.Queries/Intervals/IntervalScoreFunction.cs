@@ -109,7 +109,7 @@ internal abstract class IntervalScoreFunction
 
         public override string ToString()
         {
-            return "SaturationFunction(pivot=" + pivot + ")";
+            return "SaturationFunction(pivot=" + JavaText.Format(pivot) + ")";
         }
     }
 
@@ -171,7 +171,7 @@ internal abstract class IntervalScoreFunction
 
         public override string ToString()
         {
-            return "SigmoidFunction(pivot=" + pivot + ", a=" + a + ")";
+            return "SigmoidFunction(pivot=" + JavaText.Format(pivot) + ", a=" + JavaText.Format(a) + ")";
         }
     }
 }

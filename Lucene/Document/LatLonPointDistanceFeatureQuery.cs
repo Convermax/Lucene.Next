@@ -76,7 +76,7 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
 
     public override string ToString(string field)
     {
-        return GetType().GetSimpleName() + "(field=" + field + ",originLat=" + originLat + ",originLon=" + originLon + ",pivotDistance=" + pivotDistance + ")";
+        return GetType().GetSimpleName() + "(field=" + field + ",originLat=" + JavaText.Format(originLat) + ",originLon=" + JavaText.Format(originLon) + ",pivotDistance=" + JavaText.Format(pivotDistance) + ")";
     }
 
     public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)

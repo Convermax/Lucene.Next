@@ -63,7 +63,7 @@ public abstract class BoolDocValues : FunctionValues
 
     public override string StrVal(int doc)
     {
-        return Convert.ToString(BoolVal(doc));
+        return JavaText.Format(BoolVal(doc));
     }
 
     public override object ObjectVal(int doc)

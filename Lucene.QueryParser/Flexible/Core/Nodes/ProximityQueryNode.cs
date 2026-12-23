@@ -147,9 +147,9 @@ public class ProximityQueryNode : BooleanQueryNode
     {
         string distanceSTR = ((this.distance == -1) ? ("") : (" distance='" + this.distance) + "'");
         if (GetChildren() == null || GetChildren().Count == 0)
-            return "<proximity field='" + this.field + "' inorder='" + this.inorder + "' type='" + this.proximityType.ToString() + "'" + distanceSTR + "/>";
+            return "<proximity field='" + this.field + "' inorder='" + JavaText.Format(this.inorder) + "' type='" + this.proximityType.ToString() + "'" + distanceSTR + "/>";
         StringBuilder sb = new StringBuilder();
-        sb.Append("<proximity field='").Append(this.field).Append("' inorder='").Append(this.inorder).Append("' type='").Append(this.proximityType.ToString()).Append("'").Append(distanceSTR).Append(">");
+        sb.Append("<proximity field='").Append(this.field).Append("' inorder='").Append(JavaText.Format(this.inorder)).Append("' type='").Append(this.proximityType.ToString()).Append("'").Append(distanceSTR).Append(">");
         foreach (QueryNode child in GetChildren())
         {
             sb.Append("\n");

@@ -534,7 +534,7 @@ public class LiveIndexWriterConfig
     {
         StringBuilder sb = new StringBuilder();
         sb.Append("analyzer=").Append(analyzer == null ? "null" : analyzer.GetType().GetName()).Append("\n");
-        sb.Append("ramBufferSizeMB=").Append(GetRAMBufferSizeMB()).Append("\n");
+        sb.Append("ramBufferSizeMB=").Append(JavaText.Format(GetRAMBufferSizeMB())).Append("\n");
         sb.Append("maxBufferedDocs=").Append(GetMaxBufferedDocs()).Append("\n");
         sb.Append("mergedSegmentWarmer=").Append(GetMergedSegmentWarmer()).Append("\n");
         sb.Append("delPolicy=").Append(GetIndexDeletionPolicy().GetType().GetName()).Append("\n");
@@ -546,12 +546,12 @@ public class LiveIndexWriterConfig
         sb.Append("codec=").Append(GetCodec()).Append("\n");
         sb.Append("infoStream=").Append(GetInfoStream().GetType().GetName()).Append("\n");
         sb.Append("mergePolicy=").Append(GetMergePolicy()).Append("\n");
-        sb.Append("readerPooling=").Append(GetReaderPooling()).Append("\n");
+        sb.Append("readerPooling=").Append(JavaText.Format(GetReaderPooling())).Append("\n");
         sb.Append("perThreadHardLimitMB=").Append(GetRAMPerThreadHardLimitMB()).Append("\n");
-        sb.Append("useCompoundFile=").Append(GetUseCompoundFile()).Append("\n");
-        sb.Append("commitOnClose=").Append(GetCommitOnClose()).Append("\n");
+        sb.Append("useCompoundFile=").Append(JavaText.Format(GetUseCompoundFile())).Append("\n");
+        sb.Append("commitOnClose=").Append(JavaText.Format(GetCommitOnClose())).Append("\n");
         sb.Append("indexSort=").Append(GetIndexSort()).Append("\n");
-        sb.Append("checkPendingFlushOnUpdate=").Append(IsCheckPendingFlushOnUpdate()).Append("\n");
+        sb.Append("checkPendingFlushOnUpdate=").Append(JavaText.Format(IsCheckPendingFlushOnUpdate())).Append("\n");
         sb.Append("softDeletesField=").Append(GetSoftDeletesField()).Append("\n");
         sb.Append("maxFullFlushMergeWaitMillis=").Append(GetMaxFullFlushMergeWaitMillis()).Append("\n");
         sb.Append("leafSorter=").Append(GetLeafSorter()).Append("\n");

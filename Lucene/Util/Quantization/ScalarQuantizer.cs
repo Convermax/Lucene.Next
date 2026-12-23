@@ -144,7 +144,7 @@ public class ScalarQuantizer
 
     public override string ToString()
     {
-        return "ScalarQuantizer{" + "minQuantile=" + minQuantile + ", maxQuantile=" + maxQuantile + ", bits=" + bits + '}';
+        return "ScalarQuantizer{" + "minQuantile=" + JavaText.Format(minQuantile) + ", maxQuantile=" + JavaText.Format(maxQuantile) + ", bits=" + bits + '}';
     }
 
     private static readonly Random random = new Random(42);

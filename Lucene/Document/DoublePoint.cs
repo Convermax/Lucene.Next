@@ -154,7 +154,7 @@ public sealed class DoublePoint : Lucene.Document.Field
                 result.Append(',');
             }
 
-            result.Append(DecodeDimension(bytes.bytes, bytes.offset + dim * sizeof(double)).ToString("F1", CultureInfo.InvariantCulture));
+            result.Append(JavaText.Format(DecodeDimension(bytes.bytes, bytes.offset + dim * sizeof(double))));
         }
 
         result.Append('>');
@@ -250,7 +250,7 @@ public sealed class DoublePoint : Lucene.Document.Field
 
         protected override string ToString(int dimension, byte[] value)
         {
-            return Convert.ToString(DecodeDimension(value, 0), CultureInfo.InvariantCulture);
+            return JavaText.Format(DecodeDimension(value, 0));
         }
     }
 
@@ -279,7 +279,7 @@ public sealed class DoublePoint : Lucene.Document.Field
         {
             if (!(value.Length == sizeof(double)))
                 throw new InvalidOperationException("value.length==sizeof(double)");
-            return Convert.ToString(DecodeDimension(value, 0), CultureInfo.InvariantCulture);
+            return JavaText.Format(DecodeDimension(value, 0));
         }
     }
 

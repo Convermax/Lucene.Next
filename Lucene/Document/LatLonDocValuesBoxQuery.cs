@@ -57,10 +57,10 @@ internal sealed class LatLonDocValuesBoxQuery : Query
             sb.Append(':');
         }
 
-        sb.Append("box(minLat=").Append(GeoEncodingUtils.DecodeLatitude(minLatitude));
-        sb.Append(", maxLat=").Append(GeoEncodingUtils.DecodeLatitude(maxLatitude));
-        sb.Append(", minLon=").Append(GeoEncodingUtils.DecodeLongitude(minLongitude));
-        sb.Append(", maxLon=").Append(GeoEncodingUtils.DecodeLongitude(maxLongitude));
+        sb.Append("box(minLat=").Append(JavaText.Format(GeoEncodingUtils.DecodeLatitude(minLatitude)));
+        sb.Append(", maxLat=").Append(JavaText.Format(GeoEncodingUtils.DecodeLatitude(maxLatitude)));
+        sb.Append(", minLon=").Append(JavaText.Format(GeoEncodingUtils.DecodeLongitude(minLongitude)));
+        sb.Append(", maxLon=").Append(JavaText.Format(GeoEncodingUtils.DecodeLongitude(maxLongitude)));
         return sb.Append(")").ToString();
     }
 

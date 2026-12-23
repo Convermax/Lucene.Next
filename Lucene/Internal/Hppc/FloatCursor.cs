@@ -33,6 +33,6 @@ public sealed class FloatCursor
     public float value;
     public override string ToString()
     {
-        return "[cursor, index: " + index + ", value: " + value + "]";
+        return "[cursor, index: " + index + ", value: " + JavaText.Format(value) + "]";
     }
 }

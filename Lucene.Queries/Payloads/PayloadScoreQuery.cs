@@ -84,7 +84,7 @@ public class PayloadScoreQuery : SpanQuery
         buffer.Append(", function: ");
         buffer.Append(function.GetType().GetSimpleName());
         buffer.Append(", includeSpanScore: ");
-        buffer.Append(includeSpanScore);
+        buffer.Append(JavaText.Format(includeSpanScore));
         buffer.Append(")");
         return buffer.ToString();
     }

@@ -301,6 +301,6 @@ public class DoubleRange : Lucene.Document.Field
     /// <returns>The string representation for the range at the provided dimension</returns>
     private static string ToString(byte[] ranges, int dimension)
     {
-        return "[" + Convert.ToString(DecodeMin(ranges, dimension), CultureInfo.InvariantCulture) + " : " + Convert.ToString(DecodeMax(ranges, dimension), CultureInfo.InvariantCulture) + "]";
+        return "[" + JavaText.Format(DecodeMin(ranges, dimension)) + " : " + JavaText.Format(DecodeMax(ranges, dimension)) + "]";
     }
 }

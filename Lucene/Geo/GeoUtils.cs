@@ -77,7 +77,7 @@ public sealed class GeoUtils
     {
         if (double.IsNaN(latitude) || latitude < MIN_LAT_INCL || latitude > MAX_LAT_INCL)
         {
-            throw new ArgumentException("invalid latitude " + latitude.ToString(CultureInfo.InvariantCulture) + "; must be between " + MIN_LAT_INCL.ToString("F1", CultureInfo.InvariantCulture) + " and " + MAX_LAT_INCL.ToString("F1", CultureInfo.InvariantCulture));
+            throw new ArgumentException("invalid latitude " + JavaText.Format(latitude) + "; must be between " + JavaText.Format(MIN_LAT_INCL) + " and " + JavaText.Format(MAX_LAT_INCL));
         }
     }
 
@@ -88,7 +88,7 @@ public sealed class GeoUtils
     {
         if (double.IsNaN(longitude) || longitude < MIN_LON_INCL || longitude > MAX_LON_INCL)
         {
-            throw new ArgumentException("invalid longitude " + longitude.ToString(CultureInfo.InvariantCulture) + "; must be between " + MIN_LON_INCL.ToString("F1", CultureInfo.InvariantCulture) + " and " + MAX_LON_INCL.ToString("F1", CultureInfo.InvariantCulture));
+            throw new ArgumentException("invalid longitude " + JavaText.Format(longitude) + "; must be between " + JavaText.Format(MIN_LON_INCL) + " and " + JavaText.Format(MAX_LON_INCL));
         }
     }
 

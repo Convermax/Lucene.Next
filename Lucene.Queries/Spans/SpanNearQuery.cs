@@ -184,7 +184,7 @@ public class SpanNearQuery : SpanQuery, ICloneable
         buffer.Append("], ");
         buffer.Append(slop);
         buffer.Append(", ");
-        buffer.Append(inOrder);
+        buffer.Append(JavaText.Format(inOrder));
         buffer.Append(")");
         return buffer.ToString();
     }

@@ -110,7 +110,7 @@ public class KnnFloatVectorQuery : AbstractKnnVectorQuery
     {
         StringBuilder buffer = new StringBuilder();
         buffer.Append(GetType().GetSimpleName() + ":");
-        buffer.Append(this.field + "[" + target[0] + ",...]");
+        buffer.Append(this.field + "[" + JavaText.Format(target[0]) + ",...]");
         buffer.Append("[" + k + "]");
         if (this.filter != null)
         {

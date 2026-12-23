@@ -430,7 +430,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
 
         public override Explanation Explain(LeafReaderContext ctx, int docId, Explanation scoreExplanation)
         {
-            return Explanation.Match(value, "constant(" + value + ")");
+            return Explanation.Match(value, "constant(" + JavaText.Format(value) + ")");
         }
 
         public override int GetHashCode()
@@ -450,7 +450,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
 
         public override string ToString()
         {
-            return "constant(" + value + ")";
+            return "constant(" + JavaText.Format(value) + ")";
         }
     }
 

@@ -290,7 +290,7 @@ public sealed class FeatureField : Lucene.Document.Field
 
         public override string ToString()
         {
-            return "LogFunction(scalingFactor=" + scalingFactor + ")";
+            return "LogFunction(scalingFactor=" + JavaText.Format(scalingFactor) + ")";
         }
 
         internal override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float weight)
@@ -392,7 +392,7 @@ public sealed class FeatureField : Lucene.Document.Field
 
         public override string ToString()
         {
-            return "SaturationFunction(pivot=" + pivot + ")";
+            return "SaturationFunction(pivot=" + JavaText.Format(pivot) + ")";
         }
 
         internal override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float weight)
@@ -495,7 +495,7 @@ public sealed class FeatureField : Lucene.Document.Field
 
         public override string ToString()
         {
-            return "SigmoidFunction(pivot=" + pivot + ", a=" + a + ")";
+            return "SigmoidFunction(pivot=" + JavaText.Format(pivot) + ", a=" + JavaText.Format(a) + ")";
         }
 
         internal override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float weight)

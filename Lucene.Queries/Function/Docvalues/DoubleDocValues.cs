@@ -65,7 +65,7 @@ public abstract class DoubleDocValues : FunctionValues
     public abstract override double DoubleVal(int doc);
     public override string StrVal(int doc)
     {
-        return Convert.ToString(DoubleVal(doc), CultureInfo.InvariantCulture);
+        return JavaText.Format(DoubleVal(doc));
     }
 
     public override object ObjectVal(int doc)

@@ -969,11 +969,11 @@ public class TieredMergePolicy : MergePolicy
     public override string ToString()
     {
         StringBuilder sb = new StringBuilder("[" + GetType().GetSimpleName() + ": ");
-        sb.Append("maxMergedSegmentMB=").Append(maxMergedSegmentBytes / 1024.0 / 1024.0).Append(", ");
-        sb.Append("floorSegmentMB=").Append(floorSegmentBytes / 1024.0 / 1024.0).Append(", ");
-        sb.Append("forceMergeDeletesPctAllowed=").Append(forceMergeDeletesPctAllowed).Append(", ");
-        sb.Append("segmentsPerTier=").Append(segsPerTier).Append(", ");
-        sb.Append("deletesPctAllowed=").Append(deletesPctAllowed).Append(", ");
+        sb.Append("maxMergedSegmentMB=").Append(JavaText.Format(maxMergedSegmentBytes / 1024.0 / 1024.0)).Append(", ");
+        sb.Append("floorSegmentMB=").Append(JavaText.Format(floorSegmentBytes / 1024.0 / 1024.0)).Append(", ");
+        sb.Append("forceMergeDeletesPctAllowed=").Append(JavaText.Format(forceMergeDeletesPctAllowed)).Append(", ");
+        sb.Append("segmentsPerTier=").Append(JavaText.Format(segsPerTier)).Append(", ");
+        sb.Append("deletesPctAllowed=").Append(JavaText.Format(deletesPctAllowed)).Append(", ");
         sb.Append("targetSearchConcurrency=").Append(targetSearchConcurrency);
         return sb.ToString();
     }

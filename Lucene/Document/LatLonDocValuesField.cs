@@ -90,9 +90,9 @@ public class LatLonDocValuesField : Lucene.Document.Field
         result.Append(name);
         result.Append(':');
         long currentValue = (long)(fieldsData);
-        result.Append(DecodeLatitude((int)((currentValue >> 32))));
+        result.Append(JavaText.Format(DecodeLatitude((int)((currentValue >> 32)))));
         result.Append(',');
-        result.Append(DecodeLongitude((int)((currentValue & 0xFFFFFFFF))));
+        result.Append(JavaText.Format(DecodeLongitude((int)((currentValue & 0xFFFFFFFF)))));
         result.Append('>');
         return result.ToString();
     }

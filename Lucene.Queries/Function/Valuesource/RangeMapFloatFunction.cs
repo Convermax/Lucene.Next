@@ -46,7 +46,7 @@ public class RangeMapFloatFunction : ValueSource
 
     public override string Description()
     {
-        return "map(" + source.Description() + "," + min + "," + max + "," + target.Description() + "," + (defaultVal == null ? "null" : defaultVal.Description()) + ")";
+        return "map(" + source.Description() + "," + JavaText.Format(min) + "," + JavaText.Format(max) + "," + target.Description() + "," + (defaultVal == null ? "null" : defaultVal.Description()) + ")";
     }
 
     public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
@@ -67,7 +67,7 @@ public class RangeMapFloatFunction : ValueSource
 
         public override string ToString(int doc)
         {
-            return "map(" + vals.ToString(doc) + ",min=" + this.pclass.min + ",max=" + this.pclass.max + ",target=" + targets.ToString(doc) + ",defaultVal=" + (defaults == null ? "null" : (defaults.ToString(doc))) + ")";
+            return "map(" + vals.ToString(doc) + ",min=" + JavaText.Format(this.pclass.min) + ",max=" + JavaText.Format(this.pclass.max) + ",target=" + targets.ToString(doc) + ",defaultVal=" + (defaults == null ? "null" : (defaults.ToString(doc))) + ")";
         }
 
         private readonly Lucene.Queries.Function.ValueSource vs;

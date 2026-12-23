@@ -62,7 +62,7 @@ public class ReciprocalFloatFunction : ValueSource
 
         public override string ToString(int doc)
         {
-            return Convert.ToString(this.pclass.a, CultureInfo.InvariantCulture) + "/(" + this.pclass.m.ToString(CultureInfo.InvariantCulture) + "*float(" + vals.ToString(doc) + ')' + '+' + this.pclass.b.ToString(CultureInfo.InvariantCulture) + ')';
+            return JavaText.Format(this.pclass.a) + "/(" + JavaText.Format(this.pclass.m) + "*float(" + vals.ToString(doc) + ')' + '+' + JavaText.Format(this.pclass.b) + ')';
         }
 
         private readonly Lucene.Queries.Function.ValueSource vs;
@@ -82,7 +82,7 @@ public class ReciprocalFloatFunction : ValueSource
 
     public override string Description()
     {
-        return Convert.ToString(a, CultureInfo.InvariantCulture) + "/(" + m.ToString(CultureInfo.InvariantCulture) + "*float(" + source.Description() + ")" + "+" + b.ToString(CultureInfo.InvariantCulture) + ')';
+        return JavaText.Format(a) + "/(" + JavaText.Format(m) + "*float(" + source.Description() + ")" + "+" + JavaText.Format(b) + ')';
     }
 
     public override int GetHashCode()

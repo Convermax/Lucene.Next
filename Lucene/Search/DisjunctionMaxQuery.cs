@@ -268,7 +268,7 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
             if (match)
             {
                 float score = (float)((max + otherSum * this.pclass.tieBreakerMultiplier));
-                string desc = this.pclass.tieBreakerMultiplier == 0.0F ? "max of:" : "max plus " + this.pclass.tieBreakerMultiplier + " times others of:";
+                string desc = this.pclass.tieBreakerMultiplier == 0.0F ? "max of:" : "max plus " + JavaText.Format(this.pclass.tieBreakerMultiplier) + " times others of:";
                 return Explanation.Match(score, desc, subsOnMatch);
             }
             else
@@ -376,7 +376,7 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
             }
 
             return subquery.ToString(field);
-        })).Collect(Collectors.Joining(" | ", "(", ")" + ((tieBreakerMultiplier != 0.0F) ? "~" + tieBreakerMultiplier : "")));
+        })).Collect(Collectors.Joining(" | ", "(", ")" + ((tieBreakerMultiplier != 0.0F) ? "~" + JavaText.Format(tieBreakerMultiplier) : "")));
     }
 
     /// <summary>

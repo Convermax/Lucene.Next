@@ -39,7 +39,7 @@ public class DoubleConstValueSource : ConstNumberSource
 
     public override string Description()
     {
-        return "const(" + constant + ")";
+        return "const(" + JavaText.Format(constant) + ")";
     }
 
     public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
@@ -71,7 +71,7 @@ public class DoubleConstValueSource : ConstNumberSource
 
         public override string StrVal(int doc)
         {
-            return Convert.ToString(this.pclass.constant, CultureInfo.InvariantCulture);
+            return JavaText.Format(this.pclass.constant);
         }
 
         public override object ObjectVal(int doc)

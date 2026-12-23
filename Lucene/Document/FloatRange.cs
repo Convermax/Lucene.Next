@@ -301,6 +301,6 @@ public class FloatRange : Lucene.Document.Field
     /// <returns>The string representation for the range at the provided dimension</returns>
     private static string ToString(byte[] ranges, int dimension)
     {
-        return "[" + DecodeMin(ranges, dimension).ToString("g", CultureInfo.InvariantCulture) + " : " + DecodeMax(ranges, dimension).ToString("g", CultureInfo.InvariantCulture) + "]";
+        return "[" + JavaText.Format(DecodeMin(ranges, dimension)) + " : " + JavaText.Format(DecodeMax(ranges, dimension)) + "]";
     }
 }

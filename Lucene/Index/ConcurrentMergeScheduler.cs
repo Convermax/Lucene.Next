@@ -921,7 +921,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
 
     public override string ToString()
     {
-        return GetType().GetSimpleName() + ": " + "maxThreadCount=" + maxThreadCount + ", " + "maxMergeCount=" + maxMergeCount + ", " + "ioThrottle=" + doAutoIOThrottle;
+        return GetType().GetSimpleName() + ": " + "maxThreadCount=" + maxThreadCount + ", " + "maxMergeCount=" + maxMergeCount + ", " + "ioThrottle=" + JavaText.Format(doAutoIOThrottle);
     }
 
     private bool IsBacklog(long now, Lucene.Index.MergePolicy.OneMerge merge)

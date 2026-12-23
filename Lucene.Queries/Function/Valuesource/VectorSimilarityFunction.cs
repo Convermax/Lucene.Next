@@ -56,7 +56,7 @@ public abstract class VectorSimilarityFunction : ValueSource
 
         public override string StrVal(int doc)
         {
-            return Convert.ToString(FloatVal(doc), CultureInfo.InvariantCulture);
+            return JavaText.Format(FloatVal(doc));
         }
 
         public override bool Exists(int doc)

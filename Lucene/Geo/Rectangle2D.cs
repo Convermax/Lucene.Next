@@ -232,13 +232,13 @@ internal sealed class Rectangle2D : Component2D
     {
         StringBuilder sb = new StringBuilder();
         sb.Append("Rectangle2D(x=");
-        sb.Append(minX);
+        sb.Append(JavaText.Format(minX));
         sb.Append(" TO ");
-        sb.Append(maxX);
+        sb.Append(JavaText.Format(maxX));
         sb.Append(" y=");
-        sb.Append(minY);
+        sb.Append(JavaText.Format(minY));
         sb.Append(" TO ");
-        sb.Append(maxY);
+        sb.Append(JavaText.Format(maxY));
         sb.Append(")");
         return sb.ToString();
     }

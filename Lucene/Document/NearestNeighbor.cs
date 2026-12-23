@@ -60,7 +60,7 @@ internal class NearestNeighbor
             double minLon = DecodeLongitude(minPacked, sizeof(int));
             double maxLat = DecodeLatitude(maxPacked, 0);
             double maxLon = DecodeLongitude(maxPacked, sizeof(int));
-            return "Cell(readerIndex=" + readerIndex + " " + index.ToString() + " lat=" + minLat + " TO " + maxLat + ", lon=" + minLon + " TO " + maxLon + "; distanceSortKey=" + distanceSortKey + ")";
+            return "Cell(readerIndex=" + readerIndex + " " + index.ToString() + " lat=" + JavaText.Format(minLat) + " TO " + JavaText.Format(maxLat) + ", lon=" + JavaText.Format(minLon) + " TO " + JavaText.Format(maxLon) + "; distanceSortKey=" + JavaText.Format(distanceSortKey) + ")";
         }
     }
 
@@ -217,7 +217,7 @@ internal class NearestNeighbor
         public double distanceSortKey;
         public override string ToString()
         {
-            return "NearestHit(docID=" + docID + " distanceSortKey=" + distanceSortKey + ")";
+            return "NearestHit(docID=" + docID + " distanceSortKey=" + JavaText.Format(distanceSortKey) + ")";
         }
     }
 

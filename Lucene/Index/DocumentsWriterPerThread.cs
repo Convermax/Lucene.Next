@@ -677,7 +677,7 @@ public sealed class DocumentsWriterPerThread : Accountable, IDummyLockLike
 
     public override string ToString()
     {
-        return "DocumentsWriterPerThread [pendingDeletes=" + pendingUpdates + ", segment=" + segmentInfo.name + ", aborted=" + aborted + ", numDocsInRAM=" + numDocsInRAM + ", deleteQueue=" + deleteQueue + ", " + numDeletedDocIds + " deleted docIds" + "]";
+        return "DocumentsWriterPerThread [pendingDeletes=" + pendingUpdates + ", segment=" + segmentInfo.name + ", aborted=" + JavaText.Format(aborted) + ", numDocsInRAM=" + numDocsInRAM + ", deleteQueue=" + deleteQueue + ", " + numDeletedDocIds + " deleted docIds" + "]";
     }
 
     /// <summary>

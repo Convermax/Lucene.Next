@@ -1704,7 +1704,7 @@ public sealed class Tessellator
         /// </summary>
         public override string ToString()
         {
-            string result = vertex[0].x + ", " + vertex[0].y + " [" + edgeFromPolygon[0] + "] " + vertex[1].x + ", " + vertex[1].y + " [" + edgeFromPolygon[1] + "] " + vertex[2].x + ", " + vertex[2].y + " [" + edgeFromPolygon[2] + "]";
+            string result = vertex[0].x + ", " + vertex[0].y + " [" + JavaText.Format(edgeFromPolygon[0]) + "] " + vertex[1].x + ", " + vertex[1].y + " [" + JavaText.Format(edgeFromPolygon[1]) + "] " + vertex[2].x + ", " + vertex[2].y + " [" + JavaText.Format(edgeFromPolygon[2]) + "]";
             return result;
         }
     }

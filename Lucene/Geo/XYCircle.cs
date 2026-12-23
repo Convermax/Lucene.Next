@@ -43,12 +43,12 @@ public sealed class XYCircle : XYGeometry
     {
         if (radius <= 0)
         {
-            throw new ArgumentException("radius must be bigger than 0, got " + radius.ToString("F1", CultureInfo.InvariantCulture));
+            throw new ArgumentException("radius must be bigger than 0, got " + JavaText.Format(radius));
         }
 
         if (float.IsFinite(radius) == false)
         {
-            throw new ArgumentException("radius must be finite, got " + radius.ToString(CultureInfo.InvariantCulture));
+            throw new ArgumentException("radius must be finite, got " + JavaText.Format(radius));
         }
 
         this.x = CheckVal(x);
@@ -109,8 +109,8 @@ public sealed class XYCircle : XYGeometry
     {
         StringBuilder sb = new StringBuilder();
         sb.Append("XYCircle(");
-        sb.Append("[" + x + "," + y + "]");
-        sb.Append(" radius = " + radius);
+        sb.Append("[" + JavaText.Format(x) + "," + JavaText.Format(y) + "]");
+        sb.Append(" radius = " + JavaText.Format(radius));
         sb.Append(')');
         return sb.ToString();
     }

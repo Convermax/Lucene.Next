@@ -85,9 +85,9 @@ public class XYDocValuesField : Lucene.Document.Field
         result.Append(name);
         result.Append(':');
         long currentValue = (long)(fieldsData);
-        result.Append(XYEncodingUtils.Decode((int)((currentValue >> 32))));
+        result.Append(JavaText.Format(XYEncodingUtils.Decode((int)((currentValue >> 32)))));
         result.Append(',');
-        result.Append(XYEncodingUtils.Decode((int)((currentValue & 0xFFFFFFFF))));
+        result.Append(JavaText.Format(XYEncodingUtils.Decode((int)((currentValue & 0xFFFFFFFF)))));
         result.Append('>');
         return result.ToString();
     }

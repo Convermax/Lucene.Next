@@ -369,7 +369,7 @@ public class BM25Similarity : Similarity
 
     public override string ToString()
     {
-        return "BM25(k1=" + k1 + ",b=" + b + (k3 >= 0 ? ",k3=" + k3 : "") + ")";
+        return "BM25(k1=" + JavaText.Format(k1) + ",b=" + JavaText.Format(b) + (k3 >= 0 ? ",k3=" + JavaText.Format(k3) : "") + ")";
     }
 
     /// <summary>

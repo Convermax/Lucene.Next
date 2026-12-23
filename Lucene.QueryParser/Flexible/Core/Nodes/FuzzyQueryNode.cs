@@ -62,7 +62,7 @@ public class FuzzyQueryNode : FieldQueryNode
 
     public override string ToString()
     {
-        return "<fuzzy field='" + this.field + "' similarity='" + this.similarity + "' term='" + this.text + "'/>";
+        return "<fuzzy field='" + this.field + "' similarity='" + JavaText.Format(this.similarity) + "' term='" + this.text + "'/>";
     }
 
     public virtual void SetSimilarity(float similarity)

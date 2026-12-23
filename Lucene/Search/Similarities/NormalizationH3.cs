@@ -57,7 +57,7 @@ public class NormalizationH3 : Normalization
 
     public override string ToString()
     {
-        return "3(" + mu + ")";
+        return "3(" + JavaText.Format(mu) + ")";
     }
 
     /// <summary>

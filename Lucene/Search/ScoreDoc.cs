@@ -56,7 +56,7 @@ public class ScoreDoc
     // A convenience method for debugging.
     public override string ToString()
     {
-        return "doc=" + doc + " score=" + score + " shardIndex=" + shardIndex;
+        return "doc=" + doc + " score=" + JavaText.Format(score) + " shardIndex=" + shardIndex;
     }
 
     /// <summary>

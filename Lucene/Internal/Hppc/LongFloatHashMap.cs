@@ -811,7 +811,7 @@ public class LongFloatHashMap : IEnumerable<LongFloatHashMap.LongFloatCursor>, A
 
             buffer.Append(cursor.key);
             buffer.Append("=>");
-            buffer.Append(cursor.value);
+            buffer.Append(JavaText.Format(cursor.value));
             first = false;
         }
 
@@ -1008,7 +1008,7 @@ public class LongFloatHashMap : IEnumerable<LongFloatHashMap.LongFloatCursor>, A
         public float value;
         public override string ToString()
         {
-            return "[cursor, index: " + index + ", key: " + key + ", value: " + value + "]";
+            return "[cursor, index: " + index + ", key: " + key + ", value: " + JavaText.Format(value) + "]";
         }
     }
 

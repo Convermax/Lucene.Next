@@ -139,7 +139,7 @@ public sealed class SynonymQuery : Query
             if (terms[i].boost != 1F)
             {
                 builder.Append("^");
-                builder.Append(terms[i].boost);
+                builder.Append(JavaText.Format(terms[i].boost));
             }
         }
 
@@ -282,7 +282,7 @@ public sealed class SynonymQuery : Query
                         freq = ((TermScorer)(scorer)).Freq();
                     }
 
-                    Explanation freqExplanation = Explanation.Match(freq, "termFreq=" + freq);
+                    Explanation freqExplanation = Explanation.Match(freq, "termFreq=" + JavaText.Format(freq));
                     NumericDocValues norms = context.Reader().GetNormValues(this.pclass.field);
                     long norm = 1L;
                     if (norms != null && norms.AdvanceExact(doc))

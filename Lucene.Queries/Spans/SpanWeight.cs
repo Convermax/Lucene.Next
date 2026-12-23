@@ -155,7 +155,7 @@ public abstract class SpanWeight : Weight
                 if (simScorer != null)
                 {
                     float freq = scorer.SloppyFreq();
-                    Explanation freqExplanation = Explanation.Match(freq, "phraseFreq=" + freq);
+                    Explanation freqExplanation = Explanation.Match(freq, "phraseFreq=" + JavaText.Format(freq));
                     NumericDocValues norms = context.Reader().GetNormValues(field);
                     long norm = 1L;
                     if (norms != null && norms.AdvanceExact(doc))

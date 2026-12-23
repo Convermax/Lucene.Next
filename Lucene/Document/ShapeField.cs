@@ -522,7 +522,7 @@ public sealed class ShapeField
         /// </summary>
         public override string ToString()
         {
-            string result = (aX + ", " + aY) + " " + (bX + ", " + bY) + " " + (cX + ", " + cY) + " " + ("[" + ab + "," + bc + "," + ca + "]");
+            string result = (aX + ", " + aY) + " " + (bX + ", " + bY) + " " + (cX + ", " + cY) + " " + ("[" + JavaText.Format(ab) + "," + JavaText.Format(bc) + "," + JavaText.Format(ca) + "]");
             return result;
         }
     }

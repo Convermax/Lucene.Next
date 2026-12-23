@@ -484,7 +484,7 @@ public sealed class LogOddsFusionQuery : Query, IEnumerable<Query>
             }
 
             return subquery.ToString(field);
-        })).Collect(Collectors.Joining(" & ", "LogOdds(", ")^" + alpha));
+        })).Collect(Collectors.Joining(" & ", "LogOdds(", ")^" + JavaText.Format(alpha)));
         if (signalWeights != null)
         {
             return @base + " w=" + DummyArrays.ToString(signalWeights);

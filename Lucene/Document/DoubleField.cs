@@ -79,7 +79,7 @@ public sealed class DoubleField : Lucene.Document.Field
 
     public override string ToString()
     {
-        return GetType().GetSimpleName() + " <" + name + ':' + GetValueAsDouble() + '>';
+        return GetType().GetSimpleName() + " <" + name + ':' + JavaText.Format(GetValueAsDouble()) + '>';
     }
 
     public override void SetDoubleValue(double value)

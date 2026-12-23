@@ -67,13 +67,13 @@ public class Rectangle : LatLonGeometry
     {
         StringBuilder b = new StringBuilder();
         b.Append("Rectangle(lat=");
-        b.Append(minLat);
+        b.Append(JavaText.Format(minLat));
         b.Append(" TO ");
-        b.Append(maxLat);
+        b.Append(JavaText.Format(maxLat));
         b.Append(" lon=");
-        b.Append(minLon);
+        b.Append(JavaText.Format(minLon));
         b.Append(" TO ");
-        b.Append(maxLon);
+        b.Append(JavaText.Format(maxLon));
         if (maxLon < minLon)
         {
             b.Append(" [crosses dateline!]");

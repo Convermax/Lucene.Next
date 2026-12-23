@@ -126,7 +126,7 @@ public class PatienceKnnVectorQuery : AbstractKnnVectorQuery
 
     public override string ToString(string field)
     {
-        return "PatienceKnnVectorQuery{" + "saturationThreshold=" + saturationThreshold + ", patience=" + patience + ", delegate=" + @delegate + '}';
+        return "PatienceKnnVectorQuery{" + "saturationThreshold=" + JavaText.Format(saturationThreshold) + ", patience=" + patience + ", delegate=" + @delegate + '}';
     }
 
     public override KnnCollectorManager GetKnnCollectorManager(int k, IndexSearcher searcher)

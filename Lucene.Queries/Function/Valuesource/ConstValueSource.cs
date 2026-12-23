@@ -36,7 +36,7 @@ public class ConstValueSource : ConstNumberSource
 
     public override string Description()
     {
-        return "const(" + constant + ")";
+        return "const(" + JavaText.Format(constant) + ")";
     }
 
     public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)

@@ -259,7 +259,7 @@ internal class DocAndScoreQuery : Query
 
     public override string ToString(string field)
     {
-        return "DocAndScoreQuery[" + docs[0] + ",...][" + scores[0] + ",...]," + maxScore;
+        return "DocAndScoreQuery[" + docs[0] + ",...][" + JavaText.Format(scores[0]) + ",...]," + JavaText.Format(maxScore);
     }
 
     public override void Visit(QueryVisitor visitor)

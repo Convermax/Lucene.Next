@@ -94,7 +94,7 @@ public abstract class PhraseWeight : Weight
             freq += matcher.SloppyWeight();
         }
 
-        Explanation freqExplanation = Explanation.Match(freq, "phraseFreq=" + freq);
+        Explanation freqExplanation = Explanation.Match(freq, "phraseFreq=" + JavaText.Format(freq));
         NumericDocValues norms = scoreMode.NeedsScores() ? context.Reader().GetNormValues(field) : null;
         long norm = 1L;
         if (norms != null && norms.AdvanceExact(doc))

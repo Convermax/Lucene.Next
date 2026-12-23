@@ -44,10 +44,7 @@ public sealed class Circle : LatLonGeometry
         GeoUtils.CheckLongitude(lon);
         if (double.IsFinite(radiusMeters) == false || radiusMeters < 0)
         {
-            var radius = double.IsFinite(radiusMeters)
-                ? radiusMeters.ToString("F1", CultureInfo.InvariantCulture)
-                : radiusMeters.ToString(CultureInfo.InvariantCulture);
-            throw new ArgumentException("radiusMeters: '" + radius + "' is invalid");
+            throw new ArgumentException("radiusMeters: '" + JavaText.Format(radiusMeters) + "' is invalid");
         }
 
         this.lat = lat;
@@ -108,8 +105,8 @@ public sealed class Circle : LatLonGeometry
     {
         StringBuilder sb = new StringBuilder();
         sb.Append("Circle(");
-        sb.Append("[" + lat.ToString(CultureInfo.InvariantCulture) + "," + lon.ToString(CultureInfo.InvariantCulture) + "]");
-        sb.Append(" radius = " + radiusMeters.ToString(CultureInfo.InvariantCulture) + " meters");
+        sb.Append("[" + JavaText.Format(lat) + "," + JavaText.Format(lon) + "]");
+        sb.Append(" radius = " + JavaText.Format(radiusMeters) + " meters");
         sb.Append(')');
         return sb.ToString();
     }

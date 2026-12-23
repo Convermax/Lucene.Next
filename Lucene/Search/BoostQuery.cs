@@ -34,7 +34,7 @@ public sealed class BoostQuery : Query
         this.query = Objects.RequireNonNull(query);
         if (float.IsFinite(boost) == false || FloatUtils.Compare(boost, 0F) < 0)
         {
-            throw new ArgumentException("boost must be a positive float, got " + boost);
+            throw new ArgumentException("boost must be a positive float, got " + JavaText.Format(boost));
         }
 
         this.boost = boost;
@@ -119,7 +119,7 @@ public sealed class BoostQuery : Query
         builder.Append(query.ToString(field));
         builder.Append(")");
         builder.Append("^");
-        builder.Append(boost.ToString("F1", CultureInfo.InvariantCulture));
+        builder.Append(JavaText.Format(boost));
         return builder.ToString();
     }
 

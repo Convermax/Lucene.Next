@@ -133,7 +133,7 @@ public sealed class CombinedFieldQuery : Query, Accountable
             if (fieldWeight.weight != 1F)
             {
                 builder.Append("^");
-                builder.Append(fieldWeight.weight);
+                builder.Append(JavaText.Format(fieldWeight.weight));
             }
         }
 

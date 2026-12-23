@@ -33,6 +33,6 @@ public sealed class DoubleCursor
     public double value;
     public override string ToString()
     {
-        return "[cursor, index: " + index + ", value: " + value + "]";
+        return "[cursor, index: " + index + ", value: " + JavaText.Format(value) + "]";
     }
 }

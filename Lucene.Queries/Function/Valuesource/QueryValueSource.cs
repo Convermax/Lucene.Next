@@ -52,7 +52,7 @@ public class QueryValueSource : ValueSource
 
     public override string Description()
     {
-        return "query(" + q + ",def=" + defVal + ")";
+        return "query(" + q + ",def=" + JavaText.Format(defVal) + ")";
     }
 
     public override FunctionValues GetValues(IDictionary<object, object> fcontext, LeafReaderContext readerContext)
@@ -241,6 +241,6 @@ internal class QueryDocValues : FloatDocValues
 
     public override string ToString(int doc)
     {
-        return "query(" + q + ",def=" + defVal + ")=" + FloatVal(doc);
+        return "query(" + q + ",def=" + JavaText.Format(defVal) + ")=" + JavaText.Format(FloatVal(doc));
     }
 }

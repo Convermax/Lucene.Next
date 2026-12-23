@@ -84,9 +84,9 @@ public sealed class XYPoint : XYGeometry
     {
         StringBuilder sb = new StringBuilder();
         sb.Append("XYPoint(");
-        sb.Append(x);
+        sb.Append(JavaText.Format(x));
         sb.Append(",");
-        sb.Append(y);
+        sb.Append(JavaText.Format(y));
         sb.Append(')');
         return sb.ToString();
     }

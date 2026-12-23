@@ -810,7 +810,7 @@ public class IntFloatHashMap : IEnumerable<IntFloatHashMap.IntFloatCursor>, Acco
 
             buffer.Append(cursor.key);
             buffer.Append("=>");
-            buffer.Append(cursor.value);
+            buffer.Append(JavaText.Format(cursor.value));
             first = false;
         }
 
@@ -1007,7 +1007,7 @@ public class IntFloatHashMap : IEnumerable<IntFloatHashMap.IntFloatCursor>, Acco
         public float value;
         public override string ToString()
         {
-            return "[cursor, index: " + index + ", key: " + key + ", value: " + value + "]";
+            return "[cursor, index: " + index + ", key: " + key + ", value: " + JavaText.Format(value) + "]";
         }
     }
 

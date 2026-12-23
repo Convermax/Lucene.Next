@@ -69,7 +69,7 @@ public class SeededKnnVectorQuery : AbstractKnnVectorQuery
 
     public override string ToString(string field)
     {
-        return "SeededKnnVectorQuery{" + "seed=" + seed + ", seedWeight=" + seedWeight + ", delegate=" + @delegate + '}';
+        return "SeededKnnVectorQuery{" + "seed=" + JavaText.Format(seed) + ", seedWeight=" + JavaText.Format(seedWeight) + ", delegate=" + JavaText.Format(@delegate) + '}';
     }
 
     public override Query Rewrite(IndexSearcher indexSearcher)

@@ -60,7 +60,7 @@ public abstract class ConstantScoreWeight : Weight
 
         if (exists)
         {
-            return Explanation.Match(score, GetQuery().ToString() + (score == 1F ? "" : "^" + score));
+            return Explanation.Match(score, GetQuery().ToString() + (score == 1F ? "" : "^" + JavaText.Format(score)));
         }
         else
         {

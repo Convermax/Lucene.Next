@@ -574,11 +574,11 @@ public class TemporalMergePolicy : MergePolicy
         sb.Append("baseTimeSeconds=").Append(baseTimeSeconds).Append(", ");
         sb.Append("minThreshold=").Append(minThreshold).Append(", ");
         sb.Append("maxThreshold=").Append(maxThreshold).Append(", ");
-        sb.Append("useExponentialBuckets=").Append(useExponentialBuckets).Append(", ");
+        sb.Append("useExponentialBuckets=").Append(JavaText.Format(useExponentialBuckets)).Append(", ");
         sb.Append("maxWindowSizeSeconds=").Append(maxWindowSizeSeconds).Append(", ");
         sb.Append("maxAgeSeconds=").Append(maxAgeSeconds).Append(", ");
-        sb.Append("compactionRatio=").Append(compactionRatio).Append(", ");
-        sb.Append("forceMergeDeletesPctAllowed=").Append(forceMergeDeletesPctAllowed);
+        sb.Append("compactionRatio=").Append(JavaText.Format(compactionRatio)).Append(", ");
+        sb.Append("forceMergeDeletesPctAllowed=").Append(JavaText.Format(forceMergeDeletesPctAllowed));
         sb.Append("]");
         return sb.ToString();
     }

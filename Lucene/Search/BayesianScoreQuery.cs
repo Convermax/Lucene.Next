@@ -157,10 +157,10 @@ public sealed class BayesianScoreQuery : Query
 
     public override string ToString(string field)
     {
-        string @base = "BayesianScore(" + query.ToString(field) + ", alpha=" + alpha + ", beta=" + beta;
+        string @base = "BayesianScore(" + query.ToString(field) + ", alpha=" + JavaText.Format(alpha) + ", beta=" + JavaText.Format(beta);
         if (baseRate > 0)
         {
-            @base += ", baseRate=" + baseRate;
+            @base += ", baseRate=" + JavaText.Format(baseRate);
         }
 
         return @base + ")";
