@@ -108,7 +108,7 @@ d2d369b6fba	2026-09-03	core	48	0	todo		Use LongHashSet for sparse ordinal sets i
 1f5d30938bf	2026-09-03	misc	64	260	skipped	DirectIODirectory is not in the build	Avoid a blocking direct read when creating a DirectIODirectory slice (#16619)
 553fb33c0ef	2026-09-04	core	123	71	ported		Make HNSW merges abortable during graph initialization and repair (#16620)
 98c22ca3f31	2026-09-05	core	2	0	ported		Bump VectorizationProvider#DEFAULT_UPPER_JAVA_FEATURE_VERSION to 27 (#16624)
-0c99400e42a	2026-09-07	core,test-framework	0	65	todo		Randomize maxDocValuesOverlays in tests (GH#16644) (#16645)
+0c99400e42a	2026-09-07	core,test-framework	0	65	ported		Randomize maxDocValuesOverlays in tests (GH#16644) (#16645)
 92d9f2c7faa	2026-09-08	core	4	0	todo		Lower default maxDocValuesOverlays from 16 to 8 (#16648)
 874ba4d39af	2026-09-08	codecs,core,test-framework	117	227	todo		Add KnnVectorsReader.getVectorCount to read vector counts from metadata (#16647)
 15563de10f3	2026-09-08	test-framework	0	6	todo		Fix flaky testGetVectorCountInvalidField for odd FLOAT32 dimensions

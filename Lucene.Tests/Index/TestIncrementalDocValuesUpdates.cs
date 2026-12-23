@@ -46,6 +46,72 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
         AssertNumericField(reader, id, "val", expected);
     }
 
+    /// <summary>
+    /// Exercises the shipping default overlay budget under heavy stacking and repeated folding, which
+    /// neither {@link #newIndexWriterConfig} (small randomized budget) nor {@link #incrementalConfig}
+    /// (low range) reaches. Every update is resolved to its own generation via a reader reopen so
+    /// overlays stack up to the budget and fold, across two independent numeric fields, and every
+    /// value must still read back correctly. Occasional force-merges keep the segment (and open file
+    /// handle) count bounded so it also runs under the default open-handle limit.
+    /// </summary>
+    public virtual void TestDefaultBudgetHeavyStackingAndFolding()
+    {
+        Lucene.Index.IndexWriterConfig conf = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMaxDocValuesOverlays(Lucene.Index.IndexWriterConfig.DEFAULT_MAX_DOC_VALUES_OVERLAYS);
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, conf))
+        {
+            int numDocs = AtLeast(50);
+            Dictionary<string, long> expectedA = new Dictionary<string, long>();
+            Dictionary<string, long> expectedB = new Dictionary<string, long>();
+            for (int i = 0; i < numDocs; i++)
+            {
+                Lucene.Document.Document d = new Lucene.Document.Document();
+                d.Add(new StringField("id", "d" + i, StringField.Store.NO));
+                d.Add(new NumericDocValuesField("a", i));
+                d.Add(new NumericDocValuesField("b", -i));
+                expectedA.Put("d" + i, (long)i);
+                expectedB.Put("d" + i, (long)-i);
+                w.AddDocument(d);
+            }
+
+            w.Commit();
+            int updates = AtLeast(300);
+            for (int i = 0; i < updates; i++)
+            {
+                string id = "d" + Random().NextInt(numDocs);
+                long v = Random().NextLong();
+                string field = Random().NextBoolean() ? "a" : "b";
+                w.UpdateNumericDocValue(new Term("id", id), field, v);
+                (field.Equals("a") ? expectedA : expectedB).Put(id, v);
+                // Resolve each update into its own generation so overlays actually stack (and fold at the
+                // budget) rather than collapsing into a single batched write.
+                using (DirectoryReader r = DirectoryReader.Open(w))
+                {
+                    AssertNotNull(r);
+                }
+
+                if (Rarely())
+                {
+                    // Keep the segment count (hence the open-handle count) bounded.
+                    w.ForceMerge(1 + Random().NextInt(2));
+                }
+            }
+
+            using (DirectoryReader reader = DirectoryReader.Open(w))
+            {
+                foreach (KeyValuePair<string, long> e in expectedA.EntrySet())
+                {
+                    AssertNumericField(reader, e.Key, "a", e.Value);
+                }
+
+                foreach (KeyValuePair<string, long> e in expectedB.EntrySet())
+                {
+                    AssertNumericField(reader, e.Key, "b", e.Value);
+                }
+            }
+        }
+    }
+
     private static void AssertNumericField(IndexReader reader, string id, string field, long expected)
     {
         foreach (LeafReaderContext ctx in reader.Leaves())
