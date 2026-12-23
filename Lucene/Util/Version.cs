@@ -76,8 +76,16 @@ public sealed class Version
     /// <summary>
     /// Match settings and bugs in Lucene's 10.5.0 release.
     /// </summary>
-    /// <remarks>@deprecatedUse latest</remarks>
+    /// <remarks>
+    /// @deprecatedUse latest
+    /// @deprecated(10.6.0) Use latest
+    /// </remarks>
     public static readonly Lucene.Util.Version LUCENE_10_5_0 = new Lucene.Util.Version(10, 5, 0);
+    /// <summary>
+    /// Match settings and bugs in Lucene's 10.6.0 release.
+    /// </summary>
+    /// <remarks>@deprecatedUse latest</remarks>
+    public static readonly Lucene.Util.Version LUCENE_10_6_0 = new Lucene.Util.Version(10, 6, 0);
     /// <summary>
     /// Match settings and bugs in Lucene's 11.0.0 release.
     /// 
