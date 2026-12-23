@@ -36,13 +36,21 @@ public class DummyAssert
     {
         Assert.Equal(a.FullName, b.FullName);
     }
+    // A boxed long never equals the J2N number of the same value, in Java both are a Long.
+    private static object Plain(object value) => value switch
+    {
+        J2N.Numerics.Int64 number => number.ToInt64(),
+        J2N.Numerics.Int32 number => number.ToInt32(),
+        _ => value,
+    };
+
     public static void AssertEquals(object a, object b)
     {
         if (a is null && b is null)
             return;
         if (a is null || b is null)
             Assert.Fail();
-        Assert.True(a.Equals(b), $"Equality failed for {a} and {b}");
+        Assert.True(Plain(a).Equals(Plain(b)), $"Equality failed for {a} and {b}");
     }
     public static void AssertEquals<T>(IList<T> a, IList<T> b)
         where T : struct
