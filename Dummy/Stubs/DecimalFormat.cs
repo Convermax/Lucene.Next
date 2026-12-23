@@ -14,15 +14,19 @@ public class DecimalFormat:NumberFormat
         format = v;
     }
 
-    public string Format(float v)
+    public override string Format(double v)
     {
         return v.ToString(format, CultureInfo.InvariantCulture);
     }
-    public string Format(int v)
+    public override string Format(float v)
     {
         return v.ToString(format, CultureInfo.InvariantCulture);
     }
-    public string Format(long v)
+    public override string Format(int v)
+    {
+        return v.ToString(format, CultureInfo.InvariantCulture);
+    }
+    public override string Format(long v)
     {
         return v.ToString(format, CultureInfo.InvariantCulture);
     }

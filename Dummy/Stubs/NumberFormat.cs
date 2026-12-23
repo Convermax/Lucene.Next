@@ -19,8 +19,23 @@ public class NumberFormat
         return new NumberFormat(culture);
     }
 
-    public string Format(double sizeMB)
+    public virtual string Format(double sizeMB)
     {
         return Convert.ToString(sizeMB, culture);
+    }
+
+    public virtual string Format(float value)
+    {
+        return Convert.ToString(value, culture);
+    }
+
+    public virtual string Format(int value)
+    {
+        return Convert.ToString(value, culture);
+    }
+
+    public virtual string Format(long value)
+    {
+        return Convert.ToString(value, culture);
     }
 }
