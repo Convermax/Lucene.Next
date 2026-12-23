@@ -44,6 +44,39 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
         }
     }
 
+    public virtual void TestDictionaryReuse()
+    {
+        using (Lucene.Store.Directory dir = NewDirectory())
+        {
+            using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(new LZ4WithPresetCompressingCodec(4096, 2, false, 8)).SetMergePolicy(NoMergePolicy.INSTANCE)))
+            {
+                string[] values = new string[] { "a".Repeat(512), "b".Repeat(512), null, "c".Repeat(512), "d".Repeat(512), "e".Repeat(512), "f".Repeat(512) };
+                foreach (string value in values)
+                {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    if (value != null)
+                    {
+                        doc.Add(new StoredField("text", value));
+                    }
+
+                    writer.AddDocument(doc);
+                }
+
+                using (DirectoryReader reader = DirectoryReader.Open(writer))
+                {
+                    AssertEquals(1, reader.Leaves().Count);
+                    var fields = reader.StoredFields();
+                    // Docs 0 and 1 share one chunk; docs 2 (empty) and 3 share the next; docs 4 and 5 share
+                    // the next.
+                    foreach (int doc in new int[] { 0, 1, 2, 3, 4, 5, 3, 0, 2, 3 })
+                    {
+                        AssertEquals(values[doc], fields.Document(doc).Get("text"));
+                    }
+                }
+            }
+        }
+    }
+
     public virtual void TestUnknownTypeFlagIsCorruptIndex()
     {
         IndexInput source = new ByteBuffersIndexInput(new ByteBuffersDataInput(ListUtils.Of(Special.ByteBuffer.Allocate(1))), "test.fdt");

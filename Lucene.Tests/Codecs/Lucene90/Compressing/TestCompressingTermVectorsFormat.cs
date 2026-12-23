@@ -43,6 +43,53 @@ public class TestCompressingTermVectorsFormat : BaseTermVectorsFormatTestCase
         }
     }
 
+    public virtual void TestDictionaryReuse()
+    {
+        FieldType type = new FieldType(TextField.TYPE_NOT_STORED);
+        type.SetStoreTermVectors(true);
+        type.Freeze();
+        using (Lucene.Store.Directory dir = NewDirectory())
+        {
+            using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(new LZ4WithPresetCompressingCodec(4096, 2, false, 8)).SetMergePolicy(NoMergePolicy.INSTANCE)))
+            {
+                string[] values = new string[] { "a".Repeat(128), "b".Repeat(128), null, "c".Repeat(128), "d".Repeat(128), "e".Repeat(128) };
+                foreach (string value in values)
+                {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    if (value != null)
+                    {
+                        doc.Add(new Lucene.Document.Field("text", value, type));
+                    }
+
+                    writer.AddDocument(doc);
+                }
+
+                using (DirectoryReader reader = DirectoryReader.Open(writer))
+                {
+                    AssertEquals(1, reader.Leaves().Count);
+                    var vectors = reader.TermVectors();
+                    // Docs 0 and 1 share one chunk; docs 2 (empty) and 3 share the next; docs 4 and 5 share
+                    // the next.
+                    foreach (int doc in new int[] { 0, 1, 2, 3, 4, 5, 3, 0, 2, 3 })
+                    {
+                        Terms terms = vectors.Get(doc, "text");
+                        if (values[doc] == null)
+                        {
+                            AssertNull(terms);
+                        }
+                        else
+                        {
+                            AssertNotNull(terms);
+                            Lucene.Index.TermsEnum iterator = terms.GetEnumerator();
+                            AssertEquals(new BytesRef(values[doc]), iterator.Next());
+                            AssertNull(iterator.Next());
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     // https://issues.apache.org/jira/browse/LUCENE-5156
     public virtual void TestNoOrds()
     {

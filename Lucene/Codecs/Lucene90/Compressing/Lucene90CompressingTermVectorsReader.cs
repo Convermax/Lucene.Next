@@ -282,6 +282,8 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
     {
     }
 
+    private long decompressedStartPointer = -1;
+
     public override void Prefetch(int docID)
     {
         long blockID = indexReader.GetBlockID(docID);
@@ -722,7 +724,14 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
 
         // decompress data
         BytesRef suffixBytes = new BytesRef();
-        decompressor.Decompress(vectorsStream, totalLen + totalPayloadLength, docOff + payloadOff, docLen + payloadLen, suffixBytes);
+        bool reuseIfPossible = startPointer == decompressedStartPointer;
+        decompressedStartPointer = -1;
+        decompressor.Decompress(vectorsStream, totalLen + totalPayloadLength, docOff + payloadOff, docLen + payloadLen, suffixBytes, reuseIfPossible);
+        if (docLen + payloadLen > 0)
+        {
+            decompressedStartPointer = startPointer;
+        }
+
         suffixBytes.length = docLen;
         BytesRef payloadBytes = new BytesRef(suffixBytes.bytes, suffixBytes.offset + docLen, payloadLen);
         int[] fieldFlags = new int[numFields];

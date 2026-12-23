@@ -385,6 +385,9 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
         private long[] numStoredFields = LongsRef.EMPTY_LONGS;
         // the start pointer at which you can read the compressed documents
         private long startPointer;
+        // whether the preset dictionary has been decompressed and can be reused
+        private bool dictDecompressed;
+
         private readonly BytesRef spare;
         private readonly BytesRef bytes;
         internal BlockState(Lucene90CompressingStoredFieldsReader pclass)
@@ -429,6 +432,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
 
         private void DoReset(int docID)
         {
+            dictDecompressed = false;
             docBase = this.pclass.fieldsStream.ReadVInt();
             int token = this.pclass.fieldsStream.ReadVInt();
             chunkDocs = token >>> 2;
@@ -545,7 +549,12 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
             else
             {
                 this.pclass.fieldsStream.Seek(startPointer);
-                this.pclass.decompressor.Decompress(this.pclass.fieldsStream, totalLength, offset, length, bytes);
+                bool reuseIfPossible = dictDecompressed;
+                // clear first so a failed decompression cannot leave stale reusable state.
+                dictDecompressed = false;
+                this.pclass.decompressor.Decompress(this.pclass.fieldsStream, totalLength, offset, length, bytes, reuseIfPossible);
+                // reset the decompressed state
+                dictDecompressed = true;
                 if (!(bytes.length == length))
                     throw new InvalidOperationException("bytes.length==length");
                 documentInput = new ByteArrayDataInput(bytes.bytes, bytes.offset, bytes.length);
