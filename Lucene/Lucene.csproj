@@ -27,7 +27,6 @@
     <Compile Remove="Store\LockVerifyServer.cs" />
     <Compile Remove="Store\PosixNativeAccess.cs" />
 	  <Compile Remove="Util\VirtualMethod.cs" />
-	  <Compile Remove="Util\WeakIdentityMap.cs" />
   </ItemGroup>
 
   <ItemGroup>
@@ -57,7 +56,6 @@
     <None Include="Store\LockVerifyServer.cs" />
     <None Include="Store\PosixNativeAccess.cs" />
 	  <None Include="Util\VirtualMethod.cs" />
-	  <None Include="Util\WeakIdentityMap.cs" />
   </ItemGroup>
 
   <ItemGroup>
