@@ -11,6 +11,8 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 using Lucene.Util.Quantization;
 using static Lucene.Util.Quantization.QuantizedByteVectorValues;
+using Lucene.Codecs.Hnsw;
+using Lucene.Util.Hnsw;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -70,6 +72,82 @@ public class TestLucene104HnswScalarQuantizedVectorsFormat : BaseKnnVectorsForma
         public override KnnVectorsFormat KnnVectorsFormat()
         {
             return new Lucene104HnswScalarQuantizedVectorsFormat(ScalarEncoding.UNSIGNED_BYTE, 10, 20, 1, null);
+        }
+    }
+
+    /// <summary>
+    /// A merge that builds a graph over an asymmetric encoding quantizes the merged vectors again for
+    /// the query side of the merge scorer. For COSINE those vectors must be normalized first, like the
+    /// index side was and like a search-time query is, so the merge scorer must score a pair exactly
+    /// like the search-time scorer does for the same vector. The base test case only feeds unit
+    /// vectors, for which the two agree by accident; this uses vectors that are not.
+    /// </summary>
+    public virtual void TestMergeCosineWithNonUnitVectors()
+    {
+        foreach (ScalarEncoding asymmetric in Enum.GetValues<ScalarEncoding>())
+        {
+            if (asymmetric.IsAsymmetric() == false)
+            {
+                continue;
+            }
+            // a threshold of 0 makes every merge build a graph, so the merge scorer is always requested
+            KnnVectorsFormat graphFormat = new Lucene104HnswScalarQuantizedVectorsFormat(asymmetric, Lucene99HnswVectorsFormat.DEFAULT_MAX_CONN, Lucene99HnswVectorsFormat.DEFAULT_BEAM_WIDTH, 1, null, 0);
+            Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(graphFormat)).SetMergePolicy(NewLogMergePolicy());
+            int dim = Random().NextInt(8, 64);
+            int numDocs = AtLeast(50);
+            float[][] vectors = new float[numDocs][];
+            using (Lucene.Store.Directory dir = NewDirectory())
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, config))
+            {
+                for (int i = 0; i < numDocs; i++)
+                {
+                    float[] vector = RandomVector(dim);
+                    // scale away from the unit sphere
+                    float scale = Random().NextFloat(2F, 10F);
+                    for (int j = 0; j < dim; j++)
+                    {
+                        vector[j] *= scale;
+                    }
+
+                    vectors[i] = vector;
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    doc.Add(new KnnFloatVectorField("f", vector, VectorSimilarityFunction.COSINE));
+                    w.AddDocument(doc);
+                    if (i == numDocs / 2)
+                    {
+                        w.Commit(); // two segments, so the merge has something to merge
+                    }
+                }
+
+                w.Commit();
+                w.ForceMerge(1);
+                using (IndexReader reader = DirectoryReader.Open(w))
+                {
+                    LeafReader r = GetOnlyLeafReader(reader);
+                    SegmentReader segmentReader = (SegmentReader)FilterLeafReader.Unwrap(r);
+                    FieldInfo fieldInfo = r.GetFieldInfos().FieldInfo("f");
+                    Lucene99HnswVectorsReader hnswReader = (Lucene99HnswVectorsReader)segmentReader.GetVectorReader().UnwrapReaderForField("f");
+                    FlatVectorsReader flatReader = hnswReader.GetFlatVectorsReader();
+                    QuantizedVectorsReader quantizedReader = (QuantizedVectorsReader)flatReader;
+                    SegmentWriteState writeState = new SegmentWriteState(InfoStream.GetDefault(), dir, segmentReader.GetSegmentInfo().info, r.GetFieldInfos(), null, IOContext.DEFAULT);
+                    KnnVectorValues quantizedValues = quantizedReader.GetQuantizedVectorValues("f");
+                    FlatVectorsScorer searchScorer = flatReader.GetFlatVectorScorer("f");
+                    using (CloseableRandomVectorScorerSupplier mergeScorers = quantizedReader.GetRandomVectorScorerSupplierForMerge(fieldInfo, writeState))
+                    {
+                        FloatVectorValues rawValues = r.GetFloatVectorValues("f");
+                        UpdateableRandomVectorScorer mergeScorer = mergeScorers.Scorer();
+                        for (int i = 0; i < 5; i++)
+                        {
+                            int queryOrd = Random().NextInt(numDocs);
+                            int targetOrd = Random().NextInt(numDocs);
+                            // the search-time scorer normalizes a COSINE query before quantizing it
+                            RandomVectorScorer expected = searchScorer.GetRandomVectorScorer(VectorSimilarityFunction.COSINE, quantizedValues, rawValues.VectorValue(queryOrd));
+                            mergeScorer.SetScoringOrdinal(queryOrd);
+                            AssertEquals("encoding " + asymmetric + " query ord " + queryOrd + " target ord " + targetOrd, expected.Score(targetOrd), mergeScorer.Score(targetOrd), 1e-5F);
+                        }
+                    }
+                }
+            }
         }
     }
 

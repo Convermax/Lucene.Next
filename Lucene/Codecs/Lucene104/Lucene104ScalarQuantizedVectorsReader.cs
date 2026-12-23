@@ -420,6 +420,13 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
         }
 
         FloatVectorValues floatVectorValues = GetFloatVectorValues(fieldInfo.name);
+        if (fieldInfo.GetVectorSimilarityFunction() == VectorSimilarityFunction.COSINE)
+        {
+            // the index side of this segment was quantized from normalized vectors, the query side must
+            // be too
+            floatVectorValues = new NormalizedFloatVectorValues(floatVectorValues);
+        }
+
         OptimizedScalarQuantizer quantizer = new OptimizedScalarQuantizer(fieldInfo.GetVectorSimilarityFunction());
         string tempScoreQuantizedVectorName = null;
         DocsWithFieldSet docsWithField;

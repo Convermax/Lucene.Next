@@ -195,7 +195,7 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
                     byte[] expectedVector = new byte[encoding.GetDocPackedLength(scratch.Length)];
                     if (similarityFunction == VectorSimilarityFunction.COSINE)
                     {
-                        vectorValues = new Lucene104ScalarQuantizedVectorsWriter.NormalizedFloatVectorValues(vectorValues);
+                        vectorValues = new NormalizedFloatVectorValues(vectorValues);
                     }
 
                     KnnVectorValues.DocIndexIterator docIndexIterator = vectorValues.GetEnumerator();
