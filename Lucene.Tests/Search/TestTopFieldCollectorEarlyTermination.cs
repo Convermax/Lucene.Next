@@ -230,4 +230,96 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
         AssertFalse(TopFieldCollector.CanEarlyTerminate(new Sort(new SortField("a", SortField.Type.LONG), new SortField("b", SortField.Type.STRING)), new Sort(new SortField("a", SortField.Type.LONG), new SortField("c", SortField.Type.STRING))));
         AssertFalse(TopFieldCollector.CanEarlyTerminate(new Sort(new SortField("a", SortField.Type.LONG), new SortField("b", SortField.Type.STRING)), new Sort(new SortField("c", SortField.Type.LONG), new SortField("b", SortField.Type.STRING))));
     }
+
+    /// <summary>
+    /// GITHUB#14399: whether the search sort is a prefix of the index sort must be decided per
+    /// segment. A single index has one index sort (IndexWriter enforces it), but a MultiReader can
+    /// span indexes sorted differently: here the first index is sorted so the search sort IS a prefix
+    /// (early termination is eligible) while the second is sorted the opposite way (it is NOT).
+    /// Deciding once from the first leaf answers "yes" for both, which early-terminates the second
+    /// leaf and drops the result that should rank first.
+    /// </summary>
+    public virtual void TestMultiReaderWithDifferentIndexSorts()
+    {
+        Sort ascSort = new Sort(new SortField("ndv", SortField.Type.LONG));
+
+        // Index A: sorted ndv ASC, many docs with a moderate value (50). Under an ASC search sort this
+        // leaf is prefix-sorted, so the collector decides "search sort is part of index sort" = true
+        // for it and calls disableSkipping().
+        Lucene.Store.Directory dirA = NewDirectory();
+        Lucene.Index.IndexWriterConfig iwcA = NewIndexWriterConfig().SetIndexSort(ascSort);
+        using (RandomIndexWriter w = new RandomIndexWriter(Random(), dirA, iwcA))
+        {
+            for (int i = 0; i < 20; i++)
+            {
+                Lucene.Document.Document doc = new Lucene.Document.Document();
+                doc.Add(new NumericDocValuesField("ndv", 50L));
+                w.AddDocument(doc);
+            }
+
+            w.ForceMerge(1);
+        }
+
+        // Index B: sorted ndv DESC (a DIFFERENT index sort). Its most competitive doc for an ASC search
+        // (value 1) is written LAST, so in docid order the leaf is [90, 90, ..., 1]. If leaf B is
+        // wrongly treated as prefix-sorted, collection terminates in docid order after the threshold
+        // and never reaches the trailing value 1 -- the true top result is dropped.
+        Lucene.Store.Directory dirB = NewDirectory();
+        Lucene.Index.IndexWriterConfig iwcB = NewIndexWriterConfig().SetIndexSort(new Sort(new SortField("ndv", SortField.Type.LONG, true)));
+        using (RandomIndexWriter w = new RandomIndexWriter(Random(), dirB, iwcB))
+        {
+            for (int i = 0; i < 20; i++)
+            {
+                Lucene.Document.Document doc = new Lucene.Document.Document();
+                doc.Add(new NumericDocValuesField("ndv", 90L));
+                w.AddDocument(doc);
+            }
+
+            Lucene.Document.Document winner = new Lucene.Document.Document();
+            winner.Add(new NumericDocValuesField("ndv", 1L)); // the smallest value overall
+            w.AddDocument(winner);
+            w.ForceMerge(1);
+        }
+
+        DirectoryReader readerA = DirectoryReader.Open(dirA);
+        DirectoryReader readerB = DirectoryReader.Open(dirB);
+        // MultiReader with A first, so the first leaf is the ASC-sorted one (search sort is a prefix ->
+        // eligible for early termination); the B leaf is DESC-sorted (not a prefix).
+        MultiReader multiReader = new MultiReader(readerA, readerB);
+        try
+        {
+            // Force both leaves into a single slice so one collector sees both the ASC-sorted and the
+            // DESC-sorted leaf.
+            IndexSearcher searcher = new AnonymousIndexSearcher(multiReader);
+            // numHits=1, threshold=1: want the single smallest value overall, which is 1 (last docid of
+            // leaf B). Correct answer is 1; the bug drops it and returns 50 (from leaf A).
+            TopFieldCollectorManager manager = new TopFieldCollectorManager(ascSort, 1, null, 1);
+            TopFieldDocs td = searcher.Search(new MatchAllDocsQuery(), manager);
+
+            AssertEquals(1, td.scoreDocs.Length);
+            long topValue = (long)((FieldDoc)td.scoreDocs[0]).fields.GetValue(0);
+            AssertEquals("the smallest value (1, trailing docid of leaf B) must win", 1L, topValue);
+        }
+        finally
+        {
+            multiReader.Dispose();
+            readerA.Dispose();
+            readerB.Dispose();
+            IOUtils.Dispose(dirA, dirB);
+        }
+    }
+
+    private sealed class AnonymousIndexSearcher(MultiReader multiReader) : IndexSearcher(multiReader)
+    {
+        protected override LeafSlice[] Slices(IList<LeafReaderContext> leaves)
+        {
+            IList<LeafReaderContextPartition> partitions = new List<LeafReaderContextPartition>();
+            foreach (LeafReaderContext ctx in leaves)
+            {
+                partitions.Add(LeafReaderContextPartition.CreateForEntireSegment(ctx));
+            }
+
+            return new LeafSlice[] { new LeafSlice(partitions) };
+        }
+    }
 }

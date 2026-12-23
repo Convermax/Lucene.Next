@@ -200,7 +200,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
         /// Which ordinal to use for a missing value.
         /// </summary>
         internal readonly int missingOrd;
-        private readonly CompetitiveState competitiveState;
+        private CompetitiveState competitiveState;
         private readonly bool dense;
         internal TermOrdValLeafComparator(TermOrdValComparator pclass, LeafReaderContext context, SortedDocValues values)
         {
@@ -588,6 +588,13 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
             if (!(maxOrd < termsIndex.GetValueCount()))
                 throw new InvalidOperationException("maxOrd<termsIndex.GetValueCount()");
             competitiveState.Update(minOrd, maxOrd);
+        }
+
+        public virtual void DisableSkipping()
+        {
+            // Drop the competitive iterator so this segment is scanned without skipping; the collector
+            // will terminate early on its own because the search sort is a prefix of this segment's sort.
+            competitiveState = null;
         }
 
         public virtual DocIdSetIterator CompetitiveIterator()

@@ -28,22 +28,18 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
     {
         internal readonly LeafFieldComparator comparator;
         internal readonly int reverseMul;
+        // Whether the search sort is a prefix of this segment's index sort (decided per segment).
+        internal readonly bool searchSortPartOfIndexSort;
         internal Scorable scorer;
         internal bool collectedAllCompetitiveHits = false;
         internal TopFieldLeafCollector(FieldValueHitQueue<FieldValueHitQueue.Entry> queue, Sort sort, LeafReaderContext context, TopFieldCollector pclass)
         {
             this.pclass = pclass;
-            // as all segments are sorted in the same way, enough to check only the 1st segment for
-            // indexSort
-            if (this.pclass.searchSortPartOfIndexSort == null)
-            {
-                Sort indexSort = context.Reader().GetMetaData().sort;
-                this.pclass.searchSortPartOfIndexSort = CanEarlyTerminate(sort, indexSort);
-                if (this.pclass.searchSortPartOfIndexSort.Value)
-                {
-                    this.pclass.firstComparator.DisableSkipping();
-                }
-            }
+            // Whether the search sort is a prefix of the index sort is decided per segment: a MultiReader
+            // may combine segments with different index sorts, so this cannot be cached across leaves
+            // (GITHUB#14399).
+            Sort indexSort = context.Reader().GetMetaData().sort;
+            searchSortPartOfIndexSort = CanEarlyTerminate(sort, indexSort);
 
             LeafFieldComparator[] comparators = queue.GetComparators(context);
             int[] reverseMuls = queue.GetReverseMul();
@@ -56,6 +52,15 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
             {
                 this.reverseMul = 1;
                 this.comparator = new MultiLeafFieldComparator(comparators, reverseMuls);
+            }
+
+            if (searchSortPartOfIndexSort)
+            {
+                // Early termination handles this segment; skipping work in the comparator is redundant.
+                foreach (LeafFieldComparator comparator in comparators)
+                {
+                    comparator.DisableSkipping();
+                }
             }
         }
 
@@ -82,7 +87,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
                 // since docs are visited in doc Id order, if compare is 0, it means
                 // this document is larger than anything else in the queue, and
                 // therefore not competitive.
-                if (this.pclass.searchSortPartOfIndexSort.Value)
+                if (searchSortPartOfIndexSort)
                 {
                     if (this.pclass.totalHits > this.pclass.totalHitsThreshold)
                     {
@@ -348,8 +353,6 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
     internal readonly int totalHitsThreshold;
     internal readonly FieldComparator firstComparator;
     internal readonly bool canSetMinScore;
-    // shows if Search Sort if a part of the Index Sort
-    internal bool? searchSortPartOfIndexSort = null;
     // an accumulator that maintains the maximum of the segment's minimum competitive scores
     internal readonly MaxScoreAccumulator minScoreAcc;
     // the current local minimum competitive score already propagated to the underlying scorer

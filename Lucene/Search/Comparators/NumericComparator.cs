@@ -80,7 +80,7 @@ public abstract class NumericComparator<T> : FieldComparator<T>
         private bool leafTopSet;
         internal LeafReaderContext context;
         protected NumericDocValues docValues;
-        private  CompetitiveDISIBuilder competitiveDISIBuilder;
+        private CompetitiveDISIBuilder competitiveDISIBuilder;
         public NumericLeafComparator(LeafReaderContext context, NumericComparator<T> pclass, bool delayedInit)
         {
             if (delayedInit)
@@ -100,6 +100,14 @@ public abstract class NumericComparator<T> : FieldComparator<T>
             this.context = context;
             this.docValues = GetNumericDocValues(context, this.pclass.field);
             this.competitiveDISIBuilder = BuildCompetitiveDISIBuilder();
+        }
+
+        public virtual void DisableSkipping()
+        {
+            // Drop the competitive iterator so this segment is scanned without skipping; the collector
+            // has determined the search sort is a prefix of this segment's index sort and will terminate
+            // early on its own.
+            this.competitiveDISIBuilder = null;
         }
 
         protected virtual CompetitiveDISIBuilder BuildCompetitiveDISIBuilder()
