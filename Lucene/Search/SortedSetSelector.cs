@@ -143,12 +143,6 @@ public class SortedSetSelector
             return @in.Cost();
         }
 
-        public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
-        {
-            @in.IntoBitSet(upTo, bitSet, offset);
-            SetOrd();
-        }
-
         public override int DocIDRunEnd()
         {
             return @in.DocIDRunEnd();
@@ -228,12 +222,6 @@ public class SortedSetSelector
         public override long Cost()
         {
             return @in.Cost();
-        }
-
-        public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
-        {
-            @in.IntoBitSet(upTo, bitSet, offset);
-            SetOrd();
         }
 
         public override int DocIDRunEnd()
@@ -323,12 +311,6 @@ public class SortedSetSelector
             return @in.Cost();
         }
 
-        public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
-        {
-            @in.IntoBitSet(upTo, bitSet, offset);
-            SetOrd();
-        }
-
         public override int DocIDRunEnd()
         {
             return @in.DocIDRunEnd();
@@ -415,12 +397,6 @@ public class SortedSetSelector
         public override long Cost()
         {
             return @in.Cost();
-        }
-
-        public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
-        {
-            @in.IntoBitSet(upTo, bitSet, offset);
-            SetOrd();
         }
 
         public override int DocIDRunEnd()
