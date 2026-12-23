@@ -20,7 +20,10 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Analysis.Hunspell;
-internal class Suggestion
+/// <summary>
+/// A spelling suggestion with its raw and final output forms.
+/// </summary>
+public class Suggestion
 {
     internal readonly string raw;
     internal readonly string[] result;
@@ -36,6 +39,22 @@ internal class Suggestion
         }
 
         this.result = result.ToArray();
+    }
+
+    /// <summary>
+    /// the raw suggestion before output conversion and case adjustment
+    /// </summary>
+    public virtual string GetRaw()
+    {
+        return raw;
+    }
+
+    /// <summary>
+    /// the final spell-check suggestions produced from this raw suggestion
+    /// </summary>
+    public virtual IList<string> GetResult()
+    {
+        return Array.AsReadOnly((string[])result.Clone());
     }
 
     private string AdjustSuggestionCase(string candidate, string misspelled, WordCase originalCase)

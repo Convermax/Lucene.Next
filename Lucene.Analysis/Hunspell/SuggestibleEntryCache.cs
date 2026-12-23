@@ -22,7 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Analysis.Hunspell;
-internal class SuggestibleEntryCache
+public class SuggestibleEntryCache
 {
     private static readonly short LOWER_CASE = (short)(WordCase.LOWER.Ordinal());
     private static readonly short NEUTRAL_CASE = (short)(WordCase.NEUTRAL.Ordinal());
@@ -123,7 +123,12 @@ internal class SuggestibleEntryCache
         return rootCase != LOWER_CASE && rootCase != NEUTRAL_CASE;
     }
 
-    internal virtual void ProcessSuggestibleWords(int minLength, int maxLength, Action<FlyweightEntry> processor)
+    /// <summary>
+    /// Calls the processor for every cached dictionary entry with length between <c>minLength</c> and
+    /// <c>maxLength</c>, both ends inclusive. The callback entry is reused and may not be saved for
+    /// later.
+    /// </summary>
+    public virtual void ProcessSuggestibleWords(int minLength, int maxLength, Action<FlyweightEntry> processor)
     {
         maxLength = Math.Min(maxLength, sections.Length - 1);
         for (int i = Math.Min(minLength, sections.Length); i <= maxLength; i++)
@@ -168,22 +173,22 @@ internal class SuggestibleEntryCache
         private sealed class AnonymousFlyweightEntry : FlyweightEntry
         {
             internal short wordCase;
-            internal override CharsRef Root()
+            public override CharsRef Root()
             {
                 return HasUpperCase(wordCase) ? chars : lowerChars;
             }
 
-            internal override bool HasTitleCase()
+            public override bool HasTitleCase()
             {
                 return wordCase == TITLE_CASE;
             }
 
-            internal override ICharSequence LowerCaseRoot()
+            public override ICharSequence LowerCaseRoot()
             {
                 return lowerChars;
             }
 
-            internal override IntsRef Forms()
+            public override IntsRef Forms()
             {
                 return forms;
             }

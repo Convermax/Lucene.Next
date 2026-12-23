@@ -21,10 +21,32 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Analysis.Hunspell;
-internal abstract class FlyweightEntry
+/// <summary>
+/// A mutable entry object used when enumerating dictionary entries.
+/// </summary>
+public abstract class FlyweightEntry
 {
-    internal abstract bool HasTitleCase();
-    internal abstract CharsRef Root();
-    internal abstract ICharSequence LowerCaseRoot();
-    internal abstract IntsRef Forms();
+    internal FlyweightEntry()
+    {
+    }
+
+    /// <summary>
+    /// whether this entry's root is title-cased
+    /// </summary>
+    public abstract bool HasTitleCase();
+
+    /// <summary>
+    /// the dictionary root
+    /// </summary>
+    public abstract CharsRef Root();
+
+    /// <summary>
+    /// the lower-case dictionary root
+    /// </summary>
+    public abstract ICharSequence LowerCaseRoot();
+
+    /// <summary>
+    /// encoded form data for this entry
+    /// </summary>
+    public abstract IntsRef Forms();
 }

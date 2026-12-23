@@ -512,22 +512,22 @@ internal abstract class WordStorage
             }
         }
 
-        internal override bool HasTitleCase()
+        public override bool HasTitleCase()
         {
             return Character.IsUpper(chars.CharAt(0)) && WordCaseUtils.CaseOf(chars) == WordCase.TITLE;
         }
 
-        internal override CharsRef Root()
+        public override CharsRef Root()
         {
             return chars;
         }
 
-        internal override ICharSequence LowerCaseRoot()
+        public override ICharSequence LowerCaseRoot()
         {
             return lower;
         }
 
-        internal override IntsRef Forms()
+        public override IntsRef Forms()
         {
             @in.SetPosition(dataPos);
             int entryCount = @in.ReadVInt() / (this.pclass.hasCustomMorphData ? 2 : 1);

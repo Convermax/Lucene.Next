@@ -31,16 +31,18 @@ public class Suggester
     private readonly SuggestibleEntryCache suggestibleCache;
     private readonly FragmentChecker.FragmentChecker fragmentChecker;
     private readonly bool proceedPastRep;
-    public Suggester(Dictionary dictionary) : this(dictionary, null, FragmentChecker.EVERYTHING_POSSIBLE, false)
+    private readonly DictionarySuggester suggester;
+    public Suggester(Dictionary dictionary) : this(dictionary, null, FragmentChecker.EVERYTHING_POSSIBLE, false, (speller, entryCache, word, originalCase, prevSuggestions) => new GeneratingSuggester(speller, entryCache).Suggest(word, originalCase, prevSuggestions))
     {
     }
 
-    private Suggester(Dictionary dictionary, SuggestibleEntryCache suggestibleCache, FragmentChecker.FragmentChecker checker, bool proceedPastRep)
+    private Suggester(Dictionary dictionary, SuggestibleEntryCache suggestibleCache, FragmentChecker.FragmentChecker checker, bool proceedPastRep, DictionarySuggester suggester)
     {
         this.dictionary = dictionary;
         this.suggestibleCache = suggestibleCache;
         this.fragmentChecker = checker;
         this.proceedPastRep = proceedPastRep;
+        this.suggester = suggester;
     }
 
     /// <summary>
@@ -51,7 +53,7 @@ public class Suggester
     public virtual Suggester WithSuggestibleEntryCache()
     {
         SuggestibleEntryCache cache = SuggestibleEntryCache.BuildCache(dictionary.words);
-        return new Suggester(dictionary, cache, fragmentChecker, proceedPastRep);
+        return new Suggester(dictionary, cache, fragmentChecker, proceedPastRep, suggester);
     }
 
     /// <summary>
@@ -60,7 +62,7 @@ public class Suggester
     /// </summary>
     public virtual Suggester WithFragmentChecker(FragmentChecker.FragmentChecker checker)
     {
-        return new Suggester(dictionary, suggestibleCache, checker, proceedPastRep);
+        return new Suggester(dictionary, suggestibleCache, checker, proceedPastRep, suggester);
     }
 
     /// <summary>
@@ -71,7 +73,16 @@ public class Suggester
     /// </summary>
     public virtual Suggester ProceedPastRep()
     {
-        return new Suggester(dictionary, suggestibleCache, fragmentChecker, true);
+        return new Suggester(dictionary, suggestibleCache, fragmentChecker, true, suggester);
+    }
+
+    /// <summary>
+    /// Returns a copy of this suggester instance that uses custom <see cref="DictionarySuggester"/> instead
+    /// of default <see cref="GeneratingSuggester"/>
+    /// </summary>
+    public virtual Suggester WithDictionarySuggester(DictionarySuggester dictionarySuggester)
+    {
+        return new Suggester(dictionary, suggestibleCache, fragmentChecker, proceedPastRep, dictionarySuggester);
     }
 
     /// <summary>
@@ -147,7 +158,7 @@ public class Suggester
         bool hasGoodSuggestions = new ModifyingSuggester(suggestionSpeller, suggestions, word, wordCase, fragmentChecker, proceedPastRep).Suggest();
         if (!hasGoodSuggestions && dictionary.maxNGramSuggestions > 0)
         {
-            IList<string> generated = new GeneratingSuggester(suggestionSpeller, suggestibleCache).Suggest(dictionary.ToLowerCase(word), wordCase, suggestions);
+            IList<string> generated = this.suggester(suggestionSpeller, suggestibleCache, dictionary.ToLowerCase(word), wordCase, suggestions);
             foreach (string raw in generated)
             {
                 suggestions.Add(new Suggestion(raw, word, wordCase, suggestionSpeller));

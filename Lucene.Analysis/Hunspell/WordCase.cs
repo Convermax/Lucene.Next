@@ -20,7 +20,10 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Analysis.Hunspell;
-internal enum WordCase
+/// <summary>
+/// Case pattern of a word.
+/// </summary>
+public enum WordCase
 {
     /// <summary>
     /// e.g. WORD
