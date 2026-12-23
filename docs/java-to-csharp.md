@@ -118,6 +118,7 @@ Known to do less, and accepted:
 - On `main`, neither Linux's `madvise` nor `MemorySegment.Load` is ported. They are hints to the system.
 - On `main`, `ThreadPoolExecutor` runs its tasks on the calling thread, so one merge never uses several threads. The port has a real pool.
 - On `main`, `Constants.LINUX` is false on Linux too. Do not correct it alone: `NativeAccess` throws once it is true. The port has both right.
+- `BreakIterator.GetWordInstance` has no Thai dictionary segmentation, so `ThaiTokenizer.DBBI_AVAILABLE` is false and `ThaiTokenizer` throws `NotSupportedException`.
 
 ## Different on purpose
 

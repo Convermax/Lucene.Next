@@ -1,6 +1,7 @@
 using Lucene.Analysis;
 using Lucene.Analysis.Boost;
 using Lucene.Analysis.Miscellaneous;
+using Lucene.Analysis.Th;
 using Lucene.Tests.Analysis;
 using static Lucene.Tests.Util.LuceneTestCase;
 using Lucene.Tests.Util;
@@ -41,6 +42,9 @@ public class TestFactories : BaseTokenStreamTestCase
     {
         foreach (string tokenizer in TokenizerFactory.AvailableTokenizers())
         {
+            // BreakIterator has no Thai dictionary segmentation (see docs/java-to-csharp.md).
+            if ("thai".Equals(tokenizer) && !ThaiTokenizer.DBBI_AVAILABLE)
+                continue;
             DoTestTokenizer(tokenizer);
         }
 
