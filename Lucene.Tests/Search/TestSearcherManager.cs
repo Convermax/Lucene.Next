@@ -675,7 +675,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         AtomicReference<SearcherManager> mgrRef = new AtomicReference<SearcherManager>();
         mgrRef.Set(new SearcherManager(writerRef.Get(), null));
         AtomicBoolean stop = new AtomicBoolean();
-        ThreadWrapper indexThread = new AnonymousThreadWrapper2(this, writerRef, analyzer, stop);
+        ThreadWrapper indexThread = new AnonymousThreadWrapper2(dir, writerRef, analyzer, stop);
         ThreadWrapper searchThread = new AnonymousThreadWrapper3(stop, mgrRef);
         ThreadWrapper refreshThread = new AnonymousThreadWrapper4(stop, mgrRef);
         ThreadWrapper closeThread = new AnonymousThreadWrapper5(stop, mgrRef, writerRef);
@@ -716,7 +716,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
                             w.Rollback();
                         }
 
-                        writerRef.Set(new Lucene.Index.IndexWriter(this.pclass.dir, EnsureSaneIWCOnNightly(NewIndexWriterConfig(analyzer))));
+                        writerRef.Set(new Lucene.Index.IndexWriter(dir, EnsureSaneIWCOnNightly(NewIndexWriterConfig(analyzer))));
                     }
                 }
 
@@ -735,13 +735,13 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
             }
         }
 
-        private readonly TestSearcherManager pclass;
+        private readonly Lucene.Store.Directory dir;
         private readonly AtomicReference<Lucene.Index.IndexWriter> writerRef;
         private readonly MockAnalyzer analyzer;
         private readonly AtomicBoolean stop;
-        public AnonymousThreadWrapper2(TestSearcherManager pclass, AtomicReference<Lucene.Index.IndexWriter> writerRef, MockAnalyzer analyzer, AtomicBoolean stop)
+        public AnonymousThreadWrapper2(Lucene.Store.Directory dir, AtomicReference<Lucene.Index.IndexWriter> writerRef, MockAnalyzer analyzer, AtomicBoolean stop)
         {
-            this.pclass = pclass;
+            this.dir = dir;
             this.writerRef = writerRef;
             this.analyzer = analyzer;
             this.stop = stop;

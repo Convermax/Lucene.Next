@@ -1535,10 +1535,10 @@ public class TestLRUQueryCache : LuceneTestCase
             AtomicInt32 count;
             lock (counts)
             {
-                count = counts[query];
+                counts.TryGetValue(query, out count);
             }
 
-            return count != null ? count.Get() : 0;
+            return count is null ? 0 : count.Get();
         }
 
         public virtual void OnUse(Query query)

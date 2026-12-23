@@ -4315,7 +4315,7 @@ public class TestIndexWriter : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
         AtomicBoolean stopped = new AtomicBoolean();
-        Semaphore indexedDocs = new Semaphore(0, 0);
+        Special.Semaphore indexedDocs = new Special.Semaphore(0);
         ThreadWrapper indexer = new ThreadWrapper((() =>
         {
             while (stopped.Get() == false)
@@ -4454,7 +4454,7 @@ public class TestIndexWriter : LuceneTestCase
         using (SearcherManager sm = new SearcherManager(writer, new SearcherFactory()))
         {
             var value = 10 + Random().NextInt(1000);
-            Semaphore numOperations = new Semaphore(value, value);
+            Special.Semaphore numOperations = new Special.Semaphore(value);
             bool singleDoc = Random().NextBoolean();
             ThreadWrapper[] threads = new ThreadWrapper[1 + Random().NextInt(4)];
             CountDownLatch latch = new CountDownLatch(threads.Length);
@@ -4541,7 +4541,7 @@ public class TestIndexWriter : LuceneTestCase
         using (SearcherManager sm = new SearcherManager(writer, new SearcherFactory()))
         {
             int value = 10 + Random().NextInt(1000);
-            Semaphore numOperations = new Semaphore(value, value);
+            Special.Semaphore numOperations = new Special.Semaphore(value);
             bool singleDoc = Random().NextBoolean();
             ThreadWrapper[] threads = new ThreadWrapper[1 + Random().NextInt(4)];
             CountDownLatch latch = new CountDownLatch(threads.Length);
@@ -5299,7 +5299,7 @@ public class TestIndexWriter : LuceneTestCase
                 Lucene.Document.Document doc2 = new Lucene.Document.Document();
                 doc2.Add(SortedSetDocValuesField.IndexedField("test", TestUtil.RandomBinaryTerm(Random())));
                 ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.AddDocument(doc2)));
-                AssertEquals("Inconsistency of field data structures across documents for field [Fact] of doc [1]. doc values skip index type: expected 'NONE', but it has 'RANGE'.", ex.GetMessage());
+                AssertEquals("Inconsistency of field data structures across documents for field [test] of doc [1]. doc values skip index type: expected 'NONE', but it has 'RANGE'.", ex.GetMessage());
             }
         }
     }

@@ -142,11 +142,11 @@ public class TestMMapDirectory : BaseDirectoryTestCase
         AssertEquals(ReadAdvice.SEQUENTIAL, func.Apply("c", sequential).Get());
         AssertEquals(ReadAdvice.RANDOM, func.Apply("d", random).Get());
         // hint types other than DataAccessHint
-        IList<IOContext.FileOpenHint> hints = new List<IOContext.FileOpenHint>();
-        hints.AddAll(Enum.GetValues<FileDataHint>().Cast<IOContext.FileOpenHint>());
-        hints.AddAll(Enum.GetValues<FileTypeHint>().Cast<IOContext.FileOpenHint>());
-        hints.AddAll(Enum.GetValues<PreloadHint>().Cast<IOContext.FileOpenHint>());
-        hints.AddAll(Enum.GetValues<ReadOnceHint>().Cast<IOContext.FileOpenHint>());
+        IList<object> hints = new List<object>();
+        hints.AddAll(Enum.GetValues<FileDataHint>().Cast<object>());
+        hints.AddAll(Enum.GetValues<FileTypeHint>().Cast<object>());
+        hints.AddAll(Enum.GetValues<PreloadHint>().Cast<object>());
+        hints.AddAll(Enum.GetValues<ReadOnceHint>().Cast<object>());
         foreach (var hint in hints)
         {
             var context = new DefaultIOContext(hint);
