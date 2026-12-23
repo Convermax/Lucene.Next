@@ -98,13 +98,18 @@ public sealed class Constants
     /// </summary>
     private static readonly bool HAS_SSE4A = HotspotVMOptions.Get("UseXmmI2F").Map(bool.Parse).OrElse(false);
     /// <summary>
+    /// true for cpu with AVX-512 support.
+    /// </summary>
+    public static readonly bool HAS_AVX512 = HotspotVMOptions.Get("UseAVX").Map(int.Parse).OrElse(0) >= 3;
+
+    /// <summary>
     /// true for cpu with AVX support at least AVX2.
     /// </summary>
-    private static readonly bool HAS_AVX2 = HotspotVMOptions.Get("UseAVX").Map(int.Parse).OrElse(0) >= 2;
+    public static readonly bool HAS_AVX2 = HotspotVMOptions.Get("UseAVX").Map(int.Parse).OrElse(0) >= 2;
     /// <summary>
     /// true for arm cpu with SVE support.
     /// </summary>
-    private static readonly bool HAS_SVE = HotspotVMOptions.Get("UseSVE").Map(int.Parse).OrElse(0) >= 1;
+    public static readonly bool HAS_SVE = HotspotVMOptions.Get("UseSVE").Map(int.Parse).OrElse(0) >= 1;
     /// <summary>
     /// true iff we know VFMA has faster throughput than separate vmul/vadd.
     /// </summary>
