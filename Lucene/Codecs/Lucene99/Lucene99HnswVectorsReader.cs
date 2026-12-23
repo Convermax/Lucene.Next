@@ -98,6 +98,11 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, QuantizedVecto
         flatVectorsReader.FinishMerge();
     }
 
+    public FlatVectorsReader GetFlatVectorsReader()
+    {
+        return flatVectorsReader;
+    }
+
     private static IndexInput OpenDataInput(SegmentReadState state, int versionMeta, string fileExtension, string codecName, Lucene.Store.IOContext context)
     {
         string fileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, fileExtension);

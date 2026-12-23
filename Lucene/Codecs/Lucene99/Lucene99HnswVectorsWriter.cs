@@ -137,11 +137,11 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
 
     public override long RamBytesUsed()
     {
-        long total = SHALLOW_RAM_BYTES_USED;
+        long total = SHALLOW_RAM_BYTES_USED + flatVectorWriter.RamBytesUsed();
         foreach (FieldWriter field in fields)
         {
             // the field tracks the delegate field usage
-            total += field.RamBytesUsed();
+            total += field.OwnRamBytesUsed();
         }
 
         return total;
@@ -706,9 +706,9 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
             }
         }
 
-        public override long RamBytesUsed()
+        public long OwnRamBytesUsed()
         {
-            long total = SHALLOW_SIZE + flatFieldVectorsWriter.RamBytesUsed();
+            long total = SHALLOW_SIZE;
             if (hnswGraphBuilder != null)
             {
                 total += hnswGraphBuilder.GetGraph().RamBytesUsed();
@@ -716,12 +716,17 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
 
             return total;
         }
+
+        public override long RamBytesUsed()
+        {
+            return OwnRamBytesUsed() + flatFieldVectorsWriter.RamBytesUsed();
+        }
     }
 
     private interface FieldWriter: KnnFieldVectorsWriter
     {
         FieldInfo fieldInfo { get; }
-        long RamBytesUsed();
+        long OwnRamBytesUsed();
         OnHeapHnswGraph GetGraph();
         DocsWithFieldSet GetDocsWithFieldSet();
     }

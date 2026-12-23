@@ -2612,7 +2612,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    internal static int GetNumVectors(KnnVectorsReader reader, FieldInfo fieldInfo)
+    protected static int GetNumVectors(KnnVectorsReader reader, FieldInfo fieldInfo)
     {
         return fieldInfo.GetVectorEncoding() switch
         {
@@ -2644,7 +2644,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         return name.Contains("quantized");
     }
 
-    internal static bool HasHNSW(KnnVectorsReader knnVectorsReader, FieldInfo fieldInfo)
+    protected static bool HasHNSW(KnnVectorsReader knnVectorsReader, FieldInfo fieldInfo)
     {
         if (knnVectorsReader is AssertingKnnVectorsFormat.AssertingKnnVectorsReader assertingReader)
         {
