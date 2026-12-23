@@ -84,6 +84,14 @@ public class AssertingStoredFieldsFormat : StoredFieldsFormat
             @in.Document(n, visitor);
         }
 
+        public override void Prefetch(int docID)
+        {
+            AssertingCodec.AssertThread("StoredFieldsReader", creationThread);
+            if (!(docID >= 0 && docID < maxDoc))
+                throw new InvalidOperationException("docID>=0&&docID<maxDoc");
+            @in.Prefetch(docID);
+        }
+
         public override StoredFieldsReader Clone()
         {
             if (!(merging == false))
@@ -203,6 +211,24 @@ public class AssertingStoredFieldsFormat : StoredFieldsFormat
             @in.Finish(numDocs);
             if (!(numDocs == numWritten))
                 throw new InvalidOperationException("numDocs==numWritten");
+        }
+
+        public override int Merge(MergeState mergeState)
+        {
+            // note that there's a direct concrete type check in Lucene90CompressingStoredFieldsWriter
+            // that this will skip
+            if (!(docStatus == Status.UNDEFINED))
+                throw new InvalidOperationException("docStatus==Status.UNDEFINED");
+            StoredFieldsReader[] readers = mergeState.storedFieldsReaders;
+            for (int i = 0; i < readers.Length; i++)
+            {
+                if (readers[i] != null && readers[i] is AssertingStoredFieldsReader == false)
+                {
+                    readers[i] = new AssertingStoredFieldsReader(readers[i], mergeState.maxDocs[i], true);
+                }
+            }
+
+            return @in.Merge(mergeState);
         }
 
         public override void Dispose()

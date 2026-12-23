@@ -25,7 +25,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Tests.Codecs.Asserting;
-public sealed class AssertingPostingsFormat : PostingsFormat
+public class AssertingPostingsFormat : PostingsFormat
 {
     private readonly PostingsFormat @delegate;
     public AssertingPostingsFormat() : this(TestUtil.GetDefaultPostingsFormat())
@@ -239,6 +239,21 @@ public sealed class AssertingPostingsFormat : PostingsFormat
                     }
                 }
             }
+        }
+
+        public override void Merge(MergeState mergeState, NormsProducer norms)
+        {
+            // postings is per-field, so we need to take a copy so the PerFieldMergeState is maintained
+            FieldsProducer[] assertingProducers = (Lucene.Codecs.FieldsProducer[])mergeState.fieldsProducers.Clone();
+            for (int i = 0; i < assertingProducers.Length; i++)
+            {
+                if (assertingProducers[i] != null && assertingProducers[i] is AssertingFieldsProducer == false)
+                {
+                    assertingProducers[i] = new AssertingFieldsProducer(assertingProducers[i]);
+                }
+            }
+
+            @in.Merge(new MergeState(mergeState.docMaps, mergeState.segmentInfo, mergeState.mergeFieldInfos, mergeState.storedFieldsReaders, mergeState.termVectorsReaders, mergeState.normsProducers, mergeState.docValuesProducers, mergeState.fieldInfos, mergeState.liveDocs, assertingProducers, mergeState.pointsReaders, mergeState.knnVectorsReaders, mergeState.maxDocs, mergeState.infoStream, mergeState.intraMergeTaskExecutor, mergeState.needsIndexSort, mergeState.oneMerge), norms);
         }
 
         public override void Dispose()

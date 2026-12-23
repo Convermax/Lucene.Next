@@ -232,6 +232,21 @@ public class AssertingDocValuesFormat : DocValuesFormat
             @in.AddSortedSetField(field, valuesProducer);
         }
 
+        public override void Merge(MergeState mergeState)
+        {
+            // doc values is per-field, so we need to take a copy so the PerFieldMergeState is maintained
+            DocValuesProducer[] assertingProducers = (Lucene.Codecs.DocValuesProducer[])mergeState.docValuesProducers.Clone();
+            for (int i = 0; i < assertingProducers.Length; i++)
+            {
+                if (assertingProducers[i] != null && assertingProducers[i] is AssertingDocValuesProducer == false)
+                {
+                    assertingProducers[i] = new AssertingDocValuesProducer(assertingProducers[i], mergeState.fieldInfos[i], mergeState.maxDocs[i], true);
+                }
+            }
+
+            @in.Merge(new MergeState(mergeState.docMaps, mergeState.segmentInfo, mergeState.mergeFieldInfos, mergeState.storedFieldsReaders, mergeState.termVectorsReaders, mergeState.normsProducers, assertingProducers, mergeState.fieldInfos, mergeState.liveDocs, mergeState.fieldsProducers, mergeState.pointsReaders, mergeState.knnVectorsReaders, mergeState.maxDocs, mergeState.infoStream, mergeState.intraMergeTaskExecutor, mergeState.needsIndexSort, mergeState.oneMerge));
+        }
+
         public override void Dispose()
         {
             @in.Dispose();

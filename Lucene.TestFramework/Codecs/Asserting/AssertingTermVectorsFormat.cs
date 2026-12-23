@@ -40,7 +40,7 @@ public class AssertingTermVectorsFormat : TermVectorsFormat
 
     public override TermVectorsReader VectorsReader(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo segmentInfo, FieldInfos fieldInfos, Lucene.Store.IOContext context)
     {
-        return new AssertingTermVectorsReader(@delegate.VectorsReader(directory, segmentInfo, fieldInfos, context));
+        return new AssertingTermVectorsReader(@delegate.VectorsReader(directory, segmentInfo, fieldInfos, context), segmentInfo.MaxDoc());
     }
 
     public override TermVectorsWriter VectorsWriter(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo segmentInfo, Lucene.Store.IOContext context)
@@ -56,9 +56,12 @@ public class AssertingTermVectorsFormat : TermVectorsFormat
     internal class AssertingTermVectorsReader : TermVectorsReader
     {
         private readonly TermVectorsReader @in;
-        internal AssertingTermVectorsReader(TermVectorsReader @in)
+        private readonly int maxDoc;
+
+        internal AssertingTermVectorsReader(TermVectorsReader @in, int maxDoc)
         {
             this.@in = @in;
+            this.maxDoc = maxDoc;
             // do a few simple checks on init
             if (!(ToString() != null))
                 throw new InvalidOperationException("ToString()!=null");
@@ -71,6 +74,13 @@ public class AssertingTermVectorsFormat : TermVectorsFormat
             @in.Dispose();
         }
 
+        public override void Prefetch(int docID)
+        {
+            if (!(docID >= 0 && docID < maxDoc))
+                throw new InvalidOperationException("docID>=0&&docID<maxDoc");
+            @in.Prefetch(docID);
+        }
+
         public override Fields Get(int doc)
         {
             Fields fields = @in[doc];
@@ -79,7 +89,7 @@ public class AssertingTermVectorsFormat : TermVectorsFormat
 
         public override TermVectorsReader Clone()
         {
-            return new AssertingTermVectorsReader(@in.Clone());
+            return new AssertingTermVectorsReader(@in.Clone(), maxDoc);
         }
 
         public override void CheckIntegrity(MergePolicy.OneMerge merge)
@@ -89,7 +99,7 @@ public class AssertingTermVectorsFormat : TermVectorsFormat
 
         public override TermVectorsReader GetMergeInstance()
         {
-            return new AssertingTermVectorsReader(@in.GetMergeInstance());
+            return new AssertingTermVectorsReader(@in.GetMergeInstance(), maxDoc);
         }
 
         public override string ToString()
@@ -205,6 +215,24 @@ public class AssertingTermVectorsFormat : TermVectorsFormat
                 throw new InvalidOperationException("termStatus==Status.STARTED");
             @in.AddPosition(position, startOffset, endOffset, payload);
             --positionCount;
+        }
+
+        public override int Merge(MergeState mergeState)
+        {
+            // note that there's a direct concrete type check in Lucene90CompressingTermVectorsWriter
+            // that this will skip
+            if (!(docStatus == Status.UNDEFINED))
+                throw new InvalidOperationException("docStatus==Status.UNDEFINED");
+            TermVectorsReader[] readers = mergeState.termVectorsReaders;
+            for (int i = 0; i < readers.Length; i++)
+            {
+                if (readers[i] != null && readers[i] is AssertingTermVectorsReader == false)
+                {
+                    readers[i] = new AssertingTermVectorsReader(readers[i], mergeState.maxDocs[i]);
+                }
+            }
+
+            return @in.Merge(mergeState);
         }
 
         public override void Finish(int numDocs)

@@ -96,6 +96,11 @@ public abstract class PointsWriter : IDisposable
             // values:
             return PointValues.Relation.CELL_CROSSES_QUERY;
         }
+
+        public override void Grow(int count)
+        {
+            mergedVisitor.Grow(count);
+        }
     }
 
     private sealed class AnonymousLuceneIndexPointValuesPointTree : Lucene.Index.PointValues.PointTree

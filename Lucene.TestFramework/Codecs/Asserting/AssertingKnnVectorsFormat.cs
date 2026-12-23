@@ -53,7 +53,7 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
 
     public override int GetMaxDimensions(string fieldName)
     {
-        return KnnVectorsFormat.DEFAULT_MAX_DIMENSIONS;
+        return @delegate.GetMaxDimensions(fieldName);
     }
 
     public override string ToString()

@@ -288,7 +288,10 @@ public abstract class PointValues
         /// <summary>
         /// Called for all documents in a leaf cell that crosses the query. The consumer should
         /// scrutinize the packedValue to decide whether to accept it. In the 1D case, values are visited
-        /// in increasing order, and in the case of ties, in increasing docID order.
+        /// in increasing order, and in the case of ties, in increasing docID order. Wrappers that
+        /// combine or remap other readers, such as {@link SortingCodecReader}, do not preserve this
+        /// order, so consumers that read from arbitrary {@link CodecReader}s, such as merges, must not
+        /// rely on it.
         /// </summary>
         public abstract void Visit(int docID, byte[] packedValue);
         /// <summary>

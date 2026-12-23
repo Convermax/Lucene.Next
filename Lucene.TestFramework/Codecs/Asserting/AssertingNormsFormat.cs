@@ -88,6 +88,20 @@ public class AssertingNormsFormat : NormsFormat
             @in.AddNormsField(field, valuesProducer);
         }
 
+        public override void Merge(MergeState mergeState)
+        {
+            NormsProducer[] producers = mergeState.normsProducers;
+            for (int i = 0; i < producers.Length; i++)
+            {
+                if (producers[i] != null && producers[i] is AssertingNormsProducer == false)
+                {
+                    producers[i] = new AssertingNormsProducer(producers[i], mergeState.maxDocs[i], true);
+                }
+            }
+
+            @in.Merge(mergeState);
+        }
+
         public override void Dispose()
         {
             @in.Dispose();

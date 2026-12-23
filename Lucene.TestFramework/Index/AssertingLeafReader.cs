@@ -1790,12 +1790,11 @@ public class AssertingLeafReader : FilterLeafReader
     {
         private readonly ThreadWrapper creationThread = Thread.CurrentThread;
         private readonly PointValues @in;
-        /// <summary>
-        /// Sole constructor.
-        /// </summary>
-        public AssertingPointValues(PointValues @in, int maxDoc)
+        private readonly bool merging;
+        public AssertingPointValues(PointValues @in, int maxDoc, bool merging)
         {
             this.@in = @in;
+            this.merging = merging;
             AssertStats(maxDoc);
         }
 
@@ -1819,7 +1818,7 @@ public class AssertingLeafReader : FilterLeafReader
         public override Lucene.Index.PointValues.PointTree GetPointTree()
         {
             AssertThread("Points", creationThread);
-            return new AssertingPointTree(@in, @in.GetPointTree());
+            return new AssertingPointTree(@in, @in.GetPointTree(), merging);
         }
 
         public override byte[] GetMinPackedValue()
@@ -1869,15 +1868,18 @@ public class AssertingLeafReader : FilterLeafReader
     {
         internal readonly PointValues pointValues;
         internal readonly PointValues.PointTree @in;
-        internal AssertingPointTree(PointValues pointValues, PointValues.PointTree @in)
+        private readonly bool merging;
+
+        internal AssertingPointTree(PointValues pointValues, PointValues.PointTree @in, bool merging)
         {
             this.pointValues = pointValues;
             this.@in = @in;
+            this.merging = merging;
         }
 
         public virtual PointValues.PointTree Clone()
         {
-            return new AssertingPointTree(pointValues, @in.Clone());
+            return new AssertingPointTree(pointValues, @in.Clone(), merging);
         }
 
         public virtual bool MoveToChild()
@@ -1915,12 +1917,12 @@ public class AssertingLeafReader : FilterLeafReader
 
         public virtual void VisitDocIDs(Lucene.Index.PointValues.IntersectVisitor visitor)
         {
-            @in.VisitDocIDs(new AssertingIntersectVisitor(pointValues.GetNumDimensions(), pointValues.GetNumIndexDimensions(), pointValues.GetBytesPerDimension(), visitor));
+            @in.VisitDocIDs(new AssertingIntersectVisitor(pointValues.GetNumDimensions(), pointValues.GetNumIndexDimensions(), pointValues.GetBytesPerDimension(), merging, visitor));
         }
 
         public virtual void VisitDocValues(Lucene.Index.PointValues.IntersectVisitor visitor)
         {
-            @in.VisitDocValues(new AssertingIntersectVisitor(pointValues.GetNumDimensions(), pointValues.GetNumIndexDimensions(), pointValues.GetBytesPerDimension(), visitor));
+            @in.VisitDocValues(new AssertingIntersectVisitor(pointValues.GetNumDimensions(), pointValues.GetNumIndexDimensions(), pointValues.GetBytesPerDimension(), merging, visitor));
         }
 
         object System.ICloneable.Clone()
@@ -1942,12 +1944,14 @@ public class AssertingLeafReader : FilterLeafReader
         internal readonly byte[] lastDocValue;
         internal readonly byte[] lastMinPackedValue;
         internal readonly byte[] lastMaxPackedValue;
+        private readonly bool merging;
         private Lucene.Index.PointValues.Relation? lastCompareResult;
         private int lastDocID = -1;
         private int docBudget;
-        internal AssertingIntersectVisitor(int numDataDims, int numIndexDims, int bytesPerDim, Lucene.Index.PointValues.IntersectVisitor @in)
+        internal AssertingIntersectVisitor(int numDataDims, int numIndexDims, int bytesPerDim, bool merging, Lucene.Index.PointValues.IntersectVisitor @in)
         {
             this.@in = @in;
+            this.merging = merging;
             this.numDataDims = numDataDims;
             this.numIndexDims = numIndexDims;
             this.bytesPerDim = bytesPerDim;
@@ -2000,7 +2004,8 @@ public class AssertingLeafReader : FilterLeafReader
             // returned
             if (!(packedValue.Length == numDataDims * bytesPerDim))
                 throw new InvalidOperationException("packedValue.length==numDataDims*bytesPerDim");
-            if (numDataDims == 1)
+            // while merging, docs can be out of order
+            if (numDataDims == 1 && !merging)
             {
                 int cmp = DummyArrays.CompareUnsigned(lastDocValue, 0, bytesPerDim, packedValue, 0, bytesPerDim);
                 if (cmp < 0)
@@ -2192,7 +2197,7 @@ public class AssertingLeafReader : FilterLeafReader
             return null;
         }
 
-        return new AssertingPointValues(values, MaxDoc());
+        return new AssertingPointValues(values, MaxDoc(), false);
     }
 
     /// <summary>

@@ -24,7 +24,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Tests.Codecs.Asserting;
-public sealed class AssertingPointsFormat : PointsFormat
+public class AssertingPointsFormat : PointsFormat
 {
     private readonly PointsFormat @delegate;
     /// <summary>
@@ -99,7 +99,7 @@ public sealed class AssertingPointsFormat : PointsFormat
                 return null;
             }
 
-            return new AssertingLeafReader.AssertingPointValues(values, maxDoc);
+            return new AssertingLeafReader.AssertingPointValues(values, maxDoc, merging);
         }
 
         public override void CheckIntegrity(MergePolicy.OneMerge merge)
@@ -138,6 +138,15 @@ public sealed class AssertingPointsFormat : PointsFormat
 
         public override void Merge(MergeState mergeState)
         {
+            PointsReader[] readers = mergeState.pointsReaders;
+            for (int i = 0; i < readers.Length; i++)
+            {
+                if (readers[i] != null && readers[i] is AssertingPointsReader == false)
+                {
+                    readers[i] = new AssertingPointsReader(mergeState.maxDocs[i], readers[i], mergeState.fieldInfos[i], true);
+                }
+            }
+
             @in.Merge(mergeState);
         }
 

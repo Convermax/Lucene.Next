@@ -681,6 +681,11 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
                 return visitor.Compare(minPackedValue, maxPackedValue);
             }
 
+            public override void Grow(int count)
+            {
+                visitor.Grow(count);
+            }
+
             private readonly Lucene.Index.PointValues.IntersectVisitor visitor;
             private readonly int docStart;
             public AnonymousLuceneIndexPointValuesIntersectVisitor(Lucene.Index.PointValues.IntersectVisitor visitor, int docStart)

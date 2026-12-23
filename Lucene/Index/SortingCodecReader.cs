@@ -184,6 +184,11 @@ public sealed class SortingCodecReader : FilterCodecReader
         {
             return visitor.Compare(minPackedValue, maxPackedValue);
         }
+
+        public override void Grow(int count)
+        {
+            visitor.Grow(count);
+        }
     }
 
     /// <summary>
