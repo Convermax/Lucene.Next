@@ -196,10 +196,12 @@ internal sealed class PerFieldMergeState
     private class FilterFieldsProducer : FieldsProducer
     {
         private readonly FieldsProducer @in;
+        private readonly HashSet<string> filteredNames;
         private readonly IList<string> filtered;
         internal FilterFieldsProducer(FieldsProducer @in, ICollection<string> filterFields)
         {
             this.@in = @in;
+            this.filteredNames = new HashSet<string>(filterFields);
             this.filtered = new List<string>(filterFields);
         }
 
@@ -210,7 +212,7 @@ internal sealed class PerFieldMergeState
 
         public override Terms Terms(string field)
         {
-            if (!filtered.Contains(field))
+            if (!filteredNames.Contains(field))
             {
                 throw new ArgumentException("The field named '" + field + "' is not accessible in the current " + "merge context, available ones are: " + filtered);
             }
