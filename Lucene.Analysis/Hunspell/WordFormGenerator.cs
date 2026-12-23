@@ -483,7 +483,7 @@ public class WordFormGenerator
             IComparer<string> stemSorter = Comparator.Comparing(((string s) => existingStems.Contains(s))).ThenComparing(WrapperUtils.Create(((string s) => stemsToForms[s].Count))).Reversed();
             IList<string> sortedStems = stemsToForms.KeySet().Stream().Sorted(stemSorter).ToList();
             Special.PriorityQueue<State> queue = new Special.PriorityQueue<State>(solutionFitness);
-            HashSet<Dictionary<string, HashSet<FlagSet>>> visited = new HashSet<Dictionary<string, HashSet<FlagSet>>>();
+            HashSet<Dictionary<string, HashSet<FlagSet>>> visited = new HashSet<Dictionary<string, HashSet<FlagSet>>>(StemToFlagsComparer.Instance);
             queue.Offer(new State(Map.Of<string, HashSet<FlagSet>>(), wordSet.Count, 0, 0));
             State result = null;
             while (!queue.IsEmpty())
@@ -605,9 +605,50 @@ public class WordFormGenerator
             return new State(stemToFlags, (int)(wordSet.Stream().Filter(((s) => !allGenerated.Contains(s))).Count()), overGenerated, potentialCoverage);
         }
 
+        private sealed class StemToFlagsComparer : IEqualityComparer<Dictionary<string, HashSet<FlagSet>>>
+        {
+            internal static readonly StemToFlagsComparer Instance = new StemToFlagsComparer();
+            internal static readonly IEqualityComparer<HashSet<FlagSet>> FlagSetSetComparer = HashSet<FlagSet>.CreateSetComparer();
+
+            public bool Equals(Dictionary<string, HashSet<FlagSet>>? x, Dictionary<string, HashSet<FlagSet>>? y)
+            {
+                if (ReferenceEquals(x, y))
+                    return true;
+                if (x is null || y is null || x.Count != y.Count)
+                    return false;
+                foreach (var entry in x)
+                {
+                    if (!y.TryGetValue(entry.Key, out var yv) || !entry.Value.SetEquals(yv))
+                        return false;
+                }
+
+                return true;
+            }
+
+            public int GetHashCode(Dictionary<string, HashSet<FlagSet>> obj)
+            {
+                int hash = 0;
+                foreach (var entry in obj)
+                {
+                    hash += HashCode.Combine(entry.Key, FlagSetSetComparer.GetHashCode(entry.Value));
+                }
+
+                return hash;
+            }
+        }
+
         private readonly Dictionary<StemWithFlags, IList<string>> expansionCache = new Dictionary<StemWithFlags, IList<string>>();
         private record StemWithFlags(string stem, HashSet<FlagSet> flags)
         {
+            public virtual bool Equals(StemWithFlags? other)
+            {
+                return other is not null && string.Equals(stem, other.stem, StringComparison.Ordinal) && flags.SetEquals(other.flags);
+            }
+
+            public override int GetHashCode()
+            {
+                return HashCode.Combine(stem, StemToFlagsComparer.FlagSetSetComparer.GetHashCode(flags));
+            }
         }
 
         private IList<string> AllGenerated(StemWithFlags swc)
