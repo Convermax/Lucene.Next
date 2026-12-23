@@ -6,6 +6,7 @@ using Lucene.Analysis.Standard;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Search;
+using Lucene.Search.Similarities;
 using Lucene.Store;
 using static Lucene.Search.BooleanClause;
 using Doc = Lucene.Document.Document;
@@ -14,7 +15,7 @@ using LDir = Lucene.Store.Directory;
 
 // Measures how long indexing and the usual searches take, on made-up products whose words are distributed as in real text.
 // The same program runs against a checkout or, with -p:LucenePackage=<version>, against a package, so two builds can be compared.
-// usage: dotnet run --project tools/port/speed-check -c Release -- [--docs 200000] [--only <regex>] [--mmap] [--threads 1] [--loop <seconds>] [--out <file.tsv>]
+// usage: dotnet run --project tools/port/speed-check -c Release -- [--docs 200000] [--only <regex>] [--mmap] [--no-vectors] [--threads 1] [--loop <seconds>] [--out <file.tsv>]
 //        dotnet run --project tools/port/speed-check -c Release -- compare <before.tsv> <after.tsv>
 // Run the two builds in turn, three times or more, and compare all runs of each: compare a1.tsv,a2.tsv b1.tsv,b2.tsv takes the
 // fastest. --threads lets others search the same at the same time: what they share shows as time. --loop repeats what --only names, for a profiler: dotnet-trace collect -p <process> --profile dotnet-sampled-thread-time
@@ -86,6 +87,20 @@ using (LDir directory = args.Contains("--mmap") ? new MMapDirectory(new Director
     Search("filter and term", new BooleanQuery.Builder().Add(IntPoint.NewRangeQuery("price", 1000, 30000), Occur.FILTER).Add(Term(often), Occur.MUST).Build());
     Search("sort by number", Term(often), byPrice);
     Search("sort by string", Term(often), byBrand);
+    // the way some programs do it: document by document, each match with its score
+    var one = new IndexSearcher(reader); one.SetQueryCache(null); one.SetSimilarity(new ClassicSimilarity());
+    foreach (var (name, query) in new (string, Query)[]
+    {
+        ("term", Term(often)), ("and", Bool(Occur.MUST, often, often2)), ("or", Bool(Occur.SHOULD, often, often2, medium, medium2, rare)), ("phrase", new PhraseQuery("text", often, often2)),
+        ("all with filter", new BooleanQuery.Builder().Add(all, Occur.MUST).Add(Term(often), Occur.FILTER).Build()), ("prefix", new PrefixQuery(new Term("text", medium[..3]))),
+        ("prefix as a set", new PrefixQuery(new Term("text", medium[..3]), MultiTermQuery.CONSTANT_SCORE_REWRITE)),
+    })
+        Measure($"one by one, {name}", () =>
+        {
+            Scorer scorer = one.CreateWeight(one.Rewrite(query), ScoreMode.COMPLETE, 1).Scorer(reader.Leaves()[0]); DocIdSetIterator docs = scorer.GetEnumerator(); float sum = 0;
+            for (int doc = docs.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = docs.NextDoc()) sum += scorer.Score();
+            return (int)sum;
+        });
     Measure("count, and", () => searcher.Count(Bool(Occur.FILTER, often, often2)));
     Measure("doc values, numbers", () =>
     {
@@ -122,7 +137,7 @@ using (LDir directory = args.Contains("--mmap") ? new MMapDirectory(new Director
     });
     Measure("stored fields, 20", () => { int sum = 0; for (int i = 0; i < 20; i++) sum += searcher.StoredFields().Document((next = (next + 7919) % reader.MaxDoc())).Get("text").Length; return sum; });
     Measure("term vector", () => { int sum = 0; TermsEnum terms = reader.TermVectors().Get((next = (next + 7919) % reader.MaxDoc())).Terms("text").GetEnumerator(); while (terms.Next() != null) sum++; return sum; });
-    Measure("nearest vectors", () => searcher.Search(new KnnFloatVectorQuery("vector", points[next = (next + 1) % points.Length], 20), 20).scoreDocs.Length);
+    if (!args.Contains("--no-vectors")) Measure("nearest vectors", () => searcher.Search(new KnnFloatVectorQuery("vector", points[next = (next + 1) % points.Length], 20), 20).scoreDocs.Length);
     Measure("match all", () => (int)searcher.Search(all, 20).totalHits.value);
     Measure("analysis", () =>
     {
@@ -143,7 +158,7 @@ using (LDir directory = args.Contains("--mmap") ? new MMapDirectory(new Director
                 doc.Add(new Field("text", Text(10, 60), stored));
                 doc.Add(new IntPoint("price", price)); doc.Add(new NumericDocValuesField("price", price));
                 doc.Add(new SortedDocValuesField("brand", new Lucene.Util.BytesRef(words[random.Next(3000)])));
-                if (i % 8 == 0) doc.Add(new KnnFloatVectorField("vector", Point()));
+                if (i % 8 == 0 && !args.Contains("--no-vectors")) doc.Add(new KnnFloatVectorField("vector", Point()));
                 writer.AddDocument(doc);
             }
 
