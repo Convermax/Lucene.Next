@@ -199,28 +199,24 @@ public class DummyAssert
     {
         Assert.Equal(a, b, precision);
     }
-    public static void AssertNotEquals<T>(T[] a, T[] b)
-        where T : struct
-    {
-        if (a.Length != b.Length)
-            return;
-        var alist = a.ToList();
-        var blist = b.ToList();
-        for (var i = 0; i < a.Length; i++)
-        {
-            if (alist[i].Equals(blist[i]))
-                continue;
-        }
-        Assert.Fail("Arrays are equal");
-    }
     public static void AssertNotEquals<T>(T a, T b)
     {
-        Assert.NotEqual(a, b);
+        AssertNotEquals("values are equal", a, b);
     }
 
+    // JUnit asks equals(), so arrays differ unless they are the same one, and a query decides itself.
+    // xUnit compares whatever can be enumerated by its elements. Java's collections do that too.
     public static void AssertNotEquals<T>(string message, T a, T b)
     {
-        Assert.NotEqual(a, b);
+        if (IsCollection(a))
+            Assert.NotEqual(a, b);
+        else
+            Assert.False(Equals(a, b), $"{message}: {a}");
+    }
+
+    private static bool IsCollection(object value)
+    {
+        return value?.GetType().Namespace?.StartsWith("System.Collections", StringComparison.Ordinal) == true;
     }
 
     public static void AssertArrayEquals<T>(T[] a, T[] b)
