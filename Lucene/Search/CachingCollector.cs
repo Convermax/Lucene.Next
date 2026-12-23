@@ -340,7 +340,8 @@ public abstract class CachingCollector : FilterCollector
         return cacheScores ? new ScoreCachingCollector(other, maxDocsToCache) : new NoScoreCachingCollector(other, maxDocsToCache);
     }
 
-    protected bool cached;
+    // visible for other threads in concurrent search mode
+    protected volatile bool cached;
     private CachingCollector(Collector @in) : base(@in)
     {
         cached = true;
