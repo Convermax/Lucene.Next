@@ -165,7 +165,11 @@ public abstract class OffHeapScalarQuantizedVectorValues : QuantizedByteVectorVa
         VectorUtil.Int4Unpack(packed, unpacked);
     }
 
-    internal static OffHeapScalarQuantizedVectorValues Load(OrdToDocDISIReaderConfiguration configuration, int dimension, int size, OptimizedScalarQuantizer quantizer, ScalarEncoding encoding, VectorSimilarityFunction similarityFunction, FlatVectorsScorer vectorsScorer, float[] centroid, float centroidDp, long quantizedVectorDataOffset, long quantizedVectorDataLength, IndexInput vectorData)
+    /// <summary>
+    /// Load off-heap scalar quantized vectors.
+    /// </summary>
+
+    public static OffHeapScalarQuantizedVectorValues Load(OrdToDocDISIReaderConfiguration configuration, int dimension, int size, OptimizedScalarQuantizer quantizer, ScalarEncoding encoding, VectorSimilarityFunction similarityFunction, FlatVectorsScorer vectorsScorer, float[] centroid, float centroidDp, long quantizedVectorDataOffset, long quantizedVectorDataLength, IndexInput vectorData)
     {
         if (configuration.IsEmpty())
         {

@@ -206,4 +206,10 @@ public class OrdToDocDISIReaderConfiguration
     {
         return docsWithFieldOffset == -1;
     }
+
+    /// <returns>the number of documents that have a value for the field</returns>
+    public virtual int Size()
+    {
+        return size;
+    }
 }

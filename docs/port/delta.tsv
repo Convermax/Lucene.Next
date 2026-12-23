@@ -182,7 +182,7 @@ d8d5f31ae76	2026-10-13	queries	250	0	ported		Remove VectorValueSource and MultiV
 1169cd2007d	2026-10-14	core	19	17	todo		Upgrade DocIdSetBuilder to use FixedBitSet eagerly once exceeding the threshold (#16089)
 17c80dc1c32	2026-10-14	core	57	0	todo		Remove supportsConcurrency constructors (#16833)
 2a22e97184a	2026-10-14	core	7	0	ported		Add next minor version 10.7.0
-af9d10f5f1d	2026-10-14	core	10	0	todo		Add scalar quantization support for FLOAT16 vectors in the dedup KNN codec (#16710)
+af9d10f5f1d	2026-10-14	core	10	0	ported		Add scalar quantization support for FLOAT16 vectors in the dedup KNN codec (#16710)
 5cdce7bfce4	2026-10-14	core	56	0	todo		Cleanup: Remove unused ForwardBytesReader class (#16837)
 bc9598bdfb8	2026-10-15	core	1	0	todo		Tidy. (#16842)
 8476457b875	2026-10-15	core	158	14	todo		Lower min supported major version to 9 in main (#16741)
