@@ -109,11 +109,24 @@ internal static class SorterFactoryUtils
             },
             {
 
-                SorterBenchmark.SorterFactory.MERGE_SORTER, ("MergeSorter", (Entry[] arr,Strategy s) => {
-                    return (Sorter)new ArrayInPlaceMergeSorter<Entry>(arr, WrapperUtils.Create<Entry>((l, r) => l.CompareTo(r)));
+                SorterBenchmark.SorterFactory.MERGE_SORTER, ("MergeSorter", (Entry[] arr, Strategy s) => {
+                    return new AnonymousInPlaceMergeSorter(arr);
                 })
             }
         };
+
+    private sealed class AnonymousInPlaceMergeSorter(Entry[] arr) : InPlaceMergeSorter
+    {
+        protected override int Compare(int i, int j)
+        {
+            return arr[i].CompareTo(arr[j]);
+        }
+
+        protected override void Swap(int i, int j)
+        {
+            ArrayUtil.Swap(arr, i, j);
+        }
+    }
     public static string Name(this SorterBenchmark.SorterFactory factory)
     {
         return Map[factory].Item1;

@@ -26,7 +26,7 @@ internal sealed class ArrayIntroSorter<T> : IntroSorter
     private readonly IComparer<T> comparator;
     private T pivot;
     /// <summary>
-    /// Create a new {@link ArrayInPlaceMergeSorter}.
+    /// Create a new {@link ArrayIntroSorter}.
     /// </summary>
     public ArrayIntroSorter(T[] arr, IComparer<T> comparator)
     {
