@@ -84,13 +84,14 @@ public sealed class ThaiAnalyzer : StopwordAnalyzerBase
     /// the text in the provided {@link Reader}.
     /// </summary>
     /// <returns>{@link org.apache.lucene.analysis.Analyzer.TokenStreamComponents} built from a {@link
-    ///     ThaiTokenizer} filtered with {@link LowerCaseFilter}, {@link DecimalDigitFilter} and {@link
-    ///     StopFilter}</returns>
+    ///     ThaiTokenizer} filtered with {@link LowerCaseFilter}, {@link DecimalDigitFilter}, {@link
+    ///     ThaiNormalizationFilter} and {@link StopFilter}</returns>
     public override TokenStreamComponents CreateComponents(string fieldName)
     {
         Tokenizer source = new ThaiTokenizer();
         TokenStream result = new LowerCaseFilter(source);
         result = new DecimalDigitFilter(result);
+        result = new ThaiNormalizationFilter(result);
         result = new StopFilter(result, stopwords);
         return new TokenStreamComponents(source, result);
     }
@@ -99,6 +100,20 @@ public sealed class ThaiAnalyzer : StopwordAnalyzerBase
     {
         TokenStream result = new LowerCaseFilter(@in);
         result = new DecimalDigitFilter(result);
+        result = new ThaiNormalizationFilter(result);
         return result;
+    }
+
+    /// <summary>
+    /// Wraps the Reader with <see cref="ThaiCharFilter"/>
+    /// </summary>
+    public override System.IO.TextReader InitReader(string fieldName, System.IO.TextReader reader)
+    {
+        return new ThaiCharFilter(reader);
+    }
+
+    public override System.IO.TextReader InitReaderForNormalization(string fieldName, System.IO.TextReader reader)
+    {
+        return new ThaiCharFilter(reader);
     }
 }

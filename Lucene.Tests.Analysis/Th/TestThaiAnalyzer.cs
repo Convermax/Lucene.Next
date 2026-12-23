@@ -121,4 +121,18 @@ public class TestThaiAnalyzer : BaseTokenStreamTestCase
         AssertAnalyzesTo(analyzer, "This is a test. การที่ได้ต้องแสดงว่างานดี", new string[] { "this", "is", "a", "test", "การ", "ที่", "ได้", "ต้อง", "แสดง", "ว่า", "งาน", "ดี" }, new int[] { 0, 5, 8, 10, 16, 19, 22, 25, 29, 33, 36, 39 }, new int[] { 4, 7, 9, 14, 19, 22, 25, 29, 33, 36, 39, 41 });
         analyzer.Dispose();
     }
+
+    public virtual void TestNormalization()
+    {
+        Analyzer analyzer = new ThaiAnalyzer(CharArraySet.EMPTY_SET);
+        // Double Sara E -> Sara Ae
+        AssertAnalyzesTo(analyzer, "\u0E40\u0E40\u0E1B\u0E25\u0E01", new string[] { "\u0E41\u0E1B\u0E25\u0E01" });
+        // Decomposed Sara Am -> Sara Am (pre-tokenization allows BreakIterator to properly segment ทำ and งาน)
+        AssertAnalyzesTo(analyzer, "\u0E17\u0E4D\u0E32\u0E07\u0E32\u0E19", new string[] { "\u0E17\u0E33", "\u0E07\u0E32\u0E19" });
+        // Sentence with double Sara E properly segmented into individual words thanks to ThaiCharFilter
+        AssertAnalyzesTo(analyzer, "ฉันรัก\u0E40\u0E40มวมาก", new string[] { "ฉัน", "รัก", "แมว", "มาก" });
+        // Duplicate vowels
+        AssertAnalyzesTo(analyzer, "\u0E14\u0E35\u0E35", new string[] { "\u0E14\u0E35" });
+        analyzer.Dispose();
+    }
 }
