@@ -45,6 +45,29 @@ public class TestBinaryDocValueSelector : LuceneTestCase
         srcDir.Dispose();
     }
 
+    public virtual void TestDocumentWithoutKey()
+    {
+        using (Lucene.Store.Directory dir = NewDirectory())
+        {
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(null).SetMergePolicy(NoMergePolicy.INSTANCE)))
+            {
+                Lucene.Document.Document withKey = new Lucene.Document.Document();
+                withKey.Add(new BinaryDocValuesField("textOrd", new BytesRef("1")));
+                w.AddDocument(withKey);
+                Lucene.Document.Document withoutKey = new Lucene.Document.Document();
+                withoutKey.Add(new StringField("delete", "yes", Field.Store.NO));
+                w.AddDocument(withoutKey);
+                w.DeleteDocuments(new Term("delete", "yes"));
+            }
+
+            InvalidOperationException liveException = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => BinaryDocValueSelector.CreateLiveSelectorsFromIndex("textOrd", dir));
+            AssertTrue(liveException.GetMessage().Contains("doesn't have key textOrd"));
+
+            InvalidOperationException deleteException = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => BinaryDocValueSelector.CreateDeleteSelectorFromIndex("textOrd", dir));
+            AssertTrue(deleteException.GetMessage().Contains("doesn't have key textOrd"));
+        }
+    }
+
     private static void AssertSequentialIndex(Lucene.Store.Directory dir, int docNum, int segNum)
     {
         IndexReader reader = DirectoryReader.Open(dir);

@@ -392,7 +392,8 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
         {
             int bitsPerOff = DirectWriter.BitsRequired(fieldNums.Length - 1);
             Lucene.Util.LongValues allFieldNumOffs = DirectReader.GetInstance(Slice(vectorsStream), bitsPerOff);
-            switch (vectorsStream.ReadVInt())
+            int flagsFormat = vectorsStream.ReadVInt();
+            switch (flagsFormat)
             {
                 case 0:
                     Lucene.Util.LongValues fieldFlagsInst = DirectReader.GetInstance(Slice(vectorsStream), FLAGS_BITS);
@@ -414,7 +415,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
                     flags = DirectReader.GetInstance(Slice(vectorsStream), FLAGS_BITS);
                     break;
                 default:
-                    throw new InvalidOperationException();
+                    throw new InvalidOperationException("Unknown flags format: " + flagsFormat + " in " + vectorsStream);
                     break;
             }
 

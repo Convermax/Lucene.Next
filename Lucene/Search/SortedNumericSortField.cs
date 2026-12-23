@@ -120,7 +120,8 @@ public class SortedNumericSortField : SortField
                     LONG => new SortedNumericSortField(field, type, reverse, selectorType, @in.ReadLong()),
                     FLOAT => new SortedNumericSortField(field, type, reverse, selectorType, NumericUtils.SortableIntToFloat(@in.ReadInt())),
                     DOUBLE => new SortedNumericSortField(field, type, reverse, selectorType, NumericUtils.SortableLongToDouble(@in.ReadLong())),
-                    _ => throw new InvalidOperationException()};
+                    _ => throw new InvalidOperationException("Can't deserialize SortedNumericSortField - unsupported type " + type)
+                };
             }
 
             return new SortedNumericSortField(field, type, reverse, selectorType, null);
