@@ -423,14 +423,7 @@ public sealed class SynonymQuery : Query
 
             public override long Cost()
             {
-                try
-                {
-                    Init();
-                }
-                catch (System.IO.IOException e)
-                {
-                    throw new System.IO.IOException(nameof(IOException), e);
-                }
+                Init();
 
                 return cost;
             }

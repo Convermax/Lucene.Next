@@ -62,12 +62,36 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
     private long ComputeShouldCost()
     {
         ICollection<ScorerSupplier> optionalScorers = subs[Occur.SHOULD];
-        return ScorerUtil.CostWithMinShouldMatch(optionalScorers.Stream().MapToLong(v=>v.Cost()), optionalScorers.Count, minShouldMatch);
+        long[] costs = new long[optionalScorers.Count];
+        int i = 0;
+        foreach (ScorerSupplier ss in optionalScorers)
+        {
+            costs[i++] = ss.Cost();
+        }
+
+        return ScorerUtil.CostWithMinShouldMatch(DummyArrays.Stream(costs), optionalScorers.Count, minShouldMatch);
     }
 
     private long ComputeCost()
     {
-        OptionalLong minRequiredCost = Stream<ScorerSupplier>.Concat(subs[Occur.MUST].Stream(), subs[Occur.FILTER].Stream()).MapToLong(v=> v.Cost()).Min();
+        OptionalLong minRequiredCost = OptionalLong.Empty();
+        foreach (ScorerSupplier ss in subs[Occur.MUST])
+        {
+            long c = ss.Cost();
+            if (minRequiredCost.IsEmpty() || c < minRequiredCost.GetAsLong())
+            {
+                minRequiredCost = OptionalLong.Of(c);
+            }
+        }
+
+        foreach (ScorerSupplier ss in subs[Occur.FILTER])
+        {
+            long c = ss.Cost();
+            if (minRequiredCost.IsEmpty() || c < minRequiredCost.GetAsLong())
+            {
+                minRequiredCost = OptionalLong.Of(c);
+            }
+        }
         if (minRequiredCost.IsPresent() && minShouldMatch == 0)
         {
             return minRequiredCost.GetAsLong();
@@ -419,8 +443,17 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
             return scorer;
         }
 
-        long mustLeadCost = subs[Occur.MUST].Stream().MapToLong(v=>v.Cost()).Min().OrElse(long.MaxValue);
-        long filterLeadCost = subs[Occur.FILTER].Stream().MapToLong(v=>v.Cost()).Min().OrElse(long.MaxValue);
+        long mustLeadCost = long.MaxValue;
+        foreach (ScorerSupplier ss in subs[Occur.MUST])
+        {
+            mustLeadCost = Math.Min(mustLeadCost, ss.Cost());
+        }
+
+        long filterLeadCost = long.MaxValue;
+        foreach (ScorerSupplier ss in subs[Occur.FILTER])
+        {
+            filterLeadCost = Math.Min(filterLeadCost, ss.Cost());
+        }
         long leadCost = Math.Min(mustLeadCost, filterLeadCost);
         IList<Scorer> requiredNoScoring = new List<Scorer>();
         foreach (ScorerSupplier ss in subs[Occur.FILTER])

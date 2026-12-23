@@ -148,23 +148,16 @@ public abstract class PointInSetQuery : Query, Accountable
 
         public override long Cost()
         {
-            try
+            if (cost == -1)
             {
-                if (cost == -1)
-                {
-                    // Computing the cost may be expensive, so only do it if necessary
-                    DocIdSetBuilder result = new DocIdSetBuilder(reader.MaxDoc(), values);
-                    cost = values.EstimateDocCount(new MergePointVisitor(this.pclass.sortedPackedPoints.GetEnumerator(), result, this.pclass));
-                    if (!(cost >= 0))
-                        throw new InvalidOperationException("cost>=0");
-                }
+                // Computing the cost may be expensive, so only do it if necessary
+                DocIdSetBuilder result = new DocIdSetBuilder(reader.MaxDoc(), values);
+                cost = values.EstimateDocCount(new MergePointVisitor(this.pclass.sortedPackedPoints.GetEnumerator(), result, this.pclass));
+                if (!(cost >= 0))
+                    throw new InvalidOperationException("cost>=0");
+            }
 
-                return cost;
-            }
-            catch (System.IO.IOException e)
-            {
-                throw new System.IO.IOException(nameof(IOException), e);
-            }
+            return cost;
         }
 
         private readonly PointInSetQuery pclass;
@@ -203,30 +196,23 @@ public abstract class PointInSetQuery : Query, Accountable
 
         public override long Cost()
         {
-            try
+            if (cost == -1)
             {
-                if (cost == -1)
+                DocIdSetBuilder result = new DocIdSetBuilder(reader.MaxDoc(), values);
+                SinglePointVisitor visitor = new SinglePointVisitor(this.pclass, result);
+                Lucene.Index.PrefixCodedTerms.TermIterator iterator = this.pclass.sortedPackedPoints.GetEnumerator();
+                cost = 0;
+                for (BytesRef point = iterator.Next(); point != null; point = iterator.Next())
                 {
-                    DocIdSetBuilder result = new DocIdSetBuilder(reader.MaxDoc(), values);
-                    SinglePointVisitor visitor = new SinglePointVisitor(this.pclass, result);
-                    Lucene.Index.PrefixCodedTerms.TermIterator iterator = this.pclass.sortedPackedPoints.GetEnumerator();
-                    cost = 0;
-                    for (BytesRef point = iterator.Next(); point != null; point = iterator.Next())
-                    {
-                        visitor.SetPoint(point);
-                        cost += values.EstimateDocCount(visitor);
-                    }
-
-                    if (!(cost >= 0))
-                        throw new InvalidOperationException("cost>=0");
+                    visitor.SetPoint(point);
+                    cost += values.EstimateDocCount(visitor);
                 }
 
-                return cost;
+                if (!(cost >= 0))
+                    throw new InvalidOperationException("cost>=0");
             }
-            catch (System.IO.IOException e)
-            {
-                throw new System.IO.IOException(nameof(IOException), e);
-            }
+
+            return cost;
         }
 
         private readonly PointInSetQuery pclass;

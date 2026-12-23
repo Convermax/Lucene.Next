@@ -85,16 +85,7 @@ internal abstract class SortedSkipperScorerSupplier : ScorerSupplier
     {
         if (skipperMinDocId == -1)
         {
-            try
-            {
-                // Similar to PointValues, IOExceptions needs to be caught and rethrown as
-                // UncheckedIOException
-                ComputeSkipperDocIds();
-            }
-            catch (System.IO.IOException e)
-            {
-                throw new System.IO.IOException(nameof(IOException), e);
-            }
+            ComputeSkipperDocIds();
         }
 
         if (skipperMaxDocIdExact)

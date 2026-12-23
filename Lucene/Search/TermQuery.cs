@@ -187,15 +187,8 @@ public class TermQuery : Query
 
             public override long Cost()
             {
-                try
-                {
-                    Lucene.Index.TermsEnum te = GetTermsEnum();
-                    return te == null ? 0 : te.DocFreq();
-                }
-                catch (System.IO.IOException e)
-                {
-                    throw new System.IO.IOException(nameof(IOException), e);
-                }
+                Lucene.Index.TermsEnum te = GetTermsEnum();
+                return te == null ? 0 : te.DocFreq();
             }
 
             public override void SetTopLevelScoringClause()
