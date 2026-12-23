@@ -552,6 +552,95 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
         }
     }
 
+    /// <summary>
+    /// A two-phase clause that relies on the default {@link TwoPhaseIterator#docIDRunEnd()} — which
+    /// reports no matching run, because the current approximation doc is only a candidate until {@link
+    /// TwoPhaseIterator#matches()} confirms it — must produce the same matches however the doc space
+    /// is split into scoring windows. That partition invariance is what intra-segment search
+    /// concurrency relies on: a segment scored in one pass and the same segment scored as adjacent
+    /// sub-ranges must agree. A per-doc (width-1) partition is the strongest such split and forces
+    /// every window to go through {@link TwoPhaseIterator#matches()} confirmation rather than the
+    /// {@link LeafCollector#collectRange} fast path, which must never collect an unconfirmed doc.
+    /// </summary>
+    public virtual void TestTwoPhaseDefaultRunEndIsPartitionInvariant()
+    {
+        int maxDoc = 5_000;
+        // The approximation is positioned on every doc; matches() confirms a non-trivial subset.
+        IntPredicate matching = doc => doc % 3 != 0;
+
+        FixedBitSet expected = new FixedBitSet(maxDoc);
+        for (int doc = 0; doc < maxDoc; doc++)
+        {
+            if (matching.Test(doc))
+            {
+                expected.Set(doc);
+            }
+        }
+
+        // Whole range in one pass.
+        FixedBitSet singlePass = new FixedBitSet(maxDoc);
+        NewTwoPhaseScorer(maxDoc, matching).Score(CollectInto(singlePass), null, 0, DocIdSetIterator.NO_MORE_DOCS);
+        AssertEquals(expected, singlePass);
+
+        // Same range as adjacent width-1 windows must collect exactly the same docs.
+        FixedBitSet perDoc = new FixedBitSet(maxDoc);
+        BulkScorer scorer = NewTwoPhaseScorer(maxDoc, matching);
+        LeafCollector collector = CollectInto(perDoc);
+        for (int doc = 0; doc < maxDoc; doc++)
+        {
+            scorer.Score(collector, null, doc, doc + 1);
+        }
+
+        AssertEquals(expected, perDoc);
+    }
+
+    /// <summary>
+    /// A single dense two-phase clause using the default (unoverridden) {@code docIDRunEnd()}.
+    /// </summary>
+    private static BulkScorer NewTwoPhaseScorer(int maxDoc, IntPredicate matching)
+    {
+        TwoPhaseIterator twoPhase = new AnonymousTwoPhaseIterator3(matching, maxDoc);
+        return new DenseConjunctionBulkScorer(Collections.EmptyList<DocIdSetIterator>(), Collections.SingletonList(twoPhase), maxDoc, 0F);
+    }
+
+    private sealed class AnonymousTwoPhaseIterator3(IntPredicate matching, int maxDoc) : TwoPhaseIterator(DocIdSetIterator.All(maxDoc))
+    {
+        public override bool Matches()
+        {
+            return matching.Test(Approximation().DocID());
+        }
+
+        public override float MatchCost()
+        {
+            return 1F;
+        }
+    }
+
+    /// <summary>
+    /// A collector that records every collected doc, whichever collection path delivers it.
+    /// </summary>
+    private static LeafCollector CollectInto(FixedBitSet bitSet)
+    {
+        return new AnonymousLeafCollector23(bitSet);
+    }
+
+    private sealed class AnonymousLeafCollector23(FixedBitSet bitSet) : LeafCollector
+    {
+        public void SetScorer(Scorable scorer)
+        {
+        }
+
+        public void Collect(int doc)
+        {
+            bitSet.Set(doc);
+        }
+
+        public void Collect(DocIdStream stream)
+        {
+            stream.ForEach(bitSet.Set);
+        }
+    }
+
     private class CountingLeafCollector : LeafCollector
     {
         internal int count;

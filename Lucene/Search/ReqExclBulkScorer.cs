@@ -74,9 +74,10 @@ internal sealed class ReqExclBulkScorer : BulkScorer
                 }
                 else if (exclTwoPhase.Matches())
                 {
-                    // upTo is excluded; skip the whole run of consecutive excluded docs at once, like the
-                    // non-two-phase branch above. Clamp to at least upTo+1 to guarantee progress in case a
-                    // TwoPhaseIterator returns a run end that does not move past the current doc.
+                    // upTo is excluded (matches() just confirmed it), so skip the whole run of consecutive
+                    // excluded docs at once, like the non-two-phase branch above. The default
+                    // TwoPhaseIterator#docIDRunEnd() conservatively returns the current doc, so clamp to at
+                    // least upTo+1 to guarantee progress when the run end is not overridden.
                     upTo = Math.Max(upTo + 1, Math.Min(exclTwoPhase.DocIDRunEnd(), max));
                 }
 

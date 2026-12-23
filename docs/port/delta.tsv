@@ -33,7 +33,7 @@ a9eb52b6f89	2026-07-06	core	16	0	ported		Add ASCII fast-path to CharacterUtils.t
 9b6ca1356f5	2026-07-07	core	126	706	ported		Add TwoPhaseIterator.applyMask() method (#16362)
 c4e4e9b1cf8	2026-07-07	core	6	85	ported		Order two-phase iterators in DenseConjunctionBulkScorer by matchCost (#16370)
 4856c11d1c0	2026-07-07	core	5	12	ported		Fix inconsistent null handling between array and single object version RAM estimation (#16296)
-6f3c1d7ad69	2026-07-08	core	20	75	todo		Revert TwoPhaseIterator#docIDRunEnd default to approximation().docID()
+6f3c1d7ad69	2026-07-08	core	20	75	ported		Revert TwoPhaseIterator#docIDRunEnd default to approximation().docID()
 3afffeef5a8	2026-07-08	core	134	99	todo		Introduce CachingCollectorManager to parallelize search when using CachingCollector (#16247)
 6f015432d9c	2026-07-08	core	0	30	todo		LUCENE-14611: Reduce memory pressure in TestTermInSetQuery.testDuel (#16300)
 4b982fffe24	2026-07-09	core	107	93	todo		Add detail to KNN no-match explanations (#16271)
