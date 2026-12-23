@@ -462,7 +462,7 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
                 }
 
                 // We never use the bit set encoding when it requires more than (sizeof(int) * 8)=32 bits per
-                // value. So the bit set cannot have more than BLOCK_SIZE * (sizeof(int) * 8) / (sizeof(long) * 8) = 64
+                // value. So the bit set cannot have more than BLOCK_SIZE * (sizeof(int) * 8) / (sizeof(long) * 8) = 128
                 // longs, which fits on a byte.
                 if (!(numBitSetLongs <= BLOCK_SIZE / 2))
                     throw new InvalidOperationException("numBitSetLongs<=BLOCK_SIZE/2");
