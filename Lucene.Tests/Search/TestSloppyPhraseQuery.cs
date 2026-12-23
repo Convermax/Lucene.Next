@@ -181,7 +181,7 @@ public class TestSloppyPhraseQuery : LuceneTestCase
 
     private static PhraseQuery MakePhraseQuery(string terms)
     {
-        string[] t = terms.Split(" +");
+        string[] t = terms.SplitRegex(" +");
         return new PhraseQuery("f", t);
     }
 

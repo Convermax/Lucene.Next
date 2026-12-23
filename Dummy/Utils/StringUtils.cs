@@ -38,7 +38,13 @@ public static class StringUtils
     public static string[] SplitRegex(this string str, string val)
     {
         var regex = new Regex(val);
-        return regex.Split(str);
+        if (!regex.IsMatch(str))
+            return [str];
+        var parts = regex.Split(str);
+        int end = parts.Length;
+        while (end > 0 && parts[end - 1].Length == 0)
+            end--;
+        return end == parts.Length ? parts : parts[..end];
     }
 
     public static void AppendFromTo(this StringBuilder sb, string val, int start, int end)

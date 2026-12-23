@@ -91,7 +91,7 @@ public class TestDuelingCodecs : LuceneTestCase
             Lucene.Document.Document document = lineFileDocs.NextDoc();
             // grab the title and add some SortedSet instances for fun
             string title = document["titleTokenized"];
-            string[] split = title.Split("\\s+");
+            string[] split = title.SplitRegex("\\s+");
             document.RemoveFields("sortedset");
             foreach (string trash in split)
             {

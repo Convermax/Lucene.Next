@@ -256,7 +256,7 @@ public class TestPerformance : LuceneTestCase
                 string line = reader.ReadLine();
                 if (line == null)
                     break;
-                foreach (string token in line.Split("[^\\p{IsLetter}" + Regex.Escape(dictionary.wordChars) + "]+"))
+                foreach (string token in line.SplitRegex("[^\\p{IsLetter}" + Regex.Escape(dictionary.wordChars) + "]+"))
                 {
                     string word = StripPunctuation(token);
                     if (word != null)

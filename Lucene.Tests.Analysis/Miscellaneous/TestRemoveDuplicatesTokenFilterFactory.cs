@@ -35,7 +35,7 @@ public class TestRemoveDuplicatesTokenFilterFactory : BaseTokenStreamFactoryTest
     {
         TokenStream stream = new CannedTokenStream(tokens);
         stream = TokenFilterFactory("RemoveDuplicates").Create(stream);
-        AssertTokenStreamContents(stream, expected.Split("\\s"));
+        AssertTokenStreamContents(stream, expected.SplitRegex("\\s"));
     }
 
     public virtual void TestSimpleDups()

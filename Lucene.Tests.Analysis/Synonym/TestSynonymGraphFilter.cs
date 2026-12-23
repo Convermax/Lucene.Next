@@ -874,9 +874,9 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
         }
 
         CharsRefBuilder inputCharsRef = new CharsRefBuilder();
-        SynonymMap.Builder.Join(input.Split(" +"), inputCharsRef);
+        SynonymMap.Builder.Join(input.SplitRegex(" +"), inputCharsRef);
         CharsRefBuilder outputCharsRef = new CharsRefBuilder();
-        SynonymMap.Builder.Join(output.Split(" +"), outputCharsRef);
+        SynonymMap.Builder.Join(output.SplitRegex(" +"), outputCharsRef);
         b.Add(inputCharsRef.Get(), outputCharsRef.Get(), keepOrig);
     }
 
@@ -1153,7 +1153,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
     /// </summary>
     private Lucene.Util.Automaton.Automaton SlowSynFilter(string doc, IList<OneSyn> syns, bool flatten)
     {
-        string[] tokens = doc.Split(" +");
+        string[] tokens = doc.SplitRegex(" +");
         if (VERBOSE)
         {
             DummySystem.@out.Println("  doc has " + tokens.Length + " tokens");

@@ -99,7 +99,7 @@ public class TestAllDictionaries : LuceneTestCase
                         string line = baos.ToString(StandardCharsets.ISO_8859_1);
                         if (!line.IsBlank())
                         {
-                            string firstWord = line.Split("\\s")[0];
+                            string firstWord = line.SplitRegex("\\s")[0];
                             switch (firstWord)
                             {
                                 case "SET":

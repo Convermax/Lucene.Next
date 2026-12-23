@@ -385,7 +385,7 @@ public class TestSpans : LuceneTestCase
 
     private int SpanCount(string include, int slop, string exclude, int pre, int post)
     {
-        string[] includeTerms = include.Split(" +");
+        string[] includeTerms = include.SplitRegex(" +");
         SpanQuery iq = includeTerms.Length == 1 ? SpanTermQuery(field, include) : SpanNearOrderedQuery(field, slop, includeTerms);
         SpanQuery eq = SpanTermQuery(field, exclude);
         SpanQuery snq = SpanNotQuery(iq, eq, pre, post);

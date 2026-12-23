@@ -45,7 +45,7 @@ public class TestRemoveDuplicatesTokenFilter : BaseTokenStreamTestCase
     {
         IEnumerator<Token> toks = DummyArrays.AsList(tokens).GetEnumerator();
         TokenStream ts = new RemoveDuplicatesTokenFilter((new AnonymousTokenStream(toks)));
-        AssertTokenStreamContents(ts, expected.Split("\\s"));
+        AssertTokenStreamContents(ts, expected.SplitRegex("\\s"));
     }
 
     private sealed class AnonymousTokenStream : TokenStream

@@ -32,7 +32,7 @@ internal class CheckCompoundPattern
     internal CheckCompoundPattern(string unparsed, Dictionary.FlagParsingStrategy strategy, Dictionary dictionary)
     {
         this.dictionary = dictionary;
-        string[] parts = unparsed.Split("\\s+");
+        string[] parts = unparsed.SplitRegex("\\s+");
         if (parts.Length < 3)
         {
             throw new ArgumentException("Invalid pattern: " + unparsed);

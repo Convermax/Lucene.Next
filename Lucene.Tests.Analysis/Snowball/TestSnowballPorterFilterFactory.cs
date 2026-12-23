@@ -32,7 +32,7 @@ public class TestSnowballPorterFilterFactory : BaseTokenStreamFactoryTestCase
     {
         string text = "The fledgling banks were counting on a big boom in banking";
         EnglishStemmer stemmer = new EnglishStemmer();
-        string[] test = text.Split("\\s");
+        string[] test = text.SplitRegex("\\s");
         string[] gold = new string[test.Length];
         for (int i = 0; i < test.Length; i++)
         {
