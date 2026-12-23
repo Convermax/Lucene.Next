@@ -62,4 +62,58 @@ internal sealed class PanamaDocValuesRangeSupport : DocValuesRangeSupport
             }
         }
     }
+
+    public void SortedNumericRangeIntoBitSet(Lucene.Util.LongValues values, int fromDoc, int toDoc, int cardinality, long minValue, long maxValue, FixedBitSet bitSet, int offset)
+    {
+        if (!(cardinality > 0))
+            throw new InvalidOperationException("cardinality must be positive: " + cardinality);
+        int vectorLen = LONG_SPECIES.Length;
+        int docsPerVector = vectorLen / cardinality;
+        if (docsPerVector == 0 || vectorLen % cardinality != 0)
+        {
+            DefaultDocValuesRangeSupport.INSTANCE.SortedNumericRangeIntoBitSet(values, fromDoc, toDoc, cardinality, minValue, maxValue, bitSet, offset);
+            return;
+        }
+
+        long[] scratch = new long[vectorLen];
+        int vectorDocEnd = fromDoc + (toDoc - fromDoc) / docsPerVector * docsPerVector;
+        int doc = fromDoc;
+        for (; doc < vectorDocEnd; doc += docsPerVector)
+        {
+            long valueOffset = (long)(doc) * cardinality;
+            for (int lane = 0; lane < vectorLen; lane++)
+            {
+                scratch[lane] = values[valueOffset + lane];
+            }
+
+            LongVector vector = LongVector.FromArray(LONG_SPECIES, scratch, 0);
+            // Flat range check on all lanes. Equivalent to the scalar early-break on sorted values:
+            // a value outside [min,max] that is >= min must be > max, so its lane stays unset, and
+            // collapseToDocMask OR-reduces lanes per doc to match "any value in range" semantics.
+            VectorMask<long> inRange = vector.Compare(VectorOperators.GE, minValue).And(vector.Compare(VectorOperators.LE, maxValue));
+            long docMask = CollapseToDocMask(inRange.ToLong(), cardinality, docsPerVector);
+            if (docMask != 0)
+            {
+                bitSet.OrMask(doc - offset, docMask, docsPerVector);
+            }
+        }
+
+        DefaultDocValuesRangeSupport.INSTANCE.SortedNumericRangeIntoBitSet(values, doc, toDoc, cardinality, minValue, maxValue, bitSet, offset);
+    }
+
+    private static long CollapseToDocMask(long valueMask, int cardinality, int docsPerVector)
+    {
+        long valueMaskPerDoc = (1L << cardinality) - 1L;
+        long docMask = 0L;
+        for (int d = 0; d < docsPerVector; d++)
+        {
+            long perDoc = (valueMask >>> (d * cardinality)) & valueMaskPerDoc;
+            if (perDoc != 0)
+            {
+                docMask |= 1L << d;
+            }
+        }
+
+        return docMask;
+    }
 }

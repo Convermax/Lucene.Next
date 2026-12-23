@@ -526,27 +526,6 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         return (int)(cardinality);
     }
 
-    private static void SortedNumericScalarRangeIntoBitSet(Lucene.Util.LongValues values, int fromDoc, int toDoc, int cardinality, long minValue, long maxValue, FixedBitSet bitSet, int offset)
-    {
-        for (int doc = fromDoc; doc < toDoc; doc++)
-        {
-            long valueOffset = (long)(doc) * cardinality;
-            for (int i = 0; i < cardinality; i++)
-            {
-                long value = values[valueOffset + i];
-                if (value >= minValue)
-                {
-                    if (value <= maxValue)
-                    {
-                        bitSet.Set(doc - offset);
-                    }
-
-                    break;
-                }
-            }
-        }
-    }
-
     private static bool SortedNumericMatchesRange(Lucene.Util.LongValues values, long start, long end, long minValue, long maxValue)
     {
         for (long valueOffset = start; valueOffset < end; valueOffset++)
@@ -2375,7 +2354,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             int cardinality = denseFixedCardinality;
             if (cardinality > 1)
             {
-                SortedNumericScalarRangeIntoBitSet(values, fromDoc, endDoc, cardinality, minValue, maxValue, bitSet, offset);
+                DOC_VALUES_RANGE_SUPPORT.SortedNumericRangeIntoBitSet(values, fromDoc, endDoc, cardinality, minValue, maxValue, bitSet, offset);
                 return;
             }
 

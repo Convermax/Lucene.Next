@@ -35,4 +35,33 @@ public interface DocValuesRangeSupport
     /// <param name = "bitSet">the bitset to fill</param>
     /// <param name = "offset">subtracted from each doc ID before setting the bit</param>
     void RangeIntoBitSet(Lucene.Util.LongValues values, int fromDoc, int toDoc, long minValue, long maxValue, FixedBitSet bitSet, int offset);
+
+    /// <summary>
+    /// Fills {@code bitSet} with docs in {@code [fromDoc, toDoc)} whose sorted numeric values contain
+    /// at least one value in {@code [minValue, maxValue]}.
+    /// 
+    /// <p>This method only supports <b>fixed-cardinality</b> fields where every document has exactly
+    /// {@code cardinality} values stored contiguously starting at index {@code doc * cardinality}.
+    /// </summary>
+    /// <param name = "cardinality">number of values per document (must be &gt; 0)</param>
+    void SortedNumericRangeIntoBitSet(Lucene.Util.LongValues values, int fromDoc, int toDoc, int cardinality, long minValue, long maxValue, FixedBitSet bitSet, int offset)
+    {
+        for (int doc = fromDoc; doc < toDoc; doc++)
+        {
+            long valueOffset = (long)(doc) * cardinality;
+            for (int i = 0; i < cardinality; i++)
+            {
+                long value = values[valueOffset + i];
+                if (value >= minValue)
+                {
+                    if (value <= maxValue)
+                    {
+                        bitSet.Set(doc - offset);
+                    }
+
+                    break;
+                }
+            }
+        }
+    }
 }

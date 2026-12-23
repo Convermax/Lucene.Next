@@ -736,6 +736,19 @@ public class TestSkipBlockRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
 
     private void DoTestSortedNumericRangeIntoBitSet(bool dense, bool fixedCardinality)
     {
+        DoTestSortedNumericRangeIntoBitSet(dense, fixedCardinality, 4);
+    }
+
+    public virtual void TestSortedNumericRangeIntoBitSetVaryingCardinality()
+    {
+        foreach (int cardinality in new int[] { 2, 3, 4, 5, 7, 8 })
+        {
+            DoTestSortedNumericRangeIntoBitSet(true, true, cardinality);
+        }
+    }
+
+    private void DoTestSortedNumericRangeIntoBitSet(bool dense, bool fixedCardinality, int fixedCardinalityValue)
+    {
         int numDocs = 4096 * 2;
         using (Lucene.Store.Directory dir = NewDirectory())
         {
@@ -747,7 +760,7 @@ public class TestSkipBlockRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
                     Lucene.Document.Document doc = new Lucene.Document.Document();
                     if (dense || docID % 3 != 0)
                     {
-                        int valueCount = fixedCardinality ? 4 : 1 + (docID & 3);
+                        int valueCount = fixedCardinality ? fixedCardinalityValue : 1 + (docID & 3);
                         long firstValue = (docID * 13L) % 100;
                         for (int i = 0; i < valueCount; i++)
                         {
