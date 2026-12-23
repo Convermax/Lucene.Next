@@ -118,6 +118,12 @@ public class Stream<T>:IDisposable
 
     public Stream<T> Sorted()
     {
+        if (typeof(T) == typeof(string))
+            return new Stream<T>((IEnumerable<T>)(object)((IEnumerable<string>)(object)enumerable).Order(StringComparer.Ordinal));
+        if (typeof(T) == typeof(double))
+            return new Stream<T>((IEnumerable<T>)(object)((IEnumerable<double>)(object)enumerable).Order(Comparer<double>.Create(DoubleUtils.Compare)));
+        if (typeof(T) == typeof(float))
+            return new Stream<T>((IEnumerable<T>)(object)((IEnumerable<float>)(object)enumerable).Order(Comparer<float>.Create(FloatUtils.Compare)));
         return new Stream<T>(enumerable.Order());
     }
 
