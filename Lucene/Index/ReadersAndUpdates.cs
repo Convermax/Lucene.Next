@@ -24,6 +24,7 @@ using Xunit;
 using Xunit.Abstractions;
 using static Lucene.Index.ReadersAndUpdates;
 using Lucene.Document;
+using Lucene.Search;
 
 namespace Lucene.Index;
 internal sealed class ReadersAndUpdates
@@ -436,7 +437,9 @@ internal sealed class ReadersAndUpdates
                             SegmentReadState srs = new SegmentReadState(info.info.dir, info.info, new FieldInfos(new FieldInfo[] { fiGen }), IOContext.DEFAULT, LongUtils.ToString(gen, Character.MaxRadix));
                             DocValuesProducer p = dvFormat.FieldsProducer(srs);
                             deltaProducers.Add(p);
-                            deltaCoverage += type == DocValuesType.BINARY ? p.GetBinary(fieldInfo).Cost() : p.GetNumeric(fieldInfo).Cost();
+                            // Count docs-with-value by iteration: cost() is only an estimate (SimpleText reports
+                            // maxDoc for sparse columns) and deltas are small by construction.
+                            deltaCoverage += DocsWithValueCount(type == DocValuesType.BINARY ? p.GetBinary(fieldInfo) : p.GetNumeric(fieldInfo));
                         }
                     }
                     catch (Exception t)
@@ -697,6 +700,20 @@ internal sealed class ReadersAndUpdates
             // Merge sort of the original doc values with updated doc values:
             return new AnonymousNumericDocValues(mergedDocValues);
         }
+    }
+
+    /// <summary>
+    /// Exact number of docs with a value; the iterator is consumed.
+    /// </summary>
+    private static long DocsWithValueCount(DocIdSetIterator it)
+    {
+        long count = 0;
+        while (it.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
+        {
+            count++;
+        }
+
+        return count;
     }
 
     /// <summary>
