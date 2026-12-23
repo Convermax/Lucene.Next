@@ -43,6 +43,7 @@ public static class TypeUtils
     {
         return type.GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly);
     }
+    // Only TokenStream asks, before it checks that token streams are final. The port seals neither them nor IncrementToken.
     public static bool DesiredAssertionStatus(this Type type)
     {
         return false;

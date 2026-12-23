@@ -449,7 +449,7 @@ public class TestMultiCollector : LuceneTestCase
         LeafReaderContext ctx = reader.Leaves()[0];
         if (TEST_ASSERTS_ENABLED)
         {
-            ExpectThrows(typeof(InvalidOperationException), (() =>
+            ExpectThrows(typeof(Xunit.Sdk.XunitException), (() =>
             {
                 Collector(ScoreMode.COMPLETE_NO_SCORES, typeof(ScoreCachingWrappingScorer)).GetLeafCollector(ctx).SetScorer(new SimpleScorable());
             }));

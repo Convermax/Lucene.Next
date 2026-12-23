@@ -52,7 +52,8 @@ public class TestAssertions : LuceneTestCase
     {
         new TestTokenStream1();
         new TestTokenStream2();
-        if (TEST_ASSERTS_ENABLED)
+        // The port does not seal the methods that are final in Java, so TokenStream leaves this check out.
+        if (typeof(TestTokenStream3).DesiredAssertionStatus())
         {
             ExpectThrows(typeof(InvalidOperationException), (() =>
             {

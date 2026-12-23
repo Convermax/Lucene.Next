@@ -160,7 +160,8 @@ public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
     /// True if {@code tests.asserts} is enabled (either explicitly via the build option or, if not
     /// present, by the default assertion status on this class).
     /// </summary>
-    public static readonly bool TEST_ASSERTS_ENABLED = DummySystem.SystemPropertyAsBoolean("tests.asserts", typeof(LuceneTestCase).DesiredAssertionStatus());
+    // The asserts of the port are always on: they throw InvalidOperationException in every configuration.
+    public static readonly bool TEST_ASSERTS_ENABLED = true;
     /// <summary>
     /// The default (embedded resource) lines file.
     /// </summary>

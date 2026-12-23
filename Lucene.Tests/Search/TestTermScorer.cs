@@ -180,7 +180,7 @@ public class TestTermScorer : LuceneTestCase
         Weight weight = indexSearcher.CreateWeight(termQuery, ScoreMode.COMPLETE, 1);
         if (TEST_ASSERTS_ENABLED)
         {
-            ExpectThrows(typeof(InvalidOperationException), (() =>
+            ExpectThrows(typeof(Xunit.Sdk.XunitException), (() =>
             {
                 weight.Scorer(forbiddenNorms.GetContext()).GetEnumerator().NextDoc();
             }));

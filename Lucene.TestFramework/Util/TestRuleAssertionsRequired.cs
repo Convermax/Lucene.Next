@@ -45,7 +45,8 @@ public class TestRuleAssertionsRequired : TestRule
     // Make sure -ea matches -Dtests.asserts, to catch accidental mis-use:
     internal static void CheckAssertionStatus()
     {
-        var assertsEnabled = typeof(LuceneTestCase).DesiredAssertionStatus();
+        // The port has no -ea: its asserts are always on.
+        var assertsEnabled = true;
         if (assertsEnabled != LuceneTestCase.TEST_ASSERTS_ENABLED)
         {
             string msg = "Assertions mismatch: ";
