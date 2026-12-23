@@ -1024,6 +1024,11 @@ public partial class FSTCompiler<T>: FSTCompiler
             ramBytesUsed += accountable.RamBytesUsed();
         }
 
+        if (suffixDedupCache != null)
+        {
+            ramBytesUsed += suffixDedupCache.RamBytesUsed();
+        }
+
         return ramBytesUsed;
     }
 

@@ -22,9 +22,11 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Util.Fst;
-internal sealed class FSTSuffixNodeCache<T>
+internal sealed class FSTSuffixNodeCache<T> : Accountable
     where T:class
 {
+    private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(FSTSuffixNodeCache<T>));
+
     // primary table -- we add nodes into this until it reaches the requested tableSizeLimit/2, then
     // we move it to fallback
     private PagedGrowableHash primaryTable;
@@ -212,10 +214,21 @@ internal sealed class FSTSuffixNodeCache<T>
         return h;
     }
 
+    public long RamBytesUsed()
+    {
+        long ramBytesUsed = BASE_RAM_BYTES + primaryTable.RamBytesUsed();
+        if (fallbackTable != null)
+        {
+            ramBytesUsed += fallbackTable.RamBytesUsed();
+        }
+
+        return ramBytesUsed;
+    }
+
     /// <summary>
     /// Inner class because it needs access to hash function and FST bytes.
     /// </summary>
-    internal class PagedGrowableHash
+    internal class PagedGrowableHash : Accountable
     {
         // storing the FST node address where the position is the masked hash of the node arcs
         internal PagedGrowableWriter fstNodeAddress;
@@ -491,6 +504,11 @@ internal sealed class FSTSuffixNodeCache<T>
             long localAddress = copiedNodeAddress[hashSlot];
             bytesReader.SetPosDelta(nodeAddress - localAddress);
             return bytesReader;
+        }
+
+        public virtual long RamBytesUsed()
+        {
+            return copiedNodes.RamBytesUsed() + fstNodeAddress.RamBytesUsed() + copiedNodeAddress.RamBytesUsed();
         }
 
         private readonly FSTSuffixNodeCache<T> pclass;
