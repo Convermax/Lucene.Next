@@ -174,7 +174,10 @@ public abstract class AcceptDocs
         {
             if (acceptBitSet == null)
             {
-                acceptBitSet = Objects.RequireNonNull(CreateBitSet(GetEnumerator(), liveDocs, maxDoc));
+                // Pass the raw iterator: #createBitSet applies liveDocs itself, and filtering upfront
+                // would hide DocIdSetIterator#intoBitSet behind a wrapper that has no bulk implementation.
+                DocIdSetIterator iterator = Objects.RequireNonNull(iteratorSupplier());
+                acceptBitSet = Objects.RequireNonNull(CreateBitSet(iterator, liveDocs, maxDoc));
                 cardinality = acceptBitSet.Cardinality();
             }
         }
