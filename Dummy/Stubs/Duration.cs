@@ -1,4 +1,4 @@
-namespace System;
+namespace J2N;
 
 public class Duration
 {
@@ -45,6 +45,6 @@ public class Duration
 
     public override string ToString()
     {
-        return "PT" + (seconds + nanos / (decimal)NanosPerSecond).ToString("0.#########", Globalization.CultureInfo.InvariantCulture) + "S";
+        return "PT" + (seconds + nanos / (decimal)NanosPerSecond).ToString("0.#########", System.Globalization.CultureInfo.InvariantCulture) + "S";
     }
 }

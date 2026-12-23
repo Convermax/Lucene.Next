@@ -1,4 +1,4 @@
-namespace System;
+namespace J2N;
 public class RecursiveAction
 {
     public static int GetSurplusQueuedTaskCount() => 0;
@@ -7,11 +7,11 @@ public class RecursiveAction
     {
         try
         {
-            Threading.Tasks.Parallel.Invoke(first, second);
+            System.Threading.Tasks.Parallel.Invoke(first, second);
         }
         catch (AggregateException e)
         {
-            Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(e.InnerExceptions[0]);
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(e.InnerExceptions[0]);
         }
     }
 }

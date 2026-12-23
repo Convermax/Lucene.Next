@@ -1,6 +1,6 @@
 using J2N;
 
-namespace System;
+namespace J2N;
 
 public class ScheduledThreadPoolExecutor
 {
@@ -17,7 +17,7 @@ public class ScheduledThreadPoolExecutor
     }
 
     // As in Java, a command that throws ends its own schedule; the returned task carries the exception.
-    public Threading.Tasks.Task ScheduleWithFixedDelay(Action command, long initialDelay, long delay, TimeUnit unit)
+    public System.Threading.Tasks.Task ScheduleWithFixedDelay(Action command, long initialDelay, long delay, TimeUnit unit)
     {
         ArgumentNullException.ThrowIfNull(command);
         ArgumentNullException.ThrowIfNull(unit);
@@ -26,7 +26,7 @@ public class ScheduledThreadPoolExecutor
         if (shutdown.IsCancellationRequested)
             throw new RejectedExecutionException("Already shutdown");
 
-        return Threading.Tasks.Task.Factory.StartNew(() =>
+        return System.Threading.Tasks.Task.Factory.StartNew(() =>
         {
             var wait = unit.ToNanos(initialDelay);
             while (!AwaitShutdown(wait))
@@ -34,7 +34,7 @@ public class ScheduledThreadPoolExecutor
                 command();
                 wait = unit.ToNanos(delay);
             }
-        }, CancellationToken.None, Threading.Tasks.TaskCreationOptions.LongRunning, Threading.Tasks.TaskScheduler.Default);
+        }, CancellationToken.None, System.Threading.Tasks.TaskCreationOptions.LongRunning, System.Threading.Tasks.TaskScheduler.Default);
     }
 
     private bool AwaitShutdown(long nanos)
