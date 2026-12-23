@@ -152,9 +152,14 @@ public class ThreadPoolExecutor : ExecutorService
             while (task is not null || (task = GetTask()) is not null)
             {
                 bool shouldInterrupt;
-                lock (sync)
+                EnterAsWorker();
+                try
                 {
                     shouldInterrupt = stop;
+                }
+                finally
+                {
+                    Monitor.Exit(sync);
                 }
                 if (shouldInterrupt && !self.IsInterrupted)
                     self.Interrupt();
@@ -179,7 +184,8 @@ public class ThreadPoolExecutor : ExecutorService
     {
         long waitStart = 0;
         bool waiting = false;
-        lock (sync)
+        EnterAsWorker();
+        try
         {
             while (true)
             {
@@ -214,6 +220,7 @@ public class ThreadPoolExecutor : ExecutorService
                     }
                     catch (ThreadInterruptedException)
                     {
+                        EnterAsWorker();
                         waiting = false;
                     }
                     finally
@@ -231,6 +238,7 @@ public class ThreadPoolExecutor : ExecutorService
                     }
                     catch (ThreadInterruptedException)
                     {
+                        EnterAsWorker();
                     }
                     finally
                     {
@@ -239,12 +247,17 @@ public class ThreadPoolExecutor : ExecutorService
                 }
             }
         }
+        finally
+        {
+            Monitor.Exit(sync);
+        }
     }
 
     private void ProcessWorkerExit(ThreadWrapper self, bool completedAbruptly)
     {
         ThreadWrapper? replacement = null;
-        lock (sync)
+        EnterAsWorker();
+        try
         {
             workers.Remove(self);
             if (!stop && workers.Count < maximumPoolSize)
@@ -257,8 +270,29 @@ public class ThreadPoolExecutor : ExecutorService
             if (shutdown && workers.Count == 0)
                 Monitor.PulseAll(sync);
         }
+        finally
+        {
+            Monitor.Exit(sync);
+        }
 
         StartWorker(replacement);
+    }
+
+    // Java's workers take the lock with ReentrantLock.lock(), which an interrupt does not disturb. Out of a lock statement it is
+    // thrown, and the worker would end without signing off. An interrupt that arrives here is too late for its task and is dropped.
+    // After an interrupted Monitor.Wait the lock should be ours again, but .NET 11 does not always see to that.
+    private void EnterAsWorker()
+    {
+        while (!Monitor.IsEntered(sync))
+        {
+            try
+            {
+                Monitor.Enter(sync);
+            }
+            catch (ThreadInterruptedException)
+            {
+            }
+        }
     }
 
     public override void Shutdown()
