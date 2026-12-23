@@ -77,6 +77,11 @@ internal sealed class SingletonSortedNumericDocValues : SortedNumericDocValues
         return @in.DocIDRunEnd();
     }
 
+    public override void RangeIntoBitSet(int fromDoc, int toDoc, long minValue, long maxValue, FixedBitSet bitSet, int offset)
+    {
+        @in.RangeIntoBitSet(fromDoc, toDoc, minValue, maxValue, bitSet, offset);
+    }
+
     public override long Cost()
     {
         return @in.Cost();

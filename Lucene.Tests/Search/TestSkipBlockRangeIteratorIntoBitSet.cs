@@ -806,6 +806,63 @@ public class TestSkipBlockRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
         }
     }
 
+    public virtual void TestSingletonDelegatesRangeIntoBitSet()
+    {
+        int maxDoc = 100;
+        bool[] delegated = new[]
+        {
+            false
+        };
+        NumericDocValues spy = new AnonymousNumericDocValues(maxDoc, delegated);
+        SortedNumericDocValues singleton = Lucene.Index.DocValues.Singleton(spy);
+        FixedBitSet bitSet = new FixedBitSet(maxDoc);
+        singleton.RangeIntoBitSet(0, maxDoc, 20, 40, bitSet, 0);
+        AssertTrue("Expected delegation to NumericDocValues.rangeIntoBitSet", delegated[0]);
+        AssertTrue("Expected some bits set", bitSet.Cardinality() > 0);
+    }
+
+    private sealed class AnonymousNumericDocValues(int maxDoc, bool[] delegated) : NumericDocValues
+    {
+        private int doc = -1;
+        public override long LongValue()
+        {
+            return doc;
+        }
+
+        public override bool AdvanceExact(int target)
+        {
+            doc = target;
+            return true;
+        }
+
+        public override int DocID()
+        {
+            return doc;
+        }
+
+        public override int NextDoc()
+        {
+            return ++doc < maxDoc ? doc : NO_MORE_DOCS;
+        }
+
+        public override int Advance(int target)
+        {
+            doc = target;
+            return doc < maxDoc ? doc : NO_MORE_DOCS;
+        }
+
+        public override long Cost()
+        {
+            return maxDoc;
+        }
+
+        public override void RangeIntoBitSet(int fromDoc, int toDoc, long minValue, long maxValue, FixedBitSet bitSet, int offset)
+        {
+            delegated[0] = true;
+            base.RangeIntoBitSet(fromDoc, toDoc, minValue, maxValue, bitSet, offset);
+        }
+    }
+
     private static long[] RangeValues(int numDocs, Func<long, long> valueFunction)
     {
         long[] values = new long[numDocs];
