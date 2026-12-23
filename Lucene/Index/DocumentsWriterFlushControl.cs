@@ -25,7 +25,15 @@ using Lucene.Document;
 namespace Lucene.Index;
 public sealed class DocumentsWriterFlushControl : Accountable, IDisposable
 {
+    /// <summary>
+    /// Hard limit on bytes of buffered deletes/updates held by the global delete queue. The underlying
+    /// byte pools are addressed with 32-bit offsets, so they can never exceed 2048 MB.
+    /// </summary>
+    internal static readonly long DEFAULT_MAX_DELETE_BYTES = 1945L * 1024 * 1024;
+
     private readonly long hardMaxBytesPerDWPT;
+    // visible for testing
+    internal /*volatile*/ long maxDeleteBytes = DEFAULT_MAX_DELETE_BYTES;
     private long activeBytes = 0;
     private /*volatile*/ long flushBytes = 0;
     private volatile int numPending = 0;
@@ -337,6 +345,9 @@ public sealed class DocumentsWriterFlushControl : Accountable, IDisposable
          * not free up enough memory to release the stall lock.
          */
         bool stall = (activeBytes + Interlocked.Read(ref flushBytes)) > limit && activeBytes < limit && !closed;
+        // Deletes cannot be applied during a full flush, so if the buffer fed by the new delete queue
+        // reaches its hard limit we must block indexing until the full flush completes.
+        stall |= fullFlush && !closed && GetDeleteBytesUsed() >= Volatile.Read(ref maxDeleteBytes);
         if (infoStream.IsEnabled("DWFC"))
         {
             if (stall != stallControl.AnyStalledThreads())
@@ -569,6 +580,7 @@ public sealed class DocumentsWriterFlushControl : Accountable, IDisposable
         {
             // pass null this is a global delete no update
             flushPolicy.OnChange(this, null);
+            UpdateStallState();
         }
     }
 
@@ -827,6 +839,7 @@ public sealed class DocumentsWriterFlushControl : Accountable, IDisposable
             finally
             {
                 fullFlushMarkDone = fullFlush = false;
+                UpdateStallState();
             }
         }
     }

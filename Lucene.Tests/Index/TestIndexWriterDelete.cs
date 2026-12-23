@@ -1585,4 +1585,131 @@ public class TestIndexWriterDelete : LuceneTestCase
         w.Dispose();
         dir.Dispose();
     }
+
+    private static Lucene.Document.Document SoftUpdateDoc(Term term)
+    {
+        Lucene.Document.Document doc = new Lucene.Document.Document();
+        doc.Add(new StringField("id", term.Bytes(), Field.Store.NO));
+        return doc;
+    }
+
+    private static Term BigTerm(int len)
+    {
+        byte[] bytes = new byte[len];
+        DummyArrays.Fill(bytes, (byte)'x');
+        return new Term("id", new BytesRef(bytes));
+    }
+
+    /// <summary>
+    /// Buffered soft updates must be applied at a hard limit even with a huge RAM buffer.
+    /// </summary>
+    public virtual void TestSoftUpdateBufferHardLimit()
+    {
+        using (Lucene.Store.Directory dir = NewDirectory())
+        {
+            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetRAMBufferSizeMB(1000).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetSoftDeletesField("soft").SetMergePolicy(NoMergePolicy.INSTANCE);
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+            {
+                long limit = 256 * 1024;
+                Volatile.Write(ref w.docWriter.flushControl.maxDeleteBytes, limit);
+                Term term = BigTerm(1024);
+                Lucene.Document.Document doc = SoftUpdateDoc(term);
+                long max = 0;
+                for (int i = 0; i < 2000; i++)
+                {
+                    w.SoftUpdateDocument(term, doc, new NumericDocValuesField("soft", 1));
+                    max = Math.Max(max, w.docWriter.flushControl.GetDeleteBytesUsed());
+                }
+                // allow slack for the update that crosses the limit and for block granularity
+                AssertTrue("max delete bytes " + max, max < limit + 128 * 1024);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Indexing must stall, not overflow, if deletes hit the hard limit during a full flush.
+    /// </summary>
+    public virtual void TestSoftUpdateBufferHardLimitDuringFullFlush()
+    {
+        CountDownLatch entered = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        AtomicBoolean hold = new AtomicBoolean();
+        CountDownLatch stalled = new CountDownLatch(1);
+        InfoStream stallListener = new AnonymousInfoStream(stalled);
+        using (Lucene.Store.Directory dir = new AnonymousFilterDirectory(hold, entered, release))
+        {
+            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetRAMBufferSizeMB(1000).SetInfoStream(stallListener).SetSoftDeletesField("soft").SetMergePolicy(NoMergePolicy.INSTANCE);
+            Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
+            Term term = BigTerm(1024);
+            Lucene.Document.Document doc = SoftUpdateDoc(term);
+            w.AddDocument(doc);
+            Volatile.Write(ref w.docWriter.flushControl.maxDeleteBytes, 256 * 1024);
+            hold.Set(true);
+            ThreadWrapper flusher = new ThreadWrapper(() =>
+            {
+                w.Flush();
+            }, "held-full-flush");
+            flusher.Start();
+            AssertTrue(entered.Await(30, TimeUnit.SECONDS));
+            AtomicInt32 done = new AtomicInt32();
+            ThreadWrapper indexer = new ThreadWrapper(() =>
+            {
+                for (int i = 0; i < 2000; i++)
+                {
+                    w.SoftUpdateDocument(term, doc, new NumericDocValuesField("soft", 1));
+                    done.IncrementAndGet();
+                }
+            });
+            indexer.Start();
+            AssertTrue("indexing never stalled", stalled.Await(30, TimeUnit.SECONDS));
+            AssertTrue(done.Get() < 2000);
+            AssertTrue(w.docWriter.flushControl.GetDeleteBytesUsed() < 512 * 1024);
+            release.CountDown();
+            flusher.Join();
+            indexer.Join();
+            AssertEquals(2000, done.Get());
+            w.Rollback();
+        }
+    }
+
+    private sealed class AnonymousInfoStream(CountDownLatch stalled) : InfoStream
+    {
+        public override void Message(string component, string message)
+        {
+            if (message.Contains("now stalling flushes"))
+            {
+                stalled.CountDown();
+            }
+        }
+
+        public override bool IsEnabled(string component)
+        {
+            return "DWFC".Equals(component);
+        }
+
+        public override void Dispose()
+        {
+        }
+    }
+
+    private sealed class AnonymousFilterDirectory(AtomicBoolean hold, CountDownLatch entered, CountDownLatch release) : FilterDirectory(NewDirectory())
+    {
+        public override Lucene.Store.IndexOutput CreateOutput(string name, IOContext context)
+        {
+            if (Thread.CurrentThread.GetName().Equals("held-full-flush") && hold.CompareAndSet(true, false))
+            {
+                entered.CountDown();
+                try
+                {
+                    release.Await();
+                }
+                catch (System.Threading.ThreadInterruptedException e)
+                {
+                    throw new Exception(e.Message, e);
+                }
+            }
+
+            return base.CreateOutput(name, context);
+        }
+    }
 }

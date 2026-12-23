@@ -25,9 +25,10 @@ public static class ThreadingUtils
         //TODO: find a way to check
         return @lock.IsWriteLockHeld;
     }
+    // A thread of Java always has a name.
     public static string GetName(this Thread th)
     {
-        return th.Name;
+        return th.Name ?? "Thread-" + th.ManagedThreadId;
     }
     // .NET has no thread groups; ThreadWrapper ignores the one it is given.
     public static ThreadGroup? GetThreadGroup(this Thread th)

@@ -102,7 +102,7 @@ public class ThreadWrapper:IComparable<Thread>, IDisposable
 
     public string GetName()
     {
-        return thread.Name;
+        return ThreadingUtils.GetName(thread);
     }
     public void SetName(string name)
     {

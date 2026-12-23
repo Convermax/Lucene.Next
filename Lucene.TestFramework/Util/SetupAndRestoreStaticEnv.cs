@@ -83,7 +83,7 @@ public sealed class SetupAndRestoreStaticEnv : BeforeAfterCallback
             }
 
             string name;
-            if (Thread.CurrentThread.GetName() is null)
+            if (Thread.CurrentThread.Name is null)
             {
                 name = "<no name>";
             } 

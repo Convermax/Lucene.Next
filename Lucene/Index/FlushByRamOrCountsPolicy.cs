@@ -24,6 +24,13 @@ internal class FlushByRamOrCountsPolicy : FlushPolicy
 {
     public override void OnChange(DocumentsWriterFlushControl control, DocumentsWriterPerThread perThread)
     {
+        // Buffered deletes are addressed with 32-bit offsets, so always apply them when they reach
+        // the maximum configured byte size to avoid overflows
+        if (control.GetDeleteBytesUsed() >= Volatile.Read(ref control.maxDeleteBytes))
+        {
+            FlushDeletes(control);
+        }
+
         if (perThread != null && FlushOnDocCount() && perThread.GetNumDocsInRAM() >= indexWriterConfig.GetMaxBufferedDocs())
         {
             // Flush this state by num docs
