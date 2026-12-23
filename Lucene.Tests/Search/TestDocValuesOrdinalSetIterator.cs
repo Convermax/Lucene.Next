@@ -1,5 +1,8 @@
 using Lucene.Index;
 using Lucene.Util;
+using Lucene.Codecs.Lucene104;
+using Lucene.Document;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -167,15 +170,15 @@ public class TestDocValuesOrdinalSetIterator : BaseDocValuesSkipperTests
     // SortedDocValues (single-valued ordinals with a set)
     // ==========================================================================
     /// <summary>
-    /// Single ordinal per doc. Uses ordinal 14 (in the set) for the in-range region, and ordinal 15
-    /// (in the gap) for the mixed region's case 2.
+    /// Single ordinal per doc. The in-range region alternates between a set member and a gap.
     /// </summary>
     private static int SingleOrdinal(int doc)
     {
         int d = doc % 1024;
         if (d < 128)
         {
-            return 14;
+            // 14 and 15 (GAP_ORD) are in range, but 15 is not in the matching ordinal set
+            return (doc & 1) == 0 ? 14 : (int)GAP_ORD;
         }
         else if (d < 256)
         {
@@ -189,7 +192,9 @@ public class TestDocValuesOrdinalSetIterator : BaseDocValuesSkipperTests
         {
             return ((d / 2) % 3) switch
             {
-                0 => (int)((QUERY_MIN - 1)),
+                // Include values in the ord set, values outside the range, and values in the range but not
+                // in the ord set.
+                0 => (int)QUERY_MAX,
                 1 => (int)((QUERY_MAX + 1)),
                 2 => (int)(GAP_ORD),
                 _ => throw new InvalidOperationException()};
@@ -411,33 +416,45 @@ public class TestDocValuesOrdinalSetIterator : BaseDocValuesSkipperTests
         // inside the false range (11) to make sure it is rejected.
         approx.Advance(0);
         AssertFalse(iter.Matches());
-        // The key signal: docIDRunEnd must collapse to doc+1 because the set is not contiguous and
-        // every doc still needs per-doc predicate confirmation.
-        AssertEquals(1, iter.DocIDRunEnd());
+        // No match: docIDRunEnd returns docID to signal an empty run.
+        AssertEquals(0, iter.DocIDRunEnd());
     }
 
-    public virtual void TestSortedDocValuesDocIdRunEndAlwaysDocPlusOne()
+    public virtual void TestSortedDocValuesDocIdRunEnd()
     {
         DocValuesRangeIterator iter = CreateSortedDocValuesIterator(true);
         SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
-        // Even in a YES block, docIdRunEnd returns doc+1 because ordinal sets
-        // may have gaps that the block-level check cannot detect.
+        // YES block, match: docIDRunEnd returns docID to signal an empty run.
         approx.Advance(0);
         AssertEquals(SkipBlockRangeIterator.Match.YES, approx.GetMatch());
+        AssertTrue(iter.Matches());
+        AssertEquals(0, iter.DocIDRunEnd());
+
+        // YES block, no match: docIDRunEnd returns docID to signal an empty run.
+        approx.Advance(1);
+        AssertEquals(SkipBlockRangeIterator.Match.YES, approx.GetMatch());
+        AssertFalse(iter.Matches());
         AssertEquals(1, iter.DocIDRunEnd());
-        approx.Advance(64);
-        AssertEquals(65, iter.DocIDRunEnd());
-        // MAYBE block: same behavior as forOrdinalRange
+        // MAYBE block, no match: docIDRunEnd returns docID to signal an empty run.
         approx.Advance(512);
         AssertEquals(SkipBlockRangeIterator.Match.MAYBE, approx.GetMatch());
-        AssertEquals(513, iter.DocIDRunEnd());
-        // YES block in second repetition (dense up to DENSE_END=1088): also doc+1
-        approx.Advance(1024);
-        AssertEquals(SkipBlockRangeIterator.Match.YES, approx.GetMatch());
-        AssertEquals(1025, iter.DocIDRunEnd());
-        // YES_IF_PRESENT block: also doc+1
+        AssertFalse(iter.Matches());
+        AssertEquals(512, iter.DocIDRunEnd());
+        // MAYBE block, match: docIDRunEnd returns docID to signal an empty run.
+        approx.Advance(516);
+        AssertEquals(SkipBlockRangeIterator.Match.MAYBE, approx.GetMatch());
+        AssertTrue(iter.Matches());
+        AssertEquals(516, iter.DocIDRunEnd());
+        // YES_IF_PRESENT block, match: docIDRunEnd returns docID to signal an empty run.
         approx.Advance(1088);
         AssertEquals(SkipBlockRangeIterator.Match.YES_IF_PRESENT, approx.GetMatch());
+        AssertTrue(iter.Matches());
+        AssertEquals(1088, iter.DocIDRunEnd());
+
+        // YES_IF_PRESENT block, no match: docIDRunEnd returns docID to signal an empty run.
+        approx.Advance(1089);
+        AssertEquals(SkipBlockRangeIterator.Match.YES_IF_PRESENT, approx.GetMatch());
+        AssertFalse(iter.Matches());
         AssertEquals(1089, iter.DocIDRunEnd());
     }
 
@@ -458,11 +475,8 @@ public class TestDocValuesOrdinalSetIterator : BaseDocValuesSkipperTests
         int d = doc % 1024;
         if (d < 128)
         {
-            return new long[]
-            {
-                QUERY_MIN,
-                QUERY_MAX
-            };
+            // All values are in range, but GAP_ORD is not in the ord set
+            return (doc & 1) == 0 ? new long[] { QUERY_MIN, QUERY_MAX } : new long[] { GAP_ORD, GAP_ORD };
         }
         else if (d < 256)
         {
@@ -694,23 +708,43 @@ public class TestDocValuesOrdinalSetIterator : BaseDocValuesSkipperTests
         AssertEquals(DocIdSetIterator.NO_MORE_DOCS, approx.Advance(2048));
     }
 
-    public virtual void TestSortedSetDocIdRunEndAlwaysDocPlusOne()
+    public virtual void TestSortedSetDocIdRunEnd()
     {
         DocValuesRangeIterator iter = CreateSortedSetDocValuesIterator(true);
         SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+
+        // YES block, match: docIDRunEnd returns docID to signal an empty run.
         approx.Advance(0);
         AssertEquals(SkipBlockRangeIterator.Match.YES, approx.GetMatch());
+        AssertTrue(iter.Matches());
+        AssertEquals(0, iter.DocIDRunEnd());
+
+        // YES block, no match: docIDRunEnd returns docID to signal an empty run.
+        approx.Advance(1);
+        AssertEquals(SkipBlockRangeIterator.Match.YES, approx.GetMatch());
+        AssertFalse(iter.Matches());
         AssertEquals(1, iter.DocIDRunEnd());
+
+        // MAYBE block, match: docIDRunEnd returns docID to signal an empty run.
         approx.Advance(512);
         AssertEquals(SkipBlockRangeIterator.Match.MAYBE, approx.GetMatch());
-        AssertEquals(513, iter.DocIDRunEnd());
-        // YES block in second repetition (dense up to DENSE_END=1088)
-        approx.Advance(1024);
-        AssertEquals(SkipBlockRangeIterator.Match.YES, approx.GetMatch());
-        AssertEquals(1025, iter.DocIDRunEnd());
-        // YES_IF_PRESENT block
+        AssertTrue(iter.Matches());
+        AssertEquals(512, iter.DocIDRunEnd());
+        // MAYBE block, no match: docIDRunEnd returns docID to signal an empty run.
+        approx.Advance(516);
+        AssertEquals(SkipBlockRangeIterator.Match.MAYBE, approx.GetMatch());
+        AssertFalse(iter.Matches());
+        AssertEquals(516, iter.DocIDRunEnd());
+        // YES_IF_PRESENT block, match: docIDRunEnd returns docID to signal an empty run.
         approx.Advance(1088);
         AssertEquals(SkipBlockRangeIterator.Match.YES_IF_PRESENT, approx.GetMatch());
+        AssertTrue(iter.Matches());
+        AssertEquals(1088, iter.DocIDRunEnd());
+
+        // YES_IF_PRESENT block, no match: docIDRunEnd returns docID to signal an empty run.
+        approx.Advance(1089);
+        AssertEquals(SkipBlockRangeIterator.Match.YES_IF_PRESENT, approx.GetMatch());
+        AssertFalse(iter.Matches());
         AssertEquals(1089, iter.DocIDRunEnd());
     }
 
@@ -772,5 +806,50 @@ public class TestDocValuesOrdinalSetIterator : BaseDocValuesSkipperTests
         approx.Advance(1089);
         // Odd doc has no value → no match
         AssertFalse(iter.Matches());
+    }
+
+    /// <summary>
+    /// Regression test: {@code DocValuesBlockRangeIterator.docIDRunEnd()} previously returned {@code
+    /// doc+1} unconditionally, causing {@code DenseConjunctionBulkScorer} to collect false positives
+    /// in the trailing single-doc window of a {@code WINDOW_SIZE+1}-doc segment.
+    /// </summary>
+    public virtual void TestOrdinalSetDocIDRunEndFalsePositive()
+    {
+        int maxDoc = DenseConjunctionBulkScorer.WINDOW_SIZE + 1;
+        using (Lucene.Store.Directory dir = NewDirectory())
+        {
+            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetCodec(new Lucene104Codec());
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+            {
+                for (int i = 0; i < maxDoc; i++)
+                {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    // Last doc gets "bbb" (ord 1): inside the bounding range [0,2] but not in the set {0,2}.
+                    string val = (i == maxDoc - 1) ? "bbb" : (i % 100 == 0 ? "ccc" : "aaa");
+                    doc.Add(SortedDocValuesField.IndexedField("field", new BytesRef(val)));
+                    w.AddDocument(doc);
+                }
+
+                w.ForceMerge(1);
+            }
+
+            using (DirectoryReader reader = DirectoryReader.Open(dir))
+            {
+                // Non-contiguous ordinal set {aaa=0, ccc=2}: gap at bbb=1 forces
+                // DocValuesBlockRangeIterator.
+                Query setQuery = SortedDocValuesField.NewSlowSetQuery("field", ListUtils.Of(new BytesRef("aaa"), new BytesRef("ccc")));
+                // Range [aaa,ccc] matches all docs. A two-clause FILTER conjunction causes
+                // BooleanScorerSupplier to use DenseConjunctionBulkScorer.of(), which extracts the set
+                // query's DocValuesBlockRangeIterator as a TwoPhaseIterator — the production code path.
+                Query rangeQuery = SortedDocValuesField.NewSlowRangeQuery("field", new BytesRef("aaa"), new BytesRef("ccc"), true, true);
+                Query q = new BooleanQuery.Builder().Add(setQuery, BooleanClause.Occur.FILTER).Add(rangeQuery, BooleanClause.Occur.FILTER).Build();
+
+                IndexSearcher searcher = new IndexSearcher(reader);
+                // Disable cache: the test framework's LRUQueryCache may cache a clause as a plain
+                // DocIdSetIterator, bypassing the TwoPhaseIterator and preventing the bug from triggering.
+                searcher.SetQueryCache(null);
+                AssertEquals(maxDoc - 1, searcher.Count(q));
+            }
+        }
     }
 }

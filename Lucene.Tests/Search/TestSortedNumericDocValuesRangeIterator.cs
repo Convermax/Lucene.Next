@@ -426,12 +426,18 @@ public class TestSortedNumericDocValuesRangeIterator : BaseDocValuesSkipperTests
     {
         DocValuesRangeIterator iter = CreateIterator(true);
         SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+
+        // MAYBE block, match: docIDRunEnd returns docID to signal an empty run.
         approx.Advance(512);
         AssertEquals(SkipBlockRangeIterator.Match.MAYBE, approx.GetMatch());
-        AssertEquals(513, iter.DocIDRunEnd());
-        approx.Advance(800);
+        AssertTrue(iter.Matches());
+        AssertEquals(512, iter.DocIDRunEnd());
+
+        // MAYBE block, no match: docIDRunEnd returns docID to signal an empty run.
+        approx.Advance(516);
         AssertEquals(SkipBlockRangeIterator.Match.MAYBE, approx.GetMatch());
-        AssertEquals(801, iter.DocIDRunEnd());
+        AssertFalse(iter.Matches());
+        AssertEquals(516, iter.DocIDRunEnd());
     }
 
     public virtual void TestDocIdRunEndYesIfPresentBlock()
@@ -441,10 +447,18 @@ public class TestSortedNumericDocValuesRangeIterator : BaseDocValuesSkipperTests
         // YES block in second repetition (dense up to DENSE_END=1088)
         approx.Advance(1024);
         AssertEquals(SkipBlockRangeIterator.Match.YES, approx.GetMatch());
+        AssertTrue(iter.Matches());
         AssertEquals(1088, iter.DocIDRunEnd());
-        // YES_IF_PRESENT blocks have gaps, so docIdRunEnd = doc + 1
+        // YES_IF_PRESENT block, match: docIDRunEnd returns docID to signal an empty run.
         approx.Advance(1088);
         AssertEquals(SkipBlockRangeIterator.Match.YES_IF_PRESENT, approx.GetMatch());
+        AssertTrue(iter.Matches());
+        AssertEquals(1088, iter.DocIDRunEnd());
+
+        // YES_IF_PRESENT block, no match: docIDRunEnd returns docID to signal an empty run.
+        approx.Advance(1089);
+        AssertEquals(SkipBlockRangeIterator.Match.YES_IF_PRESENT, approx.GetMatch());
+        AssertFalse(iter.Matches());
         AssertEquals(1089, iter.DocIDRunEnd());
     }
 

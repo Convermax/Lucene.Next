@@ -33,14 +33,17 @@ public class TestSkipBlockRangeIterator : BaseDocValuesSkipperTests
         AssertEquals(128, it.DocIDRunEnd());
         AssertEquals(100, it.Advance(100));
         AssertEquals(512, it.Advance(300));
-        AssertEquals(513, it.DocIDRunEnd());
+        AssertEquals(SkipBlockRangeIterator.Match.MAYBE, it.GetMatch());
+        AssertEquals(576, it.DocIDRunEnd());
         // Block [1024,1087] is dense YES, but level-1 [1024,1151] is sparse: can't expand
         AssertEquals(1024, it.Advance(1024));
         AssertEquals(1088, it.DocIDRunEnd());
         AssertEquals(1100, it.Advance(1100));
-        AssertEquals(1101, it.DocIDRunEnd());
+        AssertEquals(SkipBlockRangeIterator.Match.YES_IF_PRESENT, it.GetMatch());
+        AssertEquals(1152, it.DocIDRunEnd());
         AssertEquals(1536, it.Advance(1500));
-        AssertEquals(1537, it.DocIDRunEnd());
+        AssertEquals(SkipBlockRangeIterator.Match.MAYBE, it.GetMatch());
+        AssertEquals(1600, it.DocIDRunEnd());
         AssertEquals(DocIdSetIterator.NO_MORE_DOCS, it.Advance(2050));
     }
 

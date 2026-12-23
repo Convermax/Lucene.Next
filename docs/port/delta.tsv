@@ -61,7 +61,7 @@ ec950c6e401	2026-08-02	core	31	6	skipped	only scripts of the Java build	build: a
 3fc302f6aa6	2026-08-02	core	6	0	skipped	only checksums of the Java build	build: regenerate checksums from autogend python after autofixing
 7621eae9a22	2026-08-03	core,test-framework	36	87	ported		Wrap dropped-FP scalar-quantized float values so scoring stays quantized (#16415)
 72148928771	2026-08-04	core	4	37	ported		Fix PointInSetQuery#ramBytesUsed to include retained bounds arrays (#16406)
-ca89fb0f9f0	2026-08-05	core	52	229	todo		Fix DocValuesRangeIterator doc ID run ends (#16450)
+ca89fb0f9f0	2026-08-05	core	52	229	ported		Fix DocValuesRangeIterator doc ID run ends (#16450)
 4a3ed979145	2026-08-06	core,test-framework	18	5	ported		Add a sandboxed de-duplicating HNSW vector format (#15979)
 313a810edca	2026-08-09	core	2	0	ported		Allow Java Panama vector API on GraalVM for JDK 25+ (#16317) (#16497)
 c541d76048f	2026-08-10	core	13	118	todo		GITHUB#12370: early-terminate string sort when field is missing from the whole index (#16411)

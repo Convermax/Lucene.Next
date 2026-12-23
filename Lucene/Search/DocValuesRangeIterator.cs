@@ -278,11 +278,6 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
             return AdvanceDisi(blockIterator.DocID()) && predicate.Get();
         }
 
-        public override int DocIDRunEnd()
-        {
-            return blockIterator.DocID() + 1;
-        }
-
         public override float MatchCost()
         {
             return matchCost;
@@ -312,7 +307,13 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
 
         public override int DocIDRunEnd()
         {
-            return blockIterator.DocIDRunEnd();
+            // docIDRunEnd() may be called on non-matches, so only YES proves that the current doc and the
+            // rest of the run are actual matches.
+            return blockIterator.GetMatch() switch
+            {
+                YES => blockIterator.DocIDRunEnd(),
+                YES_IF_PRESENT or MAYBE => blockIterator.DocID()
+            };
         }
 
         public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
@@ -321,7 +322,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
             {
                 int blockStart = blockIterator.DocID();
                 SkipBlockRangeIterator.Match match = blockIterator.GetMatch();
-                int blockEnd = BlockEnd(upTo, match);
+                int blockEnd = BlockEnd(upTo);
                 switch (match)
                 {
                     case YES:
@@ -356,11 +357,11 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
         /// </summary>
         internal abstract void IntoMaybeBlock(int blockStart, int blockEnd, FixedBitSet bitSet, int offset);
 
-        // For MAYBE blocks docIDRunEnd() is conservative (doc+1), so use the full block boundary to
-        // evaluate/classify the whole block at once.
-        private int BlockEnd(int upTo, SkipBlockRangeIterator.Match match)
+        // For MAYBE/YES_IF_PRESENT blocks this is the block boundary; for YES blocks it may extend
+        // further via multi-level run expansion.
+        private int BlockEnd(int upTo)
         {
-            return match == SkipBlockRangeIterator.Match.MAYBE ? Math.Min(upTo, blockIterator.BlockEnd()) : Math.Min(upTo, blockIterator.DocIDRunEnd());
+            return Math.Min(upTo, blockIterator.DocIDRunEnd());
         }
 
         public sealed override void ApplyMask(int upTo, FixedBitSet bitSet, int offset)
@@ -378,7 +379,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
                 }
 
                 SkipBlockRangeIterator.Match match = blockIterator.GetMatch();
-                int blockEnd = BlockEnd(upTo, match);
+                int blockEnd = BlockEnd(upTo);
                 if (match != SkipBlockRangeIterator.Match.YES && bitSet.NextSetBit(blockStart - offset, blockEnd - offset) != DocIdSetIterator.NO_MORE_DOCS)
                 {
                     int blockLength = blockEnd - blockStart;

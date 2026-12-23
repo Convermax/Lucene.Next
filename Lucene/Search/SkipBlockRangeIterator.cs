@@ -131,9 +131,8 @@ public class SkipBlockRangeIterator : AbstractDocIdSetIterator
 
     /// <summary>
     /// Returns the exclusive end of the current skip block (the actual block boundary from the
-    /// skipper), regardless of match state. Unlike {@link #docIDRunEnd()} which returns {@code doc+1}
-    /// for MAYBE blocks, this always returns the full block boundary so callers can bulk-evaluate the
-    /// entire block at once.
+    /// skipper), regardless of match state. {@link #docIDRunEnd()} returns the same boundary for MAYBE
+    /// and YES_IF_PRESENT blocks, but may extend beyond it for YES blocks.
     /// </summary>
     public virtual int BlockEnd()
     {
@@ -142,17 +141,15 @@ public class SkipBlockRangeIterator : AbstractDocIdSetIterator
 
     public override int DocIDRunEnd()
     {
-        if (match != Match.YES)
-        {
-            return doc + 1;
-        }
-
         int maxDoc = skipper.MaxDocID(0);
-        int nextLevel = 1;
-        while (nextLevel < skipper.NumLevels() && skipper.MinValue(nextLevel) >= minValue && skipper.MaxValue(nextLevel) <= maxValue && skipper.MaxDocID(nextLevel) - skipper.MinDocID(nextLevel) == skipper.DocCount(nextLevel) - 1)
+        if (match == Match.YES)
         {
-            maxDoc = skipper.MaxDocID(nextLevel);
-            nextLevel++;
+            int nextLevel = 1;
+            while (nextLevel < skipper.NumLevels() && skipper.MinValue(nextLevel) >= minValue && skipper.MaxValue(nextLevel) <= maxValue && skipper.MaxDocID(nextLevel) - skipper.MinDocID(nextLevel) == skipper.DocCount(nextLevel) - 1)
+            {
+                maxDoc = skipper.MaxDocID(nextLevel);
+                nextLevel++;
+            }
         }
 
         return maxDoc + 1;
