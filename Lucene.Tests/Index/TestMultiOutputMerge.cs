@@ -7,6 +7,7 @@ using static Lucene.Tests.Util.LuceneTestCase;
 using Lucene.Util;
 using Lucene.Analysis;
 using Lucene.Search;
+using Lucene.Analysis.Standard;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -53,9 +54,20 @@ public class TestMultiOutputMerge : LuceneTestCase
         enabled = false;
     }
 
-    private Lucene.Index.IndexWriterConfig Config()
+    /// <summary>
+    /// Segment boundaries are explicit, so every input segment holds at least OUTPUTS docs.
+    /// </summary>
+    private Lucene.Index.IndexWriterConfig NoAutoFlush()
     {
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
+        iwc.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
+        iwc.SetRAMBufferSizeMB(64);
+        return iwc;
+    }
+
+    private Lucene.Index.IndexWriterConfig Config()
+    {
+        Lucene.Index.IndexWriterConfig iwc = NoAutoFlush();
         // A contiguous doc range is a contiguous key range only when sorted.
         iwc.SetIndexSort(new Sort(new SortField("sort", SortField.Type.STRING)));
         iwc.SetMergePolicy(new PartitioningMergePolicy(this));
@@ -1352,6 +1364,8 @@ public class TestMultiOutputMerge : LuceneTestCase
     /// </summary>
     public virtual void TestOutputsMatchDirectlyIndexedSegments()
     {
+        // The same text is indexed twice here, so the analyzer must give identical terms each time.
+        analyzer = new StandardAnalyzer();
         using (Lucene.Store.Directory dir = NewDirectory())
         {
             using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, Config()))
@@ -1564,7 +1578,7 @@ public class TestMultiOutputMerge : LuceneTestCase
     /// </summary>
     private Lucene.Index.IndexWriterConfig MisalignedBlockConfig()
     {
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
+        Lucene.Index.IndexWriterConfig iwc = NoAutoFlush();
         iwc.SetIndexSort(new Sort(new SortField("sort", SortField.Type.STRING)));
         iwc.SetParentField("_parent");
         iwc.SetMergePolicy(new PartitioningMergePolicy(this));
