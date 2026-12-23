@@ -281,7 +281,7 @@ b41bd6734c9	2026-12-07	core	3	22	ported		Fix tessellator failure when a hole's l
 5e3ce49e1b8	2026-12-07	core	11	56	ported		Fix ByteBuffersDataOutput.copyBytes() implementation for large DataInput objects (#17130)
 7882beba3ab	2026-12-07	core	44	74	ported		Correctly handle exceptions on reader-reopen after writing DV updates (#17122)
 59ec6b9e49c	2026-12-08	core	100	175	ported		Use leapfrog iteration on expensive exclusions in ReqExclBulkScorer (#17083)
-3cd55eca22b	2026-12-08	core	2	0	todo		Fix IBSimilarity javadoc distribution list (#17055)
+3cd55eca22b	2026-12-08	core	2	0	skipped	class javadoc absent in C#	Fix IBSimilarity javadoc distribution list (#17055)
 894b4eb7dee	2026-12-08	core	2	0	skipped	only a word in comments that are not here	Fix javadoc typos in BufferedUpdates, ArrayIntroSorter, AnalyzingInfixSuggester and DocumentDictionary (#16875)
 3d86b54a222	2026-12-08	core	4	0	ported		Avoid O(n²) field lookups in PerFieldMergeState.FilterFieldsProducer (#16890)
 4df4c5fbbd0	2026-12-08	core	0	4	todo		Allow float rounding in TestColumnBatchVectorColumn.testDenseBatchesMatchAddDocument score comparison (#17040)
