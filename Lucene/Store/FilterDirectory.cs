@@ -113,6 +113,11 @@ public abstract class FilterDirectory : Lucene.Store.Directory
         return GetType().GetSimpleName() + "(" + @in.ToString() + ")";
     }
 
+    public override void CopyFrom(Lucene.Store.Directory from, string src, string dest, Lucene.Store.IOContext context)
+    {
+        @in.CopyFrom(from, src, dest, context);
+    }
+
     public override ISet<string> GetPendingDeletions()
     {
         return @in.GetPendingDeletions();
