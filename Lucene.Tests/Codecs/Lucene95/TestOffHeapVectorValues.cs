@@ -35,6 +35,11 @@ public class TestOffHeapVectorValues : LuceneTestCase
         OffHeapFloatVectorValues floatValues = CreateTestFloatVectorValues(floatIndexInput);
         floatValues.Prefetch(new int[] { 1, 2, 5 }, 2);
         AssertEquals(2, floatIndexInput.GetPrefetchCount());
+
+        CountingIndexInput float16IndexInput = new CountingIndexInput();
+        OffHeapFloat16VectorValues float16Values = CreateTestFloat16VectorValues(float16IndexInput);
+        float16Values.Prefetch(new int[] { 1, 2, 5 }, 2);
+        AssertEquals(2, float16IndexInput.GetPrefetchCount());
     }
 
     public virtual void TestPrefetchVectorValuesWithLessThanOneOrds()
@@ -51,6 +56,13 @@ public class TestOffHeapVectorValues : LuceneTestCase
         AssertEquals(0, floatIndexInput.GetPrefetchCount());
         floatValues.Prefetch(new int[] { 1 }, 1);
         AssertEquals(0, floatIndexInput.GetPrefetchCount());
+
+        CountingIndexInput float16IndexInput = new CountingIndexInput();
+        OffHeapFloat16VectorValues float16Values = CreateTestFloat16VectorValues(float16IndexInput);
+        float16Values.Prefetch(null, 0);
+        AssertEquals(0, float16IndexInput.GetPrefetchCount());
+        float16Values.Prefetch(new int[] { 1 }, 1);
+        AssertEquals(0, float16IndexInput.GetPrefetchCount());
     }
 
     public virtual void TestPrefetchBoundedByArrayLength()
@@ -65,6 +77,11 @@ public class TestOffHeapVectorValues : LuceneTestCase
         OffHeapFloatVectorValues floatValues = CreateTestFloatVectorValues(floatIndexInput);
         floatValues.Prefetch(new int[] { 1, 2 }, 5);
         AssertEquals(2, floatIndexInput.GetPrefetchCount());
+
+        CountingIndexInput float16IndexInput = new CountingIndexInput();
+        OffHeapFloat16VectorValues float16Values = CreateTestFloat16VectorValues(float16IndexInput);
+        float16Values.Prefetch(new int[] { 1, 2 }, 5);
+        AssertEquals(2, float16IndexInput.GetPrefetchCount());
     }
 
     private OffHeapByteVectorValues CreateTestByteVectorValues(IndexInput indexInput)
@@ -75,6 +92,11 @@ public class TestOffHeapVectorValues : LuceneTestCase
     private OffHeapFloatVectorValues CreateTestFloatVectorValues(IndexInput indexInput)
     {
         return new OffHeapFloatVectorValues.DenseOffHeapVectorValues(100, 100, indexInput, 4, null, VectorSimilarityFunction.EUCLIDEAN);
+    }
+
+    private OffHeapFloat16VectorValues CreateTestFloat16VectorValues(IndexInput indexInput)
+    {
+        return new OffHeapFloat16VectorValues.DenseOffHeapVectorValues(100, 100, indexInput, 2, null, VectorSimilarityFunction.EUCLIDEAN);
     }
 
     private sealed class CountingIndexInput : IndexInput

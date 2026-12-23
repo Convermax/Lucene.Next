@@ -86,6 +86,27 @@ public abstract class OffHeapFloat16VectorValues : Float16VectorValues, HasIndex
         return VectorEncoding.FLOAT16;
     }
 
+    public override void Prefetch(int[] ordsToPrefetch, int numOrds)
+    {
+        if (ordsToPrefetch == null)
+        {
+            return;
+        }
+
+        int finalNumOrds = Math.Min(numOrds, ordsToPrefetch.Length);
+        if (finalNumOrds <= 1)
+        {
+            return;
+        }
+
+        // calculate offset and prefetch immediately
+        for (int i = 0; i < finalNumOrds; i++)
+        {
+            long offset = (long)ordsToPrefetch[i] * byteSize;
+            slice.Prefetch(offset, byteSize);
+        }
+    }
+
     public static OffHeapFloat16VectorValues Load(VectorSimilarityFunction vectorSimilarityFunction, FlatVectorsScorer flatVectorsScorer, OrdToDocDISIReaderConfiguration configuration, VectorEncoding vectorEncoding, int dimension, long vectorDataOffset, long vectorDataLength, IndexInput vectorData)
     {
         if (configuration.docsWithFieldOffset == -2 || vectorEncoding != VectorEncoding.FLOAT16)

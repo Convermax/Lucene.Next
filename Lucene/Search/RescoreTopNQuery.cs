@@ -146,6 +146,21 @@ public class RescoreTopNQuery : Query
     }
 
     /// <summary>
+    /// Utility method to create a new RescoreTopNQuery which uses half-precision (FLOAT16) vectors for
+    /// rescoring.
+    /// </summary>
+    /// <param name = "in">the inner Query to rescore</param>
+    /// <param name = "targetVector">the target vector to compute score, as FLOAT16 bit patterns</param>
+    /// <param name = "field">the vector field to compute score</param>
+    /// <param name = "n">the number of results to keep</param>
+    /// <returns>the RescoreTopNQuery</returns>
+    public static Query CreateFullPrecisionRescorerQuery(Query @in, short[] targetVector, string field, int n)
+    {
+        DoubleValuesSource valuesSource = new FullPrecisionFloat16VectorSimilarityValuesSource(targetVector, field);
+        return new RescoreTopNQuery(@in, valuesSource, n);
+    }
+
+    /// <summary>
     /// Creates a {@code RescoreTopNQuery} that computes top N results using multi-vector similarity
     /// comparisons against a late interaction field.
     /// 

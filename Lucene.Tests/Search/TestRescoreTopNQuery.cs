@@ -128,6 +128,96 @@ public class TestRescoreTopNQuery : LuceneTestCase
         }
     }
 
+    // TODO: incredibly slow
+    [Nightly]
+    public virtual void TestRescoreFieldFloat16()
+    {
+        Dictionary<int, short[]> vectors = new Dictionary<int, short[]>();
+
+        Random random = Random();
+
+        int numVectors = AtLeast(NUM_VECTORS);
+        int numSegments = random.NextInt(2, 10);
+
+        // Step 1: Index random FLOAT16 vectors in quantized format
+        using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, config))
+        {
+            for (int j = 0; j < numSegments; j++)
+            {
+                for (int i = 0; i < numVectors; i++)
+                {
+                    short[] vector = RandomFloat16Vector(VECTOR_DIMENSION, random);
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    int id = j * numVectors + i;
+                    doc.Add(new IntField("id", id, Field.Store.YES));
+                    doc.Add(new KnnFloat16VectorField(FIELD, vector, VECTOR_SIMILARITY_FUNCTION));
+                    writer.AddDocument(doc);
+                    vectors.Put(id, vector);
+                }
+
+                writer.Flush();
+            }
+        }
+
+        // Step 2: Run an approximate FLOAT16 KNN query, then rescore with full-precision FLOAT16
+        // vectors
+        using (IndexReader reader = DirectoryReader.Open(directory))
+        {
+            IndexSearcher searcher = new IndexSearcher(reader);
+            short[] targetVector = RandomFloat16Vector(VECTOR_DIMENSION, random);
+            int k = 10;
+            double oversample = random.NextFloat(1.5F, 3.0F);
+
+            KnnFloat16VectorQuery knnQuery = new KnnFloat16VectorQuery(FIELD, targetVector, k + (int)(k * oversample));
+
+            Query query = RescoreTopNQuery.CreateFullPrecisionRescorerQuery(knnQuery, targetVector, FIELD, k);
+            TopDocs topDocs = searcher.Search(query, k);
+
+            // Step 3: Verify that TopDocs scores match similarity with the raw FLOAT16 vectors
+            foreach (ScoreDoc scoreDoc in topDocs.scoreDocs)
+            {
+                Lucene.Document.Document retrievedDoc = searcher.StoredFields().Document(scoreDoc.doc);
+                int id = retrievedDoc.GetField("id").NumericValue().IntValue();
+                short[] docVector = vectors.GetValueOrDefault(id);
+                if (!(docVector != null))
+                    throw new InvalidOperationException("Vector for id " + id + " not found");
+                float expectedScore = VECTOR_SIMILARITY_FUNCTION.Compare(targetVector, docVector);
+                AssertEquals("Score does not match expected similarity for doc ord: " + scoreDoc.doc + ", id: " + id, expectedScore, scoreDoc.score, 1e-5);
+            }
+        }
+    }
+
+    public virtual void TestMissingDoubleValuesFloat16()
+    {
+        Random random = Random();
+
+        using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, config))
+        {
+            short[] vector = RandomFloat16Vector(VECTOR_DIMENSION, random);
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            doc.Add(new KnnFloat16VectorField(FIELD, vector, VECTOR_SIMILARITY_FUNCTION));
+            writer.AddDocument(doc);
+        }
+
+        using (IndexReader reader = DirectoryReader.Open(directory))
+        {
+            IndexSearcher searcher = new IndexSearcher(reader);
+            short[] targetVector = RandomFloat16Vector(VECTOR_DIMENSION, random);
+            int k = 1;
+
+            KnnFloat16VectorQuery knnQuery = new KnnFloat16VectorQuery(FIELD, targetVector, k);
+
+            Query query = RescoreTopNQuery.CreateFullPrecisionRescorerQuery(knnQuery, targetVector, "field-1", k);
+            TopDocs topDocs = searcher.Search(query, k);
+
+            // The rescoring field is invalid, so the score should be 0
+            foreach (ScoreDoc scoreDoc in topDocs.scoreDocs)
+            {
+                AssertEquals("Score must be 0 for missing DoubleValues", 0, scoreDoc.score, 1e-5);
+            }
+        }
+    }
+
     public virtual void TestLateInteractionQuery()
     {
         string LATE_I_FIELD = "li_vector";
@@ -223,6 +313,17 @@ public class TestRescoreTopNQuery : LuceneTestCase
         for (int i = 0; i < dimension; i++)
         {
             vector[i] = random.NextFloat();
+        }
+
+        return vector;
+    }
+
+    private short[] RandomFloat16Vector(int dimension, Random random)
+    {
+        short[] vector = new short[dimension];
+        for (int i = 0; i < dimension; i++)
+        {
+            vector[i] = FloatUtils.FloatToFloat16(random.NextFloat());
         }
 
         return vector;

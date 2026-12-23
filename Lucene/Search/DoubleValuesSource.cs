@@ -271,6 +271,20 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
     }
 
     /// <summary>
+    /// Returns a DoubleValues instance for computing the vector similarity score per document against
+    /// the float16 query vector
+    /// </summary>
+    /// <param name = "ctx">the context for which to return the DoubleValues</param>
+    /// <param name = "queryVector">float16 query vector</param>
+    /// <param name = "vectorField">knn float16 field name</param>
+    /// <returns>DoubleValues instance</returns>
+    /// <exception cref = "IOException">if an {@link IOException} occurs</exception>
+    public static DoubleValues SimilarityToQueryVector(LeafReaderContext ctx, short[] queryVector, string vectorField)
+    {
+        return new Float16VectorSimilarityValuesSource(queryVector, vectorField).GetValues(ctx, null);
+    }
+
+    /// <summary>
     /// Creates a DoubleValuesSource that wraps a generic NumericDocValues field
     /// </summary>
     /// <param name = "field">the field to wrap, must have NumericDocValues</param>

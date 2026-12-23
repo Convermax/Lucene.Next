@@ -284,6 +284,18 @@ public class TestVectorUtil : LuceneTestCase
         return v;
     }
 
+    public static short[] RandomVectorFloat16(int dim)
+    {
+        short[] v = new short[dim];
+        Random random = Random();
+        for (int i = 0; i < dim; i++)
+        {
+            v[i] = FloatUtils.FloatToFloat16(random.NextFloat());
+        }
+
+        return v;
+    }
+
     private static byte[] RandomVectorBytes()
     {
         BytesRef v = TestUtil.RandomBinaryTerm(Random(), TestUtil.NextInt(Random(), 1, 100));
