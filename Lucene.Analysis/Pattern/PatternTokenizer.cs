@@ -128,6 +128,7 @@ public sealed class PatternTokenizer : Tokenizer
         {
             str.SetLength(0);
             str.TrimToSize();
+            matcher.Reset("");
         }
     }
 

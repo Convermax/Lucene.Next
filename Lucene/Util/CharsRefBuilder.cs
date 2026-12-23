@@ -215,12 +215,25 @@ public class CharsRefBuilder : IAppendable
 
     public J2N.Text.IAppendable Append(System.Text.StringBuilder? value)
     {
-        return value == null ? Append(NULL_STRING) : Append(CharBuffer.Wrap(value.ToString()));
+        if (value == null)
+            return Append(NULL_STRING);
+        int len = value.Length;
+        Grow(@ref.length + len);
+        value.CopyTo(0, @ref.chars, @ref.length, len);
+        @ref.length += len;
+        return this;
     }
 
-    public J2N.Text.IAppendable Append(System.Text.StringBuilder? value, int startIndex, int count)
+    public J2N.Text.IAppendable Append(System.Text.StringBuilder? value, int start, int end)
     {
-        return Append(value == null ? null : CharBuffer.Wrap(value.ToString()), startIndex, count);
+        if (value == null)
+            return Append(NULL_STRING);
+        Objects.CheckFromToIndex(start, end, value.Length);
+        int len = end - start;
+        Grow(@ref.length + len);
+        value.CopyTo(start, @ref.chars, @ref.length, len);
+        @ref.length += len;
+        return this;
     }
 
     public J2N.Text.IAppendable Append(char[]? value)

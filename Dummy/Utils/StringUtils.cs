@@ -96,10 +96,12 @@ public static class StringUtils
 
         str.CopyTo(start, dest, position, end - start);
     }
-    public static void GetChars(this StringBuilder str, int start, int len, char[] dest, int idx)
+    public static void GetChars(this StringBuilder str, int start, int end, char[] dest, int idx)
     {
-        //TODO: use CopyTo directly
-        str.ToString().CopyTo(start, dest, idx, len);
+        if (start < 0 || end < 0 || start > end || end > str.Length)
+            throw new IndexOutOfRangeException();
+
+        str.CopyTo(start, dest, idx, end - start);
     }
     public static IEnumerable<int> CodePoints(this ICharSequence str)
     {

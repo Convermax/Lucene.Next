@@ -289,14 +289,30 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
         t.CopyBuffer(termBuffer, 0, termLength);
     }
 
-    public J2N.Text.IAppendable Append(string? value, int startIndex, int count)
+    public J2N.Text.IAppendable Append(string? value, int start, int end)
     {
-        return Append(value == null ? null : CharBuffer.Wrap(value), startIndex, count);
+        if (value == null)
+            return Append(CharBuffer.Wrap("null"), start, end);
+        Objects.CheckFromToIndex(start, end, value.Length);
+        int len = end - start;
+        if (len == 0)
+            return this;
+        value.CopyTo(start, ResizeBuffer(termLength + len), termLength, len);
+        termLength += len;
+        return this;
     }
 
-    public J2N.Text.IAppendable Append(System.Text.StringBuilder? value, int startIndex, int count)
+    public J2N.Text.IAppendable Append(System.Text.StringBuilder? value, int start, int end)
     {
-        return Append(value == null ? null : CharBuffer.Wrap(value.ToString()), startIndex, count);
+        if (value == null)
+            return Append(CharBuffer.Wrap("null"), start, end);
+        Objects.CheckFromToIndex(start, end, value.Length);
+        int len = end - start;
+        if (len == 0)
+            return this;
+        value.CopyTo(start, ResizeBuffer(termLength + len), termLength, len);
+        termLength += len;
+        return this;
     }
 
     public J2N.Text.IAppendable Append(char[]? value)
