@@ -505,6 +505,14 @@ public static class CollectionUtils
     }
     public static bool RemoveAll<TK>(this ISet<TK> set, IEnumerable<TK> vals)
     {
+        // As in Java, the smaller side is walked, so the larger one says what is equal.
+        if (vals is ICollection<TK> others && set.Count <= others.Count)
+        {
+            var found = set.Where(others.Contains).ToList();
+            found.ForEach(item => set.Remove(item));
+            return found.Count > 0;
+        }
+
         var removed = false;
         foreach(var item in vals)
         {
