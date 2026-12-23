@@ -17,6 +17,8 @@ public class DummyAssert
     public static void AssertEquals<T>(IComparable<T> a, T b, T dummy = default)
         where T : struct
     {
+        if (a is null)
+            Assert.Fail();
         Assert.True(a.CompareTo(b) == 0);
     }
     public static void AssertEquals<T>(IEquatable<T> a, T b, IEquatable<T> dummy = default)

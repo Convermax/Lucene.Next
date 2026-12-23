@@ -143,6 +143,34 @@ internal sealed class LuceneXunitTestClassRunner : XunitTestClassRunner
         this.failureMarker = failureMarker;
     }
 
+    private bool beforeClassCompleted;
+
+    private static List<MethodInfo> GetLifecycleMethods(Type testClass, Type attributeType, bool baseFirst)
+    {
+        var hierarchy = new List<Type>();
+        for (Type? t = testClass; t is not null && t != typeof(object); t = t.BaseType)
+        {
+            hierarchy.Add(t);
+        }
+        if (baseFirst)
+        {
+            hierarchy.Reverse();
+        }
+        var methods = new List<MethodInfo>();
+        const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.DeclaredOnly;
+        foreach (Type t in hierarchy)
+        {
+            foreach (MethodInfo m in t.GetMethods(flags))
+            {
+                if (m.GetParameters().Length == 0 && m.IsDefined(attributeType, inherit: false))
+                {
+                    methods.Add(m);
+                }
+            }
+        }
+        return methods;
+    }
+
     protected override ValueTask<bool> OnTestClassStarting(XunitTestClassRunnerContext ctxt)
     {
         Type testClass = ctxt.TestClass.Class;
@@ -158,6 +186,18 @@ internal sealed class LuceneXunitTestClassRunner : XunitTestClassRunner
                 classEnv.Before();
                 tempFilesInitialized = true;
                 tempFiles.Before();
+                foreach (MethodInfo method in GetLifecycleMethods(testClass, typeof(BeforeClass), baseFirst: true))
+                {
+                    try
+                    {
+                        method.Invoke(null, null);
+                    }
+                    catch (TargetInvocationException tie) when (tie.InnerException is not null)
+                    {
+                        System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(tie.InnerException);
+                    }
+                }
+                beforeClassCompleted = true;
             }
             catch (Exception ex) when (ex is Xunit.Sdk.SkipException || ex is AssumptionViolatedException)
             {
@@ -203,6 +243,24 @@ internal sealed class LuceneXunitTestClassRunner : XunitTestClassRunner
     {
         if (summary.Failed > 0)
             failureMarker.MarkFailed();
+
+        if (beforeClassCompleted && classSkipReason is null && typeof(LuceneTestCaseParent).IsAssignableFrom(ctxt.TestClass.Class))
+        {
+            foreach (MethodInfo method in GetLifecycleMethods(ctxt.TestClass.Class, typeof(AfterClass), baseFirst: false))
+            {
+                ctxt.Aggregator.Run(() =>
+                {
+                    try
+                    {
+                        method.Invoke(null, null);
+                    }
+                    catch (TargetInvocationException tie) when (tie.InnerException is not null)
+                    {
+                        System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(tie.InnerException);
+                    }
+                });
+            }
+        }
 
         ctxt.Aggregator.Run(LuceneTestCaseParent.ShutdownExecutorService);
         ctxt.Aggregator.Run(() => RandomizedContext.Current().TriggerClose(LifecycleScope.SUITE));

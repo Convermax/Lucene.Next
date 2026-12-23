@@ -36,7 +36,8 @@ public class TestVectorSimilarityValuesSource : LuceneTestCase
     private static Analyzer analyzer;
     private static IndexReader reader;
     private static IndexSearcher searcher;
-    public TestVectorSimilarityValuesSource()
+    [BeforeClass]
+    public static void BeforeClass()
     {
         dir = NewDirectory();
         analyzer = new MockAnalyzer(Random());

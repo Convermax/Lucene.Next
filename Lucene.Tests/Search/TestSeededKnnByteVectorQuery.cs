@@ -252,7 +252,7 @@ public class TestSeededKnnByteVectorQuery : BaseKnnVectorQueryTestCase
 
         internal class AssertingSeededCollectorManager : SeededCollectorManager
         {
-            public AssertingSeededCollectorManager(SeededCollectorManager @delegate, AssertingSeededKnnVectorQuery pclass) : base(@delegate.knnCollectorManager, pclass)
+            public AssertingSeededCollectorManager(SeededCollectorManager @delegate, AssertingSeededKnnVectorQuery pclass) : base(@delegate, pclass)
             {
                 this.pclass = pclass;
             }
@@ -262,7 +262,7 @@ public class TestSeededKnnByteVectorQuery : BaseKnnVectorQueryTestCase
                 KnnCollector knnCollector = knnCollectorManager.NewCollector(numVisited, searchStrategy, context);
                 if (knnCollector.GetSearchStrategy()is KnnSearchStrategy.Seeded seeded)
                 {
-                    if (this.pclass.seedCalls == null && seeded.NumberOfEntryPoints() > 0)
+                    if (this.pclass.seedCalls is null && seeded.NumberOfEntryPoints() > 0)
                     {
                         Fail("Expected non-seeded collector but received: " + knnCollector);
                     }
@@ -270,7 +270,7 @@ public class TestSeededKnnByteVectorQuery : BaseKnnVectorQueryTestCase
                     return new AssertingKnnCollector(this.pclass, knnCollector);
                 }
 
-                if (this.pclass.seedCalls != null)
+                if (this.pclass.seedCalls is not null)
                 {
                     Fail("Expected seeded collector but received: " + knnCollector);
                 }

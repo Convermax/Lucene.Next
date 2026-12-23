@@ -80,7 +80,7 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
         {
             throw new Exception("exc");
         })))));
-        AssertEquals("exc", runtimeException.GetCause().GetMessage());
+        AssertEquals("exc", runtimeException.GetMessage());
     }
 
     public virtual void TestInvokeAllFromTaskDoesNotDeadlockSameSearcher()

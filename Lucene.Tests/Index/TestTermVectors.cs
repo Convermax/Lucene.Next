@@ -211,16 +211,11 @@ public class TestTermVectors : LuceneTestCase
             return new OptionalNullPayloadTokenStream(this, TestUtil.NextInt(Random(), 1, 5), terms, termBytes);
         }
 
-        private class OptionalNullPayloadTokenStream : BaseTermVectorsFormatTestCase.RandomTokenStream
+        private class OptionalNullPayloadTokenStream(TokenStreamGenerator pclass, int len, string[] sampleTerms, BytesRef[] sampleTermBytes) : BaseTermVectorsFormatTestCase.RandomTokenStream(len, sampleTerms, sampleTermBytes)
         {
-            public OptionalNullPayloadTokenStream(TokenStreamGenerator pclass, int len, string[] sampleTerms, BytesRef[] sampleTermBytes) : base(len, sampleTerms, sampleTermBytes)
-            {
-                this.pclass = pclass;
-            }
-
             protected override BytesRef RandomPayload()
             {
-                if (this.pclass.hasPayloads == false)
+                if (pclass.hasPayloads == false)
                 {
                     return null;
                 }
@@ -231,8 +226,6 @@ public class TestTermVectors : LuceneTestCase
                 payload.length = len;
                 return payload;
             }
-
-            private readonly TokenStreamGenerator pclass;
         }
     }
 }
