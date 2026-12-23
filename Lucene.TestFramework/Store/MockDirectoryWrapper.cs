@@ -1294,6 +1294,9 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
         }
     }
 
+    // Pin the FilterDirectory default impls below so subclasses can't accidentally override them;
+    // copyFrom routes through createOutput, which is where disk-full simulation happens.
+
     public override Lucene.Store.ChecksumIndexInput OpenChecksumInput(string name)
     {
         return base.OpenChecksumInput(name);

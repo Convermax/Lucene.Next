@@ -129,8 +129,19 @@ public abstract class Directory : IDisposable
     /// <summary>
     /// Copies an existing {@code src} file from directory {@code from} to a non-existent file {@code
     /// dest} in this directory. The given IOContext is only used for opening the destination file.
+    ///
+    /// <p>Any per-file bookkeeping performed by {@link #createOutput} must also cover copied files;
+    /// most implementations should delegate to {@link #copyThroughCreateOutput}.
     /// </summary>
-    public virtual void CopyFrom(Lucene.Store.Directory from, string src, string dest, Lucene.Store.IOContext context)
+    public abstract void CopyFrom(Lucene.Store.Directory from, string src, string dest, Lucene.Store.IOContext context);
+
+    /// <summary>
+    /// Copies {@code src} from {@code from} to {@code dest} in this directory via {@link
+    /// #createOutput}. On failure, deletes the file named {@code dest} from {@code this} — subclasses
+    /// whose {@link #createOutput} maps {@code dest} to a different physical file must override {@link
+    /// #copyFrom} and clean up that file instead.
+    /// </summary>
+    protected void CopyThroughCreateOutput(Lucene.Store.Directory from, string src, string dest, IOContext context)
     {
         try
         {

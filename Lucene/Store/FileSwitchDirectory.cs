@@ -255,6 +255,11 @@ public class FileSwitchDirectory : Lucene.Store.Directory
         return GetDirectory(name).OpenInput(name, context);
     }
 
+    public override void CopyFrom(Lucene.Store.Directory from, string src, string dest, Lucene.Store.IOContext context)
+    {
+        GetDirectory(dest).CopyFrom(from, src, dest, context);
+    }
+
     public override ISet<string> GetPendingDeletions()
     {
         ISet<string> primaryDeletions = primaryDir.GetPendingDeletions();

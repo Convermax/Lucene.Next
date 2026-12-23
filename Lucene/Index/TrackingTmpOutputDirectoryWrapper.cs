@@ -1,4 +1,5 @@
 using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -40,6 +41,30 @@ internal sealed class TrackingTmpOutputDirectoryWrapper : FilterDirectory
         // keep the original file name if no match, it might be a temp file already
         string tmpName = fileNames.GetOrDefault(name, name);
         return base.OpenInput(tmpName, context);
+    }
+
+    public override void CopyFrom(Lucene.Store.Directory from, string src, string dest, Lucene.Store.IOContext context)
+    {
+        // the inherited failure cleanup would delete dest, but createOutput() redirects dest to a
+        // temp file; on failure remove the mapping and delete the temp file instead
+        try
+        {
+            using (IndexInput @is = from.OpenInput(src, Lucene.Store.IOContext.READONCE))
+            using (Lucene.Store.IndexOutput os = CreateOutput(dest, context))
+            {
+                os.CopyBytes(@is, @is.Length());
+            }
+        }
+        catch (Exception t)
+        {
+            string tmpName = fileNames.RemoveAt(dest);
+            if (tmpName != null)
+            {
+                IOUtils.DeleteFilesSuppressingExceptions(t, @in, tmpName);
+            }
+
+            throw;
+        }
     }
 
     public Dictionary<string, string> GetTemporaryFiles()

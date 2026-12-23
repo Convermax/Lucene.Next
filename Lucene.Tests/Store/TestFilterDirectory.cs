@@ -52,7 +52,7 @@ public class TestFilterDirectory : BaseDirectoryTestCase
         }
     }
 
-    public virtual void TestCopyFromDelegates()
+    public virtual void TestCopyFromRoutesThroughCreateOutput()
     {
         using (Lucene.Store.Directory srcDir = new ByteBuffersDirectory())
         using (Lucene.Store.Directory destDir = new ByteBuffersDirectory())
@@ -62,11 +62,10 @@ public class TestFilterDirectory : BaseDirectoryTestCase
                 @out.WriteString("hello");
             }
 
-            bool[] delegated = new[] { false };
-            FilterDirectory wrappedDestDir = new AnonymousFilterDirectory2(delegated, destDir);
-            FilterDirectory filterDestDir = new AnonymousFilterDirectory3(wrappedDestDir);
+            HashSet<string> created = new HashSet<string>();
+            FilterDirectory filterDestDir = new AnonymousFilterDirectory4(created, destDir);
             filterDestDir.CopyFrom(srcDir, "test.txt", "copied.txt", Lucene.Store.IOContext.DEFAULT);
-            AssertTrue("copyFrom should delegate to wrapped directory", delegated[0]);
+            AssertTrue("copyFrom should route through the wrapper's createOutput", created.Contains("copied.txt"));
             AssertTrue(SlowFileExists(destDir, "copied.txt"));
             using (IndexInput @in = destDir.OpenInput("copied.txt", Lucene.Store.IOContext.DEFAULT))
             {
@@ -75,17 +74,13 @@ public class TestFilterDirectory : BaseDirectoryTestCase
         }
     }
 
-    private sealed class AnonymousFilterDirectory2(bool[] delegated, Lucene.Store.Directory destDir) : FilterDirectory(destDir)
+    private sealed class AnonymousFilterDirectory4(HashSet<string> created, Lucene.Store.Directory destDir) : FilterDirectory(destDir)
     {
-        public override void CopyFrom(Lucene.Store.Directory from, string src, string dest, Lucene.Store.IOContext context)
+        public override Lucene.Store.IndexOutput CreateOutput(string name, Lucene.Store.IOContext context)
         {
-            delegated[0] = true;
-            @in.CopyFrom(from, src, dest, context);
+            created.Add(name);
+            return @in.CreateOutput(name, context);
         }
-    }
-
-    private sealed class AnonymousFilterDirectory3(FilterDirectory wrappedDestDir) : FilterDirectory(wrappedDestDir)
-    {
     }
 
     public virtual void TestUnwrap()

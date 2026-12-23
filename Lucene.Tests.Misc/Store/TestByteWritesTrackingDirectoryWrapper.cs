@@ -95,6 +95,22 @@ public class TestByteWritesTrackingDirectoryWrapper : BaseDirectoryTestCase
         AssertEquals(expectedMergeBytes, dir.GetMergedBytes());
     }
 
+    public virtual void TestCopyFromTracksBytes()
+    {
+        ByteWritesTrackingDirectoryWrapper dir = new ByteWritesTrackingDirectoryWrapper(new ByteBuffersDirectory());
+        int expectedMergeBytes = 1 + Random().NextInt(100);
+        using (Lucene.Store.Directory srcDir = new ByteBuffersDirectory())
+        {
+            using (Lucene.Store.IndexOutput @out = srcDir.CreateOutput("src", IOContext.DEFAULT))
+            {
+                @out.WriteBytes(new byte[expectedMergeBytes], expectedMergeBytes);
+            }
+
+            dir.CopyFrom(srcDir, "src", "dest", IOContext.Merge(new MergeInfo(10, expectedMergeBytes, false, 2)));
+            AssertEquals(expectedMergeBytes, dir.GetMergedBytes());
+        }
+    }
+
     protected override Lucene.Store.Directory GetDirectory(System.IO.FileSystemInfo path)
     {
         return new ByteWritesTrackingDirectoryWrapper(new ByteBuffersDirectory());

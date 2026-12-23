@@ -82,7 +82,7 @@ e13475a21f5	2026-08-19	misc	59	94	ported		Fix over-allocation of result bitset i
 173eef07617	2026-08-19	analysis/common	37	2	ported		hunspell: add cancellation checks to `WordStorage` (#16527)
 010f0da788c	2026-08-20	test-framework	0	23	ported		LUCENE-13829: don't enforce the sysout limit when tests.iters >1 (#16535)
 5c79921132d	2026-08-20	core	3	0	ported		Avoid redundant addresses.get() in sorted numeric rangeIntoBitSet (#16399)
-7fbd268187f	2026-08-20	core,misc,test-framework	60	178	todo		Make Directory#copyFrom abstract, route FilterDirectory through createOutput (#16530)
+7fbd268187f	2026-08-20	core,misc,test-framework	60	178	ported	without TestDirectIODirectoryCopyFrom: DirectIODirectory is not ported	Make Directory#copyFrom abstract, route FilterDirectory through createOutput (#16530)
 d24cbc9294d	2026-08-20	core,test-framework	104	32	todo		Move `long[]` group varint to backward-codecs (#16531)
 a1fcd50799f	2026-08-21	core	0	7	todo		Fix seed-dependent failure in TestTrackingTmpOutputDirectoryWrapper (#16544)
 0d4f93a9ff9	2026-08-22	core,queries	131	337	todo		Enable Block-Max WAND dynamic pruning for FunctionScoreQuery via DocValuesSkipper (+422% QPS) (#16431)

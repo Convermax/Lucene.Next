@@ -265,6 +265,11 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
             throw new NotSupportedException();
         }
 
+        public override void CopyFrom(Lucene.Store.Directory from, string src, string dest, Lucene.Store.IOContext context)
+        {
+            throw new NotSupportedException();
+        }
+
         public override IndexInput OpenInput(string name, Lucene.Store.IOContext context)
         {
             throw new NotSupportedException();

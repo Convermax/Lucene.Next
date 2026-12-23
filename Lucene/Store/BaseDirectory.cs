@@ -53,6 +53,11 @@ public abstract class BaseDirectory : Lucene.Store.Directory
         }
     }
 
+    public override void CopyFrom(Lucene.Store.Directory from, string src, string dest, IOContext context)
+    {
+        CopyThroughCreateOutput(from, src, dest, context);
+    }
+
     public override string ToString()
     {
         return base.ToString() + " lockFactory=" + lockFactory;

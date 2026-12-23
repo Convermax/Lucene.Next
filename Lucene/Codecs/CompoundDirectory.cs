@@ -59,6 +59,11 @@ public abstract class CompoundDirectory : Lucene.Store.Directory
     {
     }
 
+    public sealed override void CopyFrom(Lucene.Store.Directory from, string src, string dest, Lucene.Store.IOContext context)
+    {
+        throw new NotSupportedException();
+    }
+
     public override Lucene.Store.IndexOutput CreateOutput(string name, Lucene.Store.IOContext context)
     {
         throw new NotSupportedException();
