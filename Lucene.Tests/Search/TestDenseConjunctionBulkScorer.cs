@@ -1014,6 +1014,93 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
         }
     }
 
+    /// <summary>
+    /// When two two-phase clauses tie on approximation cost, the scorer must still confirm the clause
+    /// with the cheaper {@link TwoPhaseIterator#matchCost()} first, so that it thins out candidates
+    /// before the more expensive confirmation runs. The clauses are passed to the constructor with the
+    /// expensive one first, so any observed ordering comes purely from the {@code matchCost}
+    /// tie-break.
+    /// </summary>
+    public virtual void TestTwoPhaseIteratorsOrderedByMatchCost()
+    {
+        int maxDoc = 100_000;
+
+        // A plain (non-two-phase) leading clause that matches every other doc.
+        FixedBitSet leadMatches = new FixedBitSet(maxDoc);
+        for (int i = 0; i < maxDoc; i += 2)
+        {
+            leadMatches.Set(i);
+        }
+
+        DocIdSetIterator lead = new BitSetIterator(leadMatches, leadMatches.ApproximateCardinality());
+
+        int[] cheapCalls = new[] { 0 };
+        int[] expensiveCalls = new[] { 0 };
+
+        // Cheap to confirm, and selective: only matches 1 in 8 candidates.
+        TwoPhaseIterator cheap = new AnonymousTwoPhaseIterator1(cheapCalls, maxDoc);
+        // Expensive to confirm, and matches everything it's asked about.
+        TwoPhaseIterator expensive = new AnonymousTwoPhaseIterator2(expensiveCalls, maxDoc);
+
+        BulkScorer scorer = new DenseConjunctionBulkScorer(Collections.SingletonList(lead), DummyArrays.AsList(expensive, cheap), maxDoc, 0F);
+        FixedBitSet result = new FixedBitSet(maxDoc);
+        scorer.Score(new AnonymousLeafCollector22(result), null, 0, DocIdSetIterator.NO_MORE_DOCS);
+
+        FixedBitSet expected = new FixedBitSet(maxDoc);
+        for (int i = 0; i < maxDoc; i += 8)
+        {
+            expected.Set(i);
+        }
+
+        AssertEquals(expected, result);
+
+        // The cheap clause runs first and thins out the candidate set, so the expensive clause -- even
+        // though it matches every candidate it's asked about -- gets confirmed less often. Without the
+        // matchCost tie-break, both clauses tie on approximation cost and the expensive one would be
+        // confirmed just as often as the cheap one.
+        AssertTrue("expensive matchCost clause should be confirmed less often than the cheap one: cheap=" + cheapCalls[0] + " expensive=" + expensiveCalls[0], expensiveCalls[0] < cheapCalls[0]);
+    }
+
+    private sealed class AnonymousTwoPhaseIterator1(int[] cheapCalls, int maxDoc) : TwoPhaseIterator(DocIdSetIterator.All(maxDoc))
+    {
+        public override bool Matches()
+        {
+            cheapCalls[0]++;
+            return Approximation().DocID() % 8 == 0;
+        }
+
+        public override float MatchCost()
+        {
+            return 1F;
+        }
+    }
+
+    private sealed class AnonymousTwoPhaseIterator2(int[] expensiveCalls, int maxDoc) : TwoPhaseIterator(DocIdSetIterator.All(maxDoc))
+    {
+        public override bool Matches()
+        {
+            expensiveCalls[0]++;
+            return true;
+        }
+
+        public override float MatchCost()
+        {
+            return 1000F;
+        }
+    }
+
+    private sealed class AnonymousLeafCollector22(FixedBitSet result) : LeafCollector
+    {
+        public void SetScorer(Scorable scorer)
+        {
+        }
+
+        public void Collect(int doc)
+        {
+            result.Set(doc);
+        }
+    }
+
     public virtual void TestMixedTwoPhaseRangeIntersection()
     {
         int maxDoc = 100000;

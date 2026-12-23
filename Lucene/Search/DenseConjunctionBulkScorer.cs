@@ -120,7 +120,10 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
 
         // Plain approximations before two-phase ones, so matches() only runs on docs that already
         // satisfy every approximation; within each group, cheapest approximation first (lead skipping).
-        this.iterators.Sort(Comparator.ComparingInt<DisiWrapper>(((w) => w.twoPhase == null ? 0 : 1)).ThenComparingLong<DisiWrapper>(((w) => w.approximation.Cost())));
+        // Two-phase clauses that tie on approximation cost are further ordered by matchCost, so a cheap
+        // confirmation (e.g. a doc values range) runs before an expensive one (e.g. a script) even when
+        // both report the same approximation cost.
+        this.iterators.Sort(Comparator.ComparingInt<DisiWrapper>(((w) => w.twoPhase == null ? 0 : 1)).ThenComparingLong<DisiWrapper>(((w) => w.approximation.Cost())).ThenComparingDouble<DisiWrapper>(((w) => w.twoPhase == null ? 0 : w.twoPhase.MatchCost())));
         this.scorable = new SimpleScorable();
         scorable.score = constantScore;
     }
