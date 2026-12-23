@@ -47,7 +47,7 @@ public sealed class DecimalDigitFilter : TokenFilter
                 if (ch > 0x7F && Character.IsDigit(ch))
                 {
                     // replace with equivalent basic latin digit
-                    buffer[i] = (char)(('0' + Character.GetNumericValue(ch)));
+                    buffer[i] = (char)(('0' + (int)Rune.GetNumericValue(new Rune(ch))));
                     // if the original was supplementary, shrink the string
                     if (ch > 0xFFFF)
                     {

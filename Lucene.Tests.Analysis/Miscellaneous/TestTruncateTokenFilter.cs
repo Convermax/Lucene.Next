@@ -66,7 +66,7 @@ public class TestTruncateTokenFilter : BaseTokenStreamTestCase
                 else
                 {
                     AssertEquals(truncateLength, len2);
-                    AssertTrue(termAtt1.ToString().StartsWith(termAtt2.ToString()));
+                    AssertTrue(termAtt1.ToString().StartsWith(termAtt2.ToString(), StringComparison.Ordinal));
                 }
             }
 

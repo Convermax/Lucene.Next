@@ -122,8 +122,7 @@ public sealed class QueryAutoStopWordAnalyzer : AnalyzerWrapper
 
     protected override TokenStreamComponents WrapComponents(string fieldName, TokenStreamComponents components)
     {
-        HashSet<string> stopWords = stopWordsPerField[fieldName];
-        if (stopWords == null)
+        if (!stopWordsPerField.TryGetValue(fieldName, out HashSet<string>? stopWords) || stopWords == null)
         {
             return components;
         }
@@ -140,8 +139,7 @@ public sealed class QueryAutoStopWordAnalyzer : AnalyzerWrapper
     /// <returns>the stop words identified for a field</returns>
     public string[] GetStopWords(string fieldName)
     {
-        HashSet<string> stopWords = stopWordsPerField[fieldName];
-        return stopWords != null ? stopWords.ToArray() : new string[0];
+        return stopWordsPerField.TryGetValue(fieldName, out HashSet<string>? stopWords) && stopWords != null ? stopWords.ToArray() : new string[0];
     }
 
     /// <summary>

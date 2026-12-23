@@ -44,7 +44,7 @@ public class ProtectedTermFilterFactory : ConditionalTokenFilterFactory
 
         if (!args.IsEmpty())
         {
-            throw new ArgumentException("Unknown parameters: " + args);
+            throw new ArgumentException("Unknown parameters: " + args.MapToString());
         }
     }
 

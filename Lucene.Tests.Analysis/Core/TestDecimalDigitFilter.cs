@@ -122,7 +122,7 @@ public class TestDecimalDigitFilter : BaseTokenStreamTestCase
                 expected.Append(prefix);
                 actual.Append(prefix);
                 int codepoint = GetRandomDecimalDigit(Random());
-                int value = Character.GetNumericValue(codepoint);
+                int value = (int)Rune.GetNumericValue(new Rune(codepoint));
                 if (!(value >= 0 && value <= 9))
                     throw new InvalidOperationException("value>=0&&value<=9");
                 expected.Append(Convert.ToString(value));
@@ -153,7 +153,7 @@ public class TestDecimalDigitFilter : BaseTokenStreamTestCase
             string suffix = TestUtil.RandomSimpleString(Random());
             StringBuilder expected = new StringBuilder();
             expected.Append(prefix);
-            int value = Character.GetNumericValue(codepoint);
+            int value = (int)Rune.GetNumericValue(new Rune(codepoint));
             if (!(value >= 0 && value <= 9))
                 throw new InvalidOperationException("value>=0&&value<=9");
             expected.Append(Convert.ToString(value));

@@ -31,7 +31,7 @@ public class Word2VecSynonymProviderFactory
     private static readonly IDictionary<string, Word2VecSynonymProvider> word2vecSynonymProviders = new ConcurrentDictionary<string, Word2VecSynonymProvider>();
     public static Word2VecSynonymProvider GetSynonymProvider(ResourceLoader loader, string modelFileName, Word2VecSupportedFormats format)
     {
-        Word2VecSynonymProvider synonymProvider = word2vecSynonymProviders[modelFileName];
+        word2vecSynonymProviders.TryGetValue(modelFileName, out Word2VecSynonymProvider? synonymProvider);
         if (synonymProvider == null)
         {
             using (System.IO.Stream stream = loader.OpenResource(modelFileName))

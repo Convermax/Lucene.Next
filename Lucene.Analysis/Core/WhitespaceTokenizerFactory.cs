@@ -49,7 +49,7 @@ public class WhitespaceTokenizerFactory : TokenizerFactory
 
         if (!args.IsEmpty())
         {
-            throw new ArgumentException("Unknown parameters: " + args);
+            throw new ArgumentException("Unknown parameters: " + args.MapToString());
         }
     }
 
