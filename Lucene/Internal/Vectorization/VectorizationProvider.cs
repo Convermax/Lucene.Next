@@ -44,7 +44,7 @@ public abstract class VectorizationProvider
     }
 
     private static readonly string UPPER_JAVA_FEATURE_VERSION_SYSPROP = "Lucene.vectorization.upperJavaFeatureVersion";
-    private static readonly int DEFAULT_UPPER_JAVA_FEATURE_VERSION = 26;
+    private static readonly int DEFAULT_UPPER_JAVA_FEATURE_VERSION = 27;
     private static int GetUpperJavaFeatureVersion()
     {
         int runtimeVersion = DEFAULT_UPPER_JAVA_FEATURE_VERSION;
