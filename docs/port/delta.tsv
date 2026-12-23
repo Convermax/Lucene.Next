@@ -309,6 +309,6 @@ fd63848239e	2026-12-20	analysis/common	608	78	todo		Add AzerbaijaniAnalyzer (#17
 7f3d1275d23	2026-12-21	core	30	244	todo		Enforce merge limits in LogMergePolicy expunge (#17174)
 e04eaa2f7ce	2026-12-21	core	16	606	ported		Fix repeated advanceExact in OverlaySortedNumericDocValues (#17186)
 37191270359	2026-12-21	core	167	179	ported		Faster reads of numeric doc-values overlays (#17177)
-f7f11f86932	2026-12-21	core,test-framework	118	59	todo		Make KnnVectorValues.iterator() return independent iterators for sparse fields (#17071)
+f7f11f86932	2026-12-21	core,test-framework	118	59	ported		Make KnnVectorValues.iterator() return independent iterators for sparse fields (#17071)
 f5b80d27eb9	2026-12-22	test-framework	0	4	todo		Keep docids in indexing order in testIteratorsAreIndependent (#17198)
 3c4ff900f80	2026-12-22	core	7	0	todo		[branch_11x] Deprecate BinaryDocValues#binaryValues

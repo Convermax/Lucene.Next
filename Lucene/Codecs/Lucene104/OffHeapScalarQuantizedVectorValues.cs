@@ -292,8 +292,7 @@ public abstract class OffHeapScalarQuantizedVectorValues : QuantizedByteVectorVa
     private class SparseOffHeapVectorValues : OffHeapScalarQuantizedVectorValues
     {
         private readonly DirectMonotonicReader ordToDoc;
-        private readonly IndexedDISI disi;
-        // dataIn was used to init a new IndexedDIS for #randomAccess()
+        // used to create a new IndexedDISI for each #iterator()
         private readonly IndexInput dataIn;
         private readonly OrdToDocDISIReaderConfiguration configuration;
         internal SparseOffHeapVectorValues(OrdToDocDISIReaderConfiguration configuration, int dimension, int size, float[] centroid, float centroidDp, OptimizedScalarQuantizer quantizer, ScalarEncoding encoding, IndexInput dataIn, VectorSimilarityFunction similarityFunction, FlatVectorsScorer vectorsScorer, IndexInput slice) : base(dimension, size, centroid, centroidDp, quantizer, encoding, similarityFunction, vectorsScorer, slice)
@@ -303,7 +302,6 @@ public abstract class OffHeapScalarQuantizedVectorValues : QuantizedByteVectorVa
             this.configuration = configuration;
             this.dataIn = dataIn;
             this.ordToDoc = configuration.GetDirectMonotonicReader(dataIn);
-            this.disi = configuration.GetIndexedDISI(dataIn);
         }
 
         public override SparseOffHeapVectorValues Copy()
@@ -351,7 +349,7 @@ public abstract class OffHeapScalarQuantizedVectorValues : QuantizedByteVectorVa
 
         public override DocIndexIterator GetEnumerator()
         {
-            return IndexedDISI.AsDocIndexIterator(disi);
+            return IndexedDISI.AsDocIndexIterator(configuration.GetIndexedDISI(dataIn));
         }
 
         public override VectorScorer Scorer(float[] target)

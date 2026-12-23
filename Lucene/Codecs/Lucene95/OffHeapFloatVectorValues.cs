@@ -176,8 +176,7 @@ public abstract class OffHeapFloatVectorValues : FloatVectorValues, HasIndexSlic
     private class SparseOffHeapVectorValues : OffHeapFloatVectorValues
     {
         private readonly DirectMonotonicReader ordToDoc;
-        private readonly IndexedDISI disi;
-        // dataIn was used to init a new IndexedDIS for #randomAccess()
+        // used to create a new IndexedDISI for each #iterator()
         private readonly IndexInput dataIn;
         private readonly OrdToDocDISIReaderConfiguration configuration;
         public SparseOffHeapVectorValues(OrdToDocDISIReaderConfiguration configuration, IndexInput dataIn, IndexInput slice, int dimension, int byteSize, FlatVectorsScorer flatVectorsScorer, VectorSimilarityFunction similarityFunction) : base(dimension, configuration.size, slice, byteSize, flatVectorsScorer, similarityFunction)
@@ -186,7 +185,6 @@ public abstract class OffHeapFloatVectorValues : FloatVectorValues, HasIndexSlic
             RandomAccessInput addressesData = dataIn.RandomAccessSlice(configuration.addressesOffset, configuration.addressesLength);
             this.dataIn = dataIn;
             this.ordToDoc = DirectMonotonicReader.GetInstance(configuration.meta, addressesData);
-            this.disi = new IndexedDISI(dataIn, configuration.docsWithFieldOffset, configuration.docsWithFieldLength, configuration.jumpTableEntryCount, configuration.denseRankPower, configuration.size);
         }
 
         public override SparseOffHeapVectorValues Copy()
@@ -232,7 +230,7 @@ public abstract class OffHeapFloatVectorValues : FloatVectorValues, HasIndexSlic
 
         public override DocIndexIterator GetEnumerator()
         {
-            return IndexedDISI.AsDocIndexIterator(disi);
+            return IndexedDISI.AsDocIndexIterator(new IndexedDISI(dataIn, configuration.docsWithFieldOffset, configuration.docsWithFieldLength, configuration.jumpTableEntryCount, configuration.denseRankPower, configuration.size));
         }
 
         public override VectorScorer Scorer(float[] query)

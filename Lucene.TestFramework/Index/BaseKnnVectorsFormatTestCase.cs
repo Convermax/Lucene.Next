@@ -1107,6 +1107,66 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
+    /// <summary>
+    /// Every call to {@link KnnVectorValues#iterator()} must return an independent iterator that
+    /// starts on -1 and visits every document with a vector, on dense and sparse fields.
+    /// </summary>
+    public virtual void TestIteratorsAreIndependent()
+    {
+        DoTestIteratorsAreIndependent(false);
+        DoTestIteratorsAreIndependent(true);
+    }
+
+    private void DoTestIteratorsAreIndependent(bool sparse)
+    {
+        VectorEncoding encoding = RandomVectorEncoding();
+        int dimension = 2 * TestUtil.NextInt(Random(), 1, 10);
+        VectorSimilarityFunction similarity = RandomSimilarity();
+        int numDocs = AtLeast(20);
+        IList<int> docsWithVector = new List<int>();
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+        {
+            for (int i = 0; i < numDocs; i++)
+            {
+                Lucene.Document.Document doc = new Lucene.Document.Document();
+                if (sparse == false || i % 2 == 0)
+                {
+                    AddRandomVectorField(doc, "v", encoding, dimension, similarity);
+                    docsWithVector.Add(i);
+                }
+
+                w.AddDocument(doc);
+            }
+
+            w.ForceMerge(1);
+            using (IndexReader r = DirectoryReader.Open(w))
+            {
+                LeafReader leaf = GetOnlyLeafReader(r);
+                KnnVectorValues values = encoding switch
+                {
+                    BYTE => leaf.GetByteVectorValues("v"),
+                    FLOAT16 => leaf.GetFloat16VectorValues("v"),
+                    FLOAT32 => leaf.GetFloatVectorValues("v")
+                };
+                KnnVectorValues.DocIndexIterator first = values.GetEnumerator();
+                AssertEquals(docsWithVector[0], first.NextDoc());
+                AssertEquals(docsWithVector[1], first.NextDoc());
+
+                KnnVectorValues.DocIndexIterator second = values.GetEnumerator();
+                AssertEquals(-1, second.DocID());
+                foreach (int expected in docsWithVector)
+                {
+                    AssertEquals(expected, second.NextDoc());
+                }
+
+                AssertEquals(NO_MORE_DOCS, second.NextDoc());
+                // advancing the second iterator did not move the first one
+                AssertEquals(docsWithVector[1], first.DocID());
+            }
+        }
+    }
+
     public virtual void TestFloatVectorScorerIteration()
     {
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
@@ -1437,13 +1497,14 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 ByteVectorValues vectorValues = leaf.GetByteVectorValues(fieldName);
                 AssertEquals(2, vectorValues.Dimension());
                 AssertEquals(3, vectorValues.Size());
-                AssertEquals("1", storedFields.Document(vectorValues.GetEnumerator().NextDoc())["id"]);
+                KnnVectorValues.DocIndexIterator iterator = vectorValues.GetEnumerator();
+                AssertEquals("1", storedFields.Document(iterator.NextDoc())["id"]);
                 AssertEquals(unchecked((byte)-1), vectorValues.VectorValue(0)[0], 0);
-                AssertEquals("2", storedFields.Document(vectorValues.GetEnumerator().NextDoc())["id"]);
+                AssertEquals("2", storedFields.Document(iterator.NextDoc())["id"]);
                 AssertEquals(1, vectorValues.VectorValue(1)[0], 0);
-                AssertEquals("4", storedFields.Document(vectorValues.GetEnumerator().NextDoc())["id"]);
+                AssertEquals("4", storedFields.Document(iterator.NextDoc())["id"]);
                 AssertEquals(0, vectorValues.VectorValue(2)[0], 0);
-                AssertEquals(NO_MORE_DOCS, vectorValues.GetEnumerator().NextDoc());
+                AssertEquals(NO_MORE_DOCS, iterator.NextDoc());
             }
         }
     }

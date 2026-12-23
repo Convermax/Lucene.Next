@@ -176,8 +176,7 @@ public abstract class OffHeapFloat16VectorValues : Float16VectorValues, HasIndex
     private class SparseOffHeapVectorValues : OffHeapFloat16VectorValues
     {
         private readonly DirectMonotonicReader ordToDoc;
-        private readonly IndexedDISI disi;
-        // dataIn was used to init a new IndexedDISI for #randomAccess()
+        // used to create a new IndexedDISI for each #iterator()
         private readonly IndexInput dataIn;
         private readonly OrdToDocDISIReaderConfiguration configuration;
 
@@ -187,7 +186,6 @@ public abstract class OffHeapFloat16VectorValues : Float16VectorValues, HasIndex
             RandomAccessInput addressesData = dataIn.RandomAccessSlice(configuration.addressesOffset, configuration.addressesLength);
             this.dataIn = dataIn;
             this.ordToDoc = DirectMonotonicReader.GetInstance(configuration.meta, addressesData);
-            this.disi = new IndexedDISI(dataIn, configuration.docsWithFieldOffset, configuration.docsWithFieldLength, configuration.jumpTableEntryCount, configuration.denseRankPower, configuration.size);
         }
 
         public override SparseOffHeapVectorValues Copy()
@@ -225,7 +223,7 @@ public abstract class OffHeapFloat16VectorValues : Float16VectorValues, HasIndex
 
         public override DocIndexIterator GetEnumerator()
         {
-            return IndexedDISI.AsDocIndexIterator(disi);
+            return IndexedDISI.AsDocIndexIterator(new IndexedDISI(dataIn, configuration.docsWithFieldOffset, configuration.docsWithFieldLength, configuration.jumpTableEntryCount, configuration.denseRankPower, configuration.size));
         }
 
         public override VectorScorer Scorer(short[] query)

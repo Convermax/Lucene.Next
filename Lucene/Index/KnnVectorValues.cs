@@ -148,7 +148,11 @@ public abstract class KnnVectorValues
     }
 
     /// <summary>
-    /// Create an iterator for this instance.
+    /// Returns a new iterator over the documents that have a vector, positioned before the first
+    /// document. For values read through a {@link org.apache.lucene.codecs.KnnVectorsReader},
+    /// iterators returned by separate calls are independent of each other. Values used while flushing
+    /// or merging a segment may support only a single iteration. To read several vectors at once, or
+    /// from another thread, use {@link #copy()}.
     /// </summary>
     public virtual DocIndexIterator GetEnumerator()
     {

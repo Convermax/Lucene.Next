@@ -176,8 +176,7 @@ public abstract class OffHeapByteVectorValues : ByteVectorValues, HasIndexSlice
     private class SparseOffHeapVectorValues : OffHeapByteVectorValues
     {
         private readonly DirectMonotonicReader ordToDoc;
-        private readonly IndexedDISI disi;
-        // dataIn was used to init a new IndexedDIS for #randomAccess()
+        // used to create a new IndexedDISI for each #iterator()
         private readonly IndexInput dataIn;
         private readonly OrdToDocDISIReaderConfiguration configuration;
         public SparseOffHeapVectorValues(OrdToDocDISIReaderConfiguration configuration, IndexInput dataIn, IndexInput slice, int dimension, int byteSize, FlatVectorsScorer flatVectorsScorer, VectorSimilarityFunction vectorSimilarityFunction) : base(dimension, configuration.size, slice, byteSize, flatVectorsScorer, vectorSimilarityFunction)
@@ -186,7 +185,6 @@ public abstract class OffHeapByteVectorValues : ByteVectorValues, HasIndexSlice
             RandomAccessInput addressesData = dataIn.RandomAccessSlice(configuration.addressesOffset, configuration.addressesLength);
             this.dataIn = dataIn;
             this.ordToDoc = DirectMonotonicReader.GetInstance(configuration.meta, addressesData);
-            this.disi = new IndexedDISI(dataIn, configuration.docsWithFieldOffset, configuration.docsWithFieldLength, configuration.jumpTableEntryCount, configuration.denseRankPower, configuration.size);
         }
 
         public override SparseOffHeapVectorValues Copy()
@@ -201,7 +199,7 @@ public abstract class OffHeapByteVectorValues : ByteVectorValues, HasIndexSlice
 
         public override DocIndexIterator GetEnumerator()
         {
-            return IndexedDISI.AsDocIndexIterator(disi);
+            return IndexedDISI.AsDocIndexIterator(new IndexedDISI(dataIn, configuration.docsWithFieldOffset, configuration.docsWithFieldLength, configuration.jumpTableEntryCount, configuration.denseRankPower, configuration.size));
         }
 
         public override Bits GetAcceptOrds(Bits acceptDocs)
@@ -240,14 +238,14 @@ public abstract class OffHeapByteVectorValues : ByteVectorValues, HasIndexSlice
             SparseOffHeapVectorValues copy = Copy();
             RandomVectorScorer scorer = flatVectorsScorer.GetRandomVectorScorer(similarityFunction, copy, query);
             DocIndexIterator iterator = copy.GetEnumerator();
-            return new AnonymousVectorScorer1(scorer, copy, iterator);
+            return new AnonymousVectorScorer1(scorer, iterator);
         }
 
         private sealed class AnonymousVectorScorer1 : VectorScorer
         {
             public float Score()
             {
-                return scorer.Score(copy.disi.Index());
+                return scorer.Score(iterator.Index());
             }
 
             public DocIdSetIterator GetEnumerator()
@@ -261,12 +259,10 @@ public abstract class OffHeapByteVectorValues : ByteVectorValues, HasIndexSlice
             }
 
             private readonly RandomVectorScorer scorer;
-            private readonly SparseOffHeapVectorValues copy;
             private readonly DocIndexIterator iterator;
-            public AnonymousVectorScorer1(RandomVectorScorer scorer, SparseOffHeapVectorValues copy, DocIndexIterator iterator)
+            public AnonymousVectorScorer1(RandomVectorScorer scorer, DocIndexIterator iterator)
             {
                 this.scorer = scorer;
-                this.copy = copy;
                 this.iterator = iterator;
             }
         }

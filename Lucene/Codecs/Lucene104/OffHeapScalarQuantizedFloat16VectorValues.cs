@@ -241,8 +241,7 @@ internal abstract class OffHeapScalarQuantizedFloat16VectorValues : Float16Vecto
     private class SparseOffHeapVectorValues : OffHeapScalarQuantizedFloat16VectorValues
     {
         private readonly DirectMonotonicReader ordToDoc;
-        private readonly IndexedDISI disi;
-        // dataIn was used to init a new IndexedDISI for #randomAccess()
+        // used to create a new IndexedDISI for each #iterator()
         private readonly IndexInput dataIn;
         private readonly OrdToDocDISIReaderConfiguration configuration;
 
@@ -251,7 +250,6 @@ internal abstract class OffHeapScalarQuantizedFloat16VectorValues : Float16Vecto
             this.configuration = configuration;
             this.dataIn = dataIn;
             this.ordToDoc = configuration.GetDirectMonotonicReader(dataIn);
-            this.disi = configuration.GetIndexedDISI(dataIn);
         }
 
         public override OffHeapScalarQuantizedFloat16VectorValues.SparseOffHeapVectorValues Copy()
@@ -289,7 +287,7 @@ internal abstract class OffHeapScalarQuantizedFloat16VectorValues : Float16Vecto
 
         public override DocIndexIterator GetEnumerator()
         {
-            return IndexedDISI.AsDocIndexIterator(disi);
+            return IndexedDISI.AsDocIndexIterator(configuration.GetIndexedDISI(dataIn));
         }
 
         public override VectorScorer Scorer(short[] target)
