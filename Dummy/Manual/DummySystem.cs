@@ -95,7 +95,7 @@ public class DummySystem
 
     public static string SYSPROP_ITERATIONS()
     {
-        throw new NotImplementedException();
+        return "tests.iters";
     }
 
     public static string SYSPROP_TESTCLASS()
