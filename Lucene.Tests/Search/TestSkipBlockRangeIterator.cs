@@ -55,4 +55,11 @@ public class TestSkipBlockRangeIterator : BaseDocValuesSkipperTests
         expected.Set(0, 640);
         AssertEquals(expected, bitSet);
     }
+
+    public virtual void TestCost()
+    {
+        DocValuesSkipper skipper = DocValuesSkipper(1, 30, Random().NextBoolean());
+        SkipBlockRangeIterator it = new SkipBlockRangeIterator(skipper, 1, 30);
+        AssertEquals(DENSE_END + (MAX_DOC - DENSE_END) / 2, it.Cost());
+    }
 }

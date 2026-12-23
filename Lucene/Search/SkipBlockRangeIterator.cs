@@ -126,7 +126,7 @@ public class SkipBlockRangeIterator : AbstractDocIdSetIterator
 
     public override long Cost()
     {
-        return DocIdSetIterator.NO_MORE_DOCS;
+        return skipper.DocCount();
     }
 
     /// <summary>
