@@ -116,13 +116,10 @@ public sealed class NativeFSLockFactory : FSLockFactory
                 throw new LockObtainFailedException("Lock held by another program: " + path);
             }
         }
-        finally
+        catch (Exception t)
         {
-            if (@lock == null)
-            {
-                // not successful - clear up and move out
-                IOUtils.CloseWhileHandlingException(channel); // TODO: addSuppressed
-            }
+            IOUtils.CloseWhileSuppressingExceptions(t, channel);
+            throw;
         }
     }
 

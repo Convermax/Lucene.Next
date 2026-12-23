@@ -136,4 +136,56 @@ public class TestNativeFSLockFactory : BaseLockFactoryTestCase
         AssertTrue(suppressed.GetMessage().Contains("fake access denied"));
         dir.Dispose();
     }
+
+    /// <summary>
+    /// MockFileSystem that throws exception on lock and close
+    /// </summary>
+    internal class MockFailingCloseFileSystem : FilterFileSystemProvider
+    {
+        public MockFailingCloseFileSystem(FileSystem delegateInstance) : base("mockfailingclose://", delegateInstance)
+        {
+        }
+
+        public override FileChannel NewFileChannel(System.IO.FileSystemInfo path, HashSet<OpenOption> options, params FileAttribute<object>[] attrs)
+        {
+            if (path.GetFileName().ToString().Equals("test.lock"))
+            {
+                return new AnonymousFilterFileChannel(base.NewFileChannel(path, options, attrs));
+            }
+
+            return base.NewFileChannel(path, options, attrs);
+        }
+
+        private sealed class AnonymousFilterFileChannel(FileChannel @delegate) : FilterFileChannel(@delegate)
+        {
+            public override FileLock TryLock(long position, long size, bool shared)
+            {
+                throw new System.IO.IOException("fake lock failure");
+            }
+
+            protected override void ImplCloseChannel()
+            {
+                base.ImplCloseChannel();
+                throw new System.IO.IOException("fake close failure");
+            }
+        }
+    }
+
+    public virtual void TestSuppressedExceptionOnLockFailure()
+    {
+        System.IO.FileSystemInfo tmpDir = CreateTempDir();
+        tmpDir = FilterPath.Unwrap(tmpDir).ToRealPath();
+        FileSystem mock = new MockFailingCloseFileSystem(tmpDir.GetFileSystem()).GetFileSystem(null);
+        System.IO.FileSystemInfo mockPath = mock.GetPath(tmpDir.ToString());
+        Lucene.Store.Directory dir = GetDirectory(mockPath.Resolve("indexDir"));
+        System.IO.IOException expected = ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() =>
+        {
+            dir.ObtainLock("test.lock");
+        }));
+        AssertEquals("fake lock failure", expected.GetMessage());
+        Exception[] suppressed = expected.GetSuppressed();
+        AssertEquals(1, suppressed.Length);
+        AssertEquals("fake close failure", suppressed[0].GetMessage());
+        dir.Dispose();
+    }
 }
