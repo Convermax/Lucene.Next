@@ -57,12 +57,12 @@ public class TestFloatVectorSimilarityQuery : BaseVectorSimilarityQueryTestCase<
 
     internal override FloatVectorSimilarityQuery GetVectorQuery(string field, float[] vector, float resultSimilarity, float decay, Query filter)
     {
-        return new FloatVectorSimilarityQuery(field, vector, resultSimilarity, decay, filter);
+        return new FloatVectorSimilarityQuery.Adaptive(field, vector, resultSimilarity, decay, filter);
     }
 
     internal override FloatVectorSimilarityQuery GetVectorQuery(string field, float[] vector, float resultSimilarity, float decay, Query filter, KnnSearchStrategy searchStrategy)
     {
-        return new FloatVectorSimilarityQuery(field, vector, resultSimilarity, decay, filter, searchStrategy);
+        return new FloatVectorSimilarityQuery.Adaptive(field, vector, resultSimilarity, decay, filter, searchStrategy);
     }
 
     internal override FloatVectorSimilarityQuery GetThrowingVectorQuery(string field, float[] vector, float resultSimilarity, float decay, Query filter)
@@ -70,7 +70,7 @@ public class TestFloatVectorSimilarityQuery : BaseVectorSimilarityQueryTestCase<
         return new AnonymousFloatVectorSimilarityQuery(field, vector, resultSimilarity, decay, filter);
     }
 
-    private sealed class AnonymousFloatVectorSimilarityQuery : FloatVectorSimilarityQuery
+    private sealed class AnonymousFloatVectorSimilarityQuery : FloatVectorSimilarityQuery.Adaptive
     {
         public AnonymousFloatVectorSimilarityQuery(string field, float[] target, float traversalSimilarity, float resultSimilarity, Query filter) : base(field, target, traversalSimilarity, resultSimilarity, filter)
         {
