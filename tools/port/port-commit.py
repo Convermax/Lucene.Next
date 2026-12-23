@@ -82,18 +82,52 @@ def repair(log):
             nested = re.findall(r'private sealed class (Anonymous\w+)(?:\((\w+ pclass)?)?', '\n'.join(lines[:line]))
             if code == 'CS0120' and nested and re.search(rf'\b{nested[-1][0]}\((?:\S+ )*?\S+ pclass|class {nested[-1][0]}\([^)]*pclass', '\n'.join(lines)): l = before + 'pclass.' + after
             elif code == 'CS0120' and nested and outer(lines, line - 1, nested[-1][0]): l = before + 'pclass.' + after
+            elif code == 'CS0115' and '(MergeTrigger ' in l: l = l.replace('(MergeTrigger ', '(MergeTrigger? ')  # null in Java, too
             elif code == 'CS0115' and re.search(r'[(,] ?Dictionary<', l): l = re.sub(r'(?<=[(, ])Dictionary<', 'IDictionary<', l)
-            elif code == 'CS0115' and nested and 'private sealed class Anonymous' in '\n'.join(lines[max(0, line - 60):line]): l = l.replace(' override ', ' ', 1)
+            elif code == 'CS0115' and nested and re.search(rf'private sealed class {nested[-1][0]}(?:\(.*\))? : [\w.<>, \[\]]+$', '\n'.join(lines[max(0, line - 60):line]), re.M): l = l.replace(' override ', ' ', 1)  # of an interface; the base class is called with ()
             elif code == 'CS0507' and (m := re.search(r"overriding '([a-z ]+)' inherited", says)): l = re.sub(r'\b(public|protected internal|protected|internal|private)\b', m.group(1), l, count=1)
             elif code == 'CS0549': l = l.replace(' virtual ', ' ', 1)
+            elif code == 'CS0029' and "ReentrantReadWriteLock.Lock' to 'System.Threading.Lock'" in says: l = re.sub(r'(?<![\w.])Lock ', 'ReentrantReadWriteLock.Lock ', l, count=1)
+            elif code == 'CS7036' and (m := re.search(r"\b(\w+)\.\1\(", says)) and re.match(rf'(new )?{m.group(1)}\(', after) and (of := re.search(rf'\b{m.group(1)}\((\w+(?:<[\w, ]+>)?) pclass\b', '\n'.join(lines))):  # an inner class: its instance around
+                deep, around = len(l) - len(l.lstrip()), None
+                for x in reversed(lines[:line - 1]):
+                    if x.strip() and len(x) - len(x.lstrip()) < deep:
+                        deep = len(x) - len(x.lstrip())
+                        if c := re.search(r'\bclass (\w+)', x): around = c.group(1); break
+                l = before + after.replace('(', '(this' if around == of.group(1).split('<')[0] else '(pclass', 1).replace('(this', '(this, ', 1).replace('(pclass', '(pclass, ', 1).replace(', )', ')', 1)
+            elif code == 'CS0407' and re.search(r', ([\w.@]+)\);', l): l = re.sub(r', ([\w.@]+)\);', r', () => \1());', l, count=1)  # a method that returns something, where a delegate without a result is wanted
+            elif code == 'CS0452' and 'DummyAssert.AssertSame' in says: l = l.replace('AssertSame(', 'AssertEquals(', 1)  # values have no identity
+            elif code == 'CS0122' and (m := re.match(r"'(?:[\w.<>]+\.)?(\w+)(?:<.*?>)?\.(\w+)(?:\(.*\))?' is inaccessible", says)):  # Java's outer class sees the private members of a nested one
+                head = next((i for i, x in enumerate(lines) if re.search(rf'\b(class|record|struct) {m.group(1)}\b', x)), None)
+                field = head is not None and next((i for i in range(head, len(lines)) if re.match(rf'\s*private .*\b{m.group(2)}\b\s*(?:[;=(]|$)', lines[i])), None)
+                if field: lines[field] = lines[field].replace('private ', 'internal ', 1); count += 1; l = lines[line - 1]; was = l
+                elif head is None:  # and its whole package sees the protected ones
+                    for other in run('git', 'grep', '-lE', '--untracked', rf'\b(class|record|struct) {m.group(1)}\b', '--', 'Lucene*.cs').stdout.split():
+                        b = open(other, 'rb').read(); c = re.sub(rf'(?m)^([ \t]*)protected (?!internal\b)(?=[^\n]*\b{m.group(2)}\b[ \t]*(?:[;=(]|\r?$))'.encode(), rb'\1protected internal ', b)
+                        if c != b: open(other, 'wb').write(c); count += 1
+            elif code in ('CS0050', 'CS0051', 'CS0052', 'CS0053') and (m := re.search(r"(?:type|parameter type) '(?:[\w.<>]+\.)?(\w+)(?:<.*?>)?' is less accessible", says)):  # the type of a member that was opened to its package
+                head = next((i for i, x in enumerate(lines) if re.search(rf'^\s*protected (?!internal\b).*\b(class|record|struct|interface|enum) {m.group(1)}\b', x)), None)
+                if head is not None: lines[head] = lines[head].replace('protected ', 'protected internal ', 1); count += 1; l = lines[line - 1]; was = l
+            elif code == 'CS0411' and (m := re.search(r'Matchers\.(\w+)<T>\(params T\[\]\)', says)) and after.startswith(m.group(1) + '('): l = f'{before}{m.group(1)}<object>{after[len(m.group(1)):]}'  # of several types
+            elif code == 'CS0411' and "'Set.Of<T>" in says and after.startswith('Of()'): l = before + 'Of<object>()' + after[4:]
+            elif code == 'CS0411' and re.search(r"'(ListUtils|Set)\.Of<T>", says) and after.startswith('Of(') and (m := re.match(r'\s*(?:(return )|(?:I?List|I?Set)<([^=]*)> \w+ = )(?:ListUtils|Set)\.$', before)):  # the type its receiver has
+                kind = m.group(2) or next((x.group(1) for i in range(line - 1, max(0, line - 40), -1) if (x := re.match(r'\s*(?:(?:public|internal|protected|private|static|override|virtual) )+(?:I?List|I?Set)<(.*)> \w+\(', lines[i - 1]))), None)
+                if kind: l = f'{before}Of<{kind}>{after[2:]}'
+            elif code == 'CS0411' and 'IOContext.Hints<T>' in says and (m := re.search(r'(\w+)\.Hints\(typeof\((\w+)\)\)\.FindFirst\(\)\.OrElse\(null\)', l)):
+                l = l.replace(m.group(), f'{m.group(1)}.Hints().OfType<{m.group(2)}>().Select(hint => ({m.group(2)}?)hint).FirstOrDefault()')
+                for i in range(line - 1, max(0, line - 6), -1): lines[i - 1] = re.sub(rf'\b{m.group(2)}(?= \w+\(\))', m.group(2) + '?', lines[i - 1])
+            elif code == 'CS0266' and after.startswith('return ') is False and re.match(r'\s*return ', l) and (m := re.search(r"to '(?:System\.Collections\.Generic\.)?(Dictionary|HashSet|List)<", says)):
+                for i in range(line - 1, max(0, line - 40), -1):
+                    if re.search(rf'(?<![\w.]){m.group(1)}<[^=]*\w+\([^=;]*\)$', lines[i - 1]): lines[i - 1] = re.sub(rf'(?<![\w.]){m.group(1)}<', {'Dictionary': 'IDictionary<', 'HashSet': 'ISet<', 'List': 'IList<'}[m.group(1)], lines[i - 1], count=1); count += 1; break
             elif code == 'CS0572' and "'Context'" in says and re.match(r'Context\b(?:\(\))?', after): l = before + 'DoContext()' + re.sub(r'^Context(?:\(\))?', '', after)  # IOContext.context()
             elif code == 'CS0117' and (m := re.match(r"'(?:[\w.]+\.)?(\w+)' does not contain", says)) and before.endswith(m.group(1) + '.') and run('git', 'grep', '-lE', rf'class {m.group(1)}Utils\b', '--', '*.cs').stdout: l = before[:-1] + 'Utils.' + after  # the methods of an enum
             elif code == 'CS0060' and (m := re.search(r"base class '(?:[\w.]+\.)?(\w+)", says)):  # Java's package-private base of a public class
                 for other in run('git', 'grep', '-lE', '--untracked', rf'^internal (abstract )?class {m.group(1)}\b', '--', '*.cs').stdout.split():
                     if os.path.abspath(other) != os.path.abspath(path): b = open(other, 'rb').read(); open(other, 'wb').write(re.sub(rf'(?m)^internal ((?:abstract )?class {m.group(1)}\b)'.encode(), rb'public \1', b)); count += 1
             elif code == 'CS1061' and (m := re.match(r"'(?:[\w.]+\.)?(\w+)(?:<.*?>)?' does not contain a definition for '(\w+)'", says)) and after.startswith(m.group(2) + '()') and component(m.group(1), m.group(2)): l = before + m.group(2)[0].lower() + m.group(2)[1:] + after[len(m.group(2)) + 2:]
-            elif code == 'CS1501' and after.startswith('Get(') and "'Get'" in says: l = before + 'GetValueOrDefault(' + after[4:]  # of a map; the next one undoes it for a list
-            elif code == 'CS1061' and after.startswith('Size()') and re.match(r"'(?:I?List|I?Collection|I?Dictionary|HashSet|ISet|Queue|LinkedList)<", says.replace('System.Collections.Generic.', '')): l = before + 'Count' + after[6:]
+            elif (code == 'CS1501' or code == 'CS1061' and re.match(r"'(?:[\w.]+\.)?\w*Dictionary<", says)) and after.startswith('Get(') and "'Get'" in says: l = before + 'GetValueOrDefault(' + after[4:]  # of a map; the next one undoes it for a list
+            elif code == 'CS1061' and after.startswith('Size()') and re.match(r"'(?:[\w.]+\.)?(?:I?List|I?Collection|(?:I|Concurrent|Sorted)?Dictionary|HashSet|ISet|Queue|LinkedList)<", says): l = before + 'Count' + after[6:]
+            elif (code == 'CS1929' and "'GetValueOrDefault'" in says or code == 'CS0411' and 'CollectionUtils.GetValueOrDefault<' in says) and 'GetValueOrDefault(' in after and (m := re.search(r'(\w+)\.$', before + after.split('GetValueOrDefault(')[0])) and re.search(rf'Dictionary<[^;=()]*>\??\s+{m.group(1)}\b', '\n'.join(lines)): l = before + after.replace('GetValueOrDefault(', 'GetValueOrDefaultNullable(', 1)
             elif (code == 'CS1929' and "'GetValueOrDefault'" in says or code == 'CS0411' and 'CollectionUtils.GetValueOrDefault<' in says) and after.startswith('GetValueOrDefault('): l = before.rstrip('.') + re.sub(r'^GetValueOrDefault\(((?:[^()]|\([^()]*\))*)\)', r'[\1]', after)
             elif code == 'CS1929' and "'GetValueOrDefault'" in says and '.GetValueOrDefault(' in after: l = before + re.sub(r'\.GetValueOrDefault\(((?:[^()]|\([^()]*\))*)\)', r'[\1]', after, count=1)
             elif code == 'CS0453' and (m := re.match(r"The type '(?:[\w.]+\.)?(\w+)' must be .*'EnumUtils\.(\w+)<", says)) and component(m.group(1), m.group(2)) and after.startswith(m.group(2) + '()'): l = before + m.group(2)[0].lower() + m.group(2)[1:] + after[len(m.group(2)) + 2:]
@@ -101,6 +135,8 @@ def repair(log):
                 l = before + (m.group(2)[0].lower() if component(m.group(1), m.group(2)) else m.group(2)[0]) + m.group(2)[1:] + after[len(m.group(2)) + 2:]
             elif code in ('CS0266', 'CS0029') and (m := re.search(r"to '(?:System\.Collections\.Generic\.)?(Dictionary|HashSet|List)<", says)) and re.match(rf'[^=(]*(?<![\w.]){m.group(1)}<[^=(]*=', l):
                 l = re.sub(rf'(?<![\w.]){m.group(1)}<', {'Dictionary': 'IDictionary<', 'HashSet': 'ISet<', 'List': 'IList<'}[m.group(1)], l, count=1)  # declared as the interface
+            elif code == 'CS1503' and re.match(r'new \w+<>\(', after) and (m := re.search(r"to '(?:[\w.]+\.)?\w+<([\w.<>, ]+)>'", says)): l = before + after.replace('<>', '<' + re.sub(r'\b\w+\.', '', m.group(1)) + '>', 1)  # the diamond of an argument
+            elif code == 'CS1503' and after.startswith('Set.Of<object>()') and (m := re.search(r"to 'System\.Collections\.Generic\.(?:HashSet|ISet)<(.+)>'", says)): l = f'{before}Set.Of<{m.group(1)}>(){after[16:]}'
             elif code == 'CS1503' and "from 'method group' to 'System.IDisposable'" in says and (m := re.match(r'[\w.@]+(?=[,)])', after)): l = f'{before}WrapperUtils.Create({m.group()}){after[m.end():]}'
             elif code == 'CS0266' and (m := re.match(r"Cannot implicitly convert type 'object' to '([^']+)'", says)) and '.Clone()' in after: l = f'{before}({m.group(1)}){after}'
             elif code == 'CS0221' and re.match(r'\(\w+\)\s*0x', after): l = before + re.sub(r'^(\(\w+\)\s*0x[0-9a-fA-F]+)', r'unchecked(\1)', after)
@@ -119,7 +155,7 @@ def repair(log):
 
 def build(project):
     pathlib.Path('.tmp').mkdir(exist_ok=True)
-    for turn in range(5):
+    for turn in range(12):
         log = run('dotnet', 'build', f'{project}/{project}.csproj', '-c', 'Release', f'-m:{JOBS}', '-p:EnableSourceLink=false', '-clp:ErrorsOnly', '-v:q')
         pathlib.Path(LOG).write_text(log.stdout, encoding='utf-8')
         if log.returncode == 0: return True
@@ -165,12 +201,12 @@ def commit(java, name):
     row = next(r for r in rows if r[0] == name)
     if row[5] != 'todo': sys.exit(f'{name} is {row[5]} in the ledger')
     row[5] = 'ported'; row[6] = os.environ.get('NOTE', row[6]); ledger.write_text('\n'.join('\t'.join(r) for r in rows), encoding='utf-8', newline='\n')
-    subject = run('git', '-C', java, 'log', '-1', '--format=%s', name).stdout.strip(); number = re.search(r'(?:\s*\((?:GH|GITHUB)?#(\d+)\))+$', subject)  # the last one, where a commit was picked over
+    subject = run('git', '-C', java, 'log', '-1', '--format=%s', name).stdout.strip(); number = re.search(r'(?:\s*\((?:GH|GITHUB)?#(\d+)\)|\s+#(\d+))+$', subject)  # the last one, where a commit was picked over
     subject = os.environ.get('SUBJECT') or re.sub(' +', ' ', re.sub(r'^GITHUB#\d+: *', '', subject[:number.start()] if number else subject)).rstrip('.')
     subject = subject[0].upper() + subject[1:]
     if len(subject) > 72: print(f'the subject has {len(subject)} characters, shorten it: {subject}')
     git('add', '--', *[l[3:].strip('"') for l in git('status', '--porcelain', '-uall').splitlines()])
-    git('commit', '-q', '-m', f'{subject}\n\nJava: {name}' + (f' (#{number.group(1)})' if number else ''))
+    git('commit', '-q', '-m', f'{subject}\n\nJava: {name}' + (f' (#{number.group(1) or number.group(2)})' if number else ''))
     print(git('log', '-1', '--format=%h %s').strip())
 
 
@@ -183,6 +219,8 @@ def main(java, *names):
             if git('status', '--porcelain').strip(): sys.exit('the checkout is not clean')
             done = run(sys.executable, str(here / 'apply-java.py'), java, name); print(re.sub(r'(?m)^\S+\n +0 changes in, 0 by hand\n?', '', done.stdout).strip())
             if done.returncode: sys.exit(done.stderr)
+            for path in re.findall(r"deleted in Java; ours: \['([^']+)'\]", done.stdout):  # where it was the only one of its name; the build shows whether something still needs it
+                if not run('git', 'grep', '-l', '--', pathlib.PurePosixPath(path).name, '*.csproj').stdout: os.remove(path); done.stdout = done.stdout.replace(f"deleted in Java; ours: ['{path}']", f'deleted: {path}')
         changed = [l[3:].strip('"') for l in git('status', '--porcelain', '-uall').splitlines()]
         if not changed: sys.exit('nothing has changed: is there anything of ours in it?')
         if not by_hand and re.search(r'[1-9]\d* by hand|cannot be translated|not here|deleted in Java', done.stdout): sys.exit('STOP: finish this one by hand')

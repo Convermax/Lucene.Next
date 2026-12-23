@@ -119,8 +119,27 @@ def rename(lines, like, avoid=()):
 def tokens(line): return re.findall(r'\w+|"(?:\\.|[^"\\])*"|\s+|.', line)
 
 
+def captured(base, new, ours):
+    """an anonymous class that captures more, or less, than before: its head and the place that makes it, where ours may have an order of its own"""
+    cut = re.compile(r'(.*\b(class|new) Anonymous\w+\()(.*?)(\)(?: : .*|;|\)+;?.*)?)$')
+    found = [cut.match(l) for l in (base, new, ours)]
+    if not all(found) or found[0].group(2) != found[1].group(2): return None
+    def parts(text):
+        out, depth = [''], 0
+        for c in text:
+            depth += (c in '(<[') - (c in ')>]')
+            if c == ',' and depth == 0: out.append('')
+            else: out[-1] += c
+        return [p.strip() for p in out if p.strip()]
+    lists = [parts(m.group(3)) for m in found]; name = (lambda p: p.split()[-1]) if found[0].group(2) == 'class' else (lambda p: p)
+    if any(depth.count('(') != depth.count(')') for depth in (m.group(3) for m in found)) or found[0].group(4) != found[1].group(4): return None
+    before, after = [name(p) for p in lists[0]], [name(p) for p in lists[1]]
+    return found[2].group(1) + ', '.join([p for p in lists[2] if name(p) not in before or name(p) in after] + [p for p in lists[1] if name(p) not in before]) + found[2].group(4)
+
+
 def merge_line(base, new, ours):
     """the change from base to new in a line of ours that is not quite base, or None"""
+    if (changed := captured(base, new, ours)) and changed != ours: return changed
     b, n, o = tokens(base.strip()), tokens(new.strip()), tokens(ours.strip())
     where = {}
     for m in difflib.SequenceMatcher(None, b, o, autojunk=False).get_matching_blocks():
@@ -214,6 +233,22 @@ def recapture(lines, was, now):
 def depth(line): return len(line) - len(line.lstrip())
 
 
+def within(lines, at):
+    """the classes around a place between two lines, the innermost last: name, line and depth of each"""
+    around, depth, name = [], 0, None
+    for i, l in enumerate(lines[:at]):
+        code = re.sub(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])\'|//.*', '', l)
+        if m := re.search(r'\b(?:class|record|struct|interface) (\w+)', code): name = (m.group(1), i)
+        for c in code:
+            if c == '{':
+                depth += 1
+                if name: around.append((*name, depth)); name = None
+            elif c == '}':
+                if around and around[-1][2] == depth: around.pop()
+                depth -= 1
+    return around
+
+
 def merge(ours, base, new):
     """puts the difference between base and new into ours; returns the lines, and what found no place"""
     sb, so, sn = logical(base), logical(ours), logical(new)
@@ -285,6 +320,12 @@ def merge(ours, base, new):
         ourself = so[at[0]] if at else so[before] if before is not None else so[after]
         like = sb[a] if at or before is None else sb[a - 1]
         move = depth(ourself[2]) - depth(like[2])
+        if not at and text and (inner := within(lines, start)) and inner[-1][0].startswith('Anonymous') and inner[-1][0] not in [x[0] for x in within(new, sn[c][0])]:
+            # ours has the anonymous class of the member before, which Java has inside of it: the new member goes after it
+            while (still := within(lines, start)) and inner[-1] in still: start += 1
+            end, move = start, depth(lines[inner[-1][1]]) - depth(next(l for l in text if l.strip()))
+            text = ([''] if text[0].strip() else []) + text + ([''] if start < len(lines) and lines[start].strip() not in ('', '}') and text[-1].strip() else [])
+            while text[-1:] == [''] and start < len(lines) and lines[start].strip() in ('', '}'): text.pop()
         if not text and start and end < len(lines) and not lines[end].strip() and (not lines[start - 1].strip() or lines[start - 1].strip() == '{'): end += 1
         lines[start:end] = [' ' * max(0, depth(l) + move) + l.strip() if l.strip() else '' for l in text]
         done += 1
@@ -299,7 +340,7 @@ def imports(before, after, lines, found):
     def names(text): return set(re.findall(r'(?m)^import (?:static )?org\.apache\.lucene\.([\w.*]+);', text))
     if 'import static org.hamcrest.' in after and 'import static org.hamcrest.' not in before:
         for line in ('using static System.MatcherAssert.Matchers;', 'using static System.MatcherAssert;'):
-            if line not in lines: lines.insert(next((i for i, l in enumerate(lines) if l.startswith('namespace ')), 0), line)
+            if line not in lines: lines.insert(max((i for i, l in enumerate(lines) if l.startswith('using ')), default=-1) + 1, line)
     for name in sorted(names(after) - names(before)):
         parts = name.split('.'); outer = next((i for i, part in enumerate(parts) if part[0].isupper()), None)
         if outer is None: continue
@@ -336,10 +377,16 @@ def main(java, commit, *parts):
     start, commit = commit.split('..') if '..' in commit else (commit + '^', commit)  # a..b: what came of several commits
     declared = git('.', 'grep', '-hoE', r'\b(class|interface) \w+<?', '--', '*.cs').split('\n')
     java2cs.plain.update({l.split()[1] for l in declared if l and not l.endswith('<')} & {l.split()[1][:-1] for l in declared if l.endswith('<')})
-    for line in git(java, 'diff', '--name-status', '-M', start, commit).splitlines():
+    fresh = {}
+    def finish():  # the using lines of the new files, once all of them are there
+        for target, text in fresh.items():
+            lines = open(target, encoding='utf-8').read().split('\n'); imports('', text, lines, found); open(target, 'w', encoding='utf-8', newline='\n').write('\n'.join(lines))
+        fresh.clear()
+    for line in sorted(git(java, 'diff', '--name-status', '-M', start, commit).splitlines(), key=lambda l: l[0] != 'A'):
+        if line[0] != 'A' and fresh: finish()
         status, old, *more = line.split('\t'); path = more[0] if more else old
         if not path.endswith('.java') or parts and not any(p in path for p in parts): continue
-        if project(path) is None: print(f'--   not ported here: {path}'); continue
+        if project(path) is None or path.endswith(('/module-info.java', '/package-info.java')): print(f'--   not ported here: {path}'); continue
         name = (project(old), old.split('/')[-2].lower(), old.split('/')[-1][:-5].lower())
         if status == 'D': print(f'{path}\n     deleted in Java; ours: {found[name]}'); continue
         text = git(java, 'show', f'{commit}:{path}')
@@ -351,8 +398,8 @@ def main(java, commit, *parts):
             text = open(sibling, encoding='utf-8-sig').read().replace('\r\n', '\n')
             head = text[:text.index('\nnamespace ') + 1] + f'namespace {space};\n'
             pathlib.Path(target).parent.mkdir(parents=True, exist_ok=True)
-            lines = (head + '\n'.join(after)).split('\n'); imports('', git(java, 'show', f'{commit}:{path}'), lines, found)
-            open(target, 'w', encoding='utf-8', newline='\n').write('\n'.join(lines) + '\n'); print(f'{target}\n     new, {len(after)} lines'); continue
+            open(target, 'w', encoding='utf-8', newline='\n').write(head + '\n'.join(after) + '\n'); print(f'{target}\n     new, {len(after)} lines')
+            fresh[target] = git(java, 'show', f'{commit}:{path}'); found.setdefault(name, []).append(target); continue
         if not found[name]: print(f'--   not here: {path}'); continue
         for target in found[name]:
             raw = open(target, 'rb').read().decode('utf-8'); mark = '\ufeff' if raw.startswith('\ufeff') else ''; crlf = '\r\n' in raw
@@ -367,6 +414,7 @@ def main(java, commit, *parts):
             left += [x for x in words if x[3] and x[3][0].lstrip().startswith('//')]
             for at, was, now, mine in left:
                 print(f'     line {at}', *(f'        {mark} {l.strip()}' for mark, some in (('-', was), ('+', now), ('=', mine)) for l in [*some[:14], *([f'.. {len(some) - 14} more'] if len(some) > 14 else [])]), sep='\n')
+    finish()
 
 
 if __name__ == '__main__':
