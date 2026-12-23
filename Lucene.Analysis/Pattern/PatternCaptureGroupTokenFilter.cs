@@ -106,7 +106,7 @@ public sealed class PatternCaptureGroupTokenFilter : TokenFilter
         if (currentMatcher != -1 && NextCapture())
         {
             if (!(state != null))
-                Debug.Fail("state!=null");
+                throw new InvalidOperationException("state!=null");
             ClearAttributes();
             RestoreState(state);
             int start = matchers[currentMatcher].Start(currentGroup[currentMatcher]);

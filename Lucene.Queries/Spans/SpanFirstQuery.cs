@@ -34,7 +34,7 @@ public class SpanFirstQuery : SpanPositionRangeQuery
     protected override AcceptStatus AcceptPosition(Spans spans)
     {
         if (!(spans.StartPosition() != spans.EndPosition()))
-            Debug.Fail("start equals end: " + spans.StartPosition());
+            throw new InvalidOperationException("start equals end: " + spans.StartPosition());
         if (spans.StartPosition() >= end)
             return AcceptStatus.NO_MORE_IN_CURRENT_DOC;
         else if (spans.EndPosition() <= end)

@@ -114,7 +114,7 @@ public class IndexRearranger
                 }
 
                 if (!(foundLeaf != -1))
-                    Debug.Fail("foundLeaf!=-1");
+                    throw new InvalidOperationException("foundLeaf!=-1");
             }
         }
 

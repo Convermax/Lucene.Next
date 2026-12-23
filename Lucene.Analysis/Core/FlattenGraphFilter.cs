@@ -169,7 +169,7 @@ public sealed class FlattenGraphFilter : TokenFilter
             {
                 InputNode inputNode = inputNodes[inputNodeID.value];
                 if (!(inputNode.outputNode == outputFrom))
-                    Debug.Fail("inputNode.outputNode==outputFrom");
+                    throw new InvalidOperationException("inputNode.outputNode==outputFrom");
                 maxToNode = Math.Max(maxToNode, inputNode.maxToNode);
             }
 
@@ -181,7 +181,7 @@ public sealed class FlattenGraphFilter : TokenFilter
                 // System.out.println("  output node merged these inputs: " + output.inputNodes);
                 // These tokens are now frozen
                 if (!(output.nextOut < output.inputNodes.Size()))
-                    Debug.Fail("output.nextOut=" + output.nextOut + " vs output.inputNodes.size()=" + output.inputNodes.Size());
+                    throw new InvalidOperationException("output.nextOut=" + output.nextOut + " vs output.inputNodes.size()=" + output.inputNodes.Size());
                 InputNode inputNode = inputNodes[output.inputNodes[output.nextOut]];
                 if (done && inputNode.tokens.IsEmpty() && outputFrom >= outputNodes.GetMaxPos())
                 {
@@ -191,7 +191,7 @@ public sealed class FlattenGraphFilter : TokenFilter
                 if (inputNode.tokens.IsEmpty())
                 {
                     if (!(inputNode.nextOut == 0))
-                        Debug.Fail("inputNode.nextOut==0");
+                        throw new InvalidOperationException("inputNode.nextOut==0");
                     // Hole dest nodes should never be merged since 1) we always
                     // assign them to a new output position, and 2) since they never
                     // have arriving tokens they cannot be pushed. Skip them but don't free
@@ -214,17 +214,17 @@ public sealed class FlattenGraphFilter : TokenFilter
                 }
 
                 if (!(inputNode.nextOut < inputNode.tokens.Count))
-                    Debug.Fail("inputNode.nextOut<inputNode.tokens.Count");
+                    throw new InvalidOperationException("inputNode.nextOut<inputNode.tokens.Count");
                 RestoreState(inputNode.tokens[inputNode.nextOut]);
                 // Correct posInc
                 if (!(outputFrom >= lastOutputFrom))
-                    Debug.Fail("outputFrom>=lastOutputFrom");
+                    throw new InvalidOperationException("outputFrom>=lastOutputFrom");
                 posIncAtt.SetPositionIncrement(outputFrom - lastOutputFrom);
                 int toInputNodeID = inputNode.node + posLenAtt.GetPositionLength();
                 InputNode toInputNode = inputNodes[toInputNodeID];
                 // Correct posLen
                 if (!(toInputNode.outputNode > outputFrom))
-                    Debug.Fail("toInputNode.outputNode>outputFrom");
+                    throw new InvalidOperationException("toInputNode.outputNode>outputFrom");
                 posLenAtt.SetPositionLength(toInputNode.outputNode - outputFrom);
                 lastOutputFrom = outputFrom;
                 inputNode.nextOut++;
@@ -278,7 +278,7 @@ public sealed class FlattenGraphFilter : TokenFilter
         // This will catch a node being freed early if it is input to the next output.
         // Could a freed early node be input to a later output?
         if (!(outputNodes[outputFrom].inputNodes.Stream().NoneMatch(((n) => freeBefore > n))))
-            Debug.Fail("FreeBefore " + freeBefore + " will free in use nodes");
+            throw new InvalidOperationException("FreeBefore " + freeBefore + " will free in use nodes");
         inputNodes.FreeBefore(freeBefore);
         outputNodes.FreeBefore(outputFrom);
     }
@@ -343,7 +343,7 @@ public sealed class FlattenGraphFilter : TokenFilter
                          * The last node in the alt path didn't arrive to remove this reference.
                          */
                         if (!(inputNodes[inputFrom].tokens.IsEmpty()))
-                            Debug.Fail("about to remove non empty edge");
+                            throw new InvalidOperationException("about to remove non empty edge");
                         outSrc.inputNodes.RemoveElement(inputFrom);
                         src.outputNode = -1;
                         int prevEndOffset = outSrc.endOffset;
@@ -379,7 +379,7 @@ public sealed class FlattenGraphFilter : TokenFilter
                     {
                         bool removed = outputNodes[dest.outputNode].inputNodes.RemoveElement(inputTo);
                         if (!(removed))
-                            Debug.Fail("removed");
+                            throw new InvalidOperationException("removed");
                     }
 
                     // System.out.println("    increase output node: " + dest.outputNode + " vs " +
@@ -390,7 +390,7 @@ public sealed class FlattenGraphFilter : TokenFilter
                     // the merged nodes sequentially, we should only ever assign smaller node
                     // numbers:
                     if (!(outputEndNode <= inputTo))
-                        Debug.Fail("outputEndNode=" + outputEndNode + " vs inputTo=" + inputTo);
+                        throw new InvalidOperationException("outputEndNode=" + outputEndNode + " vs inputTo=" + inputTo);
                 }
 
                 OutputNode outDest = outputNodes[dest.outputNode];
@@ -422,7 +422,7 @@ public sealed class FlattenGraphFilter : TokenFilter
         // TermDeletedAttribute (boolean valued) ... but until that future, we have
         // a hack here to forcefully jump the output node ID:
         if (!(src.outputNode == -1))
-            Debug.Fail("src.outputNode==-1");
+            throw new InvalidOperationException("src.outputNode==-1");
         src.node = inputFrom;
         int outIndex;
         int previousInputFrom = inputFrom - posinc;

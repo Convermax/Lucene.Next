@@ -28,7 +28,7 @@ internal abstract class ConjunctionIntervalsSource : IntervalsSource
     protected ConjunctionIntervalsSource(IList<IntervalsSource> subSources)
     {
         if (!(subSources.Count > 1))
-            Debug.Fail("subSources.Count>1");
+            throw new InvalidOperationException("subSources.Count>1");
         this.subSources = subSources;
     }
 

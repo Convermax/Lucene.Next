@@ -43,7 +43,7 @@ internal class PortugueseStemmer : RSLPStemmerBase
     internal virtual int Stem(char[] s, int len)
     {
         if (!(s.Length >= len + 1))
-            Debug.Fail("this stemmer requires an oversized array of at least 1");
+            throw new InvalidOperationException("this stemmer requires an oversized array of at least 1");
         len = plural.Apply(s, len);
         len = adverb.Apply(s, len);
         len = feminine.Apply(s, len);

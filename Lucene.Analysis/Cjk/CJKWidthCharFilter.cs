@@ -349,7 +349,7 @@ public class CJKWidthCharFilter : BaseCharFilter
     private int CombineVoiceMark(int ch, int voiceMark)
     {
         if (!(voiceMark == HW_KATAKANA_SEMI_VOICED_MARK || voiceMark == HW_KATAKANA_VOICED_MARK))
-            Debug.Fail("voiceMark==HW_KATAKANA_SEMI_VOICED_MARK||voiceMark==HW_KATAKANA_VOICED_MARK");
+            throw new InvalidOperationException("voiceMark==HW_KATAKANA_SEMI_VOICED_MARK||voiceMark==HW_KATAKANA_VOICED_MARK");
         if (ch >= 0x30A6 && ch <= 0x30FD)
         {
             ch += (voiceMark == HW_KATAKANA_SEMI_VOICED_MARK) ? KANA_COMBINE_SEMI_VOICED[prevChar - 0x30A6] : KANA_COMBINE_VOICED[prevChar - 0x30A6];

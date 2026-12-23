@@ -38,7 +38,7 @@ public class ByteVectorSimilarityFunction : VectorSimilarityFunction
         }
 
         if (!(v1.Length == v2.Length))
-            Debug.Fail("Vectors must have the same length");
+            throw new InvalidOperationException("Vectors must have the same length");
         return similarityFunction.Compare(v1, v2);
     }
 }

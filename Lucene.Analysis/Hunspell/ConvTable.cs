@@ -40,7 +40,7 @@ internal class ConvTable
             {
                 string key = entry.GetKey();
                 if (!(key.Length > 0))
-                    Debug.Fail("key.Length()>0");
+                    throw new InvalidOperationException("key.Length()>0");
                 firstCharHashes.Set(key.CharAt(0) % mod);
                 Lucene.Util.Fst.Util.ToUTF16(key, scratchInts);
                 fstCompiler.Add(scratchInts.Get(), new CharsRef(entry.GetValue()));

@@ -61,7 +61,7 @@ public class TotalTermFreqValueSource : ValueSource
         {
             long val = readerContext.Reader().TotalTermFreq(new Term(indexedField, indexedBytes));
             if (!(val != -1))
-                Debug.Fail("val!=-1");
+                throw new InvalidOperationException("val!=-1");
             totalTermFreq += val;
         }
 

@@ -88,7 +88,7 @@ public class MappingCharFilter : BaseCharFilter
                     {
                         // Fast pass for single character match:
                         if (!(arc.IsFinal()))
-                            Debug.Fail("arc.IsFinal()");
+                            throw new InvalidOperationException("arc.IsFinal()");
                         lastMatchLen = 1;
                         lastMatch = arc.Output();
                     }

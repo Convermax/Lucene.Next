@@ -67,7 +67,7 @@ public abstract class DictionaryEntryWriter
             buffer.Flip();
             channel.Write(buffer);
             if (!(buffer.Remaining == 0L))
-                Debug.Fail("buffer.Remaining()==0L");
+                throw new InvalidOperationException("buffer.Remaining()==0L");
         }
     }
 

@@ -66,7 +66,7 @@ public abstract class TokenInfoFST
         if (useCache && ch >= cacheFloor && ch <= cacheCeiling)
         {
             if (!(ch != FST.END_LABEL))
-                Debug.Fail("ch!=FST.END_LABEL");
+                throw new InvalidOperationException("ch!=FST.END_LABEL");
             FST.Arc<J2N.Numerics.Int64> result = rootCache[ch - cacheFloor];
             if (result == null)
             {

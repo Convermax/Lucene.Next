@@ -439,9 +439,9 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
          }
          */
         if (!(endPos > startPos))
-            Debug.Fail("startPos=" + startPos + " endPos=" + endPos);
+            throw new InvalidOperationException("startPos=" + startPos + " endPos=" + endPos);
         if (!(endPart > startPart || (endPart == 0 && startPart == 0 && savedTermLength == 0)))
-            Debug.Fail("startPart=" + startPart + " endPart=" + endPart);
+            throw new InvalidOperationException("startPart=" + startPart + " endPart=" + endPart);
         if ((bufferedLen + 1) * 4 > bufferedParts.Length)
         {
             bufferedParts = ArrayUtil.Grow(bufferedParts, (bufferedLen + 1) * 4);

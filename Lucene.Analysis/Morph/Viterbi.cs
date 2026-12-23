@@ -162,7 +162,7 @@ public abstract class Viterbi<T, U>
 
                 // We will always have at least one live path:
                 if (!(leastIDX != -1))
-                    Debug.Fail("leastIDX!=-1");
+                    throw new InvalidOperationException("leastIDX!=-1");
                 if (outputNBest)
                 {
                     BacktraceNBest(leastPosData, false);
@@ -205,7 +205,7 @@ public abstract class Viterbi<T, U>
                 {
                     // We jumped into a future position:
                     if (!(pos < leastPosData.pos))
-                        Debug.Fail("pos<leastPosData.pos");
+                        throw new InvalidOperationException("pos<leastPosData.pos");
                     pos = leastPosData.pos;
                 }
 
@@ -427,7 +427,7 @@ public abstract class Viterbi<T, U>
         int leastCost = int.MaxValue;
         int leastIDX = -1;
         if (!(fromPosData.count > 0))
-            Debug.Fail("fromPosData.count>0");
+            throw new InvalidOperationException("fromPosData.count>0");
         for (int idx = 0; idx < fromPosData.count; idx++)
         {
             // The number of spaces before the term
@@ -735,16 +735,16 @@ public abstract class Viterbi
 
                 // Should have already been reset:
                 if (!(positions[nextWrite].count == 0))
-                    Debug.Fail("positions[nextWrite].count==0");
+                    throw new InvalidOperationException("positions[nextWrite].count==0");
                 positions[nextWrite++].pos = nextPos++;
                 count++;
             }
 
             if (!(InBounds(pos)))
-                Debug.Fail("InBounds(pos)");
+                throw new InvalidOperationException("InBounds(pos)");
             int index = GetIndex(pos);
             if (!(positions[index].pos == pos))
-                Debug.Fail("positions[index].pos==pos");
+                throw new InvalidOperationException("positions[index].pos==pos");
             return positions[index];
         }
 
@@ -774,9 +774,9 @@ public abstract class Viterbi
         {
             int toFree = count - (nextPos - pos);
             if (!(toFree >= 0))
-                Debug.Fail("toFree>=0");
+                throw new InvalidOperationException("toFree>=0");
             if (!(toFree <= count))
-                Debug.Fail("toFree<=count");
+                throw new InvalidOperationException("toFree<=count");
             int index = nextWrite - count;
             if (index < 0)
             {

@@ -198,7 +198,7 @@ public sealed class SimplePatternSplitTokenizer : Tokenizer
     {
         tokenUpto -= count;
         if (!(tokenUpto >= 0))
-            Debug.Fail("tokenUpto>=0");
+            throw new InvalidOperationException("tokenUpto>=0");
         if (pendingLimit == 0)
         {
             if (bufferLimit != -1 && bufferNextRead >= count)
@@ -222,7 +222,7 @@ public sealed class SimplePatternSplitTokenizer : Tokenizer
             // we are pushing back what is already in our pending buffer
             pendingUpto -= count;
             if (!(pendingUpto >= 0))
-                Debug.Fail("pendingUpto>=0");
+                throw new InvalidOperationException("pendingUpto>=0");
         }
 
         offset -= count;
@@ -263,7 +263,7 @@ public sealed class SimplePatternSplitTokenizer : Tokenizer
         else
         {
             if (!(bufferNextRead <= bufferLimit))
-                Debug.Fail("bufferNextRead=" + bufferNextRead + " bufferLimit=" + bufferLimit);
+                throw new InvalidOperationException("bufferNextRead=" + bufferNextRead + " bufferLimit=" + bufferLimit);
             if (bufferNextRead == bufferLimit)
             {
                 bufferLimit = input.Read(buffer, 0, buffer.Length);

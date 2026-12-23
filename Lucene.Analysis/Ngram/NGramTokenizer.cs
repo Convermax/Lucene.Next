@@ -139,7 +139,7 @@ public class NGramTokenizer : Tokenizer
                 if (bufferStart + 1 + minGram > bufferEnd)
                 {
                     if (!(exhausted))
-                        Debug.Fail("exhausted");
+                        throw new InvalidOperationException("exhausted");
                     return false;
                 }
 
@@ -206,7 +206,7 @@ public class NGramTokenizer : Tokenizer
     {
         base.End();
         if (!(bufferStart <= bufferEnd))
-            Debug.Fail("bufferStart<=bufferEnd");
+            throw new InvalidOperationException("bufferStart<=bufferEnd");
         int endOffset = offset;
         for (int i = bufferStart; i < bufferEnd; ++i)
         {

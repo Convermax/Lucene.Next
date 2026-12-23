@@ -86,7 +86,7 @@ public abstract class DictEntry
     public virtual IList<string> GetMorphologicalValues(string key)
     {
         if (!(key.Length == 3 && key.CharAt(2) == ':'))
-            Debug.Fail("A morphological data key should consist of two letters followed by a semicolon, found: " + key);
+            throw new InvalidOperationException("A morphological data key should consist of two letters followed by a semicolon, found: " + key);
         string data = GetMorphologicalData();
         if (data.IsEmpty() || !data.Contains(key))
             return Collections.EmptyList<string>();

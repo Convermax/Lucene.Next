@@ -170,7 +170,7 @@ public sealed class FunctionScoreQuery : Query
             DoubleValues values = valueSource.GetValues(context, DoubleValuesSource.FromScorer(scorer));
             int advanced = scorer.GetEnumerator().Advance(doc);
             if (!(advanced == doc))
-                Debug.Fail("advanced==doc");
+                throw new InvalidOperationException("advanced==doc");
             double value;
             Explanation expl;
             if (values.AdvanceExact(doc))

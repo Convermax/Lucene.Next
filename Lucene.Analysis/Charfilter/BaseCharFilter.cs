@@ -78,7 +78,7 @@ public abstract class BaseCharFilter : CharFilter
         }
 
         if (!((size == 0 || off >= offsets[size - 1])))
-            Debug.Fail("Offset #" + size + "(" + off + ") is less than the last recorded offset " + offsets[size - 1] + "\n" + DummyArrays.ToString(offsets) + "\n" + DummyArrays.ToString(diffs));
+            throw new InvalidOperationException("Offset #" + size + "(" + off + ") is less than the last recorded offset " + offsets[size - 1] + "\n" + DummyArrays.ToString(offsets) + "\n" + DummyArrays.ToString(diffs));
         if (size == 0 || off != offsets[size - 1])
         {
             offsets[size] = off;

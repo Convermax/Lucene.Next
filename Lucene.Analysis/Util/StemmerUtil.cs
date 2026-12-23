@@ -93,7 +93,7 @@ public class StemmerUtil
     public static int Delete(char[] s, int pos, int len)
     {
         if (!(pos < len))
-            Debug.Fail("pos<len");
+            throw new InvalidOperationException("pos<len");
         if (pos < len - 1)
         {
             // don't arraycopy if asked to delete last character
@@ -114,7 +114,7 @@ public class StemmerUtil
     public static int DeleteN(char[] s, int pos, int len, int nChars)
     {
         if (!(pos + nChars <= len))
-            Debug.Fail("pos+nChars<=len");
+            throw new InvalidOperationException("pos+nChars<=len");
         if (pos + nChars < len)
         {
             // don't arraycopy if asked to delete the last characters

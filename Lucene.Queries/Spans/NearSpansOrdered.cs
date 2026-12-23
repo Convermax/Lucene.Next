@@ -36,7 +36,7 @@ public class NearSpansOrdered : ConjunctionSpans
     internal override bool TwoPhaseCurrentDocMatches()
     {
         if (!(Unpositioned()))
-            Debug.Fail("Unpositioned()");
+            throw new InvalidOperationException("Unpositioned()");
         oneExhaustedInCurrentDoc = false;
         while (subSpans[0].NextStartPosition() != NO_MORE_POSITIONS && !oneExhaustedInCurrentDoc)
         {
@@ -90,17 +90,17 @@ public class NearSpansOrdered : ConjunctionSpans
         Spans prevSpans = subSpans[0];
         matchStart = prevSpans.StartPosition();
         if (!(prevSpans.StartPosition() != NO_MORE_POSITIONS))
-            Debug.Fail("prevSpans no start position " + prevSpans);
+            throw new InvalidOperationException("prevSpans no start position " + prevSpans);
         if (!(prevSpans.EndPosition() != NO_MORE_POSITIONS))
-            Debug.Fail("prevSpans.EndPosition()!=NO_MORE_POSITIONS");
+            throw new InvalidOperationException("prevSpans.EndPosition()!=NO_MORE_POSITIONS");
         matchWidth = 0;
         for (int i = 1; i < subSpans.Length; i++)
         {
             Spans spans = subSpans[i];
             if (!(spans.StartPosition() != NO_MORE_POSITIONS))
-                Debug.Fail("spans.StartPosition()!=NO_MORE_POSITIONS");
+                throw new InvalidOperationException("spans.StartPosition()!=NO_MORE_POSITIONS");
             if (!(spans.EndPosition() != NO_MORE_POSITIONS))
-                Debug.Fail("spans.EndPosition()!=NO_MORE_POSITIONS");
+                throw new InvalidOperationException("spans.EndPosition()!=NO_MORE_POSITIONS");
             if (AdvancePosition(spans, prevSpans.EndPosition()) == NO_MORE_POSITIONS)
             {
                 oneExhaustedInCurrentDoc = true;
