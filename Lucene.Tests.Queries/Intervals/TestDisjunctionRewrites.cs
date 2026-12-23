@@ -48,8 +48,11 @@ public class TestDisjunctionRewrites : LuceneTestCase
 
     public virtual void TestDisjunctionRewritePreservesFilters()
     {
+        // Both alternatives have the same fixed width, so no rewrite is needed
+        // BLOCK(a, MAXGAPS/3(OR(BLOCK(a, b), BLOCK(c, d))), c)
+        // => BLOCK(a, MAXGAPS/3(OR(BLOCK(a, b), BLOCK(c, d))), c)
         IntervalsSource actual = Intervals.Phrase(Intervals.Term("a"), Intervals.Maxgaps(3, Intervals.Or(Intervals.Phrase("a", "b"), Intervals.Phrase("c", "d"))), Intervals.Term("c"));
-        IntervalsSource expected = Intervals.Or(Intervals.Phrase(Intervals.Term("a"), Intervals.Maxgaps(3, Intervals.Phrase("a", "b")), Intervals.Term("c")), Intervals.Phrase(Intervals.Term("a"), Intervals.Maxgaps(3, Intervals.Phrase("c", "d")), Intervals.Term("c")));
+        IntervalsSource expected = Intervals.Phrase(Intervals.Term("a"), Intervals.Maxgaps(3, Intervals.Or(Intervals.Phrase("a", "b"), Intervals.Phrase("c", "d"))), Intervals.Term("c"));
         AssertEquals(expected, actual);
     }
 
@@ -133,5 +136,54 @@ public class TestDisjunctionRewrites : LuceneTestCase
         IntervalsSource actual = Phrase(Term("a"), Or(false, Phrase("b", "c"), Term("c")));
         IntervalsSource ifRewritten = Or(Phrase("a", "b", "c"), Phrase("a", "c"));
         AssertNotEquals(ifRewritten, actual);
+    }
+
+    public virtual void TestFixedWidthAlternativesAreGrouped()
+    {
+        IntervalsSource source = Intervals.Unordered(Term("a"), Or(Phrase("b", "c"), Phrase("d", "e"), Term("f"), Term("g")));
+        // one group of width 2, one of width 1
+        AssertEquals(2, source.PullUpDisjunctions().Count);
+    }
+
+    public virtual void TestFixedWidthGroupingShrinksCrossProduct()
+    {
+        IntervalsSource left = Or(Term("a"), Prefix(new Lucene.Util.BytesRef("b")), Phrase("c", "d"), Phrase("e", "f"), Phrase("g", "h", "i"));
+        IntervalsSource right = Or(Phrase("j", "k"), Phrase("l", "m"), Term("n"), Phrase("o", "p", "q"));
+        // 3 widths on each side
+        AssertEquals(9, Intervals.Unordered(left, right).PullUpDisjunctions().Count);
+        AssertEquals(9, Maxgaps(3, Intervals.Unordered(left, right)).PullUpDisjunctions().Count);
+    }
+
+    public virtual void TestFixedWidthIsCarriedThroughWrappers()
+    {
+        IntervalsSource wrapped = Or(Maxgaps(0, Phrase("a", "b")), Containing(Phrase("c", "d"), Term("c")), Phrase("e", "f"));
+        AssertEquals(1, Intervals.Unordered(Term("x"), wrapped).PullUpDisjunctions().Count);
+    }
+
+    public virtual void TestVariableWidthAlternativesAreNotGrouped()
+    {
+        IntervalsSource variable = Or(Maxwidth(5, Intervals.Ordered(Term("a"), Term("b"))), Term("c"));
+        IntervalsSource variable2 = Intervals.Ordered(Term("d"), Term("e"));
+        AssertEquals(4, Intervals.Unordered(Term("x"), Or(variable, variable2, Phrase("f", "g"))).PullUpDisjunctions().Count);
+    }
+
+    public virtual void TestMaxExtent()
+    {
+        AssertEquals(1, Term("a").MaxExtent());
+        AssertEquals(2, Phrase("a", "b").MaxExtent());
+        AssertEquals(3, Or(Term("a"), Phrase("a", "b", "c")).MaxExtent());
+        AssertEquals(int.MaxValue, Intervals.Ordered(Term("a"), Term("b")).MaxExtent());
+        AssertEquals(4, Maxwidth(4, Intervals.Ordered(Term("a"), Term("b"))).MaxExtent());
+        AssertEquals(2, Containing(Phrase("a", "b"), Term("a")).MaxExtent());
+        AssertEquals(int.MaxValue, Intervals.Extend(Intervals.Ordered(Term("a"), Term("b")), 1, 1).MaxExtent());
+    }
+
+    public virtual void TestExtendedBeforeIsNotFixedWidth()
+    {
+        // extend(court, 1, 0) is clamped at the start of a document, so it must not be grouped with
+        // the fixed-width phrase(court, order)
+        IntervalsSource disjunction = Or(Intervals.Extend(Term("court"), 1, 0), Phrase("court", "order"));
+        IntervalsSource source = Intervals.Unordered(disjunction, Term("ruling"));
+        AssertEquals(2, source.PullUpDisjunctions().Count);
     }
 }

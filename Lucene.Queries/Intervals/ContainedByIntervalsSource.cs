@@ -92,6 +92,11 @@ internal class ContainedByIntervalsSource : ConjunctionIntervalsSource
         return small.MinExtent();
     }
 
+    public override int MaxExtent()
+    {
+        return small.MaxExtent();
+    }
+
     public override ICollection<IntervalsSource> PullUpDisjunctions()
     {
         return Disjunctions.PullUp(big, ((s) => new ContainedByIntervalsSource(small, s)));

@@ -82,6 +82,11 @@ internal class UnorderedIntervalsSource : MinimizingConjunctionIntervalsSource
         return minExtent;
     }
 
+    public override int MaxExtent()
+    {
+        return int.MaxValue;
+    }
+
     public override ICollection<IntervalsSource> PullUpDisjunctions()
     {
         return Disjunctions.PullUp(subSources, v=> new UnorderedIntervalsSource(v));

@@ -134,6 +134,18 @@ internal class ExtendedIntervalsSource : IntervalsSource
         return minExtent;
     }
 
+    public override int MaxExtent()
+    {
+        if (before > 0)
+        {
+            // the start is clamped to 0, so intervals near the start of a document can be shorter
+            return int.MaxValue;
+        }
+
+        long maxExtent = (long)before + source.MaxExtent() + after;
+        return (int)Math.Max(0, Math.Min(maxExtent, int.MaxValue));
+    }
+
     public override ICollection<IntervalsSource> PullUpDisjunctions()
     {
         ICollection<IntervalsSource> inner = source.PullUpDisjunctions();

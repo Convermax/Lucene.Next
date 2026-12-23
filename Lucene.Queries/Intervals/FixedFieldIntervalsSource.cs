@@ -52,6 +52,11 @@ internal class FixedFieldIntervalsSource : IntervalsSource
         return source.MinExtent();
     }
 
+    public override int MaxExtent()
+    {
+        return source.MaxExtent();
+    }
+
     public override ICollection<IntervalsSource> PullUpDisjunctions()
     {
         ICollection<IntervalsSource> inner = source.PullUpDisjunctions();

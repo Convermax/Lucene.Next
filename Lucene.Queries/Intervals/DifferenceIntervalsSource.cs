@@ -79,4 +79,9 @@ internal abstract class DifferenceIntervalsSource : IntervalsSource
     {
         return minuend.MinExtent();
     }
+
+    public override int MaxExtent()
+    {
+        return minuend.MaxExtent();
+    }
 }

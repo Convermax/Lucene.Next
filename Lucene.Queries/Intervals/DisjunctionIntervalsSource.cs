@@ -149,6 +149,17 @@ internal class DisjunctionIntervalsSource : IntervalsSource
         return minExtent;
     }
 
+    public override int MaxExtent()
+    {
+        int maxExtent = 0;
+        foreach (IntervalsSource subSource in subSources)
+        {
+            maxExtent = Math.Max(maxExtent, subSource.MaxExtent());
+        }
+
+        return maxExtent;
+    }
+
     public override ICollection<IntervalsSource> PullUpDisjunctions()
     {
         if (pullUpDisjunctions)

@@ -117,6 +117,11 @@ internal class MinimumShouldMatchIntervalsSource : IntervalsSource
         return minExtent;
     }
 
+    public override int MaxExtent()
+    {
+        return int.MaxValue;
+    }
+
     public override ICollection<IntervalsSource> PullUpDisjunctions()
     {
         return Collections.SingletonList<IntervalsSource>(this);

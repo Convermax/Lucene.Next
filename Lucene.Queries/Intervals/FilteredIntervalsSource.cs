@@ -26,7 +26,7 @@ public abstract class FilteredIntervalsSource : IntervalsSource
 {
     public static IntervalsSource MaxGaps(IntervalsSource @in, int maxGaps)
     {
-        return Lucene.Queries.Intervals.Intervals.Or(@in.PullUpDisjunctions().Stream().Map(((s) => (IntervalsSource)new MaxGapsClass(s, maxGaps))).Collect(Collectors.ToList<IntervalsSource>()));
+        return Lucene.Queries.Intervals.Intervals.Or(Disjunctions.PullUp(@in, (s) => new MaxGapsClass(s, maxGaps)));
     }
 
     private class MaxGapsClass : FilteredIntervalsSource
@@ -59,6 +59,11 @@ public abstract class FilteredIntervalsSource : IntervalsSource
         protected override bool Accept(IntervalIterator it)
         {
             return (it.End() - it.Start()) + 1 <= maxWidth;
+        }
+
+        public override int MaxExtent()
+        {
+            return Math.Min(@in.MaxExtent(), maxWidth);
         }
 
         public override ICollection<IntervalsSource> PullUpDisjunctions()
@@ -140,6 +145,11 @@ public abstract class FilteredIntervalsSource : IntervalsSource
     public override int MinExtent()
     {
         return @in.MinExtent();
+    }
+
+    public override int MaxExtent()
+    {
+        return @in.MaxExtent();
     }
 
     public override ICollection<IntervalsSource> PullUpDisjunctions()

@@ -71,6 +71,17 @@ internal class BlockIntervalsSource : ConjunctionIntervalsSource
         return minExtent;
     }
 
+    public override int MaxExtent()
+    {
+        long maxExtent = 0;
+        foreach (IntervalsSource subSource in subSources)
+        {
+            maxExtent += subSource.MaxExtent();
+        }
+
+        return (int)Math.Min(maxExtent, int.MaxValue);
+    }
+
     public override ICollection<IntervalsSource> PullUpDisjunctions()
     {
         // Disjunctions already pulled up in build()

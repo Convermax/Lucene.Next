@@ -178,6 +178,11 @@ internal class OffsetIntervalsSource : IntervalsSource
         return 1;
     }
 
+    public override int MaxExtent()
+    {
+        return 1;
+    }
+
     public override ICollection<IntervalsSource> PullUpDisjunctions()
     {
         return Collections.Singleton<IntervalsSource>(this);

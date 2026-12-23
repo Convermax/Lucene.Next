@@ -87,6 +87,11 @@ internal class OverlappingIntervalsSource : ConjunctionIntervalsSource
         return source.MinExtent();
     }
 
+    public override int MaxExtent()
+    {
+        return source.MaxExtent();
+    }
+
     public override ICollection<IntervalsSource> PullUpDisjunctions()
     {
         return Disjunctions.PullUp(DummyArrays.AsList(source, reference), ((ss) => new OverlappingIntervalsSource(ss[0], ss[1])));

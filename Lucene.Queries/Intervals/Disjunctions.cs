@@ -79,32 +79,34 @@ internal sealed class Disjunctions
     }
 
     // Separate out disjunctions into individual sources
-    // Clauses that have a minExtent of 1 are grouped together and treated as a single
-    // source, as any overlapping intervals of length 1 can be treated as identical,
-    // and we know that all combinatorial sources have a minExtent > 1
+    // Clauses that always match intervals of the same fixed width are grouped together by width
+    // and treated as a single source, as intervals of equal width can never strictly contain one
+    // another, so minimization cannot cause one to hide another. This covers single terms (width 1)
+    // and, for example, phrases of the same length. Variable-width clauses are kept separate.
     private static IList<IntervalsSource> SplitDisjunctions(IntervalsSource source)
     {
-        IList<IntervalsSource> singletons = new List<IntervalsSource>();
-        IList<IntervalsSource> nonSingletons = new List<IntervalsSource>();
+        IDictionary<int, IList<IntervalsSource>> fixedByWidth = new LinkedHashMap<int, IList<IntervalsSource>>();
+        IList<IntervalsSource> variableWidth = new List<IntervalsSource>();
         foreach (IntervalsSource disj in source.PullUpDisjunctions())
         {
-            if (disj.MinExtent() == 1)
+            int width = disj.MinExtent();
+            if (width == disj.MaxExtent())
             {
-                singletons.Add(disj);
+                fixedByWidth.ComputeIfAbsent(width, (_) => new List<IntervalsSource>()).Add(disj);
             }
             else
             {
-                nonSingletons.Add(disj);
+                variableWidth.Add(disj);
             }
         }
 
         IList<IntervalsSource> split = new List<IntervalsSource>();
-        if (singletons.Count > 0)
+        foreach (IList<IntervalsSource> group in fixedByWidth.Values)
         {
-            split.Add(Intervals.Or(singletons.ToArray()));
+            split.Add(group.Count == 1 ? group[0] : Intervals.Or(group));
         }
 
-        split.AddAll(nonSingletons);
+        split.AddAll(variableWidth);
         return split;
     }
 }

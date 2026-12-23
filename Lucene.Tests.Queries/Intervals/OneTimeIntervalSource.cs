@@ -184,6 +184,11 @@ public class OneTimeIntervalSource : IntervalsSource
         return 0;
     }
 
+    public override int MaxExtent()
+    {
+        return int.MaxValue;
+    }
+
     public override ICollection<IntervalsSource> PullUpDisjunctions()
     {
         return Collections.Singleton<IntervalsSource>(this);
