@@ -52,6 +52,8 @@
     <None Remove="Snowball\russian_stop.txt" />
     <None Remove="Snowball\spanish_stop.txt" />
     <None Remove="Snowball\swedish_stop.txt" />
+    <None Remove="Sq\cwords.txt" />
+    <None Remove="Sq\stopwords.txt" />
     <None Remove="Sr\stopwords.txt" />
     <None Remove="Ta\stopwords.txt" />
     <None Remove="Te\stopwords.txt" />
@@ -97,6 +99,8 @@
     <EmbeddedResource Include="Snowball\russian_stop.txt" />
     <EmbeddedResource Include="Snowball\spanish_stop.txt" />
     <EmbeddedResource Include="Snowball\swedish_stop.txt" />
+    <EmbeddedResource Include="Sq\cwords.txt" />
+    <EmbeddedResource Include="Sq\stopwords.txt" />
     <EmbeddedResource Include="Sr\stopwords.txt" />
     <EmbeddedResource Include="Ta\stopwords.txt" />
     <EmbeddedResource Include="Te\stopwords.txt" />

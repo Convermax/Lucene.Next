@@ -245,7 +245,7 @@ f1b0f8e7c68	2026-11-19	analysis/common,core	26	0	todo		Speed up Jflex regenerati
 83253a1de80	2026-11-19	queryparser	3	12	skipped	flexible queryparser is not in the build	escape '=', '<', '>' and '@' in flexible QueryParserUtil.escape (#16892)
 15b6826d849	2026-11-19	core	72	81	todo		Cache preset dict for LZ4WithPresetDictDecompressor (#14397)
 6474fbe3e80	2026-11-19	core	44	23	todo		Speed up building cached bit sets in LRUQueryCache (#16757)
-3221dd4cf3a	2026-11-20	analysis/common	1730	1150	todo		Add Albanian analyzer (org.apache.lucene.analysis.sq) (#16957)
+3221dd4cf3a	2026-11-20	analysis/common	1730	1150	ported		Add Albanian analyzer (org.apache.lucene.analysis.sq) (#16957)
 49e6c342508	2026-11-22	core	0	9	todo		Remove filename assertion on the underlying exception in TestCheckIndex. (#17014)
 d3bdfddf35d	2026-11-22	core	4	0	todo		Use PriorityQueue#addAll instead of PriorityQueue#add. (#16851)
 262e019500e	2026-11-22	core	45	95	todo		Sort clustered values with fewer passes in LSBRadixSorter (#17045)
