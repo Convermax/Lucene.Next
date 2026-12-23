@@ -152,7 +152,7 @@ public class IncrementalHnswGraphMerger : HnswGraphMerger
             graphs[i] = graph;
         }
 
-        return MergingHnswGraphBuilder.FromGraphs(scorerSupplier, beamWidth, HnswGraphBuilder.randSeed, graphs, ordMaps, maxOrd, initializedNodes);
+        return MergingHnswGraphBuilder.FromGraphs(scorerSupplier, beamWidth, HnswGraphBuilder.randSeed, graphs, ordMaps, maxOrd, initializedNodes, abortCheck);
     }
 
     protected int[][] GetNewOrdMapping(KnnVectorValues mergedVectorValues, Lucene.Util.BitSet initializedNodes)

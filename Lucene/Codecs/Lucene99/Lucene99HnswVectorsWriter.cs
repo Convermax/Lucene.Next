@@ -336,6 +336,8 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
         flatVectorWriter.MergeOneFlatVectorField(fieldInfo, mergeState);
         return (() =>
         {
+            // Bail out before the potentially heavy graph build if the merge was already aborted
+            mergeState.CheckAborted();
             // Lazily finish flat writer and open a reader for the written segment
             EnsureFlatReaderOpen();
             // Get the vector values and scorer supplier from the written segment

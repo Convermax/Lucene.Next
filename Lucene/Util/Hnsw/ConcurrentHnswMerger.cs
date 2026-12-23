@@ -70,7 +70,7 @@ public class ConcurrentHnswMerger : IncrementalHnswGraphMerger
             {
                 initializedNodes = new FixedBitSet(maxOrd);
                 int[] oldToNewOrdinalMap = GetNewOrdMapping(fieldInfo, initReader, initDocMap, initGraphSize, mergedVectorValues, initializedNodes);
-                graph = InitializedHnswGraphBuilder.InitGraph(initializerGraph, oldToNewOrdinalMap, maxOrd, beamWidth, scorerSupplier);
+                graph = InitializedHnswGraphBuilder.InitGraph(initializerGraph, oldToNewOrdinalMap, maxOrd, beamWidth, scorerSupplier, abortCheck);
             }
         }
 

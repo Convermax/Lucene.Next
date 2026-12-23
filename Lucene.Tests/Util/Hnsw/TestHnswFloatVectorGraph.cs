@@ -109,6 +109,71 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
         }
     }
 
+    /// <summary>
+    /// A cancelled merge must be able to abort HNSW graph construction during the graph-join
+    /// initialization and disconnected-node repair phases, not only during the subsequent incremental
+    /// node insertion.
+    /// </summary>
+    public virtual void TestAbortCheckInterruptsGraphInitAndRepair()
+    {
+        // Pin vectors, both graph seeds, and similarity so the merged graph is identical every run.
+        long savedRandSeed = HnswGraphBuilder.randSeed;
+        try
+        {
+            HnswGraphBuilder.randSeed = 42;
+            similarityFunction = VectorSimilarityFunction.EUCLIDEAN;
+            int M = 16;
+            int beamWidth = 100;
+            int size = 256;
+            int dim = 16;
+            MockVectorValues vectors = MockVectorValues.FromValues(CreateRandomFloatVectors(size, dim, new Random(42)));
+            RandomVectorScorerSupplier supplier = BuildScorerSupplier(vectors);
+            OnHeapHnswGraph graph = HnswGraphBuilder.Create(supplier, M, beamWidth, 42).Build(size);
+
+            // Delete every other document (never the entry node) so the merge takes the graph-join path
+            // with deletes: many survivors lose neighbors and get repaired by fixDisconnectedNodes.
+            int entry = graph.EntryNode();
+            int[] newOrdMap = new int[size];
+            for (int i = 0; i < size; i++)
+            {
+                newOrdMap[i] = (i == entry || (i & 1) == 0) ? i : -1;
+            }
+
+            // copyGraphStructure polls the abort check exactly once per source node across every level.
+            int copyLoopChecks = 0;
+            for (int level = 0; level < graph.NumLevels(); level++)
+            {
+                copyLoopChecks += graph.GetNodesOnLevel(level).Size();
+            }
+
+            // Test that aborting on the very first check stops the graph initialization immediately
+            IORunnable abortImmediately = () =>
+            {
+                throw new MergePolicy.MergeAbortedException("aborted before init");
+            };
+            ExpectThrows<MergePolicy.MergeAbortedException>(typeof(MergePolicy.MergeAbortedException), () => InitializedHnswGraphBuilder.InitGraph(graph, newOrdMap, size, beamWidth, supplier, abortImmediately));
+
+            // Test that aborting during repair stops the graph initialization immediately
+            AtomicInt32 checksUntilAbort = new AtomicInt32(copyLoopChecks + 1);
+            IORunnable abortDuringRepair = () =>
+            {
+                if (checksUntilAbort.DecrementAndGet() == 0)
+                {
+                    throw new MergePolicy.MergeAbortedException("aborted mid-repair");
+                }
+            };
+            ExpectThrows<MergePolicy.MergeAbortedException>(typeof(MergePolicy.MergeAbortedException), () => InitializedHnswGraphBuilder.InitGraph(graph, newOrdMap, size, beamWidth, supplier, abortDuringRepair));
+
+            // Test that the graph can be correctly initialized
+            OnHeapHnswGraph merged = InitializedHnswGraphBuilder.InitGraph(graph, newOrdMap, size, beamWidth, supplier, null);
+            AssertNotNull(merged);
+        }
+        finally
+        {
+            HnswGraphBuilder.randSeed = savedRandSeed;
+        }
+    }
+
     internal override MockVectorValues VectorValues(LeafReader reader, string fieldName)
     {
         FloatVectorValues vectorValues = reader.GetFloatVectorValues(fieldName);

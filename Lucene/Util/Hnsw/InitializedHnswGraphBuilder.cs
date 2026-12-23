@@ -74,13 +74,32 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
     ///     tracking)</param>
     /// <param name = "totalNumberOfVectors">the total number of vectors in the merged graph (used for
     ///     pre-allocation)</param>
+    /// <param name = "abortCheck">optional check polled during graph construction, i.e. while copying,
+    /// repairing and rebalancing the initializer graph and before each node insertion; may throw
+    /// {@link org.apache.lucene.index.MergePolicy.MergeAbortedException} to abort the build when
+    /// the surrounding merge has been aborted, or null</param>
     /// <returns>a new builder initialized with the provided graph structure</returns>
     /// <exception cref = "IOException">if an I/O error occurs during graph initialization</exception>
-    public static InitializedHnswGraphBuilder FromGraph(RandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, HnswGraph initializerGraph, int[] newOrdMap, Lucene.Util.BitSet initializedNodes, int totalNumberOfVectors)
+    public static InitializedHnswGraphBuilder FromGraph(RandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, HnswGraph initializerGraph, int[] newOrdMap, Lucene.Util.BitSet initializedNodes, int totalNumberOfVectors, IORunnable abortCheck)
     {
         InitializedHnswGraphBuilder builder = new InitializedHnswGraphBuilder(scorerSupplier, beamWidth, seed, new OnHeapHnswGraph(initializerGraph.MaxConn(), totalNumberOfVectors), initializedNodes);
+
+        if (abortCheck != null)
+        {
+            builder.SetAbortCheck(abortCheck);
+        }
+
         builder.InitializeFromGraph(initializerGraph, newOrdMap);
         return builder;
+    }
+
+    /// <summary>
+    /// Same as {@link #fromGraph(RandomVectorScorerSupplier, int, long, HnswGraph, int[], BitSet, int,
+    /// IORunnable)} but without an abort check.
+    /// </summary>
+    public static InitializedHnswGraphBuilder FromGraph(RandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, HnswGraph initializerGraph, int[] newOrdMap, Lucene.Util.BitSet initializedNodes, int totalNumberOfVectors)
+    {
+        return FromGraph(scorerSupplier, beamWidth, seed, initializerGraph, newOrdMap, initializedNodes, totalNumberOfVectors, null);
     }
 
     /// <summary>
@@ -93,12 +112,25 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
     /// <param name = "totalNumberOfVectors">the total number of vectors in the merged graph</param>
     /// <param name = "beamWidth">the search beam width for graph construction</param>
     /// <param name = "scorerSupplier">provides vector similarity scoring</param>
+    /// <param name = "abortCheck">optional check polled during graph construction, i.e. while copying,
+    /// repairing and rebalancing the initializer graph and before each node insertion; may throw
+    /// {@link org.apache.lucene.index.MergePolicy.MergeAbortedException} to abort the build when
+    /// the surrounding merge has been aborted, or null</param>
     /// <returns>a fully initialized on-heap HNSW graph</returns>
     /// <exception cref = "IOException">if an I/O error occurs during graph initialization</exception>
+    public static OnHeapHnswGraph InitGraph(HnswGraph initializerGraph, int[] newOrdMap, int totalNumberOfVectors, int beamWidth, RandomVectorScorerSupplier scorerSupplier, IORunnable abortCheck)
+    {
+        InitializedHnswGraphBuilder builder = FromGraph(scorerSupplier, beamWidth, randSeed, initializerGraph, newOrdMap, null, totalNumberOfVectors, abortCheck);
+        return builder.GetGraph();
+    }
+
+    /// <summary>
+    /// Same as {@link #initGraph(HnswGraph, int[], int, int, RandomVectorScorerSupplier, IORunnable)}
+    /// but without an abort check.
+    /// </summary>
     public static OnHeapHnswGraph InitGraph(HnswGraph initializerGraph, int[] newOrdMap, int totalNumberOfVectors, int beamWidth, RandomVectorScorerSupplier scorerSupplier)
     {
-        InitializedHnswGraphBuilder builder = FromGraph(scorerSupplier, beamWidth, randSeed, initializerGraph, newOrdMap, null, totalNumberOfVectors);
-        return builder.GetGraph();
+        return InitGraph(initializerGraph, newOrdMap, totalNumberOfVectors, beamWidth, scorerSupplier, null);
     }
 
     private InitializedHnswGraphBuilder(RandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, OnHeapHnswGraph initializedGraph, Lucene.Util.BitSet initializedNodes) : base(scorerSupplier, beamWidth, seed, initializedGraph)
@@ -165,6 +197,7 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
             HnswGraph.NodesIterator it = initializerGraph.GetNodesOnLevel(level);
             while (it.HasNext())
             {
+                MaybeAbort();
                 int oldOrd = it.NextInt();
                 int newOrd = newOrdMap[oldOrd];
                 // Skip deleted documents (mapped to -1)
@@ -250,6 +283,7 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
         NeighborArray scratchArray = new NeighborArray(beamWidth, false);
         foreach (int node in disconnectedNodes)
         {
+            MaybeAbort();
             scorer.SetScoringOrdinal(node);
             NeighborArray existingNeighbors = hnsw.GetNeighbors(level, node);
             // Only repair if node has at least one neighbor to use as entry point
@@ -327,6 +361,7 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
                 // Promote with probability 1/M, matching HNSW's level assignment distribution
                 if (random.NextDouble() < invMaxConn && !hnsw.NodeExistAtLevel(level, node))
                 {
+                    MaybeAbort();
                     scorer.SetScoringOrdinal(node);
                     hnsw.AddNode(level, node);
                     // If this is the first node at this level, try to make it the entry point

@@ -194,6 +194,18 @@ public class HnswGraphBuilder : HnswBuilder
         this.abortCheck = abortCheck;
     }
 
+    /// <summary>
+    /// Runs the abort check if one has been set, otherwise does nothing. Subclasses should call this
+    /// from any long-running merge operation so that a cancelled merge can be aborted promptly.
+    /// </summary>
+    protected void MaybeAbort()
+    {
+        if (abortCheck != null)
+        {
+            abortCheck();
+        }
+    }
+
     public virtual OnHeapHnswGraph GetCompletedGraph()
     {
         if (!frozen)
