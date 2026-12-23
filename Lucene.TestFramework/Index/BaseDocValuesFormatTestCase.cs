@@ -1092,4 +1092,251 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
             }
         }
     }
+
+    public virtual void TestDocIDRunEndNumericRange()
+    {
+        DoTestDocIDRunEnd(false, (doc, v) => doc.Add(NumericDocValuesField.IndexedField("f", v)), (leaf, domain) =>
+        {
+            NumericDocValues values = leaf.GetNumericDocValues("f");
+            if (values == null)
+            {
+                return;
+            }
+
+            long a = TestUtil.NextLong(Random(), 0, domain);
+            long b = TestUtil.NextLong(Random(), 0, domain);
+            long min = Math.Min(a, b);
+            long max = Math.Max(a, b);
+            TwoPhaseIterator tpi = DocValuesRangeIterator.ForRange(values, leaf.GetDocValuesSkipper("f"), min, max);
+            NumericDocValues truth = leaf.GetNumericDocValues("f");
+            FixedBitSet expected = ExpectedMatches(truth, IOBooleanSupplier.ToSupplier(() => truth.LongValue() >= min && truth.LongValue() <= max), leaf.MaxDoc());
+            AssertDocIDRunEnds(tpi, expected, leaf.MaxDoc());
+        });
+    }
+
+    public virtual void TestDocIDRunEndSortedNumericRange()
+    {
+        DoTestDocIDRunEnd(true, (doc, v) => doc.Add(SortedNumericDocValuesField.IndexedField("f", v)), (leaf, domain) =>
+        {
+            SortedNumericDocValues values = leaf.GetSortedNumericDocValues("f");
+            if (values == null)
+            {
+                return;
+            }
+
+            long a = TestUtil.NextLong(Random(), 0, domain);
+            long b = TestUtil.NextLong(Random(), 0, domain);
+            long min = Math.Min(a, b);
+            long max = Math.Max(a, b);
+            TwoPhaseIterator tpi = DocValuesRangeIterator.ForRange(values, leaf.GetDocValuesSkipper("f"), min, max);
+            SortedNumericDocValues truth = leaf.GetSortedNumericDocValues("f");
+            FixedBitSet expected = ExpectedMatches(truth, IOBooleanSupplier.ToSupplier(() =>
+            {
+                for (int j = 0; j < truth.DocValueCount(); j++)
+                {
+                    long v = truth.NextValue();
+                    if (v >= min && v <= max)
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            }), leaf.MaxDoc());
+            AssertDocIDRunEnds(tpi, expected, leaf.MaxDoc());
+        });
+    }
+
+    public virtual void TestDocIDRunEndSortedOrdinalRange()
+    {
+        DoTestDocIDRunEnd(false, (doc, v) => doc.Add(SortedDocValuesField.IndexedField("f", FixedWidthTerm(v))), (leaf, _) =>
+        {
+            SortedDocValues values = leaf.GetSortedDocValues("f");
+            if (values == null || values.GetValueCount() == 0)
+            {
+                return;
+            }
+
+            int a = Random().NextInt(values.GetValueCount());
+            int b = Random().NextInt(values.GetValueCount());
+            int minOrd = Math.Min(a, b);
+            int maxOrd = Math.Max(a, b);
+            TwoPhaseIterator tpi = DocValuesRangeIterator.ForOrdinalRange(values, leaf.GetDocValuesSkipper("f"), minOrd, maxOrd);
+            SortedDocValues truth = leaf.GetSortedDocValues("f");
+            FixedBitSet expected = ExpectedMatches(truth, IOBooleanSupplier.ToSupplier(() => truth.OrdValue() >= minOrd && truth.OrdValue() <= maxOrd), leaf.MaxDoc());
+            AssertDocIDRunEnds(tpi, expected, leaf.MaxDoc());
+        });
+    }
+
+    public virtual void TestDocIDRunEndSortedSetOrdinalRange()
+    {
+        DoTestDocIDRunEnd(true, (doc, v) => doc.Add(SortedSetDocValuesField.IndexedField("f", FixedWidthTerm(v))), (leaf, _) => CheckSortedSetRunEnds(leaf, false));
+    }
+
+    public virtual void TestDocIDRunEndSortedSetOrdinalSet()
+    {
+        DoTestDocIDRunEnd(true, (doc, v) => doc.Add(SortedSetDocValuesField.IndexedField("f", FixedWidthTerm(v))), (leaf, _) => CheckSortedSetRunEnds(leaf, true));
+    }
+
+    private void CheckSortedSetRunEnds(LeafReader leaf, bool ordinalSet)
+    {
+        SortedSetDocValues values = leaf.GetSortedSetDocValues("f");
+        if (values == null || values.GetValueCount() == 0)
+        {
+            return;
+        }
+
+        long valueCount = values.GetValueCount();
+        LongBitSet ords = new LongBitSet(valueCount);
+        long minOrd = -1;
+        long maxOrd = -1;
+        if (ordinalSet)
+        {
+            // every other ordinal: non-contiguous, the GH#16450 shape
+            for (long o = Random().NextInt(2); o < valueCount; o += 2)
+            {
+                ords.Set(o);
+                if (minOrd == -1)
+                {
+                    minOrd = o;
+                }
+
+                maxOrd = o;
+            }
+
+            if (minOrd == -1)
+            {
+                return;
+            }
+        }
+        else
+        {
+            long a = TestUtil.NextLong(Random(), 0, valueCount - 1);
+            long b = TestUtil.NextLong(Random(), 0, valueCount - 1);
+            minOrd = Math.Min(a, b);
+            maxOrd = Math.Max(a, b);
+            ords.Set(minOrd, maxOrd + 1);
+        }
+
+        TwoPhaseIterator tpi = ordinalSet ? DocValuesRangeIterator.ForOrdinalSet(values, leaf.GetDocValuesSkipper("f"), minOrd, maxOrd, ords) : DocValuesRangeIterator.ForOrdinalRange(values, leaf.GetDocValuesSkipper("f"), minOrd, maxOrd);
+        SortedSetDocValues truth = leaf.GetSortedSetDocValues("f");
+        FixedBitSet expected = ExpectedMatches(truth, IOBooleanSupplier.ToSupplier(() =>
+        {
+            for (int j = 0; j < truth.DocValueCount(); j++)
+            {
+                if (ords.Get(truth.NextOrd()))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }), leaf.MaxDoc());
+        AssertDocIDRunEnds(tpi, expected, leaf.MaxDoc());
+    }
+
+    /// <summary>
+    /// Brute-force oracle: walks {@code truth} and records every doc where {@code matches} holds.
+    /// </summary>
+    private static FixedBitSet ExpectedMatches(DocIdSetIterator truth, IOBooleanSupplier matches, int maxDoc)
+    {
+        FixedBitSet expected = new FixedBitSet(maxDoc);
+        for (int d = truth.NextDoc(); d != NO_MORE_DOCS; d = truth.NextDoc())
+        {
+            if (matches.Get())
+            {
+                expected.Set(d);
+            }
+        }
+
+        return expected;
+    }
+
+    private delegate void RunEndDocPopulator(Lucene.Document.Document doc, long value);
+
+    private delegate void RunEndChecker(LeafReader leaf, long domain);
+
+    /// <summary>
+    /// Indexes a random skip-indexed field whose values are drawn from a small domain (random or
+    /// clustered in doc-ID order, with random gaps) and runs {@code checker} against every leaf.
+    /// </summary>
+    private void DoTestDocIDRunEnd(bool multiValued, RunEndDocPopulator populate, RunEndChecker checker)
+    {
+        int totalDocs = TestUtil.NextInt(Random(), 1, 1500);
+        long domain = TestUtil.NextInt(Random(), 5, 100);
+        bool clustered = Random().NextBoolean();
+        int missingOneIn = TestUtil.NextInt(Random(), 0, 4);
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (RandomIndexWriter w = new RandomIndexWriter(Random(), dir))
+        {
+            for (int i = 0; i < totalDocs; i++)
+            {
+                Lucene.Document.Document doc = new Lucene.Document.Document();
+                if (missingOneIn == 0 || Random().NextInt(missingOneIn + 1) != 0)
+                {
+                    int count = multiValued ? TestUtil.NextInt(Random(), 1, 2) : 1;
+                    for (int j = 0; j < count; j++)
+                    {
+                        long v = clustered && j == 0 ? i * domain / totalDocs : TestUtil.NextLong(Random(), 0, domain);
+                        populate(doc, v);
+                    }
+                }
+
+                w.AddDocument(doc);
+            }
+
+            if (Random().NextBoolean())
+            {
+                w.ForceMerge(1);
+            }
+
+            using (IndexReader r = w.GetReader())
+            {
+                foreach (LeafReaderContext ctx in r.Leaves())
+                {
+                    for (int iter = 0; iter < 10; iter++)
+                    {
+                        checker(ctx.Reader(), domain);
+                    }
+                }
+            }
+        }
+    }
+
+    private static BytesRef FixedWidthTerm(long value)
+    {
+        // offset keeps the string width fixed so ordinal order matches value order
+        return new BytesRef(Convert.ToString(1000000L + value));
+    }
+
+    /// <summary>
+    /// Verifies the {@link TwoPhaseIterator#docIDRunEnd()} contract: every doc in a reported run
+    /// {@code [docID, runEnd)} truly matches, the call does not move the approximation, and outside
+    /// runs {@link TwoPhaseIterator#matches()} agrees with brute force.
+    /// </summary>
+    private static void AssertDocIDRunEnds(TwoPhaseIterator tpi, FixedBitSet expected, int maxDoc)
+    {
+        DocIdSetIterator approx = tpi.Approximation();
+        for (int doc = approx.NextDoc(); doc != NO_MORE_DOCS;)
+        {
+            int runEnd = tpi.DocIDRunEnd();
+            AssertEquals("docIDRunEnd() must not move the approximation", doc, approx.DocID());
+            AssertTrue("docIDRunEnd() " + runEnd + " is below the current doc " + doc, runEnd >= doc);
+            AssertTrue("docIDRunEnd() " + runEnd + " is beyond maxDoc " + maxDoc, runEnd <= maxDoc);
+            for (int d = doc; d < runEnd; d++)
+            {
+                AssertTrue("doc " + d + " in reported run [" + doc + ", " + runEnd + ") is not a true match", expected.Get(d));
+            }
+
+            if (runEnd > doc)
+            {
+                doc = approx.Advance(runEnd);
+            }
+            else
+            {
+                AssertEquals("matches() disagrees with brute force on doc " + doc, expected.Get(doc), tpi.Matches());
+                doc = approx.NextDoc();
+            }
+        }
+    }
 }
