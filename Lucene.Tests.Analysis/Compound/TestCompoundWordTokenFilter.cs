@@ -87,6 +87,14 @@ public class TestCompoundWordTokenFilter : BaseTokenStreamTestCase
         AssertTokenStreamContents(tf, new string[] { "Basfiolsfodralmakaregesäll", "Bas", "fiolsfodral", "makare", "gesäll" }, new int[] { 0, 0, 0, 0, 0, 0 }, new int[] { 26, 26, 26, 26, 26, 26 }, new int[] { 1, 0, 0, 0, 0, 0 });
     }
 
+    public virtual void TestTypeOnExtractedWord()
+    {
+        CharArraySet dict = MakeDictionary("Schlüssel", "Kasten");
+        DictionaryCompoundWordTokenFilter tf = new DictionaryCompoundWordTokenFilter(WhitespaceMockTokenizer("Schlüsselkasten"), dict, CompoundWordTokenFilterBase.DEFAULT_MIN_WORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MIN_SUBWORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MAX_SUBWORD_SIZE, true);
+        string[] output = { "Schlüsselkasten", "Schlüssel", "kasten" };
+        AssertTokenStreamContents(tf, output, new int[] { 0, 0, 0 }, new int[] { 15, 15, 15 }, new string[] { "word", "subword", "subword" }, new int[] { 1, 0, 0 }, null, null);
+    }
+
     public virtual void TestTokenEndingWithWordComponentOfMinimumLength()
     {
         CharArraySet dict = MakeDictionary("ab", "cd", "ef");

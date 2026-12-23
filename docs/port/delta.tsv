@@ -138,7 +138,7 @@ b7c2c202ba6	2026-09-27	analysis/common	230	159	ported		Add ThaiRepeatFilter to h
 6b44b4c2a3a	2026-09-27	analysis/common	97	79	ported		Support user dictionary in ThaiTokenizer and ThaiTokenizerFactory (#16721) (#16722)
 dda6bd36b81	2026-09-27	analysis/common	75	67	ported		Allow configurable buffer size in SegmentingTokenizerBase and recognize whitespace as safe boundary in ThaiTokenizer (#10153) (#16727)
 79674f38df7	2026-09-28	codecs,core	229	338	todo		Let the structure reading vectors say how they are read (#16682)
-e082cde759c	2026-09-28	analysis/common	8	24	todo		Add type to compound word (#16680)
+e082cde759c	2026-09-28	analysis/common	8	24	ported		Add type to compound word (#16680)
 c73e2e4aad1	2026-09-28	analysis/common	8	0	todo		docs: change since tags to 10.6 for thai improvements
 8d999e9487d	2026-09-28	core	110	163	todo		Validate vector values in columnar addBatch (#16708)
 55fd2e75fb2	2026-09-28	core	468	337	todo		Fp16 re ranking and prefetch support (#16628)
