@@ -421,6 +421,19 @@ public class Inflater
     /// </exception>
     private bool Decode()
     {
+        try
+        {
+            return DecodeCore();
+        }
+        catch (SharpZipBaseException e)
+        {
+            // What java.util.zip.Inflater throws for damaged data.
+            throw new DataFormatException(e.Message, e);
+        }
+    }
+
+    private bool DecodeCore()
+    {
         switch (mode)
         {
             case DECODE_HEADER:

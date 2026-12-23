@@ -17,6 +17,11 @@ JUMP = re.compile(r'\b(?:break|continue)\s+([A-Za-z_]\w*)\s*;')
 INITIALIZER = re.compile(r'^[ \t]+(?:private )?(Anonymous\w+)\(\)\r?\n[ \t]+\{\r?\n(?=[ \t]+[^\s}])', re.M)
 CONSTRUCTOR = r'(?:public|internal) %s\([^)]+\)[^{]*'
 ERROR = re.compile(r'catch \((?:final )?Error \w+\)|\binstanceof Error\b')
+THROWN = re.compile(r'\bnew (?:[\w.]+\.)?(\w+(?:Exception|Error))\s*\(')
+CAUGHT = re.compile(r'catch \((?:[\w.]+\.)?(\w+(?:Exception|Error))\b')
+OWN = re.compile(r'class (\w+(?:Exception|Error))\s*:\s*(?:[\w.]+\.)?(\w+)')
+HARMLESS = {'CloneNotSupportedException', 'SecurityException', 'ReflectiveOperationException',
+            'PatternSyntaxException', 'UnknownHostException', 'UnsupportedEncodingException'}
 RETHROW = re.compile(r'catch \([\w.]+ (\w+)\)\s*\{(?:(?!catch|\bfinally\b)[\s\S]){0,400}?\bthrow \1;')
 
 
@@ -49,10 +54,30 @@ def main(java, checkout):
                 gotos = len(re.findall(r'\bgoto (?!case|default)\w+', twin.read_text(encoding='utf-8-sig')))
                 if gotos < len(jumps):
                     found['labeled jump became a plain jump'].append((twin, 0, f'Java has {len(jumps)}, C# has {gotos} goto'))
+    found['a stand-in is caught that nothing throws'] = never_thrown(checkout)
     for kind, places in found.items():
         print(f'== {kind}: {len(places)}')
         for path, line, note in sorted(places):
             print(f'{path.relative_to(checkout).as_posix()}:{line} {note}')
+
+
+
+def never_thrown(checkout):
+    texts = {}
+    for project in ['Dummy', *MODULES.values()]:
+        for path in (checkout / project).rglob('*.cs'):
+            if not {'obj', 'bin'} & set(path.parts):
+                texts[path] = re.sub(r'//.*', '', path.read_text(encoding='utf-8-sig'))
+    parents = {name: parent for text in texts.values() for name, parent in OWN.findall(text)}
+    live = set()
+    for text in texts.values():
+        for name in THROWN.findall(text):
+            while name in parents and name not in live:
+                live.add(name)
+                name = parents[name]
+    return [(path, text.count('\n', 0, match.start()) + 1, match.group(1))
+            for path, text in texts.items() for match in CAUGHT.finditer(text)
+            if match.group(1) in parents and match.group(1) not in live | HARMLESS]
 
 
 main(*sys.argv[1:3])
