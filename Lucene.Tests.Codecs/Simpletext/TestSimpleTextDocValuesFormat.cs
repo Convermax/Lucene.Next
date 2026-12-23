@@ -42,6 +42,30 @@ public class TestSimpleTextDocValuesFormat : BaseDocValuesFormatTestCase
         base.TestRandomBinaryBulkFuzz();
     }
 
+    public override void TestRandomNumericBulkFuzz()
+    {
+        AssumeFalse("SimpleText is too slow at nightly sizes", TEST_NIGHTLY);
+        base.TestRandomNumericBulkFuzz();
+    }
+
+    public override void TestRandomSortedNumericBulkFuzz()
+    {
+        AssumeFalse("SimpleText is too slow at nightly sizes", TEST_NIGHTLY);
+        base.TestRandomSortedNumericBulkFuzz();
+    }
+
+    public override void TestRandomSortedBulkFuzz()
+    {
+        AssumeFalse("SimpleText is too slow at nightly sizes", TEST_NIGHTLY);
+        base.TestRandomSortedBulkFuzz();
+    }
+
+    public override void TestRandomSortedSetBulkFuzz()
+    {
+        AssumeFalse("SimpleText is too slow at nightly sizes", TEST_NIGHTLY);
+        base.TestRandomSortedSetBulkFuzz();
+    }
+
     public virtual void TestFileIsUTF8()
     {
         using (Lucene.Store.Directory dir = NewDirectory())

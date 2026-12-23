@@ -294,7 +294,7 @@ e6672d2327c	2026-12-09	core	0	8	ported		Fix testCleanUpDoesNotRaceWithCacheInser
 7d3ebe220f7	2026-12-10	core	7	0	ported		Check for vector values before trying to access them (#17120)
 cdd2934bf89	2026-12-10	core,test-framework	89	1046	ported		Adding DocIdStream#fork API to allow bulk collection in MultiCollector (#17075)
 524b9f9d38c	2026-12-11	core,test-framework	3	20	ported		Change SerialIOCountingDirectory to not use CloseableThreadLocal with a value type (java.lang.Boolean). Add a warning to Javadocs (#17152)
-00f2742dcf6	2026-12-14	codecs	0	24	todo		Suppress nightly DV fuzz tests for SimpleTextCodec (#17146)
+00f2742dcf6	2026-12-14	codecs	0	24	ported		Suppress nightly DV fuzz tests for SimpleTextCodec (#17146)
 cbd5220da21	2026-12-14	analysis/common,core,misc,queries,test-framework	0	528	todo		Avoid random tiny index buffers when using NoMergePolicy (#17151)
 f29608e52c5	2026-12-15	queries	600	467	ported		Push Intervals.maxGaps() filtering directly into ordered and unordered sources (#17148)
 eb8a9738821	2026-12-15	core	22	45	todo		Collect sparse constant-score iterators one doc at a time (#17029)
