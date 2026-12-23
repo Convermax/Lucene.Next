@@ -162,13 +162,7 @@ public abstract class OffHeapScalarQuantizedVectorValues : QuantizedByteVectorVa
 
     public static void UnpackNibbles(byte[] packed, byte[] unpacked)
     {
-        if (!(unpacked.Length == packed.Length * 2))
-            throw new InvalidOperationException("unpacked.length==packed.length*2");
-        for (int i = 0; i < packed.Length; i++)
-        {
-            unpacked[i] = (byte)(((packed[i] >> 4) & 0x0F));
-            unpacked[packed.Length + i] = (byte)((packed[i] & 0x0F));
-        }
+        VectorUtil.Int4Unpack(packed, unpacked);
     }
 
     internal static OffHeapScalarQuantizedVectorValues Load(OrdToDocDISIReaderConfiguration configuration, int dimension, int size, OptimizedScalarQuantizer quantizer, ScalarEncoding encoding, VectorSimilarityFunction similarityFunction, FlatVectorsScorer vectorsScorer, float[] centroid, float centroidDp, long quantizedVectorDataOffset, long quantizedVectorDataLength, IndexInput vectorData)

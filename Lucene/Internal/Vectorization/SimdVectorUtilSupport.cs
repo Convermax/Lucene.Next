@@ -236,4 +236,9 @@ internal sealed class SimdVectorUtilSupport : VectorUtilSupport
     {
         return scalar.SquareDistance(a, b);
     }
+
+    public void Int4Unpack(byte[] packed, byte[] unpacked)
+    {
+        scalar.Int4Unpack(packed, unpacked);
+    }
 }

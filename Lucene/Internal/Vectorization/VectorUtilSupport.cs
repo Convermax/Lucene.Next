@@ -66,6 +66,14 @@ public interface VectorUtilSupport
     /// Returns the dot product computed over unsigned half-bytes, both compressed.
     /// </summary>
     int Int4DotProductBothPacked(byte[] a, byte[] b);
+
+    /// <summary>
+    /// Unpacks a uint4 "packed" vector (two values per byte) into one value per byte: the high nibble
+    /// of {@code packed[i]} lands at {@code unpacked[i]}, the low nibble at {@code
+    /// unpacked[packed.length + i]}.
+    /// </summary>
+    void Int4Unpack(byte[] packed, byte[] unpacked);
+
     /// <summary>
     /// Returns the dot product computed as though the bytes were unsigned.
     /// </summary>

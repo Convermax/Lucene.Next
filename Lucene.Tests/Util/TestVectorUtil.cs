@@ -1068,4 +1068,38 @@ public class TestVectorUtil : LuceneTestCase
 
         return res;
     }
+
+    public virtual void TestInt4Unpack()
+    {
+        // Cover lengths below, at, and above a vector register, plus odd lengths that force the
+        // scalar tail of the vectorized implementation to run.
+        foreach (int packedLen in new int[] { 0, 1, 2, 3, 7, 8, 15, 16, 17, 31, 32, 33, 63, 64, 2048 })
+        {
+            byte[] packed = new byte[packedLen];
+            Random().NextBytes(packed);
+            byte[] actual = new byte[packedLen * 2];
+            VectorUtil.Int4Unpack(packed, actual);
+
+            // reference: the original scalar loop this replaced
+            byte[] expected = new byte[packedLen * 2];
+            for (int i = 0; i < packedLen; i++)
+            {
+                expected[i] = (byte)((packed[i] >> 4) & 0x0F);
+                expected[packedLen + i] = (byte)(packed[i] & 0x0F);
+            }
+
+            AssertArrayEquals("packedLen=" + packedLen, expected, actual);
+
+            // every output nibble must be in [0,15]
+            foreach (byte b in actual)
+            {
+                AssertTrue("value out of uint4 range: " + b, b >= 0 && b <= 15);
+            }
+        }
+    }
+
+    public virtual void TestInt4UnpackRejectsBadLength()
+    {
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => VectorUtil.Int4Unpack(new byte[4], new byte[7]));
+    }
 }

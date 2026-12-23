@@ -323,6 +323,20 @@ public sealed class VectorUtil
     }
 
     /// <summary>
+    /// Unpacks uint4 nibbles: the high nibble of {@code packed[i]} goes to {@code unpacked[i]}, the
+    /// low nibble to {@code unpacked[packed.length + i]}.
+    /// </summary>
+    public static void Int4Unpack(byte[] packed, byte[] unpacked)
+    {
+        if (unpacked.Length != packed.Length * 2)
+        {
+            throw new ArgumentException("vector dimensions differ: " + unpacked.Length + " != 2 * " + packed.Length);
+        }
+
+        IMPL.Int4Unpack(packed, unpacked);
+    }
+
+    /// <summary>
     /// Dot product computed over uint4 (values between [0,15]) bytes. Both vectors are considered
     /// "packed" (i.e. every byte representing two values).
     /// </summary>

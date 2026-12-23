@@ -243,6 +243,15 @@ internal sealed class DefaultVectorUtilSupport : VectorUtilSupport
         return total;
     }
 
+    public void Int4Unpack(byte[] packed, byte[] unpacked)
+    {
+        for (int i = 0; i < packed.Length; i++)
+        {
+            unpacked[i] = (byte)((packed[i] >> 4) & 0x0F);
+            unpacked[packed.Length + i] = (byte)(packed[i] & 0x0F);
+        }
+    }
+
     public int Int4DotProductBothPacked(byte[] a, byte[] b)
     {
         int total = 0;

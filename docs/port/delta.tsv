@@ -112,7 +112,7 @@ d2d369b6fba	2026-09-03	core	48	0	todo		Use LongHashSet for sparse ordinal sets i
 92d9f2c7faa	2026-09-08	core	4	0	ported		Lower default maxDocValuesOverlays from 16 to 8 (#16648)
 874ba4d39af	2026-09-08	codecs,core,test-framework	117	227	ported		Add KnnVectorsReader.getVectorCount to read vector counts from metadata (#16647)
 15563de10f3	2026-09-08	test-framework	0	6	ported		Fix flaky testGetVectorCountInvalidField for odd FLOAT32 dimensions
-8e3801b7655	2026-09-09	core	61	29	todo		Vectorize the uint4 nibble unpack via VectorUtilSupport (#16631)
+8e3801b7655	2026-09-09	core	61	29	ported		Vectorize the uint4 nibble unpack via VectorUtilSupport (#16631)
 25c489a9bab	2026-09-10	core	167	304	todo		Implement Bits#applyMask in bulk for DenseLiveDocs and SparseLiveDocs (#16593)
 1a65ceae18e	2026-09-10	core	5	178	todo		Build the AcceptDocs bit set from the raw filter iterator (#16588)
 372b1db88a5	2026-09-10	core	9	99	ported		Fix concurrent modification in LRUQueryCache.cleanUp() (#16212)
