@@ -118,7 +118,7 @@ public abstract class PointInSetQuery : Query, Accountable
             Array.Copy(max.bytes, max.offset, upperPoint, 0, max.length);
         }
 
-        ramBytesUsed = BASE_RAM_BYTES + RamUsageEstimator.SizeOfObject(field) + RamUsageEstimator.SizeOfObject(sortedPackedPoints);
+        ramBytesUsed = BASE_RAM_BYTES + RamUsageEstimator.SizeOfObject(field) + RamUsageEstimator.SizeOfObject(sortedPackedPoints) + RamUsageEstimator.SizeOfObject(lowerPoint) + RamUsageEstimator.SizeOfObject(upperPoint);
     }
 
     public override void Visit(QueryVisitor visitor)

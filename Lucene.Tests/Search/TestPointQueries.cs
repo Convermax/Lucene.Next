@@ -2496,6 +2496,38 @@ public class TestPointQueries : LuceneTestCase
         AssertEquals("values are out of order: saw [2] before [1]", expected.GetMessage());
     }
 
+    public void TestRamBytesUsedIncludesBoundsArrays()
+    {
+        // The constructor allocates lowerPoint/upperPoint and retains them for the whole
+        // lifetime of the query (scorerSupplier uses them for a per-segment pre-check).
+        // Both must contribute to ramBytesUsed().
+        PointInSetQuery q = (PointInSetQuery)BinaryPoint.NewSetQuery("f", new byte[] { 1, 2, 3, 4, 5, 6, 7, 8 });
+        AssertNotNull(q.lowerPoint);
+        AssertNotNull(q.upperPoint);
+        long expected = RamUsageEstimator.ShallowSizeOfInstance(typeof(PointInSetQuery)) + RamUsageEstimator.SizeOfObject(q.field) + RamUsageEstimator.SizeOfObject(q.sortedPackedPoints) + RamUsageEstimator.SizeOfObject(q.lowerPoint) + RamUsageEstimator.SizeOfObject(q.upperPoint);
+        AssertEquals(expected, q.RamBytesUsed());
+    }
+
+    public void TestRamBytesUsedMatchesActualWithinTolerance()
+    {
+        // Independent cross-check against a full object-graph walk; guards against the
+        // case where the byte-exact test and the implementation drift together.
+        // Mirrors TestTermInSetQuery#testRamBytesUsed (many entries, 5% margin).
+        int numPoints = 10000 + Random().NextInt(1000);
+        byte[][] values = new byte[numPoints][];
+        for (int i = 0; i < numPoints; i++)
+        {
+            values[i] = new byte[8];
+            Random().NextBytes(values[i]);
+        }
+
+        PointInSetQuery query = (PointInSetQuery)BinaryPoint.NewSetQuery("f", values);
+        long actualRamBytesUsed = RamUsageTester.RamUsed(query);
+        long expectedRamBytesUsed = query.RamBytesUsed();
+        // error margin within 5%
+        AssertEquals((double)expectedRamBytesUsed, (double)actualRamBytesUsed, actualRamBytesUsed / 20.0D);
+    }
+
     private sealed class AnonymousPointInSetQuery2 : PointInSetQuery
     {
         public AnonymousPointInSetQuery2(string field, int numDims, int bytesPerDim, Stream packedPoints) : base(field, numDims, bytesPerDim, packedPoints)
