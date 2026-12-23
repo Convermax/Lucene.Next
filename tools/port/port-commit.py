@@ -86,13 +86,22 @@ def repair(log):
             elif code == 'CS0115' and nested and 'private sealed class Anonymous' in '\n'.join(lines[max(0, line - 60):line]): l = l.replace(' override ', ' ', 1)
             elif code == 'CS0507' and (m := re.search(r"overriding '([a-z ]+)' inherited", says)): l = re.sub(r'\b(public|protected internal|protected|internal|private)\b', m.group(1), l, count=1)
             elif code == 'CS0549': l = l.replace(' virtual ', ' ', 1)
+            elif code == 'CS0572' and "'Context'" in says and re.match(r'Context\b(?:\(\))?', after): l = before + 'DoContext()' + re.sub(r'^Context(?:\(\))?', '', after)  # IOContext.context()
+            elif code == 'CS0117' and (m := re.match(r"'(?:[\w.]+\.)?(\w+)' does not contain", says)) and before.endswith(m.group(1) + '.') and run('git', 'grep', '-lE', rf'class {m.group(1)}Utils\b', '--', '*.cs').stdout: l = before[:-1] + 'Utils.' + after  # the methods of an enum
+            elif code == 'CS0060' and (m := re.search(r"base class '(?:[\w.]+\.)?(\w+)", says)):  # Java's package-private base of a public class
+                for other in run('git', 'grep', '-lE', '--untracked', rf'^internal (abstract )?class {m.group(1)}\b', '--', '*.cs').stdout.split():
+                    if os.path.abspath(other) != os.path.abspath(path): b = open(other, 'rb').read(); open(other, 'wb').write(re.sub(rf'(?m)^internal ((?:abstract )?class {m.group(1)}\b)'.encode(), rb'public \1', b)); count += 1
             elif code == 'CS1061' and (m := re.match(r"'(?:[\w.]+\.)?(\w+)(?:<.*?>)?' does not contain a definition for '(\w+)'", says)) and after.startswith(m.group(2) + '()') and component(m.group(1), m.group(2)): l = before + m.group(2)[0].lower() + m.group(2)[1:] + after[len(m.group(2)) + 2:]
             elif code == 'CS1501' and after.startswith('Get(') and "'Get'" in says: l = before + 'GetValueOrDefault(' + after[4:]  # of a map; the next one undoes it for a list
             elif code == 'CS1061' and after.startswith('Size()') and re.match(r"'(?:I?List|I?Collection|I?Dictionary|HashSet|ISet|Queue|LinkedList)<", says.replace('System.Collections.Generic.', '')): l = before + 'Count' + after[6:]
             elif (code == 'CS1929' and "'GetValueOrDefault'" in says or code == 'CS0411' and 'CollectionUtils.GetValueOrDefault<' in says) and after.startswith('GetValueOrDefault('): l = before.rstrip('.') + re.sub(r'^GetValueOrDefault\(((?:[^()]|\([^()]*\))*)\)', r'[\1]', after)
             elif code == 'CS1929' and "'GetValueOrDefault'" in says and '.GetValueOrDefault(' in after: l = before + re.sub(r'\.GetValueOrDefault\(((?:[^()]|\([^()]*\))*)\)', r'[\1]', after, count=1)
+            elif code == 'CS0453' and (m := re.match(r"The type '(?:[\w.]+\.)?(\w+)' must be .*'EnumUtils\.(\w+)<", says)) and component(m.group(1), m.group(2)) and after.startswith(m.group(2) + '()'): l = before + m.group(2)[0].lower() + m.group(2)[1:] + after[len(m.group(2)) + 2:]
             elif code == 'CS1955' and (m := re.match(r"Non-invocable member '(?:[\w.]+\.)?(\w+)(?:<.*?>)?\.(\w+)'", says)) and after.startswith(m.group(2) + '()'):
                 l = before + (m.group(2)[0].lower() if component(m.group(1), m.group(2)) else m.group(2)[0]) + m.group(2)[1:] + after[len(m.group(2)) + 2:]
+            elif code in ('CS0266', 'CS0029') and (m := re.search(r"to '(?:System\.Collections\.Generic\.)?(Dictionary|HashSet|List)<", says)) and re.match(rf'[^=(]*(?<![\w.]){m.group(1)}<[^=(]*=', l):
+                l = re.sub(rf'(?<![\w.]){m.group(1)}<', {'Dictionary': 'IDictionary<', 'HashSet': 'ISet<', 'List': 'IList<'}[m.group(1)], l, count=1)  # declared as the interface
+            elif code == 'CS1503' and "from 'method group' to 'System.IDisposable'" in says and (m := re.match(r'[\w.@]+(?=[,)])', after)): l = f'{before}WrapperUtils.Create({m.group()}){after[m.end():]}'
             elif code == 'CS0266' and (m := re.match(r"Cannot implicitly convert type 'object' to '([^']+)'", says)) and '.Clone()' in after: l = f'{before}({m.group(1)}){after}'
             elif code == 'CS0221' and re.match(r'\(\w+\)\s*0x', after): l = before + re.sub(r'^(\(\w+\)\s*0x[0-9a-fA-F]+)', r'unchecked(\1)', after)
             elif code == 'CS0030' and re.search(r"type 'T' to|to 'T'", says) and re.match(r'\([\w\[\]]+\)', after): l = before + re.sub(r'^(\([\w\[\]]+\))', r'\1(object)', after)

@@ -5,7 +5,7 @@ applies it where our file has the same lines, apart from blanks, brackets and ty
 it could not place, with the old lines, the new ones and ours. It saves the typing, not the reading: compare `git diff` with the
 Java, then the compiler and the tests.
 
-usage: python tools/port/apply-java.py <lucene checkout> <commit> [part of a path]...      from the root of this checkout
+usage: python tools/port/apply-java.py <lucene checkout> <commit or a..b> [part of a path]...      from the root of this checkout
 """
 import collections
 import difflib
@@ -236,13 +236,21 @@ def merge(ours, base, new):
             deeper = depth(sn[j][2]) - depth(sb[i][2])
             for k in range(so[where[i]][0], so[where[i]][1] + 1) if deeper and i in where else ():
                 if lines[k].strip(): lines[k] = ' ' * max(0, depth(lines[k]) + deeper) + lines[k].lstrip()
+    bare = lambda l: re.sub(r'\s*(//.*|/\*.*?\*/)\s*$', '', l)
     for tag, a, b, c, d in reversed(changes):
         if tag == 'equal': continue
         old, text = [x[2] for x in sb[a:b]], new[sn[c][0]:sn[d - 1][1] + 1] if d > c else []
         at = [where.get(i) for i in range(a, b)]
         if len(old) == 1 and d - c == 1 and recapture(lines, old[0], sn[c][2]): done += 1; continue
-        bare = lambda l: re.sub(r'\s*(//.*|/\*.*?\*/)\s*$', '', l)
         if at and None not in at and b - a == d - c and all(bare(sb[a + k][2]) == bare(sn[c + k][2]) and bare(so[at[k]][2]) == so[at[k]][2].rstrip() for k in range(b - a)): done += 1; continue  # a comment ours never had
+        remark = lambda l: l.lstrip().startswith('//')
+        code = [i for i in range(a, b) if not remark(sb[i][2])]; mine = [where.get(i) for i in code]
+        if at and code and None not in mine and mine == sorted(mine) and at != list(range(at[0] or 0, (at[0] or 0) + len(at))) and all(remark(so[i][2]) for i in range(mine[0], mine[-1] + 1) if i not in mine) and all(key(bare(sb[i][2])) == key(bare(so[j][2])) for i, j in zip(code, mine)):
+            # the same but for comments, which ours has in lines of their own
+            lo, hi = mine[0], mine[-1]
+            if lo and remark(so[lo - 1][2]) and so[lo - 1][2].strip().lstrip('/ ') in sb[code[0]][2] and '//' in sb[code[0]][2]: lo -= 1
+            move = depth(so[mine[0]][2]) - depth(sb[code[0]][2])
+            lines[so[lo][0]:so[hi][1] + 1] = [' ' * max(0, depth(l) + move) + l.strip() if l.strip() else '' for l in text]; done += 1; continue
         if at and not text:
             # what Java deletes goes, however we spelled it: the code lines decide, the comment and the attributes above them follow
             about = lambda l: l.lstrip().startswith(('//', '['))
@@ -260,7 +268,8 @@ def merge(ours, base, new):
         if any(sb[i][2].strip() != so[where[i]][2].strip() for i in range(a, b)):
             merged = [merge_line(sb[a + k][2], sn[c + k][2], so[where[a + k]][2]) for k in range(b - a)] if b - a == d - c else [None]
             same = all(kb[i] == ko[where[i]] for i in range(a, b))
-            if None in merged and not same: left.append((so[at[0]][0] + 1, old, text, [x[2] for x in so[at[0]:at[-1] + 1]])); continue
+            nearly = min(difflib.SequenceMatcher(None, tokens(sb[i][2].strip()), tokens(so[where[i]][2].strip())).ratio() for i in range(a, b))
+            if None in merged and not same and nearly < 0.7: left.append((so[at[0]][0] + 1, old, text, [x[2] for x in so[at[0]:at[-1] + 1]])); continue
             if None not in merged:
                 for k in reversed(range(len(merged))): lines[so[at[k]][0]:so[at[k]][1] + 1] = [merged[k]]
                 done += 1; continue
@@ -288,6 +297,9 @@ def merge(ours, base, new):
 def imports(before, after, lines, found):
     """adds the using lines for the classes the Java imports now; one for a nested class or a static member names the class around it"""
     def names(text): return set(re.findall(r'(?m)^import (?:static )?org\.apache\.lucene\.([\w.*]+);', text))
+    if 'import static org.hamcrest.' in after and 'import static org.hamcrest.' not in before:
+        for line in ('using static System.MatcherAssert.Matchers;', 'using static System.MatcherAssert;'):
+            if line not in lines: lines.insert(next((i for i, l in enumerate(lines) if l.startswith('namespace ')), 0), line)
     for name in sorted(names(after) - names(before)):
         parts = name.split('.'); outer = next((i for i, part in enumerate(parts) if part[0].isupper()), None)
         if outer is None: continue
@@ -299,6 +311,7 @@ def imports(before, after, lines, found):
                 if space and line not in lines and f'namespace {space};' not in lines or space and line.startswith('using static') and line not in lines:
                     at = max((i for i, l in enumerate(lines) if re.match(r'using (static )?Lucene\.[\w.]+;', l)), default=-1)
                     lines.insert(at + 1, line)
+                    if line.startswith('using static') and f'using {space};' not in lines and f'namespace {space};' not in lines: lines.insert(at + 1, f'using {space};')  # its extension methods
                 break
 
 
@@ -320,7 +333,10 @@ def translate(java):
 def main(java, commit, *parts):
     found = twins()
     known = set(re.findall(r'\binterface (\w+)', git('.', 'grep', '-hoE', r'\binterface \w+', '--', '*.cs')))
-    for line in git(java, 'show', '--name-status', '-M', '--format=', commit).splitlines():
+    start, commit = commit.split('..') if '..' in commit else (commit + '^', commit)  # a..b: what came of several commits
+    declared = git('.', 'grep', '-hoE', r'\b(class|interface) \w+<?', '--', '*.cs').split('\n')
+    java2cs.plain.update({l.split()[1] for l in declared if l and not l.endswith('<')} & {l.split()[1][:-1] for l in declared if l.endswith('<')})
+    for line in git(java, 'diff', '--name-status', '-M', start, commit).splitlines():
         status, old, *more = line.split('\t'); path = more[0] if more else old
         if not path.endswith('.java') or parts and not any(p in path for p in parts): continue
         if project(path) is None: print(f'--   not ported here: {path}'); continue
@@ -341,10 +357,10 @@ def main(java, commit, *parts):
         for target in found[name]:
             raw = open(target, 'rb').read().decode('utf-8'); mark = '\ufeff' if raw.startswith('\ufeff') else ''; crlf = '\r\n' in raw
             ours = raw.removeprefix('\ufeff').replace('\r\n', '\n').split('\n')
-            base = rename(spelled(translate(git(java, 'show', f'{commit}^:{old}')), ours), ours)
+            base = rename(spelled(translate(git(java, 'show', f'{start}:{old}')), ours), ours)
             new = rename(spelled(after, ours), base, blocks(ours))
             lines, left, done = merge(ours, base, new)
-            imports(git(java, 'show', f'{commit}^:{old}'), git(java, 'show', f'{commit}:{path}'), lines, found)
+            imports(git(java, 'show', f'{start}:{old}'), git(java, 'show', f'{commit}:{path}'), lines, found)
             open(target, 'wb').write((mark + ('\r\n' if crlf else '\n').join(lines)).encode('utf-8'))
             words = [x for x in left if all(l.lstrip().startswith(('//', '(')) for l in [*x[1], *x[2]])]; left = [x for x in left if x not in words]
             print(f'{target}\n     {done} changes in, {len(left)} by hand' + (f', {len(words)} in comments that ours does not have' if words else ''))
