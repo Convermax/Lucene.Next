@@ -110,8 +110,8 @@ The namespace `J2N` holds both our stand-ins and the NuGet package J2N, and they
 
 Known to do less, and accepted:
 
-- `ThreadingUtils.HoldsLock` returns the answer its caller expects, so asserts about locks prove nothing.
-- An exception in a background thread is kept by `ThreadWrapper` and thrown again by `Join`. Nobody prints it: a merge thread that fails is silent, except for what `IndexWriter` records.
+- On `main`, `ThreadingUtils.HoldsLock` returns the answer its caller expects, so asserts about locks prove nothing. On the port it asks `Monitor.IsEntered`, and the suites show that the locks are where Java has them.
+- On `main`, an exception that ends a `ThreadWrapper` is thrown again by `Join`, which Java does not do: the test runner there has no other way to see it. So a writer that closes while a merge fails throws, although everything is committed. On the port it is printed, as the JVM does it, or goes to the handler of the test runner.
 - `StreamUtils.Printf` prints nothing, so `CheckIndex` loses some lines. `Logger.Warning` goes to the console.
 - `CompletableFuture.SupplyAsync` works on the calling thread: `CheckIndex` uses one thread whatever it is told.
 - Linux's `madvise` is not ported, on `main` neither is `MemorySegment.Load`. They are hints to the system.

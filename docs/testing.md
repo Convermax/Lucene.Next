@@ -91,6 +91,7 @@ On `main` the harness needs the `TEMP` variable. `Lucene.Tests` takes 7 to 14 mi
 | `Could not find file`, `classpath resource not found` | A resource that was not copied from the Java tree |
 | `Test only works when...`, `test only works for...` | An assumption that should skip the test |
 | The tests pass, the process never ends | A thread pool the harness left running |
+| `Captured an uncaught exception in thread ...`, reported for the class | A thread the test started has died. Java's runner fails the test for it too |
 
    Repair it all the same: until then the test cannot find what it was written for.
 

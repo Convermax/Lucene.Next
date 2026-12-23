@@ -87,4 +87,4 @@ Three things on `main` do not go to the port, or not back:
 - `main` sorts field names by culture, the port by code unit. That order is on disk: changing it on `main` would leave old segments out of order for the next merge.
 - `main` believes that it never runs on Linux (`Constants.LINUX`). See java-to-csharp.md, "Stand-ins".
 
-`python tools/port/compare-branches.py <lucene> main dab731175c8 port/lucene-11 0be06f9fe01` lists the files whose Java is the same in both and whose C# is not. On 2026-12-23 there were 80 of 1,961, and in each the port was right.
+`python tools/port/compare-branches.py <lucene> main dab731175c8 port/lucene-11 3c4ff900f80` lists the files whose Java is the same in both and whose C# is not. When the port still mirrored the Java of June 2026 there were 80 of 1,961, and in each the port was right.
