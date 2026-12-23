@@ -306,4 +306,25 @@ public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
         RoaringDocIdSet.Builder b = new RoaringDocIdSet.Builder(100);
         ExpectThrows(typeof(ArgumentException), (() => b.Add(10, 5)));
     }
+
+    public virtual void TestIntoBitSetWhenExhausted()
+    {
+        int maxDoc = 3 << 16; // 3 blocks; docs only in block 0
+        RoaringDocIdSet set = new RoaringDocIdSet.Builder(maxDoc).Add(5).Add(10).Add(20).Build();
+        DocIdSetIterator it = set.GetEnumerator();
+        while (it.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
+        {
+        }
+
+        FixedBitSet bitSet = new FixedBitSet(maxDoc);
+        it.IntoBitSet(maxDoc, bitSet, 0);
+        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, it.DocID());
+        AssertTrue(bitSet.ScanIsEmpty());
+        it = set.GetEnumerator();
+        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, it.Advance(maxDoc));
+        bitSet = new FixedBitSet(maxDoc);
+        it.IntoBitSet(maxDoc, bitSet, 0);
+        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, it.DocID());
+        AssertTrue(bitSet.ScanIsEmpty());
+    }
 }

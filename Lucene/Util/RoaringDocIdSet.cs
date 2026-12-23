@@ -546,6 +546,11 @@ public class RoaringDocIdSet : DocIdSet
         {
             for (;;)
             {
+                if (doc == NO_MORE_DOCS)
+                {
+                    break;
+                }
+
                 int subUpto = upTo - (block << 16);
                 if (subUpto < 0)
                 {
