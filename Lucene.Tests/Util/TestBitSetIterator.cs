@@ -152,10 +152,77 @@ public class TestBitSetIterator : LuceneTestCase
         }
     }
 
+    public virtual void TestDocIDRunEndScanIsBounded()
+    {
+        int max = BitSetIterator.MAX_RUN_END_SCAN;
+        int n = 2 * max + 5;
+        FixedBitSet fbs = new FixedBitSet(n);
+        fbs.Set(0, n);
+        BitSetIterator it = new BitSetIterator(fbs, n);
+        AssertEquals(0, it.NextDoc());
+        AssertEquals(max, it.DocIDRunEnd());
+        AssertEquals(10, it.Advance(10));
+        AssertEquals(10 + max, it.DocIDRunEnd());
+        AssertEquals(2 * max, it.Advance(2 * max));
+        AssertEquals(n, it.DocIDRunEnd());
+    }
+
+    public virtual void TestDocIDRunEndAfterMovingBackwards()
+    {
+        FixedBitSet fbs = new FixedBitSet(1_000);
+        fbs.Set(0, 100);
+        fbs.Set(101, 300);
+        BitSetIterator it = new BitSetIterator(fbs, fbs.Cardinality());
+        AssertEquals(150, it.Advance(150));
+        AssertEquals(300, it.DocIDRunEnd());
+        it.SetDocId(50);
+        AssertEquals(100, it.DocIDRunEnd());
+    }
+
+    public virtual void TestDocIDRunEndAfterSetDocIdOnModifiedBitSet()
+    {
+        FixedBitSet fbs = new FixedBitSet(1_000);
+        fbs.Set(0, 300);
+        BitSetIterator it = new BitSetIterator(fbs, fbs.Cardinality());
+        AssertEquals(50, it.Advance(50));
+        AssertEquals(300, it.DocIDRunEnd());
+        fbs.Clear(100);
+        it.SetDocId(it.DocID());
+        AssertEquals(100, it.DocIDRunEnd());
+    }
+
+    public virtual void TestRandomDocIDRunEndLongRuns()
+    {
+        Random r = Random();
+        int iters = TEST_NIGHTLY ? 50 : 10;
+        for (int iter = 0; iter < iters; iter++)
+        {
+            int n = TestUtil.NextInt(r, 1, 4 * BitSetIterator.MAX_RUN_END_SCAN);
+            Lucene.Util.BitSet bits = r.NextBoolean() ? new FixedBitSet(n) : new SparseFixedBitSet(n);
+            int numRuns = TestUtil.NextInt(r, 1, 10);
+            for (int run = 0; run < numRuns; run++)
+            {
+                int start = r.NextInt(n);
+                int end = TestUtil.NextInt(r, start, n);
+                for (int d = start; d < end; d++)
+                {
+                    bits.Set(d);
+                }
+            }
+
+            BitSetIterator it = new BitSetIterator(bits, n);
+            for (int d = it.NextDoc(); d != NO_MORE_DOCS; d = it.Advance(d + 1 + r.NextInt(5_000)))
+            {
+                AssertTrue(bits.Get(d));
+                AssertEquals(ExpectedDocIDRunEnd(bits, d), it.DocIDRunEnd());
+            }
+        }
+    }
+
     private static int ExpectedDocIDRunEnd(Lucene.Util.BitSet bits, int doc)
     {
         int end = doc + 1;
-        int len = bits.Length();
+        int len = doc + Math.Min(bits.Length() - doc, BitSetIterator.MAX_RUN_END_SCAN);
         while (end < len && bits[end])
         {
             end++;

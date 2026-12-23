@@ -188,7 +188,7 @@ bc9598bdfb8	2026-10-15	core	1	0	skipped	only the layout of the source	Tidy. (#16
 8476457b875	2026-10-15	core	158	14	ported		Lower min supported major version to 9 in main (#16741)
 468adaf064d	2026-10-16	core	50	0	ported		Cleanup: Remove unused BitsSlice class (#16852)
 8a8ef488218	2026-10-16	core	33	0	ported		Page-align vector data for all encodings (#16771)
-12d316cb854	2026-10-19	core	25	186	todo		Make BitSetIterator#docIDRunEnd linear (#16849)
+12d316cb854	2026-10-19	core	25	186	ported		Make BitSetIterator#docIDRunEnd linear (#16849)
 0ff1bf1534b	2026-10-20	core	16	198	ported		Compare live vector counts when picking the HNSW merge base graph (#16739)
 330ee57b167	2026-10-21	core	12	66	ported		SegmentInfos: Ensure IOExceptions are not hidden behind CorruptSegmentInfoException (#16788)
 c71ef11c549	2026-10-22	queryparser	82	237	ported		MultiFieldQueryParser: default operator is not honored between term positions  (#16446)

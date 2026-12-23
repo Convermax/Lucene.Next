@@ -56,9 +56,14 @@ public class BitSetIterator : AbstractDocIdSetIterator
         return GetBitSet<SparseFixedBitSet>(iterator, typeof(SparseFixedBitSet));
     }
 
+    // 16 DenseConjunctionBulkScorer windows, so callers using a prefix of a run don't scan it all
+    internal static readonly int MAX_RUN_END_SCAN = 1 << 16;
+
     private readonly Lucene.Util.BitSet bits;
     private readonly int length;
     private readonly long cost;
+    private int runStart = -1, runEnd = -1;
+
     /// <summary>
     /// Sole constructor.
     /// </summary>
@@ -88,6 +93,7 @@ public class BitSetIterator : AbstractDocIdSetIterator
     public virtual void SetDocId(int docId)
     {
         this.doc = docId;
+        runStart = runEnd = -1;
     }
 
     public override int NextDoc()
@@ -114,14 +120,23 @@ public class BitSetIterator : AbstractDocIdSetIterator
     {
         if (!(doc != NO_MORE_DOCS))
             throw new InvalidOperationException("doc!=NO_MORE_DOCS");
-        int next = doc + 1;
-        if (next >= length)
+        // Called once per window by DenseConjunctionBulkScorer: resume from the known run end and
+        // bound the scan, otherwise a long run is rescanned on every call, which is quadratic.
+        if (doc < runStart || doc >= runEnd)
         {
-            return length;
+            runStart = doc;
+            runEnd = doc + 1;
         }
 
-        int end = bits.NextClearBit(next);
-        return end == NO_MORE_DOCS ? length : end;
+        int upTo = doc + Math.Min(length - doc, MAX_RUN_END_SCAN);
+        if (runEnd < upTo)
+        {
+
+            int end = bits.NextClearBit(runEnd, upTo);
+            runEnd = end == NO_MORE_DOCS ? upTo : end;
+        }
+
+        return runEnd;
     }
 
     public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)

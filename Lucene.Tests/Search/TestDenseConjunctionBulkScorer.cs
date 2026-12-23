@@ -1329,4 +1329,117 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
             result.Set(doc);
         }
     }
+
+    public virtual void TestLongRunWithLiveDocsIsScannedOnce()
+    {
+        int maxDoc = 1 << 20;
+        ScanCountingBitSet clause = new ScanCountingBitSet(maxDoc);
+        clause.@in.Set(0, maxDoc);
+        FixedBitSet acceptDocs = new FixedBitSet(maxDoc);
+        acceptDocs.Set(0, maxDoc);
+        acceptDocs.Clear(maxDoc / 2);
+        BulkScorer scorer = new DenseConjunctionBulkScorer(Collections.SingletonList<DocIdSetIterator>(new BitSetIterator(clause, maxDoc)), Collections.EmptyList<TwoPhaseIterator>(), maxDoc, 0F);
+        CountingLeafCollector collector = new CountingLeafCollector();
+        scorer.Score(collector, acceptDocs, 0, DocIdSetIterator.NO_MORE_DOCS);
+        AssertEquals(maxDoc - 1, collector.count);
+        // Windows are WINDOW_SIZE docs because of deleted docs, the run must not be rescanned for
+        // every window.
+        AssertTrue("scanned " + clause.scannedBits + " bits", clause.scannedBits <= 2L * maxDoc);
+    }
+
+    public virtual void TestLongRunWithSparseClauseIsScannedOnce()
+    {
+        int maxDoc = 1 << 20;
+        ScanCountingBitSet clause1 = new ScanCountingBitSet(maxDoc);
+        clause1.@in.Set(0, maxDoc);
+        FixedBitSet clause2 = new FixedBitSet(maxDoc);
+        for (int i = 0; i < maxDoc; i += 2)
+        {
+            clause2.Set(i);
+        }
+
+        BulkScorer scorer = new DenseConjunctionBulkScorer(DummyArrays.AsList<DocIdSetIterator>(new BitSetIterator(clause1, maxDoc), new BitSetIterator(clause2, clause2.Cardinality())), Collections.EmptyList<TwoPhaseIterator>(), maxDoc, 0F);
+        CountingLeafCollector collector = new CountingLeafCollector();
+        scorer.Score(collector, null, 0, DocIdSetIterator.NO_MORE_DOCS);
+        AssertEquals(maxDoc / 2, collector.count);
+        // Windows are WINDOW_SIZE docs because clause2 has no long runs, the run of clause1 must not
+        // be rescanned for every window.
+        AssertTrue("scanned " + clause1.scannedBits + " bits", clause1.scannedBits <= 2L * maxDoc);
+    }
+
+    /// <summary>
+    /// A {@link BitSet} that counts how many bits {@link #nextClearBit(int, int)} scans.
+    /// </summary>
+    private class ScanCountingBitSet : Lucene.Util.BitSet
+    {
+        internal readonly FixedBitSet @in;
+        internal long scannedBits;
+
+        internal ScanCountingBitSet(int length)
+        {
+            @in = new FixedBitSet(length);
+        }
+
+        public override int NextClearBit(int start, int upperBound)
+        {
+            int res = @in.NextClearBit(start, upperBound);
+            scannedBits += (res == DocIdSetIterator.NO_MORE_DOCS ? upperBound : res + 1) - start;
+            return res;
+        }
+
+        public override void Set(int i)
+        {
+            @in.Set(i);
+        }
+
+        public override bool GetAndSet(int i)
+        {
+            return @in.GetAndSet(i);
+        }
+
+        public override void Clear(int i)
+        {
+            @in.Clear(i);
+        }
+
+        public override void Clear(int startIndex, int endIndex)
+        {
+            @in.Clear(startIndex, endIndex);
+        }
+
+        public override int Cardinality()
+        {
+            return @in.Cardinality();
+        }
+
+        public override int ApproximateCardinality()
+        {
+            return @in.ApproximateCardinality();
+        }
+
+        public override int PrevSetBit(int index)
+        {
+            return @in.PrevSetBit(index);
+        }
+
+        public override int NextSetBit(int start, int end)
+        {
+            return @in.NextSetBit(start, end);
+        }
+
+        public override bool Get(int index)
+        {
+            return @in.Get(index);
+        }
+
+        public override int Length()
+        {
+            return @in.Length();
+        }
+
+        public override long RamBytesUsed()
+        {
+            return @in.RamBytesUsed();
+        }
+    }
 }

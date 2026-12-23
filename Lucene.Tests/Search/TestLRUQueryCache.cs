@@ -1232,7 +1232,15 @@ public class TestLRUQueryCache : LuceneTestCase
         AssertEquals(maxDocId - minDocId, cacheAndCount.Count());
         DocIdSetIterator iterator = cacheAndCount.GetEnumerator();
         AssertEquals(minDocId, iterator.Advance(0));
-        AssertEquals(maxDocId, iterator.DocIDRunEnd());
+        // docIDRunEnd may return a prefix of the run
+        int runEnd = iterator.DocIDRunEnd();
+        while (runEnd < maxDocId)
+        {
+            AssertEquals(runEnd, iterator.Advance(runEnd));
+            runEnd = iterator.DocIDRunEnd();
+        }
+
+        AssertEquals(maxDocId, runEnd);
         AssertEquals(DocIdSetIterator.NO_MORE_DOCS, iterator.Advance(maxDocId));
         queryCache.Dispose();
     }
