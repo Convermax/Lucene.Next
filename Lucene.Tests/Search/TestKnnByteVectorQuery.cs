@@ -49,7 +49,7 @@ public class TestKnnByteVectorQuery : BaseKnnVectorQueryTestCase
         int vi = 0;
         for (int i = 0; i < v.Length; i++)
         {
-            v[vi++] = b[i];
+            v[vi++] = (sbyte)b[i];
         }
 
         return v;
@@ -70,7 +70,7 @@ public class TestKnnByteVectorQuery : BaseKnnVectorQueryTestCase
         byte[] bytes = new byte[query.Length];
         for (int i = 0; i < query.Length; i++)
         {
-            if (!(query[i] <= byte.MaxValue && query[i] >= byte.MinValue && (query[i] % 1) == 0))
+            if (!(query[i] <= sbyte.MaxValue && query[i] >= sbyte.MinValue && (query[i] % 1) == 0))
                 throw new InvalidOperationException("float value cannot be converted to byte; provided: " + query[i]);
             bytes[i] = (byte)(int)(query[i]);
         }

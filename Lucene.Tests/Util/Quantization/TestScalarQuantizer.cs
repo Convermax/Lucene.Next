@@ -109,8 +109,8 @@ public class TestScalarQuantizer : LuceneTestCase
         float[] dequantized = new float[dims];
         byte[] quantized = new byte[dims];
         byte[] requantized = new byte[dims];
-        byte maxDimValue = unchecked((byte)-128);
-        byte minDimValue = 127;
+        sbyte maxDimValue = -128;
+        sbyte minDimValue = 127;
         for (int i = 0; i < numVecs; i++)
         {
             scalarQuantizer.Quantize(floats[i], quantized, similarityFunction);
@@ -118,14 +118,14 @@ public class TestScalarQuantizer : LuceneTestCase
             scalarQuantizer.Quantize(dequantized, requantized, similarityFunction);
             for (int j = 0; j < dims; j++)
             {
-                if (quantized[j] > maxDimValue)
+                if ((sbyte)quantized[j] > maxDimValue)
                 {
-                    maxDimValue = quantized[j];
+                    maxDimValue = (sbyte)quantized[j];
                 }
 
-                if (quantized[j] < minDimValue)
+                if ((sbyte)quantized[j] < minDimValue)
                 {
-                    minDimValue = quantized[j];
+                    minDimValue = (sbyte)quantized[j];
                 }
 
                 AssertEquals(dequantized[j], floats[i][j], 0.02);
@@ -134,7 +134,7 @@ public class TestScalarQuantizer : LuceneTestCase
         }
 
         // int7 should always quantize to 0-127
-        AssertTrue(minDimValue >= (byte)(0));
+        AssertTrue(minDimValue >= 0);
     }
 
     public virtual void TestQuantizeAndDeQuantize8Bit()
@@ -234,8 +234,8 @@ public class TestScalarQuantizer : LuceneTestCase
         float[] dequantized = new float[dims];
         byte[] quantized = new byte[dims];
         byte[] requantized = new byte[dims];
-        byte maxDimValue = unchecked((byte)-128);
-        byte minDimValue = 127;
+        sbyte maxDimValue = -128;
+        sbyte minDimValue = 127;
         for (int i = 0; i < numVecs; i++)
         {
             scalarQuantizer.Quantize(floats[i], quantized, similarityFunction);
@@ -243,14 +243,14 @@ public class TestScalarQuantizer : LuceneTestCase
             scalarQuantizer.Quantize(dequantized, requantized, similarityFunction);
             for (int j = 0; j < dims; j++)
             {
-                if (quantized[j] > maxDimValue)
+                if ((sbyte)quantized[j] > maxDimValue)
                 {
-                    maxDimValue = quantized[j];
+                    maxDimValue = (sbyte)quantized[j];
                 }
 
-                if (quantized[j] < minDimValue)
+                if ((sbyte)quantized[j] < minDimValue)
                 {
-                    minDimValue = quantized[j];
+                    minDimValue = (sbyte)quantized[j];
                 }
 
                 AssertEquals(dequantized[j], floats[i][j], 0.2);
@@ -259,8 +259,8 @@ public class TestScalarQuantizer : LuceneTestCase
         }
 
         // int4 should always quantize to 0-15
-        AssertTrue(minDimValue >= (byte)(0));
-        AssertTrue(maxDimValue <= (byte)(15));
+        AssertTrue(minDimValue >= 0);
+        AssertTrue(maxDimValue <= 15);
     }
 
     internal static void ShuffleArray(float[] ar)

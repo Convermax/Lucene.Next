@@ -58,7 +58,7 @@ public class TestSeededKnnByteVectorQuery : BaseKnnVectorQueryTestCase
         int vi = 0;
         for (int i = 0; i < v.Length; i++)
         {
-            v[vi++] = b[i];
+            v[vi++] = (sbyte)b[i];
         }
 
         return v;
