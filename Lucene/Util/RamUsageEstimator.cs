@@ -522,7 +522,7 @@ public sealed class RamUsageEstimator
             case Query q:
                 size = SizeOf(q, defSize);
                 break;
-            case Dictionary<object, object> m:
+            case IDictionary m:
                 size = SizeOfMap(m, ++depth, defSize);
                 break;
             case IReadOnlyCollection<object> c:
