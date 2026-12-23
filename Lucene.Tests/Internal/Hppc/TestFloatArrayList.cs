@@ -349,7 +349,7 @@ public class TestFloatArrayList : LuceneTestCase
 
     public virtual void TestToString()
     {
-        AssertEquals("[" + key1 + ", " + key2 + ", " + key3 + "]", FloatArrayList.From(key1, key2, key3).ToString());
+        AssertEquals("[" + JavaText.Format(key1) + ", " + JavaText.Format(key2) + ", " + JavaText.Format(key3) + "]", FloatArrayList.From(key1, key2, key3).ToString());
     }
 
     public virtual void TestEqualsSameClass()
