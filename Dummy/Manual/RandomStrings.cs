@@ -1,4 +1,5 @@
 ﻿using J2N;
+using J2N.Text;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -91,7 +92,7 @@ public class RandomStrings
         int block = r.NextInt(blockStarts.Length);
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < length; i++)
-            sb.Append((char)RandomNumbers.RandomIntBetween(r, blockStarts[block], blockEnds[block]));
+            sb.AppendCodePoint(RandomNumbers.RandomIntBetween(r, blockStarts[block], blockEnds[block]));
         return sb.ToString();
     }
 
