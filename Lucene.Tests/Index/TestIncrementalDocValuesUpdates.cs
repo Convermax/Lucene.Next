@@ -625,7 +625,113 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
                     AssertNumeric(reader, "d" + i, 200L + i);
                 }
             }
+
+            TestUtil.CheckIndex(dir);
         }
+    }
+
+    /// <summary>
+    /// Soft deletes are numeric doc-values updates on the soft-deletes field, so they ride the overlay
+    /// path too. Marking docs across many commits folds that field's overlay (and folds it to a dense
+    /// column once coverage crosses the threshold); liveness and the surviving values must stay
+    /// correct throughout.
+    /// </summary>
+    public virtual void TestSoftDeletesOverOverlay()
+    {
+        string softField = "__soft_deletes";
+        int numDocs = 20;
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetSoftDeletesField(softField).SetMaxDocValuesOverlays(2).SetMergePolicy(NoMergePolicy.INSTANCE)))
+        {
+            for (int i = 0; i < numDocs; i++)
+            {
+                Lucene.Document.Document d = new Lucene.Document.Document();
+                d.Add(new StringField("id", "d" + i, StringField.Store.NO));
+                d.Add(new NumericDocValuesField("val", i));
+                w.AddDocument(d);
+            }
+
+            w.Commit();
+            // Soft-delete every even doc, one commit each, so the soft-deletes field accrues deltas that
+            // fold and eventually fold to a dense column (coverage reaches half the segment).
+            for (int i = 0; i < numDocs; i += 2)
+            {
+                w.UpdateDocValues(new Term("id", "d" + i), new NumericDocValuesField(softField, 1L));
+                w.Commit();
+            }
+
+            using (DirectoryReader reader = DirectoryReader.Open(w))
+            {
+                AssertEquals(numDocs / 2, reader.NumDocs());
+                for (int i = 1; i < numDocs; i += 2)
+                {
+                    AssertNumeric(reader, "d" + i, i);
+                }
+            }
+
+            TestUtil.CheckIndex(dir);
+        }
+    }
+
+    /// <summary>
+    /// addIndexes(Directory...) copies segments as-is via copySegmentAsIs, so the copied segment must
+    /// keep its doc-values overlay rather than flatten it the way the CodecReader path does.
+    /// </summary>
+    public virtual void TestAddIndexesDirectoryCarriesOverlay()
+    {
+        using (Lucene.Store.Directory src = NewDirectory())
+        using (Lucene.Store.Directory dst = NewDirectory())
+        {
+            int numDocs = 10;
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(src, IncrementalConfig().SetMergePolicy(NoMergePolicy.INSTANCE)))
+            {
+                for (int i = 0; i < numDocs; i++)
+                {
+                    Lucene.Document.Document d = new Lucene.Document.Document();
+                    d.Add(new StringField("id", "d" + i, StringField.Store.NO));
+                    d.Add(new NumericDocValuesField("val", i));
+                    w.AddDocument(d);
+                }
+
+                w.Commit();
+                for (int i = 0; i < numDocs; i++)
+                {
+                    w.UpdateNumericDocValue(new Term("id", "d" + i), "val", 100L + i);
+                }
+
+                w.Commit();
+                AssertTrue("source segment should carry an overlay", HasOverlay(src));
+            }
+
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dst, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE)))
+            {
+                w.AddIndexes(src);
+                w.Commit();
+                AssertTrue("copied segment should still carry the overlay", HasOverlay(dst));
+                using (DirectoryReader reader = DirectoryReader.Open(w))
+                {
+                    for (int i = 0; i < numDocs; i++)
+                    {
+                        AssertNumeric(reader, "d" + i, 100L + i);
+                    }
+                }
+            }
+
+            TestUtil.CheckIndex(dst);
+        }
+    }
+
+    private static bool HasOverlay(Lucene.Store.Directory dir)
+    {
+        foreach (SegmentCommitInfo si in SegmentInfos.ReadLatestCommit(dir))
+        {
+            if (si.GetDocValuesOverlays().IsEmpty() == false)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static void AssertOldReaderRejects(Lucene.Store.Directory dir)

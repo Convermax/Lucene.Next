@@ -198,8 +198,7 @@ internal class SegmentDocValuesProducer : DocValuesProducer
     }
 
     // sorted/sorted-set/sorted-numeric and skippers are never overlaid: only numeric/binary values
-    // can be updated in
-    // place, so these always have a single producer.
+    // can be updated in place, so these always have a single producer.
     private DocValuesProducer Single(FieldInfo field)
     {
         DocValuesProducer[] producers = dvProducersByField.Get(field.number);

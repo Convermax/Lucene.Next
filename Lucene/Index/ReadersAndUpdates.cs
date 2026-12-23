@@ -606,8 +606,7 @@ internal sealed class ReadersAndUpdates
             }
 
             // sparse fold merges the prior deltas (stays sparse); a dense rewrite (removal or
-            // fold-to-dense)
-            // merges the base column
+            // fold-to-dense) merges the base column
             BinaryDocValues onDisk = compact && foldToDense == false ? OverlayBinary(deltaProducers, fieldInfo) : reader.GetBinaryDocValues(field);
             MergedDocValues<BinaryDocValues> mergedDocValues = new MergedDocValues<BinaryDocValues>(onDisk, DocValuesFieldUpdates.Iterator.AsBinaryDocValues(iterator), iterator);
             // Merge sort of the original doc values with updated doc values:
@@ -692,8 +691,7 @@ internal sealed class ReadersAndUpdates
             }
 
             // sparse fold merges the prior deltas (stays sparse); a dense rewrite (removal or
-            // fold-to-dense)
-            // merges the base column
+            // fold-to-dense) merges the base column
             NumericDocValues onDisk = compact && foldToDense == false ? OverlayNumeric(deltaProducers, fieldInfo) : reader.GetNumericDocValues(field);
             MergedDocValues<NumericDocValues> mergedDocValues = new MergedDocValues<NumericDocValues>(onDisk, DocValuesFieldUpdates.Iterator.AsNumericDocValues(iterator), iterator);
             // Merge sort of the original doc values with updated doc values:
