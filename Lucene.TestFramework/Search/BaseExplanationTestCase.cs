@@ -29,7 +29,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Tests.Search;
-public abstract class BaseExplanationTestCase : LuceneTestCase, IDisposable
+public abstract class BaseExplanationTestCase : LuceneTestCase
 {
     protected static IndexSearcher searcher;
     protected static IndexReader reader;
@@ -40,15 +40,10 @@ public abstract class BaseExplanationTestCase : LuceneTestCase, IDisposable
     public static readonly string FIELD = "field";
     // same contents, but no field boost
     public static readonly string ALTFIELD = "alt";
-    ConcurrentDictionary<Type, AtomicInt32> initOnce = new ConcurrentDictionary<Type, AtomicInt32>();
-    public override void Dispose()
+
+    [AfterClass]
+    public static void AfterClassTestExplanations()
     {
-        base.Dispose();
-        var val = initOnce[this.GetType()];
-        if(val.DecrementAndGet() != 0)
-        {
-            return;
-        }
         searcher = null;
         reader.Dispose();
         reader = null;
@@ -58,11 +53,9 @@ public abstract class BaseExplanationTestCase : LuceneTestCase, IDisposable
         analyzer = null;
     }
 
-    public BaseExplanationTestCase()
+    [BeforeClass]
+    public static void BeforeClassTestExplanations()
     {
-        var val = initOnce.GetOrAdd(this.GetType(), new AtomicInt32());
-        if (val.IncrementAndGet() != 1)
-            return;
         directory = NewDirectory();
         analyzer = new MockAnalyzer(Random());
         using (RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(analyzer).SetMergePolicy(NewLogMergePolicy())))
