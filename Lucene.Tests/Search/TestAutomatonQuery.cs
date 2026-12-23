@@ -232,4 +232,60 @@ public class TestAutomatonQuery : LuceneTestCase
         Collections.Sort(terms);
         new AutomatonQuery(new Term("foo", "bar"), Automata.MakeStringUnion(terms));
     }
+
+    public virtual void TestRamBytesUsedDoesNotDoubleCountSharedDeterministicAutomaton()
+    {
+        // Same shape as PrefixQuery: an already-deterministic binary automaton passed with
+        // isBinary=true. CompiledAutomaton keeps a reference to the same Automaton instance
+        // via runAutomaton.automaton; naively summing automaton + compiled would double-count.
+        Lucene.Util.Automaton.Automaton prefix = PrefixQuery.ToAutomaton(new BytesRef("prefix"));
+        AutomatonQuery q = new AutomatonQuery(new Term(FN, "prefix"), prefix, true);
+        AssertSame(prefix, q.GetCompiled().automaton);
+        AssertRamBytesExcludesSharedAutomaton(q, prefix);
+    }
+
+    public virtual void TestRamBytesUsedDoesNotDoubleCountSharedNfaAutomaton()
+    {
+        // isBinary=true with a non-deterministic input drives CompiledAutomaton down the NFA
+        // path, where nfaRunAutomaton wraps the same Automaton instance.
+        Lucene.Util.Automaton.Automaton nfa = new Lucene.Util.Automaton.Automaton();
+        int start = nfa.CreateState();
+        int a1 = nfa.CreateState();
+        int a2 = nfa.CreateState();
+        nfa.SetAccept(a1, true);
+        nfa.SetAccept(a2, true);
+        nfa.AddTransition(start, a1, 'a', 'a');
+        nfa.AddTransition(start, a2, 'a', 'a');
+        nfa.FinishState();
+        AssertFalse(nfa.IsDeterministic());
+
+        AutomatonQuery q = new AutomatonQuery(new Term(FN, "nfa"), nfa, true);
+        AssertNull(q.GetCompiled().automaton);
+        AssertTrue(q.GetCompiled().SharesAutomaton(nfa));
+        AssertRamBytesExcludesSharedAutomaton(q, nfa);
+    }
+
+    public virtual void TestRamBytesUsedIsBinaryFalseCountsOuterAutomaton()
+    {
+        // isBinary=false path: CompiledAutomaton converts to UTF-8 internally, so the outer
+        // automaton and compiled hold distinct Automaton instances. Both must be counted --
+        // this test guards against a future refactor accidentally dropping the outer bytes.
+        Lucene.Util.Automaton.Automaton a = Operations.Determinize(new RegExp("abc.*").ToAutomaton(), DEFAULT_DETERMINIZE_WORK_LIMIT);
+        AutomatonQuery q = new AutomatonQuery(new Term(FN, "regex"), a);
+        AssertFalse(q.GetCompiled().SharesAutomaton(a));
+        long reported = q.RamBytesUsed();
+        AssertTrue("outer automaton must still contribute on the isBinary=false path", reported >= a.RamBytesUsed());
+        long actual = RamUsageTester.RamUsed(q);
+        AssertEquals((double)actual, (double)reported, (double)actual * 0.10);
+    }
+
+    // Asserts that ramBytesUsed() does not include the shared Automaton twice.
+    // Reported bytes must equal (shallow AutomatonQuery + term + compiled), i.e., the
+    // shared automaton is accounted for only once (via compiled). If the bug were
+    // present, reported would be inflated by exactly sharedAutomaton.ramBytesUsed().
+    private static void AssertRamBytesExcludesSharedAutomaton(AutomatonQuery q, Lucene.Util.Automaton.Automaton sharedAutomaton)
+    {
+        long expected = RamUsageEstimator.ShallowSizeOfInstance(typeof(AutomatonQuery)) + q.term.RamBytesUsed() + q.GetCompiled().RamBytesUsed();
+        AssertEquals("shared Automaton must not be counted twice (would over-report by " + sharedAutomaton.RamBytesUsed() + " bytes)", expected, q.RamBytesUsed());
+    }
 }

@@ -34,7 +34,7 @@ public class AutomatonQuery : MultiTermQuery, Accountable
     /// <summary>
     /// term containing the field, and possibly some pattern structure
     /// </summary>
-    protected readonly Term term;
+    protected internal readonly Term term;
     protected readonly bool automatonIsBinary;
     // cache
     private readonly long ramBytesUsed;
@@ -75,7 +75,10 @@ public class AutomatonQuery : MultiTermQuery, Accountable
         this.automaton = automaton;
         this.automatonIsBinary = isBinary;
         this.compiled = new CompiledAutomaton(automaton, false, true, isBinary);
-        this.ramBytesUsed = BASE_RAM_BYTES + term.RamBytesUsed() + automaton.RamBytesUsed() + compiled.RamBytesUsed();
+
+        // compiled may already reference the same Automaton instance; only count its bytes once.
+        long automatonBytes = compiled.SharesAutomaton(automaton) ? 0L : automaton.RamBytesUsed();
+        this.ramBytesUsed = BASE_RAM_BYTES + term.RamBytesUsed() + automatonBytes + compiled.RamBytesUsed();
     }
 
     protected override Lucene.Index.TermsEnum GetTermsEnum(Terms terms, AttributeSource atts)

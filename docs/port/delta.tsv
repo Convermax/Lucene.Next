@@ -43,7 +43,7 @@ fbac1e15233	2026-07-13	core	17	157	ported		Advance filter in MaxScoreBulkScorer 
 2b237286b38	2026-07-13	core	89	171	ported		Check if merge is aborted during HNSW graph construction (#16368)
 0c57b5ae240	2026-07-14	codecs,core,test-framework	173	68	ported		Don't throw IOException from PointValues metadata methods (#16387)
 1593f87193b	2026-07-14	core,test-framework	94	10	ported		Remove IOException from LeafReader.getDocValuesSkipper() (#16388)
-d7d12403905	2026-07-14	core	21	67	todo		Fix double-counting of Automaton in AutomatonQuery#ramBytesUsed (#16390)
+d7d12403905	2026-07-14	core	21	67	ported		Fix double-counting of Automaton in AutomatonQuery#ramBytesUsed (#16390)
 9d09aa71eef	2026-07-20	core	10	32	todo		Fix VectorScorer#bulk eagerly advancing its iterator (#16377)
 224f580a5d5	2026-07-21	analysis/common	228	0	ported		Refactor conditional statements to switch expression in Dictionary class (#16313)
 606a26dafd5	2026-07-24	core	13	92	todo		Speed up TestHnswMergeAbort and make its assertion deterministic (#16401)
