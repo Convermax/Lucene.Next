@@ -726,7 +726,7 @@ public class TestSortOptimization : LuceneTestCase
             }
 
             AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.relation);
-            AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.value, 10);
+            AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.value, numDocs);
         }
 
         // sort by _doc with a bool query should skip all non-competitive documents

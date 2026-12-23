@@ -212,7 +212,7 @@ e8eeb385048	2026-10-29	core,test-framework	14	162	ported		[Backport] Use bulk ap
 603af870375	2026-10-29	core	35	52	ported		Fix MMapDirectory shared arena grouping being lost when an old arena closes (#16931)
 cdfe8aa7829	2026-10-30	core	20	130	ported		Avoid overflows in IndexWriter's delete buffer (#16867)
 e5c8f72f00f	2026-10-30	core	7	72	ported		Disable sort-based early termination for indexes with document blocks (#16947)
-92a00fdffbd	2026-10-30	core	0	2	todo		Fix flaky TestSortOptimization.testDocSortOptimization (#16954)
+92a00fdffbd	2026-10-30	core	0	2	ported		Fix flaky TestSortOptimization.testDocSortOptimization (#16954)
 5aca2b9b331	2026-10-30	queries	0	7	ported		Fix flaky TestCommonTermsQuery test (#16955)
 f64ce060eec	2026-11-02	core	14	5	ported		Remove deprecated MergeSpecification#segString(Directory) (#16963)
 319bdb587ce	2026-11-02	core	7	0	ported		Add missing unreleased 10.6.1 version constant
