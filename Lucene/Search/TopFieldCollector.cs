@@ -176,7 +176,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
                 return false;
             }
 
-            return DummyArrays.AsList(fields1).Equals(DummyArrays.AsList(fields2).SubList(0, fields1.Length));
+            return Enumerable.SequenceEqual(fields1, fields2.Take(fields1.Length));
         }
         else
         {
