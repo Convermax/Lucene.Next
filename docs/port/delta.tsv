@@ -93,7 +93,7 @@ d85fc27bb36	2026-08-23	core	6	0	ported		Fix stale block size comments in Lucene1
 80e3736eebd	2026-08-26	core	4	8	ported		Fix empty range collection in RangeBulkScorer (#16547)
 091a987a14d	2026-08-26	core	40	49	ported		Reconnect HNSW nodes on cumulative degree decay during merge-reuse (GITHUB#16552) (#16559)
 50c1e6acb7f	2026-08-26	core	1118	326	ported		Add scalar quantization support for Fp16 vector encoding (#16473)
-0cc09c8e0c1	2026-08-26	core	0	1	todo		Omit SimpleText codec in TestTermOrdValComparatorAdaptiveSkipping (#16557)
+0cc09c8e0c1	2026-08-26	core	0	1	ported		Omit SimpleText codec in TestTermOrdValComparatorAdaptiveSkipping (#16557)
 850c45b264c	2026-08-27	core	9	7	ported		Reject binary doc-values update on an index sort field (#16565)
 411013eebd5	2026-08-27	core	19	0	ported		Don't rely on .cost() to provide the number of docs with a value (SimpleText uses a heuristic). (#16566)
 818a1a4a334	2026-08-31	analysis/common,test-framework	2	2	skipped	documentation and build help files only	Convert help files to markdown (#16584)

@@ -26,6 +26,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Search.Comparators;
+[LuceneTestCase.SuppressCodecs("SimpleText")]
 public class TestTermOrdValComparatorAdaptiveSkipping : LuceneTestCase
 {
     private static readonly string SORT_FIELD_SKIP = "sort.skip";
