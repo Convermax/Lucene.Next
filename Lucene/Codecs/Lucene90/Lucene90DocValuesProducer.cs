@@ -446,14 +446,11 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
     }
 
     /// <summary>
-    /// Maps the raw query bounds {@code [minValue, maxValue]} into the encoded domain so the SIMD
-    /// kernel in {@link org.apache.lucene.internal.vectorization.DocValuesRangeSupport} can run
-    /// directly on packed values: {@code [encodedMin, encodedMax] = [ceil((min - delta) / mul),
-    /// floor((max - delta) / mul)]}. Open bounds (e.g. {@code Long.MIN_VALUE} or {@code
-    /// Long.MAX_VALUE}) are saturated to the encoded domain so they keep the SIMD path even when
-    /// {@code min - delta} or {@code max - delta} would overflow.
+    /// Transforms query bounds {@code [minValue, maxValue]} into the encoded domain where stored
+    /// values satisfy {@code stored = raw * mul + delta}. Returns {@code {encodedMin, encodedMax}} or
+    /// {@code null} if the range is empty (no raw value can match).
     /// </summary>
-    private static void RangeGcdDeltaIntoBitSet(Lucene.Util.LongValues values, int fromDoc, int toDoc, long minValue, long maxValue, long mul, long delta, FixedBitSet bitSet, int offset)
+    private static long[] TransformGcdBounds(long minValue, long maxValue, long mul, long delta)
     {
         if (!(mul > 0))
             throw new InvalidOperationException("mul>0");
@@ -461,16 +458,29 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         long encodedMax = SaturatingShiftUpper(maxValue, delta);
         if (mul != 1)
         {
-            // Math.ceilDiv / Math.floorDiv never overflow for mul > 0 (only Long.MIN_VALUE / -1 does),
-            // so the SIMD path is always taken; no fallback to the per-doc decoded loop is required.
             encodedMin = MathUtils.CeilDiv(encodedMin, mul);
             encodedMax = MathUtils.FloorDiv(encodedMax, mul);
         }
 
         encodedMin = Math.Max(0, encodedMin);
-        if (encodedMin <= encodedMax)
+        if (encodedMin > encodedMax)
         {
-            RangeIntoBitSet(values, fromDoc, toDoc, encodedMin, encodedMax, bitSet, offset);
+            return null;
+        }
+
+        return new long[] { encodedMin, encodedMax };
+    }
+
+    /// <summary>
+    /// Maps the raw query bounds {@code [minValue, maxValue]} into the encoded domain and runs the
+    /// SIMD range scan directly on packed values.
+    /// </summary>
+    private static void RangeGcdDeltaIntoBitSet(Lucene.Util.LongValues values, int fromDoc, int toDoc, long minValue, long maxValue, long mul, long delta, FixedBitSet bitSet, int offset)
+    {
+        long[] bounds = TransformGcdBounds(minValue, maxValue, mul, delta);
+        if (bounds != null)
+        {
+            RangeIntoBitSet(values, fromDoc, toDoc, bounds[0], bounds[1], bitSet, offset);
         }
     }
 
@@ -2268,16 +2278,18 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         Lucene.Util.LongValues addresses = DirectMonotonicReader.GetInstance(entry.addressesMeta, addressesInput, merging);
         Lucene.Util.LongValues values = GetNumericValues(entry);
         int denseFixedCardinality = FixedCardinality(entry, skipperEntry);
+        bool hasGcdEncoding = entry.bitsPerValue > 0 && entry.blockShift < 0 && entry.table == null && (entry.gcd != 1 || entry.minValue != 0);
+
         if (entry.docsWithFieldOffset == -1)
         {
             // dense
-            return new AnonymousSortedNumericDocValues(this, addresses, values, entry, denseFixedCardinality);
+            return new AnonymousSortedNumericDocValues(this, addresses, values, entry, hasGcdEncoding, denseFixedCardinality);
         }
         else
         {
             // sparse
             IndexedDISI disi = new IndexedDISI(data, entry.docsWithFieldOffset, entry.docsWithFieldLength, entry.jumpTableEntryCount, entry.denseRankPower, entry.numDocsWithField);
-            return new AnonymousSortedNumericDocValues1(this, disi, values, entry, addresses);
+            return new AnonymousSortedNumericDocValues1(this, disi, values, entry, hasGcdEncoding, addresses);
         }
     }
 
@@ -2286,6 +2298,8 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         internal int doc = -1;
         internal long start, end;
         internal int count;
+        internal Lucene.Util.LongValues rawValues;
+
         public override int NextDoc()
         {
             return Advance(doc + 1);
@@ -2351,10 +2365,37 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                 return;
             }
 
+            Lucene.Util.LongValues v;
+            long lo, hi;
+            if (hasGcdEncoding)
+            {
+                long[] bounds = TransformGcdBounds(minValue, maxValue, entry.gcd, entry.minValue);
+                if (bounds == null)
+                {
+                    return;
+                }
+
+                if (rawValues == null)
+                {
+                    RandomAccessInput rawSlice = pclass.data.RandomAccessSlice(entry.valuesOffset, entry.valuesLength);
+                    rawValues = this.pclass.GetDirectReaderInstance(rawSlice, entry.bitsPerValue, 0L, entry.numValues);
+                }
+
+                v = rawValues;
+                lo = bounds[0];
+                hi = bounds[1];
+            }
+            else
+            {
+                v = values;
+                lo = minValue;
+                hi = maxValue;
+            }
+
             int cardinality = denseFixedCardinality;
             if (cardinality > 1)
             {
-                DOC_VALUES_RANGE_SUPPORT.SortedNumericRangeIntoBitSet(values, fromDoc, endDoc, cardinality, minValue, maxValue, bitSet, offset);
+                DOC_VALUES_RANGE_SUPPORT.SortedNumericRangeIntoBitSet(v, fromDoc, endDoc, cardinality, lo, hi, bitSet, offset);
                 return;
             }
 
@@ -2362,7 +2403,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             {
                 long startOffset = addresses[currentDoc];
                 long endOffset = addresses[currentDoc + 1L];
-                if (SortedNumericMatchesRange(values, startOffset, endOffset, minValue, maxValue))
+                if (SortedNumericMatchesRange(v, startOffset, endOffset, lo, hi))
                 {
                     bitSet.Set(currentDoc - offset);
                 }
@@ -2391,12 +2432,14 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         private readonly Lucene.Util.LongValues values;
         private readonly SortedNumericEntry entry;
         private readonly int denseFixedCardinality;
-        public AnonymousSortedNumericDocValues(Lucene90DocValuesProducer pclass, Lucene.Util.LongValues addresses, Lucene.Util.LongValues values, SortedNumericEntry entry, int denseFixedCardinality)
+        private readonly bool hasGcdEncoding;
+        public AnonymousSortedNumericDocValues(Lucene90DocValuesProducer pclass, Lucene.Util.LongValues addresses, Lucene.Util.LongValues values, SortedNumericEntry entry, bool hasGcdEncoding, int denseFixedCardinality)
         {
             this.pclass = pclass;
             this.addresses = addresses;
             this.values = values;
             this.entry = entry;
+            this.hasGcdEncoding = hasGcdEncoding;
             this.denseFixedCardinality = denseFixedCardinality;
         }
     }
@@ -2406,6 +2449,8 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         internal bool set;
         internal long start, end;
         internal int count;
+        internal Lucene.Util.LongValues rawValues;
+
         public override int NextDoc()
         {
             set = false;
@@ -2477,12 +2522,40 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                 return;
             }
 
+            Lucene.Util.LongValues v;
+            long lo, hi;
+            if (hasGcdEncoding)
+            {
+                long[] bounds = TransformGcdBounds(minValue, maxValue, entry.gcd, entry.minValue);
+                if (bounds == null)
+                {
+                    set = false;
+                    return;
+                }
+
+                if (rawValues == null)
+                {
+                    RandomAccessInput rawSlice = pclass.data.RandomAccessSlice(entry.valuesOffset, entry.valuesLength);
+                    rawValues = this.pclass.GetDirectReaderInstance(rawSlice, entry.bitsPerValue, 0L, entry.numValues);
+                }
+
+                v = rawValues;
+                lo = bounds[0];
+                hi = bounds[1];
+            }
+            else
+            {
+                v = values;
+                lo = minValue;
+                hi = maxValue;
+            }
+
             for (; currentDoc < endDoc; currentDoc = disi.NextDoc())
             {
                 int index = disi.Index();
                 long startOffset = addresses[index];
                 long endOffset = addresses[index + 1L];
-                if (SortedNumericMatchesRange(values, startOffset, endOffset, minValue, maxValue))
+                if (SortedNumericMatchesRange(v, startOffset, endOffset, lo, hi))
                 {
                     bitSet.Set(currentDoc - offset);
                 }
@@ -2520,13 +2593,14 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         private readonly Lucene.Util.LongValues values;
         private readonly SortedNumericEntry entry;
         private readonly Lucene.Util.LongValues addresses;
-        public AnonymousSortedNumericDocValues1(Lucene90DocValuesProducer pclass, // sparse
-        IndexedDISI disi, Lucene.Util.LongValues values, SortedNumericEntry entry, Lucene.Util.LongValues addresses)
+        private readonly bool hasGcdEncoding;
+        public AnonymousSortedNumericDocValues1(Lucene90DocValuesProducer pclass, IndexedDISI disi, Lucene.Util.LongValues values, SortedNumericEntry entry, bool hasGcdEncoding, Lucene.Util.LongValues addresses)
         {
             this.pclass = pclass;
             this.disi = disi;
             this.values = values;
             this.entry = entry;
+            this.hasGcdEncoding = hasGcdEncoding;
             this.addresses = addresses;
         }
     }

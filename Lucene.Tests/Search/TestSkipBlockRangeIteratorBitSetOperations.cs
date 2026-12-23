@@ -863,6 +863,284 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
         }
     }
 
+    /// <summary>
+    /// Tests rangeIntoBitSet on GCD-encoded sorted numeric doc values with fixed cardinality.
+    /// </summary>
+    public virtual void TestSortedNumericGcdEncodedRangeIntoBitSet()
+    {
+        DoTestSortedNumericGcdRangeIntoBitSet(true, 3, 7, 1_000_000L);
+    }
+
+    /// <summary>
+    /// Tests rangeIntoBitSet on delta-only encoded sorted numeric doc values.
+    /// </summary>
+    public virtual void TestSortedNumericDeltaOnlyRangeIntoBitSet()
+    {
+        DoTestSortedNumericGcdRangeIntoBitSet(true, 2, 1, 1_700_000_000_000L);
+    }
+
+    /// <summary>
+    /// Tests rangeIntoBitSet on GCD-encoded sparse sorted numeric doc values.
+    /// </summary>
+    public virtual void TestSortedNumericGcdEncodedSparseRangeIntoBitSet()
+    {
+        DoTestSortedNumericGcdRangeIntoBitSet(false, 4, 100, 500_000L);
+    }
+
+    /// <summary>
+    /// Tests rangeIntoBitSet with negative values to exercise saturating shift overflow paths.
+    /// </summary>
+    public virtual void TestSortedNumericGcdNegativeValuesRangeIntoBitSet()
+    {
+        DoTestSortedNumericGcdRangeIntoBitSet(true, 3, 7, -1_000_000_000L);
+    }
+
+    /// <summary>
+    /// Tests rangeIntoBitSet on GCD-encoded sorted numeric with variable cardinality. Exercises the
+    /// per-doc fallback loop (rawValues != null, denseFixedCardinality == -1) rather than the
+    /// fixed-cardinality scalar fast path.
+    /// </summary>
+    public virtual void TestSortedNumericGcdVariableCardinalityRangeIntoBitSet()
+    {
+        int numDocs = 4096 * 2;
+        long gcd = 100;
+        long offset = 500_000L;
+        using (Lucene.Store.Directory dir = NewDirectory())
+        {
+            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetCodec(new Lucene104Codec());
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+            {
+                for (int docID = 0; docID < numDocs; docID++)
+                {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    long @base = ((docID * 13L) % 100) * gcd + offset;
+                    int cardinality = (docID % 3) + 1;
+                    for (int i = 0; i < cardinality; i++)
+                    {
+                        doc.Add(SortedNumericDocValuesField.IndexedField("sn", @base + i * gcd));
+                    }
+
+                    w.AddDocument(doc);
+                }
+
+                w.ForceMerge(1);
+            }
+
+            using (DirectoryReader reader = DirectoryReader.Open(dir))
+            {
+                LeafReaderContext ctx = reader.Leaves()[0];
+                long queryMin = 20 * gcd + offset;
+                long queryMax = 40 * gcd + offset;
+
+                FixedBitSet expected = new FixedBitSet(numDocs);
+                var expectedValues = ctx.Reader().GetSortedNumericDocValues("sn");
+                for (int docID = 0; docID < numDocs; docID++)
+                {
+                    if (expectedValues.AdvanceExact(docID))
+                    {
+                        for (int i = 0, count = expectedValues.DocValueCount(); i < count; i++)
+                        {
+                            long value = expectedValues.NextValue();
+                            if (value >= queryMin)
+                            {
+                                if (value <= queryMax)
+                                {
+                                    expected.Set(docID);
+                                }
+
+                                break;
+                            }
+                        }
+                    }
+                }
+
+                FixedBitSet actual = new FixedBitSet(numDocs);
+                ctx.Reader().GetSortedNumericDocValues("sn").RangeIntoBitSet(0, numDocs, queryMin, queryMax, actual, 0);
+                AssertEquals("GCD sorted numeric variable cardinality", expected, actual);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Tests that rangeIntoBitSet correctly handles query bounds that fall between GCD multiples,
+    /// exercising the {@code transformGcdBounds} null early-exit (no raw value can match).
+    /// </summary>
+    public virtual void TestSortedNumericGcdBoundsBetweenMultiplesRangeIntoBitSet()
+    {
+        int numDocs = 4096 * 2;
+        long gcd = 1000;
+        long offset = 500_000L;
+        using (Lucene.Store.Directory dir = NewDirectory())
+        {
+            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetCodec(new Lucene104Codec());
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+            {
+                for (int docID = 0; docID < numDocs; docID++)
+                {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    long @base = ((docID * 13L) % 100) * gcd + offset;
+                    for (int i = 0; i < 3; i++)
+                    {
+                        doc.Add(SortedNumericDocValuesField.IndexedField("sn", @base + i * gcd));
+                    }
+
+                    w.AddDocument(doc);
+                }
+
+                w.ForceMerge(1);
+            }
+
+            using (DirectoryReader reader = DirectoryReader.Open(dir))
+            {
+                LeafReaderContext ctx = reader.Leaves()[0];
+                long queryMin = 20 * gcd + offset + 1;
+                long queryMax = 21 * gcd + offset - 1;
+
+                FixedBitSet actual = new FixedBitSet(numDocs);
+                ctx.Reader().GetSortedNumericDocValues("sn").RangeIntoBitSet(0, numDocs, queryMin, queryMax, actual, 0);
+                AssertEquals("GCD bounds between multiples should match zero docs", 0, actual.Cardinality());
+            }
+        }
+    }
+
+    private void DoTestSortedNumericGcdRangeIntoBitSet(bool dense, int cardinality, long gcd, long offset)
+    {
+        int numDocs = 4096 * 2;
+        using (Lucene.Store.Directory dir = NewDirectory())
+        {
+            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetCodec(new Lucene104Codec());
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+            {
+                for (int docID = 0; docID < numDocs; docID++)
+                {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    if (dense || docID % 3 != 0)
+                    {
+                        long @base = ((docID * 13L) % 100) * gcd + offset;
+                        for (int i = 0; i < cardinality; i++)
+                        {
+                            doc.Add(SortedNumericDocValuesField.IndexedField("sn", @base + i * gcd));
+                        }
+                    }
+
+                    w.AddDocument(doc);
+                }
+
+                w.ForceMerge(1);
+            }
+
+            using (DirectoryReader reader = DirectoryReader.Open(dir))
+            {
+                LeafReaderContext ctx = reader.Leaves()[0];
+                long queryMin = 20 * gcd + offset;
+                long queryMax = 40 * gcd + offset;
+
+                FixedBitSet expected = new FixedBitSet(numDocs);
+                var expectedValues = ctx.Reader().GetSortedNumericDocValues("sn");
+                for (int docID = 0; docID < numDocs; docID++)
+                {
+                    if (expectedValues.AdvanceExact(docID))
+                    {
+                        for (int i = 0, count = expectedValues.DocValueCount(); i < count; i++)
+                        {
+                            long value = expectedValues.NextValue();
+                            if (value >= queryMin)
+                            {
+                                if (value <= queryMax)
+                                {
+                                    expected.Set(docID);
+                                }
+
+                                break;
+                            }
+                        }
+                    }
+                }
+
+                FixedBitSet actual = new FixedBitSet(numDocs);
+                ctx.Reader().GetSortedNumericDocValues("sn").RangeIntoBitSet(0, numDocs, queryMin, queryMax, actual, 0);
+                AssertEquals("GCD sorted numeric (dense=" + JavaText.Format(dense) + ", card=" + cardinality + ", gcd=" + gcd + ", offset=" + offset + ")", expected, actual);
+            }
+        }
+    }
+
+    public virtual void TestSortedNumericGcdRangeIntoBitSetRandomized()
+    {
+        Random rng = Random();
+        for (int iter = 0; iter < 10; iter++)
+        {
+            bool dense = rng.NextBoolean();
+            bool variableCardinality = rng.NextBoolean();
+            int cardinality = rng.NextInt(1, 6);
+            long gcd = rng.NextLong(2, 1000);
+            long offset = rng.NextLong(0, 1_000_000_000L);
+            int numDocs = rng.NextInt(4096, 4096 * 3);
+
+            using (Lucene.Store.Directory dir = NewDirectory())
+            {
+                Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetCodec(new Lucene104Codec());
+                using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+                {
+                    for (int docID = 0; docID < numDocs; docID++)
+                    {
+                        Lucene.Document.Document doc = new Lucene.Document.Document();
+                        if (dense || docID % 3 != 0)
+                        {
+                            long @base = rng.NextLong(0, 100) * gcd + offset;
+                            int docCardinality = variableCardinality ? rng.NextInt(1, 6) : cardinality;
+                            for (int i = 0; i < docCardinality; i++)
+                            {
+                                doc.Add(SortedNumericDocValuesField.IndexedField("sn", @base + i * gcd));
+                            }
+                        }
+
+                        w.AddDocument(doc);
+                    }
+
+                    w.ForceMerge(1);
+                }
+
+                using (DirectoryReader reader = DirectoryReader.Open(dir))
+                {
+                    LeafReaderContext ctx = reader.Leaves()[0];
+                    long queryMin = rng.NextLong(0, 50) * gcd + offset;
+                    long queryMax = rng.NextLong(50, 100) * gcd + offset;
+                    if (rng.NextBoolean())
+                    {
+                        queryMin += rng.NextLong(1, gcd);
+                        queryMax -= rng.NextLong(1, gcd);
+                    }
+
+                    FixedBitSet expected = new FixedBitSet(numDocs);
+                    var expectedValues = ctx.Reader().GetSortedNumericDocValues("sn");
+                    for (int docID = 0; docID < numDocs; docID++)
+                    {
+                        if (expectedValues.AdvanceExact(docID))
+                        {
+                            for (int i = 0, count = expectedValues.DocValueCount(); i < count; i++)
+                            {
+                                long value = expectedValues.NextValue();
+                                if (value >= queryMin)
+                                {
+                                    if (value <= queryMax)
+                                    {
+                                        expected.Set(docID);
+                                    }
+
+                                    break;
+                                }
+                            }
+                        }
+                    }
+
+                    FixedBitSet actual = new FixedBitSet(numDocs);
+                    ctx.Reader().GetSortedNumericDocValues("sn").RangeIntoBitSet(0, numDocs, queryMin, queryMax, actual, 0);
+                    AssertEquals("GCD sorted numeric randomized (dense=" + JavaText.Format(dense) + ", card=" + cardinality + ", gcd=" + gcd + ", offset=" + offset + ")", expected, actual);
+                }
+            }
+        }
+    }
+
     private static long[] RangeValues(int numDocs, Func<long, long> valueFunction)
     {
         long[] values = new long[numDocs];
