@@ -736,13 +736,16 @@ public class TestIntervals : LuceneTestCase
         IntervalsSource noSuch = Intervals.Prefix(new BytesRef("qqq"));
         CheckIntervals(noSuch, "field1", 0, new int[][] { });
         IntervalsSource s = Intervals.Prefix(new BytesRef("p"), 1);
-        InvalidOperationException e = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        IndexSearcher.TooManyClauses e = ExpectThrows<IndexSearcher.TooManyClauses>(typeof(IndexSearcher.TooManyClauses), (() =>
         {
             foreach (LeafReaderContext ctx in searcher.GetIndexReader().Leaves())
             {
                 s.Intervals("field1", ctx);
             }
         }));
+        AssertEquals("Automaton [p*] expanded to too many terms (limit 1)", e.GetMessage());
+        // doc 1 contains the terms "pease", "porridge" and "pot"
+        e = ExpectThrows<IndexSearcher.TooManyClauses>(typeof(IndexSearcher.TooManyClauses), () => GetMatches(s, 1, "field1"));
         AssertEquals("Automaton [p*] expanded to too many terms (limit 1)", e.GetMessage());
         CheckVisits(Intervals.Prefix(new BytesRef("p")), 1);
     }
@@ -756,7 +759,7 @@ public class TestIntervals : LuceneTestCase
         AssertMatch(mi, 2, 2, 15, 18);
         AssertMatch(mi, 10, 10, 63, 66);
         AssertMatch(mi, 17, 17, 97, 100);
-        InvalidOperationException e = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        IndexSearcher.TooManyClauses e = ExpectThrows<IndexSearcher.TooManyClauses>(typeof(IndexSearcher.TooManyClauses), (() =>
         {
             IntervalsSource s = Intervals.Wildcard(new BytesRef("?ot"), 1);
             foreach (LeafReaderContext ctx in searcher.GetIndexReader().Leaves())
@@ -777,7 +780,7 @@ public class TestIntervals : LuceneTestCase
         AssertMatch(mi, 2, 2, 15, 18);
         AssertMatch(mi, 10, 10, 63, 66);
         AssertMatch(mi, 17, 17, 97, 100);
-        InvalidOperationException e = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        IndexSearcher.TooManyClauses e = ExpectThrows<IndexSearcher.TooManyClauses>(typeof(IndexSearcher.TooManyClauses), (() =>
         {
             IntervalsSource s = Intervals.Regexp(new BytesRef(".ot"), 1);
             foreach (LeafReaderContext ctx in searcher.GetIndexReader().Leaves())
@@ -800,7 +803,7 @@ public class TestIntervals : LuceneTestCase
         AssertMatch(mi, 10, 10, 63, 66);
         AssertMatch(mi, 17, 17, 97, 100);
         // Check limits.
-        InvalidOperationException e = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        IndexSearcher.TooManyClauses e = ExpectThrows<IndexSearcher.TooManyClauses>(typeof(IndexSearcher.TooManyClauses), (() =>
         {
             IntervalsSource s = Intervals.FuzzyTerm("kot", 1, FuzzyQuery.defaultPrefixLength, FuzzyQuery.defaultTranspositions, 1);
             foreach (LeafReaderContext ctx in searcher.GetIndexReader().Leaves())
@@ -821,7 +824,7 @@ public class TestIntervals : LuceneTestCase
         AssertMatch(mi, 1, 1, 4, 8);
         AssertMatch(mi, 3, 3, 15, 18);
         AssertMatch(mi, 4, 4, 19, 24);
-        InvalidOperationException e = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        IndexSearcher.TooManyClauses e = ExpectThrows<IndexSearcher.TooManyClauses>(typeof(IndexSearcher.TooManyClauses), (() =>
         {
             IntervalsSource s = Intervals.Range(new BytesRef("cold"), new BytesRef("hot"), true, true, 1);
             foreach (LeafReaderContext ctx in searcher.GetIndexReader().Leaves())
@@ -864,7 +867,7 @@ public class TestIntervals : LuceneTestCase
         Lucene.Util.Automaton.Automaton automaton = Operations.Determinize(re.ToAutomaton(), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
         IntervalsSource source = Intervals.Multiterm(new CompiledAutomaton(automaton), re.ToString());
         CheckIntervals(source, "field1", 5, new int[][] { new int[] { }, new[] { 0, 0, 1, 1, 3, 3, 4, 4, 6, 6, 7, 7 }, new[] { 0, 0, 1, 1, 3, 3, 4, 4, 6, 6, 7, 7 }, new[] { 7, 7 }, new[] { 0, 0, 1, 1, 3, 3, 4, 4, 6, 6, 7, 7 }, new[] { 0, 0 } });
-        InvalidOperationException e = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        IndexSearcher.TooManyClauses e = ExpectThrows<IndexSearcher.TooManyClauses>(typeof(IndexSearcher.TooManyClauses), (() =>
         {
             IntervalsSource s = Intervals.Multiterm(new CompiledAutomaton(automaton), 1, re.ToString());
             foreach (LeafReaderContext ctx in searcher.GetIndexReader().Leaves())

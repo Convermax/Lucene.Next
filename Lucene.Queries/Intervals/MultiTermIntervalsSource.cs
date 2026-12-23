@@ -58,7 +58,7 @@ internal class MultiTermIntervalsSource : IntervalsSource
             subSources.Add(TermIntervalsSource.Intervals(term, te));
             if (++count > maxExpansions)
             {
-                throw new InvalidOperationException("Automaton [" + this.pattern + "] expanded to too many terms (limit " + maxExpansions + ")");
+                throw TooManyTerms();
             }
         }
 
@@ -80,9 +80,8 @@ internal class MultiTermIntervalsSource : IntervalsSource
 
         IList<MatchesIterator> subMatches = new List<MatchesIterator>();
         Lucene.Index.TermsEnum te = automaton.GetTermsEnum(terms);
-        BytesRef term;
         int count = 0;
-        while ((term = te.Next()) != null)
+        while (te.Next() != null)
         {
             MatchesIterator submi = TermIntervalsSource.Matches(te, doc, field);
             if (submi != null)
@@ -90,7 +89,7 @@ internal class MultiTermIntervalsSource : IntervalsSource
                 subMatches.Add(submi);
                 if (count++ > maxExpansions)
                 {
-                    throw new InvalidOperationException("Automaton " + term + " expanded to too many terms (limit " + maxExpansions + ")");
+                    throw TooManyTerms();
                 }
             }
         }
@@ -156,6 +155,11 @@ internal class MultiTermIntervalsSource : IntervalsSource
         {
             this.mi = mi;
         }
+    }
+
+    private IndexSearcher.TooManyClauses TooManyTerms()
+    {
+        return new IndexSearcher.TooManyClauses("Automaton [" + pattern + "] expanded to too many terms (limit " + maxExpansions + ")");
     }
 
     public override void Visit(string field, QueryVisitor visitor)

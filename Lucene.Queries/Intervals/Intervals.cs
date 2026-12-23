@@ -146,7 +146,7 @@ public sealed class Intervals
     /// <summary>
     /// Return an {@link IntervalsSource} over the disjunction of all terms that begin with a prefix
     /// </summary>
-    /// <exception cref = "IllegalStateException">if the prefix expands to more than {@link
+    /// <exception cref = "IndexSearcher.TooManyClauses">if the prefix expands to more than {@link
     ///     #DEFAULT_MAX_EXPANSIONS} terms</exception>
     public static IntervalsSource Prefix(BytesRef prefix)
     {
@@ -162,7 +162,7 @@ public sealed class Intervals
     /// </summary>
     /// <param name = "prefix">the prefix to expand</param>
     /// <param name = "maxExpansions">the maximum number of terms to expand to</param>
-    /// <exception cref = "IllegalStateException">if the prefix expands to more than {@code maxExpansions} terms</exception>
+    /// <exception cref = "IndexSearcher.TooManyClauses">if the prefix expands to more than {@code maxExpansions} terms</exception>
     public static IntervalsSource Prefix(BytesRef prefix, int maxExpansions)
     {
         CompiledAutomaton ca = new CompiledAutomaton(PrefixQuery.ToAutomaton(prefix), false, true, true);
@@ -172,7 +172,7 @@ public sealed class Intervals
     /// <summary>
     /// Return an {@link IntervalsSource} over the disjunction of all terms that match a wildcard glob
     /// </summary>
-    /// <exception cref = "IllegalStateException">if the wildcard glob expands to more than {@link
+    /// <exception cref = "IndexSearcher.TooManyClauses">if the wildcard glob expands to more than {@link
     ///     #DEFAULT_MAX_EXPANSIONS} terms</exception>
     /// <remarks>@seeWildcardQuery for glob format</remarks>
     public static IntervalsSource Wildcard(BytesRef wildcard)
@@ -189,7 +189,7 @@ public sealed class Intervals
     /// </summary>
     /// <param name = "wildcard">the glob to expand</param>
     /// <param name = "maxExpansions">the maximum number of terms to expand to</param>
-    /// <exception cref = "IllegalStateException">if the wildcard glob expands to more than {@code maxExpansions}
+    /// <exception cref = "IndexSearcher.TooManyClauses">if the wildcard glob expands to more than {@code maxExpansions}
     ///     terms</exception>
     /// <remarks>@seeWildcardQuery for glob format</remarks>
     public static IntervalsSource Wildcard(BytesRef wildcard, int maxExpansions)
@@ -203,7 +203,7 @@ public sealed class Intervals
     /// expression
     /// </summary>
     /// <param name = "regexp">regular expression</param>
-    /// <exception cref = "IllegalStateException">if the regex expands to more than {@link #DEFAULT_MAX_EXPANSIONS}
+    /// <exception cref = "IndexSearcher.TooManyClauses">if the regex expands to more than {@link #DEFAULT_MAX_EXPANSIONS}
     ///     terms</exception>
     /// <remarks>@seeRegexpQuery for regexp format</remarks>
     public static IntervalsSource Regexp(BytesRef regexp)
@@ -220,7 +220,7 @@ public sealed class Intervals
     /// </summary>
     /// <param name = "regexp">regular expression</param>
     /// <param name = "maxExpansions">the maximum number of terms to expand to</param>
-    /// <exception cref = "IllegalStateException">if the regex expands to more than {@link #DEFAULT_MAX_EXPANSIONS}
+    /// <exception cref = "IndexSearcher.TooManyClauses">if the regex expands to more than {@link #DEFAULT_MAX_EXPANSIONS}
     ///     terms</exception>
     /// <remarks>@seeRegexpQuery for regexp format</remarks>
     public static IntervalsSource Regexp(BytesRef regexp, int maxExpansions)
@@ -241,7 +241,7 @@ public sealed class Intervals
     ///     an open-ended range at this end</param>
     /// <param name = "includeLower">If true, the <code>lowerTerm</code> is included in the range</param>
     /// <param name = "includeUpper">If true, the <code>upperTerm</code> is included in the range</param>
-    /// <exception cref = "IllegalStateException">if the range expands to more than {@link #DEFAULT_MAX_EXPANSIONS}
+    /// <exception cref = "IndexSearcher.TooManyClauses">if the range expands to more than {@link #DEFAULT_MAX_EXPANSIONS}
     ///     terms</exception>
     public static IntervalsSource Range(BytesRef lowerTerm, BytesRef upperTerm, bool includeLower, bool includeUpper)
     {
@@ -262,7 +262,7 @@ public sealed class Intervals
     /// <param name = "includeLower">If true, the <code>lowerTerm</code> is included in the range</param>
     /// <param name = "includeUpper">If true, the <code>upperTerm</code> is included in the range</param>
     /// <param name = "maxExpansions">the maximum number of terms to expand to</param>
-    /// <exception cref = "IllegalStateException">if the wildcard glob expands to more than {@code maxExpansions}
+    /// <exception cref = "IndexSearcher.TooManyClauses">if the wildcard glob expands to more than {@code maxExpansions}
     ///     terms</exception>
     public static IntervalsSource Range(BytesRef lowerTerm, BytesRef upperTerm, bool includeLower, bool includeUpper, int maxExpansions)
     {
@@ -315,7 +315,7 @@ public sealed class Intervals
     /// </summary>
     /// <param name = "ca">an automaton accepting matching terms</param>
     /// <param name = "pattern">string representation of the given automaton, mostly used in exception messages</param>
-    /// <exception cref = "IllegalStateException">if the automaton accepts more than {@link
+    /// <exception cref = "IndexSearcher.TooManyClauses">if the automaton accepts more than {@link
     ///     #DEFAULT_MAX_EXPANSIONS} terms</exception>
     public static IntervalsSource Multiterm(CompiledAutomaton ca, string pattern)
     {
@@ -332,7 +332,7 @@ public sealed class Intervals
     /// <param name = "ca">an automaton accepting matching terms</param>
     /// <param name = "maxExpansions">the maximum number of terms to expand to</param>
     /// <param name = "pattern">string representation of the given automaton, mostly used in exception messages</param>
-    /// <exception cref = "IllegalStateException">if the automaton accepts more than {@code maxExpansions} terms</exception>
+    /// <exception cref = "IndexSearcher.TooManyClauses">if the automaton accepts more than {@code maxExpansions} terms</exception>
     public static IntervalsSource Multiterm(CompiledAutomaton ca, int maxExpansions, string pattern)
     {
         return new MultiTermIntervalsSource(ca, maxExpansions, pattern);
