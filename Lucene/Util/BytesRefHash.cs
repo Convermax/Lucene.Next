@@ -36,7 +36,6 @@ public sealed class BytesRefHash : Accountable
     // This mask is used to extract the high bits from a hashcode
     private int highMask;
     private int count;
-    private int lastCount = -1;
     /// <summary>
     /// The <code>ids</code> array serves a dual purpose:
     /// 
@@ -141,7 +140,7 @@ public sealed class BytesRefHash : Accountable
     /// <summary>
     /// Populates and returns a {@link BytesRef} with the bytes for the given bytesID.
     /// 
-    /// <p>Note: the given bytesID must be a positive integer less than the current size ({@link
+    /// <p>Note: the given bytesID must be a non-negative integer less than the current size ({@link
     /// #size()})
     /// </summary>
     /// <param name = "bytesID">the id</param>
@@ -176,7 +175,6 @@ public sealed class BytesRefHash : Accountable
         }
 
         DummyArrays.Fill(ids, count, hashSize, -1);
-        lastCount = count;
         return ids;
     }
 
@@ -316,36 +314,25 @@ public sealed class BytesRefHash : Accountable
     /// </summary>
     public void Clear(bool resetPool)
     {
-        lastCount = count;
-        count = 0;
         if (resetPool)
         {
             pool.Reset();
         }
 
         bytesStart = bytesStartArray.Clear();
-        if (lastCount != -1 && Shrink(lastCount))
+        bool shrunk = Shrink(count);
+        count = 0;
+        if (shrunk == false)
         {
-            // shrink clears the hash entries
-            return;
+            // shrink already cleared the hash entries; otherwise clear them here
+            DummyArrays.Fill(ids, -1);
         }
 
-        DummyArrays.Fill(ids, -1);
     }
 
     public void Clear()
     {
         Clear(true);
-    }
-
-    /// <summary>
-    /// Closes the BytesRefHash and releases all internally used memory
-    /// </summary>
-    public void Dispose()
-    {
-        Clear(true);
-        ids = null;
-        bytesUsed.AddAndGet(sizeof(int) * (long)(-hashSize));
     }
 
     /// <summary>
@@ -477,7 +464,7 @@ public sealed class BytesRefHash : Accountable
     }
 
     /// <summary>
-    /// Called when hash is too small ({@code > 50%} occupied) or too large ({@code < 2 0 % } occupied ) .
+    /// Called when hash reaches {@code 50%} occupancy.
     /// </summary>
     private void Rehash(int newSize, bool hashOnData)
     {

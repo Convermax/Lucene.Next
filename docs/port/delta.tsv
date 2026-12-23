@@ -68,7 +68,7 @@ c541d76048f	2026-08-10	core	13	118	ported		GITHUB#12370: early-terminate string 
 7a6a3766f72	2026-08-10	core	52	84	ported		GITHUB#14399: decide index-sort early termination per segment in TopFieldCollector (#16434)
 13796f80e49	2026-08-11	core	12	0	ported		Remove JVMCI checks and update assertions for Java 25 (#16317) (#16498)
 d0ba760f5f0	2026-08-11	core	6	29	ported		FilterDirectory should delegate copyFrom() to wrapped directory (#16173)
-93b62d0e0c6	2026-08-12	core	29	0	todo		Clean up BytesRefHash (#16499)
+93b62d0e0c6	2026-08-12	core	29	0	ported		Clean up BytesRefHash (#16499)
 1b65ce4324f	2026-08-12	core	7	0	ported		Add bugfix version 10.5.1
 75eddfaff22	2026-08-13	core	785	1534	ported	without IncrementalDocValuesUpdatesBenchmark, a program and no test	Incremental doc-values updates (#16418)
 9cda46563a4	2026-08-13	core	90	157	ported		Redesign ReaderUtil.partitionByLeaf to take int[] and track input ordinals for scatter/gather (#16496)
