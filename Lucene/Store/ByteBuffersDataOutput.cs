@@ -329,8 +329,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
     {
         if (!(numBytes >= 0))
             throw new InvalidOperationException("numBytes=" + numBytes);
-        int length = (int)(numBytes);
-        while (length > 0)
+        while (numBytes > 0)
         {
             if (!currentBlock.HasRemaining)
             {
@@ -342,17 +341,17 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
                 break;
             }
 
-            int chunk = Math.Min(currentBlock.Remaining, length);
+            int chunk = (int)Math.Min(currentBlock.Remaining, numBytes);
             int pos = currentBlock.Position;
             input.ReadBytes(currentBlock.Array, checked(currentBlock.ArrayOffset + pos), chunk);
-            length -= chunk;
+            numBytes -= chunk;
             currentBlock.Position = (pos + chunk);
         }
 
         // if current block is Direct, we fall back to super.copyBytes for remaining bytes
-        if (length > 0)
+        if (numBytes > 0)
         {
-            base.CopyBytes(input, length);
+            base.CopyBytes(input, numBytes);
         }
     }
 

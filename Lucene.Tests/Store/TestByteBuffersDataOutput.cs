@@ -191,6 +191,66 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         DummyAssert.AssertArrayEquals(o.ToArrayCopy(), ArrayUtil.CopyOfSubArray(bytes, offset, offset + len));
     }
 
+    public void TestCopyBytesOver2GBOnHeap()
+    {
+        CheckCopyBytesOver2GB(false);
+    }
+
+    public void TestCopyBytesOver2GBOnDirectByteBuffer()
+    {
+        CheckCopyBytesOver2GB(true);
+    }
+
+    /// <summary>
+    /// Copies more than 2GB without actually holding that much data: the input is a mock that only
+    /// counts the bytes it was asked for and all the blocks of the output are views over the same,
+    /// small buffer.
+    /// </summary>
+    private void CheckCopyBytesOver2GB(bool direct)
+    {
+        int blockBits = 20;
+        int blockSize = 1 << blockBits;
+        Special.ByteBuffer shared = direct ? Special.ByteBuffer.Allocate(blockSize) : Special.ByteBuffer.Wrap(new byte[blockSize]);
+
+        ByteBuffersDataOutput o = new ByteBuffersDataOutput(blockBits, blockBits, size =>
+        {
+            Special.ByteBuffer block = shared.Duplicate();
+            block.Limit = size;
+            return block;
+        }, ByteBuffersDataOutput.NO_REUSE);
+
+        long[] bytesRead = new long[1];
+        DataInput @in = new AnonymousDataInput(bytesRead);
+
+        // Start in the middle of a block.
+        int prefix = TestUtil.NextInt(Random(), 0, blockSize);
+        o.WriteBytes(new byte[prefix]);
+
+        long len = int.MaxValue + (long)TestUtil.NextInt(Random(), 1, 3 * blockSize);
+        o.CopyBytes(@in, len);
+        AssertEquals(len, bytesRead[0]);
+        AssertEquals(prefix + len, o.Size());
+    }
+
+    private sealed class AnonymousDataInput(long[] bytesRead) : DataInput
+    {
+        public override byte ReadByte()
+        {
+            bytesRead[0]++;
+            return 0;
+        }
+
+        public override void ReadBytes(byte[] b, int offset, int len)
+        {
+            bytesRead[0] += len;
+        }
+
+        public override void SkipBytes(long numBytes)
+        {
+            throw new NotSupportedException();
+        }
+    }
+
     public void TestToBufferListReturnsReadOnlyBuffers()
     {
         ByteBuffersDataOutput dst = new ByteBuffersDataOutput();

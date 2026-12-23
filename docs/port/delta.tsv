@@ -278,7 +278,7 @@ deb38359fb9	2026-12-06	core	0	119	ported		Add unit tests for NeighborArray#addAn
 869c7491cff	2026-12-06	analysis/common	157	173	ported	TestRandomChains not in C#	Remove implicit determinization from SimplePatternTokenizer and SimplePatternSplitTokenizer (#17001)
 6c51c723fb1	2026-12-07	core	187	212	ported		Read doc values from the skip index when every skip interval holds a single value (#17121)
 b41bd6734c9	2026-12-07	core	3	22	todo		Fix tessellator failure when a hole's leftmost vertex rounds onto an outer ring edge (#17077)
-5e3ce49e1b8	2026-12-07	core	11	56	todo		Fix ByteBuffersDataOutput.copyBytes() implementation for large DataInput objects (#17130)
+5e3ce49e1b8	2026-12-07	core	11	56	ported		Fix ByteBuffersDataOutput.copyBytes() implementation for large DataInput objects (#17130)
 7882beba3ab	2026-12-07	core	44	74	todo		Correctly handle exceptions on reader-reopen after writing DV updates (#17122)
 59ec6b9e49c	2026-12-08	core	100	175	todo		Use leapfrog iteration on expensive exclusions in ReqExclBulkScorer (#17083)
 3cd55eca22b	2026-12-08	core	2	0	todo		Fix IBSimilarity javadoc distribution list (#17055)
