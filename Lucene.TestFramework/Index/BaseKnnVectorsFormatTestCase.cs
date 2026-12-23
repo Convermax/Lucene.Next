@@ -2244,6 +2244,93 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
     }
 
     /// <summary>
+    /// Tests that dropping the raw full-precision vectors does not change scoring. {@link
+    /// FloatVectorValues#scorer(float[])} is documented to score against the quantized vectors when
+    /// the underlying format quantizes, so a quantized index must produce identical scores before and
+    /// after its raw vector file is emptied.
+    /// </summary>
+    public virtual void TestScoresUnchangedWithEmptyRawVectors()
+    {
+        AssumeTrue("Test only applies to scalar quantized formats", SupportsFloatVectorFallback());
+
+        string vectorFieldName = "vec1";
+        int numVectors = 1 + Random().NextInt(50);
+        int dim = Random().NextInt(64) + 1;
+        if (dim % 2 == 1)
+        {
+            dim++;
+        }
+
+        VectorSimilarityFunction similarityFunction = RandomSimilarity();
+        IList<float[]> vectors = GetRandomFloatVector(numVectors, dim, false);
+        float[] query = GetRandomFloatVector(1, dim, false)[0];
+
+        using (BaseDirectoryWrapper dir = NewDirectory())
+        {
+            // The raw vector file is emptied below, which CheckIndex rightly rejects.
+            dir.SetCheckIndexOnClose(false);
+
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig().SetMaxBufferedDocs(numVectors + 1).SetRAMBufferSizeMB(Lucene.Index.IndexWriterConfig.DISABLE_AUTO_FLUSH).SetMergePolicy(NoMergePolicy.INSTANCE).SetUseCompoundFile(false).SetCodec(GetCodecForFloatVectorFallbackTest())))
+            {
+                for (int i = 0; i < numVectors; i++)
+                {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    doc.Add(new KnnFloatVectorField(vectorFieldName, vectors[i], similarityFunction));
+                    w.AddDocument(doc);
+                }
+            }
+
+            // Scores while the raw full-precision vectors are still present.
+            Dictionary<int, float> expectedScores = ScoreAllDocs(dir, vectorFieldName, query);
+            AssertEquals("expected every document to be scored", numVectors, expectedScores.Count);
+
+            SimulateEmptyRawVectors(dir);
+
+            // Both reads are expected to score against the same quantized vectors, so the scores must
+            // match exactly rather than merely within a quantization-error tolerance.
+            Dictionary<int, float> actualScores = ScoreAllDocs(dir, vectorFieldName, query);
+            AssertEquals(expectedScores.KeySet(), actualScores.KeySet());
+            foreach (KeyValuePair<int, float> entry in expectedScores.EntrySet())
+            {
+                AssertEquals("score changed for doc " + entry.Key + " after dropping raw vectors", entry.Value, actualScores[entry.Key], 0F);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Scores every document holding a vector for {@code field} against {@code query}, keyed by doc
+    /// id. Keying by doc id rather than ordinal keeps the comparison meaningful even when a different
+    /// {@link FloatVectorValues} implementation backs the iterator.
+    /// </summary>
+    private Dictionary<int, float> ScoreAllDocs(Lucene.Store.Directory dir, string field, float[] query)
+    {
+        Dictionary<int, float> scores = new Dictionary<int, float>();
+        using (IndexReader reader = DirectoryReader.Open(dir))
+        {
+            LeafReader leafReader = GetOnlyLeafReader(reader);
+            if (leafReader is CodecReader codecReader)
+            {
+                KnnVectorsReader knnVectorsReader = codecReader.GetVectorReader().UnwrapReaderForField(field);
+                FloatVectorValues floatVectorValues = knnVectorsReader.GetFloatVectorValues(field);
+                AssertNotNull(floatVectorValues);
+                VectorScorer scorer = floatVectorValues.Scorer(query);
+                AssertNotNull(scorer);
+                DocIdSetIterator iterator = scorer.GetEnumerator();
+                for (int doc = iterator.NextDoc(); doc != NO_MORE_DOCS; doc = iterator.NextDoc())
+                {
+                    scores.Put(doc, scorer.Score());
+                }
+            }
+            else
+            {
+                Fail("reader is not CodecReader");
+            }
+        }
+
+        return scores;
+    }
+
+    /// <summary>
     /// Simulates empty raw vectors by modifying index files. Override in codecs that support
     /// FloatVector fallback.
     /// </summary>

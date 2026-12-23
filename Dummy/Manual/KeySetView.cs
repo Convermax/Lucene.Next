@@ -98,6 +98,21 @@ internal class KeySetView<TK, TV>: ISet<TK>
         return seen.Count == dic.Count;
     }
 
+    public override bool Equals(object? obj)
+    {
+        return ReferenceEquals(this, obj) || obj is ISet<TK> other && SetEquals(other);
+    }
+
+    public override int GetHashCode()
+    {
+        int hash = 0;
+        foreach (TK key in dic.Keys)
+        {
+            hash += key.GetHashCode();
+        }
+        return hash;
+    }
+
     public void SymmetricExceptWith(IEnumerable<TK> other)
     {
         throw new NotImplementedException();

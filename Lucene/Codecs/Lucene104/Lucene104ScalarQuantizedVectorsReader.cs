@@ -159,12 +159,20 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
         }
 
         FloatVectorValues rawFloatVectorValues = rawVectorsReader.GetFloatVectorValues(field);
-        if (rawFloatVectorValues.Size() == 0)
-        {
-            return OffHeapScalarQuantizedFloatVectorValues.Load(fi.ordToDocDISIReaderConfiguration, fi.dimension, fi.size, fi.scalarEncoding, fi.similarityFunction, vectorScorer, fi.centroid, fi.vectorDataOffset, fi.vectorDataLength, quantizedVectorData);
-        }
 
         OffHeapScalarQuantizedVectorValues sqvv = OffHeapScalarQuantizedVectorValues.Load(fi.ordToDocDISIReaderConfiguration, fi.dimension, fi.size, new OptimizedScalarQuantizer(fi.similarityFunction), fi.scalarEncoding, fi.similarityFunction, vectorScorer, fi.centroid, fi.centroidDP, fi.vectorDataOffset, fi.vectorDataLength, quantizedVectorData);
+
+        if (rawFloatVectorValues.Size() == 0)
+        {
+            // Full-precision vectors were dropped. Wrap the dequantizing read view with sqvv so scorer()
+            // stays quantized (as in the full-precision branch) while vectorValue()/rescorer()
+            // dequantize.
+            // Passing the dequantized view straight to a scorer would misroute to the non-quantized flat
+            // scorer over the quantized slice.
+            FloatVectorValues dequantizedRawVectorValues = OffHeapScalarQuantizedFloatVectorValues.Load(fi.ordToDocDISIReaderConfiguration, fi.dimension, fi.size, fi.scalarEncoding, fi.similarityFunction, vectorScorer, fi.centroid, fi.vectorDataOffset, fi.vectorDataLength, quantizedVectorData);
+            return new ScalarQuantizedVectorValues(dequantizedRawVectorValues, sqvv);
+        }
+
         return new ScalarQuantizedVectorValues(rawFloatVectorValues, sqvv);
     }
 
