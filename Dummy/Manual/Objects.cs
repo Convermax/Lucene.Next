@@ -164,6 +164,8 @@ public class Objects
     {
         if (a is null || b is null)
             return a is null && b is null;
+        if (a.Equals(b))
+            return true;
         if (a is ISet<T> || b is ISet<T>)
             return a is ISet<T> set && b is ISet<T> && set.SetEquals(b);
         return Enumerable.SequenceEqual(a, b);
