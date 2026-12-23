@@ -44,6 +44,20 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
         }
     }
 
+    public virtual void TestUnknownTypeFlagIsCorruptIndex()
+    {
+        IndexInput source = new ByteBuffersIndexInput(new ByteBuffersDataInput(ListUtils.Of(Special.ByteBuffer.Allocate(1))), "test.fdt");
+        ByteArrayDataInput @in = new ByteArrayDataInput(new byte[8]);
+        foreach (int bits in new int[] { 6, 7 })
+        {
+            CorruptIndexException readException = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), () => Lucene90CompressingStoredFieldsReader.ReadField(@in, new DocumentStoredFieldVisitor(), null, bits, source));
+            AssertTrue(readException.GetMessage().Contains("test.fdt"));
+
+            CorruptIndexException skipException = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), () => Lucene90CompressingStoredFieldsReader.SkipField(@in, bits, source));
+            AssertTrue(skipException.GetMessage().Contains("test.fdt"));
+        }
+    }
+
     public virtual void TestZFloat()
     {
         // we never need more than 5 bytes

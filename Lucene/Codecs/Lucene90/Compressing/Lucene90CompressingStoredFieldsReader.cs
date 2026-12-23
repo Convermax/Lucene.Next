@@ -211,7 +211,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
         }
     }
 
-    private static void ReadField(Lucene.Store.DataInput @in, StoredFieldVisitor visitor, FieldInfo info, int bits)
+    internal static void ReadField(Lucene.Store.DataInput @in, StoredFieldVisitor visitor, FieldInfo info, int bits, Lucene.Store.DataInput source)
     {
         switch (bits & TYPE_MASK)
         {
@@ -235,12 +235,12 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
                 visitor.DoubleField(info, ReadZDouble(@in));
                 break;
             default:
-                throw new InvalidOperationException("Unknown type flag: " + Integer.ToHexString(bits));
+                throw new Lucene.Index.CorruptIndexException("Unknown type flag: " + Integer.ToHexString(bits), source);
                 break;
         }
     }
 
-    private static void SkipField(Lucene.Store.DataInput @in, int bits)
+    internal static void SkipField(Lucene.Store.DataInput @in, int bits, Lucene.Store.DataInput source)
     {
         switch (bits & TYPE_MASK)
         {
@@ -262,7 +262,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
                 ReadZDouble(@in);
                 break;
             default:
-                throw new InvalidOperationException("Unknown type flag: " + Integer.ToHexString(bits));
+                throw new Lucene.Index.CorruptIndexException("Unknown type flag: " + Integer.ToHexString(bits), source);
                 break;
         }
     }
@@ -691,13 +691,16 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
             long infoAndBits = doc.@in.ReadVLong();
             int fieldNumber = (int)((infoAndBits >>> TYPE_BITS));
             FieldInfo fieldInfo = fieldInfos.FieldInfo(fieldNumber);
+            if (fieldInfo == null)
+            {
+                throw new Lucene.Index.CorruptIndexException("Unknown field number: " + fieldNumber + ", docID=" + docID, fieldsStream);
+            }
+
             int bits = (int)((infoAndBits & TYPE_MASK));
-            if (!(bits <= NUMERIC_DOUBLE))
-                throw new InvalidOperationException("bits=" + Integer.ToHexString(bits));
             switch (visitor.NeedsField(fieldInfo))
             {
                 case StoredFieldVisitor.Status.YES:
-                    ReadField(doc.@in, visitor, fieldInfo, bits);
+                    ReadField(doc.@in, visitor, fieldInfo, bits, fieldsStream);
                     break;
                 case StoredFieldVisitor.Status.NO:
                     if (fieldIDX == doc.numStoredFields - 1)
@@ -706,7 +709,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
                         return;
                     }
 
-                    SkipField(doc.@in, bits);
+                    SkipField(doc.@in, bits, fieldsStream);
                     break;
                 case StoredFieldVisitor.Status.STOP:
                     return;
