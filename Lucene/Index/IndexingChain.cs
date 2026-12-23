@@ -316,7 +316,8 @@ internal sealed class IndexingChain : Accountable
             }
         }
 
-        using (NormsProducer norms = readState.fieldInfos.HasNorms() ? state.segmentInfo.GetCodec().NormsFormat().NormsProducer(readState) : null)
+        NormsProducer norms = readState.fieldInfos.HasNorms() ? state.segmentInfo.GetCodec().NormsFormat().NormsProducer(readState) : null;
+        try
         {
             NormsProducer normsMergeInstance = null;
             if (norms != null)
@@ -327,6 +328,13 @@ internal sealed class IndexingChain : Accountable
 
             termsHash.Flush(fieldsToFlush, state, sortMap, normsMergeInstance);
         }
+        catch (Exception t)
+        {
+            IOUtils.CloseWhileSuppressingExceptions(t, norms);
+            throw;
+        }
+
+        norms?.Dispose();
 
         if (infoStream.IsEnabled("IW"))
         {
@@ -516,11 +524,19 @@ internal sealed class IndexingChain : Accountable
         // finalizer will e.g. close any open files in the term vectors writer:
         try
         {
-            using (IDisposable finalizer = WrapperUtils.Create(termsHash.Abort))
+            IDisposable finalizer = WrapperUtils.Create(termsHash.Abort);
+            try
             {
                 storedFieldsConsumer.Abort();
                 vectorValuesConsumer.Abort();
             }
+            catch (Exception t)
+            {
+                IOUtils.CloseWhileSuppressingExceptions(t, finalizer);
+                throw;
+            }
+
+            finalizer.Dispose();
         }
         finally
         {
@@ -2042,7 +2058,8 @@ internal sealed class IndexingChain : Accountable
             bool succeededInProcessingField = false;
             try
             {
-                using (TokenStream stream = tokenStream = field.TokenStream(analyzer, tokenStream))
+                TokenStream stream = tokenStream = field.TokenStream(analyzer, tokenStream);
+                try
                 {
                     // reset the TokenStream to the first token
                     stream.Reset();
@@ -2146,6 +2163,13 @@ internal sealed class IndexingChain : Accountable
                     /* if there is an exception coming through, we won't set this to true here:*/
                     succeededInProcessingField = true;
                 }
+                catch (Exception t)
+                {
+                    IOUtils.CloseWhileSuppressingExceptions(t, stream);
+                    throw;
+                }
+
+                stream?.Dispose();
             }
             finally
             {

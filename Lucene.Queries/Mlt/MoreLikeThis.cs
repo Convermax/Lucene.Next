@@ -759,7 +759,8 @@ public sealed class MoreLikeThis
         }
 
         Dictionary<string, Int> termFreqMap = perFieldTermFrequencies.ComputeIfAbsent(fieldName, ((_) => new Dictionary<string, Int>()));
-        using (TokenStream ts = analyzer.TokenStream(fieldName, r))
+        TokenStream ts = analyzer.TokenStream(fieldName, r);
+        try
         {
             int tokenCount = 0;
             // for every token
@@ -794,6 +795,13 @@ public sealed class MoreLikeThis
 
             ts.End();
         }
+        catch (Exception t)
+        {
+            IOUtils.CloseWhileSuppressingExceptions(t, ts);
+            throw;
+        }
+
+        ts.Dispose();
     }
 
     /// <summary>

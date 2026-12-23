@@ -2792,7 +2792,9 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         {
             lock (fullFlushLock)
             {
-                using (IDisposable _ = docWriter.LockAndAbortAll())
+                IDisposable _ = docWriter.LockAndAbortAll();
+                long result;
+                try
                 {
                     ProcessEvents(false);
                     lock (this)
@@ -2834,7 +2836,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                             changeCount.IncrementAndGet();
                             segmentInfos.Changed();
                             globalFieldNumberMap.Clear();
-                            return docWriter.GetNextSequenceNumber();
+                            result = docWriter.GetNextSequenceNumber();
                         }
                         catch (Exception t)
                         {
@@ -2847,6 +2849,14 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                         }
                     }
                 }
+                catch (Exception t)
+                {
+                    IOUtils.CloseWhileSuppressingExceptions(t, _);
+                    throw;
+                }
+
+                _.Dispose();
+                return result;
             }
         }
         catch (Exception tragedy) when (tragedy.IsBad())
@@ -4501,7 +4511,8 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                     ICollection<string> commitFiles = this.filesToCommit;
                     try
                     {
-                        using (IDisposable finalizer = WrapperUtils.Create(() => deleter.DecRef(commitFiles)))
+                        IDisposable finalizer = WrapperUtils.Create(() => deleter.DecRef(commitFiles));
+                        try
                         {
                             if (infoStream.IsEnabled("IW"))
                             {
@@ -4524,6 +4535,13 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                             Interlocked.Exchange(ref lastCommitChangeCount, Interlocked.Read(ref pendingCommitChangeCount));
                             rollbackSegments = pendingCommit.CreateBackupSegmentInfos();
                         }
+                        catch (Exception t)
+                        {
+                            IOUtils.CloseWhileSuppressingExceptions(t, finalizer);
+                            throw;
+                        }
+
+                        finalizer.Dispose();
                     }
                     finally
                     {
@@ -5054,13 +5072,21 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 DeleteNewFiles(merge.info.Files());
             }
 
-            using (IDisposable _ = WrapperUtils.Create(this.Checkpoint))
+            IDisposable _ = WrapperUtils.Create(this.Checkpoint);
+            try
             {
                 // Must close before checkpoint, otherwise IFD won't be
                 // able to delete the held-open files from the merge
                 // readers:
                 CloseMergeReaders(merge, false, dropSegment);
             }
+            catch (Exception t)
+            {
+                IOUtils.CloseWhileSuppressingExceptions(t, _);
+                throw;
+            }
+
+            _.Dispose();
 
             if (infoStream.IsEnabled("IW"))
             {

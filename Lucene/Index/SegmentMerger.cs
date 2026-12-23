@@ -146,34 +146,59 @@ internal sealed class SegmentMerger
     private void MergeDocValues(SegmentWriteState segmentWriteState, SegmentReadState segmentReadState)
     {
         MergeState mergeState = MergeState();
-        using (DocValuesConsumer consumer = codec.DocValuesFormat().FieldsConsumer(segmentWriteState))
+        DocValuesConsumer consumer = codec.DocValuesFormat().FieldsConsumer(segmentWriteState);
+        try
         {
             consumer.Merge(mergeState);
         }
+        catch (Exception t)
+        {
+            IOUtils.CloseWhileSuppressingExceptions(t, consumer);
+            throw;
+        }
+
+        consumer.Dispose();
     }
 
     private void MergePoints(SegmentWriteState segmentWriteState, SegmentReadState segmentReadState)
     {
         MergeState mergeState = MergeState();
-        using (PointsWriter writer = codec.PointsFormat().FieldsWriter(segmentWriteState))
+        PointsWriter writer = codec.PointsFormat().FieldsWriter(segmentWriteState);
+        try
         {
             writer.Merge(mergeState);
         }
+        catch (Exception t)
+        {
+            IOUtils.CloseWhileSuppressingExceptions(t, writer);
+            throw;
+        }
+
+        writer.Dispose();
     }
 
     private void MergeNorms(SegmentWriteState segmentWriteState, SegmentReadState segmentReadState)
     {
         MergeState mergeState = MergeState();
-        using (NormsConsumer consumer = codec.NormsFormat().NormsConsumer(segmentWriteState))
+        NormsConsumer consumer = codec.NormsFormat().NormsConsumer(segmentWriteState);
+        try
         {
             consumer.Merge(mergeState);
         }
+        catch (Exception t)
+        {
+            IOUtils.CloseWhileSuppressingExceptions(t, consumer);
+            throw;
+        }
+
+        consumer.Dispose();
     }
 
     private void MergeTerms(SegmentWriteState segmentWriteState, SegmentReadState segmentReadState)
     {
         MergeState mergeState = MergeState();
-        using (NormsProducer norms = mergeState.mergeFieldInfos.HasNorms() ? codec.NormsFormat().NormsProducer(segmentReadState) : null)
+        NormsProducer norms = mergeState.mergeFieldInfos.HasNorms() ? codec.NormsFormat().NormsProducer(segmentReadState) : null;
+        try
         {
             NormsProducer normsMergeInstance = null;
             if (norms != null)
@@ -184,12 +209,27 @@ internal sealed class SegmentMerger
 
             if (mergeState.mergeFieldInfos.HasPostings())
             {
-                using (FieldsConsumer consumer = codec.PostingsFormat().FieldsConsumer(segmentWriteState))
+                FieldsConsumer consumer = codec.PostingsFormat().FieldsConsumer(segmentWriteState);
+                try
                 {
                     consumer.Merge(mergeState, normsMergeInstance);
                 }
+                catch (Exception t)
+                {
+                    IOUtils.CloseWhileSuppressingExceptions(t, consumer);
+                    throw;
+                }
+
+                consumer.Dispose();
             }
         }
+        catch (Exception t)
+        {
+            IOUtils.CloseWhileSuppressingExceptions(t, norms);
+            throw;
+        }
+
+        norms?.Dispose();
     }
 
     private void MergeFieldInfos()
@@ -214,10 +254,20 @@ internal sealed class SegmentMerger
     private int MergeFields()
     {
         MergeState mergeState = MergeState();
-        using (StoredFieldsWriter fieldsWriter = codec.StoredFieldsFormat().FieldsWriter(directory, mergeState.segmentInfo, context))
+        StoredFieldsWriter fieldsWriter = codec.StoredFieldsFormat().FieldsWriter(directory, mergeState.segmentInfo, context);
+        int result;
+        try
         {
-            return fieldsWriter.Merge(mergeState);
+            result = fieldsWriter.Merge(mergeState);
         }
+        catch (Exception t)
+        {
+            IOUtils.CloseWhileSuppressingExceptions(t, fieldsWriter);
+            throw;
+        }
+
+        fieldsWriter.Dispose();
+        return result;
     }
 
     /// <summary>
@@ -227,22 +277,39 @@ internal sealed class SegmentMerger
     private int MergeTermVectors()
     {
         MergeState mergeState = MergeState();
-        using (TermVectorsWriter termVectorsWriter = codec.TermVectorsFormat().VectorsWriter(directory, mergeState.segmentInfo, context))
+        TermVectorsWriter termVectorsWriter = codec.TermVectorsFormat().VectorsWriter(directory, mergeState.segmentInfo, context);
+        int numMerged;
+        try
         {
-            int numMerged = termVectorsWriter.Merge(mergeState);
+            numMerged = termVectorsWriter.Merge(mergeState);
             if (!(numMerged == mergeState.segmentInfo.MaxDoc()))
                 throw new InvalidOperationException("numMerged==mergeState.segmentInfo.MaxDoc()");
-            return numMerged;
         }
+        catch (Exception t)
+        {
+            IOUtils.CloseWhileSuppressingExceptions(t, termVectorsWriter);
+            throw;
+        }
+
+        termVectorsWriter.Dispose();
+        return numMerged;
     }
 
     private void MergeVectorValues(SegmentWriteState segmentWriteState, SegmentReadState segmentReadState)
     {
         MergeState mergeState = MergeState();
-        using (KnnVectorsWriter writer = codec.KnnVectorsFormat().FieldsWriter(segmentWriteState))
+        KnnVectorsWriter writer = codec.KnnVectorsFormat().FieldsWriter(segmentWriteState);
+        try
         {
             writer.Merge(mergeState);
         }
+        catch (Exception t)
+        {
+            IOUtils.CloseWhileSuppressingExceptions(t, writer);
+            throw;
+        }
+
+        writer.Dispose();
     }
 
     private delegate int Merger();

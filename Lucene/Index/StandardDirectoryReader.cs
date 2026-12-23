@@ -567,12 +567,19 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
                 }
             }
         });
-        using (var _ = decRefDeleter)
+        try
         {
             // try to close each reader, even if an exception is thrown
             IEnumerable<IndexReader> sequentialSubReaders = GetSequentialSubReaders();
             IOUtils.ApplyToAll(sequentialSubReaders, v=>v.DecRef());
         }
+        catch (Exception t)
+        {
+            IOUtils.CloseWhileSuppressingExceptions(t, decRefDeleter);
+            throw;
+        }
+
+        decRefDeleter.Dispose();
     }
 
     public override IndexCommit GetIndexCommit()

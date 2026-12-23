@@ -585,10 +585,20 @@ public sealed class Intervals
     /// <exception cref = "IOException">If an I/O exception occurs.</exception>
     public static IntervalsSource AnalyzedText(string text, Analyzer analyzer, string field, int maxGaps, bool ordered)
     {
-        using (TokenStream ts = analyzer.TokenStream(field, text))
+        TokenStream ts = analyzer.TokenStream(field, text);
+        IntervalsSource result;
+        try
         {
-            return AnalyzedText(ts, maxGaps, ordered);
+            result = AnalyzedText(ts, maxGaps, ordered);
         }
+        catch (Exception t)
+        {
+            IOUtils.CloseWhileSuppressingExceptions(t, ts);
+            throw;
+        }
+
+        ts.Dispose();
+        return result;
     }
 
     /// <summary>

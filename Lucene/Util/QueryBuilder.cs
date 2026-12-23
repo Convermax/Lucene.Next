@@ -242,10 +242,20 @@ public class QueryBuilder
         // query based on the analysis chain.
         try
         {
-            using (TokenStream source = analyzer.TokenStream(field, queryText))
+            TokenStream source = analyzer.TokenStream(field, queryText);
+            Query result;
+            try
             {
-                return CreateFieldQuery(source, @operator, field, quoted, phraseSlop);
+                result = CreateFieldQuery(source, @operator, field, quoted, phraseSlop);
             }
+            catch (Exception t)
+            {
+                IOUtils.CloseWhileSuppressingExceptions(t, source);
+                throw;
+            }
+
+            source.Dispose();
+            return result;
         }
         catch (System.IO.IOException e)
         {
@@ -286,7 +296,9 @@ public class QueryBuilder
         // Build an appropriate query based on the analysis chain.
         try
         {
-            using (CachingTokenFilter stream = new CachingTokenFilter(source))
+            CachingTokenFilter stream = new CachingTokenFilter(source);
+            bool closed = false;
+            try
             {
                 TermToBytesRefAttribute termAtt = stream.GetAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute));
                 PositionIncrementAttribute posIncAtt = stream.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
@@ -369,6 +381,19 @@ public class QueryBuilder
                         // complex case: multiple positions
                         return AnalyzeMultiBoolean(field, stream, @operator);
                     }
+                }
+            }
+            catch (Exception t)
+            {
+                closed = true;
+                IOUtils.CloseWhileSuppressingExceptions(t, stream);
+                throw;
+            }
+            finally
+            {
+                if (!closed)
+                {
+                    stream.Dispose();
                 }
             }
         }

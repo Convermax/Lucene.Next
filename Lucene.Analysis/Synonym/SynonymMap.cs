@@ -335,7 +335,8 @@ public class SynonymMap
         /// </summary>
         public virtual CharsRef Analyze(string text, CharsRefBuilder reuse)
         {
-            using (TokenStream ts = analyzer.TokenStream("", text))
+            TokenStream ts = analyzer.TokenStream("", text);
+            try
             {
                 CharTermAttribute termAtt = ts.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
                 PositionIncrementAttribute posIncAtt = ts.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
@@ -369,6 +370,13 @@ public class SynonymMap
 
                 ts.End();
             }
+            catch (Exception t)
+            {
+                IOUtils.CloseWhileSuppressingExceptions(t, ts);
+                throw;
+            }
+
+            ts.Dispose();
 
             if (reuse.Length() == 0)
             {

@@ -390,7 +390,8 @@ internal sealed class ReadersAndUpdates
                 // separately also track which files were created for this gen
                 TrackingDirectoryWrapper trackingDir = new TrackingDirectoryWrapper(dir);
                 SegmentWriteState state = new SegmentWriteState(null, trackingDir, info.info, fieldInfos, null, updatesContext, segmentSuffix);
-                using (DocValuesConsumer fieldsConsumer = dvFormat.FieldsConsumer(state))
+                DocValuesConsumer fieldsConsumer = dvFormat.FieldsConsumer(state);
+                try
                 {
                     Func<FieldInfo, DocValuesFieldUpdates.Iterator> updateSupplier = ((info) =>
                     {
@@ -418,6 +419,13 @@ internal sealed class ReadersAndUpdates
                         fieldsConsumer.AddNumericField(fieldInfo, new AnonymousEmptyDocValuesProducer1(fieldInfo, updateSupplier, reader, field));
                     }
                 }
+                catch (Exception t)
+                {
+                    IOUtils.CloseWhileSuppressingExceptions(t, fieldsConsumer);
+                    throw;
+                }
+
+                fieldsConsumer.Dispose();
 
                 info.AdvanceDocValuesGen();
                 if (!(!fieldFiles.ContainsKey(fieldInfo.number)))

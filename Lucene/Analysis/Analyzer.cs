@@ -182,7 +182,9 @@ public abstract class Analyzer : IDisposable
             }
 
             AttributeFactory attributeFactory = AttributeFactory(fieldName);
-            using (TokenStream ts = Normalize(fieldName, new StringTokenStream(attributeFactory, filteredText, text.Length)))
+            TokenStream ts = Normalize(fieldName, new StringTokenStream(attributeFactory, filteredText, text.Length));
+            BytesRef term;
+            try
             {
                 TermToBytesRefAttribute termAtt = ts.AddAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute));
                 ts.Reset();
@@ -191,15 +193,22 @@ public abstract class Analyzer : IDisposable
                     throw new InvalidOperationException("The normalization token stream is " + "expected to produce exactly 1 token, but got 0 for analyzer " + this + " and input \"" + text + "\"");
                 }
 
-                BytesRef term = BytesRef.DeepCopyOf(termAtt.GetBytesRef());
+                term = BytesRef.DeepCopyOf(termAtt.GetBytesRef());
                 if (ts.IncrementToken())
                 {
                     throw new InvalidOperationException("The normalization token stream is " + "expected to produce exactly 1 token, but got 2+ for analyzer " + this + " and input \"" + text + "\"");
                 }
 
                 ts.End();
-                return term;
             }
+            catch (Exception t)
+            {
+                IOUtils.CloseWhileSuppressingExceptions(t, ts);
+                throw;
+            }
+
+            ts.Dispose();
+            return term;
         }
         catch (System.IO.IOException e)
         {

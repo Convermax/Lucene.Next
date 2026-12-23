@@ -101,10 +101,18 @@ internal sealed class FreqProxTermsWriter : TermsHash
             fields = new AnonymousLuceneIndexFilterLeafReaderFilterFields(fields, infos, docMap);
         }
 
-        using (FieldsConsumer consumer = state.segmentInfo.GetCodec().PostingsFormat().FieldsConsumer(state))
+        FieldsConsumer consumer = state.segmentInfo.GetCodec().PostingsFormat().FieldsConsumer(state);
+        try
         {
             consumer.Write(fields, norms);
         }
+        catch (Exception t)
+        {
+            IOUtils.CloseWhileSuppressingExceptions(t, consumer);
+            throw;
+        }
+
+        consumer.Dispose();
     }
 
     private sealed class AnonymousLuceneIndexFilterLeafReaderFilterFields : FilterLeafReader.FilterFields

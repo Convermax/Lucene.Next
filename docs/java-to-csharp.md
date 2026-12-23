@@ -46,6 +46,7 @@ The namespace `J2N` holds both our stand-ins and the NuGet package J2N, and they
 | `catch (IOException e)` for a refused access | The same. .NET throws `UnauthorizedAccessException`, which is not an `IOException` | Every file operation goes through `Files` or `FileChannel`: they throw `AccessDeniedException` and the other types Java has |
 | `catch (NumberFormatException e)`, and other exceptions of the JDK | The stand-in of that name, which nothing throws | What .NET throws there: `FormatException` or `OverflowException`, `DecoderFallbackException`. `find-translator-defects.py` lists what is left |
 | `catch (FileAlreadyExistsException e)` | A check of `HResult` against the Windows code | `HResult` holds the errno on Linux: 17 there, `0x80070050` on Windows |
+| `try (var x = ...)` (try-with-resources) | `using (var x = ...)`: if both body and `Dispose()` throw, `using` throws the second and loses the first | `IOUtils.CloseWhileSuppressingExceptions(t, x)` in `catch (Exception t)` plus `x.Dispose()` on the normal path (including early `return`), wherever callers branch on exception type or a token stream / writer close can fail |
 
 ### Numbers and bytes
 
