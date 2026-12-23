@@ -406,7 +406,7 @@ internal abstract class WordStorage
                 throw new Exception("Too much word data, please report this to dev@lucene.apache.org");
             }
 
-            int hash = Math.Abs(currentEntry.GetHashCode() % hashTable.Length);
+            int hash = Math.Abs(CharsRef.StringHashCode(currentEntry.ToCharArray(), 0, currentEntry.Length) % hashTable.Length);
             int prevCode = hashTable[hash];
             int mask = (prevCode == 0 ? 0 : COLLISION_MASK) | (isSuggestible ? SUGGESTIBLE_MASK : 0) | Math.Min(currentEntry.Length, MAX_STORED_LENGTH);
             hashTable[hash] = (mask << OFFSET_BITS) | pos;
@@ -495,14 +495,14 @@ internal abstract class WordStorage
 
             public ICharSequence Subsequence(int startIndex, int length)
             {
-                throw new NotImplementedException();
+                throw new NotSupportedException();
             }
 
-            public bool HasValue => throw new NotImplementedException();
+            public bool HasValue => true;
 
-            int ICharSequence.Length => throw new NotImplementedException();
+            int ICharSequence.Length => Length();
 
-            public char this[int index] => throw new NotImplementedException();
+            public char this[int index] => CharAt(index);
 
             
             private readonly MyFlyweightEntry pclass;
