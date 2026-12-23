@@ -52,6 +52,28 @@ public class MathUtils
         return q;
     }
 
+    public static long CeilDiv(long x, long y)
+    {
+        long q = x / y;
+        // if the signs are the same and modulo not zero, round up
+        if ((x ^ y) >= 0 && (q * y != x))
+        {
+            return q + 1;
+        }
+        return q;
+    }
+
+    public static long FloorDiv(long x, long y)
+    {
+        long q = x / y;
+        // if the signs are different and modulo not zero, round down
+        if ((x ^ y) < 0 && (q * y != x))
+        {
+            return q - 1;
+        }
+        return q;
+    }
+
     public static long FloorMod(long x, long y)
     {
         long r = x % y;

@@ -21,7 +21,7 @@ d87b4f38815	2026-07-01	core	5	0	ported		Lazily allocate DocAndScoreAccBuffer in 
 e3a7a733c8a	2026-07-01	core	370	337	ported		StableTfl Similarity (#16243)
 107884a30e1	2026-07-01	core	10	53	ported		Add suppressed exception details in NativeFSLockFactory lock acquisit… (#16303)
 0688940e770	2026-07-01	core	4	0	ported		Avoid redundant work in AbstractKnnVectorQuery.rewrite's optimistic path (#16324)
-9b68f633fdd	2026-07-02	core	75	155	todo		Optimize encoded numeric range bitsets (#16160)
+9b68f633fdd	2026-07-02	core	75	155	ported		Optimize encoded numeric range bitsets (#16160)
 42e71d8e73f	2026-07-02	core	114	13	todo		Use SIMD in fixed-cardinality SortedNumericDocValues rangeIntoBitSet() (#16283)
 ffb86f9bdc2	2026-07-03	core	4	4	todo		Fix integer underflow in assertion in SparseFixedBitSet (#16347)
 38c1036880e	2026-07-03	core	7	59	todo		Delegate rangeIntoBitSet in SingletonSortedNumericDocValues (#16295)

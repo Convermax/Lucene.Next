@@ -445,6 +445,71 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         DOC_VALUES_RANGE_SUPPORT.RangeIntoBitSet(values, fromDoc, toDoc, minValue, maxValue, bitSet, offset);
     }
 
+    /// <summary>
+    /// Maps the raw query bounds {@code [minValue, maxValue]} into the encoded domain so the SIMD
+    /// kernel in {@link org.apache.lucene.internal.vectorization.DocValuesRangeSupport} can run
+    /// directly on packed values: {@code [encodedMin, encodedMax] = [ceil((min - delta) / mul),
+    /// floor((max - delta) / mul)]}. Open bounds (e.g. {@code Long.MIN_VALUE} or {@code
+    /// Long.MAX_VALUE}) are saturated to the encoded domain so they keep the SIMD path even when
+    /// {@code min - delta} or {@code max - delta} would overflow.
+    /// </summary>
+    private static void RangeGcdDeltaIntoBitSet(Lucene.Util.LongValues values, int fromDoc, int toDoc, long minValue, long maxValue, long mul, long delta, FixedBitSet bitSet, int offset)
+    {
+        if (!(mul > 0))
+            throw new InvalidOperationException("mul>0");
+        long encodedMin = SaturatingShiftLower(minValue, delta);
+        long encodedMax = SaturatingShiftUpper(maxValue, delta);
+        if (mul != 1)
+        {
+            // Math.ceilDiv / Math.floorDiv never overflow for mul > 0 (only Long.MIN_VALUE / -1 does),
+            // so the SIMD path is always taken; no fallback to the per-doc decoded loop is required.
+            encodedMin = MathUtils.CeilDiv(encodedMin, mul);
+            encodedMax = MathUtils.FloorDiv(encodedMax, mul);
+        }
+
+        encodedMin = Math.Max(0, encodedMin);
+        if (encodedMin <= encodedMax)
+        {
+            RangeIntoBitSet(values, fromDoc, toDoc, encodedMin, encodedMax, bitSet, offset);
+        }
+    }
+
+    /// <summary>
+    /// Returns {@code minValue - delta}, saturating to {@code Long.MIN_VALUE} when the real value
+    /// would underflow (every non-negative stored value satisfies the lower bound) or to {@code
+    /// Long.MAX_VALUE} when it would overflow (no stored value can satisfy the lower bound). Stored
+    /// values are non-negative, so the caller can keep using the SIMD path with these saturated
+    /// sentinels.
+    /// </summary>
+    private static long SaturatingShiftLower(long minValue, long delta)
+    {
+        long shifted = unchecked(minValue - delta);
+        // Java catches the overflow of Math.subtractExact here. An exception is too slow in .NET.
+        if (((minValue ^ delta) & (minValue ^ shifted)) < 0)
+        {
+            return delta > 0 ? long.MinValue : long.MaxValue;
+        }
+
+        return shifted;
+    }
+
+    /// <summary>
+    /// Symmetric counterpart of {@link #saturatingShiftLower}: returns {@code maxValue - delta},
+    /// saturating to {@code Long.MAX_VALUE} when the real value would overflow (every stored value
+    /// satisfies the upper bound) or to {@code Long.MIN_VALUE} when it would underflow (no stored
+    /// value can satisfy the upper bound).
+    /// </summary>
+    private static long SaturatingShiftUpper(long maxValue, long delta)
+    {
+        long shifted = unchecked(maxValue - delta);
+        if (((maxValue ^ delta) & (maxValue ^ shifted)) < 0)
+        {
+            return delta < 0 ? long.MaxValue : long.MinValue;
+        }
+
+        return shifted;
+    }
+
     private static int FixedCardinality(SortedNumericEntry entry, DocValuesSkipperEntry skipperEntry)
     {
         if (skipperEntry == null || skipperEntry.maxValueCount <= 1 || entry.numDocsWithField == 0 || entry.numValues % entry.numDocsWithField != 0)
@@ -1027,15 +1092,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
         public override void RangeIntoBitSet(int fromDoc, int toDoc, long minValue, long maxValue, FixedBitSet bitSet, int offset)
         {
-            // Per-doc evaluation for gcd/delta encoded fields
-            for (int d = fromDoc; d < toDoc; d++)
-            {
-                long v = mul * values[d] + delta;
-                if (v >= minValue && v <= maxValue)
-                {
-                    bitSet.Set(d - offset);
-                }
-            }
+            Lucene90DocValuesProducer.RangeGcdDeltaIntoBitSet(values, fromDoc, toDoc, minValue, maxValue, mul, delta, bitSet, offset);
         }
 
         private readonly int maxDoc;

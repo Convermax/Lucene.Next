@@ -625,6 +625,95 @@ public class TestSkipBlockRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
         }
     }
 
+    public virtual void TestRangeIntoBitSetMatchesPerDocEvaluationWithDeltaEncoding()
+    {
+        long delta = 1_000_000L;
+        long[] values = RangeValues(DOC_COUNT, doc => delta + doc);
+        AssertRangeIntoBitSetMatchesPerDocEvaluation("delta-only encoded range must match decoded evaluation", values, delta + 127, delta + 4097);
+    }
+
+    public virtual void TestRangeIntoBitSetMatchesPerDocEvaluationWithGcdEncoding()
+    {
+        long[] values = RangeValues(DOC_COUNT, doc => doc * 1_000L);
+        AssertRangeIntoBitSetMatchesPerDocEvaluation("gcd encoded range must match decoded evaluation", values, 123_456L, 4_567_890L);
+    }
+
+    public virtual void TestRangeIntoBitSetMatchesPerDocEvaluationWithGcdAndDeltaEncoding()
+    {
+        long delta = 1_000_000L;
+        long[] values = RangeValues(DOC_COUNT, doc => delta + doc * 100L);
+        AssertRangeIntoBitSetMatchesPerDocEvaluation("gcd+delta encoded range must match decoded evaluation", values, delta + 123, delta + 456_789);
+    }
+
+    public virtual void TestRangeIntoBitSetMatchesPerDocEvaluationWhenGcdRangeFallsBetweenValues()
+    {
+        long[] values = RangeValues(DOC_COUNT, doc => 10L + doc * 5L);
+        AssertRangeIntoBitSetMatchesPerDocEvaluation("gcd encoded gap range must match no docs", values, 11, 14);
+    }
+
+    public virtual void TestRangeIntoBitSetMatchesPerDocEvaluationWithOpenLowerBound()
+    {
+        long delta = 1_000_000L;
+        long[] values = RangeValues(DOC_COUNT, doc => delta + doc);
+        AssertRangeIntoBitSetMatchesPerDocEvaluation("open Long.MIN_VALUE lower bound must saturate and match all docs up to the upper bound", values, long.MinValue, delta + 127);
+    }
+
+    public virtual void TestRangeIntoBitSetMatchesPerDocEvaluationWithOpenUpperBound()
+    {
+        long delta = 1_000_000L;
+        long[] values = RangeValues(DOC_COUNT, doc => delta + doc * 100L);
+        AssertRangeIntoBitSetMatchesPerDocEvaluation("open Long.MAX_VALUE upper bound must saturate and match all docs from the lower bound", values, delta + 50L * 100L, long.MaxValue);
+    }
+
+    public virtual void TestRangeIntoBitSetMatchesPerDocEvaluationWithBothOpenBounds()
+    {
+        long delta = 1_000_000L;
+        long[] values = RangeValues(DOC_COUNT, doc => delta + doc * 100L);
+        AssertRangeIntoBitSetMatchesPerDocEvaluation("fully open range must match every doc", values, long.MinValue, long.MaxValue);
+    }
+
+    public virtual void TestRangeIntoBitSetMatchesPerDocEvaluationWithNegativeEncodedLowerBound()
+    {
+        // Stored values are non-negative (min == delta), but the query lower bound is below delta so
+        // (minValue - delta) is negative even though Math.subtractExact succeeds. This exercises the
+        // Math.max(0, encodedMin) clamp.
+        long delta = 1_000_000L;
+        long[] values = RangeValues(DOC_COUNT, doc => delta + doc);
+        AssertRangeIntoBitSetMatchesPerDocEvaluation("negative encoded lower bound must clamp to 0 and match docs up to the upper bound", values, delta - 50, delta + 100);
+    }
+
+    public virtual void TestRangeIntoBitSetMatchesPerDocEvaluationWithRangeBelowStoredValues()
+    {
+        // The whole query range is below the stored minimum, so encodedMin > encodedMax after the
+        // bound transformation and the SIMD path is skipped without iterating.
+        long delta = 1_000_000L;
+        long[] values = RangeValues(DOC_COUNT, doc => delta + doc * 100L);
+        AssertRangeIntoBitSetMatchesPerDocEvaluation("query range below stored values must match no docs", values, delta - 1_000L, delta - 1L);
+    }
+
+    public virtual void TestRangeIntoBitSetMatchesPerDocEvaluationWithRangeAboveStoredValues()
+    {
+        long delta = 1_000_000L;
+        long[] values = RangeValues(DOC_COUNT, doc => delta + doc * 100L);
+        long max = delta + (DOC_COUNT - 1L) * 100L;
+        AssertRangeIntoBitSetMatchesPerDocEvaluation("query range above stored values must match no docs", values, max + 1L, max + 1_000L);
+    }
+
+    public virtual void TestRangeIntoBitSetMatchesPerDocEvaluationWithFullGcdDeltaRange()
+    {
+        long delta = 1_000_000L;
+        long[] values = RangeValues(DOC_COUNT, doc => delta + doc * 100L);
+        AssertRangeIntoBitSetMatchesPerDocEvaluation("full gcd+delta encoded range must match all docs", values, delta, delta + (DOC_COUNT - 1L) * 100L);
+    }
+
+    public virtual void TestRangeIntoBitSetMatchesPerDocEvaluationWithSingleGcdDeltaValue()
+    {
+        long delta = 1_000_000L;
+        long value = delta + 123L * 100L;
+        long[] values = RangeValues(DOC_COUNT, doc => delta + doc * 100L);
+        AssertRangeIntoBitSetMatchesPerDocEvaluation("single gcd+delta encoded value range must match one doc", values, value, value);
+    }
+
     public virtual void TestSortedNumericRangeIntoBitSetDenseFixedCardinality()
     {
         DoTestSortedNumericRangeIntoBitSet(true, true);
@@ -700,6 +789,59 @@ public class TestSkipBlockRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
                 FixedBitSet actual = new FixedBitSet(numDocs);
                 ctx.Reader().GetSortedNumericDocValues("sn").RangeIntoBitSet(0, numDocs, 20, 40, actual, 0);
                 AssertEquals(expected, actual);
+            }
+        }
+    }
+
+    private static long[] RangeValues(int numDocs, Func<long, long> valueFunction)
+    {
+        long[] values = new long[numDocs];
+        for (int i = 0; i < numDocs; i++)
+        {
+            values[i] = valueFunction(i);
+        }
+
+        return values;
+    }
+
+    private void AssertRangeIntoBitSetMatchesPerDocEvaluation(string message, long[] values, long rangeMin, long rangeMax)
+    {
+        using (Lucene.Store.Directory dir = NewDirectory())
+        {
+            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetCodec(new Lucene104Codec());
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+            {
+                foreach (long value in values)
+                {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    doc.Add(NumericDocValuesField.IndexedField("val", value));
+                    w.AddDocument(doc);
+                }
+
+                w.ForceMerge(1);
+            }
+
+            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir))
+            {
+                LeafReaderContext ctx = reader.Leaves()[0];
+                FixedBitSet expected = new FixedBitSet(values.Length);
+                NumericDocValues slowDv = ctx.Reader().GetNumericDocValues("val");
+                for (int d = 0; d < values.Length; d++)
+                {
+                    if (slowDv.AdvanceExact(d))
+                    {
+                        long value = slowDv.LongValue();
+                        if (value >= rangeMin && value <= rangeMax)
+                        {
+                            expected.Set(d);
+                        }
+                    }
+                }
+
+                FixedBitSet actual = new FixedBitSet(values.Length);
+                NumericDocValues fastDv = ctx.Reader().GetNumericDocValues("val");
+                fastDv.RangeIntoBitSet(0, values.Length, rangeMin, rangeMax, actual, 0);
+                AssertEquals(message, expected, actual);
             }
         }
     }
