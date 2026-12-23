@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 using Lucene.Analysis;
 using Lucene.Analysis.Standard;
 using Lucene.Analysis.Tokenattributes;
+using Lucene.Codecs;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Search;
@@ -16,10 +17,11 @@ using Field = Lucene.Document.Field;
 
 // Uses an index the way a server does: many threads, operations that fail, readers reopened again and again, commits that must last.
 // Each check exists because it once failed. Takes about a minute and a half; exit code 1 when a check fails.
-// usage: dotnet run --project tools/port/writer-check -c Release -- [locks|readers|documents|rejected|cache|commits|failures|refused|clock|culture|disk]...
+// usage: dotnet run --project tools/port/writer-check -c Release -- [startup|locks|readers|documents|rejected|cache|commits|failures|refused|clock|culture|disk]...
+if (args is ["first-use", string codec, string postings, string docValues]) return FirstUse(codec, postings, docValues);
 string root = Directory.CreateTempSubdirectory("writer-check-").FullName;
 int failed = 0;
-(string Name, Action Run)[] checks = [("locks", Locks), ("readers", Readers), ("documents", Documents), ("rejected", Rejected), ("cache", Cache), ("commits", Commits), ("failures", Failures), ("refused", Refused), ("clock", Clock), ("culture", Culture), ("disk", Disk)];
+(string Name, Action Run)[] checks = [("startup", Startup), ("locks", Locks), ("readers", Readers), ("documents", Documents), ("rejected", Rejected), ("cache", Cache), ("commits", Commits), ("failures", Failures), ("refused", Refused), ("clock", Clock), ("culture", Culture), ("disk", Disk)];
 Console.WriteLine($"Lucene {typeof(IndexWriter).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion} on .NET {Environment.Version}");
 foreach (string unknown in args.Except(checks.Select(c => c.Name))) { Console.WriteLine($"unknown check: {unknown}"); return 2; }
 foreach ((string name, Action run) in checks) if (args.Length == 0 || args.Contains(name)) run();
@@ -32,6 +34,41 @@ void Report(string name, bool ok, string result, Errors? errors = null)
     if (!ok) failed++;
     Console.WriteLine($"{(ok ? "ok    " : "FAILED")} {name,-10} {result}");
     foreach ((string error, int count) in (errors ?? new()).OrderByDescending(e => e.Value).Take(4)) Console.WriteLine($"                    {count} x {error}");
+}
+
+// The first use of the codecs by many threads at once, as when a server opens all its indexes. Static constructors that wait for each other show only in a new process.
+void Startup()
+{
+    static string Any(ICollection<string> names) => names.ElementAt(Random.Shared.Next(names.Count));
+    Errors errors = new();
+    const int runs = 30;
+    for (int i = 0; i < runs; i++) errors.Catch(() =>
+    {
+        ProcessStartInfo start = new(Environment.ProcessPath!) { RedirectStandardOutput = true };
+        if (Path.GetFileNameWithoutExtension(start.FileName) == "dotnet") start.ArgumentList.Add(typeof(Errors).Assembly.Location);
+        foreach (string argument in new[] { "first-use", Any(Codec.AvailableCodecs()), Any(PostingsFormat.AvailablePostingsFormats()), Any(DocValuesFormat.AvailableDocValuesFormats()) }) start.ArgumentList.Add(argument);
+        using Process process = Process.Start(start)!;
+        Task<string> output = process.StandardOutput.ReadToEndAsync();
+        if (!process.WaitForExit(30_000)) { process.Kill(); throw new TimeoutException("a process that did not end"); }
+        if (process.ExitCode != 0) throw new InvalidOperationException(output.Result);
+    });
+    Report("startup", errors.Total == 0, $"{errors.Total} of {runs} processes failed when their threads used the codecs for the first time", errors);
+}
+
+static int FirstUse(string codec, string postings, string docValues)
+{
+    Action[] uses =
+    [
+        () => Codec.GetDefault(), () => Codec.ForName(codec), () => PostingsFormat.ForName(postings), () => DocValuesFormat.ForName(docValues),
+        () => Codec.AvailableCodecs(), () => PostingsFormat.AvailablePostingsFormats(), () => DocValuesFormat.AvailableDocValuesFormats(),
+        () => RuntimeHelpers.RunClassConstructor(typeof(IndexWriter).TypeHandle), () => RuntimeHelpers.RunClassConstructor(typeof(SegmentReader).TypeHandle),
+        () => { using ByteBuffersDirectory directory = new(); using IndexWriter writer = new(directory, Config()); Add(writer, "1"); writer.Commit(); Count(directory); },
+    ];
+    Errors errors = new();
+    using Barrier barrier = new(2 * uses.Length);
+    InThreads(2 * uses.Length, t => { barrier.SignalAndWait(); errors.Catch(uses[t % uses.Length]); });
+    foreach (string error in errors.Keys) Console.WriteLine(error);
+    return errors.Total;
 }
 
 // Locks of unrelated indexes, taken and released by many threads at once. All of them pass through one shared set.

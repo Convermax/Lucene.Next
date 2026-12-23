@@ -17,6 +17,8 @@
 		<Compile Remove="Index\TestIndexWriterOnJRECrash.cs" />
 		<Compile Remove="Util\TestJavaLoggingInfoStream.cs" />
 		<Compile Remove="Codecs\TestCodecLoadingDeadlock.cs" />
+		<!-- Starts a JVM. "writer-check startup" does the same with processes of its own. -->
+		<Compile Remove="Index\TestClassloadingDeadlock.cs" />
 	</ItemGroup>
 
   <ItemGroup>
@@ -41,6 +43,7 @@
 		<None Include="Index\TestIndexWriterOnJRECrash.cs" />
 		<None Include="Util\TestJavaLoggingInfoStream.cs" />
 		<None Include="Codecs\TestCodecLoadingDeadlock.cs" />
+		<None Include="Index\TestClassloadingDeadlock.cs" />
 	</ItemGroup>
 
 	<ItemGroup>
