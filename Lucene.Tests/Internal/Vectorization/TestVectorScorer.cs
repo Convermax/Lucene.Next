@@ -385,7 +385,7 @@ public class TestVectorScorer : LuceneTestCase
                     foreach (var sim in ListUtils.Of(COSINE, EUCLIDEAN, DOT_PRODUCT, MAXIMUM_INNER_PRODUCT))
                     {
                         var vectorValues = FloatVectorValues(1, 1, @in, sim);
-                        if (!(((int)vectorValues.GetEncoding()) == 4))
+                        if (!(vectorValues.GetEncoding().ByteSize() == 4))
                             throw new InvalidOperationException("vectorValues.GetEncoding().byteSize==4");
                         var supplier1 = DEFAULT_SCORER.GetRandomVectorScorerSupplier(sim, vectorValues);
                         var supplier2 = MEMSEG_SCORER.GetRandomVectorScorerSupplier(sim, vectorValues);
