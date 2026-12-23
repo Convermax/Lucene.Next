@@ -980,6 +980,127 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
+    /// <summary>
+    /// Verify {@link KnnVectorsReader#getVectorCount} matches opening vector values, without relying
+    /// on the metadata-only path alone. Indexes both dense fields (vector on every doc) and sparse
+    /// fields (vector on a small fraction of docs) in the same segment.
+    /// </summary>
+    public virtual void TestVectorCount()
+    {
+        int numDocs = AtLeast(200);
+        int numDenseFields = TestUtil.NextInt(Random(), 1, 3);
+        int numSparseFields = TestUtil.NextInt(Random(), 1, 3);
+        VectorSimilarityFunction[] denseSimilarityFunctions = new VectorSimilarityFunction[numDenseFields];
+        VectorEncoding[] denseVectorEncodings = new VectorEncoding[numDenseFields];
+        int[] denseDims = new int[numDenseFields];
+        for (int i = 0; i < numDenseFields; i++)
+        {
+            denseDims[i] = Random().NextInt(20) + 1;
+            if (denseDims[i] % 2 != 0)
+            {
+                denseDims[i]++;
+            }
+
+            denseSimilarityFunctions[i] = RandomSimilarity();
+            denseVectorEncodings[i] = RandomVectorEncoding();
+        }
+
+        VectorSimilarityFunction[] sparseSimilarityFunctions = new VectorSimilarityFunction[numSparseFields];
+        VectorEncoding[] sparseVectorEncodings = new VectorEncoding[numSparseFields];
+        int[] sparseDims = new int[numSparseFields];
+        for (int i = 0; i < numSparseFields; i++)
+        {
+            sparseDims[i] = Random().NextInt(20) + 1;
+            if (sparseDims[i] % 2 != 0)
+            {
+                sparseDims[i]++;
+            }
+
+            sparseSimilarityFunctions[i] = RandomSimilarity();
+            sparseVectorEncodings[i] = RandomVectorEncoding();
+        }
+
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig()))
+        {
+            for (int i = 0; i < numDocs; i++)
+            {
+                Lucene.Document.Document doc = new Lucene.Document.Document();
+                doc.Add(new NumericDocValuesField("sortkey", i));
+                for (int field = 0; field < numDenseFields; field++)
+                {
+                    AddRandomVectorField(doc, "dense" + field, denseVectorEncodings[field], denseDims[field], denseSimilarityFunctions[field]);
+                }
+
+                for (int field = 0; field < numSparseFields; field++)
+                {
+                    // ~1% of docs carry a vector, exercising the IndexedDISI sparse path
+                    if (Random().NextInt(100) == 17)
+                    {
+                        AddRandomVectorField(doc, "sparse" + field, sparseVectorEncodings[field], sparseDims[field], sparseSimilarityFunctions[field]);
+                    }
+                }
+
+                w.AddDocument(doc);
+            }
+
+            if (Random().NextBoolean())
+            {
+                w.ForceMerge(1);
+            }
+
+            using (IndexReader reader = w.GetReader())
+            {
+                Sort sort = new Sort(new SortField("sortkey", SortField.Type.INT));
+                foreach (LeafReaderContext ctx in reader.Leaves())
+                {
+                    CodecReader codecReader = (CodecReader)ctx.Reader();
+                    AssertVectorCountMatchesVectorValuesSize(codecReader);
+                    AssertVectorCountMatchesVectorValuesSize(SlowCodecReaderWrapper.Wrap(codecReader));
+                    AssertVectorCountMatchesVectorValuesSize(SortingCodecReader.Wrap(codecReader, sort));
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Non-vector fields must not be passed to {@link KnnVectorsReader#getVectorCount}.
+    /// </summary>
+    public virtual void TestGetVectorCountInvalidField()
+    {
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig()))
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            doc.Add(new StringField("text", "value", Field.Store.NO));
+            AddRandomVectorField(doc, "vector", RandomVectorEncoding(), AtLeast(2), RandomSimilarity());
+            w.AddDocument(doc);
+            using (IndexReader reader = w.GetReader())
+            {
+                LeafReader leafReader = reader.Leaves()[0].Reader();
+                FieldInfo textField = leafReader.GetFieldInfos().FieldInfo("text");
+                KnnVectorsReader vectorsReader = ((CodecReader)leafReader).GetVectorReader();
+                ExpectThrows<ArgumentException>(typeof(ArgumentException), () => vectorsReader.GetVectorCount(textField));
+            }
+        }
+    }
+
+    private void AddRandomVectorField(Lucene.Document.Document doc, string fieldName, VectorEncoding encoding, int dimension, VectorSimilarityFunction similarityFunction)
+    {
+        switch (encoding)
+        {
+            case BYTE:
+                doc.Add(new KnnByteVectorField(fieldName, RandomVector8(dimension), similarityFunction));
+                break;
+            case FLOAT16:
+                doc.Add(new KnnFloat16VectorField(fieldName, RandomNormalizedFloat16Vector(dimension), similarityFunction));
+                break;
+            case FLOAT32:
+                doc.Add(new KnnFloatVectorField(fieldName, RandomNormalizedVector(dimension), similarityFunction));
+                break;
+        }
+    }
+
     public virtual void TestFloatVectorScorerIteration()
     {
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
@@ -2614,12 +2735,61 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
     protected static int GetNumVectors(KnnVectorsReader reader, FieldInfo fieldInfo)
     {
-        return fieldInfo.GetVectorEncoding() switch
+        return reader.GetVectorCount(fieldInfo);
+    }
+
+    protected virtual void AssertVectorCountMatchesVectorValuesSize(LeafReader leafReader)
+    {
+        if (leafReader is CodecReader codecReader)
         {
-            BYTE => reader.GetByteVectorValues(fieldInfo.GetName()).Size(),
-            FLOAT32 => reader.GetFloatVectorValues(fieldInfo.GetName()).Size(),
-            FLOAT16 => reader.GetFloat16VectorValues(fieldInfo.GetName()).Size()
-        };
+            AssertVectorCountMatchesVectorValuesSize(codecReader);
+        }
+    }
+
+    protected virtual void AssertVectorCountMatchesVectorValuesSize(CodecReader codecReader)
+    {
+        KnnVectorsReader vectorsReader = codecReader.GetVectorReader();
+        foreach (FieldInfo fieldInfo in codecReader.GetFieldInfos())
+        {
+            if (fieldInfo.GetVectorDimension() <= 0)
+            {
+                continue;
+            }
+
+            int expected = CountVectorsFromValues(codecReader, fieldInfo);
+            AssertEquals("wrapper vector count for field=" + fieldInfo.name, expected, vectorsReader.GetVectorCount(fieldInfo));
+            AssertEquals("format vector count for field=" + fieldInfo.name, expected, vectorsReader.UnwrapReaderForField(fieldInfo.name).GetVectorCount(fieldInfo));
+        }
+    }
+
+    private static int CountVectorsFromValues(LeafReader leafReader, FieldInfo fieldInfo)
+    {
+        switch (fieldInfo.GetVectorEncoding())
+        {
+            case BYTE:
+                {
+                    ByteVectorValues values = leafReader.GetByteVectorValues(fieldInfo.name);
+                    return values != null ? values.Size() : 0;
+                }
+
+                break;
+            case FLOAT16:
+                {
+                    Float16VectorValues values = leafReader.GetFloat16VectorValues(fieldInfo.name);
+                    return values != null ? values.Size() : 0;
+                }
+
+                break;
+            case FLOAT32:
+                {
+                    FloatVectorValues values = leafReader.GetFloatVectorValues(fieldInfo.name);
+                    return values != null ? values.Size() : 0;
+                }
+
+                break;
+            default:
+                throw new InvalidOperationException();
+        }
     }
 
     internal static bool HasQuantized(KnnVectorsReader knnVectorsReader, FieldInfo fieldInfo)

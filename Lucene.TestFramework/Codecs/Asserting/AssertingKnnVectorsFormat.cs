@@ -276,6 +276,11 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
             return @delegate.GetOffHeapByteSize(fieldInfo);
         }
 
+        public override int GetVectorCount(FieldInfo fieldInfo)
+        {
+            return @delegate.GetVectorCount(fieldInfo);
+        }
+
         public override void Dispose()
         {
             @delegate.Dispose();

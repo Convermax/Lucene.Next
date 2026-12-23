@@ -370,6 +370,11 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, QuantizedVecto
         return KnnVectorsReader.MergeOffHeapByteSizeMaps(flat, graph);
     }
 
+    public override int GetVectorCount(FieldInfo fieldInfo)
+    {
+        return GetFieldEntryOrThrow(fieldInfo.name).size;
+    }
+
     public override void Dispose()
     {
         IOUtils.Dispose(flatVectorsReader, vectorIndex);

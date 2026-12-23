@@ -226,7 +226,31 @@ public sealed class SlowCodecReaderWrapper
             return vectorsReader.GetOffHeapByteSize(fieldInfo);
         }
 
+        public override int GetVectorCount(FieldInfo fieldInfo)
+        {
+            SegmentReader segmentReader = UnwrapSegmentReader(reader);
+            if (segmentReader != null)
+            {
+                var vectorsReader = segmentReader.GetVectorReader();
+                vectorsReader = vectorsReader.UnwrapReaderForField(fieldInfo.name);
+                return vectorsReader.GetVectorCount(fieldInfo);
+            }
+
+            return base.GetVectorCount(fieldInfo);
+        }
+
         internal static SegmentReader SegmentReader(LeafReader reader)
+        {
+            SegmentReader segmentReader = UnwrapSegmentReader(reader);
+            if (segmentReader == null)
+            {
+                throw new InvalidOperationException("unexpected reader [" + reader + "]");
+            }
+
+            return segmentReader;
+        }
+
+        internal static SegmentReader UnwrapSegmentReader(LeafReader reader)
         {
             if (reader is SegmentReader sr)
             {
@@ -234,14 +258,14 @@ public sealed class SlowCodecReaderWrapper
             }
             else if (reader is FilterLeafReader fReader)
             {
-                return SegmentReader(FilterLeafReader.Unwrap(fReader));
+                return UnwrapSegmentReader(FilterLeafReader.Unwrap(fReader));
             }
             else if (reader is FilterCodecReader codecfReader)
             {
-                return SegmentReader(FilterCodecReader.Unwrap(codecfReader));
+                return UnwrapSegmentReader(FilterCodecReader.Unwrap(codecfReader));
             }
 
-            throw new InvalidOperationException("unexpected reader [" + reader + "]");
+            return null;
         }
 
         public override void Dispose()

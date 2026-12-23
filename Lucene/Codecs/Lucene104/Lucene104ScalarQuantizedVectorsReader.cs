@@ -316,6 +316,20 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
         return KnnVectorsReader.MergeOffHeapByteSizeMaps(raw, quant);
     }
 
+    public override int GetVectorCount(FieldInfo fieldInfo)
+    {
+        Objects.RequireNonNull(fieldInfo);
+        FieldEntry fieldEntry = fields.GetValueOrDefault(fieldInfo.name);
+        if (fieldEntry == null)
+        {
+            if (!(fieldInfo.GetVectorEncoding() == VectorEncoding.BYTE))
+                throw new InvalidOperationException("fieldInfo.GetVectorEncoding()==VectorEncoding.BYTE");
+            return rawVectorsReader.GetVectorCount(fieldInfo);
+        }
+
+        return fieldEntry.size;
+    }
+
     public virtual float[] GetCentroid(string field)
     {
         FieldEntry fieldEntry = fields.GetValueOrDefault(field);

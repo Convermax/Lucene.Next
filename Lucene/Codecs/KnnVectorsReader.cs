@@ -168,6 +168,39 @@ public abstract class KnnVectorsReader : IDisposable
     }
 
     /// <summary>
+    /// Returns the number of indexed vectors for the given field in this segment.
+    ///
+    /// <p>This has the same meaning as {@code get*VectorValues(field).size()}: the number of vector
+    /// ordinals stored for {@code fieldInfo} in this segment.
+    ///
+    /// <p>Standard vector formats read this from segment metadata without opening vector values. The
+    /// default implementation opens vector values as a fallback; callers that need to avoid that I/O
+    /// should use a reader that overrides this method.
+    ///
+    /// <p>Opening vector values may read index data from storage and prefetch into memory, especially
+    /// for sparse fields. That cost is why this metadata-only path exists, analogous to how doc values
+    /// expose counts through {@link org.apache.lucene.index.DocValuesSkipper#docCount()} rather than
+    /// iterating values.
+    /// </summary>
+    /// <param name = "fieldInfo">the fieldInfo</param>
+    /// <returns>the number of indexed vectors for the field</returns>
+    /// <exception cref = "IllegalArgumentException">if the field is not vector-indexed in this segment</exception>
+    public virtual int GetVectorCount(FieldInfo fieldInfo)
+    {
+        if (fieldInfo.GetVectorDimension() <= 0)
+        {
+            throw new ArgumentException("field=\"" + fieldInfo.name + "\" not found");
+        }
+
+        return fieldInfo.GetVectorEncoding() switch
+        {
+            VectorEncoding.FLOAT32 => GetFloatVectorValues(fieldInfo.name).Size(),
+            VectorEncoding.BYTE => GetByteVectorValues(fieldInfo.name).Size(),
+            VectorEncoding.FLOAT16 => GetFloat16VectorValues(fieldInfo.name).Size()
+        };
+    }
+
+    /// <summary>
     /// Returns the desired size of off-heap memory for the given field. This size can be used to help
     /// determine the memory requirements for optimal search performance, which can be greatly affected
     /// by page faults when not enough memory is available.

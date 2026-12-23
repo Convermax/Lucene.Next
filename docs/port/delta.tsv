@@ -110,7 +110,7 @@ d2d369b6fba	2026-09-03	core	48	0	todo		Use LongHashSet for sparse ordinal sets i
 98c22ca3f31	2026-09-05	core	2	0	ported		Bump VectorizationProvider#DEFAULT_UPPER_JAVA_FEATURE_VERSION to 27 (#16624)
 0c99400e42a	2026-09-07	core,test-framework	0	65	ported		Randomize maxDocValuesOverlays in tests (GH#16644) (#16645)
 92d9f2c7faa	2026-09-08	core	4	0	ported		Lower default maxDocValuesOverlays from 16 to 8 (#16648)
-874ba4d39af	2026-09-08	codecs,core,test-framework	117	227	todo		Add KnnVectorsReader.getVectorCount to read vector counts from metadata (#16647)
+874ba4d39af	2026-09-08	codecs,core,test-framework	117	227	ported		Add KnnVectorsReader.getVectorCount to read vector counts from metadata (#16647)
 15563de10f3	2026-09-08	test-framework	0	6	todo		Fix flaky testGetVectorCountInvalidField for odd FLOAT32 dimensions
 8e3801b7655	2026-09-09	core	61	29	todo		Vectorize the uint4 nibble unpack via VectorUtilSupport (#16631)
 25c489a9bab	2026-09-10	core	167	304	todo		Implement Bits#applyMask in bulk for DenseLiveDocs and SparseLiveDocs (#16593)

@@ -307,6 +307,18 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
         return Map.Of<string, long>();
     }
 
+    public override int GetVectorCount(FieldInfo fieldInfo)
+    {
+        Objects.RequireNonNull(fieldInfo);
+        FieldEntry fieldEntry = fieldEntries.Get(fieldInfo.number);
+        if (fieldEntry == null)
+        {
+            throw new ArgumentException("field=\"" + fieldInfo.name + "\" not found");
+        }
+
+        return fieldEntry.Size();
+    }
+
     public override void Dispose()
     {
         dataIn.Dispose();

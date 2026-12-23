@@ -942,6 +942,21 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
             return map;
         }
 
+        public override int GetVectorCount(FieldInfo fieldInfo)
+        {
+            int count = 0;
+            for (int i = 0; i < readers.Length; i++)
+            {
+                FieldInfo subFieldInfo = codecReaders[i].GetFieldInfos().FieldInfo(fieldInfo.name);
+                if (subFieldInfo != null && subFieldInfo.GetVectorDimension() > 0)
+                {
+                    count += readers[i].GetVectorCount(subFieldInfo);
+                }
+            }
+
+            return count;
+        }
+
         internal class MergedFloatVectorValues : FloatVectorValues
         {
             internal readonly int dimension;

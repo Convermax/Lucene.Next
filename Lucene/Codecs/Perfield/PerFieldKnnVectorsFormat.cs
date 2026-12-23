@@ -360,6 +360,17 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
             return knnVectorsReader.GetOffHeapByteSize(fieldInfo);
         }
 
+        public override int GetVectorCount(FieldInfo fieldInfo)
+        {
+            KnnVectorsReader knnVectorsReader = fields.Get(fieldInfo.number);
+            if (knnVectorsReader == null)
+            {
+                throw new ArgumentException("field=\"" + fieldInfo.name + "\" not found");
+            }
+
+            return knnVectorsReader.GetVectorCount(fieldInfo);
+        }
+
         public override void Dispose()
         {
             IList<KnnVectorsReader> readers = new List<KnnVectorsReader>(fields.Size());

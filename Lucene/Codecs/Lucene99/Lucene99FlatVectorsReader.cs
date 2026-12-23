@@ -139,6 +139,11 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
         return Map.Of(Lucene99FlatVectorsFormat.VECTOR_DATA_EXTENSION, entry.vectorDataLength);
     }
 
+    public override int GetVectorCount(FieldInfo fieldInfo)
+    {
+        return GetFieldEntryOrThrow(fieldInfo.name).size;
+    }
+
     public override void CheckIntegrity(MergePolicy.OneMerge merge)
     {
         CodecUtil.ChecksumEntireFile(vectorData, merge);

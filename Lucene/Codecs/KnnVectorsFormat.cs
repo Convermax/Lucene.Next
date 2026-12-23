@@ -159,6 +159,11 @@ public abstract class KnnVectorsFormat : NamedSPILoader<KnnVectorsFormat>.NamedS
             return Map.Of<string, long>();
         }
 
+        public override int GetVectorCount(FieldInfo fieldInfo)
+        {
+            throw new NotSupportedException();
+        }
+
         public override void Dispose()
         {
         }
