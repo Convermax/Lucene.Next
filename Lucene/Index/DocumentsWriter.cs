@@ -456,7 +456,7 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
         return seqNo;
     }
 
-    internal long UpdateBatch(ColumnBatch columnBatch, DocumentsWriterDeleteQueue.Node<object> delNode)
+    internal long UpdateBatch(ColumnBatch columnBatch, DocumentsWriterDeleteQueue.INode delNode)
     {
         bool hasEvents = PreUpdate();
         DocumentsWriterPerThread dwpt = flushControl.ObtainAndLock();

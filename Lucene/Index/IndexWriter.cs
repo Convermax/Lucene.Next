@@ -1467,7 +1467,39 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         return UpdateBatch(null, columnBatch);
     }
 
-    private long UpdateBatch(DocumentsWriterDeleteQueue.Node<object> delNode, ColumnBatch columnBatch)
+    /// <summary>
+    /// Atomically deletes documents matching the provided term and adds a batch of documents in
+    /// column-oriented format.
+    /// 
+    /// <p>See {@link #addBatch(ColumnBatch)}.
+    /// </summary>
+    /// <param name = "delTerm">the term to identify the documents to be deleted, or null if no deletion should
+    ///     occur</param>
+    /// <param name = "columnBatch">the column-oriented batch of documents to add</param>
+    /// <returns>The <a href="#sequence_number">sequence number</a> for this operation</returns>
+    /// <exception cref = "IOException">if there is a low-level IO error</exception>
+    /// <remarks>@lucene.experimental</remarks>
+    public virtual long UpdateDocuments(Term delTerm, ColumnBatch columnBatch)
+    {
+        return UpdateBatch(delTerm == null ? null : DocumentsWriterDeleteQueue.NewNode(delTerm), columnBatch);
+    }
+
+    /// <summary>
+    /// Similar to {@link #updateDocuments(Term, ColumnBatch)}, but takes a query instead of a term to
+    /// identify the documents to be deleted.
+    /// </summary>
+    /// <param name = "delQuery">the query to identify the documents to be deleted, or null if no deletion
+    ///     should occur</param>
+    /// <param name = "columnBatch">the column-oriented batch of documents to add</param>
+    /// <returns>The <a href="#sequence_number">sequence number</a> for this operation</returns>
+    /// <exception cref = "IOException">if there is a low-level IO error</exception>
+    /// <remarks>@lucene.experimental</remarks>
+    public virtual long UpdateDocuments(Query delQuery, ColumnBatch columnBatch)
+    {
+        return UpdateBatch(delQuery == null ? null : DocumentsWriterDeleteQueue.NewNode(delQuery), columnBatch);
+    }
+
+    private long UpdateBatch(DocumentsWriterDeleteQueue.INode delNode, ColumnBatch columnBatch)
     {
         EnsureOpen();
         try

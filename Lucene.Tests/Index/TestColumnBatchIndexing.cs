@@ -1999,4 +1999,78 @@ public class TestColumnBatchIndexing : LuceneTestCase
 
         dir.Dispose();
     }
+
+    public virtual void TestUpdateDocumentsByTerm()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+        {
+            FieldType idType = new FieldType(StringField.TYPE_NOT_STORED);
+            idType.Freeze();
+            BytesRef[] ids12 = new BytesRef[] { NewBytesRef("1"), NewBytesRef("2") };
+            BytesRef[] ids3 = new BytesRef[] { NewBytesRef("3") };
+            // Add initial batch with string id field (indexed for TermQuery)
+            w.AddBatch(SimpleBatch(2, new ArrayBinaryColumn("id", idType, new int[] { 0, 1 }, ids12), new ArrayLongColumn("value", NumericDocValuesField.TYPE, new int[] { 0, 1 }, new long[] { 100, 200 })));
+            // Update documents where id="1": delete and add new batch
+            w.UpdateDocuments(new Term("id", "1"), SimpleBatch(1, new ArrayBinaryColumn("id", idType, new int[] { 0 }, ids3), new ArrayLongColumn("value", NumericDocValuesField.TYPE, new int[] { 0 }, new long[] { 300 })));
+            w.ForceMerge(1);
+            using (Lucene.Index.DirectoryReader r = DirectoryReader.Open(w))
+            {
+                IndexSearcher s = new IndexSearcher(r);
+                // Old doc with id="1" should be deleted
+                AssertEquals(0, s.Count(new TermQuery(new Term("id", "1"))));
+                // New doc with id="3" should exist
+                AssertEquals(1, s.Count(new TermQuery(new Term("id", "3"))));
+                // Doc with id="2" should still exist
+                AssertEquals(1, s.Count(new TermQuery(new Term("id", "2"))));
+                // Should have 2 live docs: value=200 and value=300
+                AssertEquals(2, r.NumDocs());
+                LeafReader leaf = GetOnlyLeafReader(r);
+                NumericDocValues valueDv = leaf.GetNumericDocValues("value");
+                AssertNotNull(valueDv);
+                List<long> values = new List<long>();
+                while (valueDv.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
+                {
+                    values.Add(valueDv.LongValue());
+                }
+
+                values.Sort();
+                AssertEquals(2, values.Count);
+                AssertEquals(200L, values[0]);
+                AssertEquals(300L, values[1]);
+            }
+        }
+
+        dir.Dispose();
+    }
+
+    public virtual void TestUpdateDocumentsByQuery()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+        {
+            FieldType idType = new FieldType(StringField.TYPE_NOT_STORED);
+            idType.Freeze();
+            BytesRef[] ids12 = new BytesRef[] { NewBytesRef("1"), NewBytesRef("2") };
+            BytesRef[] ids3 = new BytesRef[] { NewBytesRef("3") };
+            // Add initial batch with string id field (indexed for TermQuery)
+            w.AddBatch(SimpleBatch(2, new ArrayBinaryColumn("id", idType, new int[] { 0, 1 }, ids12), new ArrayLongColumn("value", NumericDocValuesField.TYPE, new int[] { 0, 1 }, new long[] { 100, 200 })));
+            // Update documents where id="2" using a Query: delete and add new batch
+            w.UpdateDocuments(new TermQuery(new Term("id", "2")), SimpleBatch(1, new ArrayBinaryColumn("id", idType, new int[] { 0 }, ids3), new ArrayLongColumn("value", NumericDocValuesField.TYPE, new int[] { 0 }, new long[] { 300 })));
+            w.ForceMerge(1);
+            using (Lucene.Index.DirectoryReader r = DirectoryReader.Open(w))
+            {
+                IndexSearcher s = new IndexSearcher(r);
+                // Old doc with id="2" should be deleted
+                AssertEquals(0, s.Count(new TermQuery(new Term("id", "2"))));
+                // New doc with id="3" should exist
+                AssertEquals(1, s.Count(new TermQuery(new Term("id", "3"))));
+                // Doc with id="1" should still exist
+                AssertEquals(1, s.Count(new TermQuery(new Term("id", "1"))));
+                AssertEquals(2, r.NumDocs());
+            }
+        }
+
+        dir.Dispose();
+    }
 }
