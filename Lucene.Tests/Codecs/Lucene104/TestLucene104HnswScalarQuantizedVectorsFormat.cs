@@ -41,13 +41,36 @@ public class TestLucene104HnswScalarQuantizedVectorsFormat : BaseKnnVectorsForma
 {
     private KnnVectorsFormat format;
     private ScalarEncoding encoding;
+    private ExecutorService mergeExec;
+
     [Before]
     public override void SetUp()
     {
         var encodingValues = Enum.GetValues<ScalarEncoding>();
         encoding = encodingValues[Random().NextInt(encodingValues.Length)];
-        format = new Lucene104HnswScalarQuantizedVectorsFormat(encoding, Lucene99HnswVectorsFormat.DEFAULT_MAX_CONN, Lucene99HnswVectorsFormat.DEFAULT_BEAM_WIDTH, 1, null);
+        // with 2 to 4 workers, merges of more than MergedRecordWriter.CHUNK_SIZE vectors quantize on
+        // several workers
+        int numMergeWorkers = 1;
+        if (Random().NextBoolean())
+        {
+            numMergeWorkers = 2 + Random().NextInt(3);
+            mergeExec = Executors.NewFixedThreadPool(numMergeWorkers, new NamedThreadFactory("merge-workers"));
+        }
+
+        format = new Lucene104HnswScalarQuantizedVectorsFormat(encoding, Lucene99HnswVectorsFormat.DEFAULT_MAX_CONN, Lucene99HnswVectorsFormat.DEFAULT_BEAM_WIDTH, numMergeWorkers, mergeExec);
         base.SetUp();
+    }
+
+    public override void TearDown()
+    {
+        if (mergeExec != null)
+        {
+            mergeExec.Shutdown();
+            AssertTrue(mergeExec.AwaitTermination(1, TimeUnit.MINUTES));
+            mergeExec = null;
+        }
+
+        base.TearDown();
     }
 
     protected override Codec GetCodec()

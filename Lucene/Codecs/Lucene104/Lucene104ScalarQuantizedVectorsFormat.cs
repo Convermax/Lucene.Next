@@ -5,6 +5,7 @@ using static Lucene.Util.Quantization.QuantizedByteVectorValues;
 using Lucene.Store;
 using Lucene.Util.Quantization;
 using static Lucene.Util.Quantization.OptimizedScalarQuantizer;
+using Lucene.Search;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -43,7 +44,7 @@ public class Lucene104ScalarQuantizedVectorsFormat : FlatVectorsFormat
     /// Writes the corrective terms that follow a quantized record. Index-side records and query-side
     /// records share this layout, so this is the one definition of it.
     /// </summary>
-    internal static void WriteCorrections(Lucene.Store.IndexOutput output, OptimizedScalarQuantizer.QuantizationResult corrections)
+    internal static void WriteCorrections(DataOutput output, OptimizedScalarQuantizer.QuantizationResult corrections)
     {
         output.WriteInt(FloatUtils.FloatToIntBits(corrections.lowerInterval));
         output.WriteInt(FloatUtils.FloatToIntBits(corrections.upperInterval));
@@ -55,7 +56,7 @@ public class Lucene104ScalarQuantizedVectorsFormat : FlatVectorsFormat
     /// Packs a quantized query-side record from {@code scratch} into {@code dest} and writes it with
     /// its corrections. The writer and the reader produce query-side records through this method.
     /// </summary>
-    internal static void WriteQueryRecord(Lucene.Store.IndexOutput @out, byte[] scratch, byte[] dest, QuantizationResult corrections)
+    internal static void WriteQueryRecord(DataOutput @out, byte[] scratch, byte[] dest, QuantizationResult corrections)
     {
         OptimizedScalarQuantizer.TransposeHalfByte(scratch, dest);
         @out.WriteBytes(dest, dest.Length);
@@ -65,6 +66,9 @@ public class Lucene104ScalarQuantizedVectorsFormat : FlatVectorsFormat
     private static readonly FlatVectorsFormat rawVectorFormat = new Lucene99FlatVectorsFormat(FlatVectorScorerUtil.GetLucene99FlatVectorsScorer());
     private static readonly Lucene104ScalarQuantizedVectorScorer scorer = new Lucene104ScalarQuantizedVectorScorer(FlatVectorScorerUtil.GetLucene99FlatVectorsScorer());
     private readonly ScalarEncoding encoding;
+    private readonly int numMergeWorkers;
+    private readonly TaskExecutor mergeExec;
+
     /// <summary>
     /// Creates a new instance with UNSIGNED_BYTE encoding.
     /// </summary>
@@ -75,14 +79,24 @@ public class Lucene104ScalarQuantizedVectorsFormat : FlatVectorsFormat
     /// <summary>
     /// Creates a new instance with the chosen quantization encoding.
     /// </summary>
-    public Lucene104ScalarQuantizedVectorsFormat(ScalarEncoding encoding) : base(NAME)
+    public Lucene104ScalarQuantizedVectorsFormat(ScalarEncoding encoding) : this(encoding, 1, null)
+    {
+    }
+
+    /// <summary>
+    /// Creates a new instance whose merges quantize vectors on {@code numMergeWorkers} tasks, run by
+    /// {@code mergeExec} or, if that is null, by the merge's intra-merge executor.
+    /// </summary>
+    internal Lucene104ScalarQuantizedVectorsFormat(ScalarEncoding encoding, int numMergeWorkers, TaskExecutor mergeExec) : base(NAME)
     {
         this.encoding = encoding;
+        this.numMergeWorkers = numMergeWorkers;
+        this.mergeExec = mergeExec;
     }
 
     public override FlatVectorsWriter FieldsWriter(SegmentWriteState state)
     {
-        return new Lucene104ScalarQuantizedVectorsWriter(state, encoding, rawVectorFormat.FieldsWriter(RescoreOnly(state)), scorer);
+        return new Lucene104ScalarQuantizedVectorsWriter(state, encoding, rawVectorFormat.FieldsWriter(RescoreOnly(state)), scorer, numMergeWorkers, mergeExec);
     }
 
     public override FlatVectorsReader FieldsReader(SegmentReadState state)

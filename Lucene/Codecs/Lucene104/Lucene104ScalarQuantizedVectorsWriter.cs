@@ -48,12 +48,28 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
     private readonly ScalarEncoding encoding;
     private readonly FlatVectorsWriter rawVectorDelegate;
     private readonly Lucene104ScalarQuantizedVectorScorer vectorScorer;
+    private readonly int numMergeWorkers;
+    private readonly TaskExecutor mergeExec;
     private bool finished;
     /// <summary>
-    /// Sole constructor
+    /// Creates a writer that quantizes merged vectors on the merging thread.
     /// </summary>
-    public Lucene104ScalarQuantizedVectorsWriter(SegmentWriteState state, ScalarEncoding encoding, FlatVectorsWriter rawVectorDelegate, Lucene104ScalarQuantizedVectorScorer vectorsScorer) : base(vectorsScorer)
+    public Lucene104ScalarQuantizedVectorsWriter(SegmentWriteState state, ScalarEncoding encoding, FlatVectorsWriter rawVectorDelegate, Lucene104ScalarQuantizedVectorScorer vectorsScorer) : this(state, encoding, rawVectorDelegate, vectorsScorer, 1, null)
     {
+    }
+
+    /// <summary>
+    /// Creates a writer that quantizes merged vectors on {@code numMergeWorkers} tasks, as the HNSW
+    /// graph merge does.
+    /// </summary>
+    /// <param name = "numMergeWorkers">tasks that quantize the vectors of a merged field; 1 quantizes them on
+    /// the merging thread</param>
+    /// <param name = "mergeExec">the executor for those tasks, or null to use the merge's {@link
+    /// MergeState#intraMergeTaskExecutor}</param>
+    internal Lucene104ScalarQuantizedVectorsWriter(SegmentWriteState state, ScalarEncoding encoding, FlatVectorsWriter rawVectorDelegate, Lucene104ScalarQuantizedVectorScorer vectorsScorer, int numMergeWorkers, TaskExecutor mergeExec) : base(vectorsScorer)
+    {
+        this.numMergeWorkers = numMergeWorkers;
+        this.mergeExec = mergeExec;
         this.vectorScorer = vectorsScorer;
         this.encoding = encoding;
         this.segmentWriteState = state;
@@ -215,28 +231,6 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         }
     }
 
-    /// <summary>
-    /// The merged float vectors of the field, as the quantizer sees them: inflated from fp16 if need
-    /// be, and normalized for COSINE.
-    /// </summary>
-    private FloatVectorValues MergedFloatVectorValues(FieldInfo fieldInfo, MergeState mergeState)
-    {
-        FloatVectorValues vectorValues = fieldInfo.GetVectorEncoding() == VectorEncoding.FLOAT16 ? new Float16AsFloatVectorValues(MergedVectorValues.MergeFloat16VectorValues(fieldInfo, mergeState)) : MergedVectorValues.MergeFloatVectorValues(fieldInfo, mergeState);
-        if (fieldInfo.GetVectorSimilarityFunction() == COSINE)
-        {
-            vectorValues = new NormalizedFloatVectorValues(vectorValues);
-        }
-
-        return vectorValues;
-    }
-
-    private QuantizedByteVectorValues MergedQuantizedVectorValues(FieldInfo fieldInfo, MergeState mergeState, float[] centroid)
-    {
-        OptimizedScalarQuantizer quantizer = new OptimizedScalarQuantizer(fieldInfo.GetVectorSimilarityFunction());
-
-        return new QuantizedFloatVectorValues(MergedFloatVectorValues(fieldInfo, mergeState), quantizer, encoding, centroid);
-    }
-
     public override void MergeOneFlatVectorField(FieldInfo fieldInfo, MergeState mergeState)
     {
         MergeOneFlatVectorField(fieldInfo, mergeState, _ => false);
@@ -262,8 +256,10 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
             return null;
         }
 
+        // the merge workers, resolved once for the centroid and the records
+        TaskExecutor executor = MergeExecutor(mergeState);
         float[] mergedCentroid = new float[fieldInfo.GetVectorDimension()];
-        int vectorCount = MergeAndRecalculateCentroids(mergeState, fieldInfo, mergedCentroid);
+        int vectorCount = MergeAndRecalculateCentroids(mergeState, fieldInfo, mergedCentroid, executor, numMergeWorkers);
         if (segmentWriteState.infoStream.IsEnabled(QUANTIZED_VECTOR_COMPONENT))
         {
             segmentWriteState.infoStream.Message(QUANTIZED_VECTOR_COMPONENT, "Vectors' count:" + vectorCount);
@@ -273,19 +269,8 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         // score graphs with them.
         bool prepareQueryData = encoding.IsAsymmetric() && fieldInfo.GetVectorEncoding().IsFloatingPoint() && needsMergeScorer(vectorCount);
         long vectorDataOffset = vectorData.AlignFilePointer(sizeof(float));
-        DocsWithFieldSet docsWithField;
-        MergeScorerData mergeScorerData = null;
-        if (prepareQueryData)
-        {
-            docsWithField = new DocsWithFieldSet();
-            mergeScorerData = WriteVectorAndQueryData(fieldInfo, mergeState, mergedCentroid, docsWithField);
-        }
-        else
-        {
-            QuantizedByteVectorValues quantizedVectorValues = MergedQuantizedVectorValues(fieldInfo, mergeState, mergedCentroid);
-            docsWithField = WriteVectorData(vectorData, quantizedVectorValues);
-        }
-
+        DocsWithFieldSet docsWithField = new DocsWithFieldSet();
+        MergeScorerData mergeScorerData = WriteVectorAndQueryData(fieldInfo, mergeState, mergedCentroid, vectorCount, executor, numMergeWorkers, prepareQueryData, docsWithField);
         try
         {
             long vectorDataLength = vectorData.GetFilePointer() - vectorDataOffset;
@@ -311,63 +296,53 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
     }
 
     /// <summary>
-    /// Writes merged index-side and query-side records in one pass. Index-side records go to the
-    /// quantized vector data file, while query-side records go to a temporary file owned by the
-    /// returned handle.
-    ///
-    /// <p>{@link OptimizedScalarQuantizer#multiScalarQuantize} centers each vector once and quantizes
-    /// it at both bit widths.
+    /// Writes merged index-side records and, if {@code withQueries}, query-side records, in one pass.
+    /// Index-side records go to the quantized vector data file, while query-side records go to a
+    /// temporary file owned by the returned handle. Without query-side records, returns null.
     /// </summary>
     /// <param name = "docsWithField">filled with the documents that were written</param>
-    private MergeScorerData WriteVectorAndQueryData(FieldInfo fieldInfo, MergeState mergeState, float[] centroid, DocsWithFieldSet docsWithField)
+    private MergeScorerData WriteVectorAndQueryData(FieldInfo fieldInfo, MergeState mergeState, float[] centroid, int vectorCount, TaskExecutor executor, int numWorkers, bool withQueries, DocsWithFieldSet docsWithField)
     {
-        if (!(encoding.IsAsymmetric()))
-            throw new InvalidOperationException("encoding.IsAsymmetric()");
+        IList<SourceIterator> sources = SourceSegments(fieldInfo, mergeState);
+        // one task per worker, but no more tasks than chunks of vectors
+        int numTasks = Math.Clamp(MathUtils.CeilDiv(vectorCount, MergedRecordWriter.CHUNK_SIZE), 1, numWorkers);
         OptimizedScalarQuantizer quantizer = new OptimizedScalarQuantizer(fieldInfo.GetVectorSimilarityFunction());
-        FloatVectorValues vectorValues = MergedFloatVectorValues(fieldInfo, mergeState);
-        int discretizedDims = encoding.GetDiscreteDimensions(vectorValues.Dimension());
-        byte[] indexQuantized = new byte[discretizedDims];
-        byte[] queryQuantized = new byte[discretizedDims];
-        byte[] indexPacked = encoding switch
+        bool indexIsSorted = mergeState.needsIndexSort;
+        int blockSize = Math.Clamp(vectorCount, 1, QUANTIZE_BLOCK_SIZE);
+        MergedRecordWriter records = new MergedRecordWriter(executor, numTasks, sources, indexIsSorted, quantizer, encoding, centroid, blockSize);
+        Lucene.Store.IndexOutput queryOut = null;
+        if (withQueries)
         {
-            UNSIGNED_BYTE or SEVEN_BIT => indexQuantized,
-            PACKED_NIBBLE or SINGLE_BIT_QUERY_NIBBLE or DIBIT_QUERY_NIBBLE => new byte[encoding.GetDocPackedLength(discretizedDims)]
-        };
-        byte[] queryPacked = new byte[encoding.GetQueryPackedLength(discretizedDims)];
-        byte[] bits = new byte[] { encoding.GetBits(), encoding.GetQueryBits() };
-        byte[][] destinations = new byte[][] { indexQuantized, queryQuantized };
-        string queryDataName = null;
+            queryOut = segmentWriteState.directory.CreateTempOutput(segmentWriteState.segmentInfo.name, "queries", QueryDataContext());
+        }
+
         try
         {
-            using (Lucene.Store.IndexOutput queryData = segmentWriteState.directory.CreateTempOutput(segmentWriteState.segmentInfo.name, "queries", QueryDataContext()))
+            using (Lucene.Store.IndexOutput queryData = queryOut)
             {
-                queryDataName = queryData.GetName();
-                KnnVectorValues.DocIndexIterator iterator = vectorValues.GetEnumerator();
-                for (int docV = iterator.NextDoc(); docV != NO_MORE_DOCS; docV = iterator.NextDoc())
+                records.Write(vectorData, queryData, docsWithField);
+                if (queryData != null)
                 {
-                    OptimizedScalarQuantizer.QuantizationResult[] corrections = quantizer.MultiScalarQuantize(vectorValues.VectorValue(iterator.Index()), destinations, bits, centroid);
-                    // the index side, packed as QuantizedFloatVectorValues packs it
-                    PackIndexRecord(encoding, indexQuantized, indexPacked);
-                    vectorData.WriteBytes(indexPacked, indexPacked.Length);
-                    WriteCorrections(vectorData, corrections[0]);
-                    WriteQueryRecord(queryData, queryQuantized, queryPacked, corrections[1]);
-                    docsWithField.Add(docV);
+                    CodecUtil.WriteFooter(queryData);
                 }
-
-                CodecUtil.WriteFooter(queryData);
             }
         }
         catch (Exception t)
         {
-            if (queryDataName != null)
+            if (queryOut != null)
             {
-                IOUtils.DeleteFilesSuppressingExceptions(t, segmentWriteState.directory, queryDataName);
+                IOUtils.DeleteFilesSuppressingExceptions(t, segmentWriteState.directory, queryOut.GetName());
             }
 
             throw;
         }
 
-        return new PreparedQueryData(segmentWriteState.directory, QueryDataContext(), fieldInfo, vectorScorer, queryDataName);
+        if (queryOut == null)
+        {
+            return null;
+        }
+
+        return new PreparedQueryData(segmentWriteState.directory, QueryDataContext(), fieldInfo, vectorScorer, queryOut.GetName());
     }
 
     /// <summary>
@@ -431,20 +406,359 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         }
     }
 
-    internal static DocsWithFieldSet WriteVectorData(Lucene.Store.IndexOutput output, QuantizedByteVectorValues quantizedByteVectorValues)
+    /// <summary>
+    /// Vectors in one block of merged records. Most of the memory this costs is the encoded records of
+    /// two blocks: 5.5 MB each at 1024 dimensions with 1-bit codes and 4-bit queries.
+    /// </summary>
+    internal static readonly int QUANTIZE_BLOCK_SIZE = 8192;
+
+    /// <summary>
+    /// The executor that computes the centroid and quantizes a merged field. As for the HNSW graph
+    /// merge, with more than one merge worker this is the format's executor if it has one and the
+    /// merge's own otherwise; with one worker, or without either executor, tasks run on the merging
+    /// thread.
+    /// </summary>
+    private TaskExecutor MergeExecutor(MergeState mergeState)
     {
-        DocsWithFieldSet docsWithField = new DocsWithFieldSet();
-        KnnVectorValues.DocIndexIterator iterator = quantizedByteVectorValues.GetEnumerator();
-        for (int docV = iterator.NextDoc(); docV != NO_MORE_DOCS; docV = iterator.NextDoc())
+        if (numMergeWorkers > 1)
         {
-            // write vector
-            byte[] binaryValue = quantizedByteVectorValues.VectorValue(iterator.Index());
-            output.WriteBytes(binaryValue, binaryValue.Length);
-            WriteCorrections(output, quantizedByteVectorValues.GetCorrectiveTerms(iterator.Index()));
-            docsWithField.Add(docV);
+            if (mergeExec != null)
+            {
+                return mergeExec;
+            }
+
+            if (mergeState.intraMergeTaskExecutor != null)
+            {
+                return new TaskExecutor(mergeState.intraMergeTaskExecutor);
+            }
         }
 
-        return docsWithField;
+        return new TaskExecutor(WrapperUtils.Create((Runnable r) => r()));
+    }
+
+    /// <summary>
+    /// The source segments of a merged field, each read as the quantizer reads it: inflated from fp16
+    /// and normalized for COSINE. Segments without vectors are skipped, as their values cannot be
+    /// copied.
+    /// </summary>
+    private static IList<SourceIterator> SourceSegments(FieldInfo fieldInfo, MergeState mergeState)
+    {
+        IList<SourceIterator> sources = new List<SourceIterator>();
+        for (int i = 0; i < mergeState.knnVectorsReaders.Length; i++)
+        {
+            KnnVectorsReader reader = mergeState.knnVectorsReaders[i];
+            if (reader == null || HasVectorValues(mergeState.fieldInfos[i], fieldInfo.name) == false)
+            {
+                continue;
+            }
+
+            FloatVectorValues values = FloatingPointVectorValues(reader, fieldInfo);
+            if (values == null || values.Size() == 0)
+            {
+                continue;
+            }
+
+            if (fieldInfo.GetVectorSimilarityFunction() == COSINE)
+            {
+                values = new NormalizedFloatVectorValues(values);
+            }
+
+            sources.Add(new SourceIterator(mergeState.docMaps[i], sources.Count, values));
+        }
+
+        return sources;
+    }
+
+    /// <summary>
+    /// A source segment of a merge: its vectors, walked in merged order by a {@link DocIDMerger}.
+    /// </summary>
+    internal sealed class SourceIterator : DocIDMerger<SourceIterator>.Sub
+    {
+        internal readonly int segment;
+        internal readonly FloatVectorValues values;
+        internal readonly KnnVectorValues.DocIndexIterator iterator;
+
+        internal SourceIterator(MergeState.DocMap docMap, int segment, FloatVectorValues values) : base(docMap)
+        {
+            this.segment = segment;
+            this.values = values;
+            this.iterator = values.GetEnumerator();
+        }
+
+        public override int NextDoc()
+        {
+            return iterator.NextDoc();
+        }
+    }
+
+    /// <summary>
+    /// Bytes of the corrective terms that follow each record.
+    /// </summary>
+    private static readonly int CORRECTIONS_LENGTH = 3 * sizeof(float) + sizeof(int);
+
+    /// <summary>
+    /// Writes the quantized records of a merged field in merged order, on one or more tasks. A {@link
+    /// DocIDMerger} over the source segments gives the merged order, and each task reads the source
+    /// segments through its own copies of their values.
+    ///
+    /// <p>For each block of up to {@code blockSize} merged documents:
+    ///
+    /// <ol>
+    ///   <li>the merging thread takes the next documents from the merger and notes the source segment
+    ///       and ordinal of each one's vector;
+    ///   <li>the tasks claim chunks of the block and encode them into the block's byte arrays (see
+    ///       {@link #parallelFor});
+    ///   <li>meanwhile the merging thread writes the previous block, with one call per file.
+    /// </ol>
+    ///
+    /// <p>So two blocks are in use, about 21 MB each at 4096 dimensions with 1-bit codes and 4-bit
+    /// queries. Each record goes to its fixed offset in its block, so the bytes do not depend on the
+    /// number of tasks. Writes stay on the merging thread, because {@code OneMergeProgress#pauseNanos}
+    /// expects the merge's rate limiter to pause that thread only.
+    /// </summary>
+    internal sealed class MergedRecordWriter
+    {
+        /// <summary>
+        /// Vectors that a task claims at a time within a block.
+        /// </summary>
+        internal static readonly int CHUNK_SIZE = 16;
+
+        private readonly TaskExecutor executor;
+        private readonly DocIDMerger<SourceIterator> merger;
+        // [task][segment]: each task reads the source segments through its own copies
+        private readonly FloatVectorValues[][] readers;
+        private readonly OptimizedScalarQuantizer quantizer;
+        private readonly ScalarEncoding encoding;
+        private readonly float[] centroid;
+        private readonly byte[] bits;
+        private readonly int blockSize;
+        private readonly int discreteDims;
+        private readonly int indexPackedLength;
+        private readonly int queryPackedLength;
+
+        /// <summary>
+        /// Reads {@code sources} on {@code numTasks} tasks of {@code executor}, in blocks of {@code
+        /// blockSize} vectors, and quantizes them around {@code centroid}. A single task runs on the
+        /// merging thread, so it reads the source values themselves instead of copies.
+        /// </summary>
+        internal MergedRecordWriter(TaskExecutor executor, int numTasks, IList<SourceIterator> sources, bool indexIsSorted, OptimizedScalarQuantizer quantizer, ScalarEncoding encoding, float[] centroid, int blockSize)
+        {
+            this.executor = executor;
+            this.merger = DocIDMerger<SourceIterator>.Of(sources, indexIsSorted);
+            this.readers = new FloatVectorValues[numTasks][];
+
+            for (int row = 0; row < this.readers.Length; row++)
+            {
+                this.readers[row] = new FloatVectorValues[sources.Count];
+            }
+
+            for (int t = 0; t < numTasks; t++)
+            {
+                for (int s = 0; s < sources.Count; s++)
+                {
+                    FloatVectorValues values = sources[s].values;
+                    readers[t][s] = numTasks == 1 ? values : values.Copy();
+                }
+            }
+
+            this.quantizer = quantizer;
+            this.encoding = encoding;
+            this.centroid = centroid;
+            this.bits = new byte[] { encoding.GetBits(), encoding.GetQueryBits() };
+            this.blockSize = blockSize;
+            this.discreteDims = encoding.GetDiscreteDimensions(centroid.Length);
+            this.indexPackedLength = encoding switch
+            {
+                UNSIGNED_BYTE or SEVEN_BIT => discreteDims,
+                PACKED_NIBBLE or SINGLE_BIT_QUERY_NIBBLE or DIBIT_QUERY_NIBBLE => encoding.GetDocPackedLength(discreteDims)
+            };
+            this.queryPackedLength = encoding.GetQueryPackedLength(discreteDims);
+        }
+
+        /// <summary>
+        /// Writes the index-side records to {@code vectorData} and, if {@code queryData} is not null,
+        /// the query-side records to it, and adds the merged documents to {@code docsWithField}.
+        /// </summary>
+        internal void Write(Lucene.Store.IndexOutput vectorData, Lucene.Store.IndexOutput queryData, DocsWithFieldSet docsWithField)
+        {
+            int indexLength = indexPackedLength + CORRECTIONS_LENGTH;
+            int queryLength = 0;
+            if (queryData != null)
+            {
+                queryLength = queryPackedLength + CORRECTIONS_LENGTH;
+            }
+
+            Block encodingBlock = new Block(blockSize, indexLength, queryLength);
+            Block writtenBlock = new Block(blockSize, indexLength, queryLength); // empty at first
+            bool more;
+            do
+            {
+                CollectNextDocs(encodingBlock);
+                // a short block means the merger is exhausted; it must not be called again
+                more = encodingBlock.count == blockSize;
+                // effectively final copies for the lambdas
+                Block toEncode = encodingBlock;
+                Block toWrite = writtenBlock;
+                IORangeConsumer encode = (task, from, to) => EncodeVectorAndQueryData(toEncode, readers[task], from, to);
+                IORunnable writePrevious = () => WriteBlock(toWrite, vectorData, queryData, docsWithField);
+                ParallelFor(executor, readers.Length, toEncode.count, CHUNK_SIZE, encode, writePrevious);
+                encodingBlock = toWrite;
+                writtenBlock = toEncode;
+            }
+            while (more);
+            WriteBlock(writtenBlock, vectorData, queryData, docsWithField);
+        }
+
+        /// <summary>
+        /// Quantizes vectors {@code from} to {@code to} of {@code block}, read through {@code segments},
+        /// and writes their records at their final offsets in the block.
+        /// </summary>
+        private void EncodeVectorAndQueryData(Block block, FloatVectorValues[] segments, int from, int to)
+        {
+            // scratch for this range: a few KB, small next to reading and quantizing its vectors
+            float[] vector = new float[centroid.Length];
+            byte[] indexQuantized = new byte[discreteDims];
+            byte[] indexPacked = indexQuantized;
+            if (indexPackedLength != discreteDims)
+            {
+                indexPacked = new byte[indexPackedLength];
+            }
+
+            byte[] queryQuantized = new byte[discreteDims];
+            byte[] queryPacked = new byte[queryPackedLength];
+            byte[][] destinations = new byte[][] { indexQuantized, queryQuantized };
+            DataOutput index = new ByteArrayDataOutput(block.indexRecords, from * block.indexLength, (to - from) * block.indexLength);
+            DataOutput query = null;
+            if (block.queryLength > 0)
+            {
+                query = new ByteArrayDataOutput(block.queryRecords, from * block.queryLength, (to - from) * block.queryLength);
+            }
+
+            for (int i = from; i < to; i++)
+            {
+                // a copy, because the quantizer centers its input in place
+                float[] source = segments[block.segments[i]].VectorValue(block.ords[i]);
+                Array.Copy(source, 0, vector, 0, vector.Length);
+                OptimizedScalarQuantizer.QuantizationResult indexCorrections;
+                if (query == null)
+                {
+                    indexCorrections = quantizer.ScalarQuantize(vector, indexQuantized, encoding.GetBits(), centroid);
+                }
+                else
+                {
+                    // centers the vector once and quantizes it at both bit widths: index side, then query
+                    OptimizedScalarQuantizer.QuantizationResult[] corrections = quantizer.MultiScalarQuantize(vector, destinations, bits, centroid);
+                    indexCorrections = corrections[0];
+                    WriteQueryRecord(query, queryQuantized, queryPacked, corrections[1]);
+                }
+
+                PackIndexRecord(encoding, indexQuantized, indexPacked);
+                index.WriteBytes(indexPacked, indexPacked.Length);
+                WriteCorrections(index, indexCorrections);
+            }
+        }
+
+        private void CollectNextDocs(Block block)
+        {
+            int count = 0;
+            for (SourceIterator sub; count < blockSize && (sub = merger.Next()) != null; count++)
+            {
+                block.docs[count] = sub.mappedDocID;
+                block.segments[count] = sub.segment;
+                block.ords[count] = sub.iterator.Index();
+            }
+
+            block.count = count;
+        }
+
+        private void WriteBlock(Block block, Lucene.Store.IndexOutput vectorData, Lucene.Store.IndexOutput queryData, DocsWithFieldSet docsWithField)
+        {
+            vectorData.WriteBytes(block.indexRecords, block.count * block.indexLength);
+            if (queryData != null)
+            {
+                queryData.WriteBytes(block.queryRecords, block.count * block.queryLength);
+            }
+
+            for (int i = 0; i < block.count; i++)
+            {
+                docsWithField.Add(block.docs[i]);
+            }
+        }
+    }
+
+    /// <summary>
+    /// One block of merged vectors: for each, its merged doc, source segment and ordinal in it.
+    /// </summary>
+    internal sealed class Block
+    {
+        internal readonly int[] docs;
+        internal readonly int[] segments;
+        internal readonly int[] ords;
+        // the encoded records; queryLength is 0 without query-side records
+        internal readonly int indexLength;
+        internal readonly int queryLength;
+        internal readonly byte[] indexRecords;
+        internal readonly byte[] queryRecords;
+        internal int count;
+
+        internal Block(int size, int indexLength, int queryLength)
+        {
+            this.indexLength = indexLength;
+            this.queryLength = queryLength;
+            docs = new int[size];
+            segments = new int[size];
+            ords = new int[size];
+            indexRecords = new byte[size * indexLength];
+            queryRecords = new byte[size * queryLength];
+        }
+    }
+
+    /// <summary>
+    /// Like {@code IOConsumer}, for items {@code from} to {@code to} processed by task {@code task}.
+    /// </summary>
+    internal delegate void IORangeConsumer(int task, int from, int to);
+
+    /// <summary>
+    /// A parallel for-loop: runs {@code body} over items 0 to {@code count} on up to {@code numTasks}
+    /// tasks of {@code executor}. Each task claims the next {@code chunkSize} items until none are
+    /// left, so a slow task does not hold up the others. Task {@code t} always calls {@code body} with
+    /// {@code task == t}, so a body can keep state per task.
+    ///
+    /// <p>If {@code onMergingThread} is not null, it runs once on the calling thread while the tasks
+    /// run: the task that runs on the calling thread runs it first ({@link TaskExecutor#invokeAll}
+    /// always runs at least one task on the calling thread), and if none did, it runs after them.
+    /// </summary>
+    internal static void ParallelFor(TaskExecutor executor, int numTasks, int count, int chunkSize, IORangeConsumer body, IORunnable onMergingThread)
+    {
+        Thread callingThread = Thread.CurrentThread;
+        AtomicBoolean hookDone = new AtomicBoolean(onMergingThread == null);
+        AtomicInt32 nextChunk = new AtomicInt32();
+        int tasksToRun = Math.Clamp(MathUtils.CeilDiv(count, chunkSize), 1, numTasks);
+        IList<Callable<DummyVoid>> tasks = new List<Callable<DummyVoid>>(tasksToRun);
+        for (int t = 0; t < tasksToRun; t++)
+        {
+            int task = t;
+            tasks.Add(() =>
+            {
+                if (Thread.CurrentThread == callingThread && hookDone.CompareAndSet(false, true))
+                {
+                    onMergingThread();
+                }
+
+                for (int from = nextChunk.GetAndAdd(chunkSize); from < count; from = nextChunk.GetAndAdd(chunkSize))
+                {
+                    body(task, from, Math.Min(count, from + chunkSize));
+                }
+
+                return null;
+            });
+        }
+
+        executor.InvokeAll(tasks);
+        if (hookDone.CompareAndSet(false, true))
+        {
+            onMergingThread();
+        }
     }
 
     /// <summary>
@@ -452,7 +766,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
     /// ScalarEncoding#UNSIGNED_BYTE} and {@link ScalarEncoding#SEVEN_BIT} write the quantized bytes as
     /// they are, so for them this is a copy, and callers that pass the same array for both save it.
     /// </summary>
-    private static void PackIndexRecord(ScalarEncoding encoding, byte[] scratch, byte[] dest)
+    internal static void PackIndexRecord(ScalarEncoding encoding, byte[] scratch, byte[] dest)
     {
         switch (encoding)
         {
@@ -515,7 +829,12 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         }
     }
 
-    internal static int MergeAndRecalculateCentroids(MergeState mergeState, FieldInfo fieldInfo, float[] mergedCentroid)
+    /// <summary>
+    /// Computes the centroid of the merged vectors into {@code mergedCentroid} and returns their
+    /// count. Recomputing it reads every vector, on up to {@code workers} tasks of {@code executor};
+    /// with one worker, pass an executor that runs tasks on the calling thread.
+    /// </summary>
+    internal static int MergeAndRecalculateCentroids(MergeState mergeState, FieldInfo fieldInfo, float[] mergedCentroid, TaskExecutor executor, int workers)
     {
         bool recalculate = false;
         int totalVectorCount = 0;
@@ -562,7 +881,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         }
         else if (recalculate)
         {
-            return CalculateCentroid(mergeState, fieldInfo, mergedCentroid);
+            return CalculateCentroid(mergeState, fieldInfo, mergedCentroid, executor, workers);
         }
         else
         {
@@ -580,12 +899,19 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         }
     }
 
-    internal static int CalculateCentroid(MergeState mergeState, FieldInfo fieldInfo, float[] centroid)
+    /// <summary>
+    /// Live vectors that one task sums when a merge recomputes the centroid. Fixed, so that the
+    /// centroid does not depend on the number of workers.
+    /// </summary>
+    internal static readonly int CENTROID_CHUNK_SIZE = 1024;
+
+    internal static int CalculateCentroid(MergeState mergeState, FieldInfo fieldInfo, float[] centroid, TaskExecutor executor, int workers)
     {
         if (!(fieldInfo.GetVectorEncoding().IsFloatingPoint()))
             throw new InvalidOperationException("fieldInfo.GetVectorEncoding().IsFloatingPoint()");
         // clear out the centroid
         DummyArrays.Fill(centroid, 0);
+        double[] sums = new double[centroid.Length];
         int count = 0;
         for (int i = 0; i < mergeState.knnVectorsReaders.Length; i++)
         {
@@ -595,7 +921,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
                 continue;
             }
 
-            count += AccumulateCentroid(knnVectorsReader, fieldInfo, mergeState.liveDocs[i], centroid);
+            count += AccumulateCentroid(knnVectorsReader, fieldInfo, mergeState.liveDocs[i], sums, executor, workers);
         }
 
         if (count == 0)
@@ -605,7 +931,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
 
         for (int i = 0; i < centroid.Length; i++)
         {
-            centroid[i] /= count;
+            centroid[i] = (float)(sums[i] / count);
         }
 
         if (fieldInfo.GetVectorSimilarityFunction() == COSINE)
@@ -616,7 +942,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         return count;
     }
 
-    private static int AccumulateCentroid(KnnVectorsReader reader, FieldInfo fieldInfo, Bits liveDocs, float[] centroid)
+    private static int AccumulateCentroid(KnnVectorsReader reader, FieldInfo fieldInfo, Bits liveDocs, double[] sums, TaskExecutor executor, int workers)
     {
         FloatVectorValues vectorValues = FloatingPointVectorValues(reader, fieldInfo);
         if (vectorValues == null)
@@ -624,20 +950,89 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
             return 0;
         }
 
-        int count = 0;
-        KnnVectorValues.DocIndexIterator iterator = vectorValues.GetEnumerator();
-        for (int doc = iterator.NextDoc(); doc != NO_MORE_DOCS; doc = iterator.NextDoc())
+        return SumVectors(vectorValues, liveDocs, sums, executor, workers);
+    }
+
+    /// <summary>
+    /// Adds the live vectors of {@code values} to {@code sums} and returns how many there are. The
+    /// merging thread collects the ordinals of up to {@code numWorkers} chunks of {@link
+    /// #CENTROID_CHUNK_SIZE} live vectors at a time, the tasks each sum one chunk in doubles (see
+    /// {@link #parallelFor}), and the merging thread adds the chunk sums in chunk order. So the result
+    /// does not depend on the number of workers.
+    /// </summary>
+    internal static int SumVectors(FloatVectorValues values, Bits liveDocs, double[] sums, TaskExecutor executor, int numWorkers)
+    {
+        int numTasks = Math.Clamp(MathUtils.CeilDiv(values.Size(), CENTROID_CHUNK_SIZE), 1, numWorkers);
+        // each task reads through its own copy; a single task runs on the merging thread
+        FloatVectorValues[] readers = new FloatVectorValues[numTasks];
+        for (int t = 0; t < numTasks; t++)
         {
-            if (liveDocs != null && liveDocs.Get(doc) == false)
+            readers[t] = numTasks == 1 ? values : values.Copy();
+        }
+
+        int[] ords = new int[numTasks * CENTROID_CHUNK_SIZE];
+        double[][] chunkSums = new double[numTasks][];
+
+        for (int row1 = 0; row1 < chunkSums.Length; row1++)
+        {
+            chunkSums[row1] = new double[sums.Length];
+        }
+
+        KnnVectorValues.DocIndexIterator iterator = values.GetEnumerator();
+
+        int count = 0;
+        int live;
+        do
+        {
+            live = NextLiveOrds(iterator, liveDocs, ords);
+            IORangeConsumer sumChunk = (task, from, to) =>
             {
-                continue;
+                if (!(from % CENTROID_CHUNK_SIZE == 0 && to - from <= CENTROID_CHUNK_SIZE))
+                    throw new InvalidOperationException("from%CENTROID_CHUNK_SIZE==0&&to-from<=CENTROID_CHUNK_SIZE");
+                double[] chunkSum = chunkSums[from / CENTROID_CHUNK_SIZE];
+                DummyArrays.Fill(chunkSum, 0);
+                for (int i = from; i < to; i++)
+                {
+                    float[] vector = readers[task].VectorValue(ords[i]);
+                    for (int d = 0; d < vector.Length; d++)
+                    {
+                        chunkSum[d] += vector[d];
+                    }
+                }
+            };
+            ParallelFor(executor, numTasks, live, CENTROID_CHUNK_SIZE, sumChunk, null);
+            for (int c = 0; c < MathUtils.CeilDiv(live, CENTROID_CHUNK_SIZE); c++)
+            {
+                for (int d = 0; d < sums.Length; d++)
+                {
+                    sums[d] += chunkSums[c][d];
+                }
             }
 
-            count++;
-            float[] vector = vectorValues.VectorValue(iterator.Index());
-            for (int j = 0; j < vector.Length; j++)
+            count += live;
+        }
+        while (live == ords.Length);
+        return count;
+    }
+
+    /// <summary>
+    /// Fills {@code ords} with the ordinals of the next live vectors of {@code iterator}, and returns
+    /// how many it found; fewer than {@code ords.length} means the iterator is exhausted.
+    /// </summary>
+    private static int NextLiveOrds(KnnVectorValues.DocIndexIterator iterator, Bits liveDocs, int[] ords)
+    {
+        int count = 0;
+        while (count < ords.Length)
+        {
+            int doc = iterator.NextDoc();
+            if (doc == NO_MORE_DOCS)
             {
-                centroid[j] += vector[j];
+                break;
+            }
+
+            if (liveDocs == null || liveDocs.Get(doc))
+            {
+                ords[count++] = iterator.Index();
             }
         }
 
@@ -921,115 +1316,6 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         public override long QuantizationOverheadBytesUsed()
         {
             return base.QuantizationOverheadBytesUsed() + RamUsageEstimator.SizeOf(inflated);
-        }
-    }
-
-    internal class QuantizedFloatVectorValues : QuantizedByteVectorValues
-    {
-        private OptimizedScalarQuantizer.QuantizationResult corrections;
-        private readonly byte[] quantized;
-        private readonly byte[] packed;
-        private readonly float[] centroid;
-        private readonly float centroidDP;
-        private readonly FloatVectorValues values;
-        private readonly OptimizedScalarQuantizer quantizer;
-        private readonly ScalarEncoding encoding;
-        private int lastOrd = -1;
-        internal QuantizedFloatVectorValues(FloatVectorValues @delegate, OptimizedScalarQuantizer quantizer, ScalarEncoding encoding, float[] centroid)
-        {
-            this.values = @delegate;
-            this.quantizer = quantizer;
-            this.encoding = encoding;
-            this.quantized = new byte[encoding.GetDiscreteDimensions(@delegate.Dimension())];
-            this.packed = encoding switch
-            {
-                UNSIGNED_BYTE or SEVEN_BIT => this.quantized,
-                PACKED_NIBBLE or SINGLE_BIT_QUERY_NIBBLE or DIBIT_QUERY_NIBBLE => new byte[encoding.GetDocPackedLength(quantized.Length)]
-            };
-            this.centroid = centroid;
-            this.centroidDP = VectorUtil.DotProduct(centroid, centroid);
-        }
-
-        public override OptimizedScalarQuantizer.QuantizationResult GetCorrectiveTerms(int ord)
-        {
-            if (ord != lastOrd)
-            {
-                throw new InvalidOperationException("attempt to retrieve corrective terms for different ord " + ord + " than the quantization was done for: " + lastOrd);
-            }
-
-            return corrections;
-        }
-
-        public override byte[] VectorValue(int ord)
-        {
-            if (ord != lastOrd)
-            {
-                Quantize(ord);
-                lastOrd = ord;
-            }
-
-            return packed;
-        }
-
-        public override int Dimension()
-        {
-            return values.Dimension();
-        }
-
-        public override OptimizedScalarQuantizer GetQuantizer()
-        {
-            throw new NotSupportedException();
-        }
-
-        public override ScalarEncoding GetScalarEncoding()
-        {
-            return encoding;
-        }
-
-        public override float[] GetCentroid()
-        {
-            return centroid;
-        }
-
-        public override float GetCentroidDP()
-        {
-            return centroidDP;
-        }
-
-        public override int Size()
-        {
-            return values.Size();
-        }
-
-        public override VectorScorer Scorer(float[] target)
-        {
-            throw new NotSupportedException();
-        }
-
-        public override VectorScorer Scorer(short[] target)
-        {
-            throw new NotSupportedException();
-        }
-
-        public override QuantizedByteVectorValues Copy()
-        {
-            return new QuantizedFloatVectorValues(values.Copy(), quantizer, encoding, centroid);
-        }
-
-        private void Quantize(int ord)
-        {
-            corrections = quantizer.ScalarQuantize(values.VectorValue(ord), quantized, encoding.GetBits(), centroid);
-            PackIndexRecord(encoding, quantized, packed);
-        }
-
-        public override DocIndexIterator GetEnumerator()
-        {
-            return values.GetEnumerator();
-        }
-
-        public override int OrdToDoc(int ord)
-        {
-            return values.OrdToDoc(ord);
         }
     }
 
