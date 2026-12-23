@@ -202,7 +202,7 @@ c50bc9523db	2026-10-26	core	474	358	ported		Speed up concurrent HNSW merges by j
 f4cc6ac2097	2026-10-26	queries	56	28	ported		Throw TooManyClauses on intervals over-expansion (#16899)
 a9779ef3c19	2026-10-26	core	595	288	ported		Add bulk vector path to columnar addBatch (#16734)
 ffa9d816eeb	2026-10-26	core	28	273	todo		Skip index-sort range shortcuts on segments with blocks and multi-valued fields (#16893)
-f7bcc0abd81	2026-10-27	core	165	0	todo		Cleanup: Remove DirectPackedReader and DirectPacked64SingleBlockReader classes (#16873)
+f7bcc0abd81	2026-10-27	core	165	0	ported		Cleanup: Remove DirectPackedReader and DirectPacked64SingleBlockReader classes (#16873)
 20ced71c1e6	2026-10-27	core	8	0	todo		Support SIMD Faiss library variants with runtime fallback (#15287) (#16723)
 c5ab3e57b9b	2026-10-28	analysis/common,core,misc	18	28	todo		Change some more AssertionErrors to proper Exceptions (#16919)
 f85446cb1af	2026-10-28	core	7	26	todo		Address RescoreTopNQuery bug when inner query produces no results (#16926)
