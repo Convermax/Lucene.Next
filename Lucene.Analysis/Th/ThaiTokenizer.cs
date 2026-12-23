@@ -42,6 +42,10 @@ public class ThaiTokenizer : SegmentingTokenizerBase
     /// used for breaking the text into sentences
     /// </summary>
     private static readonly BreakIterator sentenceProto = BreakIterator.GetSentenceInstance(Locale.ROOT);
+    /// <summary>
+    /// Default buffer size in characters for Thai sentence segmentation
+    /// </summary>
+    public static readonly int DEFAULT_BUFFER_SIZE = BUFFERMAX;
     private readonly BreakIterator wordBreaker;
     private readonly CharArrayIterator wrapper = CharArrayIterator.NewWordInstance();
     private readonly CharArraySet userDictionary;
@@ -67,6 +71,23 @@ public class ThaiTokenizer : SegmentingTokenizerBase
     }
 
     /// <summary>
+    /// Creates a new ThaiTokenizer with a custom buffer size.
+    /// </summary>
+    /// <param name="bufferSize">internal buffer size in characters</param>
+    public ThaiTokenizer(int bufferSize) : this(DEFAULT_TOKEN_ATTRIBUTE_FACTORY, null, bufferSize)
+    {
+    }
+
+    /// <summary>
+    /// Creates a new ThaiTokenizer with a user dictionary and custom buffer size.
+    /// </summary>
+    /// <param name="userDictionary">custom dictionary of words, or null for default dictionary only</param>
+    /// <param name="bufferSize">internal buffer size in characters</param>
+    public ThaiTokenizer(CharArraySet userDictionary, int bufferSize) : this(DEFAULT_TOKEN_ATTRIBUTE_FACTORY, userDictionary, bufferSize)
+    {
+    }
+
+    /// <summary>
     /// Creates a new ThaiTokenizer, supplying the AttributeFactory
     /// </summary>
     public ThaiTokenizer(AttributeFactory factory) : this(factory, null)
@@ -78,7 +99,17 @@ public class ThaiTokenizer : SegmentingTokenizerBase
     /// </summary>
     /// <param name="factory">AttributeFactory to use</param>
     /// <param name="userDictionary">custom dictionary of words, or null for default dictionary only</param>
-    public ThaiTokenizer(AttributeFactory factory, CharArraySet userDictionary) : base(factory, (BreakIterator)(sentenceProto.Clone()))
+    public ThaiTokenizer(AttributeFactory factory, CharArraySet userDictionary) : this(factory, userDictionary, BUFFERMAX)
+    {
+    }
+
+    /// <summary>
+    /// Creates a new ThaiTokenizer, supplying the AttributeFactory, user dictionary, and buffer size.
+    /// </summary>
+    /// <param name="factory">AttributeFactory to use</param>
+    /// <param name="userDictionary">custom dictionary of words, or null for default dictionary only</param>
+    /// <param name="bufferSize">internal buffer size in characters</param>
+    public ThaiTokenizer(AttributeFactory factory, CharArraySet userDictionary, int bufferSize) : base(factory, (BreakIterator)(sentenceProto.Clone()), bufferSize)
     {
         termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
@@ -107,6 +138,11 @@ public class ThaiTokenizer : SegmentingTokenizerBase
             this.minDictWordLen = 0;
             this.maxDictWordLen = 0;
         }
+    }
+
+    protected override bool IsSafeEnd(char ch)
+    {
+        return base.IsSafeEnd(ch) || Character.IsWhiteSpace(ch);
     }
 
     protected override void SetNextSentence(int sentenceStart, int sentenceEnd)

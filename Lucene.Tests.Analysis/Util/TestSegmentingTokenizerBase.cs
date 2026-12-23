@@ -147,6 +147,24 @@ public class TestSegmentingTokenizerBase : BaseTokenStreamTestCase
         CheckRandomData(Random(), sentenceAndWord, 200 * RANDOM_MULTIPLIER);
     }
 
+    /// <summary>
+    /// Test customizable buffer size with tiny buffer
+    /// </summary>
+    public virtual void TestCustomBufferSize()
+    {
+        Analyzer a = new AnonymousAnalyzer2();
+        AssertAnalyzesTo(a, "Sentence one.\nSentence two.", new string[] { "Sentence one.\n", "Sentence two." });
+        a.Dispose();
+    }
+
+    private sealed class AnonymousAnalyzer2 : Analyzer
+    {
+        public override TokenStreamComponents CreateComponents(string fieldName)
+        {
+            return new TokenStreamComponents(new WholeSentenceTokenizer(16));
+        }
+    }
+
     // some tokenizers for testing
     /// <summary>
     /// silly tokenizer that just returns whole sentences as tokens
@@ -157,7 +175,11 @@ public class TestSegmentingTokenizerBase : BaseTokenStreamTestCase
         internal bool hasSentence;
         private CharTermAttribute termAtt;
         private OffsetAttribute offsetAtt;
-        public WholeSentenceTokenizer() : base(NewAttributeFactory(), BreakIterator.GetSentenceInstance(Locale.ROOT))
+        public WholeSentenceTokenizer() : this(BUFFERMAX)
+        {
+        }
+
+        public WholeSentenceTokenizer(int bufferSize) : base(NewAttributeFactory(), BreakIterator.GetSentenceInstance(Locale.ROOT), bufferSize)
         {
             termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
             offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));

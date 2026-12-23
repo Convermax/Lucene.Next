@@ -44,4 +44,54 @@ public class TestThaiTokenizer : BaseTokenStreamTestCase
         tokenizer.SetReader(new System.IO.StringReader("ภาษาไทย"));
         AssertTokenStreamContents(tokenizer, new string[] { "ภาษา", "ไทย" });
     }
+
+    public virtual void TestLongTextAcrossBufferBoundary()
+    {
+        // Generate long Thai text (> 1024 chars) with spaces as clause boundaries
+        System.Text.StringBuilder sb = new System.Text.StringBuilder();
+        for (int i = 0; i < 110; i++)
+        {
+            sb.Append("ภาษาไทย "); // 9 chars per repetition, 110 * 9 = 990 chars
+        }
+        // Now at ~990 chars; add words spanning across index 1024
+        sb.Append("มหาวิทยาลัย "); // 12 chars -> total ~1002
+        sb.Append("กรุงเทพมหานคร "); // 14 chars -> total ~1016
+        sb.Append("ประเทศไทย"); // 9 chars -> total ~1025, crossing 1024 boundary
+
+        Tokenizer tokenizer = new ThaiTokenizer();
+        tokenizer.SetReader(new System.IO.StringReader(sb.ToString()));
+        tokenizer.Reset();
+        bool foundCrossingWord = false;
+        Lucene.Analysis.Tokenattributes.CharTermAttribute termAtt = tokenizer.AddAttribute<Lucene.Analysis.Tokenattributes.CharTermAttribute>(typeof(Lucene.Analysis.Tokenattributes.CharTermAttribute));
+        while (tokenizer.IncrementToken())
+        {
+            string term = termAtt.ToString();
+            if ("ประเทศ".Equals(term))
+            {
+                foundCrossingWord = true;
+            }
+            AssertFalse("Word should not be truncated into fragment 'ประ'", "ประ".Equals(term));
+            AssertFalse("Word should not be truncated into fragment 'เทศ'", "เทศ".Equals(term));
+        }
+        tokenizer.End();
+        tokenizer.Dispose();
+        AssertTrue("Should find intact term 'ประเทศ'", foundCrossingWord);
+    }
+
+    public virtual void TestCustomBufferSize()
+    {
+        // Tiny buffer size of 32 chars
+        Tokenizer tokenizer = new ThaiTokenizer(32);
+        tokenizer.SetReader(new System.IO.StringReader("การทดสอบ ภาษาไทย มหาวิทยาลัย"));
+        AssertTokenStreamContents(tokenizer, new string[] { "การ", "ทดสอบ", "ภาษา", "ไทย", "มหาวิทยาลัย" });
+    }
+
+    public virtual void TestFactoryWithBufferSize()
+    {
+        Dictionary<string, string> args = new Dictionary<string, string> { ["bufferSize"] = "2048" };
+        ThaiTokenizerFactory factory = new ThaiTokenizerFactory(args);
+        Tokenizer tokenizer = factory.Create();
+        tokenizer.SetReader(new System.IO.StringReader("ภาษาไทย"));
+        AssertTokenStreamContents(tokenizer, new string[] { "ภาษา", "ไทย" });
+    }
 }

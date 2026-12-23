@@ -25,8 +25,8 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Util;
 public abstract class SegmentingTokenizerBase : Tokenizer
 {
-    protected static readonly int BUFFERMAX = 1024;
-    protected readonly char[] buffer = new char[BUFFERMAX];
+    public static readonly int BUFFERMAX = 1024;
+    protected readonly char[] buffer;
     /// <summary>
     /// true length of text in the buffer
     /// </summary>
@@ -48,16 +48,40 @@ public abstract class SegmentingTokenizerBase : Tokenizer
     /// <p>Note that you should never share BreakIterators across different TokenStreams, instead a
     /// newly created or cloned one should always be provided to this constructor.
     /// </summary>
-    public SegmentingTokenizerBase(BreakIterator iterator) : this(DEFAULT_TOKEN_ATTRIBUTE_FACTORY, iterator)
+    public SegmentingTokenizerBase(BreakIterator iterator) : this(DEFAULT_TOKEN_ATTRIBUTE_FACTORY, iterator, BUFFERMAX)
+    {
+    }
+
+    /// <summary>
+    /// Construct a new SegmenterBase, using the provided BreakIterator and buffer size.
+    /// </summary>
+    /// <param name="iterator">BreakIterator for sentence segmentation</param>
+    /// <param name="bufferSize">internal buffer size in characters</param>
+    public SegmentingTokenizerBase(BreakIterator iterator, int bufferSize) : this(DEFAULT_TOKEN_ATTRIBUTE_FACTORY, iterator, bufferSize)
     {
     }
 
     /// <summary>
     /// Construct a new SegmenterBase, also supplying the AttributeFactory
     /// </summary>
-    public SegmentingTokenizerBase(AttributeFactory factory, BreakIterator iterator) : base(factory)
+    public SegmentingTokenizerBase(AttributeFactory factory, BreakIterator iterator) : this(factory, iterator, BUFFERMAX)
     {
+    }
+
+    /// <summary>
+    /// Construct a new SegmenterBase, supplying the AttributeFactory, BreakIterator, and buffer size.
+    /// </summary>
+    /// <param name="factory">AttributeFactory to use</param>
+    /// <param name="iterator">BreakIterator for sentence segmentation</param>
+    /// <param name="bufferSize">internal buffer size in characters</param>
+    public SegmentingTokenizerBase(AttributeFactory factory, BreakIterator iterator, int bufferSize) : base(factory)
+    {
+        if (bufferSize <= 0)
+        {
+            throw new ArgumentException("bufferSize must be > 0");
+        }
         offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+        this.buffer = new char[bufferSize];
         this.iterator = iterator;
     }
 
