@@ -122,6 +122,14 @@ public class TestThaiAnalyzer : BaseTokenStreamTestCase
         analyzer.Dispose();
     }
 
+    public virtual void TestMaiyamok()
+    {
+        Analyzer analyzer = new ThaiAnalyzer(CharArraySet.EMPTY_SET);
+        AssertAnalyzesTo(analyzer, "วิ่งเร็วๆ", new string[] { "วิ่ง", "เร็ว", "เร็ว" });
+        AssertAnalyzesTo(analyzer, "พูดมากๆ นะ", new string[] { "พูด", "มาก", "มาก", "นะ" });
+        analyzer.Dispose();
+    }
+
     /// <summary>
     /// LUCENE-4253, #14730: Test that common content words in compounds are not over-filtered
     /// </summary>
