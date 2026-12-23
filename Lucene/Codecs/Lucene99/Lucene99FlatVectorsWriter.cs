@@ -143,21 +143,22 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
         return total;
     }
 
-    private static long AlignOutput(Lucene.Store.IndexOutput output, VectorEncoding encoding)
+    /// <summary>
+    /// Page-aligns vector data for every encoding, so a vector whose size divides 4 KB or is a
+    /// multiple of it (e.g. 1024-dim float32, 1024- or 4096-dim float16, 1024-dim byte) never
+    /// straddles a page boundary and a rescoring read touches no extra page. Also a multiple of the
+    /// 64-byte alignment that is optimal for Arm Neoverse machines.
+    /// </summary>
+    private static long AlignOutput(Lucene.Store.IndexOutput output)
     {
-        return output.AlignFilePointer(encoding switch
-        {
-            BYTE => sizeof(float),
-            FLOAT16 => sizeof(float),
-            FLOAT32 => 64
-        });
+        return output.AlignFilePointer(4096);
     }
 
     private void WriteField(FlatFieldVectorsWriter fieldWriter, FieldInfo fieldInfo, int maxDoc)
     {
         // write vector values
         VectorEncoding encoding = fieldInfo.GetVectorEncoding();
-        long vectorDataOffset = AlignOutput(vectorData, encoding);
+        long vectorDataOffset = AlignOutput(vectorData);
         switch (encoding)
         {
             case BYTE:
@@ -215,7 +216,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
         MapOldOrdToNewOrd(docsWithFieldSet, sortMap, null, ordMap, newDocsWithField);
         // write vector values
         VectorEncoding encoding = fieldInfo.GetVectorEncoding();
-        long vectorDataOffset = AlignOutput(vectorData, encoding);
+        long vectorDataOffset = AlignOutput(vectorData);
         switch (encoding)
         {
             case BYTE:
@@ -271,7 +272,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
         // Since we know we will not be searching for additional indexing, we can just write the
         // vectors directly to the new segment.
         VectorEncoding encoding = fieldInfo.GetVectorEncoding();
-        long vectorDataOffset = AlignOutput(vectorData, encoding);
+        long vectorDataOffset = AlignOutput(vectorData);
         // No need to use temporary file as we don't have to re-open for reading
         DocsWithFieldSet docsWithField = encoding switch
         {
