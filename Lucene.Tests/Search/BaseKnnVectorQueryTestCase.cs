@@ -1396,23 +1396,28 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
         }
     }
 
+    /// <summary>
+    /// Must be thread-safe: per-segment kNN searches may call it concurrently.
+    /// </summary>
     private class CountingQueryTimeout/* : QueryTimeout*/
     {
-        private int remaining;
+        private readonly AtomicInt32 remaining;
         public CountingQueryTimeout(int count)
         {
-            remaining = count;
+            remaining = new AtomicInt32(count);
         }
 
         public virtual bool ShouldExit()
         {
-            if (remaining > 0)
+            while (true)
             {
-                remaining--;
-                return false;
+                int prev = remaining.Value;
+                int next = prev > 0 ? prev - 1 : 0;
+                if (remaining.CompareAndSet(prev, next))
+                {
+                    return prev == 0;
+                }
             }
-
-            return true;
         }
     }
 
