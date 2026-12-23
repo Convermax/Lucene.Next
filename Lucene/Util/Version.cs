@@ -24,6 +24,90 @@ using System.Globalization;
 namespace Lucene.Util;
 public sealed class Version
 {
+    /// <remarks>@deprecated Use latest</remarks>
+    [Obsolete]
+    public static readonly Version LUCENE_9_0_0 = new Version(9, 0, 0);
+
+    /// <remarks>@deprecated Use latest</remarks>
+    [Obsolete]
+    public static readonly Version LUCENE_9_1_0 = new Version(9, 1, 0);
+
+    /// <remarks>@deprecated Use latest</remarks>
+    [Obsolete]
+    public static readonly Version LUCENE_9_2_0 = new Version(9, 2, 0);
+
+    /// <remarks>@deprecated Use latest</remarks>
+    [Obsolete]
+    public static readonly Version LUCENE_9_3_0 = new Version(9, 3, 0);
+
+    /// <remarks>@deprecated Use latest</remarks>
+    [Obsolete]
+    public static readonly Version LUCENE_9_4_0 = new Version(9, 4, 0);
+
+    /// <remarks>@deprecated Use latest</remarks>
+    [Obsolete]
+    public static readonly Version LUCENE_9_4_1 = new Version(9, 4, 1);
+
+    /// <remarks>@deprecated Use latest</remarks>
+    [Obsolete]
+    public static readonly Version LUCENE_9_4_2 = new Version(9, 4, 2);
+
+    /// <remarks>@deprecated Use latest</remarks>
+    [Obsolete]
+    public static readonly Version LUCENE_9_5_0 = new Version(9, 5, 0);
+
+    /// <remarks>@deprecated Use latest</remarks>
+    [Obsolete]
+    public static readonly Version LUCENE_9_6_0 = new Version(9, 6, 0);
+
+    /// <remarks>@deprecated Use latest</remarks>
+    [Obsolete]
+    public static readonly Version LUCENE_9_7_0 = new Version(9, 7, 0);
+
+    /// <remarks>@deprecated Use latest</remarks>
+    [Obsolete]
+    public static readonly Version LUCENE_9_8_0 = new Version(9, 8, 0);
+
+    /// <remarks>@deprecated Use latest</remarks>
+    [Obsolete]
+    public static readonly Version LUCENE_9_9_0 = new Version(9, 9, 0);
+
+    /// <remarks>@deprecated Use latest</remarks>
+    [Obsolete]
+    public static readonly Version LUCENE_9_9_1 = new Version(9, 9, 1);
+
+    /// <remarks>@deprecated Use latest</remarks>
+    [Obsolete]
+    public static readonly Version LUCENE_9_9_2 = new Version(9, 9, 2);
+
+    /// <remarks>@deprecated Use latest</remarks>
+    [Obsolete]
+    public static readonly Version LUCENE_9_10_0 = new Version(9, 10, 0);
+
+    /// <remarks>@deprecated Use latest</remarks>
+    [Obsolete]
+    public static readonly Version LUCENE_9_11_0 = new Version(9, 11, 0);
+
+    /// <remarks>@deprecated Use latest</remarks>
+    [Obsolete]
+    public static readonly Version LUCENE_9_11_1 = new Version(9, 11, 1);
+
+    /// <remarks>@deprecated Use latest</remarks>
+    [Obsolete]
+    public static readonly Version LUCENE_9_12_0 = new Version(9, 12, 0);
+
+    /// <remarks>@deprecated Use latest</remarks>
+    [Obsolete]
+    public static readonly Version LUCENE_9_12_1 = new Version(9, 12, 1);
+
+    /// <remarks>@deprecated Use latest</remarks>
+    [Obsolete]
+    public static readonly Version LUCENE_9_12_2 = new Version(9, 12, 2);
+
+    /// <remarks>@deprecated Use latest</remarks>
+    [Obsolete]
+    public static readonly Version LUCENE_9_12_3 = new Version(9, 12, 3);
+
     /// <summary>
     /// </summary>
     /// <remarks>@deprecatedUse latest</remarks>
@@ -150,7 +234,8 @@ public sealed class Version
     public static readonly Lucene.Util.Version LUCENE_CURRENT = LATEST;
     /// <summary>
     /// Constant for the minimal supported major version number of an index. This version is defined by
-    /// the major version number that initially created the index.
+    /// the major version number that initially created the index. Segment codecs from this constant
+    /// through {@link #LATEST} are built-in.
     /// 
     /// <p>This constant is manually controlled and should only be bumped when format changes make it
     /// impossible to safely read older indexes. Examples include:
@@ -163,18 +248,6 @@ public sealed class Version
     /// 
     /// <p>This constant should NOT be bumped automatically with major version number releases. The
     /// goal is to allow users to upgrade across multiple major version numbers when safe to do so.
-    /// 
-    /// <p><b>Two-tier version policy:</b>
-    /// 
-    /// <ul>
-    ///   <li><b>Index opening policy:</b> An index can be opened if its {@code
-    ///       indexCreatedVersionMajor} is >= this constant, regardless of how many major version
-    ///       numbers have been released since.
-    ///   <li><b>Codec reader policy:</b> Segment codecs are only shipped for the current major version
-    ///       number and the immediately previous major version number. When no format breaks occur
-    ///       between consecutive major version numbers, the previous major version number reader can
-    ///       read segments from older major version numbers that use the same format.
-    /// </ul>
     /// 
     /// <p><b>When to bump this constant:</b>
     /// 
@@ -198,7 +271,7 @@ public sealed class Version
     /// opened.
     /// </summary>
     /// <remarks>@since11.0.0</remarks>
-    public static readonly int MIN_SUPPORTED_MAJOR = 10;
+    public static readonly int MIN_SUPPORTED_MAJOR = 9;
     /// <summary>
     /// </summary>
     /// <remarks>@see#getPackageImplementationVersion()</remarks>

@@ -4236,11 +4236,11 @@ public class TestIndexWriter : LuceneTestCase
     {
         ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new Lucene.Index.IndexWriterConfig().SetIndexCreatedVersionMajor(Version.LATEST.major + 1)));
         AssertEquals("indexCreatedVersionMajor may not be in the future: current major version is " + Version.LATEST.major + ", but got: " + (Version.LATEST.major + 1), e.GetMessage());
-        e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new Lucene.Index.IndexWriterConfig().SetIndexCreatedVersionMajor(Version.LATEST.major - 2)));
-        AssertEquals("indexCreatedVersionMajor may not be less than the minimum supported version: " + (Version.LATEST.major - 1) + ", but got: " + (Version.LATEST.major - 2), e.GetMessage());
-        for (int previousMajor = Version.LATEST.major - 1; previousMajor <= Version.LATEST.major; previousMajor++)
+        e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new Lucene.Index.IndexWriterConfig().SetIndexCreatedVersionMajor(Version.MIN_SUPPORTED_MAJOR - 1)));
+        AssertEquals("indexCreatedVersionMajor may not be less than the minimum supported version: " + (Version.MIN_SUPPORTED_MAJOR) + ", but got: " + (Version.MIN_SUPPORTED_MAJOR - 1), e.GetMessage());
+        for (int previousMajor = Version.MIN_SUPPORTED_MAJOR; previousMajor <= Version.LATEST.major; previousMajor++)
         {
-            for (int newMajor = Version.LATEST.major - 1; newMajor <= Version.LATEST.major; newMajor++)
+            for (int newMajor = Version.MIN_SUPPORTED_MAJOR; newMajor <= Version.LATEST.major; newMajor++)
             {
                 foreach (Lucene.Index.IndexWriterConfig.OpenMode openMode in Enum.GetValues<OpenMode>())
                 {

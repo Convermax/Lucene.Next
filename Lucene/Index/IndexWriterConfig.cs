@@ -168,10 +168,10 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// index already exists, then this value is ignored. Default value is the {@link Version#major
     /// major} of the {@link Version#LATEST latest version}.
     /// 
-    /// <p><b>NOTE</b>: Changing the creation version reduces backward compatibility guarantees. For
-    /// instance an index created with Lucene 8 with a compatibility version of 7 can't be read with
-    /// Lucene 9 due to the fact that Lucene only supports reading indices created with the current or
-    /// previous major release.
+    /// <p><b>NOTE</b>: Changing the creation version reduces backward compatibility guarantees. The
+    /// value must be between {@link Version#MIN_SUPPORTED_MAJOR} and the major of {@link
+    /// Version#LATEST}, inclusive. A lower creation version means the index will become unopenable
+    /// sooner when {@link Version#MIN_SUPPORTED_MAJOR} is later bumped.
     /// </summary>
     /// <param name = "indexCreatedVersionMajor">the major version to use for compatibility</param>
     public Lucene.Index.IndexWriterConfig SetIndexCreatedVersionMajor(int indexCreatedVersionMajor)
@@ -181,9 +181,9 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
             throw new ArgumentException("indexCreatedVersionMajor may not be in the future: current major version is " + Util.Version.LATEST.major + ", but got: " + indexCreatedVersionMajor);
         }
 
-        if (indexCreatedVersionMajor < Util.Version.LATEST.major - 1)
+        if (indexCreatedVersionMajor < Util.Version.MIN_SUPPORTED_MAJOR)
         {
-            throw new ArgumentException("indexCreatedVersionMajor may not be less than the minimum supported version: " + (Util.Version.LATEST.major - 1) + ", but got: " + indexCreatedVersionMajor);
+            throw new ArgumentException("indexCreatedVersionMajor may not be less than the minimum supported version: " + (Util.Version.MIN_SUPPORTED_MAJOR) + ", but got: " + indexCreatedVersionMajor);
         }
 
         this.createdVersionMajor = indexCreatedVersionMajor;

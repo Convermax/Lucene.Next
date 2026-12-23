@@ -185,7 +185,7 @@ d8d5f31ae76	2026-10-13	queries	250	0	ported		Remove VectorValueSource and MultiV
 af9d10f5f1d	2026-10-14	core	10	0	ported		Add scalar quantization support for FLOAT16 vectors in the dedup KNN codec (#16710)
 5cdce7bfce4	2026-10-14	core	56	0	todo		Cleanup: Remove unused ForwardBytesReader class (#16837)
 bc9598bdfb8	2026-10-15	core	1	0	skipped	only the layout of the source	Tidy. (#16842)
-8476457b875	2026-10-15	core	158	14	todo		Lower min supported major version to 9 in main (#16741)
+8476457b875	2026-10-15	core	158	14	ported		Lower min supported major version to 9 in main (#16741)
 468adaf064d	2026-10-16	core	50	0	todo		Cleanup: Remove unused BitsSlice class (#16852)
 8a8ef488218	2026-10-16	core	33	0	todo		Page-align vector data for all encodings (#16771)
 12d316cb854	2026-10-19	core	25	186	todo		Make BitSetIterator#docIDRunEnd linear (#16849)
