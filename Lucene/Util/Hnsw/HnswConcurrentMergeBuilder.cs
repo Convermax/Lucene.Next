@@ -27,13 +27,29 @@ using Xunit.Abstractions;
 namespace Lucene.Util.Hnsw;
 public class HnswConcurrentMergeBuilder : HnswBuilder
 {
-    private static readonly int DEFAULT_BATCH_SIZE = 2048; // number of vectors the worker handles sequentially at one batch
+    // Number of vectors the worker handles sequentially at one batch.
+    private static readonly int DEFAULT_BATCH_SIZE = 2048;
+
+    // Number of disconnected nodes a repair worker claims at a time.
+    private static readonly int REPAIR_BATCH_SIZE = 64;
+
     private readonly TaskExecutor taskExecutor;
     private readonly ConcurrentMergeWorker[] workers;
     private readonly HnswLock hnswLock;
+    private readonly InitializedHnswGraphBuilder.PrunedGraph prunedGraph;
     private InfoStream infoStream = InfoStream.GetDefault();
     private bool frozen;
-    public HnswConcurrentMergeBuilder(TaskExecutor taskExecutor, int numWorker, RandomVectorScorerSupplier scorerSupplier, int beamWidth, OnHeapHnswGraph hnsw, Lucene.Util.BitSet initializedNodes)
+
+    public HnswConcurrentMergeBuilder(TaskExecutor taskExecutor, int numWorker, RandomVectorScorerSupplier scorerSupplier, int beamWidth, OnHeapHnswGraph hnsw, Lucene.Util.BitSet initializedNodes) : this(taskExecutor, numWorker, scorerSupplier, beamWidth, hnsw, initializedNodes, null)
+    {
+    }
+
+    /// <summary>
+    /// Creates a builder that, when the pruned source graph had deletes, repairs its disconnected
+    /// nodes across the worker pool and rebalances it before inserting the remaining vectors.
+    /// </summary>
+    /// <param name = "prunedGraph">the deferred repair state, or null when the reused graph had no deletes</param>
+    internal HnswConcurrentMergeBuilder(TaskExecutor taskExecutor, int numWorker, RandomVectorScorerSupplier scorerSupplier, int beamWidth, OnHeapHnswGraph hnsw, Lucene.Util.BitSet initializedNodes, InitializedHnswGraphBuilder.PrunedGraph prunedGraph)
     {
         this.taskExecutor = taskExecutor;
         AtomicInt32 workProgress = new AtomicInt32(0);
@@ -43,6 +59,8 @@ public class HnswConcurrentMergeBuilder : HnswBuilder
         {
             workers[i] = new ConcurrentMergeWorker(scorerSupplier.Copy(), beamWidth, HnswGraphBuilder.randSeed, hnsw, hnswLock, initializedNodes, workProgress);
         }
+
+        this.prunedGraph = prunedGraph;
     }
 
     public virtual OnHeapHnswGraph Build(int maxOrd)
@@ -63,6 +81,19 @@ public class HnswConcurrentMergeBuilder : HnswBuilder
         {
             worker.SetMergeStartTimeNs(mergeStartTimeNs);
             worker.SetCumulativeWorkTimeNs(cumulativeWorkTimeNs);
+        }
+
+        if (prunedGraph != null)
+        {
+            long repairStartNs = DummySystem.NanoTime();
+            int repairedNodes = RepairDisconnectedNodes();
+            long rebalanceStartNs = DummySystem.NanoTime();
+            prunedGraph.builder.RebalanceGraph();
+            long rebalanceEndNs = DummySystem.NanoTime();
+            if (infoStream.IsEnabled(HNSW_COMPONENT))
+            {
+                infoStream.Message(HNSW_COMPONENT, String.Format(Locale.ROOT, "repaired reused graph: {0} nodes in {1:F2} ms with {2} workers, {3:F2} ms rebalance", repairedNodes, (rebalanceStartNs - repairStartNs) / 1_000_000.0, workers.Length, (rebalanceEndNs - rebalanceStartNs) / 1_000_000.0));
+            }
         }
 
         IList<Callable<DummyVoid>> futures = new List<Callable<DummyVoid>>();
@@ -86,6 +117,53 @@ public class HnswConcurrentMergeBuilder : HnswBuilder
         }
 
         return GetCompletedGraph();
+    }
+
+    /// <summary>
+    /// Repairs the pruned graph's disconnected nodes across the worker pool, one level at a time from
+    /// the top down.
+    /// </summary>
+    /// <returns>the number of nodes repaired, counting a node once per level it was repaired on</returns>
+    private int RepairDisconnectedNodes()
+    {
+        int repairedNodes = 0;
+        for (int level = prunedGraph.NumLevels() - 1; level >= 0; level--)
+        {
+            IntsRef disconnectedNodes = prunedGraph.disconnectedNodesByLevel[level];
+            if (disconnectedNodes == null)
+            {
+                continue;
+            }
+
+            int total = disconnectedNodes.length;
+            repairedNodes += total;
+            // Use at most one task per worker and no more tasks than repair batches; each task
+            // dynamically claims batches below.
+            int taskCount = Math.Min(workers.Length, MathUtils.CeilDiv(total, REPAIR_BATCH_SIZE));
+            AtomicInt32 repairProgress = new AtomicInt32(0);
+            int repairLevel = level;
+            IList<Callable<DummyVoid>> tasks = new List<Callable<DummyVoid>>(taskCount);
+            for (int t = 0; t < taskCount; t++)
+            {
+                ConcurrentMergeWorker worker = workers[t];
+                tasks.Add(() =>
+                {
+                    int from;
+                    while ((from = repairProgress.GetAndAdd(REPAIR_BATCH_SIZE)) < total)
+                    {
+                        int length = Math.Min(REPAIR_BATCH_SIZE, total - from);
+                        worker.FixDisconnectedNodes(new IntsRef(disconnectedNodes.ints, disconnectedNodes.offset + from, length), repairLevel, worker.scorer);
+                    }
+
+                    return null;
+                });
+            }
+            // Finish every repair task at this level before repairing the next lower level, because
+            // addConnections descends through the already-repaired upper levels.
+            taskExecutor.InvokeAll(tasks);
+        }
+
+        return repairedNodes;
     }
 
     public virtual void AddGraphNode(int node)

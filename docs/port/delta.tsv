@@ -168,7 +168,7 @@ dba8f5e9534	2026-10-07	core	103	243	ported		Fix the vectors merge mapping from #
 ccd61ff0356	2026-10-08	core	3	33	ported		Write stored fields data sequentially, not reused (#16797)
 48a97520c26	2026-10-08	core	13	3	todo		Optimize MUST_NOT scoring based on required-clause selectivity (#16715)
 31c4511e591	2026-10-08	core	18	98	ported		Fix Lucene104ScalarQuantizedVectorsWriter to skip deleted docs when recomputing merge centroid (#16764)
-d8468fd9375	2026-10-08	core	436	331	todo		Parallelize the repair process for disconnected nodes during HNSW merge-re-use (#16627)
+d8468fd9375	2026-10-08	core	436	331	ported		Parallelize the repair process for disconnected nodes during HNSW merge-re-use (#16627)
 c177939f5eb	2026-10-09	core	26	7	todo		Use shallow size for all boxed primitives in RamUsageEstimator.sizeOfObject (#16743)
 d150ba27d11	2026-10-09	core	37	65	todo		Fix block-max support of DoubleValuesSource (#16697)
 e8a04e4ab19	2026-10-09	core	0	12	todo		Tests: Use AtomicInteger to prevent races in BaseKnnVectorQueryTestCase (#16786)

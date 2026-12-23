@@ -46,7 +46,7 @@ public class IncrementalHnswGraphMerger : HnswGraphMerger
     /// <p>A value of 40 means that if more than 40% of the graph's original vectors have been deleted,
     /// the graph will not be selected as the base.
     /// </summary>
-    private readonly int DELETE_PCT_THRESHOLD = 40;
+    internal static readonly int DELETE_PCT_THRESHOLD = 40;
     /// <summary>
     /// Represents a vector reader that contains graph info.
     /// </summary>

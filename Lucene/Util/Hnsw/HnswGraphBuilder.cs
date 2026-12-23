@@ -57,7 +57,7 @@ public class HnswGraphBuilder : HnswBuilder
     // for bulk scoring
     private readonly float[] bulkScores;
     private readonly SplittableRandom random;
-    protected readonly UpdateableRandomVectorScorer scorer;
+    protected internal readonly UpdateableRandomVectorScorer scorer;
     protected readonly HnswGraphSearcher graphSearcher;
     // for upper levels of graph search
     private readonly GraphBuilderKnnCollector entryCandidates;
@@ -409,7 +409,26 @@ public class HnswGraphBuilder : HnswBuilder
          */
         NeighborArray neighbors = hnsw.GetNeighbors(level, node);
         int maxConnOnLevel = level == 0 ? M * 2 : M;
-        bool[] mask = SelectAndLinkDiverse(node, neighbors, candidates, maxConnOnLevel, scorer, isLinkRepair);
+        bool[] mask;
+        if (isLinkRepair && hnswLock != null)
+        {
+            // A repaired node is already discoverable, so lock its own array against a concurrent
+            // reciprocal write.
+            ReentrantReadWriteLock.Lock selfLock = hnswLock.Write(level, node);
+            try
+            {
+                mask = SelectAndLinkDiverse(node, neighbors, candidates, maxConnOnLevel, scorer, isLinkRepair);
+            }
+            finally
+            {
+                selfLock.Unlock();
+            }
+        }
+        else
+        {
+            mask = SelectAndLinkDiverse(node, neighbors, candidates, maxConnOnLevel, scorer, isLinkRepair);
+        }
+
         // Link the selected nodes to the new node, and the new node to the selected nodes (again
         // applying diversity heuristic)
         // NOTE: here we're using candidates and mask but not the neighbour array because once we have
@@ -711,6 +730,124 @@ public class HnswGraphBuilder : HnswBuilder
                 notFullyConnected.Clear(n1);
             }
         }
+    }
+
+    /// <summary>
+    /// Fixes disconnected nodes at a specific level by performing graph searches from their existing
+    /// neighbors to find additional connections.
+    ///
+    /// <p>For each disconnected node:
+    ///
+    /// <ol>
+    ///   <li>Use existing neighbors as entry points for graph search
+    ///   <li>Search the level to find candidate neighbors
+    ///   <li>Add diverse neighbors using the HNSW heuristic selection algorithm
+    /// </ol>
+    ///
+    /// <p>A node with no neighbors is instead connected from scratch via {@link #addConnections}.
+    ///
+    /// <p>When {@link #hnswLock} is set (concurrent repair) each node's existing neighbors are
+    /// snapshot under its read lock, since another worker may be adding a reciprocal link into the
+    /// same array.
+    /// </summary>
+    /// <param name = "disconnectedNodes">node ordinals that need additional neighbors</param>
+    /// <param name = "level">the level at which to repair connections</param>
+    /// <param name = "scorer">vector similarity scorer for distance calculations</param>
+    /// <exception cref = "IOException">if an I/O error occurs during search operations</exception>
+    internal virtual void FixDisconnectedNodes(IntsRef disconnectedNodes, int level, UpdateableRandomVectorScorer scorer)
+    {
+        int beamWidth = beamCandidates.K();
+        GraphBuilderKnnCollector candidates = new GraphBuilderKnnCollector(beamWidth);
+        NeighborArray scratchArray = new NeighborArray(beamWidth, false);
+
+        for (int i = disconnectedNodes.offset; i < disconnectedNodes.offset + disconnectedNodes.length; i++)
+        {
+            int node = disconnectedNodes.ints[i];
+            MaybeAbort();
+            scorer.SetScoringOrdinal(node);
+
+            int[] entryPoints;
+            if (hnswLock != null)
+            {
+                ReentrantReadWriteLock.Lock readLock = hnswLock.Read(level, node);
+                try
+                {
+                    NeighborArray existingNeighbors = hnsw.GetNeighbors(level, node);
+                    int size = existingNeighbors.Size();
+                    entryPoints = new int[size];
+                    Array.Copy(existingNeighbors.Nodes(), 0, entryPoints, 0, size);
+                }
+                finally
+                {
+                    readLock.Unlock();
+                }
+            }
+            else
+            {
+                NeighborArray existingNeighbors = hnsw.GetNeighbors(level, node);
+                int size = existingNeighbors.Size();
+                entryPoints = new int[size];
+                Array.Copy(existingNeighbors.Nodes(), 0, entryPoints, 0, size);
+            }
+
+            // Use all existing neighbors as entry points for search
+            if (entryPoints.Length > 0)
+            {
+                // Search from entry points to find candidate neighbors
+                graphSearcher.SearchLevel(candidates, scorer, level, entryPoints, hnsw, null);
+                PopToScratch(candidates, scratchArray);
+                // Add diverse neighbors using HNSW heuristic (prunes similar neighbors)
+                AddDiverseNeighbors(level, node, scratchArray, scorer, true);
+            }
+            else
+            {
+                // Node has no neighbors, add connections from scratch
+                AddConnections(node, level, scorer);
+            }
+
+            // Clear for next iteration
+            scratchArray.Clear();
+            candidates.Clear();
+        }
+    }
+
+    /// <summary>
+    /// Adds connections for an existing node at a specific level in the graph hierarchy.
+    ///
+    /// <p>The process involves:
+    ///
+    /// <ol>
+    ///   <li>Navigate down from the top level to find the closest node at the target level
+    ///   <li>Perform a full search at the target level to find neighbors
+    ///   <li>Add diverse neighbors using the HNSW heuristic selection
+    /// </ol>
+    /// </summary>
+    /// <param name = "node">the node ordinal to add connections for</param>
+    /// <param name = "targetLevel">the level to add connections at</param>
+    /// <param name = "scorer">vector similarity scorer for distance calculations</param>
+    /// <exception cref = "IOException">if an I/O error occurs during search or neighbor addition</exception>
+    internal virtual void AddConnections(int node, int targetLevel, UpdateableRandomVectorScorer scorer)
+    {
+        int beamWidth = beamCandidates.K();
+        GraphBuilderKnnCollector candidates = new GraphBuilderKnnCollector(beamWidth);
+        int[] eps = new int[] { hnsw.EntryNode() };
+
+        // Navigate down from top to target level, greedily moving toward the new node
+        for (int level = hnsw.NumLevels() - 1; level > targetLevel; level--)
+        {
+            graphSearcher.SearchLevel(candidates, scorer, level, eps, hnsw, null);
+            eps[0] = candidates.PopNode();
+            candidates.Clear();
+        }
+
+        // Perform full search at target level to find neighbors
+        graphSearcher.SearchLevel(candidates, scorer, targetLevel, eps, hnsw, null);
+
+        NeighborArray scratchArray = new NeighborArray(beamWidth, false);
+        PopToScratch(candidates, scratchArray);
+
+        // Add diverse neighbors and establish bidirectional connections
+        AddDiverseNeighbors(targetLevel, node, scratchArray, scorer, true);
     }
 
     /// <summary>

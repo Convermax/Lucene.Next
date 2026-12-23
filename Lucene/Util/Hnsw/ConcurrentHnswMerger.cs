@@ -52,6 +52,8 @@ public class ConcurrentHnswMerger : IncrementalHnswGraphMerger
     {
         OnHeapHnswGraph graph;
         Lucene.Util.BitSet initializedNodes = null;
+        InitializedHnswGraphBuilder.PrunedGraph prunedGraph = null;
+
         if (largestGraphReader == null)
         {
             graph = new OnHeapHnswGraph(M, maxOrd);
@@ -70,11 +72,13 @@ public class ConcurrentHnswMerger : IncrementalHnswGraphMerger
             {
                 initializedNodes = new FixedBitSet(maxOrd);
                 int[] oldToNewOrdinalMap = GetNewOrdMapping(fieldInfo, initReader, initDocMap, initGraphSize, mergedVectorValues, initializedNodes);
-                graph = InitializedHnswGraphBuilder.InitGraph(initializerGraph, oldToNewOrdinalMap, maxOrd, beamWidth, scorerSupplier, abortCheck);
+                InitializedHnswGraphBuilder.PrunedGraph result = InitializedHnswGraphBuilder.PruneGraph(scorerSupplier, beamWidth, initializerGraph, oldToNewOrdinalMap, maxOrd, abortCheck);
+                graph = result.Graph();
+                prunedGraph = result.hasDeletes ? result : null;
             }
         }
 
-        return new HnswConcurrentMergeBuilder(taskExecutor, numWorker, scorerSupplier, beamWidth, graph, initializedNodes);
+        return new HnswConcurrentMergeBuilder(taskExecutor, numWorker, scorerSupplier, beamWidth, graph, initializedNodes, prunedGraph);
     }
 
     /// <summary>

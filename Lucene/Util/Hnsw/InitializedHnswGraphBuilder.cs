@@ -57,6 +57,12 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
 
     // Tracks if the graph has deletes
     private bool hasDeletes = false;
+
+    /// <summary>
+    /// Seed for the random promotions in {@link #rebalanceGraph}.
+    /// </summary>
+    private readonly long seed;
+
     /// <summary>
     /// Creates an initialized HNSW graph builder from an existing graph.
     /// 
@@ -136,6 +142,49 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
     private InitializedHnswGraphBuilder(RandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, OnHeapHnswGraph initializedGraph, Lucene.Util.BitSet initializedNodes) : base(scorerSupplier, beamWidth, seed, initializedGraph)
     {
         this.initializedNodes = initializedNodes;
+        this.seed = seed;
+    }
+
+    /// <summary>
+    /// Prunes deleted nodes and edges from the initializer graph without repairing or rebalancing it,
+    /// returning the pruned graph plus the state a caller needs to run those phases itself.
+    /// </summary>
+    /// <param name = "scorerSupplier">provides vector similarity scoring for graph operations</param>
+    /// <param name = "beamWidth">the search beam width for graph construction</param>
+    /// <param name = "initializerGraph">the source graph to prune</param>
+    /// <param name = "newOrdMap">maps old ordinals to new ordinals; -1 indicates deleted documents</param>
+    /// <param name = "totalNumberOfVectors">the total number of vectors in the merged graph</param>
+    /// <param name = "abortCheck">optional check invoked during pruning; may be null</param>
+    /// <returns>the pruned graph and its deferred repair/rebalance state</returns>
+    /// <exception cref = "IOException">if an I/O error occurs while pruning</exception>
+    internal static PrunedGraph PruneGraph(RandomVectorScorerSupplier scorerSupplier, int beamWidth, HnswGraph initializerGraph, int[] newOrdMap, int totalNumberOfVectors, IORunnable abortCheck)
+    {
+        InitializedHnswGraphBuilder builder = new InitializedHnswGraphBuilder(scorerSupplier, beamWidth, randSeed, new OnHeapHnswGraph(initializerGraph.MaxConn(), totalNumberOfVectors), null);
+        if (abortCheck != null)
+        {
+            builder.SetAbortCheck(abortCheck);
+        }
+
+        IntsRef[] disconnectedNodesByLevel = builder.CopyAndPruneGraphStructure(initializerGraph, newOrdMap);
+        return new PrunedGraph(builder, disconnectedNodesByLevel, builder.hasDeletes);
+    }
+
+    /// <summary>
+    /// A pruned graph and the state needed to repair and rebalance it, as produced by {@link
+    /// #pruneGraph}. Repair and rebalance are deferred so a caller can parallelize the repair phase;
+    /// the builder is retained because the serial rebalance runs on it.
+    /// </summary>
+    internal record PrunedGraph(InitializedHnswGraphBuilder builder, IntsRef[] disconnectedNodesByLevel, bool hasDeletes)
+    {
+        internal virtual OnHeapHnswGraph Graph()
+        {
+            return builder.GetGraph();
+        }
+
+        internal virtual int NumLevels()
+        {
+            return disconnectedNodesByLevel.Length;
+        }
     }
 
     /// <summary>
@@ -155,7 +204,7 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
     {
         hasDeletes = false;
         // Phase 1: Copy structure and identify nodes that lost too many neighbors
-        Dictionary<int, IList<int>> disconnectedNodesByLevel = CopyGraphStructure(initializerGraph, newOrdMap);
+        IntsRef[] disconnectedNodesByLevel = CopyAndPruneGraphStructure(initializerGraph, newOrdMap);
         // Repair graph if it has deletes
         if (hasDeletes)
         {
@@ -167,8 +216,8 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
     }
 
     /// <summary>
-    /// Copies the graph structure from the initializer graph, applying ordinal remapping and
-    /// identifying nodes that have lost neighbors.
+    /// Copies the surviving graph structure while pruning deleted nodes and edges and applying ordinal
+    /// remapping.
     /// 
     /// <p>Deleted neighbors show up as -1 in newOrdMap and are dropped. A node that loses any this way
     /// is flagged for repair when it crosses one of the two thresholds ({@link
@@ -183,17 +232,18 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
     /// </summary>
     /// <param name = "initializerGraph">the source graph to copy from</param>
     /// <param name = "newOrdMap">maps old ordinals to new ordinals; -1 indicates deleted documents</param>
-    /// <returns>map of level to list of disconnected node ordinals at that level</returns>
+    /// <returns>disconnected node ordinals by level; a null entry means no nodes need repair at that
+    /// level</returns>
     /// <exception cref = "IOException">if an I/O error occurs during graph traversal</exception>
-    private Dictionary<int, IList<int>> CopyGraphStructure(HnswGraph initializerGraph, int[] newOrdMap)
+    private IntsRef[] CopyAndPruneGraphStructure(HnswGraph initializerGraph, int[] newOrdMap)
     {
         int numLevels = initializerGraph.NumLevels();
         levelToNodes = new IntArrayList[numLevels];
-        Dictionary<int, IList<int>> disconnectedNodesByLevel = new Dictionary<int, IList<int>>(numLevels);
+        IntsRef[] disconnectedNodesByLevel = new IntsRef[numLevels];
         for (int level = numLevels - 1; level >= 0; level--)
         {
             levelToNodes[level] = new IntArrayList();
-            IList<int> disconnectedNodes = new List<int>();
+            IntsRefBuilder disconnectedNodes = null;
             HnswGraph.NodesIterator it = initializerGraph.GetNodesOnLevel(level);
             while (it.HasNext())
             {
@@ -230,11 +280,20 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
                 int maxConnOnLevel = newNeighbors.MaxSize() - 1; // M on upper levels, 2*M on level 0
                 if (newNeighbors.Size() < oldNeighbourCount * DISCONNECTED_NODE_FACTOR || (newNeighbors.Size() < oldNeighbourCount && newNeighbors.Size() < maxConnOnLevel * CUMULATIVE_DEGREE_FLOOR_FACTOR))
                 {
-                    disconnectedNodes.Add(newOrd);
+                    if (disconnectedNodes == null)
+                    {
+                        disconnectedNodes = new IntsRefBuilder();
+                    }
+
+                    disconnectedNodes.Append(newOrd);
                 }
             }
 
-            disconnectedNodesByLevel.Put(level, disconnectedNodes);
+            if (disconnectedNodes != null)
+            {
+
+                disconnectedNodesByLevel[level] = disconnectedNodes.Get();
+            }
         }
 
         return disconnectedNodesByLevel;
@@ -244,69 +303,19 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
     /// Repairs disconnected nodes at all levels by finding additional neighbors to restore
     /// connectivity.
     /// </summary>
-    /// <param name = "disconnectedNodesByLevel">map of level to disconnected nodes at that level</param>
+    /// <param name = "disconnectedNodesByLevel">disconnected node ordinals by level; a null entry means no
+    /// nodes need repair at that level</param>
     /// <param name = "numLevels">total number of levels in the graph hierarchy</param>
     /// <exception cref = "IOException">if an I/O error occurs during repair operations</exception>
-    private void RepairDisconnectedNodes(Dictionary<int, IList<int>> disconnectedNodesByLevel, int numLevels)
+    private void RepairDisconnectedNodes(IntsRef[] disconnectedNodesByLevel, int numLevels)
     {
         for (int level = numLevels - 1; level >= 0; level--)
         {
-            FixDisconnectedNodes(disconnectedNodesByLevel[level], level, scorer);
-        }
-    }
-
-    /// <summary>
-    /// Fixes disconnected nodes at a specific level by performing graph searches from their existing
-    /// neighbors to find additional connections.
-    /// 
-    /// <p>For each disconnected node:
-    /// 
-    /// <ol>
-    ///   <li>Use existing neighbors as entry points for graph search
-    ///   <li>Search the level to find candidate neighbors
-    ///   <li>Add diverse neighbors using the HNSW heuristic selection algorithm
-    /// </ol>
-    /// 
-    /// <p>If a node has no neighbors at all, it cannot be repaired at this level and will rely on the
-    /// rebalancing phase.
-    /// </summary>
-    /// <param name = "disconnectedNodes">list of node ordinals that need additional neighbors</param>
-    /// <param name = "level">the level at which to repair connections</param>
-    /// <param name = "scorer">vector similarity scorer for distance calculations</param>
-    /// <exception cref = "IOException">if an I/O error occurs during search operations</exception>
-    private void FixDisconnectedNodes(IList<int> disconnectedNodes, int level, UpdateableRandomVectorScorer scorer)
-    {
-        if (disconnectedNodes.IsEmpty())
-            return;
-        int beamWidth = beamCandidates.K();
-        GraphBuilderKnnCollector candidates = new GraphBuilderKnnCollector(beamWidth);
-        NeighborArray scratchArray = new NeighborArray(beamWidth, false);
-        foreach (int node in disconnectedNodes)
-        {
-            MaybeAbort();
-            scorer.SetScoringOrdinal(node);
-            NeighborArray existingNeighbors = hnsw.GetNeighbors(level, node);
-            // Only repair if node has at least one neighbor to use as entry point
-            if (existingNeighbors.Size() > 0)
+            IntsRef disconnectedNodes = disconnectedNodesByLevel[level];
+            if (disconnectedNodes != null)
             {
-                // Use all existing neighbors as entry points for search
-                int[] entryPoints = new int[existingNeighbors.Size()];
-                Array.Copy(existingNeighbors.Nodes(), 0, entryPoints, 0, existingNeighbors.Size());
-                // Search from entry points to find candidate neighbors
-                graphSearcher.SearchLevel(candidates, scorer, level, entryPoints, hnsw, null);
-                PopToScratch(candidates, scratchArray);
-                // Add diverse neighbors using HNSW heuristic (prunes similar neighbors)
-                AddDiverseNeighbors(level, node, scratchArray, scorer, true);
+                FixDisconnectedNodes(disconnectedNodes, level, scorer);
             }
-            else
-            {
-                // Node has no nighbors, add connections from scratch
-                AddConnections(node, level, scorer);
-            }
-
-            // Clear for next iteration
-            scratchArray.Clear();
-            candidates.Clear();
         }
     }
 
@@ -325,9 +334,9 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
     /// proper hierarchical distribution, which could degrade semantic matches quality.
     /// </summary>
     /// <exception cref = "IOException">if an I/O error occurs during node promotion</exception>
-    private void RebalanceGraph()
+    internal void RebalanceGraph()
     {
-        SplittableRandom random = new SplittableRandom();
+        SplittableRandom random = new SplittableRandom(seed);
         int size = hnsw.Size();
         double invMaxConn = 1.0 / M;
         // Process each level starting from level 1 (level 0 always contains all nodes)
@@ -380,45 +389,6 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
                 }
             }
         }
-    }
-
-    /// <summary>
-    /// Adds connections for an existing node at a specific level in the graph hierarchy.
-    /// 
-    /// <p>The process involves:
-    /// 
-    /// <ol>
-    ///   <li>Navigate down from the top level to find the closest node at the target level
-    ///   <li>Perform a full search at the target level to find neighbors
-    ///   <li>Add diverse neighbors using the HNSW heuristic selection
-    /// </ol>
-    /// </summary>
-    /// <param name = "node">the node ordinal to add connections for</param>
-    /// <param name = "targetLevel">the level to add connections at</param>
-    /// <param name = "scorer">vector similarity scorer for distance calculations</param>
-    /// <exception cref = "IOException">if an I/O error occurs during search or neighbor addition</exception>
-    private void AddConnections(int node, int targetLevel, UpdateableRandomVectorScorer scorer)
-    {
-        int beamWidth = beamCandidates.K();
-        GraphBuilderKnnCollector candidates = new GraphBuilderKnnCollector(beamWidth);
-        int[] eps = new[]
-        {
-            hnsw.EntryNode()
-        };
-        // Navigate down from top to target level, greedily moving toward the new node
-        for (int level = hnsw.NumLevels() - 1; level > targetLevel; level--)
-        {
-            graphSearcher.SearchLevel(candidates, scorer, level, eps, hnsw, null);
-            eps[0] = candidates.PopNode();
-            candidates.Clear();
-        }
-
-        // Perform full search at target level to find neighbors
-        graphSearcher.SearchLevel(candidates, scorer, targetLevel, eps, hnsw, null);
-        NeighborArray scratchArray = new NeighborArray(beamWidth, false);
-        PopToScratch(candidates, scratchArray);
-        // Add diverse neighbors and establish bidirectional connections
-        AddDiverseNeighbors(targetLevel, node, scratchArray, scorer, true);
     }
 
     public override void AddGraphNode(int node)
