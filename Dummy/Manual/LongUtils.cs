@@ -45,7 +45,7 @@ public class LongUtils
 
     public static string ToHexString(long expectedChecksum)
     {
-        return expectedChecksum.ToString("X8", CultureInfo.InvariantCulture);
+        return expectedChecksum.ToString("x", CultureInfo.InvariantCulture);
     }
 
     public static long ToInt64(string v, int maxRadix)

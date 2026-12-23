@@ -230,7 +230,7 @@ public sealed class XYPolygon : XYGeometry
         sb.Append('[');
         for (int i = 0; i < xs.Length; i++)
         {
-            sb.Append("[").Append(xs[i]).Append(", ").Append(ys[i]).Append("]");
+            sb.Append("[").Append(JavaText.Format(xs[i])).Append(", ").Append(JavaText.Format(ys[i])).Append("]");
             if (i != xs.Length - 1)
             {
                 sb.Append(", ");

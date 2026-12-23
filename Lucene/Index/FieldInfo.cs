@@ -256,7 +256,7 @@ public sealed class FieldInfo
     {
         if (storeTermVector1 != storeTermVector2)
         {
-            throw new ArgumentException("cannot change field \"" + fieldName + "\" from storeTermVector=" + storeTermVector1 + " to inconsistent storeTermVector=" + storeTermVector2);
+            throw new ArgumentException("cannot change field \"" + fieldName + "\" from storeTermVector=" + JavaText.Format(storeTermVector1) + " to inconsistent storeTermVector=" + JavaText.Format(storeTermVector2));
         }
     }
 
@@ -268,7 +268,7 @@ public sealed class FieldInfo
     {
         if (omitNorms1 != omitNorms2)
         {
-            throw new ArgumentException("cannot change field \"" + fieldName + "\" from omitNorms=" + omitNorms1 + " to inconsistent omitNorms=" + omitNorms2);
+            throw new ArgumentException("cannot change field \"" + fieldName + "\" from omitNorms=" + JavaText.Format(omitNorms1) + " to inconsistent omitNorms=" + JavaText.Format(omitNorms2));
         }
     }
 

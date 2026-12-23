@@ -67,10 +67,6 @@ public class Integer
 
     public static string ToHexString(int v)
     {
-        if((v & 0xff) == v)
-            return v.ToString("x2", CultureInfo.InvariantCulture);
-        if ((v & 0xffff) == v)
-            return v.ToString("x4", CultureInfo.InvariantCulture);
-        return v.ToString("x8", CultureInfo.InvariantCulture);
+        return v.ToString("x", CultureInfo.InvariantCulture);
     }
 }

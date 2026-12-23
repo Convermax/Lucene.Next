@@ -254,7 +254,7 @@ public sealed class Polygon : LatLonGeometry
         sb.Append('[');
         for (int i = 0; i < lats.Length; i++)
         {
-            sb.Append("[").Append(lons[i]).Append(", ").Append(lats[i]).Append("]");
+            sb.Append("[").Append(JavaText.Format(lons[i])).Append(", ").Append(JavaText.Format(lats[i])).Append("]");
             if (i != lats.Length - 1)
             {
                 sb.Append(", ");

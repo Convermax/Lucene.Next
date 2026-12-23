@@ -267,7 +267,7 @@ public sealed class SegmentInfo
         if (!diagnostics.IsEmpty())
         {
             s.Append(":[diagnostics=");
-            s.Append(diagnostics.ToString());
+            s.Append(diagnostics.MapToString());
             s.Append(']');
         }
 
@@ -275,7 +275,7 @@ public sealed class SegmentInfo
         if (!attributes.IsEmpty())
         {
             s.Append(":[attributes=");
-            s.Append(attributes.ToString());
+            s.Append(attributes.MapToString());
             s.Append(']');
         }
 
