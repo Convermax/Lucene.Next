@@ -607,30 +607,6 @@ public class IndexSearcher
     }
 
     /// <summary>
-    /// Lower-level search API.
-    /// 
-    /// <p>{@link LeafCollector#collect(int)} is called for every matching document.
-    /// </summary>
-    /// <exception cref = "TooManyClauses">If a query would exceed {@link IndexSearcher#getMaxClauseCount()}
-    ///     clauses.</exception>
-    /// <remarks>
-    /// @deprecatedThis method is being deprecated in favor of {@link IndexSearcher#search(Query,
-    ///     CollectorManager)} due to its support for concurrency in IndexSearcher
-    /// </remarks>
-    [Obsolete("Obsolete")]
-    public virtual void Search(Query query, Collector collector)
-    {
-        query = Rewrite(query, collector.ScoreMode().NeedsScores());
-        Weight weight = CreateWeight(query, collector.ScoreMode(), 1);
-        collector.SetWeight(weight);
-        foreach (LeafReaderContext ctx in leafContexts)
-        {
-            // search each subreader
-            SearchLeaf(ctx, 0, DocIdSetIterator.NO_MORE_DOCS, weight, collector);
-        }
-    }
-
-    /// <summary>
     /// Returns true if any search hit the {@link #setTimeout(QueryTimeout) timeout}.
     /// </summary>
     public virtual bool TimedOut()
@@ -726,9 +702,9 @@ public class IndexSearcher
     }
 
     /// <summary>
-    /// Lower-level search API. Search all leaves using the given {@link CollectorManager}. In contrast
-    /// to {@link #search(Query, Collector)}, this method will use the searcher's {@link Executor} in
-    /// order to parallelize execution of the collection on the configured {@link #getSlices()}.
+    /// Lower-level search API. Search all leaves using the given {@link CollectorManager}. This method
+    /// will use the searcher's {@link Executor} in order to parallelize execution of the collection on
+    /// the configured {@link #getSlices()}.
     /// </summary>
     /// <remarks>
     /// @seeCollectorManager

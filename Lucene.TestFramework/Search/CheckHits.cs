@@ -547,12 +547,6 @@ public class CheckHits:DummyAssert
             return base.Search(query, n, sort);
         }
 
-        public override void Search(Query query, Collector collector)
-        {
-            CheckExplanations(query);
-            base.Search(query, collector);
-        }
-
         public override T Search<C, T>(Query query, CollectorManager<C, T> collectorManager)
             //where C : Collector
         {
