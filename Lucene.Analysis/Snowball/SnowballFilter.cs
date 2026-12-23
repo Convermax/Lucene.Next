@@ -83,14 +83,10 @@ public sealed class SnowballFilter : TokenFilter
             {
                 char[] termBuffer = termAtt.Buffer;
                 int length = termAtt.Length;
-                stemmer.Current = new string(termBuffer);
+                stemmer.Current = new string(termBuffer, 0, length);
                 stemmer.Stem();
                 char[] finalTerm = stemmer.Current.ToCharArray();
-                int newLength = stemmer.Buffer.Length;
-                if (finalTerm != termBuffer)
-                    termAtt.CopyBuffer(finalTerm, 0, newLength);
-                else
-                    termAtt.SetLength(newLength);
+                termAtt.CopyBuffer(finalTerm, 0, finalTerm.Length);
             }
 
             return true;
