@@ -93,23 +93,23 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         delta = 1E-5 * size;
         var a = new byte[size];
         var b = new byte[size];
-        DummyArrays.Fill(a, byte.MinValue);
-        DummyArrays.Fill(b, byte.MinValue);
+        DummyArrays.Fill(a, unchecked((byte)sbyte.MinValue));
+        DummyArrays.Fill(b, unchecked((byte)sbyte.MinValue));
         AssertIntReturningProviders(((p) => p.DotProduct(a, b)));
         AssertIntReturningProviders(((p) => p.SquareDistance(a, b)));
         AssertFloatReturningProviders(((p) => p.Cosine(a, b)));
-        DummyArrays.Fill(a, byte.MaxValue);
-        DummyArrays.Fill(b, byte.MaxValue);
+        DummyArrays.Fill(a, (byte)sbyte.MaxValue);
+        DummyArrays.Fill(b, (byte)sbyte.MaxValue);
         AssertIntReturningProviders(((p) => p.DotProduct(a, b)));
         AssertIntReturningProviders(((p) => p.SquareDistance(a, b)));
         AssertFloatReturningProviders(((p) => p.Cosine(a, b)));
-        DummyArrays.Fill(a, byte.MinValue);
-        DummyArrays.Fill(b, byte.MaxValue);
+        DummyArrays.Fill(a, unchecked((byte)sbyte.MinValue));
+        DummyArrays.Fill(b, (byte)sbyte.MaxValue);
         AssertIntReturningProviders(((p) => p.DotProduct(a, b)));
         AssertIntReturningProviders(((p) => p.SquareDistance(a, b)));
         AssertFloatReturningProviders(((p) => p.Cosine(a, b)));
-        DummyArrays.Fill(a, byte.MaxValue);
-        DummyArrays.Fill(b, byte.MinValue);
+        DummyArrays.Fill(a, (byte)sbyte.MaxValue);
+        DummyArrays.Fill(b, unchecked((byte)sbyte.MinValue));
         AssertIntReturningProviders(((p) => p.DotProduct(a, b)));
         AssertIntReturningProviders(((p) => p.SquareDistance(a, b)));
         AssertFloatReturningProviders(((p) => p.Cosine(a, b)));
@@ -135,20 +135,20 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         delta = 1E-5 * size;
         var a = new byte[size];
         var b = new byte[size];
-        DummyArrays.Fill(a, byte.MinValue);
-        DummyArrays.Fill(b, byte.MinValue);
+        DummyArrays.Fill(a, unchecked((byte)sbyte.MinValue));
+        DummyArrays.Fill(b, unchecked((byte)sbyte.MinValue));
         AssertIntReturningProviders(((p) => p.Uint8DotProduct(a, b)));
         AssertIntReturningProviders(((p) => p.Uint8SquareDistance(a, b)));
-        DummyArrays.Fill(a, byte.MaxValue);
-        DummyArrays.Fill(b, byte.MaxValue);
+        DummyArrays.Fill(a, (byte)sbyte.MaxValue);
+        DummyArrays.Fill(b, (byte)sbyte.MaxValue);
         AssertIntReturningProviders(((p) => p.Uint8DotProduct(a, b)));
         AssertIntReturningProviders(((p) => p.Uint8SquareDistance(a, b)));
-        DummyArrays.Fill(a, byte.MinValue);
-        DummyArrays.Fill(b, byte.MaxValue);
+        DummyArrays.Fill(a, unchecked((byte)sbyte.MinValue));
+        DummyArrays.Fill(b, (byte)sbyte.MaxValue);
         AssertIntReturningProviders(((p) => p.Uint8DotProduct(a, b)));
         AssertIntReturningProviders(((p) => p.Uint8SquareDistance(a, b)));
-        DummyArrays.Fill(a, byte.MaxValue);
-        DummyArrays.Fill(b, byte.MinValue);
+        DummyArrays.Fill(a, (byte)sbyte.MaxValue);
+        DummyArrays.Fill(b, unchecked((byte)sbyte.MinValue));
         AssertIntReturningProviders(((p) => p.Uint8DotProduct(a, b)));
         AssertIntReturningProviders(((p) => p.Uint8SquareDistance(a, b)));
     }
@@ -274,11 +274,11 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         delta = 1E-5 * size;
         var binaryQuantized = new byte[size];
         var int4Quantized = new byte[size * 4];
-        DummyArrays.Fill(binaryQuantized, byte.MaxValue);
-        DummyArrays.Fill(int4Quantized, byte.MaxValue);
+        DummyArrays.Fill(binaryQuantized, (byte)sbyte.MaxValue);
+        DummyArrays.Fill(int4Quantized, (byte)sbyte.MaxValue);
         AssertLongReturningProviders(((p) => p.Int4BitDotProduct(int4Quantized, binaryQuantized)));
-        DummyArrays.Fill(binaryQuantized, byte.MinValue);
-        DummyArrays.Fill(int4Quantized, byte.MinValue);
+        DummyArrays.Fill(binaryQuantized, unchecked((byte)sbyte.MinValue));
+        DummyArrays.Fill(int4Quantized, unchecked((byte)sbyte.MinValue));
         AssertLongReturningProviders(((p) => p.Int4BitDotProduct(int4Quantized, binaryQuantized)));
     }
 
@@ -301,11 +301,11 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         delta = 1E-5 * size;
         var dibitQuantized = new byte[size];
         var int4Quantized = new byte[size * 2];
-        DummyArrays.Fill(dibitQuantized, byte.MaxValue);
-        DummyArrays.Fill(int4Quantized, byte.MaxValue);
+        DummyArrays.Fill(dibitQuantized, (byte)sbyte.MaxValue);
+        DummyArrays.Fill(int4Quantized, (byte)sbyte.MaxValue);
         AssertLongReturningProviders(((p) => p.Int4DibitDotProduct(int4Quantized, dibitQuantized)));
-        DummyArrays.Fill(dibitQuantized, byte.MinValue);
-        DummyArrays.Fill(int4Quantized, byte.MinValue);
+        DummyArrays.Fill(dibitQuantized, unchecked((byte)sbyte.MinValue));
+        DummyArrays.Fill(int4Quantized, unchecked((byte)sbyte.MinValue));
         AssertLongReturningProviders(((p) => p.Int4DibitDotProduct(int4Quantized, dibitQuantized)));
     }
 

@@ -432,7 +432,7 @@ public class TestVectorScorer : LuceneTestCase
         byte[] ba = new byte[dims];
         for (int i = 0; i < dims; i++)
         {
-            ba[i] = (byte)(RandomNumbers.RandomIntBetween(random, byte.MinValue, byte.MaxValue));
+            ba[i] = (byte)(RandomNumbers.RandomIntBetween(random, sbyte.MinValue, sbyte.MaxValue));
         }
 
         return ba;
@@ -485,13 +485,13 @@ public class TestVectorScorer : LuceneTestCase
     private static readonly Func<int, byte[]> BYTE_ARRAY_MAX_FUNC = ((size) =>
     {
         byte[] ba = new byte[size];
-        DummyArrays.Fill(ba, byte.MaxValue);
+        DummyArrays.Fill(ba, (byte)sbyte.MaxValue);
         return ba;
     });
     private static readonly Func<int, byte[]> BYTE_ARRAY_MIN_FUNC = ((size) =>
     {
         byte[] ba = new byte[size];
-        DummyArrays.Fill(ba, byte.MinValue);
+        DummyArrays.Fill(ba, unchecked((byte)sbyte.MinValue));
         return ba;
     });
     // a loop iteration times
