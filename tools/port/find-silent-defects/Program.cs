@@ -7,7 +7,8 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 // a decimal cast straight to a small integer type, Math.Round, a method that calls itself where Java calls super or the outer
 // instance, collections compared by reference, a type test that is never true, strings in the order of the culture, an inner
 // class that uses a field where Java captured the local variable of that name, a dictionary read with [key] by code that is ready
-// for null, and JDK stand-ins that ignore what they are asked.
+// for null, an iterator that moves on twice for one element, an end passed where .NET expects a length, and JDK stand-ins that
+// ignore what they are asked.
 // usage: dotnet run --project tools/port/find-silent-defects -c Release -- <built C# checkout> [project]...   the libraries by default
 string root = Path.GetFullPath(args[0]);
 string[] libraries = ["Lucene", "Lucene.Analysis", "Lucene.Codecs", "Lucene.Misc", "Lucene.Queries", "Lucene.QueryParser"];
@@ -42,6 +43,8 @@ foreach (string library in args.Length > 1 ? args[1..] : [.. libraries, "Lucene.
                 if (CallsItself(call, model)) Report("only calls itself: base or the outer instance", call);
                 if (ComparesReferences(call, name, model)) Report("compares references, Java the content: Objects.Equals or Objects.Hash", call);
                 if (name is "Sort" or "Order" or "OrderBy" or "OrderByDescending" or "ThenBy" && model.GetSymbolInfo(call).Symbol is IMethodSymbol sort && SortsStrings(sort)) Report("orders by culture: StringComparer.Ordinal", call);
+                if (MovesTwice(call, name)) Report("moves on once more after MoveNext(): Current", call);
+                if (TakesEndForLength(call, name, model)) Report("Java passes the end, .NET expects the length", call);
                 if (name == "Round" && model.GetSymbolInfo(call).Symbol?.ContainingType.ToString() is "System.Math" or "System.MathF") Report("rounds halves to even: MathUtils.Round", call);
                 Called(library, name, call);
             }
@@ -113,6 +116,21 @@ static bool CallsItself(InvocationExpressionSyntax call, SemanticModel model)
         && SymbolEqualityComparer.Default.Equals(model.GetSymbolInfo(call).Symbol, model.GetDeclaredSymbol(method));
 }
 
+static bool MovesTwice(InvocationExpressionSyntax call, string name)
+{
+    if (name != "Next" || call.Expression is not MemberAccessExpressionSyntax { Expression: IdentifierNameSyntax iterator }) return false;
+    string moved = iterator.Identifier.Text + ".MoveNext()";
+    return call.Ancestors().Any(n => n is WhileStatementSyntax loop && loop.Condition.ToString() == moved || n is ForStatementSyntax { Condition: { } condition } && condition.ToString() == moved);
+}
+
+static bool TakesEndForLength(InvocationExpressionSyntax call, string name, SemanticModel model)
+{
+    SeparatedSyntaxList<ArgumentSyntax> arguments = call.ArgumentList.Arguments;
+    if (arguments.Count != (name switch { "Substring" => 2, "Append" => 3, _ => -1 }) || model.GetSymbolInfo(call).Symbol?.ContainingType.ToString() is not ("string" or "System.Text.StringBuilder")) return false;
+    return arguments[^2].ToString() != "0" && arguments[^1].Expression is IdentifierNameSyntax or MemberAccessExpressionSyntax or InvocationExpressionSyntax
+        && arguments[^1].ToString().Split('.')[^1] is { } last && (last.StartsWith("end", StringComparison.OrdinalIgnoreCase) || last.Contains("End") || last.Contains("Limit"));
+}
+
 static bool ExpectsNull(ElementAccessExpressionSyntax read, SemanticModel model)
 {
     if (model.GetTypeInfo(read.Expression).Type is not { } type || !type.AllInterfaces.Append(type).Any(i => i.Name is "IDictionary" or "IReadOnlyDictionary")) return false;
@@ -126,7 +144,7 @@ static bool ExpectsNull(ElementAccessExpressionSyntax read, SemanticModel model)
         AssignmentExpressionSyntax { Left: IdentifierNameSyntax assigned } => assigned.Identifier.Text,
         _ => null,
     };
-    return variable != null && read.Ancestors().OfType<BlockSyntax>().First().DescendantNodes().OfType<IdentifierNameSyntax>()
+    return variable != null && read.Ancestors().OfType<BlockSyntax>().FirstOrDefault() is { } block && block.DescendantNodes().OfType<IdentifierNameSyntax>()
         .Any(n => n.Identifier.Text == variable && n.SpanStart > read.SpanStart && TestedForNull(n));
 }
 
