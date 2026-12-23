@@ -134,13 +134,10 @@ public class RegExp
     public static readonly int NONE = 0x0000;
     // -----  Matching flags ( > 0xff <= 0xffff )  ------
     /// <summary>
-    /// Allows case-insensitive matching of ASCII characters.
-    /// 
-    /// <p>This flag has been deprecated in favor of {@link #CASE_INSENSITIVE} that supports the full
-    /// range of Unicode characters. Usage of this flag now has the same behavior as {@link
-    /// #CASE_INSENSITIVE}
+    /// Bit of the removed {@code ASCII_CASE_INSENSITIVE} flag. It is not usable any more but stays
+    /// reserved so that passing it as a raw value fails loudly instead of being silently ignored.
     /// </summary>
-    public static readonly int ASCII_CASE_INSENSITIVE = 0x0100;
+    private static readonly int REMOVED_ASCII_CASE_INSENSITIVE = 0x0100;
     /// <summary>
     /// Allows case-insensitive matching of most Unicode characters.
     /// 
@@ -259,6 +256,11 @@ public class RegExp
         if (match_flags > 0 && match_flags <= ALL)
         {
             throw new ArgumentException("Illegal match flag");
+        }
+
+        if ((match_flags & REMOVED_ASCII_CASE_INSENSITIVE) != 0)
+        {
+            throw new ArgumentException("The ASCII_CASE_INSENSITIVE match flag (0x0100) has been removed, use CASE_INSENSITIVE");
         }
 
         flags = syntax_flags | match_flags;
@@ -392,7 +394,7 @@ public class RegExp
                 a = Operations.Complement(a, int.MaxValue);
                 break;
             case REGEXP_CHAR:
-                if (Check(ASCII_CASE_INSENSITIVE | CASE_INSENSITIVE))
+                if (Check(CASE_INSENSITIVE))
                 {
                     a = Automata.MakeCaseInsensitiveChar(c);
                 }
@@ -415,7 +417,7 @@ public class RegExp
                 a = Automata.MakeEmpty();
                 break;
             case REGEXP_STRING:
-                if (Check(ASCII_CASE_INSENSITIVE | CASE_INSENSITIVE))
+                if (Check(CASE_INSENSITIVE))
                 {
                     a = Automata.MakeCaseInsensitiveString(s);
                 }
@@ -1160,7 +1162,7 @@ public class RegExp
                         ends.Add(ParseCharExp());
                     }
                 }
-                else if (Check(ASCII_CASE_INSENSITIVE | CASE_INSENSITIVE))
+                else if (Check(CASE_INSENSITIVE))
                 {
                     // single case-insensitive character
                     foreach (int form in ToCaseInsensitiveChar(c))

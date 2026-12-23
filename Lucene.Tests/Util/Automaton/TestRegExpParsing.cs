@@ -59,7 +59,7 @@ public class TestRegExpParsing : LuceneTestCase
 
     public virtual void TestCaseInsensitiveChar()
     {
-        RegExp re = new RegExp("c", RegExp.NONE, RegExp.ASCII_CASE_INSENSITIVE);
+        RegExp re = new RegExp("c", RegExp.NONE, RegExp.CASE_INSENSITIVE);
         AssertEquals("c", re.ToString());
         AssertEquals("REGEXP_CHAR char=c\n", re.ToStringTree());
         Lucene.Util.Automaton.Automaton actual = re.ToAutomaton();
@@ -71,7 +71,7 @@ public class TestRegExpParsing : LuceneTestCase
     // individual characters (only) inside a class are treated as case insensitive.
     public virtual void TestCaseInsensitiveClassChar()
     {
-        RegExp re = new RegExp("[c]", RegExp.NONE, RegExp.ASCII_CASE_INSENSITIVE);
+        RegExp re = new RegExp("[c]", RegExp.NONE, RegExp.CASE_INSENSITIVE);
         AssertEquals("REGEXP_CHAR_CLASS starts=[U+0043 U+0063] ends=[U+0043 U+0063]\n", re.ToStringTree());
         AutomatonTestUtil.AssertMinimalDFA(re.ToAutomaton());
     }
@@ -79,7 +79,7 @@ public class TestRegExpParsing : LuceneTestCase
     // ranges aren't treated as case-insensitive, unless special flag is provided
     public virtual void TestCaseInsensitiveClassRangeDisabled()
     {
-        RegExp re = new RegExp("[c-d]", RegExp.NONE, RegExp.ASCII_CASE_INSENSITIVE);
+        RegExp re = new RegExp("[c-d]", RegExp.NONE, RegExp.CASE_INSENSITIVE);
         AssertEquals("REGEXP_CHAR_RANGE from=c to=d\n", re.ToStringTree());
         AutomatonTestUtil.AssertMinimalDFA(re.ToAutomaton());
     }
@@ -102,7 +102,7 @@ public class TestRegExpParsing : LuceneTestCase
 
     public virtual void TestCaseInsensitiveCharUpper()
     {
-        RegExp re = new RegExp("C", RegExp.NONE, RegExp.ASCII_CASE_INSENSITIVE);
+        RegExp re = new RegExp("C", RegExp.NONE, RegExp.CASE_INSENSITIVE);
         AssertEquals("C", re.ToString());
         AssertEquals("REGEXP_CHAR char=C\n", re.ToStringTree());
         Lucene.Util.Automaton.Automaton actual = re.ToAutomaton();
@@ -113,7 +113,7 @@ public class TestRegExpParsing : LuceneTestCase
 
     public virtual void TestCaseInsensitiveCharNotSensitive()
     {
-        RegExp re = new RegExp("4", RegExp.NONE, RegExp.ASCII_CASE_INSENSITIVE);
+        RegExp re = new RegExp("4", RegExp.NONE, RegExp.CASE_INSENSITIVE);
         AssertEquals("\\4", re.ToString());
         AssertEquals("REGEXP_CHAR char=4\n", re.ToStringTree());
         Lucene.Util.Automaton.Automaton actual = re.ToAutomaton();
@@ -124,7 +124,7 @@ public class TestRegExpParsing : LuceneTestCase
 
     public virtual void TestCaseInsensitiveCharNonAscii()
     {
-        RegExp re = new RegExp("Ж", RegExp.NONE, RegExp.ASCII_CASE_INSENSITIVE);
+        RegExp re = new RegExp("Ж", RegExp.NONE, RegExp.CASE_INSENSITIVE);
         AssertEquals("\\Ж", re.ToString());
         AssertEquals("REGEXP_CHAR char=Ж\n", re.ToStringTree());
         Lucene.Util.Automaton.Automaton actual = re.ToAutomaton();
@@ -509,7 +509,7 @@ public class TestRegExpParsing : LuceneTestCase
 
     public virtual void TestCaseInsensitiveString()
     {
-        RegExp re = new RegExp("boo", RegExp.NONE, RegExp.ASCII_CASE_INSENSITIVE);
+        RegExp re = new RegExp("boo", RegExp.NONE, RegExp.CASE_INSENSITIVE);
         AssertEquals("\"boo\"", re.ToString());
         AssertEquals("REGEXP_STRING string=boo\n", re.ToStringTree());
         Lucene.Util.Automaton.Automaton actual = re.ToAutomaton();

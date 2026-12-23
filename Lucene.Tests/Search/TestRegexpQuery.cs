@@ -65,7 +65,7 @@ public class TestRegexpQuery : LuceneTestCase
 
     private long CaseInsensitiveRegexQueryNrHits(string regex)
     {
-        RegexpQuery query = new RegexpQuery(NewTerm(regex), RegExp.ALL, RegExp.ASCII_CASE_INSENSITIVE | RegExp.CASE_INSENSITIVE, RegexpQuery.DEFAULT_PROVIDER, MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE);
+        RegexpQuery query = new RegexpQuery(NewTerm(regex), RegExp.ALL, RegExp.CASE_INSENSITIVE, RegexpQuery.DEFAULT_PROVIDER, MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE);
         return searcher.Count(query);
     }
 

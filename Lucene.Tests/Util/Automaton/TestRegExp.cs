@@ -40,6 +40,13 @@ public class TestRegExp : LuceneTestCase
         AssertFalse(run.Run("ad"));
     }
 
+    public virtual void TestRemovedAsciiCaseInsensitiveRawFlag()
+    {
+        // raw value of the removed ASCII_CASE_INSENSITIVE flag is rejected instead of silently ignored
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new RegExp("A", RegExp.ALL, 0x0100));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new RegExp("A", RegExp.ALL, 0x0100 | RegExp.CASE_INSENSITIVE));
+    }
+
     public virtual void TestUnicodeAsciiInsensitiveFlags()
     {
         RegExp r;
@@ -48,30 +55,21 @@ public class TestRegExp : LuceneTestCase
         AssertFalse(new CharacterRunAutomaton(r.ToAutomaton()).Run("a"));
         r = new RegExp("A", RegExp.ALL, RegExp.CASE_INSENSITIVE);
         AssertTrue(new CharacterRunAutomaton(r.ToAutomaton()).Run("a"));
-        r = new RegExp("A", RegExp.ALL, RegExp.ASCII_CASE_INSENSITIVE);
-        AssertTrue(new CharacterRunAutomaton(r.ToAutomaton()).Run("a"));
-        r = new RegExp("A", RegExp.ALL, RegExp.ASCII_CASE_INSENSITIVE | RegExp.CASE_INSENSITIVE);
-        AssertTrue(new CharacterRunAutomaton(r.ToAutomaton()).Run("a"));
         // class 1 Unicode characters behaves appropriately with different flags
         r = new RegExp("Σ");
         AssertFalse(new CharacterRunAutomaton(r.ToAutomaton()).Run("σ"));
         AssertFalse(new CharacterRunAutomaton(r.ToAutomaton()).Run("ς"));
         r = new RegExp("σ");
         AssertFalse(new CharacterRunAutomaton(r.ToAutomaton()).Run("ς"));
-        r = new RegExp("Σ", RegExp.ALL, RegExp.ASCII_CASE_INSENSITIVE);
-        AssertTrue(new CharacterRunAutomaton(r.ToAutomaton()).Run("σ"));
-        AssertTrue(new CharacterRunAutomaton(r.ToAutomaton()).Run("ς"));
-        r = new RegExp("σ", RegExp.ALL, RegExp.ASCII_CASE_INSENSITIVE);
-        AssertTrue(new CharacterRunAutomaton(r.ToAutomaton()).Run("ς"));
         r = new RegExp("Σ", RegExp.ALL, RegExp.CASE_INSENSITIVE);
         AssertTrue(new CharacterRunAutomaton(r.ToAutomaton()).Run("σ"));
         AssertTrue(new CharacterRunAutomaton(r.ToAutomaton()).Run("ς"));
         r = new RegExp("σ", RegExp.ALL, RegExp.CASE_INSENSITIVE);
         AssertTrue(new CharacterRunAutomaton(r.ToAutomaton()).Run("ς"));
-        r = new RegExp("Σ", RegExp.ALL, RegExp.ASCII_CASE_INSENSITIVE | RegExp.CASE_INSENSITIVE);
+        r = new RegExp("Σ", RegExp.ALL, RegExp.CASE_INSENSITIVE);
         AssertTrue(new CharacterRunAutomaton(r.ToAutomaton()).Run("σ"));
         AssertTrue(new CharacterRunAutomaton(r.ToAutomaton()).Run("ς"));
-        r = new RegExp("σ", RegExp.ALL, RegExp.ASCII_CASE_INSENSITIVE | RegExp.CASE_INSENSITIVE);
+        r = new RegExp("σ", RegExp.ALL, RegExp.CASE_INSENSITIVE);
         AssertTrue(new CharacterRunAutomaton(r.ToAutomaton()).Run("ς"));
         // class 2 Unicode characters behaves appropriately with different flags
         r = new RegExp("ῼ", RegExp.ALL, RegExp.CASE_INSENSITIVE);
@@ -298,7 +296,7 @@ public class TestRegExp : LuceneTestCase
         // For .NET the final sigma is no other case of sigma, for Java and Lucene it is.
         Regex pattern = caseSensitiveQuery ? new Regex($"\\A(?:{regexPattern})\\z") : new Regex($"\\A(?:{regexPattern.Replace('ς', 'σ')})\\z", RegexOptions.IgnoreCase);
         AssertTrue($"[{docValue}] should match regex [{regexPattern}]", pattern.IsMatch(caseSensitiveQuery ? docValue : docValue.Replace('ς', 'σ')));
-        int matchFlags = caseSensitiveQuery ? 0 : RegExp.ASCII_CASE_INSENSITIVE | RegExp.CASE_INSENSITIVE;
+        int matchFlags = caseSensitiveQuery ? 0 : RegExp.CASE_INSENSITIVE;
         RegExp regex = new RegExp(regexPattern, RegExp.ALL, matchFlags);
         Lucene.Util.Automaton.Automaton automaton = Operations.Determinize(regex.ToAutomaton(), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
         ByteRunAutomaton bytesMatcher = new ByteRunAutomaton(automaton);
