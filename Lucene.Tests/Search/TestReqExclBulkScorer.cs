@@ -76,9 +76,19 @@ public class TestReqExclBulkScorer : LuceneTestCase
         }
 
         FixedBitSet actualMatches = new FixedBitSet(maxDoc);
+        FixedBitSet acceptedDocs = new FixedBitSet(maxDoc);
+        for (int doc = 0; doc < maxDoc; doc++)
+        {
+            if (Random().NextBoolean())
+            {
+                acceptedDocs.Set(doc);
+            }
+        }
+
+        Bits acceptDocs = Random().NextBoolean() ? null : acceptedDocs.AsReadOnlyBits();
         if (Random().NextBoolean())
         {
-            reqExcl.Score(new AnonymousLeafCollector(actualMatches), null, 0, DocIdSetIterator.NO_MORE_DOCS);
+            reqExcl.Score(new AnonymousLeafCollector(actualMatches), acceptDocs, 0, DocIdSetIterator.NO_MORE_DOCS);
         }
         else
         {
@@ -87,7 +97,7 @@ public class TestReqExclBulkScorer : LuceneTestCase
             {
                 int min = next;
                 int max = min + Random().NextInt(10);
-                next = reqExcl.Score(new AnonymousLeafCollector1(actualMatches), null, min, max);
+                next = reqExcl.Score(new AnonymousLeafCollector1(actualMatches), acceptDocs, min, max);
                 AssertTrue(next >= max);
             }
         }
@@ -97,6 +107,11 @@ public class TestReqExclBulkScorer : LuceneTestCase
         FixedBitSet excludedSet = new FixedBitSet(maxDoc);
         excludedSet.Or(excl.GetEnumerator());
         expectedMatches.AndNot(excludedSet);
+        if (acceptDocs != null)
+        {
+            expectedMatches.And(acceptedDocs);
+        }
+
         AssertArrayEquals(expectedMatches.GetBits(), actualMatches.GetBits());
     }
 
@@ -173,5 +188,149 @@ public class TestReqExclBulkScorer : LuceneTestCase
         {
             actualMatches.Set(doc);
         }
+    }
+
+    public virtual void TestDenseScore()
+    {
+        int maxDoc = 10_000;
+        FixedBitSet required = new FixedBitSet(maxDoc);
+        FixedBitSet excluded = new FixedBitSet(maxDoc);
+        FixedBitSet accepted = null;
+        FixedBitSet expected = new FixedBitSet(maxDoc);
+
+        bool hasDelete = Random().NextBoolean();
+        if (hasDelete)
+        {
+            accepted = new FixedBitSet(maxDoc);
+        }
+
+        for (int doc = 0; doc < maxDoc; doc++)
+        {
+            if (doc % 3 == 1)
+            {
+                required.Set(doc);
+            }
+
+            if ((doc & 1) == 0)
+            {
+                excluded.Set(doc);
+            }
+
+            if (required.Get(doc) && excluded.Get(doc) == false)
+            {
+                expected.Set(doc);
+            }
+
+            if (hasDelete)
+            {
+                if (doc % 5 != 0)
+                {
+                    accepted.Set(doc);
+                }
+                else
+                {
+                    expected.Clear(doc);
+                }
+            }
+        }
+
+        Bits acceptDocs = hasDelete ? accepted.AsReadOnlyBits() : null;
+
+        BitSetIterator exclusion = new BitSetIterator(excluded, excluded.Cardinality());
+        ReqExclBulkScorer scorer = new ReqExclBulkScorer(new ConstantScoreBulkScorer(0F, ScoreMode.COMPLETE_NO_SCORES, new BitSetIterator(required, required.Cardinality())), exclusion);
+        FixedBitSet actual = new FixedBitSet(maxDoc);
+        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, scorer.Score(new AnonymousLeafCollector2(actual), acceptDocs, 0, maxDoc));
+
+        AssertArrayEquals(expected.GetBits(), actual.GetBits());
+    }
+
+    private sealed class AnonymousLeafCollector2(FixedBitSet actual) : LeafCollector
+    {
+        public void SetScorer(Scorable scorer)
+        {
+        }
+
+        public void Collect(int doc)
+        {
+            actual.Set(doc);
+        }
+    }
+
+    public virtual void TestSparseScore()
+    {
+        int maxDoc = 10_000;
+        FixedBitSet excluded = new FixedBitSet(maxDoc);
+        FixedBitSet accepted = null;
+        FixedBitSet expected = new FixedBitSet(maxDoc);
+        expected.Set(0, maxDoc);
+
+        excluded.Set(42);
+        excluded.Set(600);
+
+        expected.Clear(42);
+        expected.Clear(600);
+
+        bool hasDelete = Random().NextBoolean();
+        if (hasDelete)
+        {
+            accepted = new FixedBitSet(maxDoc);
+            accepted.Set(0, maxDoc);
+            accepted.Clear(42);
+            accepted.Clear(601);
+            expected.Clear(42);
+            expected.Clear(601);
+        }
+
+        BitSetIterator exclusion = new BitSetIterator(excluded, excluded.Cardinality());
+        ReqExclBulkScorer scorer = new ReqExclBulkScorer(new ConstantScoreBulkScorer(0F, ScoreMode.COMPLETE_NO_SCORES, DocIdSetIterator.All(maxDoc)), exclusion);
+        FixedBitSet collected = new FixedBitSet(maxDoc);
+        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, scorer.Score(new AnonymousLeafCollector3(collected), accepted != null ? accepted.AsReadOnlyBits() : null, 0, maxDoc));
+
+        AssertArrayEquals(expected.GetBits(), collected.GetBits());
+    }
+
+    private sealed class AnonymousLeafCollector3(FixedBitSet collected) : LeafCollector
+    {
+        public void SetScorer(Scorable scorer)
+        {
+        }
+
+        public void Collect(int doc)
+        {
+            collected.Set(doc);
+        }
+    }
+
+    public virtual void TestWindowBitsApplyMask()
+    {
+        ReqExclBulkScorer.WindowBits windowBits = new ReqExclBulkScorer.WindowBits();
+        windowBits.Reset(100, 108, 1_000);
+        windowBits.windowMask.Set(1);
+        windowBits.windowMask.Set(3);
+        windowBits.windowMask.Set(6);
+
+        // intersection
+        FixedBitSet target = new FixedBitSet(12);
+        target.Set(0, 12);
+        target.Clear(5);
+        windowBits.ApplyMask(target, 98);
+        FixedBitSet expected = new FixedBitSet(12);
+        // 100+1-98=3
+        // 100+6-98=8
+        expected.Set(3);
+        expected.Set(8);
+        AssertArrayEquals(expected.GetBits(), target.GetBits());
+
+        // no intersection
+        target = new FixedBitSet(4);
+        target.Set(0, target.Length());
+        windowBits.ApplyMask(target, 96);
+        AssertEquals(0, target.Cardinality());
+
+        // no intersection
+        target = new FixedBitSet(4);
+        target.Set(0, target.Length());
+        windowBits.ApplyMask(target, 108);
+        AssertEquals(0, target.Cardinality());
     }
 }
