@@ -63,6 +63,25 @@ public class TestSysoutsLimits : WithNestedTests
         DummyAssert.AssertTrue(msg, msg.Contains("The test or suite printed 10 bytes"));
     }
 
+    [Fact]
+    public virtual void TestNotEnforcedWhenRepeatingTestCases()
+    {
+        string iters = DummySystem.SYSPROP_ITERATIONS();
+        try
+        {
+            // Still apply limit for single iter.
+            DummySystem.SetProperty(iters, "1");
+            DummyAssert.AssertEquals(1, new JUnitCore().Run(typeof(OverSoftLimit)).GetFailureCount());
+
+            DummySystem.SetProperty(iters, "3");
+            DummyAssert.AssertEquals(0, new JUnitCore().Run(typeof(OverSoftLimit)).GetFailureCount());
+        }
+        finally
+        {
+            DummySystem.ClearProperty(iters);
+        }
+    }
+
     [TestRuleLimitSysouts.Limit(bytes: 10)]
     public class UnderLimit : ParentNestedTest
     {

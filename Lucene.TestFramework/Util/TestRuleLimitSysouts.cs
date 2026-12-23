@@ -313,7 +313,7 @@ public class TestRuleLimitSysouts : TestRuleAdapter
     protected virtual bool IsEnforced()
     {
         Type target = RandomizedTest.GetContext().GetTargetClass();
-        if (LuceneTestCase.VERBOSE || LuceneTestCase.INFOSTREAM || target.IsAnnotationPresent(typeof(MonsterAttribute)) || target.IsAnnotationPresent(typeof(SuppressSysoutChecks)))
+        if (LuceneTestCase.VERBOSE || LuceneTestCase.INFOSTREAM || IsRepeatingTestCases() || target.IsAnnotationPresent(typeof(MonsterAttribute)) || target.IsAnnotationPresent(typeof(SuppressSysoutChecks)))
         {
             return false;
         }
@@ -324,6 +324,14 @@ public class TestRuleLimitSysouts : TestRuleAdapter
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// Whether the runner repeats test cases, via {@code tests.iters}.
+    /// </summary>
+    private static bool IsRepeatingTestCases()
+    {
+        return DummySystem.SystemPropertyAsInt(DummySystem.SYSPROP_ITERATIONS(), 1) > 1;
     }
 
     /// <summary>
