@@ -129,11 +129,11 @@ public static class ThreadingUtils
         return ThreadWrapper.Create(Thread.CurrentThread).IsInterrupted;
     }
 
-    public static bool HoldsLock(object writer, bool workaroundExpected = true)
+    public static bool HoldsLock(object value)
     {
-        //Monitor.IsEntered
-        return workaroundExpected;
+        return Monitor.IsEntered(value);
     }
+
     public static void SetLength(this StringBuilder writer, int length)
     {
         writer.Length = length;

@@ -2682,7 +2682,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             mergeScheduler.Dispose();
             // mark it as closed first to prevent subsequent indexing actions/flushes
             docWriter.Dispose();
-            if (!(!ThreadingUtils.HoldsLock(this, false)))
+            if (!(!ThreadingUtils.HoldsLock(this)))
                 throw new InvalidOperationException("IndexWriter lock should never be hold when aborting");
             // don't sync on IW here
             docWriter.Abort();
@@ -4788,7 +4788,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
     private void ApplyAllDeletesAndUpdates()
     {
-        if (!(ThreadingUtils.HoldsLock(this, false) == false))
+        if (!(ThreadingUtils.HoldsLock(this) == false))
             throw new InvalidOperationException("Thread.HoldsLock(this)==false");
         flushDeletesCount.IncrementAndGet();
         if (infoStream.IsEnabled("IW"))
@@ -5725,7 +5725,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// </summary>
     internal void MergeInit(MergePolicy.OneMerge merge)
     {
-        if (!(ThreadingUtils.HoldsLock(this, false) == false))
+        if (!(ThreadingUtils.HoldsLock(this) == false))
             throw new InvalidOperationException("Thread.HoldsLock(this)==false");
         // Make sure any deletes that must be resolved before we commit the merge are complete:
         bufferedUpdatesStream.WaitApplyForMerge(merge.segments, this);
@@ -7008,9 +7008,9 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     private void MaybeCloseOnTragicEvent()
     {
         // We cannot hold IW's lock here else it can lead to deadlock:
-        if (!(ThreadingUtils.HoldsLock(this, false) == false))
+        if (!(ThreadingUtils.HoldsLock(this) == false))
             throw new InvalidOperationException("Thread.HoldsLock(this)==false");
-        if (!(ThreadingUtils.HoldsLock(fullFlushLock, false) == false))
+        if (!(ThreadingUtils.HoldsLock(fullFlushLock) == false))
             throw new InvalidOperationException("Thread.HoldsLock(fullFlushLock)==false");
         // if we are already closed (e.g. called by rollback), this will be a no-op.
         if (this.tragedy.Get() != null && ShouldClose(false))
@@ -7884,7 +7884,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
         public virtual void Merge(MergePolicy.OneMerge merge)
         {
-            if (!(ThreadingUtils.HoldsLock(writer, false) == false))
+            if (!(ThreadingUtils.HoldsLock(writer) == false))
                 throw new InvalidOperationException("Thread.HoldsLock(writer)==false");
             writer.Merge(merge);
         }
@@ -7904,14 +7904,14 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         }
         internal virtual bool AreEnabled()
         {
-            if (!(ThreadingUtils.HoldsLock(this)))
+            if (!(ThreadingUtils.HoldsLock(this.pclass)))
                 throw new InvalidOperationException("Thread.HoldsLock(this)");
             return mergesEnabled;
         }
 
         internal virtual void Disable()
         {
-            if (!(ThreadingUtils.HoldsLock(this)))
+            if (!(ThreadingUtils.HoldsLock(this.pclass)))
                 throw new InvalidOperationException("Thread.HoldsLock(this)");
             mergesEnabled = false;
         }
@@ -7919,7 +7919,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         internal virtual void Enable()
         {
             this.pclass.EnsureOpen();
-            if (!(ThreadingUtils.HoldsLock(this)))
+            if (!(ThreadingUtils.HoldsLock(this.pclass)))
                 throw new InvalidOperationException("Thread.HoldsLock(this)");
             mergesEnabled = true;
         }

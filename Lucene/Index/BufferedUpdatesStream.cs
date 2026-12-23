@@ -117,7 +117,7 @@ internal sealed class BufferedUpdatesStream : Accountable
     /// </summary>
     internal void WaitApplyAll(Lucene.Index.IndexWriter writer)
     {
-        if (!(ThreadingUtils.HoldsLock(writer, false) == false))
+        if (!(ThreadingUtils.HoldsLock(writer) == false))
             throw new InvalidOperationException("Thread.HoldsLock(writer)==false");
         HashSet<FrozenBufferedUpdates> waitFor;
         lock (this)

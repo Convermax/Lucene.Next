@@ -147,7 +147,7 @@ internal sealed class DocumentsWriterFlushQueue
 
     internal void ForcePurge(IOConsumer<FlushTicket> consumer)
     {
-        if (!(!ThreadingUtils.HoldsLock(this, false)))
+        if (!(!ThreadingUtils.HoldsLock(this)))
             throw new InvalidOperationException("!Thread.HoldsLock(this)");
         purgeLock.Lock();
         try
@@ -162,7 +162,7 @@ internal sealed class DocumentsWriterFlushQueue
 
     internal void TryPurge(IOConsumer<FlushTicket> consumer)
     {
-        if (!(!ThreadingUtils.HoldsLock(this, false)))
+        if (!(!ThreadingUtils.HoldsLock(this)))
             throw new InvalidOperationException("!Thread.HoldsLock(this)");
         if (purgeLock.TryLock())
         {
