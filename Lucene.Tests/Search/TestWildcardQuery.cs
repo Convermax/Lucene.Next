@@ -6,6 +6,7 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 using Lucene.Util;
 using Lucene.Util.Automaton;
+using Lucene.Tests.Util.Automaton;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -193,6 +194,52 @@ public class TestWildcardQuery : LuceneTestCase
         AssertMatches(searcher, atEnd, 1);
         reader.Dispose();
         indexStore.Dispose();
+    }
+
+    private static Lucene.Util.Automaton.Automaton Det(Lucene.Util.Automaton.Automaton a)
+    {
+        return Operations.Determinize(a, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
+    }
+
+    public virtual void TestRepeatedAsterisksCollapse()
+    {
+        // Consecutive '*' must collapse to a single any-string automaton: same
+        // language as a single '*', and the same (tiny) shape, not a huge one.
+        Lucene.Util.Automaton.Automaton single = Det(WildcardQuery.ToAutomaton(new Term("field", "*")));
+        Lucene.Util.Automaton.Automaton repeated = Det(WildcardQuery.ToAutomaton(new Term("field", "*".Repeat(1000))));
+
+        AssertTrue(AutomatonTestUtil.SameLanguage(single, repeated));
+        AssertEquals(single.GetNumStates(), repeated.GetNumStates());
+        AssertEquals(single.GetNumTransitions(), repeated.GetNumTransitions());
+    }
+
+    public virtual void TestRepeatedAsterisksCollapseWithEscapesAndLiterals()
+    {
+        // Collapsing applies only to unescaped, consecutive '*'. An escaped '\*'
+        // stays a literal and the surrounding literals / '?' are untouched, so
+        // "a\*b***c?" matches the same language as its single-'*' form "a\*b*c?".
+        Lucene.Util.Automaton.Automaton collapsed = Det(WildcardQuery.ToAutomaton(new Term("field", "a\\*b***c?")));
+        Lucene.Util.Automaton.Automaton reference = Det(WildcardQuery.ToAutomaton(new Term("field", "a\\*b*c?")));
+
+        AssertTrue(AutomatonTestUtil.SameLanguage(reference, collapsed));
+        AssertEquals(reference.GetNumStates(), collapsed.GetNumStates());
+        AssertEquals(reference.GetNumTransitions(), collapsed.GetNumTransitions());
+
+        // Escaped '\*' is a literal, so "\*\*\*" matches the string "***", not the
+        // any-string '*' — it must NOT be collapsed.
+        Lucene.Util.Automaton.Automaton single = Det(WildcardQuery.ToAutomaton(new Term("field", "*")));
+        Lucene.Util.Automaton.Automaton literalStars = Det(WildcardQuery.ToAutomaton(new Term("field", "\\*\\*\\*")));
+        AssertFalse(AutomatonTestUtil.SameLanguage(single, literalStars));
+    }
+
+    public virtual void TestInterleavedStarQuestionDoesNotBlowUp()
+    {
+        // '*?' repeated does not collapse (the '*' are not consecutive), but it
+        // must still build a linearly-sized automaton rather than exploding the way
+        // repeated '*' used to before this fix (GITHUB#16134).
+        int n = 5000;
+        Lucene.Util.Automaton.Automaton a = WildcardQuery.ToAutomaton(new Term("field", "*?".Repeat(n)));
+        AssertTrue("expected roughly linear size, got " + a.GetNumTransitions() + " transitions for " + n, a.GetNumTransitions() < 100L * n);
     }
 
     private Lucene.Store.Directory GetIndexStore(string field, string[] contents)

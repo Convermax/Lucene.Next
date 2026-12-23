@@ -66,21 +66,32 @@ public class WildcardQuery : AutomatonQuery
             switch (c)
             {
                 case WILDCARD_STRING:
-                    automata.Add(Automata.MakeAnyString());
+                    // Collapse consecutive '*' ("**" is equivalent to "*"): only append an
+                    // any-string automaton when the previous segment isn't already one.
+                    if (automata.IsEmpty() || Operations.IsTotal(automata[^1]) == false)
+                    {
+                        automata.Add(Automata.MakeAnyString());
+                    }
+
                     break;
                 case WILDCARD_CHAR:
                     automata.Add(Automata.MakeAnyChar());
                     break;
-                case WILDCARD_ESCAPE when
-                    // add the next codepoint instead, if it exists
-                    i + length < wildcardText.Length:
+                case WILDCARD_ESCAPE:
+                    // add the escaped codepoint as a literal if it exists; a trailing
+                    // '\' is parsed leniently as a literal '\'
+                    if (i + length < wildcardText.Length)
                     {
                         int nextChar = wildcardText.CodePointAt(i + length);
                         length += Character.CharCount(nextChar);
                         automata.Add(Automata.MakeChar(nextChar));
-                        break;
+                    }
+                    else
+                    {
+                        automata.Add(Automata.MakeChar(c));
                     }
 
+                    break;
                 default:
                     automata.Add(Automata.MakeChar(c));
                     break;
