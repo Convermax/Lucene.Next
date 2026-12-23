@@ -1107,7 +1107,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             return false;
         }
 
-        return Enumerable.SequenceEqual(fields1, fields2);
+        return Enumerable.SequenceEqual(fields1, fields2.Take(fields1.Length));
     }
 
     // reads latest field infos for the commit
