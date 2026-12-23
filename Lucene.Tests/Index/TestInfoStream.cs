@@ -140,36 +140,39 @@ public class TestInfoStream : LuceneTestCase
         bool foundInit = false;
         int flushedCount = 0;
         int mergedCount = 0;
-        foreach (string message in infoStream)
+        lock (infoStream)
         {
-            // we don't want to be printing full diagnostics every time a segment is mentioned in the log,
-            // only when it is first flushed
-            if (message.Contains("diagnostics"))
+            foreach (string message in infoStream)
             {
-                if (message.StartsWith("[IW] publishFlushedSegment"))
+                // we don't want to be printing full diagnostics every time a segment is mentioned in the
+                // log, only when it is first flushed
+                if (message.Contains("diagnostics"))
                 {
-                    flushedCount++;
+                    if (message.StartsWith("[IW] publishFlushedSegment"))
+                    {
+                        flushedCount++;
+                    }
+                    else if (message.StartsWith("[IW] merged new segment"))
+                    {
+                        mergedCount++;
+                    }
+                    else
+                    {
+                        Fail("message contains diagnostics: " + message);
+                    }
                 }
-                else if (message.StartsWith("[IW] merged new segment"))
+
+                if (message.Contains("init segments"))
                 {
-                    mergedCount++;
-                }
-                else
-                {
-                    Fail("message contains diagnostics: " + message);
-                }
+                    AssertEquals("[IW] init segments: \n", message);
+                    foundInit = true;
+                } // System.out.print(message);
             }
 
-            if (message.Contains("init segments"))
-            {
-                AssertEquals("[IW] init segments: \n", message);
-                foundInit = true;
-            } // System.out.print(message);
+            AssertTrue("init message not found", foundInit);
+            AssertEquals(2, flushedCount);
+            AssertEquals(1, mergedCount);
         }
-
-        AssertTrue("init message not found", foundInit);
-        AssertEquals(2, flushedCount);
-        AssertEquals(1, mergedCount);
     }
 
     private sealed class AnonymousInfoStream2 : InfoStream
