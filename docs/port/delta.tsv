@@ -120,7 +120,7 @@ d2d369b6fba	2026-09-03	core	48	0	ported		Use LongHashSet for sparse ordinal sets
 1160d3c8a25	2026-09-11	core	156	62	ported		Store doc values disi data into a separate file (#16540)
 bc9adc96cc5	2026-09-13	core	614	918	ported		Backwards-compatibility changes for [Byte|Float]VectorSimilarityQuery (#16654)
 a4d32c044e0	2026-09-15	core	43	109	ported		Rewrite full-coverage doc-values range queries to FieldExistsQuery (#16582)
-e2e9c7b05b7	2026-09-15	core	57	72	todo		Apply filter before scoring in MaxScoreBulkScorer (#16515)
+e2e9c7b05b7	2026-09-15	core	57	72	ported		Apply filter before scoring in MaxScoreBulkScorer (#16515)
 8ece74d1e21	2026-09-15	core	111	107	ported		Fix the COSINE merge scorer in Lucene104ScalarQuantizedVectorsReader (#16665)
 15f6f15cfc9	2026-09-16	core	0	12	ported		Modify `testMergeCosineWithNonUnitVectors` to avoid flat reader accessor (#16681)
 e26731b006e	2026-09-18	core	8	70	todo		Support two-phase filters in MaxScoreBulkScorer bitset path (#16520)

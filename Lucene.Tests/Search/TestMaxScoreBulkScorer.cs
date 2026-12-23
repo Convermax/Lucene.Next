@@ -1041,6 +1041,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         for (int i = 0; i < 10000; i++)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
+            doc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
             if (i % 2 == 0)
             {
                 doc.Add(new TextField("body", "dense1", Field.Store.NO));
@@ -1059,8 +1060,28 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
             w.AddDocument(doc);
         }
 
+        w.Commit();
+
+        // Test without-delete paths
+        DirectoryReader reader = DirectoryReader.Open(dir);
+        AssertEquals(10000, reader.NumDocs());
+        AssertDenseScorersUseBitSet(reader, 500);
+
+        // Test with-delete paths
+        w.DeleteDocuments( /* first window */ new Term("id", "20"), new Term("id", "21"), /* another window */ new Term("id", "4101"), new Term("id", "4102"));
+        w.Commit();
+        DirectoryReader newReader = DirectoryReader.OpenIfChanged(reader);
+        reader.Dispose();
+        AssertEquals(9996, newReader.NumDocs());
+        AssertDenseScorersUseBitSet(newReader, 498);
+        newReader.Dispose();
+
         w.Dispose();
-        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
+        dir.Dispose();
+    }
+
+    private void AssertDenseScorersUseBitSet(DirectoryReader reader, int expectedCollectedDocs)
+    {
         IndexSearcher searcher = new IndexSearcher(reader);
         searcher.SetQueryCache(null);
         // minScorerCost = min(5000, 5000) = 5000 >= filter.cost(500) → bitset path
@@ -1072,11 +1093,14 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         {
             0
         };
+        int[] scoredDocs = new int[] { 0 };
+
         Query filterQuery = new CountingFilterQuery(new TermQuery(new Term("filter", "yes")), intoBitSetCalls, advanceCalls);
-        BooleanQuery innerOr = new BooleanQuery.Builder().Add(new TermQuery(new Term("body", "dense1")), Occur.SHOULD).Add(new TermQuery(new Term("body", "dense2")), Occur.SHOULD).Build();
+        BooleanQuery innerOr = new BooleanQuery.Builder().Add(new CountingScorerQuery(new TermQuery(new Term("body", "dense1")), new int[] { int.MaxValue }, new int[] { int.MaxValue }, scoredDocs), Occur.SHOULD).Add(new CountingScorerQuery(new TermQuery(new Term("body", "dense2")), new int[] { int.MaxValue }, new int[] { int.MaxValue }, scoredDocs), Occur.SHOULD).Build();
         BooleanQuery outerQuery = new BooleanQuery.Builder().Add(innerOr, Occur.MUST).Add(filterQuery, Occur.FILTER).Build();
         Query rewritten = searcher.Rewrite(outerQuery);
         Weight weight = searcher.CreateWeight(rewritten, ScoreMode.TOP_SCORES, 1F);
+        int[] collectedDocs = new int[] { 0 };
         foreach (LeafReaderContext ctx in reader.Leaves())
         {
             ScorerSupplier ss = weight.ScorerSupplier(ctx);
@@ -1084,13 +1108,13 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
             {
                 BulkScorer bs = ss.BulkScorer();
                 AssertTrue("Expected MaxScoreBulkScorer but got " + bs.GetType().GetSimpleName(), bs is MaxScoreBulkScorer);
-                bs.Score(new AnonymousLeafCollector11(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
+                bs.Score(new AnonymousLeafCollector11(collectedDocs), ctx.Reader().GetLiveDocs(), 0, DocIdSetIterator.NO_MORE_DOCS);
             }
         }
 
         AssertTrue("Expected intoBitSet() calls (bitset path) but got intoBitSet=" + intoBitSetCalls[0] + " advance=" + advanceCalls[0], intoBitSetCalls[0] > 0);
-        reader.Dispose();
-        dir.Dispose();
+        AssertEquals(expectedCollectedDocs, collectedDocs[0]);
+        AssertEquals(collectedDocs[0], scoredDocs[0]);
     }
 
     private sealed class AnonymousLeafCollector11 : LeafCollector
@@ -1101,6 +1125,14 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
 
         public void Collect(int doc)
         {
+            AssertEquals(1, doc % 20);
+            collectedDocs[0]++;
+        }
+
+        private readonly int[] collectedDocs;
+        public AnonymousLeafCollector11(int[] collectedDocs)
+        {
+            this.collectedDocs = collectedDocs;
         }
     }
 
@@ -1268,7 +1300,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         int[] minAdvanceShallowTarget = new[] { int.MaxValue };
         int[] minGetMaxScoreUpTo = new[] { int.MaxValue };
 
-        Query dense1 = new CountingScorerQuery(new TermQuery(new Term("body", "dense1")), minAdvanceShallowTarget, minGetMaxScoreUpTo);
+        Query dense1 = new CountingScorerQuery(new TermQuery(new Term("body", "dense1")), minAdvanceShallowTarget, minGetMaxScoreUpTo, new int[1]);
         Query dense2 = new TermQuery(new Term("body", "dense2"));
 
         BooleanQuery innerOr = new BooleanQuery.Builder().Add(dense1, BooleanClause.Occur.SHOULD).Add(dense2, BooleanClause.Occur.SHOULD).Build();
@@ -1318,12 +1350,14 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         private readonly Query @delegate;
         private readonly int[] minAdvanceShallowTarget;
         private readonly int[] minGetMaxScoreUpTo;
+        private readonly int[] scoredDocs;
 
-        internal CountingScorerQuery(Query @delegate, int[] minAdvanceShallowTarget, int[] minGetMaxScoreUpTo)
+        internal CountingScorerQuery(Query @delegate, int[] minAdvanceShallowTarget, int[] minGetMaxScoreUpTo, int[] scoredDocs)
         {
             this.@delegate = @delegate;
             this.minAdvanceShallowTarget = minAdvanceShallowTarget;
             this.minGetMaxScoreUpTo = minGetMaxScoreUpTo;
+            this.scoredDocs = scoredDocs;
         }
 
         public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
@@ -1362,6 +1396,12 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
                     {
                         pclass.minGetMaxScoreUpTo[0] = Math.Min(pclass.minGetMaxScoreUpTo[0], upTo);
                         return @in.GetMaxScore(upTo);
+                    }
+
+                    public override void NextDocsAndScores(int upTo, Bits liveDocs, DocAndFloatFeatureBuffer buffer)
+                    {
+                        @in.NextDocsAndScores(upTo, liveDocs, buffer);
+                        pclass.scoredDocs[0] += buffer.size;
                     }
                 }
 

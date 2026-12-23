@@ -45,7 +45,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
     private readonly DisiWrapper filter;
     private readonly FixedBitSet windowMatches = new FixedBitSet(INNER_WINDOW_SIZE);
     private readonly double[] windowScores = new double[INNER_WINDOW_SIZE];
-    private FixedBitSet filterMatches = null;
+    private OffsetBits filterMatchesBits = null;
     private readonly DocAndFloatFeatureBuffer docAndScoreBuffer = new DocAndFloatFeatureBuffer();
     private readonly DocAndScoreAccBuffer docAndScoreAccBuffer = new DocAndScoreAccBuffer();
     internal MaxScoreBulkScorer(int maxDoc, IList<Scorer> scorers, Scorer filter)
@@ -81,7 +81,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
             //    filter advance()
             if (minScorerCost >= this.filter.cost || (allScorers.Length > 4 && this.cost >= this.filter.cost))
             {
-                this.filterMatches = new FixedBitSet(INNER_WINDOW_SIZE);
+                this.filterMatchesBits = new OffsetBits(new FixedBitSet(INNER_WINDOW_SIZE), maxDoc);
             }
         }
     }
@@ -226,7 +226,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
         int innerWindowMin = top.doc;
         int innerWindowMax = MathUtil.UnsignedMin(max, innerWindowMin + INNER_WINDOW_SIZE);
         docAndScoreAccBuffer.size = 0;
-        if (filterMatches == null)
+        if (filterMatchesBits == null)
         {
             FillScoreBufferViaLeapFrog(top, acceptDocs, innerWindowMax);
         }
@@ -240,7 +240,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
 
     private void FillScoreBufferViaBitSet(DisiWrapper top, Bits acceptDocs, int innerWindowMax)
     {
-        filterMatches.Clear();
+        filterMatchesBits.bits.Clear();
         int innerWindowMin = top.doc;
         if (filter.doc < innerWindowMax)
         {
@@ -251,19 +251,21 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
 
             if (filter.doc < innerWindowMax)
             {
-                filter.approximation.IntoBitSet(innerWindowMax, filterMatches, innerWindowMin);
+                filter.approximation.IntoBitSet(innerWindowMax, filterMatchesBits.bits, innerWindowMin);
                 filter.doc = filter.approximation.DocID();
             }
         }
 
         if (acceptDocs != null)
         {
-            acceptDocs.ApplyMask(filterMatches, innerWindowMin);
+            acceptDocs.ApplyMask(filterMatchesBits.bits, innerWindowMin);
         }
+
+        filterMatchesBits.SetOffset(innerWindowMin);
 
         int innerWindowSize = innerWindowMax - innerWindowMin;
         // Collect matches of essential clauses into a bitset, checking filter via bitset lookup
-        CollectEssentialScoresIntoWindow(top, innerWindowMax, innerWindowMin, null, filterMatches);
+        CollectEssentialScoresIntoWindow(top, innerWindowMax, innerWindowMin, filterMatchesBits);
         FlushWindowToDocAndScoreAccBuffer(innerWindowMin, innerWindowSize);
     }
 
@@ -320,9 +322,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
     /// caller is responsible for populating {@link #docAndScoreAccBuffer} from the window afterwards.
     /// </summary>
     /// <param name = "acceptDocs">docs to accept, passed to {@link Scorer#nextDocsAndScores}</param>
-    /// <param name = "filterMatches">if non-null, only docs whose corresponding bit is set in this bitset will
-    ///     be collected; if null, all docs are collected</param>
-    private void CollectEssentialScoresIntoWindow(DisiWrapper top, int innerWindowMax, int innerWindowMin, Bits acceptDocs, FixedBitSet filterMatches)
+    private void CollectEssentialScoresIntoWindow(DisiWrapper top, int innerWindowMax, int innerWindowMin, Bits acceptDocs)
     {
         do
         {
@@ -331,10 +331,6 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
                 for (int index = 0; index < docAndScoreBuffer.size; ++index)
                 {
                     int doc = docAndScoreBuffer.docs[index];
-                    if (filterMatches != null && filterMatches[doc - innerWindowMin] == false)
-                    {
-                        continue;
-                    }
 
                     float score = docAndScoreBuffer.features[index];
                     int i = doc - innerWindowMin;
@@ -388,9 +384,44 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
         int innerWindowMax = MathUtil.UnsignedMin(max, innerWindowMin + INNER_WINDOW_SIZE);
         int innerWindowSize = innerWindowMax - innerWindowMin;
         // Collect matches of essential clauses into a bitset
-        CollectEssentialScoresIntoWindow(top, innerWindowMax, innerWindowMin, acceptDocs, null);
+        CollectEssentialScoresIntoWindow(top, innerWindowMax, innerWindowMin, acceptDocs);
         FlushWindowToDocAndScoreAccBuffer(innerWindowMin, innerWindowSize);
         ScoreNonEssentialClauses(collector, docAndScoreAccBuffer, firstEssentialScorer);
+    }
+
+    /// <summary>
+    /// A wrapper around {@link FixedBitSet} that supports setting an offset.
+    /// </summary>
+    private sealed class OffsetBits : Bits
+    {
+        internal readonly FixedBitSet bits;
+        private readonly int maxDoc;
+        private int offset;
+
+        internal OffsetBits(FixedBitSet bits, int maxDoc)
+        {
+            this.bits = bits;
+            this.maxDoc = maxDoc;
+        }
+
+        internal void SetOffset(int offset)
+        {
+            if (!(offset < maxDoc))
+                throw new InvalidOperationException("offset<maxDoc");
+            this.offset = offset;
+        }
+
+        public bool Get(int index)
+        {
+            if (!(index >= 0 && offset <= index && index - offset < bits.Length() && index < maxDoc))
+                throw new InvalidOperationException("index>=0&&offset<=index&&index-offset<bits.Length()&&index<maxDoc");
+            return bits.Get(index - offset);
+        }
+
+        public int Length()
+        {
+            return maxDoc;
+        }
     }
 
     private int ComputeOuterWindowMax(int windowMin)
