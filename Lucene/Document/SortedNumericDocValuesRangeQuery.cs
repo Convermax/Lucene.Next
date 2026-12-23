@@ -258,7 +258,6 @@ internal sealed class SortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
     /// docs without a value do not appear within or before the matching doc-ID range. This requires
     /// that the field is dense (every doc has a value, {@code docCount == reader.maxDoc()}).
     /// </summary>
-
     private static SortField CanUsePrimarySortShortcut(LeafReader reader, string field, DocValuesSkipper skipper)
     {
         SortField sf = Sort.GetPrimarySortField(reader);

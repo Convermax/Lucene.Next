@@ -345,7 +345,6 @@ internal sealed class SortedSetDocValuesRangeQuery : Query
     /// doc-ID range. This requires that the field is dense (every doc has a value, {@code docCount ==
     /// reader.maxDoc()}).
     /// </summary>
-
     private static SortField CanUsePrimarySortShortcut(LeafReader reader, string field, int docCount)
     {
         SortField sf = Sort.GetPrimarySortField(reader);

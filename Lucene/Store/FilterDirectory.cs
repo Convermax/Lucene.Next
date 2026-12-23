@@ -119,7 +119,6 @@ public abstract class FilterDirectory : Lucene.Store.Directory
     /// optimized copy (e.g. {@code HardlinkCopyDirectoryWrapper}) may override to delegate: {@code
     /// in.copyFrom(from, src, dest, context)}.
     /// </summary>
-
     public override void CopyFrom(Lucene.Store.Directory from, string src, string dest, Lucene.Store.IOContext context)
     {
         CopyThroughCreateOutput(from, src, dest, context);

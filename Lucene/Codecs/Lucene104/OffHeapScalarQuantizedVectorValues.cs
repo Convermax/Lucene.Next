@@ -144,7 +144,6 @@ public abstract class OffHeapScalarQuantizedVectorValues : QuantizedByteVectorVa
     /// <summary>
     /// Packs two 4-bit values per output byte: the upper half holds {@code unpacked[i]}.
     /// </summary>
-
     public static void PackNibbles(byte[] unpacked, byte[] packed)
     {
         if (!(unpacked.Length == packed.Length * 2))
@@ -159,7 +158,6 @@ public abstract class OffHeapScalarQuantizedVectorValues : QuantizedByteVectorVa
     /// <summary>
     /// Unpacks two 4-bit values per input byte, the reverse of {@link #packNibbles}.
     /// </summary>
-
     public static void UnpackNibbles(byte[] packed, byte[] unpacked)
     {
         VectorUtil.Int4Unpack(packed, unpacked);
@@ -168,7 +166,6 @@ public abstract class OffHeapScalarQuantizedVectorValues : QuantizedByteVectorVa
     /// <summary>
     /// Load off-heap scalar quantized vectors.
     /// </summary>
-
     public static OffHeapScalarQuantizedVectorValues Load(OrdToDocDISIReaderConfiguration configuration, int dimension, int size, OptimizedScalarQuantizer quantizer, ScalarEncoding encoding, VectorSimilarityFunction similarityFunction, FlatVectorsScorer vectorsScorer, float[] centroid, float centroidDp, long quantizedVectorDataOffset, long quantizedVectorDataLength, IndexInput vectorData)
     {
         if (configuration.IsEmpty())
@@ -201,7 +198,6 @@ public abstract class OffHeapScalarQuantizedVectorValues : QuantizedByteVectorVa
         /// <summary>
         /// Creates dense off-heap scalar quantized vector values over the given slice.
         /// </summary>
-
         public DenseOffHeapVectorValues(bool isQuerySide, int dimension, int size, float[] centroid, float centroidDp, OptimizedScalarQuantizer quantizer, ScalarEncoding encoding, VectorSimilarityFunction similarityFunction, FlatVectorsScorer vectorsScorer, IndexInput slice) : base(isQuerySide, dimension, size, centroid, centroidDp, quantizer, encoding, similarityFunction, vectorsScorer, slice)
         {
         }

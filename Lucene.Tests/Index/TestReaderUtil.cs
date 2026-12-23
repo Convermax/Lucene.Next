@@ -106,7 +106,6 @@ public class TestReaderUtil : LuceneTestCase
     /// <summary>
     /// Leaves with no hits (including an empty middle leaf and trailing empty leaves) come back empty.
     /// </summary>
-
     public virtual void TestSkipsSegmentsWithNoHits()
     {
         using (Lucene.Store.Directory dir = NewDirectory())
