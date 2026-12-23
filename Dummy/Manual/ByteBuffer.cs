@@ -46,6 +46,20 @@ public class ByteBuffer: IDisposable
         limit = bytesLimit;
     }
 
+    private ReadOnlySpan<byte> Rest => new(Array, ArrayOffset + position, Remaining);
+
+    public override bool Equals(object? obj)
+    {
+        return obj is ByteBuffer other && Rest.SequenceEqual(other.Rest);
+    }
+
+    public override int GetHashCode()
+    {
+        var hash = new HashCode();
+        hash.AddBytes(Rest);
+        return hash.ToHashCode();
+    }
+
     public int Remaining
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
