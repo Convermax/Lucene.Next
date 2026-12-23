@@ -74,7 +74,7 @@ d0ba760f5f0	2026-08-11	core	6	29	ported		FilterDirectory should delegate copyFro
 9cda46563a4	2026-08-13	core	90	157	ported		Redesign ReaderUtil.partitionByLeaf to take int[] and track input ordinals for scatter/gather (#16496)
 4db07a50d05	2026-08-17	test-framework	0	103	ported		Delegate docIDRunEnd in AssertingScorer's two-phase iterator (#16512)
 511cc8bf723	2026-08-17	test-framework	0	242	ported		Add docIDRunEnd contract tests for DV formats (#16513)
-f7653e2a45c	2026-08-17	core	0	723	todo		Add bulk-scorer differential oracle test (#16511)
+f7653e2a45c	2026-08-17	core	0	723	ported		Add bulk-scorer differential oracle test (#16511)
 754b4e34406	2026-08-18	core	45	0	todo		Route doc-values queries through ConstantScoreScorerSupplier (#16294)
 156fb97fd33	2026-08-18	queries	113	67	ported		LUCENE-6513: Add FrequentTermsSpanBooleanQueryRewrite (#16484)
 bc601411a31	2026-08-19	core,test-framework	142	14	todo		ScoreSupplier#cost throws an IOException (#16519)
