@@ -39,15 +39,16 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
 
     public virtual void TestMergeOpensItsOwnVectors()
     {
-        AssertMergeOpensItsOwnVectors(new Lucene99HnswVectorsFormat());
+        AssertMergeOpensItsOwnVectors(new Lucene99HnswVectorsFormat(), false);
     }
 
     public virtual void TestQuantizedMergeOpensItsOwnVectors()
     {
-        AssertMergeOpensItsOwnVectors(new Lucene104HnswScalarQuantizedVectorsFormat());
+        AssertMergeOpensItsOwnVectors(new Lucene104HnswScalarQuantizedVectorsFormat(), true);
     }
 
-    private static void AssertMergeOpensItsOwnVectors(KnnVectorsFormat format)
+    /// <param name = "noReuse">whether the format opens its raw vectors with {@link NoReuseHint}</param>
+    private static void AssertMergeOpensItsOwnVectors(KnnVectorsFormat format, bool noReuse)
     {
         Opens opens = new Opens();
         using (Lucene.Store.Directory dir = new RecordingDirectory(NewDirectory(), opens))
@@ -83,12 +84,160 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
                     {
                         AssertTrue("the merge did not read the vectors it opened: " + open, open.Read());
                         AssertTrue("the merge kept its vectors open: " + open, open.Closed());
+                        AssertEquals("the merge mapping keeps what the format said: " + open, noReuse, open.Hints().Contains(NoReuseHint.INSTANCE));
                     }
                 }
             }
 
             AssertEquals("the merge re-advised the vectors searches are reading: " + opens, ListUtils.Of<string>(), opens.Advised());
         }
+    }
+
+    /// <summary>
+    /// A reader a merge opened already reads the vectors the way a merge does.
+    /// </summary>
+    public virtual void TestAMergeReadsThroughTheReaderItOpened()
+    {
+        Opens opens = new Opens();
+        using (Lucene.Store.Directory dir = new RecordingDirectory(NewDirectory(), opens))
+        {
+            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig();
+            iwc.SetCodec(TestUtil.AlwaysKnnVectorsFormat(new Lucene99HnswVectorsFormat()));
+            iwc.SetUseCompoundFile(false);
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+            {
+                for (int segment = 0; segment < 2; segment++)
+                {
+                    for (int i = 0; i < 16; i++)
+                    {
+                        Lucene.Document.Document doc = new Lucene.Document.Document();
+                        doc.Add(new KnnFloatVectorField("field", Vector(), VectorSimilarityFunction.DOT_PRODUCT));
+                        w.AddDocument(doc);
+                    }
+
+                    w.Commit();
+                }
+                // no reader is open, so the merge opens the segments itself, with a merge context
+                opens.Clear();
+                w.ForceMerge(1);
+            }
+
+            AssertEquals("the merge mapped vectors its own readers already map: " + opens, ListUtils.Of(), SequentialOpens(opens));
+            AssertEquals("the merge re-advised the vectors: " + opens, ListUtils.Of(), opens.Advised());
+        }
+    }
+
+    /// <summary>
+    /// Searches that do not read the vectors at random leave nothing for a merge to undo.
+    /// </summary>
+    public virtual void TestNoMappingWhenSearchesDoNotReadAtRandom()
+    {
+        Opens opens = new Opens();
+        using (Lucene.Store.Directory dir = new RecordingDirectory(NewDirectory(), opens))
+        {
+            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig();
+            iwc.SetCodec(TestUtil.AlwaysKnnVectorsFormat(new Lucene99HnswVectorsFormat()));
+            iwc.SetUseCompoundFile(false);
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+            {
+                for (int i = 0; i < 16; i++)
+                {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    doc.Add(new KnnFloatVectorField("field", Vector(), VectorSimilarityFunction.DOT_PRODUCT));
+                    w.AddDocument(doc);
+                }
+
+                w.Commit();
+            }
+
+            using (DirectoryReader reader = DirectoryReader.Open(dir))
+            {
+                SegmentReader segment = (SegmentReader)GetOnlyLeafReader(reader);
+                using (FlatVectorsReader flat = FlatReader(dir, segment, IOContext.DEFAULT))
+                {
+                    opens.Clear();
+                    AssertSame(flat, flat.GetMergeInstance());
+                    flat.FinishMerge();
+                    AssertEquals("nothing to map again: " + opens, ListUtils.Of(), opens.All());
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// The merge mapping changes how the file is read and keeps everything else the caller said.
+    /// </summary>
+    public virtual void TestTheMergeMappingKeepsWhatTheCallerSaid()
+    {
+        Opens opens = new Opens();
+        using (Lucene.Store.Directory dir = new RecordingDirectory(NewDirectory(), opens))
+        {
+            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig();
+            iwc.SetCodec(TestUtil.AlwaysKnnVectorsFormat(new Lucene99HnswVectorsFormat()));
+            iwc.SetUseCompoundFile(false);
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+            {
+                for (int i = 0; i < 16; i++)
+                {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    doc.Add(new KnnFloatVectorField("field", Vector(), VectorSimilarityFunction.DOT_PRODUCT));
+                    w.AddDocument(doc);
+                }
+
+                w.Commit();
+            }
+
+            using (DirectoryReader reader = DirectoryReader.Open(dir))
+            {
+                SegmentReader segment = (SegmentReader)GetOnlyLeafReader(reader);
+                IOContext searchContext = IOContext.DEFAULT.WithHints(DataAccessHint.RANDOM, NoReuseHint.INSTANCE, CallerHint.INSTANCE);
+                using (FlatVectorsReader flat = FlatReader(dir, segment, searchContext))
+                {
+                    opens.Clear();
+                    FlatVectorsReader mergeInstance = flat.GetMergeInstance();
+                    IList<Open> mapped = SequentialOpens(opens);
+                    AssertEquals("one mapping for the merge: " + opens, 1, mapped.Count);
+                    ISet<object> hints = mapped[0].Hints();
+                    AssertTrue("the caller's hint is kept: " + hints, hints.Contains(CallerHint.INSTANCE));
+                    AssertTrue(hints.Contains(NoReuseHint.INSTANCE));
+                    AssertTrue(hints.Contains(FileTypeHint.DATA));
+                    AssertTrue(hints.Contains(FileDataHint.KNN_VECTORS));
+                    AssertFalse("searches read at random, not the merge: " + hints, hints.Contains(DataAccessHint.RANDOM));
+                    mergeInstance.FinishMerge();
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// A hint only the caller knows about.
+    /// </summary>
+    private enum CallerHint
+    {
+        INSTANCE
+    }
+
+    /// <summary>
+    /// A flat vectors reader over the only vectors file of {@code segment}, opened with {@code
+    /// context}.
+    /// </summary>
+    private static FlatVectorsReader FlatReader(Lucene.Store.Directory dir, SegmentReader segment, IOContext context)
+    {
+        string vectorData = null;
+        foreach (string file in segment.GetSegmentInfo().Files())
+        {
+            if (file.EndsWith("." + Lucene99FlatVectorsFormat.VECTOR_DATA_EXTENSION))
+            {
+                vectorData = file;
+            }
+        }
+
+        AssertNotNull(vectorData);
+        string segmentName = segment.GetSegmentInfo().info.name;
+        // the per-field suffix, between the segment name and the extension
+        string suffix = vectorData.SubstringFromTo(segmentName.Length + 1, vectorData.LastIndexOf('.'));
+        SegmentReadState state = new SegmentReadState(dir, segment.GetSegmentInfo().info, segment.GetFieldInfos(), context, suffix);
+        return new Lucene99FlatVectorsFormat(FlatVectorScorerUtil.GetLucene99FlatVectorsScorer()).FieldsReader(state);
     }
 
     public virtual void TestTheMappingIsSharedThenReleasedByTheLastMergeInstance()
@@ -143,6 +292,114 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
                 AssertEquals("a later merge maps it again: " + opens, 2, SequentialOpens(opens).Count);
                 third.FinishMerge();
             }
+        }
+    }
+
+    /// <summary>
+    /// Fields sharing a reader each ask it for a merge instance, so one segment has several merge
+    /// instances at once. They share one mapping, each through a clone of its own.
+    /// </summary>
+    public virtual void TestFieldsSharingAReaderShareOneMapping()
+    {
+        Opens opens = new Opens();
+        using (Lucene.Store.Directory dir = new RecordingDirectory(NewDirectory(), opens))
+        {
+            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig();
+            iwc.SetCodec(TestUtil.AlwaysKnnVectorsFormat(new Lucene99HnswVectorsFormat()));
+            iwc.SetUseCompoundFile(false);
+            int segments = 3;
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+            {
+                for (int segment = 0; segment < segments; segment++)
+                {
+                    for (int i = 0; i < 16; i++)
+                    {
+                        Lucene.Document.Document doc = new Lucene.Document.Document();
+                        doc.Add(new KnnFloatVectorField("a", Vector(), VectorSimilarityFunction.DOT_PRODUCT));
+                        doc.Add(new KnnFloatVectorField("b", Vector(), VectorSimilarityFunction.DOT_PRODUCT));
+                        doc.Add(new KnnFloatVectorField("c", Vector(), VectorSimilarityFunction.DOT_PRODUCT));
+                        w.AddDocument(doc);
+                    }
+
+                    w.Commit();
+                }
+
+                using (DirectoryReader reader = DirectoryReader.Open(w))
+                {
+                    AssertEquals(segments, reader.Leaves().Count);
+                    opens.Clear();
+                    w.ForceMerge(1);
+
+                    IList<Open> sequential = SequentialOpens(opens);
+                    AssertEquals("one mapping per merged segment: " + opens, segments, sequential.Count);
+                    foreach (Open open in sequential)
+                    {
+                        AssertTrue("released once every field was done: " + open, open.Closed());
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// A merge instance gives the mapping back once. Finishing it again, or finishing the reader it
+    /// came from, must not release the mapping another merge instance still reads.
+    /// </summary>
+    public virtual void TestOnlyAMergeInstanceReleasesTheMappingAndOnlyOnce()
+    {
+        Opens opens = new Opens();
+        using (Lucene.Store.Directory dir = new RecordingDirectory(NewDirectory(), opens))
+        {
+            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig();
+            iwc.SetCodec(TestUtil.AlwaysKnnVectorsFormat(new Lucene99HnswVectorsFormat()));
+            iwc.SetUseCompoundFile(false);
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+            {
+                for (int i = 0; i < 16; i++)
+                {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    doc.Add(new KnnFloatVectorField("field", Vector(), VectorSimilarityFunction.DOT_PRODUCT));
+                    w.AddDocument(doc);
+                }
+
+                w.Commit();
+            }
+
+            IList<Open> mapped;
+            KnnVectorsReader third;
+            using (DirectoryReader reader = DirectoryReader.Open(dir))
+            {
+                KnnVectorsReader vectors = ((CodecReader)GetOnlyLeafReader(reader)).GetVectorReader().UnwrapReaderForField("field");
+                opens.Clear();
+
+                KnnVectorsReader first = vectors.GetMergeInstance();
+                KnnVectorsReader second = vectors.GetMergeInstance();
+                mapped = SequentialOpens(opens);
+                AssertEquals("one mapping for both merge instances: " + opens, 1, mapped.Count);
+
+                first.FinishMerge();
+                first.FinishMerge();
+                AssertFalse("finishing twice released another's hold: " + opens, mapped[0].Closed());
+
+                vectors.FinishMerge();
+                AssertFalse("the reader itself holds nothing to release: " + opens, mapped[0].Closed());
+
+                // the second instance still reads through the mapping
+                FloatVectorValues values = second.GetFloatVectorValues("field");
+                AssertEquals(DIM, values.VectorValue(0).Length);
+
+                second.FinishMerge();
+                AssertTrue("released by the last instance: " + opens, mapped[0].Closed());
+
+                // a merge instance left unfinished when the reader closes
+                third = vectors.GetMergeInstance();
+                mapped = SequentialOpens(opens);
+                AssertEquals(2, mapped.Count);
+            }
+
+            AssertTrue("closed with the reader: " + opens, mapped[1].Closed());
+            // and finishing it afterwards does not close it a second time
+            third.FinishMerge();
         }
     }
 
@@ -255,7 +512,7 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
     }
 
     /// <summary>
-    /// The opens a merge made for itself: the vector data, read front to back and once.
+    /// The opens a merge made for itself: the vector data, read front to back.
     /// </summary>
     private static IList<Open> SequentialOpens(Opens opens)
     {
@@ -265,7 +522,6 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
             // integrity checks read a file once, front to back, and say so with READONCE
             if (open.Name().EndsWith(".vec") && open.Hint() == DataAccessHint.SEQUENTIAL && open.Hints().Contains(ReadOnceHint.INSTANCE) == false)
             {
-                AssertTrue("a merge reads the vectors once and does not come back: " + open, open.Hints().Contains(NoReuseHint.INSTANCE));
                 AssertEquals("the open says a merge is reading, so a directory can route it: " + open, IOContext.Context.MERGE, open.Context());
                 sequential.Add(open);
             }

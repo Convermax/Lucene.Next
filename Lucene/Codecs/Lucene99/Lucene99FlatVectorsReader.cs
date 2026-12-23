@@ -45,6 +45,8 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
     private IndexInput mergeVectorData;
     // merge instances handed out and not yet finished
     private int mergeInstances;
+    // on a merge instance: whether it gave the mapping back, guarded by the original's lock
+    private bool finished;
 
     /// <summary>
     /// Creates a Lucene99FlatVectorsReader.
@@ -173,6 +175,11 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
 
     public override FlatVectorsReader GetMergeInstance()
     {
+        if (MergeNeedsItsOwnMapping() == false)
+        {
+            return this;
+        }
+
         IndexInput data = original.MergeVectorData();
         bool success = false;
         try
@@ -185,14 +192,24 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
         {
             if (success == false)
             {
-                original.ReleaseMergeVectorData();
+                IOUtils.CloseWhileHandlingException(original.Release());
             }
         }
     }
 
     /// <summary>
-    /// The vectors as a merge reads them, front to back and once. Advice belongs to a mapping, so a
-    /// merge maps the file again. Mapped on the first merge, released by {@link #finishMerge()}.
+    /// Whether a merge has to map the file again: only when searches read it at random. Otherwise the
+    /// mapping searches use carries no advice a merge reading front to back would suffer from, and a
+    /// reader a merge opened already reads the file the way a merge does.
+    /// </summary>
+    private bool MergeNeedsItsOwnMapping()
+    {
+        return dataContext.DoContext() != Lucene.Store.IOContext.Context.MERGE && dataContext.Hints().Contains(DataAccessHint.RANDOM);
+    }
+
+    /// <summary>
+    /// The vectors as a merge reads them, front to back. Advice belongs to a mapping, so a merge maps
+    /// the file again. Mapped on the first merge, released by {@link #finishMerge()}.
     /// </summary>
     private IndexInput MergeVectorData()
     {
@@ -202,28 +219,28 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
                 throw new InvalidOperationException("original==this");
             if (mergeVectorData == null)
             {
-                if (dataContext.DoContext() == Lucene.Store.IOContext.Context.MERGE)
+                try
                 {
-                    // opened by a merge to begin with, so it already reads the file front to back
-                    mergeVectorData = vectorData;
+                    mergeVectorData = directory.OpenInput(vectorDataFN, MergeContext());
                 }
-                else
+                catch (FileNotFoundException _)
                 {
-                    try
-                    {
-                        mergeVectorData = directory.OpenInput(vectorDataFN, Lucene.Store.IOContext.Merge().WithHints(FileTypeHint.DATA, FileDataHint.KNN_VECTORS, DataAccessHint.SEQUENTIAL, NoReuseHint.INSTANCE));
-                    }
-                    catch (FileNotFoundException _)
-                    {
-                        // an open reader outlives its files, so fall back to the mapping it already holds
-                        mergeVectorData = vectorData;
-                    }
+                    // an open reader outlives its files, so fall back to the mapping it already holds
+                    mergeVectorData = vectorData;
                 }
             }
 
             mergeInstances++;
             return mergeVectorData;
         }
+    }
+
+    /// <summary>
+    /// The caller's context as a merge reading the file front to back: only the access changes.
+    /// </summary>
+    private Lucene.Store.IOContext MergeContext()
+    {
+        return Lucene.Store.IOContext.Merge().WithHints([.. dataContext.Hints().Where(hint => hint is DataAccessHint == false), DataAccessHint.SEQUENTIAL]);
     }
 
     private FieldEntry GetFieldEntryOrThrow(string field)
@@ -292,46 +309,79 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
 
     /// <summary>
     /// Closes the mapping a merge used, once no merge instance holds it. A later merge maps the file
-    /// again.
+    /// again. Only a merge instance holds the mapping, and it gives it back once: finishing the reader
+    /// it came from, or finishing it again, releases nothing.
     /// </summary>
     public override void FinishMerge()
     {
-        original.ReleaseMergeVectorData();
+        if (original != this)
+        {
+            IOUtils.Dispose(original.ReleaseMergeVectorData(this));
+        }
     }
 
-    private void ReleaseMergeVectorData()
+    /// <summary>
+    /// Gives back the hold of {@code mergeInstance}, once; returns the mapping to close, if any.
+    /// </summary>
+    private IndexInput ReleaseMergeVectorData(Lucene99FlatVectorsReader mergeInstance)
     {
         lock (this)
         {
-            if (!(original == this))
-                throw new InvalidOperationException("original==this");
+            if (!(original == this && mergeInstance.original == this))
+                throw new InvalidOperationException("original==this&&mergeInstance.original==this");
+            if (mergeInstance.finished)
+            {
+                return null;
+            }
+
+            mergeInstance.finished = true;
+            return Release();
+        }
+    }
+
+    /// <summary>
+    /// Gives back one hold on the mapping. Once none is left, returns it for the caller to close
+    /// outside the lock.
+    /// </summary>
+    private IndexInput Release()
+    {
+        lock (this)
+        {
+            if (!(original == this && mergeInstances > 0))
+                throw new InvalidOperationException("original==this&&mergeInstances>0");
             if (--mergeInstances > 0)
             {
-                return;
+                return null;
             }
 
-            if (mergeVectorData != null && mergeVectorData != vectorData)
-            {
-                mergeVectorData.Dispose();
-            }
+            IndexInput toClose = mergeVectorData == vectorData ? null : mergeVectorData;
 
             mergeVectorData = null;
+            return toClose;
         }
     }
 
     public override void Dispose()
     {
-        IOUtils.Dispose(vectorData, MergeVectorDataToClose());
+        IOUtils.Dispose(vectorData, TakeMergeVectorData());
     }
 
     /// <summary>
-    /// The mapping a merge opened, read under the lock that guards it, closed outside it.
+    /// The mapping a merge opened, taken under the lock that guards it so that a merge finishing later
+    /// does not close it again, and closed outside it.
     /// </summary>
-    private IndexInput MergeVectorDataToClose()
+    private IndexInput TakeMergeVectorData()
     {
         lock (this)
         {
-            return original == this && mergeVectorData != vectorData ? mergeVectorData : null;
+            if (original != this || mergeVectorData == vectorData)
+            {
+                return null;
+            }
+
+            IndexInput toClose = mergeVectorData;
+            mergeVectorData = null;
+            return toClose;
         }
     }
 
