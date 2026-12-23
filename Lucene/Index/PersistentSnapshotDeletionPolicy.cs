@@ -23,6 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 using System.Globalization;
+using System.Runtime.CompilerServices;
 
 namespace Lucene.Index;
 public class PersistentSnapshotDeletionPolicy : SnapshotDeletionPolicy
@@ -154,6 +155,7 @@ public class PersistentSnapshotDeletionPolicy : SnapshotDeletionPolicy
         }
     }
 
+    [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
     private void Persist()
     {
         lock (this)

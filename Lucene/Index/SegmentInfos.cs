@@ -19,6 +19,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -220,6 +221,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// <param name = "segmentFileName">-- segment file to load</param>
     /// <exception cref = "CorruptIndexException">if the index is corrupt</exception>
     /// <exception cref = "IOException">if there is a low-level IO error</exception>
+    [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
     public static SegmentInfos ReadCommit(Lucene.Store.Directory directory, string segmentFileName)
     {
         return ReadCommit(directory, segmentFileName, Util.Version.MIN_SUPPORTED_MAJOR);
@@ -232,6 +234,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// IndexFormatTooOldException} will be thrown. Note that this may throw an IOException if a commit
     /// is in process.
     /// </summary>
+    [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
     public static SegmentInfos ReadCommit(Lucene.Store.Directory directory, string segmentFileName, int minSupportedMajorVersion)
     {
         long generation = GenerationFromSegmentsFileName(segmentFileName);
@@ -256,6 +259,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// <summary>
     /// Read the commit from the provided {@link ChecksumIndexInput}.
     /// </summary>
+    [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
     public static SegmentInfos ReadCommit(Lucene.Store.Directory directory, Lucene.Store.ChecksumIndexInput input, long generation)
     {
         return ReadCommit(directory, input, generation, Util.Version.MIN_SUPPORTED_MAJOR);
@@ -464,6 +468,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// <summary>
     /// Find the latest commit ({@code segments_N file}) and load all {@link SegmentCommitInfo}s.
     /// </summary>
+    [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
     public static SegmentInfos ReadLatestCommit(Lucene.Store.Directory directory)
     {
         return ReadLatestCommit(directory, Util.Version.MIN_SUPPORTED_MAJOR);
@@ -475,6 +480,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// than the provided minimum supported major version. If the commit's version is older, an {@link
     /// IndexFormatTooOldException} will be thrown.
     /// </summary>
+    [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
     public static SegmentInfos ReadLatestCommit(Lucene.Store.Directory directory, int minSupportedMajorVersion)
     {
         return new AnonymousFindSegmentsFile(directory, minSupportedMajorVersion).Run();
@@ -858,6 +864,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// <p>Note: {@link #changed()} should be called prior to this method if changes have been made to
     /// this {@link SegmentInfos} instance
     /// </summary>
+    [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
     internal void PrepareCommit(Lucene.Store.Directory dir)
     {
         if (pendingCommit)
@@ -898,6 +905,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// <summary>
     /// Returns the committed segments_N filename.
     /// </summary>
+    [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
     internal string FinishCommit(Lucene.Store.Directory dir)
     {
         if (pendingCommit == false)

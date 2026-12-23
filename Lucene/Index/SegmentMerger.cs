@@ -19,6 +19,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -94,6 +95,7 @@ internal sealed class SegmentMerger
     /// <returns>The number of documents that were merged</returns>
     /// <exception cref = "CorruptIndexException">if the index is corrupt</exception>
     /// <exception cref = "IOException">if there is a low-level IO error</exception>
+    [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
     internal MergeState Merge()
     {
         if (!ShouldMerge())
@@ -194,6 +196,7 @@ internal sealed class SegmentMerger
         consumer.Dispose();
     }
 
+    [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
     private void MergeTerms(SegmentWriteState segmentWriteState, SegmentReadState segmentReadState)
     {
         MergeState mergeState = MergeState();

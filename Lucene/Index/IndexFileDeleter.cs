@@ -18,6 +18,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -588,6 +589,7 @@ internal sealed class IndexFileDeleter : IDisposable
     /// <summary>
     /// Decrefs all provided files, even on exception; throws first exception hit, if any.
     /// </summary>
+    [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
     internal void DecRef(ICollection<string> files)
     {
         if (!(Locked()))
@@ -595,6 +597,7 @@ internal sealed class IndexFileDeleter : IDisposable
         fileDeleter.DecRef(files);
     }
 
+    [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
     internal void DecRef(SegmentInfos segmentInfos)
     {
         if (!(Locked()))

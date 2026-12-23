@@ -25,6 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 using System.Collections;
+using System.Runtime.CompilerServices;
 
 namespace Lucene.Index;
 public sealed class DocumentsWriterPerThread : Accountable, IDummyLockLike
@@ -67,6 +68,7 @@ public sealed class DocumentsWriterPerThread : Accountable, IDummyLockLike
     /// Called if we hit an exception at a bad time (when updating the index files) and must discard
     /// all currently buffered docs. This resets our state, discarding any docs added since last flush.
     /// </summary>
+    [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
     internal void Abort()
     {
         aborted = true;

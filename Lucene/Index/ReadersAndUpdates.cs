@@ -19,6 +19,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using Xunit;
 using Xunit.Abstractions;
 using static Lucene.Index.ReadersAndUpdates;
@@ -239,6 +240,7 @@ internal sealed class ReadersAndUpdates
     /// Returns a ref to a clone. NOTE: you should decRef() the reader when you're done (ie do not call
     /// close()).
     /// </summary>
+    [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
     public SegmentReader GetReadOnlyClone(Lucene.Store.IOContext context)
     {
         lock (this)

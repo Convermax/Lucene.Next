@@ -20,6 +20,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -52,6 +53,7 @@ public sealed class Lucene90LiveDocsFormat : LiveDocsFormat
     {
     }
 
+    [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
     public override Bits ReadLiveDocs(Lucene.Store.Directory dir, SegmentCommitInfo info, Lucene.Store.IOContext context)
     {
         long gen = info.GetDelGen();
@@ -84,6 +86,7 @@ public sealed class Lucene90LiveDocsFormat : LiveDocsFormat
     /// Reads live docs from input and chooses between sparse and dense representation based on
     /// deletion rate.
     /// </summary>
+    [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
     private Bits ReadLiveDocs(IndexInput input, int maxDoc, double deletionRate, int expectedDelCount)
     {
         Bits liveDocs;
@@ -149,6 +152,7 @@ public sealed class Lucene90LiveDocsFormat : LiveDocsFormat
         return sparse;
     }
 
+    [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
     public override void WriteLiveDocs(Bits bits, Lucene.Store.Directory dir, SegmentCommitInfo info, int newDelCount, Lucene.Store.IOContext context)
     {
         long gen = info.GetNextDelGen();

@@ -36,6 +36,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 using System.Globalization;
+using System.Runtime.CompilerServices;
 
 namespace Lucene.Index;
 public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy.MergeContext
@@ -2584,6 +2585,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         }
     }
 
+    [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
     private void RollbackInternal()
     {
         // Make sure no commit is running, else e.g. we can close while another thread is still

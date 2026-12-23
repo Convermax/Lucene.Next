@@ -23,6 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 using System.Globalization;
+using System.Runtime.CompilerServices;
 
 namespace Lucene.Index;
 public class ConcurrentMergeScheduler : MergeScheduler
@@ -766,6 +767,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
     /// Does the actual merge, by calling {@link
     /// lucene.index.MergeScheduler.MergeSource#merge}
     /// </summary>
+    [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
     protected virtual void DoMerge(MergeSource mergeSource, Lucene.Index.MergePolicy.OneMerge merge)
     {
         mergeSource.Merge(merge);

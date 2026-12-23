@@ -27,6 +27,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using Xunit;
 using Xunit.Abstractions;
 using Number = System.DummyNumber;
@@ -519,6 +520,7 @@ internal sealed class IndexingChain : Accountable
         }
     }
 
+    [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
     internal void Abort()
     {
         // finalizer will e.g. close any open files in the term vectors writer:
