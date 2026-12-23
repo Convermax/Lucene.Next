@@ -43,9 +43,13 @@ internal sealed class FieldUpdatesBuffer
     private long maxNumeric = long.MinValue;
     private long minNumeric = long.MaxValue;
     private string[] fields;
+    // the actual doc-values type of the updated field. A SORTED_NUMERIC update sets a single long
+    // value per doc, identical to a numeric update, so it shares the numeric buffering path but keeps
+    // its own type so the write/read side can apply the singleton wrapping.
+    private readonly DocValuesType type;
     private readonly bool isNumeric;
     private bool finished = false;
-    private FieldUpdatesBuffer(Counter bytesUsed, DocValuesUpdate initialValue, int docUpTo, bool isNumeric)
+    private FieldUpdatesBuffer(Counter bytesUsed, DocValuesUpdate initialValue, int docUpTo, DocValuesType type)
     {
         this.bytesUsed = bytesUsed;
         this.bytesUsed.AddAndGet(SELF_SHALLOW_SIZE);
@@ -66,7 +70,9 @@ internal sealed class FieldUpdatesBuffer
             bytesUsed.AddAndGet(hasValues.RamBytesUsed());
         }
 
-        this.isNumeric = isNumeric;
+        this.type = type;
+        // NUMERIC and SORTED_NUMERIC updates both carry a single long, so they share the storage path.
+        this.isNumeric = type == DocValuesType.NUMERIC || type == DocValuesType.SORTED_NUMERIC;
         byteValues = isNumeric ? null : new BytesRefArray(bytesUsed);
     }
 
@@ -75,8 +81,9 @@ internal sealed class FieldUpdatesBuffer
         return STRING_SHALLOW_SIZE + (@string.Length * (long)(sizeof(char)));
     }
 
-    internal FieldUpdatesBuffer(Counter bytesUsed, DocValuesUpdate.NumericDocValuesUpdate initialValue, int docUpTo) : this(bytesUsed, initialValue, docUpTo, true)
+    internal FieldUpdatesBuffer(Counter bytesUsed, DocValuesUpdate.NumericDocValuesUpdate initialValue, int docUpTo) : this(bytesUsed, initialValue, docUpTo, initialValue.type)
     {
+        // NUMERIC and SORTED_NUMERIC share this buffer; the update carries which one.
         if (initialValue.HasValue())
         {
             numericValues = new long[]
@@ -96,12 +103,17 @@ internal sealed class FieldUpdatesBuffer
         bytesUsed.AddAndGet(sizeof(long));
     }
 
-    internal FieldUpdatesBuffer(Counter bytesUsed, DocValuesUpdate.BinaryDocValuesUpdate initialValue, int docUpTo) : this(bytesUsed, initialValue, docUpTo, false)
+    internal FieldUpdatesBuffer(Counter bytesUsed, DocValuesUpdate.BinaryDocValuesUpdate initialValue, int docUpTo) : this(bytesUsed, initialValue, docUpTo, DocValuesType.BINARY)
     {
         if (initialValue.HasValue())
         {
             byteValues.Append(initialValue.GetValue());
         }
+    }
+
+    internal DocValuesType GetType()
+    {
+        return type;
     }
 
     internal long GetMaxNumeric()

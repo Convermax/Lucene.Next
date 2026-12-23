@@ -363,7 +363,7 @@ internal sealed class ReadersAndUpdates
                 string field = ent.GetKey();
                 IList<DocValuesFieldUpdates> updates = ent.GetValue();
                 DocValuesType type = updates[0].type;
-                if (!(type == DocValuesType.NUMERIC || type == DocValuesType.BINARY))
+                if (!(type == DocValuesType.NUMERIC || type == DocValuesType.BINARY || type == DocValuesType.SORTED_NUMERIC))
                     throw new InvalidOperationException("unsupported type: " + type);
                 IList<DocValuesFieldUpdates> updatesToApply = new List<DocValuesFieldUpdates>();
                 long bytes = 0;
@@ -410,9 +410,10 @@ internal sealed class ReadersAndUpdates
                     }
                 }
                 // Set-only updates become a sparse delta generation overlaid at read time; a removal falls
-                // back to the dense
-                // rewrite. (Skip-indexed fields can't reach here: IndexWriter rejects doc-values updates on
-                // them.)
+                // back to the dense rewrite. (Skip-indexed fields can't reach here: IndexWriter rejects
+                // doc-values updates on them.) A single-valued sorted-numeric update writes a single-valued
+                // delta; the base column may be single- or multi-valued and is preserved per-doc by the
+                // sorted-numeric merge/overlay.
                 bool sparseDelta = config.GetMaxDocValuesOverlays() > 0 && anyRemoval == false;
                 // Past maxDocValuesOverlays, fold the prior deltas into this write as one sparse generation
                 // (base untouched) instead of appending another.
@@ -435,7 +436,12 @@ internal sealed class ReadersAndUpdates
                             deltaProducers.Add(p);
                             // Count docs-with-value by iteration: cost() is only an estimate (SimpleText reports
                             // maxDoc for sparse columns) and deltas are small by construction.
-                            deltaCoverage += DocsWithValueCount(type == DocValuesType.BINARY ? p.GetBinary(fieldInfo) : p.GetNumeric(fieldInfo));
+                            deltaCoverage += DocsWithValueCount(type switch
+                            {
+                                DocValuesType.BINARY => p.GetBinary(fieldInfo),
+                                DocValuesType.SORTED_NUMERIC => p.GetSortedNumeric(fieldInfo),
+                                _ => p.GetNumeric(fieldInfo)
+                            });
                         }
                     }
                     catch (Exception t)
@@ -479,10 +485,18 @@ internal sealed class ReadersAndUpdates
                         {
                             fieldsConsumer.AddBinaryField(fieldInfo, new AnonymousEmptyDocValuesProducer(fieldInfo, sparseDelta, compact, foldToDense, deltaProducers, field, updateSupplier, reader));
                         }
-                        else
+                        else if (type == DocValuesType.NUMERIC)
                         {
                             // write the numeric updates to a new gen'd docvalues file
-                            fieldsConsumer.AddNumericField(fieldInfo, new AnonymousEmptyDocValuesProducer1(fieldInfo, sparseDelta, compact, foldToDense, deltaProducers, updateSupplier, reader, field));
+                            fieldsConsumer.AddNumericField(fieldInfo, new AnonymousEmptyDocValuesProducer1(this, fieldInfo, sparseDelta, compact, foldToDense, deltaProducers, updateSupplier, reader, field));
+                        }
+                        else
+                        {
+                            if (!(type == DocValuesType.SORTED_NUMERIC))
+                                throw new InvalidOperationException("unsupported type: " + type);
+                            // The update is single-valued but the base column may be multi-valued, so merge/overlay
+                            // natively as sorted-numeric (the update wins per doc, other docs keep their whole set).
+                            fieldsConsumer.AddSortedNumericField(fieldInfo, new AnonymousEmptyDocValuesProducer2(this, updateSupplier, fieldInfo, sparseDelta, compact, foldToDense, deltaProducers, reader, field));
                         }
                     }
                     catch (Exception t)
@@ -613,11 +627,44 @@ internal sealed class ReadersAndUpdates
         }
     }
 
-    private sealed class AnonymousNumericDocValues : NumericDocValues
+    private sealed class AnonymousEmptyDocValuesProducer2(ReadersAndUpdates pclass, Func<FieldInfo, DocValuesFieldUpdates.Iterator> updateSupplier, FieldInfo fieldInfo, bool sparseDelta, bool compact, bool foldToDense, IList<DocValuesProducer> deltaProducers, SegmentReader reader, string field) : EmptyDocValuesProducer
     {
-        public override long LongValue()
+        public override SortedNumericDocValues GetSortedNumeric(FieldInfo fieldInfoIn)
         {
-            return mergedDocValues.currentValuesSupplier.LongValue();
+            DocValuesFieldUpdates.Iterator iterator = updateSupplier(fieldInfo);
+            if (sparseDelta && compact == false)
+            {
+                // write only the updated docs (single-valued) as a singleton column; unchanged
+                // docs come from the base at read time
+                return DocValues.Singleton(DocValuesFieldUpdates.Iterator.AsNumericDocValues(iterator));
+            }
+            // sparse fold merges the prior deltas (stays sparse); a dense rewrite (removal or
+            // fold-to-dense) merges the base column
+            SortedNumericDocValues onDisk = compact && foldToDense == false ? OverlaySortedNumeric(deltaProducers, fieldInfo) : reader.GetSortedNumericDocValues(field);
+            NumericDocValues singletonOnDisk = DocValues.UnwrapSingleton(onDisk);
+            if (singletonOnDisk != null)
+            {
+                return DocValues.Singleton(pclass.HandleMergedNumericDocValues(singletonOnDisk, iterator));
+            }
+            else
+            {
+                MergedDocValues<SortedNumericDocValues> mergedDocValues = new MergedDocValues<SortedNumericDocValues>(onDisk, DocValues.Singleton(DocValuesFieldUpdates.Iterator.AsNumericDocValues(iterator)), iterator);
+                // Merge sort of the original doc values with updated doc values:
+                return new AnonymousSortedNumericDocValues(mergedDocValues);
+            }
+        }
+    }
+
+    private sealed class AnonymousSortedNumericDocValues : SortedNumericDocValues
+    {
+        public override long NextValue()
+        {
+            return mergedDocValues.currentValuesSupplier.NextValue();
+        }
+
+        public override int DocValueCount()
+        {
+            return mergedDocValues.currentValuesSupplier.DocValueCount();
         }
 
         public override bool AdvanceExact(int target)
@@ -650,8 +697,8 @@ internal sealed class ReadersAndUpdates
             return mergedDocValues.Cost();
         }
 
-        private readonly MergedDocValues<NumericDocValues> mergedDocValues;
-        public AnonymousNumericDocValues(MergedDocValues<NumericDocValues> mergedDocValues)
+        private readonly MergedDocValues<SortedNumericDocValues> mergedDocValues;
+        public AnonymousSortedNumericDocValues(MergedDocValues<SortedNumericDocValues> mergedDocValues)
         {
             this.mergedDocValues = mergedDocValues;
         }
@@ -668,8 +715,10 @@ internal sealed class ReadersAndUpdates
         private readonly bool compact;
         private readonly bool foldToDense;
         private readonly IList<DocValuesProducer> deltaProducers;
-        public AnonymousEmptyDocValuesProducer1(FieldInfo fieldInfo, bool sparseDelta, bool compact, bool foldToDense, IList<DocValuesProducer> deltaProducers, Func<FieldInfo, DocValuesFieldUpdates.Iterator> updateSupplier, SegmentReader reader, string field)
+        private readonly ReadersAndUpdates pclass;
+        public AnonymousEmptyDocValuesProducer1(ReadersAndUpdates pclass, FieldInfo fieldInfo, bool sparseDelta, bool compact, bool foldToDense, IList<DocValuesProducer> deltaProducers, Func<FieldInfo, DocValuesFieldUpdates.Iterator> updateSupplier, SegmentReader reader, string field)
         {
+            this.pclass = pclass;
             this.fieldInfo = fieldInfo;
             this.sparseDelta = sparseDelta;
             this.compact = compact;
@@ -692,9 +741,7 @@ internal sealed class ReadersAndUpdates
             // sparse fold merges the prior deltas (stays sparse); a dense rewrite (removal or
             // fold-to-dense) merges the base column
             NumericDocValues onDisk = compact && foldToDense == false ? OverlayNumeric(deltaProducers, fieldInfo) : reader.GetNumericDocValues(field);
-            MergedDocValues<NumericDocValues> mergedDocValues = new MergedDocValues<NumericDocValues>(onDisk, DocValuesFieldUpdates.Iterator.AsNumericDocValues(iterator), iterator);
-            // Merge sort of the original doc values with updated doc values:
-            return new AnonymousNumericDocValues(mergedDocValues);
+            return pclass.HandleMergedNumericDocValues(onDisk, iterator);
         }
     }
 
@@ -736,6 +783,15 @@ internal sealed class ReadersAndUpdates
         }
 
         return new OverlayBinaryDocValues(layers);
+    }
+
+    /// <summary>
+    /// Fresh overlay over the delta generations of a sorted-numeric field, newest first, used to fold
+    /// deltas during compaction.
+    /// </summary>
+    private static SortedNumericDocValues OverlaySortedNumeric(IList<DocValuesProducer> producers, FieldInfo fieldInfo)
+    {
+        return OverlaySortedNumericDocValues.From(fieldInfo, producers);
     }
 
     /// <summary>
@@ -896,6 +952,51 @@ internal sealed class ReadersAndUpdates
                 docIDOut = updateDocID;
                 currentValuesSupplier = updateDocValues;
             }
+        }
+    }
+
+    private NumericDocValues HandleMergedNumericDocValues(NumericDocValues onDisk, DocValuesFieldUpdates.Iterator updateIterator)
+    {
+        MergedDocValues<NumericDocValues> mergedDocValues = new MergedDocValues<NumericDocValues>(onDisk, DocValuesFieldUpdates.Iterator.AsNumericDocValues(updateIterator), updateIterator);
+        // Merge sort of the original doc values with updated doc values:
+        return new AnonymousNumericDocValues(mergedDocValues);
+    }
+
+    private sealed class AnonymousNumericDocValues(MergedDocValues<NumericDocValues> mergedDocValues) : NumericDocValues
+    {
+        public override long LongValue()
+        {
+            return mergedDocValues.currentValuesSupplier.LongValue();
+        }
+
+        public override bool AdvanceExact(int target)
+        {
+            return mergedDocValues.AdvanceExact(target);
+        }
+
+        public override int DocID()
+        {
+            return mergedDocValues.DocID();
+        }
+
+        public override int NextDoc()
+        {
+            return mergedDocValues.NextDoc();
+        }
+
+        public override int Advance(int target)
+        {
+            return mergedDocValues.Advance(target);
+        }
+
+        public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
+        {
+            mergedDocValues.IntoBitSet(upTo, bitSet, offset);
+        }
+
+        public override long Cost()
+        {
+            return mergedDocValues.Cost();
         }
     }
 

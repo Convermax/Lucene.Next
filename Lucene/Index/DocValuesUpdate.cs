@@ -151,21 +151,38 @@ internal abstract class DocValuesUpdate
     }
 
     /// <summary>
-    /// An in-place update to a numeric DocValues field
+    /// An in-place update to a numeric DocValues field.
+    ///
+    /// <p>Also used for {@link org.apache.lucene.document.SortedNumericDocValuesField} updates ({@code
+    /// type == SORTED_NUMERIC}): such an update sets a single value per matched document, so its
+    /// payload is identical to a numeric update — only the doc-values type differs, which drives the
+    /// singleton wrapping at write/read time. The updated field may itself be single- or multi-valued:
+    /// a single-valued column is physically stored as a {@link NumericDocValues} column (the codec
+    /// only writes an addresses table when a document has more than one value) and reuses the numeric
+    /// write path, while a multi-valued column is merged per-doc.
     /// </summary>
     internal sealed class NumericDocValuesUpdate : DocValuesUpdate
     {
         private readonly long value;
-        internal NumericDocValuesUpdate(Term term, string field, long value) : this(term, field, value, BufferedUpdates.MAX_INT, true)
+        internal NumericDocValuesUpdate(Term term, string field, long value) : this(DocValuesType.NUMERIC, term, field, value, BufferedUpdates.MAX_INT, true)
         {
         }
 
-        internal NumericDocValuesUpdate(Term term, string field, long? value) : this(term, field, value != null ? value.Value : -1, BufferedUpdates.MAX_INT, value != null)
+        internal NumericDocValuesUpdate(Term term, string field, long? value) : this(DocValuesType.NUMERIC, term, field, value)
         {
         }
 
-        private NumericDocValuesUpdate(Term term, string field, long value, int docIDUpTo, bool hasValue) : base(DocValuesType.NUMERIC, term, field, docIDUpTo, hasValue)
+        /// <summary>
+        /// Creates a numeric or sorted-numeric update, depending on {@code type}.
+        /// </summary>
+        internal NumericDocValuesUpdate(DocValuesType type, Term term, string field, long? value) : this(type, term, field, value != null ? value.Value : -1, BufferedUpdates.MAX_INT, value != null)
         {
+        }
+
+        private NumericDocValuesUpdate(DocValuesType type, Term term, string field, long value, int docIDUpTo, bool hasValue) : base(type, term, field, docIDUpTo, hasValue)
+        {
+            if (!(type == DocValuesType.NUMERIC || type == DocValuesType.SORTED_NUMERIC))
+                throw new InvalidOperationException("unexpected type: " + type);
             this.value = value;
         }
 
@@ -176,7 +193,7 @@ internal abstract class DocValuesUpdate
                 return this;
             }
 
-            return new Lucene.Index.DocValuesUpdate.NumericDocValuesUpdate(term, field, value, docIDUpTo, hasValue);
+            return new Lucene.Index.DocValuesUpdate.NumericDocValuesUpdate(type, term, field, value, docIDUpTo, hasValue);
         }
 
         internal override long ValueSizeInBytes()

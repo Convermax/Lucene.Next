@@ -2129,6 +2129,8 @@ public class TestIndexSorting : LuceneTestCase
         AssertEquals(exc.GetMessage(), "cannot update docvalues field involved in the index sort, field=foo, sort=<long: \"foo\">");
         exc = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.UpdateBinaryDocValue(new Term("id", "0"), "foo", NewBytesRef("bar")));
         AssertEquals(exc.GetMessage(), "cannot update docvalues field involved in the index sort, field=foo, sort=<long: \"foo\">");
+        exc = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.UpdateSortedNumericDocValue(new Term("id", "0"), "foo", -1));
+        AssertEquals(exc.GetMessage(), "cannot update docvalues field involved in the index sort, field=foo, sort=<long: \"foo\">");
         w.Dispose();
         dir.Dispose();
     }

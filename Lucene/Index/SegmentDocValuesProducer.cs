@@ -197,7 +197,7 @@ internal class SegmentDocValuesProducer : DocValuesProducer
         return new OverlayBinaryDocValues(layers);
     }
 
-    // sorted/sorted-set/sorted-numeric and skippers are never overlaid: only numeric/binary values
+    // sorted/sorted-set and skippers are never overlaid: only numeric/binary/sorted-numeric values
     // can be updated in place, so these always have a single producer.
     private DocValuesProducer Single(FieldInfo field)
     {
@@ -214,7 +214,15 @@ internal class SegmentDocValuesProducer : DocValuesProducer
 
     public override SortedNumericDocValues GetSortedNumeric(FieldInfo field)
     {
-        return Single(field).GetSortedNumeric(field);
+        DocValuesProducer[] producers = dvProducersByField.Get(field.number);
+        if (!(producers != null))
+            throw new InvalidOperationException("producers!=null");
+        if (producers.Length == 1)
+        {
+            return producers[0].GetSortedNumeric(field);
+        }
+
+        return OverlaySortedNumericDocValues.From(field, DummyArrays.AsList(producers));
     }
 
     public override SortedSetDocValues GetSortedSet(FieldInfo field)

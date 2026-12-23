@@ -55,14 +55,22 @@ internal sealed class NumericDocValuesFieldUpdates : DocValuesFieldUpdates
 
     private AbstractPagedMutable values;
     private readonly long minValue;
-    internal NumericDocValuesFieldUpdates(long delGen, string field, int maxDoc) : base(maxDoc, delGen, field, DocValuesType.NUMERIC)
+    internal NumericDocValuesFieldUpdates(long delGen, string field, int maxDoc) : this(delGen, field, DocValuesType.NUMERIC, maxDoc)
+    {
+    }
+
+    internal NumericDocValuesFieldUpdates(long delGen, string field, DocValuesType type, int maxDoc) : base(maxDoc, delGen, field, type)
     {
         // we don't know the min/max range so we use the growable writer here to adjust as we go.
         values = new PagedGrowableWriter(1, PAGE_SIZE, 1, PackedInts.DEFAULT);
         minValue = 0;
     }
 
-    internal NumericDocValuesFieldUpdates(long delGen, string field, long minValue, long maxValue, int maxDoc) : base(maxDoc, delGen, field, DocValuesType.NUMERIC)
+    internal NumericDocValuesFieldUpdates(long delGen, string field, long minValue, long maxValue, int maxDoc) : this(delGen, field, DocValuesType.NUMERIC, minValue, maxValue, maxDoc)
+    {
+    }
+
+    internal NumericDocValuesFieldUpdates(long delGen, string field, DocValuesType type, long minValue, long maxValue, int maxDoc) : base(maxDoc, delGen, field, type)
     {
         if (!(minValue <= maxValue))
             throw new InvalidOperationException("minValue must be <= maxValue [" + minValue + " > " + maxValue + "]");
@@ -127,7 +135,11 @@ internal sealed class NumericDocValuesFieldUpdates : DocValuesFieldUpdates
         private readonly Lucene.Util.BitSet bitSet;
         private Lucene.Util.BitSet hasNoValue;
         private bool hasAtLeastOneValue;
-        internal SingleValueNumericDocValuesFieldUpdates(long delGen, string field, int maxDoc, long value) : base(maxDoc, delGen, field, DocValuesType.NUMERIC)
+        internal SingleValueNumericDocValuesFieldUpdates(long delGen, string field, int maxDoc, long value) : this(delGen, field, DocValuesType.NUMERIC, maxDoc, value)
+        {
+        }
+
+        internal SingleValueNumericDocValuesFieldUpdates(long delGen, string field, DocValuesType type, int maxDoc, long value) : base(maxDoc, delGen, field, type)
         {
             this.bitSet = new SparseFixedBitSet(maxDoc);
             this.value = value;

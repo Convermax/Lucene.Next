@@ -250,13 +250,14 @@ internal sealed class FrozenBufferedUpdates
                     {
                         if (isNumeric)
                         {
+                            DocValuesType dvType = value.GetType();
                             if (value.HasSingleValue())
                             {
-                                dvUpdates = new NumericDocValuesFieldUpdates.SingleValueNumericDocValuesFieldUpdates(delGen, updateField, segState.reader.MaxDoc(), value.GetNumericValue(0));
+                                dvUpdates = new NumericDocValuesFieldUpdates.SingleValueNumericDocValuesFieldUpdates(delGen, updateField, dvType, segState.reader.MaxDoc(), value.GetNumericValue(0));
                             }
                             else
                             {
-                                dvUpdates = new NumericDocValuesFieldUpdates(delGen, updateField, value.GetMinNumeric(), value.GetMaxNumeric(), segState.reader.MaxDoc());
+                                dvUpdates = new NumericDocValuesFieldUpdates(delGen, updateField, dvType, value.GetMinNumeric(), value.GetMaxNumeric(), segState.reader.MaxDoc());
                             }
                         }
                         else

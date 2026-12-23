@@ -1675,12 +1675,12 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                             switch (update.type)
                             {
                                 case DocValuesType.NUMERIC:
-                                    return new NumericDocValuesFieldUpdates(nextGen, k, rld.info.info.MaxDoc());
+                                case DocValuesType.SORTED_NUMERIC:
+                                    return new NumericDocValuesFieldUpdates(nextGen, k, update.type, rld.info.info.MaxDoc());
                                 case DocValuesType.BINARY:
                                     return new BinaryDocValuesFieldUpdates(nextGen, k, rld.info.info.MaxDoc());
                                 case DocValuesType.NONE:
                                 case DocValuesType.SORTED:
-                                case DocValuesType.SORTED_NUMERIC:
                                 case DocValuesType.SORTED_SET:
                                 default:
                                     throw new System.InvalidOperationException("type: " + update.type + " is not supported");
@@ -1692,6 +1692,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                             switch (update.type)
                             {
                                 case DocValuesType.NUMERIC:
+                                case DocValuesType.SORTED_NUMERIC:
                                     docValuesFieldUpdates.Add(leafDocId, ((Lucene.Index.DocValuesUpdate.NumericDocValuesUpdate)(update)).GetValue());
                                     break;
                                 case DocValuesType.BINARY:
@@ -1700,7 +1701,6 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                                 case DocValuesType.NONE:
                                 case DocValuesType.SORTED:
                                 case DocValuesType.SORTED_SET:
-                                case DocValuesType.SORTED_NUMERIC:
                                 default:
                                     throw new InvalidOperationException("type: " + update.type + " is not supported");
                                     break;
@@ -1988,6 +1988,44 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
+    /// Updates a document's {@link org.apache.lucene.index.SortedNumericDocValues} for <code>field
+    /// </code> to the given <code>value</code>. You can only update fields that already exist in the
+    /// index, not add new fields through this method. You can only update fields that were indexed
+    /// only with doc values.
+    ///
+    /// <p><b>NOTE:</b> the update sets a single value per matched document, replacing all values that
+    /// document previously had. The field itself may be single- or multi-valued; documents not matched
+    /// by <code>term</code> keep their existing (possibly multiple) values.
+    /// </summary>
+    /// <param name = "term">the term to identify the document(s) to be updated</param>
+    /// <param name = "field">field name of the {@link org.apache.lucene.index.SortedNumericDocValues} field</param>
+    /// <param name = "value">new value for the field</param>
+    /// <returns>The <a href="#sequence_number">sequence number</a> for this operation</returns>
+    /// <exception cref = "CorruptIndexException">if the index is corrupt</exception>
+    /// <exception cref = "IOException">if there is a low-level IO error</exception>
+    public virtual long UpdateSortedNumericDocValue(Term term, string field, long value)
+    {
+        EnsureOpen();
+        // Checked before the doc-values-type check below, mirroring updateNumericDocValue/
+        // updateBinaryDocValue, so an index-sort field surfaces this clear message.
+        if (config.GetIndexSortFields().Contains(field))
+        {
+            throw new ArgumentException("cannot update docvalues field involved in the index sort, field=" + field + ", sort=" + config.GetIndexSort());
+        }
+
+        globalFieldNumberMap.VerifyOrCreateDvOnlyField(field, DocValuesType.SORTED_NUMERIC, true);
+        try
+        {
+            return MaybeProcessEvents(docWriter.UpdateDocValues(new Lucene.Index.DocValuesUpdate.NumericDocValuesUpdate(DocValuesType.SORTED_NUMERIC, term, field, value)));
+        }
+        catch (Exception tragedy)
+        {
+            TragicEvent(tragedy, "updateSortedNumericDocValue");
+            throw;
+        }
+    }
+
+    /// <summary>
     /// Updates documents' DocValues fields to the given values. Each field update is applied to the
     /// set of documents that are associated with the {@link Term} to the same value. All updates are
     /// atomically applied and flushed together. If a doc values fields data is <code>null</code> the
@@ -2041,18 +2079,18 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             switch (dvType)
             {
                 case DocValuesType.NUMERIC:
+                case DocValuesType.SORTED_NUMERIC:
                     long? value = (long?)(f.NumericValue()?.LongValue());
-                    dvUpdates[i] = new Lucene.Index.DocValuesUpdate.NumericDocValuesUpdate(term, f.Name(), value);
+                    dvUpdates[i] = new Lucene.Index.DocValuesUpdate.NumericDocValuesUpdate(dvType, term, f.Name(), value);
                     break;
                 case DocValuesType.BINARY:
                     dvUpdates[i] = new Lucene.Index.DocValuesUpdate.BinaryDocValuesUpdate(term, f.Name(), f.BinaryValue());
                     break;
                 case DocValuesType.NONE:
                 case DocValuesType.SORTED:
-                case DocValuesType.SORTED_NUMERIC:
                 case DocValuesType.SORTED_SET:
                 default:
-                    throw new ArgumentException("can only update NUMERIC or BINARY fields: field=" + f.Name() + ", type=" + dvType);
+                    throw new ArgumentException("can only update NUMERIC, BINARY or SORTED_NUMERIC fields: field=" + f.Name() + ", type=" + dvType);
                     break;
             }
         }
@@ -4831,11 +4869,6 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
-    /// Sentinel for "no doc-values value" (a reset, or a doc that simply has no value).
-    /// </summary>
-    private static readonly object DV_NO_VALUE = new object();
-
-    /// <summary>
     /// Builds the doc-values-update merge carry-over from the source segments' on-disk state plus
     /// their residual (resolved but not-yet-written) pending updates, remapping to merged docIDs.
     /// Returns {@code field -> delGen -> updates} for the merged {@link ReadersAndUpdates} to apply.
@@ -4886,7 +4919,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 foreach (FieldInfo fi in current.GetFieldInfos())
                 {
                     DocValuesType t = fi.GetDocValuesType();
-                    if (t != DocValuesType.NUMERIC && t != DocValuesType.BINARY)
+                    if (t != DocValuesType.NUMERIC && t != DocValuesType.BINARY && t != DocValuesType.SORTED_NUMERIC)
                     {
                         continue;
                     }
@@ -4939,7 +4972,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                             DocValuesFieldUpdates p = byGen.Get(u.delGen);
                             if (p == null)
                             {
-                                p = u.type == DocValuesType.BINARY ? new BinaryDocValuesFieldUpdates(u.delGen, u.field, mergedMaxDoc) : new NumericDocValuesFieldUpdates(u.delGen, u.field, mergedMaxDoc);
+                                p = u.type == DocValuesType.BINARY ? new BinaryDocValuesFieldUpdates(u.delGen, u.field, mergedMaxDoc) : new NumericDocValuesFieldUpdates(u.delGen, u.field, u.type, mergedMaxDoc);
                                 byGen.Put(u.delGen, p);
                             }
 
@@ -4977,7 +5010,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         DocValuesFieldUpdates p = byGen.Get(delGen);
         if (p == null)
         {
-            p = fi.GetDocValuesType() == DocValuesType.BINARY ? new BinaryDocValuesFieldUpdates(delGen, fi.name, mergedMaxDoc) : new NumericDocValuesFieldUpdates(delGen, fi.name, mergedMaxDoc);
+            p = fi.GetDocValuesType() == DocValuesType.BINARY ? new BinaryDocValuesFieldUpdates(delGen, fi.name, mergedMaxDoc) : new NumericDocValuesFieldUpdates(delGen, fi.name, fi.GetDocValuesType(), mergedMaxDoc);
             byGen.Put(delGen, p);
         }
 
@@ -4991,12 +5024,28 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// </summary>
     private static void AddDiskDiffToPacket(FieldInfo fi, CodecReader baseline, CodecReader current, MergeState.DocMap segDocMap, long diskDelGen, int mergedMaxDoc, LongObjectHashMap<DocValuesFieldUpdates> byGen)
     {
+        switch (fi.GetDocValuesType())
+        {
+            case DocValuesType.NUMERIC:
+                AddNumericDiskDiffToPacket(fi, baseline, current, segDocMap, diskDelGen, mergedMaxDoc, byGen);
+                break;
+            case DocValuesType.BINARY:
+                AddBinaryDiskDiffToPacket(fi, baseline, current, segDocMap, diskDelGen, mergedMaxDoc, byGen);
+                break;
+            case DocValuesType.SORTED_NUMERIC:
+                AddSortedNumericDiskDiffToPacket(fi, baseline, current, segDocMap, diskDelGen, mergedMaxDoc, byGen);
+                break;
+                // $CASES-OMITTED$
+            default:
+                throw new InvalidOperationException("unexpected doc-values type for update carry-over: " + fi.GetDocValuesType());
+        }
+    }
+
+    private static void AddNumericDiskDiffToPacket(FieldInfo fi, CodecReader baseline, CodecReader current, MergeState.DocMap segDocMap, long diskDelGen, int mergedMaxDoc, LongObjectHashMap<DocValuesFieldUpdates> byGen)
+    {
         int maxDoc = current.MaxDoc();
-        bool binary = fi.GetDocValuesType() == DocValuesType.BINARY;
-        BinaryDocValues curB = binary ? current.GetBinaryDocValues(fi.name) : null;
-        BinaryDocValues baseB = binary ? baseline.GetBinaryDocValues(fi.name) : null;
-        NumericDocValues curN = binary ? null : current.GetNumericDocValues(fi.name);
-        NumericDocValues baseN = binary ? null : baseline.GetNumericDocValues(fi.name);
+        NumericDocValues cur = current.GetNumericDocValues(fi.name);
+        NumericDocValues @base = baseline.GetNumericDocValues(fi.name);
         for (int doc = 0; doc < maxDoc; doc++)
         {
             int md = segDocMap(doc);
@@ -5005,50 +5054,107 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 continue;
             }
 
-            object curVal;
-            object baseVal;
-            if (binary)
+            bool hasCur = cur != null && cur.AdvanceExact(doc);
+            bool hasBase = @base != null && @base.AdvanceExact(doc);
+            long curVal = hasCur ? cur.LongValue() : 0;
+            if (hasCur == hasBase && (hasCur == false || curVal == @base.LongValue()))
             {
-                // Live BytesRefs suffice to compare; only a changed value is copied, below, when it is
-                // stored.
-                curVal = (curB != null && curB.AdvanceExact(doc)) ? curB.BinaryValue() : DV_NO_VALUE;
-                baseVal = (baseB != null && baseB.AdvanceExact(doc)) ? baseB.BinaryValue() : DV_NO_VALUE;
+                continue; // unchanged: both absent, or both present with an equal value
+            }
+
+            DocValuesFieldUpdates p = GetOrCreatePacket(byGen, diskDelGen, fi, mergedMaxDoc);
+            if (hasCur == false)
+            {
+                p.Reset(md);
             }
             else
             {
-                curVal = (curN != null && curN.AdvanceExact(doc)) ? (object)curN.LongValue() : DV_NO_VALUE;
-                baseVal = (baseN != null && baseN.AdvanceExact(doc)) ? (object)baseN.LongValue() : DV_NO_VALUE;
+                p.Add(md, curVal);
             }
 
-            if (DvEquals(curVal, baseVal))
+        }
+    }
+
+    private static void AddBinaryDiskDiffToPacket(FieldInfo fi, CodecReader baseline, CodecReader current, MergeState.DocMap segDocMap, long diskDelGen, int mergedMaxDoc, LongObjectHashMap<DocValuesFieldUpdates> byGen)
+    {
+        int maxDoc = current.MaxDoc();
+        BinaryDocValues cur = current.GetBinaryDocValues(fi.name);
+        BinaryDocValues @base = baseline.GetBinaryDocValues(fi.name);
+        for (int doc = 0; doc < maxDoc; doc++)
+        {
+            int md = segDocMap(doc);
+            if (md == -1)
+            {
+                continue;
+            }
+            // cur and base are independent readers, so their live BytesRefs can be compared directly; a
+            // changed value is deep-copied only when it is stored below.
+            bool hasCur = cur != null && cur.AdvanceExact(doc);
+            BytesRef curVal = hasCur ? cur.BinaryValue() : null;
+            bool hasBase = @base != null && @base.AdvanceExact(doc);
+            if (hasCur == hasBase && (hasCur == false || curVal.BytesEquals(@base.BinaryValue())))
+            {
+                continue; // unchanged: both absent, or both present with an equal value
+            }
+
+            DocValuesFieldUpdates p = GetOrCreatePacket(byGen, diskDelGen, fi, mergedMaxDoc);
+            if (hasCur == false)
+            {
+                p.Reset(md);
+            }
+            else
+            {
+                p.Add(md, BytesRef.DeepCopyOf(curVal));
+            }
+        }
+    }
+
+    /// <summary>
+    /// The sorted-numeric analog: a doc whose whole value set changed during the merge was updated,
+    /// and an update always sets a single value (an unchanged multi-valued doc compares equal and is
+    /// skipped), so a changed doc is emitted as either a single value or a reset.
+    /// </summary>
+    private static void AddSortedNumericDiskDiffToPacket(FieldInfo fi, CodecReader baseline, CodecReader current, MergeState.DocMap segDocMap, long diskDelGen, int mergedMaxDoc, LongObjectHashMap<DocValuesFieldUpdates> byGen)
+    {
+        int maxDoc = current.MaxDoc();
+        SortedNumericDocValues cur = current.GetSortedNumericDocValues(fi.name);
+        SortedNumericDocValues @base = baseline.GetSortedNumericDocValues(fi.name);
+        for (int doc = 0; doc < maxDoc; doc++)
+        {
+            int md = segDocMap(doc);
+            if (md == -1)
+            {
+                continue;
+            }
+
+            bool hasCur = cur != null && cur.AdvanceExact(doc);
+            if (hasCur && cur.DocValueCount() > 1)
+            {
+                // Updates are always single-valued, so a still-multi-valued doc cannot have been updated.
+                continue;
+            }
+
+            long curVal = hasCur ? cur.NextValue() : 0;
+            bool hasBase = @base != null && @base.AdvanceExact(doc);
+            if (hasCur == false && hasBase == false)
+            {
+                continue;
+            }
+            else if (hasCur && hasBase && @base.DocValueCount() == 1 && @base.NextValue() == curVal)
             {
                 continue;
             }
 
             DocValuesFieldUpdates p = GetOrCreatePacket(byGen, diskDelGen, fi, mergedMaxDoc);
-            if (curVal == DV_NO_VALUE)
+            if (hasCur == false)
             {
                 p.Reset(md);
             }
-            else if (binary)
-            {
-                ((BinaryDocValuesFieldUpdates)p).Add(md, BytesRef.DeepCopyOf((BytesRef)curVal));
-            }
             else
             {
-                ((NumericDocValuesFieldUpdates)p).Add(md, (long)curVal);
+                p.Add(md, curVal);
             }
         }
-    }
-
-    private static bool DvEquals(object a, object b)
-    {
-        if (a == DV_NO_VALUE || b == DV_NO_VALUE)
-        {
-            return a == b;
-        }
-
-        return a.Equals(b);
     }
 
     /// <summary>

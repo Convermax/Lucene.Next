@@ -557,6 +557,9 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
                 switch (update.type)
                 {
                     case DocValuesType.NUMERIC:
+                    case DocValuesType.SORTED_NUMERIC:
+                        // a sorted-numeric update carries a single value, so it shares the numeric update
+                        // object and buffer
                         bufferedUpdates.AddNumericUpdate((Lucene.Index.DocValuesUpdate.NumericDocValuesUpdate)(update), docIDUpto);
                         break;
                     case DocValuesType.BINARY:
@@ -565,7 +568,6 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
                     case DocValuesType.NONE:
                     case DocValuesType.SORTED:
                     case DocValuesType.SORTED_SET:
-                    case DocValuesType.SORTED_NUMERIC:
                     default:
                         throw new ArgumentException(update.type + " DocValues updates not supported yet!");
                         break;
