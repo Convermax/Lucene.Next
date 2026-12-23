@@ -173,12 +173,15 @@ internal sealed class SortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
             SortedNumericDocValues values = DocValues.GetSortedNumeric(context.Reader(), this.pclass.field);
             NumericDocValues singleton = DocValues.UnwrapSingleton(values);
             DocValuesSkipper skipper = context.Reader().GetDocValuesSkipper(this.pclass.field);
-            SortField primarySortField;
             if (singleton != null)
             {
-                if (skipper != null && (primarySortField = this.pclass.DensePrimarySort(context.Reader(), skipper)) != null)
+                if (skipper != null)
                 {
-                    return GetScorerSupplierFromDensePrimarySort(singleton, skipper, primarySortField);
+                    SortField primarySortField = CanUsePrimarySortShortcut(context.Reader(), this.pclass.field, skipper);
+                    if (primarySortField != null)
+                    {
+                        return GetScorerSupplierFromDensePrimarySort(singleton, skipper, primarySortField);
+                    }
                 }
 
                 // A single two-phase iterator covers every density: its approximation rides the skipper
@@ -243,19 +246,28 @@ internal sealed class SortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
         }
     }
 
-    private SortField DensePrimarySort(LeafReader reader, DocValuesSkipper skipper)
+    /// <summary>
+    /// Returns the primary sort field if it is safe to use the {@link SortedSkipperScorerSupplier}
+    /// range shortcuts for this query, or {@code null} if the shortcut cannot be applied.
+    ///
+    /// <p>The shortcuts ({@code skipperMinDocId=0} and {@code skipperMaxDocId=docCount}) assume that
+    /// docs without a value do not appear within or before the matching doc-ID range. This requires
+    /// that the field is dense (every doc has a value, {@code docCount == reader.maxDoc()}).
+    /// </summary>
+
+    private static SortField CanUsePrimarySortShortcut(LeafReader reader, string field, DocValuesSkipper skipper)
     {
+        SortField sf = Sort.GetPrimarySortField(reader);
+        if (sf == null || sf.GetField().Equals(field) == false)
+        {
+            return null;
+        }
+
         if (skipper.DocCount() != reader.MaxDoc())
         {
             return null;
         }
 
-        Sort indexSort = reader.GetMetaData().sort;
-        if (indexSort == null || indexSort.GetSort().Length == 0 || indexSort.GetSort()[0].GetField().Equals(field) == false)
-        {
-            return null;
-        }
-
-        return indexSort.GetSort()[0];
+        return sf;
     }
 }

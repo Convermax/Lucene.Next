@@ -216,10 +216,13 @@ internal sealed class SortedSetDocValuesRangeQuery : Query
             DocValuesSkipper skipper = context.Reader().GetDocValuesSkipper(this.pclass.field);
             SortedSetDocValues values = DocValues.GetSortedSet(context.Reader(), this.pclass.field);
             SortedDocValues singleton = DocValues.UnwrapSingleton(values);
-            SortField primarySortField;
-            if (singleton != null && skipper != null && (primarySortField = this.pclass.DensePrimarySort(context.Reader(), skipper)) != null)
+            if (singleton != null && skipper != null)
             {
-                return GetScorerSupplierFromDensePrimarySort(singleton, values, skipper, primarySortField);
+                SortField primarySortField = CanUsePrimarySortShortcut(context.Reader(), this.pclass.field, skipper.DocCount());
+                if (primarySortField != null)
+                {
+                    return GetScorerSupplierFromDensePrimarySort(singleton, values, skipper, primarySortField);
+                }
             }
 
             // implement ScorerSupplier, since we do some expensive stuff to make a scorer
@@ -334,19 +337,28 @@ internal sealed class SortedSetDocValuesRangeQuery : Query
         return maxOrd;
     }
 
-    private SortField DensePrimarySort(LeafReader reader, DocValuesSkipper skipper)
+    /// <summary>
+    /// Returns the primary sort field if it is safe to use the {@link SortedSkipperScorerSupplier}
+    /// range shortcuts for this query, or {@code null} if the shortcut cannot be applied.
+    ///
+    /// <p>The shortcuts assume that docs without a value do not appear before or within the matching
+    /// doc-ID range. This requires that the field is dense (every doc has a value, {@code docCount ==
+    /// reader.maxDoc()}).
+    /// </summary>
+
+    private static SortField CanUsePrimarySortShortcut(LeafReader reader, string field, int docCount)
     {
-        if (skipper.DocCount() != reader.MaxDoc())
+        SortField sf = Sort.GetPrimarySortField(reader);
+        if (sf == null || sf.GetField().Equals(field) == false)
         {
             return null;
         }
 
-        Sort indexSort = reader.GetMetaData().sort;
-        if (indexSort == null || indexSort.GetSort().Length == 0 || indexSort.GetSort()[0].GetField().Equals(field) == false)
+        if (docCount != reader.MaxDoc())
         {
             return null;
         }
 
-        return indexSort.GetSort()[0];
+        return sf;
     }
 }

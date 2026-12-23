@@ -159,20 +159,19 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
                 }
 
                 // use index sort optimization if possible
-                Sort indexSort = reader.GetMetaData().sort;
-                if (indexSort != null && indexSort.GetSort().Length > 0 && indexSort.GetSort()[0].GetField().Equals(this.pclass.field))
+                SortField primarySortField = Sort.GetPrimarySortField(reader);
+                if (primarySortField != null && primarySortField.GetField().Equals(this.pclass.field))
                 {
-                    SortField sortField = indexSort.GetSort()[0];
-                    SortField.Type sortFieldType = GetSortFieldType(sortField);
+                    SortField.Type sortFieldType = GetSortFieldType(primarySortField);
                     // The index sort optimization is only supported for Type.INT and Type.LONG
                     if (sortFieldType == SortField.Type.INT || sortFieldType == SortField.Type.LONG)
                     {
-                        object missingValue = sortField.GetMissingValue();
+                        object missingValue = primarySortField.GetMissingValue();
                         long missingLongValue = missingValue == null ? 0L : Convert.ToInt64(missingValue, CultureInfo.InvariantCulture);
                         // all documents have docValues or missing value falls outside the range
                         if ((pointValues != null && pointValues.GetDocCount() == reader.MaxDoc()) || (missingLongValue < this.pclass.lowerValue || missingLongValue > this.pclass.upperValue))
                         {
-                            itAndCount = this.pclass.GetDocIdSetIterator(sortField, sortFieldType, context, numericValues);
+                            itAndCount = this.pclass.GetDocIdSetIterator(primarySortField, sortFieldType, context, numericValues);
                         }
 
                         if (itAndCount != null && itAndCount.count != -1)
@@ -458,13 +457,13 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
 
     private IteratorAndCount GetDocIdSetIteratorOrNullFromBkd(LeafReaderContext context, DocIdSetIterator @delegate)
     {
-        Sort indexSort = context.Reader().GetMetaData().sort;
-        if (indexSort == null || indexSort.GetSort().Length == 0 || indexSort.GetSort()[0].GetField().Equals(field) == false)
+        SortField primarySortField = Sort.GetPrimarySortField(context.Reader());
+        if (primarySortField == null || primarySortField.GetField().Equals(field) == false)
         {
             return null;
         }
 
-        bool reverse = indexSort.GetSort()[0].GetReverse();
+        bool reverse = primarySortField.GetReverse();
         PointValues points = context.Reader().GetPointValues(field);
         if (points == null)
         {
@@ -585,15 +584,14 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
                 return itAndCount;
             }
 
-            Sort indexSort = context.Reader().GetMetaData().sort;
-            if (indexSort != null && indexSort.GetSort().Length > 0 && indexSort.GetSort()[0].GetField().Equals(field))
+            SortField primarySortField = Sort.GetPrimarySortField(context.Reader());
+            if (primarySortField != null && primarySortField.GetField().Equals(field))
             {
-                SortField sortField = indexSort.GetSort()[0];
-                SortField.Type sortFieldType = GetSortFieldType(sortField);
+                SortField.Type sortFieldType = GetSortFieldType(primarySortField);
                 // The index sort optimization is only supported for Type.INT and Type.LONG
                 if (sortFieldType == SortField.Type.INT || sortFieldType == SortField.Type.LONG)
                 {
-                    return GetDocIdSetIterator(sortField, sortFieldType, context, numericValues);
+                    return GetDocIdSetIterator(primarySortField, sortFieldType, context, numericValues);
                 }
             }
         }

@@ -823,6 +823,89 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
         dir.Dispose();
     }
 
+    /// <summary>
+    /// Verifies that the binary-search optimization activates when the primary index sort field has a
+    /// single constant value (detected as a no-op via its skip index), promoting the secondary field
+    /// to effective primary and enabling direct doc-ID range iteration without a two-phase iterator.
+    /// </summary>
+    public void TestNoOpPrimarySort()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+        Sort indexSort = new Sort(new SortField("field1", SortField.Type.LONG), /* constant → no-op via skipper */ new SortField("field2", SortField.Type.LONG)); // varying → effective primary
+        iwc.SetIndexSort(indexSort);
+        RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
+        for (int i = 0; i < 10; i++)
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            doc.Add(NumericDocValuesField.IndexedField("field1", 42)); // constant; skip index present
+            doc.Add(NumericDocValuesField.IndexedField("field2", i)); // varying
+            iw.AddDocument(doc);
+        }
+
+        iw.ForceMerge(1);
+        Lucene.Index.DirectoryReader reader = iw.GetReader();
+        IndexSearcher searcher = NewSearcher(reader);
+        iw.Dispose();
+
+        // field1 has a single distinct value, so getPrimarySortField skips it and returns field2.
+        // The binary-search optimization should activate for the query on field2, producing a plain
+        // range iterator with no two-phase iterator.
+        Query fallback = SortedNumericDocValuesField.NewSlowRangeQuery("field2", 3, 7);
+        Query query = new IndexSortSortedNumericDocValuesRangeQuery("field2", 3, 7, fallback);
+        Weight weight = query.CreateWeight(searcher, ScoreMode.TOP_SCORES, 1.0F);
+        foreach (LeafReaderContext context in searcher.GetIndexReader().Leaves())
+        {
+            Scorer scorer = weight.Scorer(context);
+            AssertNotNull(scorer);
+            AssertNull("binary-search optimization should be active when primary sort is a no-op", scorer.TwoPhaseIterator());
+        }
+
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    /// <summary>
+    /// Verifies that the binary-search optimization activates when the primary index sort field has no
+    /// values in the segment at all (detected as a no-op via FieldInfos), promoting the secondary
+    /// field to effective primary.
+    /// </summary>
+    public void TestMissingPrimarySort()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+        Sort indexSort = new Sort(new SortField("field1", SortField.Type.LONG), /* absent → no-op via FieldInfos check */ new SortField("field2", SortField.Type.LONG)); // varying → effective primary
+        iwc.SetIndexSort(indexSort);
+        RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
+        for (int i = 0; i < 10; i++)
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            // field1 intentionally absent: no FieldInfo in segment → detected as no-op
+            doc.Add(NumericDocValuesField.IndexedField("field2", i));
+            iw.AddDocument(doc);
+        }
+
+        iw.ForceMerge(1);
+        Lucene.Index.DirectoryReader reader = iw.GetReader();
+        IndexSearcher searcher = NewSearcher(reader);
+        iw.Dispose();
+
+        // field1 has no FieldInfo, so getPrimarySortField skips it and returns field2.
+        // The binary-search optimization should activate for the query on field2.
+        Query fallback = SortedNumericDocValuesField.NewSlowRangeQuery("field2", 3, 7);
+        Query query = new IndexSortSortedNumericDocValuesRangeQuery("field2", 3, 7, fallback);
+        Weight weight = query.CreateWeight(searcher, ScoreMode.TOP_SCORES, 1.0F);
+        foreach (LeafReaderContext context in searcher.GetIndexReader().Leaves())
+        {
+            Scorer scorer = weight.Scorer(context);
+            AssertNotNull(scorer);
+            AssertNull("binary-search optimization should be active when primary sort field has no values", scorer.TwoPhaseIterator());
+        }
+
+        reader.Dispose();
+        dir.Dispose();
+    }
+
     private void AddDocWithBkd(RandomIndexWriter indexWriter, string field, long value, int repeat)
     {
         for (int i = 0; i < repeat; i++)

@@ -54,7 +54,7 @@ d18845e6bbf	2026-07-28	core	0	2	ported		Fix min/max bug in TestConstantScoreScor
 62f29b6c915	2026-07-29	core	17	47	ported		used WANDScorer.advanceShallow() to enable block-max optimizations when nested in conjunctions (#16220)
 04d33b4ce5d	2026-07-29	core	89	1123	ported		add bulk intoBitSet for SortedDocValues ordinal ranges (#16180)
 dce04adadf2	2026-07-30	codecs,core,test-framework	59	14	ported		Remove IOException from LeafReader#getSumDocFreq and LeafReader#getSumTotalTermFreq signatures (#16060)
-693a7234bad	2026-07-30	core	142	646	todo		Smarter use of sort-field optimizations in DV range queries (#16424)
+693a7234bad	2026-07-30	core	142	646	ported		Smarter use of sort-field optimizations in DV range queries (#16424)
 5fa57e79659	2026-07-30	core	20	0	ported		Fix join set degeneration on low-degree nodes (#16435)
 ba69bfb1ea9	2026-07-31	analysis/common,core	687	41	todo		Add CaseFoldingFilter with flat lookup table (#16371)
 ec950c6e401	2026-08-02	core	31	6	skipped	only scripts of the Java build	build: autofix python issues and ignore the rest

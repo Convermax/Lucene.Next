@@ -955,4 +955,219 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
         reader.Dispose();
         dir.Dispose();
     }
+
+    /// <summary>
+    /// Verifies that SortedNumericDocValuesRangeQuery can use a secondary sort field to accelerate
+    /// querying if the primary sort field is single-valued and therefore a no-op
+    /// </summary>
+    public virtual void TestSortedNumericRangeQueryOptimizesWithConstantPrimary(Random random)
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(GetCodec(random));
+        config.SetIndexSort(new Sort(new SortField("primary", SortField.Type.LONG), /* constant → no-op */ new SortField("secondary", SortField.Type.LONG))); // varying → effective primary
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, config);
+        for (int i = 0; i < 10; i++)
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            doc.Add(NumericDocValuesField.IndexedField("primary", 42)); // constant, skip index present
+            doc.Add(NumericDocValuesField.IndexedField("secondary", i)); // varying
+            iw.AddDocument(doc);
+        }
+
+        iw.ForceMerge(1);
+        iw.Dispose();
+        DirectoryReader reader = DirectoryReader.Open(dir);
+        IndexSearcher searcher = new IndexSearcher(reader);
+
+        // primary has a constant value, so getPrimarySortField skips it and returns "secondary".
+        // The query on "secondary" should therefore use SortedSkipperScorerSupplier,
+        // which yields a plain range iterator with no two-phase iterator.
+        Query query = SortedNumericDocValuesField.NewSlowRangeQuery("secondary", 3, 7);
+        Weight weight = query.CreateWeight(searcher, ScoreMode.COMPLETE, 1.0F);
+        Scorer scorer = weight.Scorer(reader.Leaves()[0]);
+        AssertNotNull(scorer);
+        AssertNull("SortedSkipperScorerSupplier should be used when primary sort is a no-op", scorer.TwoPhaseIterator());
+
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    /// <summary>
+    /// Verifies that SortedNumericDocValuesRangeQuery can use a secondary sort field to accelerate
+    /// querying if the primary sort field is empty and therefore a no-op
+    /// </summary>
+    public virtual void TestSortedNumericRangeQueryOptimizesWithEmptyPrimary(Random random)
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(GetCodec(random));
+        config.SetIndexSort(new Sort(new SortField("primary", SortField.Type.LONG), /* empty → no-op */ new SortField("secondary", SortField.Type.LONG))); // varying → effective primary
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, config);
+        for (int i = 0; i < 10; i++)
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            // nothing added for the primary sort field
+            doc.Add(NumericDocValuesField.IndexedField("secondary", i)); // varying
+            iw.AddDocument(doc);
+        }
+
+        iw.ForceMerge(1);
+        iw.Dispose();
+        DirectoryReader reader = DirectoryReader.Open(dir);
+        IndexSearcher searcher = new IndexSearcher(reader);
+
+        // primary has a constant value, so getPrimarySortField skips it and returns "secondary".
+        // The query on "secondary" should therefore use SortedSkipperScorerSupplier,
+        // which yields a plain range iterator with no two-phase iterator.
+        Query query = SortedNumericDocValuesField.NewSlowRangeQuery("secondary", 3, 7);
+        Weight weight = query.CreateWeight(searcher, ScoreMode.COMPLETE, 1.0F);
+        Scorer scorer = weight.Scorer(reader.Leaves()[0]);
+        AssertNotNull(scorer);
+        AssertNull("SortedSkipperScorerSupplier should be used when primary sort is a no-op", scorer.TwoPhaseIterator());
+
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    /// <summary>
+    /// Verifies that SortedNumericDocValuesRangeQuery does not use a secondary sort field to
+    /// accelerate querying if the primary sort field is a genuine sort field.
+    /// </summary>
+    public virtual void TestSortedNumericRangeQueryDoesNotOptimizeWithActivePrimary(Random random)
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(GetCodec(random));
+        config.SetIndexSort(new Sort(new SortField("primary", SortField.Type.LONG), /* multiple values → effective primary */ new SortField("secondary", SortField.Type.LONG)));
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, config);
+        for (int i = 0; i < 10; i++)
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            doc.Add(NumericDocValuesField.IndexedField("primary", i)); // varying
+            doc.Add(NumericDocValuesField.IndexedField("secondary", i)); // varying
+            iw.AddDocument(doc);
+        }
+
+        iw.ForceMerge(1);
+        iw.Dispose();
+        DirectoryReader reader = DirectoryReader.Open(dir);
+        IndexSearcher searcher = new IndexSearcher(reader);
+
+        // primary is active, so getPrimarySortField returns "primary", not "secondary".
+        // The query on "secondary" must fall back to the TwoPhaseIterator path.
+        Query query = SortedNumericDocValuesField.NewSlowRangeQuery("secondary", 3, 7);
+        Weight weight = query.CreateWeight(searcher, ScoreMode.COMPLETE, 1.0F);
+        Scorer scorer = weight.Scorer(reader.Leaves()[0]);
+        AssertNotNull(scorer);
+        AssertNotNull("TwoPhaseIterator fallback should be used when secondary is not the effective primary", scorer.TwoPhaseIterator());
+
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    /// <summary>
+    /// Verifies that SortedSetDocValuesRangeQuery can use a secondary sort field to accelerate
+    /// querying if the primary sort field is single-valued and therefore a no-op
+    /// </summary>
+    public virtual void TestSortedSetRangeQueryOptimizesWithConstantPrimary(Random random)
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(GetCodec(random));
+        config.SetIndexSort(new Sort(new SortField("primary", SortField.Type.STRING), /* constant → no-op */ new SortField("secondary", SortField.Type.STRING))); // varying → effective primary
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, config);
+        for (int i = 0; i < 10; i++)
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            doc.Add(SortedDocValuesField.IndexedField("primary", NewBytesRef("constant")));
+            doc.Add(SortedDocValuesField.IndexedField("secondary", NewBytesRef(String.Format(Locale.ROOT, "{0:D3}", i))));
+            iw.AddDocument(doc);
+        }
+
+        iw.ForceMerge(1);
+        iw.Dispose();
+        DirectoryReader reader = DirectoryReader.Open(dir);
+        IndexSearcher searcher = new IndexSearcher(reader);
+
+        // primary has a constant ordinal, so getPrimarySortField skips it and returns "secondary".
+        // The query on "secondary" should therefore use SortedSkipperScorerSupplier,
+        // which yields a plain range iterator with no two-phase iterator.
+        Query query = SortedSetDocValuesField.NewSlowRangeQuery("secondary", NewBytesRef("003"), NewBytesRef("007"), true, true);
+        Weight weight = query.CreateWeight(searcher, ScoreMode.COMPLETE, 1.0F);
+        Scorer scorer = weight.Scorer(reader.Leaves()[0]);
+        AssertNotNull(scorer);
+        AssertNull("SortedSkipperScorerSupplier should be used when primary sort is a no-op", scorer.TwoPhaseIterator());
+
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    /// <summary>
+    /// Verifies that SortedSetDocValuesRangeQuery can use a secondary sort field to accelerate
+    /// querying if the primary sort field is empty and therefore a no-op
+    /// </summary>
+    public virtual void TestSortedSetRangeQueryOptimizesWithEmptyPrimary(Random random)
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(GetCodec(random));
+        config.SetIndexSort(new Sort(new SortField("primary", SortField.Type.STRING), /* constant → no-op */ new SortField("secondary", SortField.Type.STRING))); // varying → effective primary
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, config);
+        for (int i = 0; i < 10; i++)
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            // no values added for primary field
+            doc.Add(SortedDocValuesField.IndexedField("secondary", NewBytesRef(String.Format(Locale.ROOT, "{0:D3}", i))));
+            iw.AddDocument(doc);
+        }
+
+        iw.ForceMerge(1);
+        iw.Dispose();
+        DirectoryReader reader = DirectoryReader.Open(dir);
+        IndexSearcher searcher = new IndexSearcher(reader);
+
+        // primary has a constant ordinal, so getPrimarySortField skips it and returns "secondary".
+        // The query on "secondary" should therefore use SortedSkipperScorerSupplier,
+        // which yields a plain range iterator with no two-phase iterator.
+        Query query = SortedSetDocValuesField.NewSlowRangeQuery("secondary", NewBytesRef("003"), NewBytesRef("007"), true, true);
+        Weight weight = query.CreateWeight(searcher, ScoreMode.COMPLETE, 1.0F);
+        Scorer scorer = weight.Scorer(reader.Leaves()[0]);
+        AssertNotNull(scorer);
+        AssertNull("SortedSkipperScorerSupplier should be used when primary sort is a no-op", scorer.TwoPhaseIterator());
+
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    /// <summary>
+    /// Verifies that SortedSetDocValuesRangeQuery does not use a secondary sort field to accelerate
+    /// querying if the primary sort field is a genuine sort field.
+    /// </summary>
+    public virtual void TestSortedSetRangeQueryDoesNotOptimizeWithActivePrimary(Random random)
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(GetCodec(random));
+        config.SetIndexSort(new Sort(new SortField("primary", SortField.Type.STRING), /* multiple values → effective primary */ new SortField("secondary", SortField.Type.STRING)));
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, config);
+        for (int i = 0; i < 10; i++)
+        {
+            string val = String.Format(Locale.ROOT, "{0:D3}", i);
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            doc.Add(SortedDocValuesField.IndexedField("primary", NewBytesRef(val))); // varying
+            doc.Add(SortedDocValuesField.IndexedField("secondary", NewBytesRef(val))); // varying
+            iw.AddDocument(doc);
+        }
+
+        iw.ForceMerge(1);
+        iw.Dispose();
+        DirectoryReader reader = DirectoryReader.Open(dir);
+        IndexSearcher searcher = new IndexSearcher(reader);
+
+        // primary is active, so getPrimarySortField returns "primary", not "secondary".
+        // The query on "secondary" must fall back to the TwoPhaseIterator path.
+        Query query = SortedSetDocValuesField.NewSlowRangeQuery("secondary", NewBytesRef("003"), NewBytesRef("007"), true, true);
+        Weight weight = query.CreateWeight(searcher, ScoreMode.COMPLETE, 1.0F);
+        Scorer scorer = weight.Scorer(reader.Leaves()[0]);
+        AssertNotNull(scorer);
+        AssertNotNull("TwoPhaseIterator fallback should be used when secondary is not the effective primary", scorer.TwoPhaseIterator());
+
+        reader.Dispose();
+        dir.Dispose();
+    }
 }

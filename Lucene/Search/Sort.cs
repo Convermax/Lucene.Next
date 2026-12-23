@@ -1,3 +1,4 @@
+using Lucene.Index;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -141,5 +142,50 @@ public sealed class Sort
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// Returns the primary index sort field for the given LeafReader, or null if none is configured.
+    ///
+    /// <p>If sorting against a field would have no effect then that SortField is skipped over and the
+    /// next SortField in the list is returned. This can happen for fields with no values in the
+    /// segment, or fields that have only a single distinct value.
+    /// </summary>
+    public static SortField GetPrimarySortField(LeafReader reader)
+    {
+        Sort sort = reader.GetMetaData().sort;
+        if (sort == null)
+        {
+            return null;
+        }
+
+        foreach (SortField sf in sort.fields)
+        {
+            string field = sf.GetField();
+            if (field == null)
+            {
+                // Custom field that we don't know anything about, so return it as primary
+                return sf;
+            }
+
+            if (reader.GetFieldInfos().FieldInfo(field) == null)
+            {
+                // Field has no values in this segment, so sorting by it has no effect.
+                continue;
+            }
+            // If the field has a skip index, check whether all values are identical,
+            // in which case sorting by this field is a no-op for this segment.  Note
+            // that we also need to check for denseness, as missing values add an
+            // implicit second sort group.
+            DocValuesSkipper skipper = reader.GetDocValuesSkipper(field);
+            if (skipper != null && skipper.DocCount() == reader.MaxDoc() && skipper.MinValue() == skipper.MaxValue())
+            {
+                continue;
+            }
+
+            return sf;
+        }
+
+        return null;
     }
 }
