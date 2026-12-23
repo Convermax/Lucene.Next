@@ -241,6 +241,19 @@ def merge(ours, base, new):
         old, text = [x[2] for x in sb[a:b]], new[sn[c][0]:sn[d - 1][1] + 1] if d > c else []
         at = [where.get(i) for i in range(a, b)]
         if len(old) == 1 and d - c == 1 and recapture(lines, old[0], sn[c][2]): done += 1; continue
+        bare = lambda l: re.sub(r'\s*(//.*|/\*.*?\*/)\s*$', '', l)
+        if at and None not in at and b - a == d - c and all(bare(sb[a + k][2]) == bare(sn[c + k][2]) and bare(so[at[k]][2]) == so[at[k]][2].rstrip() for k in range(b - a)): done += 1; continue  # a comment ours never had
+        if at and not text:
+            # what Java deletes goes, however we spelled it: the code lines decide, the comment and the attributes above them follow
+            about = lambda l: l.lstrip().startswith(('//', '['))
+            code = [i for i in range(a, b) if not about(sb[i][2])]; ours_too = [where[i] for i in code if i in where]
+            if len(code) > 2 and len(ours_too) >= len(code) * 0.9 - 1 and ours_too == sorted(ours_too):
+                lo, hi = ours_too[0], ours_too[-1]
+                if sum(not about(so[i][2]) for i in range(lo, hi + 1)) - len(ours_too) <= 2 + len(code) // 10:
+                    while about(sb[a][2]) and lo and about(so[lo - 1][2]): lo -= 1
+                    lines[so[lo][0]:so[hi][1] + 1] = []; done += 1
+                    if so[lo][0] and so[lo][0] < len(lines) and not lines[so[lo][0]].strip() and not lines[so[lo][0] - 1].strip(): del lines[so[lo][0]]
+                    continue
         if at and (None in at or at != list(range(at[0], at[0] + len(at)))):
             near = next((where[i] for i in range(a, -1, -1) if i in where), None)
             left.append((so[near][0] + 1 if near is not None else 1, old, text, [x[2] for x in so[near:near + (b - a) + 2]] if near is not None else [])); continue
@@ -258,7 +271,7 @@ def merge(ours, base, new):
             start = end = so[before][1] + 1 if before is not None else so[after][0]
             if before is not None and after is not None and after != before + 1: left.append((start, ['(put in after this line, but ours goes on differently)'], text[:3], [x[2] for x in so[before:before + 3]]))
             if c and sn[c][0] > sn[c - 1][1] + 1 and before is not None and so[before][2].strip() != '{': text = [''] + text
-            if d < len(sn) and sn[d][0] > sn[d - 1][1] + 1 and start < len(lines) and lines[start].strip(): text = text + ['']
+            if d < len(sn) and sn[d][0] > sn[d - 1][1] + 1 and start < len(lines) and lines[start].strip() and not text[-1].lstrip().startswith('///'): text = text + ['']
         # the depth of our lines, not the translator's
         ourself = so[at[0]] if at else so[before] if before is not None else so[after]
         like = sb[a] if at or before is None else sb[a - 1]
@@ -266,20 +279,26 @@ def merge(ours, base, new):
         if not text and start and end < len(lines) and not lines[end].strip() and (not lines[start - 1].strip() or lines[start - 1].strip() == '{'): end += 1
         lines[start:end] = [' ' * max(0, depth(l) + move) + l.strip() if l.strip() else '' for l in text]
         done += 1
+    had = {(l.strip(), n.strip()) for l, n in zip(ours, ours[1:])}
+    for i in range(len(lines) - 2, 0, -1):  # no gap between a comment and what it describes
+        if lines[i].strip() == '' and lines[i - 1].lstrip().startswith('///') and lines[i + 1].strip() and (lines[i - 1].strip(), '') not in had: del lines[i]
     return lines, left[::-1], done
 
 
 def imports(before, after, lines, found):
-    """adds the using lines for the classes the Java imports now"""
-    def names(text): return set(re.findall(r'(?m)^import org\.apache\.lucene\.([\w.]+);', text))
+    """adds the using lines for the classes the Java imports now; one for a nested class or a static member names the class around it"""
+    def names(text): return set(re.findall(r'(?m)^import (?:static )?org\.apache\.lucene\.([\w.*]+);', text))
     for name in sorted(names(after) - names(before)):
-        folder, leaf = (name.split('.')[-2:] + [''])[:2]
+        parts = name.split('.'); outer = next((i for i, part in enumerate(parts) if part[0].isupper()), None)
+        if outer is None: continue
+        folder, leaf, inner = parts[outer - 1] if outer else 'lucene', parts[outer], parts[outer + 1:-1]
         for (_, f, n), paths in found.items():
             if (f, n) == (folder.lower(), leaf.lower()):
                 space = next((l[10:-1] for l in open(paths[0], encoding='utf-8-sig').read().replace('\r\n', '\n').split('\n') if l.startswith('namespace ') and l.endswith(';')), None)
-                if space and f'using {space};' not in lines and f'namespace {space};' not in lines:
-                    at = max((i for i, l in enumerate(lines) if re.match(r'using Lucene\.[\w.]+;', l)), default=-1)
-                    lines.insert(at + 1, f'using {space};')
+                line = f'using static {".".join([space or "", leaf, *inner])};' if outer < len(parts) - 1 else f'using {space};'
+                if space and line not in lines and f'namespace {space};' not in lines or space and line.startswith('using static') and line not in lines:
+                    at = max((i for i, l in enumerate(lines) if re.match(r'using (static )?Lucene\.[\w.]+;', l)), default=-1)
+                    lines.insert(at + 1, line)
                 break
 
 
@@ -327,9 +346,11 @@ def main(java, commit, *parts):
             lines, left, done = merge(ours, base, new)
             imports(git(java, 'show', f'{commit}^:{old}'), git(java, 'show', f'{commit}:{path}'), lines, found)
             open(target, 'wb').write((mark + ('\r\n' if crlf else '\n').join(lines)).encode('utf-8'))
-            print(f'{target}\n     {done} changes in, {len(left)} by hand')
+            words = [x for x in left if all(l.lstrip().startswith(('//', '(')) for l in [*x[1], *x[2]])]; left = [x for x in left if x not in words]
+            print(f'{target}\n     {done} changes in, {len(left)} by hand' + (f', {len(words)} in comments that ours does not have' if words else ''))
+            left += [x for x in words if x[3] and x[3][0].lstrip().startswith('//')]
             for at, was, now, mine in left:
-                print(f'     line {at}', *(f'        - {l.strip()}' for l in was), *(f'        + {l.strip()}' for l in now), *(f'        = {l.strip()}' for l in mine), sep='\n')
+                print(f'     line {at}', *(f'        {mark} {l.strip()}' for mark, some in (('-', was), ('+', now), ('=', mine)) for l in [*some[:14], *([f'.. {len(some) - 14} more'] if len(some) > 14 else [])]), sep='\n')
 
 
 if __name__ == '__main__':

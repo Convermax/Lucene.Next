@@ -14,7 +14,7 @@ TOKEN = re.compile(r'''(?P<ws>[ \t\r\f]+)|(?P<nl>\n)|(?P<doc>/\*\*.*?\*/)|(?P<bl
 |(?P<num>0[xX][0-9a-fA-F_]+[lL]?|0[bB][01_]+[lL]?|(?:\d[\d_]*\.?[\d_]*|\.\d[\d_]*)(?:[eE][+-]?\d+)?[fFdDlL]?)
 |(?P<id>[A-Za-z_$][\w$]*)|(?P<op>>>>=|<<=|>>=|>>>|\.\.\.|->|::|\+\+|--|&&|\|\||[-+*/%&|^!=<>]=|<<|>>|[-+*/%&|^!~=<>?:;,.(){}\[\]@])''', re.X | re.S)
 
-TYPES = {'LongUnaryOperator': 'Func<long, long>', 'IntUnaryOperator': 'Func<int, int>', 'IntSupplier': 'Func<int>', 'BooleanSupplier': 'Func<bool>', 'ShortBuffer': 'Int16Buffer', 'IntBuffer': 'Int32Buffer', 'LongBuffer': 'Int64Buffer', 'FloatBuffer': 'SingleBuffer', 'boolean': 'bool', 'String': 'string', 'Object': 'object', 'byte': 'byte', 'Integer': 'int', 'Long': 'long', 'Float': 'float', 'Double': 'double', 'Boolean': 'bool', 'Byte': 'byte', 'Short': 'short', 'Character': 'char',
+TYPES = {'UncheckedIOException': 'System.IO.IOException', 'LongUnaryOperator': 'Func<long, long>', 'IntUnaryOperator': 'Func<int, int>', 'IntSupplier': 'Func<int>', 'BooleanSupplier': 'Func<bool>', 'ShortBuffer': 'Int16Buffer', 'IntBuffer': 'Int32Buffer', 'LongBuffer': 'Int64Buffer', 'FloatBuffer': 'SingleBuffer', 'boolean': 'bool', 'String': 'string', 'Object': 'object', 'byte': 'byte', 'Integer': 'int', 'Long': 'long', 'Float': 'float', 'Double': 'double', 'Boolean': 'bool', 'Byte': 'byte', 'Short': 'short', 'Character': 'char',
          'List': 'IList', 'ArrayList': 'List', 'Map': 'Dictionary', 'HashMap': 'Dictionary', 'Set': 'HashSet', 'Collection': 'ICollection', 'Iterator': 'IEnumerator', 'Iterable': 'IEnumerable', 'Comparator': 'IComparer', 'Supplier': 'Func', 'Function': 'Func',
          'CharSequence': 'ICharSequence', 'AtomicInteger': 'AtomicInt32', 'AtomicLong': 'AtomicInt64', 'Thread': 'ThreadWrapper', 'InputStream': 'Stream', 'OutputStream': 'Stream', 'Reader': 'System.IO.TextReader', 'StringReader': 'System.IO.StringReader', 'Closeable': 'IDisposable',
          'Throwable': 'Exception', 'InterruptedException': 'System.Threading.ThreadInterruptedException', 'ThreadInterruptedException': 'Lucene.Util.ThreadInterruptedException', 'RuntimeException': 'Exception', 'Error': 'Exception', 'IllegalArgumentException': 'ArgumentException', 'IllegalStateException': 'InvalidOperationException', 'UnsupportedOperationException': 'NotSupportedException', 'IOException': 'System.IO.IOException',
@@ -22,7 +22,7 @@ TYPES = {'LongUnaryOperator': 'Func<long, long>', 'IntUnaryOperator': 'Func<int,
          'Directory': 'Lucene.Store.Directory', 'Document': 'Lucene.Document.Document', 'IndexWriter': 'Lucene.Index.IndexWriter', 'IndexWriterConfig': 'Lucene.Index.IndexWriterConfig', 'IndexOutput': 'Lucene.Store.IndexOutput', 'Automaton': 'Lucene.Util.Automaton.Automaton', 'SegmentInfo': 'Lucene.Index.SegmentInfo'}
 NUMBER = {'Integer': 'int', 'Long': 'long', 'Float': 'float', 'Double': 'double', 'Short': 'short', 'Byte': 'sbyte', 'Character': 'char'}
 CONSTANT = {'MAX_VALUE': 'MaxValue', 'MIN_VALUE': 'MinValue', 'POSITIVE_INFINITY': 'PositiveInfinity', 'NEGATIVE_INFINITY': 'NegativeInfinity', 'NaN': 'NaN'}
-STATIC = {'Character.MAX_RADIX': 'Character.MaxRadix', 'Store.NO': 'Field.Store.NO', 'Store.YES': 'Field.Store.YES', 'java.util.Arrays.toString': 'DummyArrays.ToString', 'ByteOrder.LITTLE_ENDIAN': 'ByteOrder.LittleEndian', 'ByteOrder.BIG_ENDIAN': 'ByteOrder.BigEndian', 'Float.float16ToFloat': 'FloatUtils.Float16ToFloat', 'Float.floatToFloat16': 'FloatUtils.FloatToFloat16', 'Integer.compare': 'J2N.Numerics.Int32.Compare', 'Long.compare': 'J2N.Numerics.Int64.Compare', 'Float.compare': 'FloatUtils.Compare', 'Double.compare': 'DoubleUtils.Compare', 'Integer.parseInt': 'int.Parse', 'Long.parseLong': 'long.Parse', 'Short.parseShort': 'short.Parse',
+STATIC = {'Long.valueOf': '(object)', 'VectorScorer.Bulk': 'VectorScorer.BulkClass', 'Bulk.fromRandomScorerDense': 'VectorScorer.BulkClass.FromRandomScorerDense', 'Bulk.fromRandomScorerSparse': 'VectorScorer.BulkClass.FromRandomScorerSparse', 'Long.SIZE': '(sizeof(long) * 8)', 'Integer.SIZE': '(sizeof(int) * 8)', 'Long.compareUnsigned': 'LongUtils.CompareUnsigned', 'Character.MAX_RADIX': 'Character.MaxRadix', 'Store.NO': 'Field.Store.NO', 'Store.YES': 'Field.Store.YES', 'java.util.Arrays.toString': 'DummyArrays.ToString', 'ByteOrder.LITTLE_ENDIAN': 'ByteOrder.LittleEndian', 'ByteOrder.BIG_ENDIAN': 'ByteOrder.BigEndian', 'Float.float16ToFloat': 'FloatUtils.Float16ToFloat', 'Float.floatToFloat16': 'FloatUtils.FloatToFloat16', 'Integer.compare': 'J2N.Numerics.Int32.Compare', 'Long.compare': 'J2N.Numerics.Int64.Compare', 'Float.compare': 'FloatUtils.Compare', 'Double.compare': 'DoubleUtils.Compare', 'Integer.parseInt': 'int.Parse', 'Long.parseLong': 'long.Parse', 'Short.parseShort': 'short.Parse',
           'Integer.toString': 'Convert.ToString', 'Long.toString': 'Convert.ToString', 'String.valueOf': 'Convert.ToString', 'Float.isNaN': 'float.IsNaN', 'Double.isNaN': 'double.IsNaN', 'Float.isFinite': 'float.IsFinite', 'Double.isFinite': 'double.IsFinite',
           'Math.nextUp': 'MathUtils.NextUp', 'Math.nextDown': 'MathUtils.NextDown', 'Math.round': 'MathUtils.Round', 'Math.toIntExact': 'MathUtils.ToIntExact', 'Math.ceilDiv': 'MathUtils.CeilDiv', 'Math.floorDiv': 'MathUtils.FloorDiv', 'Math.floorMod': 'MathUtils.FloorMod', 'Math.abs': 'Math.Abs', 'Math.ceil': 'Math.Ceiling', 'Math.floorMod': 'MathUtils.FloorMod',
           'Character.toLowerCase': 'CharUtils.ToLower', 'Character.toUpperCase': 'CharUtils.ToUpper', 'System.nanoTime': 'DummySystem.NanoTime', 'System.currentTimeMillis': 'DummySystem.CurrentTimeMillis', 'System.arraycopy': 'Array.Copy', 'List.of': 'ListUtils.Of', 'Arrays.asList': 'DummyArrays.AsList', 'Arrays.equals': 'DummyArrays.Equals', 'Arrays.toString': 'DummyArrays.ToString', 'Arrays.fill': 'DummyArrays.Fill', 'Arrays.sort': 'DummyArrays.Sort', 'Arrays.copyOf': 'DummyArrays.CopyOf', 'Arrays.copyOfRange': 'DummyArrays.CopyOfRange', 'Arrays.stream': 'DummyArrays.Stream', 'Arrays.hashCode': 'DummyArrays.GetHashCode', 'Thread.sleep': 'Thread.Sleep', 'Thread.currentThread': 'Thread.CurrentThread'}
@@ -34,7 +34,7 @@ MODIFIERS = set('public protected private static final abstract native transient
 taken = set()
 MAPS = {'Map', 'HashMap', 'LinkedHashMap', 'TreeMap', 'SortedMap', 'NavigableMap', 'ConcurrentHashMap', 'ConcurrentMap'}
 COLLECTIONS = {'List', 'ArrayList', 'Set', 'HashSet', 'Collection', 'LinkedHashSet', 'TreeSet', 'Deque', 'Queue'} | MAPS
-DELEGATES = {'LongUnaryOperator': 'applyAsLong', 'IntUnaryOperator': 'applyAsInt', 'IntSupplier': 'getAsInt', 'BooleanSupplier': 'getAsBoolean', 'ByteArrayComparator': 'compare', 'ByteArrayPredicate': 'test', 'FloatToFloatFunction': 'apply', 'Runnable': 'run', 'IORunnable': 'run', 'Supplier': 'get', 'IOSupplier': 'get', 'Callable': 'call', 'Function': 'apply', 'IOFunction': 'apply', 'BiFunction': 'apply', 'UnaryOperator': 'apply', 'IntFunction': 'apply', 'IntToIntFunction': 'apply',
+DELEGATES = {'DocMap': 'get', 'LongUnaryOperator': 'applyAsLong', 'IntUnaryOperator': 'applyAsInt', 'IntSupplier': 'getAsInt', 'BooleanSupplier': 'getAsBoolean', 'ByteArrayComparator': 'compare', 'ByteArrayPredicate': 'test', 'FloatToFloatFunction': 'apply', 'Runnable': 'run', 'IORunnable': 'run', 'Supplier': 'get', 'IOSupplier': 'get', 'Callable': 'call', 'Function': 'apply', 'IOFunction': 'apply', 'BiFunction': 'apply', 'UnaryOperator': 'apply', 'IntFunction': 'apply', 'IntToIntFunction': 'apply',
              'Consumer': 'accept', 'BiConsumer': 'accept', 'IOConsumer': 'accept', 'IOIntConsumer': 'accept', 'LongConsumer': 'accept', 'Predicate': 'test', 'BiPredicate': 'test', 'IntPredicate': 'test', 'LongPredicate': 'test', 'LongSupplier': 'getAsLong',
              'ToIntFunction': 'applyAsInt', 'ToLongFunction': 'applyAsLong', 'ToDoubleFunction': 'applyAsDouble', 'IntToLongFunction': 'applyAsLong', 'DoubleToLongFunction': 'applyAsLong'}
 REFS = {'BytesRef', 'CharsRef', 'IntsRef', 'LongsRef'}
@@ -98,13 +98,21 @@ def generics(t):
 
 def diamonds(t):
     """new ArrayList<>() takes the type arguments of the variable it is assigned to"""
-    known, i = {}, 0
+    known, i, places, wanted = {}, 0, [], {}
     while i < len(t) - 1:
         if t[i].kind == 'id' and t[i + 1].mark == 'gen' and t[i + 1].text == '<':
             k = close(t, i + 1, '<', '>')
             if k > i + 2 and k + 2 < len(t) and t[k + 1].kind == 'id' and t[k + 2].text in ('=', ';', ',', ')'): known[t[k + 1].text] = t[i + 2:k]
             if k == i + 2 and i > 2 and t[i - 1].text == 'new' and t[i - 2].text == '=' and t[i - 3].text in known: t[k:k] = [T(x.kind, x.text) for x in known[t[i - 3].text]]; mark(t, i + 1)
         i += 1
+    # new ArrayList<>(other) that is not assigned takes them from the other
+    scope = Scope(t, {})
+    for i in range(len(t) - 6, 0, -1):
+        if t[i].text == 'new' and t[i + 2].text == '<' and t[i + 3].text == '>' and t[i + 4].text == '(' and t[i + 5].kind == 'id' and t[i + 6].text == ')': places.append(i)
+    for i in sorted(places):
+        kind = scope.step(i + 4).get(t[i + 5].text, ('', False, ''))[2]
+        if '<' in kind and kind.endswith('>'): wanted[i] = scan(kind[kind.index('<') + 1:-1])
+    for i in sorted(wanted, reverse=True): t[i + 3:i + 3] = [T(x.kind, x.text) for x in wanted[i]]; mark(t, i + 2)
 
 
 def mark(t, i):
@@ -182,6 +190,15 @@ def switches(t):
                 else:
                     while depth or t[f].text != ';': depth += (t[f].text in ('(', '[', '{')) - (t[f].text in (')', ']', '}')); f += 1
                 arms.append((t[k:e], t[e + 1:f + 1])); k = f + 1
+            if arms and value and any(b[0].text == '{' for _, b in arms) and t[i - 1].text == 'return' and t[z + 1].text == ';':
+                # return switch (x) { case A -> { ..; yield y; } }: a statement whose cases return
+                for n, (label, body) in enumerate(arms):
+                    if body[0].text != '{': arms[n] = (label, body if body[0].text == 'throw' else [T('id', 'return')] + body)
+                    else:
+                        for x in body:
+                            if x.text == 'yield' and x.kind == 'id': x.text = 'return'
+                if not any(label[0].text == 'default' for label, _ in arms): arms.append(([T('id', 'default')], [T(x.kind, x.text) for x in scan('throw new IllegalStateException();')]))
+                del t[z + 1]; t[i].first, t[i].blank = t[i - 1].first, t[i - 1].blank; del t[i - 1]; i -= 1; a -= 1; z -= 1; value = False
             if arms and not (value and any(b[0].text == '{' for _, b in arms)):
                 new = []
                 for label, body in arms:
@@ -383,6 +400,9 @@ def substitute(t, types, classes):
                 if x.text == 'size' and collection: put('id', 'Count', x); i += 3; continue
                 if x.text in ('getKey', 'getValue') and h and h[0] == 'Entry': put('id', x.text[3:], x); i += 3; continue
                 if x.text == 'length' and h and h[0] == 'String': put('id', 'Length', x); i += 3; continue
+                if h and h[0].endswith('Buffer') and x.text in ('array', 'arrayOffset', 'limit', 'position', 'remaining', 'hasRemaining', 'capacity'): put('id', x.text[0].upper() + x.text[1:], x); i += 3; continue
+            if x.text == 'remove' and n == '(' and collection and h[0] in MAPS and len(out) > 2 and out[-3].text not in (';', '{', '}', ')'):
+                put('id', 'RemoveAt', x); i += 1; continue  # it gives the removed value back
             if x.text == 'get' and n == '(' and collection and h[0] in MAPS and not re.search(r',(Integer|Long|Float|Double|Boolean|Short|Byte|Character)>$', h[2]):
                 put('id', 'GetValueOrDefault', x); i += 1; continue  # null for a missing key, as in Java
             if x.text == 'get' and n == '(' and collection:
@@ -470,6 +490,28 @@ def arrays(t):
         i += 1
 
 
+def literals(t):
+    """A.B.class is one name before .class, as X.class is"""
+    for i in range(len(t) - 3, 1, -1):
+        if t[i].text == '.' and t[i + 1].text == 'class' and t[i - 1].kind == 'id' and t[i - 2].text == '.' and t[i - 1].text[0].isupper():
+            k = i - 1
+            while k > 1 and t[k - 1].text == '.' and t[k - 2].kind == 'id' and t[k - 2].text[0].isupper(): k -= 2
+            t[k].text = ''.join(x.text for x in t[k:i]); del t[k + 1:i]
+
+
+def packages(t):
+    """java.util.Set is Set, and new X(e) of a caught e takes its message along"""
+    for i in range(len(t) - 4, -1, -1):
+        if t[i].kind == 'id' and t[i].text in ('java', 'javax') and t[i + 1].text == '.' and (i == 0 or t[i - 1].text != '.'):
+            k = i
+            while k + 2 < len(t) and t[k].text[0].islower() and t[k + 1].text == '.': k += 2
+            if t[k].kind == 'id' and t[k].text[0].isupper(): t[k].first, t[k].blank = t[i].first, t[i].blank; del t[i:k]
+    scope, wraps = Scope(t, {}), []
+    for i in range(len(t) - 4):
+        if t[i].text == 'new' and re.search('(Exception|Error)$', t[i + 1].text) and t[i + 2].text == '(' and t[i + 3].kind == 'id' and t[i + 4].text == ')' and re.search('(Exception|Error|Throwable)$', scope.step(i + 3).get(t[i + 3].text, ('',))[0]) and t[i + 1].text not in ('ThreadInterruptedException', 'MergeException'): wraps.append(i + 3)
+    for i in reversed(wraps): t[i:i] = [T('id', t[i].text), T('op', '.'), T('id', 'Message'), T('op', ',')]
+
+
 def rethrows(t):
     """catch (Throwable t) { .. throw t; }: throw; keeps the stack"""
     for i in range(len(t) - 4, -1, -1):
@@ -478,6 +520,15 @@ def rethrows(t):
         if any(t[m].text == name and t[m + 1].text == '=' for m in range(k, e)): continue
         for m in range(e - 2, k, -1):
             if t[m].text == 'throw' and t[m + 1].text == name and t[m + 2].text == ';' and not any(y.text in ('->', 'class') for y in t[k:m]): del t[m + 1]
+
+
+def resources(t):
+    """try (r) { .. } catch (..) { .. }: the resources are closed before the catch block runs, as if they stood in a try of their own"""
+    for i in range(len(t) - 4, -1, -1):
+        if t[i].text == 'try' and t[i + 1].text == '(':
+            e = close(t, close(t, i + 1) + 1, '{', '}')
+            if e + 1 < len(t) and t[e + 1].text in ('catch', 'finally'):
+                t[e + 1:e + 1] = [T('op', '}')]; t[i:i] = [T('id', 'try', t[i].first, t[i].blank), T('op', '{')]; t[i + 2].blank = False
 
 
 def formats(t):
@@ -564,6 +615,7 @@ def modifiers(t, inside, kind='class'):
             word, based = head[0].text if head else '', False
             if word in ('class', 'interface', 'enum', 'record'):
                 new = [m for m in mods if m in ('public', 'protected', 'private')] or (['internal'] if True else [])
+                if new == ['protected']: new.append('internal')  # Java's package, which has the tests, sees it
                 if 'abstract' in mods: new.append('abstract')
                 if 'final' in mods and word == 'class': new.append('sealed')
                 for y in head:
@@ -856,9 +908,12 @@ def translate(java, inside=True, level=1, names=None, target=''):
         if t[i].text == '<' and t[i].mark == 'gen' and t[i - 1].text == '.':
             k = close(t, i, '<', '>') + 1
             t[i:k + 1] = [t[k]] + t[i:k]
+    packages(t)
+    literals(t)
     diamonds(t)
     bounds(t)
     arrays(t)
+    resources(t)
     catches(t)
     rethrows(t)
     locks(t)
