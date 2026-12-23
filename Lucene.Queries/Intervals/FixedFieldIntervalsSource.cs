@@ -75,7 +75,7 @@ internal class FixedFieldIntervalsSource : IntervalsSource
 
     public override int GetHashCode()
     {
-        return Objects.Hash(field.GetHashCode(), source.GetHashCode());
+        return Objects.Hash(field?.GetHashCode() ?? 0, source?.GetHashCode() ?? 0);
     }
 
     public override string ToString()

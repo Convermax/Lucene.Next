@@ -138,7 +138,7 @@ public sealed class FunctionScoreQuery : Query
 
     public override int GetHashCode()
     {
-        return Objects.Hash(@in.GetHashCode(), source.GetHashCode());
+        return Objects.Hash(@in?.GetHashCode() ?? 0, source?.GetHashCode() ?? 0);
     }
 
     private class FunctionScoreWeight : Weight
@@ -416,7 +416,7 @@ public sealed class FunctionScoreQuery : Query
 
         public override int GetHashCode()
         {
-            return Objects.Hash(query.GetHashCode(), boost);
+            return Objects.Hash(query?.GetHashCode() ?? 0, boost);
         }
 
         public override string ToString()

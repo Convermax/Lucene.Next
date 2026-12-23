@@ -52,7 +52,7 @@ internal sealed class SortedSetDocValuesRangeQuery : Query
 
     public override int GetHashCode()
     {
-        return Objects.Hash(ClassHash(), field.GetHashCode(), lowerValue.GetHashCode(), upperValue.GetHashCode(), lowerInclusive.GetHashCode(), upperInclusive.GetHashCode());
+        return Objects.Hash(ClassHash(), field?.GetHashCode() ?? 0, lowerValue?.GetHashCode() ?? 0, upperValue?.GetHashCode() ?? 0, lowerInclusive.GetHashCode(), upperInclusive.GetHashCode());
     }
 
     public override void Visit(QueryVisitor visitor)

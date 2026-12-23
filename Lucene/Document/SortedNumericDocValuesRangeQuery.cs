@@ -42,7 +42,7 @@ internal sealed class SortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
 
     public override int GetHashCode()
     {
-        return Objects.Hash(ClassHash(), field.GetHashCode(), lowerValue.GetHashCode(), upperValue.GetHashCode());
+        return Objects.Hash(ClassHash(), field?.GetHashCode() ?? 0, lowerValue.GetHashCode(), upperValue.GetHashCode());
     }
 
     public override void Visit(QueryVisitor visitor)

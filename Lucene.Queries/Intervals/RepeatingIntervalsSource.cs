@@ -95,7 +95,7 @@ internal class RepeatingIntervalsSource : IntervalsSource
 
     public override int GetHashCode()
     {
-        return Objects.Hash(@in.GetHashCode(), childCount);
+        return Objects.Hash(@in?.GetHashCode() ?? 0, childCount);
     }
 
     public override bool Equals(object other)

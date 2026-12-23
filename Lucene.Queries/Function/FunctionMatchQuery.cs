@@ -135,6 +135,6 @@ public sealed class FunctionMatchQuery : Query
 
     public override int GetHashCode()
     {
-        return Objects.Hash(source.GetHashCode(), filter.GetHashCode());
+        return Objects.Hash(source?.GetHashCode() ?? 0, filter?.GetHashCode() ?? 0);
     }
 }

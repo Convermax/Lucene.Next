@@ -48,7 +48,7 @@ internal sealed class SortedNumericDocValuesSetQuery : Query, Accountable
 
     public override int GetHashCode()
     {
-        return Objects.Hash(ClassHash(), field.GetHashCode(), numbers.GetHashCode());
+        return Objects.Hash(ClassHash(), field?.GetHashCode() ?? 0, numbers?.GetHashCode() ?? 0);
     }
 
     public override void Visit(QueryVisitor visitor)

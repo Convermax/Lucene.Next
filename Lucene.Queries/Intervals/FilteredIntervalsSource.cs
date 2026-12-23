@@ -166,7 +166,7 @@ public abstract class FilteredIntervalsSource : IntervalsSource
 
     public override int GetHashCode()
     {
-        return Objects.Hash(name.GetHashCode(), @in.GetHashCode());
+        return Objects.Hash(name?.GetHashCode() ?? 0, @in?.GetHashCode() ?? 0);
     }
 
     public override string ToString()

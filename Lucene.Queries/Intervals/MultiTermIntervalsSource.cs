@@ -185,7 +185,7 @@ internal class MultiTermIntervalsSource : IntervalsSource
 
     public override int GetHashCode()
     {
-        return Objects.Hash(automaton.GetHashCode(), maxExpansions, pattern.GetHashCode());
+        return Objects.Hash(automaton?.GetHashCode() ?? 0, maxExpansions, pattern?.GetHashCode() ?? 0);
     }
 
     public override string ToString()

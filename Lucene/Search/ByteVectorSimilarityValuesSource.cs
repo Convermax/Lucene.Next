@@ -43,7 +43,7 @@ internal class ByteVectorSimilarityValuesSource : VectorSimilarityValuesSource
 
     public override int GetHashCode()
     {
-        return Objects.Hash(fieldName.GetHashCode(), DummyArrays.GetHashCode(queryVector));
+        return Objects.Hash(fieldName?.GetHashCode() ?? 0, DummyArrays.GetHashCode(queryVector));
     }
 
     public override bool Equals(object obj)

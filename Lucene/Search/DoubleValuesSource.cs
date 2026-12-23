@@ -513,7 +513,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
 
         public override int GetHashCode()
         {
-            return Objects.Hash(field.GetHashCode(), decoder.GetHashCode());
+            return Objects.Hash(field?.GetHashCode() ?? 0, decoder?.GetHashCode() ?? 0);
         }
 
         public override DoubleValues GetValues(LeafReaderContext ctx, DoubleValues scores)

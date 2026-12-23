@@ -60,7 +60,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
 
     public override int GetHashCode()
     {
-        return Objects.Hash(field.GetHashCode(), lowerValue.GetHashCode(), upperValue.GetHashCode(), fallbackQuery.GetHashCode());
+        return Objects.Hash(field?.GetHashCode() ?? 0, lowerValue.GetHashCode(), upperValue.GetHashCode(), fallbackQuery?.GetHashCode() ?? 0);
     }
 
     public override void Visit(QueryVisitor visitor)

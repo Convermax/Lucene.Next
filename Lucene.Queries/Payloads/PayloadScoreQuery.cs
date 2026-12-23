@@ -112,7 +112,7 @@ public class PayloadScoreQuery : SpanQuery
 
     public override int GetHashCode()
     {
-        return Objects.Hash(wrappedQuery.GetHashCode(), function.GetHashCode(), decoder.GetHashCode(), includeSpanScore.GetHashCode());
+        return Objects.Hash(wrappedQuery?.GetHashCode() ?? 0, function?.GetHashCode() ?? 0, decoder?.GetHashCode() ?? 0, includeSpanScore.GetHashCode());
     }
 
     private class PayloadSpanWeight : SpanWeight

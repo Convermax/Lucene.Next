@@ -87,7 +87,7 @@ public class FunctionRangeQuery : Query
 
     public override int GetHashCode()
     {
-        return ClassHash() ^ Objects.Hash(valueSource.GetHashCode(), lowerVal.GetHashCode(), upperVal.GetHashCode(), includeLower.GetHashCode(), includeUpper.GetHashCode());
+        return ClassHash() ^ Objects.Hash(valueSource?.GetHashCode() ?? 0, lowerVal?.GetHashCode() ?? 0, upperVal?.GetHashCode() ?? 0, includeLower.GetHashCode(), includeUpper.GetHashCode());
     }
 
     public override void Visit(QueryVisitor visitor)

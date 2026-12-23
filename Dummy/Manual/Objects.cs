@@ -50,6 +50,8 @@ public class Objects
     }
     public static int Hash(params int[] items)
     {
+        if (items is null)
+            return 0;
         var hc = new HashCode();
         foreach (var item in items)
         {
@@ -59,6 +61,8 @@ public class Objects
     }
     public static int Hash(IEnumerable<int> items)
     {
+        if (items is null)
+            return 0;
         var hc = new HashCode();
         var maxItems = MaxHashInCollections;
         foreach (var item in items)
@@ -71,6 +75,8 @@ public class Objects
     }
     public static int Hash(params object[] objList)
     {
+        if (objList is null)
+            return 0;
         var hc = new HashCode();
         foreach (var item in objList) 
         {
@@ -80,6 +86,8 @@ public class Objects
     }
     public static int Hash(IDictionary dic)
     {
+        if (dic is null)
+            return 0;
         var hc = new HashCode();
         var maxKeys = MaxHashInCollections;
         foreach (var key in dic.Keys)
@@ -99,40 +107,46 @@ public class Objects
     }
     public static int Hash(params IEquatable<object>[] objList)
     {
+        if (objList is null)
+            return 0;
         var hc = new HashCode();
         foreach (var item in objList)
         {
-            hc.Add(item.GetHashCode());
+            hc.Add(item?.GetHashCode() ?? 0);
         }
         return hc.ToHashCode();
     }
     public static int Hash<T>(IList<T> objList)
         where T: IComparable<T>
     {
+        if (objList is null)
+            return 0;
         var hc = new HashCode();
         var maxItems = MaxHashInCollections;
         foreach (var item in objList)
         {
             if (maxItems-- == 0)
                 break;
-            hc.Add(item.GetHashCode());
+            hc.Add(item is null ? 0 : item.GetHashCode());
         }
         return hc.ToHashCode();
     }
     public static int Hash<T>(params T[] objList)
         where T : IComparable<T>
     {
+        if (objList is null)
+            return 0;
         var hc = new HashCode();
         foreach (var item in objList)
         {
-            hc.Add(item.GetHashCode());
+            hc.Add(item is null ? 0 : item.GetHashCode());
         }
         return hc.ToHashCode();
     }
 
     public static int Hash(string str)
     {
-        return str.GetHashCode();
+        return str?.GetHashCode() ?? 0;
     }
     public static int Hash<T>(T primitive)
         where T: unmanaged

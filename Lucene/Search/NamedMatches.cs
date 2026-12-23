@@ -160,7 +160,7 @@ public class NamedMatches : Matches
 
         public override int GetHashCode()
         {
-            return Objects.Hash(name.GetHashCode(), @in.GetHashCode());
+            return Objects.Hash(name?.GetHashCode() ?? 0, @in?.GetHashCode() ?? 0);
         }
     }
 

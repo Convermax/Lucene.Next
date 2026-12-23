@@ -92,7 +92,7 @@ public abstract class VectorSimilarityFunction : ValueSource
 
     public override int GetHashCode()
     {
-        return Objects.Hash(similarityFunction.GetHashCode(), vector1.GetHashCode(), vector2.GetHashCode());
+        return Objects.Hash(similarityFunction.GetHashCode(), vector1?.GetHashCode() ?? 0, vector2?.GetHashCode() ?? 0);
     }
 
     public override string Description()

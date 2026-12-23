@@ -108,7 +108,7 @@ public sealed class IntervalQuery : Query
 
     public override int GetHashCode()
     {
-        return Objects.Hash(field.GetHashCode(), intervalsSource.GetHashCode());
+        return Objects.Hash(field?.GetHashCode() ?? 0, intervalsSource?.GetHashCode() ?? 0);
     }
 
     private class IntervalWeight : Weight

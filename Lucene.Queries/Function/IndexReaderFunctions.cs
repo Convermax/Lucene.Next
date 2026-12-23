@@ -179,7 +179,7 @@ public sealed class IndexReaderFunctions
 
         public override int GetHashCode()
         {
-            return Objects.Hash(value.GetHashCode(), parent.GetHashCode());
+            return Objects.Hash(value.GetHashCode(), parent?.GetHashCode() ?? 0);
         }
 
         public override string ToString()
@@ -356,7 +356,7 @@ public sealed class IndexReaderFunctions
 
         public override int GetHashCode()
         {
-            return Objects.Hash(description.GetHashCode(), func.GetHashCode());
+            return Objects.Hash(description?.GetHashCode() ?? 0, func?.GetHashCode() ?? 0);
         }
 
         public override bool IsCacheable(LeafReaderContext ctx)
@@ -420,7 +420,7 @@ public sealed class IndexReaderFunctions
 
         public override int GetHashCode()
         {
-            return Objects.Hash(value.GetHashCode(), parent.GetHashCode());
+            return Objects.Hash(value.GetHashCode(), parent?.GetHashCode() ?? 0);
         }
 
         public override string ToString()
