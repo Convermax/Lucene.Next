@@ -38,9 +38,9 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// <summary>
     /// The version that records per-field incremental doc-values overlay generations.
     /// </summary>
-    public static readonly int VERSION_11_0 = 11;
+    public static readonly int VERSION_10_6 = 11;
 
-    internal static readonly int VERSION_CURRENT = VERSION_11_0;
+    internal static readonly int VERSION_CURRENT = VERSION_10_6;
     /// <summary>
     /// Name of the generation reference file name
     /// </summary>
@@ -419,7 +419,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             }
 
             siPerCommit.SetDocValuesUpdatesFiles(dvUpdateFiles);
-            if (format >= VERSION_11_0)
+            if (format >= VERSION_10_6)
             {
                 int numOverlayFields = CodecUtil.ReadBEInt(input);
                 for (int i = 0; i < numOverlayFields; i++)
@@ -646,7 +646,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
                 CodecUtil.WriteBEInt(@out, e.GetKey());
                 @out.WriteSetOfStrings(e.GetValue());
             }
-            // Doc-values overlays, part of the format since VERSION_11_0 (which VERSION_CURRENT always
+            // Doc-values overlays, part of the format since VERSION_10_6 (which VERSION_CURRENT always
             // is).
             // field -> {baseGen, deltaGenNewestFirst...}; empty for segments without overlays.
             IDictionary<int, long[]> overlays = siPerCommit.GetDocValuesOverlays();
