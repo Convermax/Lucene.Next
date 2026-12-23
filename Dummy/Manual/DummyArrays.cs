@@ -228,14 +228,13 @@ public class DummyArrays
     }
 
     public static int GetHashCode<T>(T[] array)
-        where T: notnull
     {
         if (array is null)
             return 0;
-        int hc = array.Length;
+        int hc = 1;
         foreach (T val in array)
         {
-            hc = unchecked(hc * 314159 + val.GetHashCode());
+            hc = unchecked(31 * hc + (val is null ? 0 : val.GetHashCode()));
         }
         return hc;
     }

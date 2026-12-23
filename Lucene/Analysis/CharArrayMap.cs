@@ -152,6 +152,10 @@ public class CharArrayMap<V> : AbstractMap<object, V>
 
     public override bool TryGetValue(object o, out V? val)
     {
+        if (o is char[] text)
+        {
+            return TryGetValue(text, 0, text.Length, out val);
+        }
         return TryGetValue(o.ToString(), out val);
     }
 
