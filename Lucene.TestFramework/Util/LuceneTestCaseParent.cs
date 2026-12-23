@@ -1673,7 +1673,7 @@ public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
         {
             runnable();
         }
-        catch (InvalidOperationException ae)
+        catch (Xunit.Sdk.XunitException ae)
         {
             foreach (Type expectedType in expectedTypes)
             {

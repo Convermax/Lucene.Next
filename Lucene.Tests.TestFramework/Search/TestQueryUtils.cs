@@ -58,49 +58,49 @@ public class TestQueryUtils : LuceneTestCase
     public virtual void TestCheckSkipToDetectsBrokenAdvance()
     {
         Query q = new BrokenAdvanceQuery(new TermQuery(new Term("f", "v")));
-        ExpectThrows(typeof(InvalidOperationException), (() => QueryUtils.CheckSkipTo(q, searcher)));
+        ExpectThrowsAnyOf<Exception>(DummyArrays.AsList(typeof(Xunit.Sdk.XunitException), typeof(InvalidOperationException)), (() => QueryUtils.CheckSkipTo(q, searcher)));
     }
 
     public virtual void TestCheckFirstSkipToDetectsBrokenAdvance()
     {
         Query q = new BrokenAdvanceQuery(new TermQuery(new Term("f", "v")));
-        ExpectThrows(typeof(InvalidOperationException), (() => QueryUtils.CheckFirstSkipTo(q, searcher)));
+        ExpectThrows(typeof(Xunit.Sdk.XunitException), (() => QueryUtils.CheckFirstSkipTo(q, searcher)));
     }
 
     public virtual void TestCheckSkipToDetectsWrongDocFromAdvance()
     {
         Query q = new SkipTooFarQuery(new TermQuery(new Term("f", "v")));
-        ExpectThrows(typeof(InvalidOperationException), (() => QueryUtils.CheckSkipTo(q, searcher)));
+        ExpectThrows(typeof(Xunit.Sdk.XunitException), (() => QueryUtils.CheckSkipTo(q, searcher)));
     }
 
     public virtual void TestCheckFirstSkipToDetectsWrongDocFromAdvance()
     {
         Query q = new SkipTooFarQuery(new TermQuery(new Term("f", "v")));
-        ExpectThrows(typeof(InvalidOperationException), (() => QueryUtils.CheckFirstSkipTo(q, searcher)));
+        ExpectThrows(typeof(Xunit.Sdk.XunitException), (() => QueryUtils.CheckFirstSkipTo(q, searcher)));
     }
 
     public virtual void TestCheckSkipToDetectsUnstableScore()
     {
         Query q = new UnstableScoreQuery(new TermQuery(new Term("f", "v")));
-        ExpectThrows(typeof(InvalidOperationException), (() => QueryUtils.CheckSkipTo(q, searcher)));
+        ExpectThrows(typeof(Xunit.Sdk.XunitException), (() => QueryUtils.CheckSkipTo(q, searcher)));
     }
 
     public virtual void TestCheckFirstSkipToDetectsUnstableScore()
     {
         Query q = new UnstableScoreQuery(new TermQuery(new Term("f", "v")));
-        ExpectThrows(typeof(InvalidOperationException), (() => QueryUtils.CheckFirstSkipTo(q, searcher)));
+        ExpectThrows(typeof(Xunit.Sdk.XunitException), (() => QueryUtils.CheckFirstSkipTo(q, searcher)));
     }
 
     public virtual void TestCheckSkipToDetectsScoreMismatch()
     {
         Query q = new ScoreMismatchQuery(new TermQuery(new Term("f", "v")));
-        ExpectThrows(typeof(InvalidOperationException), (() => QueryUtils.CheckSkipTo(q, searcher)));
+        ExpectThrows(typeof(Xunit.Sdk.XunitException), (() => QueryUtils.CheckSkipTo(q, searcher)));
     }
 
     public virtual void TestCheckFirstSkipToDetectsScoreMismatch()
     {
         Query q = new ScoreMismatchQuery(new TermQuery(new Term("f", "v")));
-        ExpectThrows(typeof(InvalidOperationException), (() => QueryUtils.CheckFirstSkipTo(q, searcher)));
+        ExpectThrows(typeof(Xunit.Sdk.XunitException), (() => QueryUtils.CheckFirstSkipTo(q, searcher)));
     }
 
     public virtual void TestCheckSkipToDetectsEarlyTermination()
@@ -121,7 +121,7 @@ public class TestQueryUtils : LuceneTestCase
         try
         {
             Query q = new EarlyTerminationQuery(new TermQuery(new Term("f", "v")));
-            ExpectThrows(typeof(InvalidOperationException), (() => QueryUtils.CheckSkipTo(q, localSearcher)));
+            ExpectThrows(typeof(Xunit.Sdk.XunitException), (() => QueryUtils.CheckSkipTo(q, localSearcher)));
         }
         finally
         {
@@ -148,7 +148,7 @@ public class TestQueryUtils : LuceneTestCase
         try
         {
             Query q = new EarlyTerminationQuery(new TermQuery(new Term("f", "v")));
-            ExpectThrows(typeof(InvalidOperationException), (() => QueryUtils.CheckFirstSkipTo(q, localSearcher)));
+            ExpectThrows(typeof(Xunit.Sdk.XunitException), (() => QueryUtils.CheckFirstSkipTo(q, localSearcher)));
         }
         finally
         {

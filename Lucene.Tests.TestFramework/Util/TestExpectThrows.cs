@@ -54,7 +54,7 @@ public class TestExpectThrows : LuceneTestCase
     public virtual void TestFail()
     {
         AtomicBoolean ran = new AtomicBoolean(false);
-        InvalidOperationException caught = null;
+        Xunit.Sdk.XunitException caught = null;
         try
         {
             ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() =>
@@ -64,7 +64,7 @@ public class TestExpectThrows : LuceneTestCase
             // NOTE: we don't use expectThrows to test expectThrows
             Fail("must not complete");
         }
-        catch (InvalidOperationException ae)
+        catch (Xunit.Sdk.XunitException ae)
         {
             caught = ae;
         }
