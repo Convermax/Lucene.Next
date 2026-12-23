@@ -174,7 +174,7 @@ d150ba27d11	2026-10-09	core	37	65	todo		Fix block-max support of DoubleValuesSou
 e8a04e4ab19	2026-10-09	core	0	12	todo		Tests: Use AtomicInteger to prevent races in BaseKnnVectorQueryTestCase (#16786)
 9d882c6c007	2026-10-09	core	0	4	ported		TestStoredFieldsMergeReadAdvice: Use default codec (#16802)
 18d5c42edba	2026-10-09	core,test-framework	0	36	todo		Tests: Fix assertRamBytesUsed when RoaringDocIdSet.AllDocIdSet is used (#16773)
-f94888d85c1	2026-10-11	core,test-framework	39	287	todo		Merges read compound files through a mapping of their own (#16796)
+f94888d85c1	2026-10-11	core,test-framework	39	287	ported		Merges read compound files through a mapping of their own (#16796)
 54c6dc8becd	2026-10-12	core,misc	123	0	todo		Fix the native function contract of NativeVectorUtilSupport: float lengths, byte cosine, l2normalize, symbol lookup (#16812)
 94557355c65	2026-10-12	core	260	0	todo		Fix up to 150x slowdown of byte vector distances once both signed and uint8 variants have run (#16807)
 d8d5f31ae76	2026-10-13	queries	250	0	ported		Remove VectorValueSource and MultiValueSource (#16814)

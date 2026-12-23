@@ -155,6 +155,7 @@ public class DummyAssert
         else
             Assert.Equal(a, b);
     }
+    public static void AssertEquals(ListUtils.Nothing a, System.Collections.IEnumerable b) => AssertEquals(null, a, b);
     public static void AssertEquals(string message, ListUtils.Nothing a, System.Collections.IEnumerable b)
     {
         Assert.False(b is null || b.GetEnumerator().MoveNext(), message);

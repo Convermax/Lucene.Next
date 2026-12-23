@@ -132,7 +132,7 @@ public class MemorySegmentImpl : MemorySegment
 
     public long Address()
     {
-        throw new NotImplementedException();
+        return vStream.SafeMemoryMappedViewHandle.DangerousGetHandle() + vStream.PointerOffset + startOffset;
     }
 
     public MemorySegment AsSlice(long offset, long length)

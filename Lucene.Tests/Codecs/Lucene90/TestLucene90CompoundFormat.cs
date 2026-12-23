@@ -92,4 +92,267 @@ public class TestLucene90CompoundFormat : BaseCompoundFormatTestCase
 
         dir.Dispose();
     }
+
+    public virtual void TestMergesReadThroughAMappingOfTheirOwn()
+    {
+        using (Lucene.Store.Directory @base = NewDirectory())
+        {
+            Lucene.Index.SegmentInfo si = WriteCompound(@base);
+            DataOpens dir = new DataOpens(@base);
+            Lucene.Store.Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
+            try
+            {
+                AssertEquals(1, dir.opens.Count);
+                string first = "_123.0";
+                string second = "_123.1";
+                using (IndexInput search = cfs.OpenInput(first, IOContext.DEFAULT))
+                {
+                    AssertEquals("searches read the mapping opened with the reader", 1, dir.opens.Count);
+
+                    IndexInput merge = cfs.OpenInput(first, IOContext.Merge());
+                    IndexInput otherMerge = cfs.OpenInput(second, IOContext.Merge());
+                    AssertEquals("merges share one mapping of their own", 2, dir.opens.Count);
+                    AssertEquals("opened without advice, like the search mapping", IOContext.DEFAULT, dir.opens[1]);
+                    using (IndexInput expected = @base.OpenInput(first, IOContext.DEFAULT))
+                    {
+                        AssertSameStreams(first, expected, merge);
+                    }
+
+                    using (IndexInput expected = @base.OpenInput(first, IOContext.DEFAULT))
+                    {
+                        AssertSameStreams(first, expected, search);
+                    }
+
+                    using (IndexInput expected = @base.OpenInput(second, IOContext.DEFAULT))
+                    {
+                        AssertSameStreams(second, expected, otherMerge);
+                    }
+
+                    merge.Dispose();
+                    otherMerge.Dispose();
+                    AssertEquals("the merge mapping stays open with the reader", 0, dir.closes);
+                }
+            }
+            finally
+            {
+                cfs.Dispose();
+            }
+
+            AssertEquals("closing the reader closes both mappings", 2, dir.closes);
+        }
+    }
+
+    public virtual void TestMergesFallBackToTheReaderMappingWhenTheFileIsGone()
+    {
+        using (Lucene.Store.Directory @base = NewDirectory())
+        {
+            Lucene.Index.SegmentInfo si = WriteCompound(@base);
+            DataOpens dir = new DataOpens(@base);
+            using (Lucene.Store.Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si))
+            {
+                dir.gone = true;
+                string file = "_123.0";
+                using (IndexInput merge = cfs.OpenInput(file, IOContext.Merge()))
+                using (IndexInput expected = @base.OpenInput(file, IOContext.DEFAULT))
+                {
+                    AssertSameStreams(file, expected, merge);
+                }
+
+                AssertEquals(1, dir.opens.Count);
+            }
+
+            AssertEquals(1, dir.closes);
+        }
+    }
+
+    /// <summary>
+    /// Searches share the mapping opened with the reader; a merge reads one of its own.
+    /// </summary>
+    public virtual void TestAMergeDoesNotReadTheMappingSearchesRead()
+    {
+        using (MMapDirectory dir = new MMapDirectory(CreateTempDir("cfsMerge")))
+        {
+            dir.SetReadAdvice(MMapDirectory.ADVISE_BY_CONTEXT);
+            Lucene.Index.SegmentInfo si = WriteCompound(dir);
+            using (Lucene.Store.Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si))
+            using (IndexInput search = cfs.OpenInput("_123.0", IOContext.DEFAULT))
+            using (IndexInput randomSearch = cfs.OpenInput("_123.0", IOContext.DEFAULT.WithHints(DataAccessHint.RANDOM)))
+            using (IndexInput merge = cfs.OpenInput("_123.0", IOContext.Merge().WithHints(DataAccessHint.SEQUENTIAL)))
+            {
+                AssertEquals(Address(search), Address(randomSearch));
+                AssertNotEquals(Address(search), Address(merge));
+                using (IndexInput expected = dir.OpenInput("_123.0", IOContext.DEFAULT))
+                {
+                    AssertSameStreams("_123.0", expected, merge);
+                }
+            }
+        }
+    }
+
+    private static long Address(IndexInput @in)
+    {
+        return ((MemorySegmentAccessInput)@in).SegmentSliceOrNull(0, 1).Address();
+    }
+
+    public virtual void TestNoMergeMappingOnceClosed()
+    {
+        using (Lucene.Store.Directory @base = NewDirectory())
+        {
+            Lucene.Index.SegmentInfo si = WriteCompound(@base);
+            DataOpens dir = new DataOpens(@base);
+            Lucene.Store.Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
+            cfs.Dispose();
+            ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () => cfs.OpenInput("_123.0", IOContext.Merge()));
+            AssertEquals(1, dir.opens.Count);
+            AssertEquals(1, dir.closes);
+        }
+    }
+
+    public virtual void TestAFailedMergeOpenKeepsNothingOpen()
+    {
+        using (Lucene.Store.Directory @base = NewDirectory())
+        {
+            Lucene.Index.SegmentInfo si = WriteCompound(@base);
+            DataOpens dir = new DataOpens(@base);
+            using (Lucene.Store.Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si))
+            {
+                dir.failNextOpen = true;
+                ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), () => cfs.OpenInput("_123.0", IOContext.Merge()));
+                AssertEquals(1, dir.opens.Count);
+                using (IndexInput merge = cfs.OpenInput("_123.0", IOContext.Merge()))
+                using (IndexInput expected = @base.OpenInput("_123.0", IOContext.DEFAULT))
+                {
+                    AssertSameStreams("_123.0", expected, merge);
+                }
+
+                AssertEquals("the next merge maps the file", 2, dir.opens.Count);
+            }
+
+            AssertEquals(2, dir.closes);
+        }
+    }
+
+    public virtual void TestConcurrentMergeOpensMapOnce()
+    {
+        using (Lucene.Store.Directory @base = NewDirectory())
+        {
+            Lucene.Index.SegmentInfo si = WriteCompound(@base);
+            DataOpens dir = new DataOpens(@base);
+            using (Lucene.Store.Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si))
+            {
+                int threadCount = 2 + Random().NextInt(4);
+                CountDownLatch start = new CountDownLatch(1);
+                IList<ThreadWrapper> threads = new List<ThreadWrapper>();
+                IList<Exception> failures = Collections.SynchronizedList(new List<Exception>());
+                for (int t = 0; t < threadCount; t++)
+                {
+                    string file = "_123." + (t % 2);
+                    ThreadWrapper thread = new ThreadWrapper(() =>
+                    {
+                        try
+                        {
+                            start.Await();
+                            using (IndexInput @in = cfs.OpenInput(file, IOContext.Merge()))
+                            {
+                                @in.Seek(@in.Length());
+                            }
+                        }
+                        catch (Exception e)
+                        {
+                            failures.Add(e);
+                        }
+                    });
+                    thread.Start();
+                    threads.Add(thread);
+                }
+
+                start.CountDown();
+                foreach (ThreadWrapper thread in threads)
+                {
+                    thread.Join();
+                }
+
+                AssertEquals(ListUtils.Of(), failures);
+                AssertEquals(2, dir.opens.Count);
+            }
+
+            AssertEquals(2, dir.closes);
+        }
+    }
+
+    private static Lucene.Index.SegmentInfo WriteCompound(Lucene.Store.Directory dir)
+    {
+        Lucene.Index.SegmentInfo si = NewSegmentInfo(dir, "_123");
+        IList<string> files = new List<string>();
+        for (int i = 0; i < 2; i++)
+        {
+            string name = "_123." + i;
+            CreateRandomFile(dir, name, Random().NextInt(1, 4096), si.GetId());
+            files.Add(name);
+        }
+
+        si.SetFiles(files);
+        si.GetCodec().CompoundFormat().Write(dir, si, IOContext.DEFAULT);
+        return si;
+    }
+
+    /// <summary>
+    /// Records the contexts the compound data file is opened with, and counts closes.
+    /// </summary>
+    private class DataOpens : FilterDirectory
+    {
+        internal readonly IList<IOContext> opens = Collections.SynchronizedList(new List<IOContext>());
+        internal volatile int closes;
+        internal volatile bool gone;
+        internal volatile bool failNextOpen;
+
+        internal DataOpens(Lucene.Store.Directory @in) : base(@in)
+        {
+        }
+
+        public override IndexInput OpenInput(string name, IOContext context)
+        {
+            if (name.EndsWith("." + Lucene90CompoundFormat.DATA_EXTENSION) == false)
+            {
+                return base.OpenInput(name, context);
+            }
+
+            if (gone && opens.IsEmpty() == false)
+            {
+                throw new FileNotFoundException(name);
+            }
+
+            if (failNextOpen)
+            {
+                failNextOpen = false;
+                throw new System.IO.IOException("simulated failure opening " + name);
+            }
+
+            opens.Add(context);
+            return new AnonymousFilterIndexInput(this, name, base.OpenInput(name, context));
+        }
+
+        private sealed class AnonymousFilterIndexInput(DataOpens pclass, string name, IndexInput @in) : FilterIndexInput(name, @in)
+        {
+            public override void Dispose()
+            {
+                lock (pclass)
+                {
+                    pclass.closes++;
+                }
+
+                base.Dispose();
+            }
+
+            public override IndexInput Clone()
+            {
+                return @in.Clone();
+            }
+
+            public override IndexInput Slice(string description, long offset, long length)
+            {
+                return @in.Slice(description, offset, length);
+            }
+        }
+    }
 }

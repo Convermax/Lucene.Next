@@ -94,6 +94,67 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
     }
 
     /// <summary>
+    /// In a compound segment, a merge reads the vectors through a mapping of the compound file of its
+    /// own, opened without advice and closed with the segment's reader.
+    /// </summary>
+    public virtual void TestACompoundMergeOpensItsOwnMapping()
+    {
+        KnnVectorsFormat format = Random().NextBoolean() ? new Lucene99HnswVectorsFormat() : new Lucene104HnswScalarQuantizedVectorsFormat();
+        Opens opens = new Opens();
+        IList<Open> mergeOpens;
+        using (Lucene.Store.Directory dir = new RecordingDirectory(NewDirectory(), opens))
+        {
+            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig();
+            iwc.SetCodec(TestUtil.AlwaysKnnVectorsFormat(format));
+            iwc.SetUseCompoundFile(true);
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+            {
+                for (int segment = 0; segment < 2; segment++)
+                {
+                    for (int i = 0; i < 64; i++)
+                    {
+                        Lucene.Document.Document doc = new Lucene.Document.Document();
+                        doc.Add(new KnnFloatVectorField("field", Vector(), VectorSimilarityFunction.DOT_PRODUCT));
+                        w.AddDocument(doc);
+                    }
+
+                    w.Commit();
+                }
+
+                using (DirectoryReader reader = DirectoryReader.Open(w))
+                {
+                    IList<string> compoundFiles = new List<string>();
+                    foreach (var leaf in reader.Leaves())
+                    {
+                        SegmentReader segmentReader = (SegmentReader)leaf.Reader();
+                        AssertTrue(segmentReader.GetSegmentInfo().info.GetUseCompoundFile());
+                        compoundFiles.Add(segmentReader.GetSegmentName() + ".cfs");
+                    }
+
+                    compoundFiles.Sort(null);
+                    opens.Clear();
+                    w.ForceMerge(1);
+
+                    // the segments were open before the merge, so opening their compound files again is the
+                    // merge
+                    mergeOpens = opens.All().Stream().Filter(o => compoundFiles.Contains(o.Name())).ToList();
+                    AssertEquals("the merge mapped each compound file once: " + opens, compoundFiles, mergeOpens.Stream().Map(x => x.Name()).Sorted().ToList());
+                    foreach (Open open in mergeOpens)
+                    {
+                        AssertTrue("the merge did not read its mapping: " + open, open.Read());
+                        AssertEquals("opened without advice: " + open, Set.Of<object>(), open.Hints());
+                    }
+                }
+            }
+        }
+
+        foreach (Open open in mergeOpens)
+        {
+            AssertTrue("closed with the segment's reader: " + open, open.Closed());
+        }
+    }
+
+    /// <summary>
     /// A reader a merge opened already reads the vectors the way a merge does.
     /// </summary>
     public virtual void TestAMergeReadsThroughTheReaderItOpened()

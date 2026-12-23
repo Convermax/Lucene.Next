@@ -37,8 +37,12 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
 
     private readonly Lucene.Store.Directory directory;
     private readonly string segmentName;
+    private readonly string dataFileName;
     private readonly IDictionary<string, FileEntry> entries;
     private readonly IndexInput handle;
+    // the mapping merges read through, opened by the first merge open and closed with this reader
+    private IndexInput mergeHandle;
+    private bool closed;
     private int version;
     /// <summary>
     /// Create a new CompoundFileDirectory.
@@ -49,7 +53,7 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
     {
         this.directory = directory;
         this.segmentName = si.name;
-        string dataFileName = IndexFileNames.SegmentFileName(segmentName, "", Lucene90CompoundFormat.DATA_EXTENSION);
+        this.dataFileName = IndexFileNames.SegmentFileName(segmentName, "", Lucene90CompoundFormat.DATA_EXTENSION);
         string entriesFileName = IndexFileNames.SegmentFileName(segmentName, "", Lucene90CompoundFormat.ENTRIES_EXTENSION);
         this.entries = ReadEntries(si.GetId(), directory, entriesFileName);
         // find the last FileEntry in the map (largest offset+length) and add length of codec footer:
@@ -127,7 +131,15 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
 
     public override void Dispose()
     {
-        IOUtils.Dispose(handle);
+        IndexInput merge;
+        lock (this)
+        {
+            closed = true;
+            merge = mergeHandle == handle ? null : mergeHandle;
+            mergeHandle = null;
+        }
+
+        IOUtils.Dispose(handle, merge);
     }
 
     public override IndexInput OpenInput(string name, Lucene.Store.IOContext context)
@@ -141,7 +153,40 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
             throw new FileNotFoundException("No sub-file with id " + id + " found in compound file \"" + datFileName + "\" (fileName=" + name + " files: " + string.Join(',', entries.KeySet()) + ")");
         }
 
-        return handle.Slice(name, entry.offset, entry.length, context);
+        IndexInput data = context.DoContext() == IOContext.Context.MERGE ? MergeHandle() : handle;
+
+        return data.Slice(name, entry.offset, entry.length, context);
+    }
+
+    /// <summary>
+    /// A merge reads through a mapping of its own, so the access it advises does not replace the
+    /// advice of searches reading the same inner files. Merges of this segment share it. Like the
+    /// search mapping, it is opened without advice: each inner file is advised on its own region.
+    /// </summary>
+    private IndexInput MergeHandle()
+    {
+        lock (this)
+        {
+            if (closed)
+            {
+                throw new ObjectDisposedException("this Directory is closed");
+            }
+
+            if (mergeHandle == null)
+            {
+                try
+                {
+                    mergeHandle = directory.OpenInput(dataFileName, IOContext.DEFAULT);
+                }
+                catch (FileNotFoundException e)
+                {
+                    // an open reader outlives its files, so fall back to the mapping it already holds
+                    mergeHandle = handle;
+                }
+            }
+
+            return mergeHandle;
+        }
     }
 
     /// <summary>

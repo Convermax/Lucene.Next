@@ -385,8 +385,8 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         dir.Dispose();
     }
 
-    // Make sure we don't somehow use more than 1 descriptor
-    // when reading a CFS with many subs:
+    // Make sure we don't somehow use more than 1 descriptor when reading a CFS with many subs, plus
+    // 1 for the mapping merges may read through:
     public virtual void TestManySubFiles()
     {
         MockDirectoryWrapper dir = NewMockFSDirectory(CreateTempDir("CFSManySubFiles"));
@@ -410,19 +410,28 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         si.GetCodec().CompoundFormat().Write(dir, si, IOContext.DEFAULT);
         Lucene.Store.Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
         IndexInput[] ins = new IndexInput[FILE_COUNT];
+        int maxHandles = 1;
         for (int fileIdx = 0; fileIdx < FILE_COUNT; fileIdx++)
         {
-            ins[fileIdx] = cfs.OpenInput("_123." + fileIdx, NewIOContext(Random()));
+            IOContext context = NewIOContext(Random());
+            if (context.DoContext() == IOContext.Context.MERGE)
+            {
+                maxHandles = 2;
+            }
+
+            ins[fileIdx] = cfs.OpenInput("_123." + fileIdx, context);
             CodecUtil.CheckIndexHeader(ins[fileIdx], "Foo", 0, 0, si.GetId(), "suffix");
         }
 
-        AssertEquals(1, dir.GetFileHandleCount());
+        long handles = dir.GetFileHandleCount();
+        AssertTrue("handles: " + handles, handles >= 1 && handles <= maxHandles);
+
         for (int fileIdx = 0; fileIdx < FILE_COUNT; fileIdx++)
         {
             AssertEquals((byte)(fileIdx), ins[fileIdx].ReadByte());
         }
 
-        AssertEquals(1, dir.GetFileHandleCount());
+        AssertEquals(handles, dir.GetFileHandleCount());
         for (int fileIdx = 0; fileIdx < FILE_COUNT; fileIdx++)
         {
             ins[fileIdx].Dispose();
