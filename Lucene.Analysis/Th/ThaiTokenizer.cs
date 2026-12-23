@@ -44,6 +44,9 @@ public class ThaiTokenizer : SegmentingTokenizerBase
     private static readonly BreakIterator sentenceProto = BreakIterator.GetSentenceInstance(Locale.ROOT);
     private readonly BreakIterator wordBreaker;
     private readonly CharArrayIterator wrapper = CharArrayIterator.NewWordInstance();
+    private readonly CharArraySet userDictionary;
+    private readonly int minDictWordLen;
+    private readonly int maxDictWordLen;
     internal int sentenceStart;
     internal int sentenceEnd;
     private readonly CharTermAttribute termAtt;
@@ -51,23 +54,59 @@ public class ThaiTokenizer : SegmentingTokenizerBase
     /// <summary>
     /// Creates a new ThaiTokenizer
     /// </summary>
-    public ThaiTokenizer() : this(DEFAULT_TOKEN_ATTRIBUTE_FACTORY)
+    public ThaiTokenizer() : this(DEFAULT_TOKEN_ATTRIBUTE_FACTORY, null)
+    {
+    }
+
+    /// <summary>
+    /// Creates a new ThaiTokenizer with a user dictionary.
+    /// </summary>
+    /// <param name="userDictionary">custom dictionary of words, or null for default dictionary only</param>
+    public ThaiTokenizer(CharArraySet userDictionary) : this(DEFAULT_TOKEN_ATTRIBUTE_FACTORY, userDictionary)
     {
     }
 
     /// <summary>
     /// Creates a new ThaiTokenizer, supplying the AttributeFactory
     /// </summary>
-    public ThaiTokenizer(AttributeFactory factory) : base(factory, (BreakIterator)(sentenceProto.Clone()))
+    public ThaiTokenizer(AttributeFactory factory) : this(factory, null)
+    {
+    }
+
+    /// <summary>
+    /// Creates a new ThaiTokenizer, supplying the AttributeFactory and user dictionary.
+    /// </summary>
+    /// <param name="factory">AttributeFactory to use</param>
+    /// <param name="userDictionary">custom dictionary of words, or null for default dictionary only</param>
+    public ThaiTokenizer(AttributeFactory factory, CharArraySet userDictionary) : base(factory, (BreakIterator)(sentenceProto.Clone()))
     {
         termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));   
+        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
         if (!DBBI_AVAILABLE)
         {
             throw new NotSupportedException("This JRE does not have support for Thai segmentation");
         }
 
         wordBreaker = (BreakIterator)(proto.Clone());
+        this.userDictionary = userDictionary;
+        if (userDictionary != null && !userDictionary.IsEmpty())
+        {
+            int minLen = int.MaxValue;
+            int maxLen = 0;
+            foreach (object obj in userDictionary)
+            {
+                int length = ((char[])obj).Length;
+                minLen = Math.Min(minLen, length);
+                maxLen = Math.Max(maxLen, length);
+            }
+            this.minDictWordLen = minLen;
+            this.maxDictWordLen = maxLen;
+        }
+        else
+        {
+            this.minDictWordLen = 0;
+            this.maxDictWordLen = 0;
+        }
     }
 
     protected override void SetNextSentence(int sentenceStart, int sentenceEnd)
@@ -101,9 +140,48 @@ public class ThaiTokenizer : SegmentingTokenizerBase
             return false;
         }
 
+        bool reanchor = false;
+        if (userDictionary != null && !userDictionary.IsEmpty())
+        {
+            int remaining = sentenceEnd - (sentenceStart + start);
+            int maxLen = Math.Min(maxDictWordLen, remaining);
+            for (int l = maxLen; l >= minDictWordLen; l--)
+            {
+                if (userDictionary.Contains(buffer, sentenceStart + start, l))
+                {
+                    int customEnd = start + l;
+                    if (customEnd != end)
+                    {
+                        end = customEnd;
+                        if (end >= sentenceEnd - sentenceStart)
+                        {
+                            wordBreaker.Last();
+                        }
+                        else if (wordBreaker.IsBoundary(end))
+                        {
+                            wordBreaker.Following(end - 1);
+                        }
+                        else
+                        {
+                            reanchor = true;
+                        }
+                    }
+                    break;
+                }
+            }
+        }
+
         ClearAttributes();
         termAtt.CopyBuffer(buffer, sentenceStart + start, end - start);
         offsetAtt.SetOffset(CorrectOffset(offset + sentenceStart + start), CorrectOffset(offset + sentenceStart + end));
+
+        if (reanchor)
+        {
+            sentenceStart += end;
+            wrapper.SetText(buffer, sentenceStart, sentenceEnd - sentenceStart);
+            wordBreaker.SetText(wrapper);
+        }
+
         return true;
     }
 }

@@ -135,7 +135,7 @@ e357029271b	2026-09-25	codecs,core	44	0	todo		Make SimpleCodec return docvalues 
 e64ae25dcd8	2026-09-27	analysis/common	588	354	ported		Add ThaiCharFilter, ThaiNormalizationFilter, and ThaiNormalizer (#16716) (#16717)
 b0ae596a78b	2026-09-27	analysis/common	42	16	ported		Curate Thai stopwords to prevent over-filtering of compound words (#5323, #14730) (#16718)
 b7c2c202ba6	2026-09-27	analysis/common	230	159	ported		Add ThaiRepeatFilter to handle Thai Maiyamok (ๆ) reduplication (#16719) (#16720)
-6b44b4c2a3a	2026-09-27	analysis/common	97	79	todo		Support user dictionary in ThaiTokenizer and ThaiTokenizerFactory (#16721) (#16722)
+6b44b4c2a3a	2026-09-27	analysis/common	97	79	ported		Support user dictionary in ThaiTokenizer and ThaiTokenizerFactory (#16721) (#16722)
 dda6bd36b81	2026-09-27	analysis/common	75	67	todo		Allow configurable buffer size in SegmentingTokenizerBase and recognize whitespace as safe boundary in ThaiTokenizer (#10153) (#16727)
 79674f38df7	2026-09-28	codecs,core	229	338	todo		Let the structure reading vectors say how they are read (#16682)
 e082cde759c	2026-09-28	analysis/common	8	24	todo		Add type to compound word (#16680)

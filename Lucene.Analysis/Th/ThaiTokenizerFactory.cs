@@ -22,17 +22,20 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Analysis.Th;
-public class ThaiTokenizerFactory : TokenizerFactory
+public class ThaiTokenizerFactory : TokenizerFactory, ResourceLoaderAware
 {
     /// <summary>
     /// SPI name
     /// </summary>
     public static readonly string NAME = "thai";
+    private readonly string dictFile;
+    private CharArraySet dictionary;
     /// <summary>
     /// Creates a new ThaiTokenizerFactory
     /// </summary>
     public ThaiTokenizerFactory(Dictionary<string, string> args) : base(args)
     {
+        dictFile = Get(args, "dictionary");
         if (!args.IsEmpty())
         {
             throw new ArgumentException("Unknown parameters: " + args);
@@ -47,8 +50,16 @@ public class ThaiTokenizerFactory : TokenizerFactory
         throw DefaultCtorException();
     }
 
+    public virtual void Inform(ResourceLoader loader)
+    {
+        if (dictFile != null)
+        {
+            dictionary = GetWordSet(loader, dictFile, false);
+        }
+    }
+
     public override Tokenizer Create(AttributeFactory factory)
     {
-        return new ThaiTokenizer(factory);
+        return new ThaiTokenizer(factory, dictionary);
     }
 }

@@ -35,6 +35,14 @@ public class TestThaiTokenizerFactory : BaseTokenStreamFactoryTestCase
         AssertTokenStreamContents(tokenizer, new string[] { "การ", "ที่", "ได้", "ต้อง", "แสดง", "ว่า", "งาน", "ดี" });
     }
 
+    public virtual void TestCustomDictionary()
+    {
+        AssumeTrue("JRE does not support Thai dictionary-based BreakIterator", ThaiTokenizer.DBBI_AVAILABLE);
+        Tokenizer tokenizer = TokenizerFactory("Thai", "dictionary", "customThaiDictionary.txt").Create(NewAttributeFactory());
+        tokenizer.SetReader(new System.IO.StringReader("ไปพารากอน"));
+        AssertTokenStreamContents(tokenizer, new string[] { "ไป", "พารากอน" });
+    }
+
     /// <summary>
     /// Test that bogus arguments result in exception
     /// </summary>
