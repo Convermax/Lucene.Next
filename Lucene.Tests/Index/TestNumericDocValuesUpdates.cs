@@ -8,6 +8,7 @@ using Lucene.Tests.Codecs.Asserting;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 using Lucene.Util;
+using Lucene.Tests.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -2103,5 +2104,91 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer);
         AssertEquals(0, cachingDir.ListCachedFiles().Length);
         IOUtils.Dispose(reader, writer, cachingDir);
+    }
+
+    public virtual void TestFailureReopeningReaderAfterWritingUpdates()
+    {
+        MockDirectoryWrapper dir = NewMockDirectory();
+        dir.SetCheckIndexOnClose(false);
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
+        int numDocs = 10;
+        for (int i = 0; i < numDocs; i++)
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            doc.Add(new StringField("id", "doc" + i, Field.Store.NO));
+            doc.Add(new NumericDocValuesField("f", 1L));
+            writer.AddDocument(doc);
+        }
+
+        writer.Commit();
+
+        DirectoryReader reader = DirectoryReader.Open(writer);
+        writer.UpdateNumericDocValue(new Term("id", "doc0"), "f", 2L);
+        reader = ReopenWithFailureCreatingReader(dir, writer, reader);
+        AssertEquals(2L + (numDocs - 1), SumOfValues(reader));
+        writer.UpdateNumericDocValue(new Term("id", "doc1"), "f", 3L);
+        reader.Dispose();
+        writer.Commit();
+        writer.Dispose();
+
+        DirectoryReader committed = DirectoryReader.Open(dir);
+        AssertEquals(2L + 3L + (numDocs - 2), SumOfValues(committed));
+        committed.Dispose();
+        TestUtil.CheckIndex(dir);
+        dir.Dispose();
+    }
+
+    private static long SumOfValues(DirectoryReader reader)
+    {
+        long sum = 0;
+        foreach (LeafReaderContext context in reader.Leaves())
+        {
+            NumericDocValues values = context.Reader().GetNumericDocValues("f");
+            for (int doc = 0; doc < context.Reader().MaxDoc(); doc++)
+            {
+                AssertEquals(doc, values.Advance(doc));
+                sum += values.LongValue();
+            }
+        }
+
+        return sum;
+    }
+
+    private DirectoryReader ReopenWithFailureCreatingReader(MockDirectoryWrapper dir, Lucene.Index.IndexWriter writer, DirectoryReader reader)
+    {
+        AtomicInt32 failures = new AtomicInt32();
+        MockDirectoryWrapper.Failure failure = new AnonymousMockDirectoryWrapper(failures);
+        dir.FailOn(failure);
+        failure.SetDoFail();
+        DirectoryReader reopened;
+        try
+        {
+            reopened = DirectoryReader.OpenIfChanged(reader, writer);
+        }
+        finally
+        {
+            failure.ClearDoFail();
+        }
+
+        AssertEquals(1, failures.Get());
+        AssertNotNull(reopened);
+        reader.Dispose();
+        return reopened;
+    }
+
+    private sealed class AnonymousMockDirectoryWrapper(AtomicInt32 failures) : MockDirectoryWrapper.Failure
+    {
+        public override void Eval(MockDirectoryWrapper dir)
+        {
+            if (doFail && failures.Get() == 0)
+            {
+                if (CallStackContainsAnyOf("CreateNewReaderWithLatestLiveDocs"))
+                {
+                    failures.IncrementAndGet();
+                    throw new System.IO.IOException("simulated failure while reopening the segment reader");
+                }
+            }
+        }
     }
 }

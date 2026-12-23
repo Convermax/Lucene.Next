@@ -1251,7 +1251,7 @@ internal sealed class ReadersAndUpdates
             // if there is a reader open, reopen it to reflect the updates
             if (reader != null)
             {
-                SwapNewReaderWithLatestLiveDocs();
+                ReopenReaderAfterWritingUpdates(infoStream);
             }
 
             if (infoStream.IsEnabled("BD"))
@@ -1278,7 +1278,6 @@ internal sealed class ReadersAndUpdates
         try
         {
             pendingDeletes.OnNewReader(newReader, info);
-            reader.DecRef();
         }
         catch (Exception t)
         {
@@ -1291,7 +1290,61 @@ internal sealed class ReadersAndUpdates
 
     private void SwapNewReaderWithLatestLiveDocs()
     {
-        reader = CreateNewReaderWithLatestLiveDocs(reader);
+        SegmentReader stale = reader;
+        reader = CreateNewReaderWithLatestLiveDocs(stale);
+        stale.DecRef();
+    }
+
+    /// <summary>
+    /// Returns a new reader and releases the caller's reference to {@code stale}.
+    /// </summary>
+    private SegmentReader ReplaceWithNewReaderWithLatestLiveDocs(SegmentReader stale)
+    {
+        SegmentReader newReader = CreateNewReaderWithLatestLiveDocs(stale);
+        try
+        {
+            stale.DecRef();
+        }
+        catch (Exception t)
+        {
+            newReader.DecRef();
+            throw;
+        }
+
+        return newReader;
+    }
+
+    // The updates are already written and recorded in info when this runs, so a failure here must
+    // not escape: the caller would skip the checkpoint and the deleter would remove the new files.
+    // A reader that could not be reopened is dropped, and opened again on next use.
+    private void ReopenReaderAfterWritingUpdates(InfoStream infoStream)
+    {
+        SegmentReader stale = reader;
+        try
+        {
+            reader = CreateNewReaderWithLatestLiveDocs(stale);
+        }
+        catch (System.IO.IOException e)
+        {
+            if (infoStream.IsEnabled("BD"))
+            {
+                infoStream.Message("BD", "failed to reopen reader after writing field updates: " + e);
+            }
+
+            reader = null;
+        }
+
+        try
+        {
+            stale.DecRef();
+        }
+        catch (System.IO.IOException e)
+        {
+            if (infoStream.IsEnabled("BD"))
+            {
+                infoStream.Message("BD", "failed to release reader after writing field updates: " + e);
+            }
+        }
     }
 
     /// <summary>
@@ -1308,7 +1361,7 @@ internal sealed class ReadersAndUpdates
                 // beware of zombies:
                 if (!(pendingDeletes.GetLiveDocs() != null))
                     throw new InvalidOperationException("pendingDeletes.GetLiveDocs()!=null");
-                reader = CreateNewReaderWithLatestLiveDocs(reader);
+                reader = ReplaceWithNewReaderWithLatestLiveDocs(reader);
             }
 
             if (!(pendingDeletes.VerifyDocCounts(reader)))
