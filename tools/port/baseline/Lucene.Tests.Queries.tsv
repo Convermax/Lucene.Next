@@ -1,51 +1,51 @@
 name	state	total	failed	slow	skipped	seconds	names	slowNames
 Lucene.Queries.Function.Docvalues.TestBoolValOfNumericDVs	done	1	0	0	0	1.5		
-Lucene.Queries.Function.TestDocValuesFieldSources	done	1	1	0	0	2.5	Test	
+Lucene.Queries.Function.TestDocValuesFieldSources	done	1	1	0	0	1.9	Test	
 Lucene.Queries.Function.TestFieldScoreQuery	done	8	0	0	8	1.4		
 Lucene.Queries.Function.TestFunctionMatchQuery	done	2	0	0	2	1.4		
-Lucene.Queries.Function.TestFunctionQueryExplanations	done	3	1	0	0	2.9	TestMapFunction	
-Lucene.Queries.Function.TestFunctionQuerySort	done	2	0	0	0	2.1		
+Lucene.Queries.Function.TestFunctionQueryExplanations	done	3	1	0	0	2.8	TestMapFunction	
+Lucene.Queries.Function.TestFunctionQuerySort	done	2	0	0	0	1.9		
 Lucene.Queries.Function.TestFunctionRangeQuery	done	9	0	0	9	1.4		
-Lucene.Queries.Function.TestFunctionScoreExplanations	done	5	1	0	0	3.8	TestSubExplanations	
-Lucene.Queries.Function.TestIndexReaderFunctions	done	9	0	0	0	5.3		
-Lucene.Queries.Function.TestKnnVectorSimilarityFunctions	done	11	0	0	1	6.2		
-Lucene.Queries.Function.TestLongNormValueSource	done	1	0	0	0	2		
+Lucene.Queries.Function.TestFunctionScoreExplanations	done	5	1	0	0	3.7	TestSubExplanations	
+Lucene.Queries.Function.TestIndexReaderFunctions	done	9	0	0	0	2.7		
+Lucene.Queries.Function.TestKnnVectorSimilarityFunctions	done	11	0	0	1	4.3		
+Lucene.Queries.Function.TestLongNormValueSource	done	1	0	0	0	1.9		
 Lucene.Queries.Function.TestSortedSetFieldSource	done	1	0	0	0	1.9		
-Lucene.Queries.Function.TestValueSources	done	41	1	0	0	9.1	TestMultiBoolFunction	
-Lucene.Queries.Intervals.TestComplexMatches	done	2	0	0	0	4.8		
-Lucene.Queries.Intervals.TestDisjunctionRewrites	done	12	3	0	0	2.1	TestNestedFixField|TestNotContainedBy|TestNotContaining	
-Lucene.Queries.Intervals.TestIntervalBuilder	done	12	0	0	0	3.8		
-Lucene.Queries.Intervals.TestIntervalQuery	done	34	0	0	0	8.6		
-Lucene.Queries.Intervals.TestIntervals	done	43	0	0	0	9.1		
-Lucene.Queries.Intervals.TestPayloadFilteredInterval	done	2	0	0	0	2.9		
-Lucene.Queries.Intervals.TestSimplifications	done	12	0	0	0	1.2		
-Lucene.Queries.Mlt.TestMoreLikeThis	done	11	0	0	1	4.9		
-Lucene.Queries.Payloads.TestPayloadCheckQuery	done	6	1	0	0	14.8	TestEquality	
-Lucene.Queries.Payloads.TestPayloadExplanations	done	6	0	0	0	7.4		
-Lucene.Queries.Payloads.TestPayloadScoreQuery	done	7	0	0	2	9.7		
-Lucene.Queries.Payloads.TestPayloadSpanPositions	done	1	0	0	0	2.1		
-Lucene.Queries.Payloads.TestPayloadSpans	done	9	0	0	0	5.6		
-Lucene.Queries.Payloads.TestPayloadTermQuery	done	5	0	0	0	10.8		
-Lucene.Queries.Spans.TestBasics	done	29	0	0	0	22.8		
-Lucene.Queries.Spans.TestFieldMaskingSpanQuery	done	11	0	0	2	9.9		
-Lucene.Queries.Spans.TestFilterSpans	done	1	1	0	0	1.4	TestOverrides	
-Lucene.Queries.Spans.TestNearSpansOrdered	done	19	0	0	0	5.1		
-Lucene.Queries.Spans.TestQueryRescorerWithSpans	done	2	0	0	0	2.7		
-Lucene.Queries.Spans.TestSpanCollection	done	3	0	0	0	2.5		
-Lucene.Queries.Spans.TestSpanContainQuery	done	4	0	0	0	2		
-Lucene.Queries.Spans.TestSpanExplanations	done	33	1	0	0	10.7	TestExplainWithoutScoring	
-Lucene.Queries.Spans.TestSpanExplanationsOfNonMatches	done	33	1	0	0	3.9	TestExplainWithoutScoring	
-Lucene.Queries.Spans.TestSpanFirstQuery	done	1	0	0	0	2.6		
-Lucene.Queries.Spans.TestSpanMatches	done	1	0	0	0	2.4		
-Lucene.Queries.Spans.TestSpanMultiTermQueryWrapper	done	9	1	0	0	3.8	TestFuzzy2	
-Lucene.Queries.Spans.TestSpanNearQuery	done	4	0	0	0	2.5		
-Lucene.Queries.Spans.TestSpanNotQuery	done	3	0	0	0	2.5		
-Lucene.Queries.Spans.TestSpanOrQuery	done	3	0	0	0	1.8		
-Lucene.Queries.Spans.TestSpanQueryVisitor	done	1	0	0	0	1.8		
-Lucene.Queries.Spans.TestSpans	done	25	1	0	0	6.1	TestSpanNots	
-Lucene.Queries.Spans.TestSpanSearchEquivalence	done	32	0	0	0	9.8		
-Lucene.Queries.Spans.TestSpansEnum	done	7	0	0	0	3		
-Lucene.Queries.Spans.TestSpanSimilarity	done	1	0	0	0	2		
-Lucene.Queries.Spans.TestSpanTermQuery	done	2	0	0	0	1.8		
-Lucene.Queries.Spans.TestSpanWithinQuery	done	7	4	0	0	1	TestBasicNear|TestBasicWithin|TestDescendingSequence|TestNoMatches	
-Lucene.Queries.TestCommonTermsQuery	done	7	1	0	0	4.4	TestEqualsHashCode	
+Lucene.Queries.Function.TestValueSources	done	41	1	0	0	6.4	TestMultiBoolFunction	
+Lucene.Queries.Intervals.TestComplexMatches	done	2	0	0	0	2.1		
+Lucene.Queries.Intervals.TestDisjunctionRewrites	done	12	0	0	0	1.2		
+Lucene.Queries.Intervals.TestIntervalBuilder	done	12	0	0	0	1.7		
+Lucene.Queries.Intervals.TestIntervalQuery	done	34	0	0	0	6.0		
+Lucene.Queries.Intervals.TestIntervals	done	43	0	0	0	5.6		
+Lucene.Queries.Intervals.TestPayloadFilteredInterval	done	2	0	0	0	1.8		
+Lucene.Queries.Intervals.TestSimplifications	done	12	0	0	0	1.3		
+Lucene.Queries.Mlt.TestMoreLikeThis	done	11	0	0	1	3.7		
+Lucene.Queries.Payloads.TestPayloadCheckQuery	done	6	0	0	0	13.2		
+Lucene.Queries.Payloads.TestPayloadExplanations	done	6	0	0	0	5.5		
+Lucene.Queries.Payloads.TestPayloadScoreQuery	done	7	0	0	2	5.9		
+Lucene.Queries.Payloads.TestPayloadSpanPositions	done	1	0	0	0	1.6		
+Lucene.Queries.Payloads.TestPayloadSpans	done	9	0	0	0	3.4		
+Lucene.Queries.Payloads.TestPayloadTermQuery	done	5	0	0	0	10.5		
+Lucene.Queries.Spans.TestBasics	done	29	0	0	0	17.0		
+Lucene.Queries.Spans.TestFieldMaskingSpanQuery	done	11	0	0	2	4.3		
+Lucene.Queries.Spans.TestFilterSpans	done	1	1	0	0	1.0	TestOverrides	
+Lucene.Queries.Spans.TestNearSpansOrdered	done	19	0	0	0	2.7		
+Lucene.Queries.Spans.TestQueryRescorerWithSpans	done	2	0	0	0	1.6		
+Lucene.Queries.Spans.TestSpanCollection	done	3	0	0	0	1.7		
+Lucene.Queries.Spans.TestSpanContainQuery	done	4	0	0	0	1.8		
+Lucene.Queries.Spans.TestSpanExplanations	done	33	1	0	0	8.1	TestExplainWithoutScoring	
+Lucene.Queries.Spans.TestSpanExplanationsOfNonMatches	done	33	1	0	0	4.7	TestExplainWithoutScoring	
+Lucene.Queries.Spans.TestSpanFirstQuery	done	1	0	0	0	1.4		
+Lucene.Queries.Spans.TestSpanMatches	done	1	0	0	0	1.5		
+Lucene.Queries.Spans.TestSpanMultiTermQueryWrapper	done	9	0	0	0	2.0		
+Lucene.Queries.Spans.TestSpanNearQuery	done	4	0	0	0	1.4		
+Lucene.Queries.Spans.TestSpanNotQuery	done	3	0	0	0	1.5		
+Lucene.Queries.Spans.TestSpanOrQuery	done	3	0	0	0	1.0		
+Lucene.Queries.Spans.TestSpanQueryVisitor	done	1	0	0	0	1.0		
+Lucene.Queries.Spans.TestSpans	done	25	0	0	0	3.7		
+Lucene.Queries.Spans.TestSpanSearchEquivalence	done	32	0	0	0	5.5		
+Lucene.Queries.Spans.TestSpansEnum	done	7	0	0	0	2.0		
+Lucene.Queries.Spans.TestSpanSimilarity	done	1	0	0	0	1.4		
+Lucene.Queries.Spans.TestSpanTermQuery	done	2	0	0	0	1.2		
+Lucene.Queries.Spans.TestSpanWithinQuery	done	7	4	0	0	0.9	TestBasicNear|TestBasicWithin|TestDescendingSequence|TestNoMatches	
+Lucene.Queries.TestCommonTermsQuery	done	7	0	0	0	3.3		

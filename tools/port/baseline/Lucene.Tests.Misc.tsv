@@ -1,21 +1,21 @@
 name	state	total	failed	slow	skipped	seconds	names	slowNames
-Lucene.Misc.Document.TestLazyDocument	done	1	0	0	0	3.7		
-Lucene.Misc.Index.TestBinaryDocValueSelector	done	1	0	0	0	4.1		
-Lucene.Misc.Index.TestBPIndexReorderer	done	8	0	0	0	9.3		
-Lucene.Misc.Index.TestBPReorderingMergePolicy	done	3	0	0	2	3.3		
-Lucene.Misc.Index.TestBpVectorReorderer	done	8	0	0	0	3		
-Lucene.Misc.Index.TestIndexRearranger	done	3	0	0	0	3.6		
-Lucene.Misc.Index.TestIndexSplitter	done	1	1	0	0	1.8	Test	
-Lucene.Misc.Index.TestMultiPassIndexSplitter	done	2	0	0	0	4		
-Lucene.Misc.Index.TestPKIndexSplitter	done	1	1	0	0	3	TestSplit	
-Lucene.Misc.Search.TestDiversifiedTopDocsCollector	done	4	0	0	0	5.2		
-Lucene.Misc.Search.TestDocValuesStatsCollector	done	8	0	0	0	2.6		
-Lucene.Misc.Search.TestHumanReadableQuery	done	3	0	0	0	6		
-Lucene.Misc.Search.TestMemoryAccountingBitsetCollector	done	2	0	0	0	4.3		
-Lucene.Misc.Store.TestByteWritesTrackingDirectoryWrapper	done	60	0	0	2	5.7		
-Lucene.Misc.Store.TestHardLinkCopyDirectoryWrapper	done	59	0	0	3	21.6		
-Lucene.Misc.TestHighFreqTerms	done	9	0	0	0	5.3		
-Lucene.Misc.TestIndexMergeTool	done	7	0	0	0	1.1		
-Lucene.Misc.TestSweetSpotSimilarity	done	3	0	0	1	1.1		
-Lucene.Misc.Util.Fst.TestFSTsMisc	done	3	3	0	0	1.2	TestListOfOutputs|TestListOfOutputsEmptyString|TestRandomWords	
-Lucene.Misc.Util.TestCollectorMemoryTracker	done	1	0	0	0	1		
+Lucene.Misc.Document.TestLazyDocument	done	1	0	0	0	3.0		
+Lucene.Misc.Index.TestBinaryDocValueSelector	done	1	0	0	0	2.0		
+Lucene.Misc.Index.TestBPIndexReorderer	done	8	0	0	0	5.9		
+Lucene.Misc.Index.TestBPReorderingMergePolicy	done	3	0	0	2	1.7		
+Lucene.Misc.Index.TestBpVectorReorderer	done	8	0	0	0	1.7		
+Lucene.Misc.Index.TestIndexRearranger	done	3	0	0	0	1.7		
+Lucene.Misc.Index.TestIndexSplitter	done	1	1	0	0	1.1	Test	
+Lucene.Misc.Index.TestMultiPassIndexSplitter	done	2	0	0	0	3.2		
+Lucene.Misc.Index.TestPKIndexSplitter	done	1	1	0	0	2.2	TestSplit	
+Lucene.Misc.Search.TestDiversifiedTopDocsCollector	done	4	0	0	0	5.6		
+Lucene.Misc.Search.TestDocValuesStatsCollector	done	8	0	0	0	3.2		
+Lucene.Misc.Search.TestHumanReadableQuery	done	3	0	0	0	5.5		
+Lucene.Misc.Search.TestMemoryAccountingBitsetCollector	done	2	0	0	0	3.4		
+Lucene.Misc.Store.TestByteWritesTrackingDirectoryWrapper	done	60	0	0	2	19.5		
+Lucene.Misc.Store.TestHardLinkCopyDirectoryWrapper	done	59	0	0	3	6.5		
+Lucene.Misc.TestHighFreqTerms	done	9	0	0	0	3.3		
+Lucene.Misc.TestIndexMergeTool	done	7	0	0	0	0.8		
+Lucene.Misc.TestSweetSpotSimilarity	done	3	0	0	1	0.8		
+Lucene.Misc.Util.Fst.TestFSTsMisc	done	3	0	0	0	1.8		
+Lucene.Misc.Util.TestCollectorMemoryTracker	done	1	0	0	0	0.7		
