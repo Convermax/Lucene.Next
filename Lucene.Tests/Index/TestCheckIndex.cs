@@ -303,10 +303,10 @@ public class TestCheckIndex : BaseTestCheckIndex
                 }
 
                 // Reading the commit point names the segment whose .si could not be read, and keeps the
-                // root cause: it is what names the file on disk.
+                // root cause.
                 CorruptSegmentInfoException e = ExpectThrows<CorruptSegmentInfoException>(typeof(CorruptSegmentInfoException), () => SegmentInfos.ReadCommit(dir, SegmentInfos.GetLastCommitSegmentsFileName(dir), 0));
                 AssertEquals(corruption, "_1", e.GetSegmentName());
-                // the root cause must be the codec's own failure, since that is what names the file on disk
+                // the root cause must be the codec's own failure.
                 Exception cause = e.GetCause();
                 AssertNotNull(corruption, cause);
                 if (corruption.Equals("delete-si"))
@@ -318,7 +318,10 @@ public class TestCheckIndex : BaseTestCheckIndex
                     AssertTrue(corruption + ": " + cause, cause is System.IO.IOException);
                 }
 
-                AssertTrue(corruption + ": " + cause, cause.ToString().Contains("_1.si"));
+                // the file is named by this exception's message rather than the cause's: a truncated file
+                // may surface as a bare EOFException (e.g. SimpleText codec on a ByteBuffersDirectory)
+
+                AssertTrue(corruption + ": " + e.GetMessage(), e.GetMessage().Contains("_1.si"));
 
                 // ... and CheckIndex reports it rather than only that something was unreadable
                 MemoryStream @out = new MemoryStream();
