@@ -27,11 +27,13 @@ public sealed class Version
     /// <summary>
     /// </summary>
     /// <remarks>@deprecatedUse latest</remarks>
+    [Obsolete("Use LATEST")]
     public static readonly Lucene.Util.Version LUCENE_10_0_0 = new Lucene.Util.Version(10, 0, 0);
     /// <summary>
     /// Match settings and bugs in Lucene's 10.1.0 release.
     /// </summary>
     /// <remarks>@deprecatedUse latest</remarks>
+    [Obsolete("Use LATEST")]
     public static readonly Lucene.Util.Version LUCENE_10_1_0 = new Lucene.Util.Version(10, 1, 0);
     /// <summary>
     /// Match settings and bugs in Lucene's 10.2.0 release.
@@ -40,30 +42,36 @@ public sealed class Version
     /// @deprecatedUse latest
     /// @deprecated(10.3.0) Use latest
     /// </remarks>
+    [Obsolete("Use LATEST")]
     public static readonly Lucene.Util.Version LUCENE_10_2_0 = new Lucene.Util.Version(10, 2, 0);
     /// <summary>
     /// </summary>
     /// <remarks>@deprecatedUse latest</remarks>
+    [Obsolete("Use LATEST")]
     public static readonly Lucene.Util.Version LUCENE_10_2_1 = new Lucene.Util.Version(10, 2, 1);
     /// <summary>
     /// Match settings and bugs in Lucene's 10.2.2 release.
     /// </summary>
     /// <remarks>@deprecatedUse latest</remarks>
+    [Obsolete("Use LATEST")]
     public static readonly Lucene.Util.Version LUCENE_10_2_2 = new Lucene.Util.Version(10, 2, 2);
     /// <summary>
     /// Match settings and bugs in Lucene's 10.3.0 release.
     /// </summary>
     /// <remarks>@deprecatedUse latest</remarks>
+    [Obsolete("Use LATEST")]
     public static readonly Lucene.Util.Version LUCENE_10_3_0 = new Lucene.Util.Version(10, 3, 0);
     /// <summary>
     /// Match settings and bugs in Lucene's 10.3.1 release.
     /// </summary>
     /// <remarks>@deprecatedUse latest</remarks>
+    [Obsolete("Use LATEST")]
     public static readonly Lucene.Util.Version LUCENE_10_3_1 = new Lucene.Util.Version(10, 3, 1);
     /// <summary>
     /// Match settings and bugs in Lucene's 10.3.2 release.
     /// </summary>
     /// <remarks>@deprecatedUse latest</remarks>
+    [Obsolete("Use LATEST")]
     public static readonly Lucene.Util.Version LUCENE_10_3_2 = new Lucene.Util.Version(10, 3, 2);
     /// <summary>
     /// Match settings and bugs in Lucene's 10.4.0 release.
@@ -72,6 +80,7 @@ public sealed class Version
     /// @deprecatedUse latest
     /// @deprecated(10.5.0) Use latest
     /// </remarks>
+    [Obsolete("Use LATEST")]
     public static readonly Lucene.Util.Version LUCENE_10_4_0 = new Lucene.Util.Version(10, 4, 0);
     /// <summary>
     /// Match settings and bugs in Lucene's 10.5.0 release.
@@ -80,11 +89,13 @@ public sealed class Version
     /// @deprecatedUse latest
     /// @deprecated(10.6.0) Use latest
     /// </remarks>
+    [Obsolete("Use LATEST")]
     public static readonly Lucene.Util.Version LUCENE_10_5_0 = new Lucene.Util.Version(10, 5, 0);
     /// <summary>
     /// Match settings and bugs in Lucene's 10.6.0 release.
     /// </summary>
     /// <remarks>@deprecatedUse latest</remarks>
+    [Obsolete("Use LATEST")]
     public static readonly Lucene.Util.Version LUCENE_10_6_0 = new Lucene.Util.Version(10, 6, 0);
     /// <summary>
     /// Match settings and bugs in Lucene's 11.0.0 release.
@@ -110,6 +121,7 @@ public sealed class Version
     /// Constant for backwards compatibility.
     /// </summary>
     /// <remarks>@deprecatedUse {@link #LATEST}</remarks>
+    [Obsolete("Use LATEST")]
     public static readonly Lucene.Util.Version LUCENE_CURRENT = LATEST;
     /// <summary>
     /// Constant for the minimal supported major version number of an index. This version is defined by
