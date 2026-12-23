@@ -76,26 +76,25 @@ public static class TypeUtils
     }
     public static Stream? GetResourceAsStream(this Type type, string res)
     {
-        return FindResourceStream(type, type.Assembly, res, searchLoadedLuceneAssemblies: false);
+        return FindResourceStream(type, type.Assembly, res);
     }
 
-    internal static Stream? FindResourceStream(Type? anchorType, Assembly assembly, string resource, bool searchLoadedLuceneAssemblies)
+    internal static Stream? FindResourceStream(Type? anchorType, Assembly assembly, string resource)
     {
-        var match = FindManifestResource(anchorType, assembly, resource, searchLoadedLuceneAssemblies);
+        var match = FindManifestResource(anchorType, assembly, resource);
         return match?.Assembly.GetManifestResourceStream(match.Value.ManifestName);
     }
 
     private static (Assembly Assembly, string ManifestName, string FolderPrefix, string FileName)? FindManifestResource(
         Type? anchorType,
         Assembly primaryAssembly,
-        string resource,
-        bool searchLoadedLuceneAssemblies)
+        string resource)
     {
         if (string.IsNullOrEmpty(resource))
             return null;
 
         string normalized = resource.Replace('\\', '/');
-        bool isAbsolute = normalized.StartsWith("/", StringComparison.Ordinal);
+        bool isAbsolute = anchorType is null || normalized.StartsWith("/", StringComparison.Ordinal);
         if (isAbsolute)
             normalized = normalized.TrimStart('/');
 
@@ -130,21 +129,6 @@ public static class TypeUtils
             var hit = TryResolveInAssembly(primaryAssembly, null, normalized, isAbsolute);
             if (hit is not null)
                 return hit;
-        }
-
-        if (searchLoadedLuceneAssemblies)
-        {
-            foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
-            {
-                if (asm == primaryAssembly || asm.IsDynamic)
-                    continue;
-                var asmName = asm.GetName().Name;
-                if (asmName is null || !asmName.StartsWith("Lucene", StringComparison.Ordinal))
-                    continue;
-                var hit = TryExactMatch(asm, resource) ?? TryResolveInAssembly(asm, null, normalized, isAbsolute);
-                if (hit is not null)
-                    return hit;
-            }
         }
 
         return null;
@@ -208,40 +192,6 @@ public static class TypeUtils
                 if (hit is not null)
                     return hit;
             }
-        }
-
-        // Fallback: match by suffix within the assembly (preferring matching package leaf, or unique match).
-        string[] rawSegs = normalizedPath.Split('/', StringSplitOptions.RemoveEmptyEntries);
-        string fileName = rawSegs.Length > 0 ? rawSegs[^1] : normalizedPath;
-        string suffix = "." + string.Join('.', rawSegs);
-        string? nsLeaf = null;
-        if (!string.IsNullOrEmpty(ns))
-        {
-            int ld = ns.LastIndexOf('.');
-            nsLeaf = ld >= 0 ? ns[(ld + 1)..] : ns;
-        }
-
-        string? uniqueMatch = null;
-        int matchCount = 0;
-        foreach (var candidate in names)
-        {
-            if (candidate.EndsWith(suffix, StringComparison.OrdinalIgnoreCase))
-            {
-                if (nsLeaf is not null && candidate.EndsWith("." + nsLeaf + suffix, StringComparison.OrdinalIgnoreCase))
-                {
-                    string folderPrefix = candidate[..(candidate.Length - fileName.Length)];
-                    string actualFileName = candidate[folderPrefix.Length..];
-                    return (asm, candidate, folderPrefix, actualFileName);
-                }
-                uniqueMatch = candidate;
-                matchCount++;
-            }
-        }
-        if (matchCount == 1 && uniqueMatch is not null)
-        {
-            string folderPrefix = uniqueMatch[..(uniqueMatch.Length - fileName.Length)];
-            string actualFileName = uniqueMatch[folderPrefix.Length..];
-            return (asm, uniqueMatch, folderPrefix, actualFileName);
         }
 
         return null;
@@ -401,16 +351,17 @@ public static class TypeUtils
     {
         var match = string.IsNullOrEmpty(name) || name == "."
             ? FindResourceFolder(type)
-            : FindManifestResource(type, type.Assembly, name, searchLoadedLuceneAssemblies: false);
+            : FindManifestResource(type, type.Assembly, name);
         if (match is null)
             return null;
 
         var (asm, _, folderPrefix, fileName) = match.Value;
-        string folderKey = $"{asm.GetName().Name}|{folderPrefix}";
+        string mvid = asm.ManifestModule.ModuleVersionId.ToString("N");
+        string folderKey = $"{asm.GetName().Name}|{mvid}|{folderPrefix}";
         string[] folderParts = folderPrefix.TrimEnd('.').Split('.', StringSplitOptions.RemoveEmptyEntries);
         string folderDir = folderParts.Length > 0
-            ? Path.Combine(ResourceRootDir, Path.Combine(folderParts))
-            : Path.Combine(ResourceRootDir, asm.GetName().Name ?? "resources");
+            ? Path.Combine(ResourceRootDir, mvid, Path.Combine(folderParts))
+            : Path.Combine(ResourceRootDir, mvid, asm.GetName().Name ?? "resources");
 
         lock (ExtractLock)
         {

@@ -19,7 +19,7 @@ public class ClassLoader
 
     public Stream? GetResourceAsStream(string resource)
     {
-        return TypeUtils.FindResourceStream(null, assembly, resource, searchLoadedLuceneAssemblies: true);
+        return TypeUtils.FindResourceStream(null, assembly, resource);
     }
 
     internal Type Load(string name, bool v2)
