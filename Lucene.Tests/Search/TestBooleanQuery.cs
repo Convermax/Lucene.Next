@@ -820,8 +820,6 @@ public class TestBooleanQuery : LuceneTestCase
         if (!(searcher.CreateWeight(unknownCountQuery, ScoreMode.COMPLETE, 1F).Count(reader.Leaves()[0]) == -1))
             throw new InvalidOperationException("searcher.CreateWeight(unknownCountQuery,ScoreMode.COMPLETE,1F).Count(reader.Leaves()[0])==-1");
         query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "xyz")), Occur.MUST).Add(unknownCountQuery, Occur.MUST_NOT).Add(MatchAllDocsQuery.INSTANCE, Occur.MUST_NOT).Build();
-            throw new InvalidOperationException("searcher.CreateWeight(unknownCountQuery,ScoreMode.COMPLETE,1F).Count(reader.Leaves()[0])==-1");
-        query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "xyz")), Occur.MUST).Add(unknownCountQuery, Occur.MUST_NOT).Add(new MatchAllDocsQuery(), Occur.MUST_NOT).Build();
         weight = searcher.CreateWeight(query, ScoreMode.COMPLETE, 1F);
         // count of the first MUST_NOT clause is unknown, but the second MUST_NOT clause matches all
         // docs
