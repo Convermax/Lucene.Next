@@ -1,199 +1,189 @@
-﻿using J2N.Collections;
-using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
-using System.Reflection;
-using System.Text;
-using System.Threading.Tasks;
-using static System.Runtime.InteropServices.JavaScript.JSType;
+using System.Numerics;
 
 namespace System;
 
-public class BitSet: ICloneable
+public class BitSet : ICloneable
 {
-    private readonly BitArray array;
+    private ulong[] words;
 
-    public BitSet(BitArray arr)
+    public BitSet() : this(64)
     {
-        array = arr;
     }
 
-    public BitSet(int numStates)
+    public BitSet(int numBits)
     {
-        array = new BitArray((numStates / 64 + 1)* 64);
-    }
-
-    public BitSet()
-    {
-        array = new BitArray(64);
+        words = new ulong[numBits / 64 + 1];
     }
 
     public bool this[int index]
     {
-        get { return index < array.Length && array[index]; }
-        set {
-            if (array.Length - 1 < index && !value)
-                return;
-            if (array.Length - 1 < index)
-            {
-                array.Length = Math.Max(array.Length * 2, index+1);
-            }
-            array[index] = value; 
-        }
-    }
-
-    public void And(BitSet bitSet)
-    {
-        bitSet.array.Length = array.Length = Math.Max(array.Length, bitSet.array.Length);
-        array.And(bitSet.array);
-    }
-
-    public void AndNot(BitSet reachableFromAccept)
-    {
-        reachableFromAccept.array.Length = array.Length = Math.Max(array.Length, reachableFromAccept.array.Length);
-        var clone = (BitArray)reachableFromAccept.array.Clone();
-        array.And(clone.Not());
-    }
-    public bool IsEmpty()
-    {
-        return !array.HasAnySet();
-    }
-
-
-    public void Clear(int state)
-    {
-        array.Set(state, false);
-    }
-
-    public int Count()
-    {
-        return array.Length;
-    }
-
-    public int NextSetBit(int setIndex)
-    {
-        int i = setIndex;
-        while (i < array.Length)
+        get
         {
-            if (array[i])
-            {
-                return i;
-            }
-            i++;
+            int word = index >> 6;
+            return word < words.Length && (words[word] & (1UL << index)) != 0;
         }
-
-        return -1;
+        set
+        {
+            if (value)
+                Set(index);
+            else
+                Clear(index);
+        }
     }
+
     public void Set(int index)
     {
-        if (array.Length - 1 < index)
-        {
-            array.Length = Math.Max(array.Length * 2, index + 1);
-        }
-        array[index] = true;
-    }
-
-    public int Cardinality()
-    {
-        int i = 0, result = 0;
-        while (i < array.Length)
-        {
-            if (array[i])
-            {
-                result++;
-            }
-            i++;
-        }
-
-        return result;
-    }
-
-    public void Clear()
-    {
-        array.Xor(array);
-    }
-
-    public void Clear(int startIndex, int endIndex)
-    {
-        for(var i = startIndex; i< endIndex; i++)
-        {
-            array[i] = false;
-        }
-    }
-
-    public int PreviousSetBit(int index)
-    {
-        int i = index;
-        while (i >= 0)
-        {
-            if (array[i])
-            {
-                return i;
-            }
-            i--;
-        }
-
-        return -1;
+        Grow((index >> 6) + 1);
+        words[index >> 6] |= 1UL << index;
     }
 
     public void Set(int startIndex, int endIndex)
     {
-        for (var i = startIndex; i < endIndex; i++)
+        for (int i = startIndex; i < endIndex; i++)
+            Set(i);
+    }
+
+    public void Set(int startIndex, int endIndex, bool value)
+    {
+        if (value)
+            Set(startIndex, endIndex);
+        else
+            Clear(startIndex, endIndex);
+    }
+
+    public void Clear()
+    {
+        Array.Clear(words);
+    }
+
+    public void Clear(int index)
+    {
+        int word = index >> 6;
+        if (word < words.Length)
+            words[word] &= ~(1UL << index);
+    }
+
+    public void Clear(int startIndex, int endIndex)
+    {
+        for (int i = startIndex, end = Math.Min(endIndex, Count()); i < end; i++)
+            Clear(i);
+    }
+
+    public void Flip(int index)
+    {
+        Grow((index >> 6) + 1);
+        words[index >> 6] ^= 1UL << index;
+    }
+
+    public void Flip(int startIndex, int endIndex)
+    {
+        for (int i = startIndex; i < endIndex; i++)
+            Flip(i);
+    }
+
+    public void And(BitSet other)
+    {
+        for (int i = 0; i < words.Length; i++)
+            words[i] &= i < other.words.Length ? other.words[i] : 0;
+    }
+
+    public void AndNot(BitSet other)
+    {
+        for (int i = 0, end = Math.Min(words.Length, other.words.Length); i < end; i++)
+            words[i] &= ~other.words[i];
+    }
+
+    public void Or(BitSet other)
+    {
+        Grow(other.words.Length);
+        for (int i = 0; i < other.words.Length; i++)
+            words[i] |= other.words[i];
+    }
+
+    public void Xor(BitSet other)
+    {
+        Grow(other.words.Length);
+        for (int i = 0; i < other.words.Length; i++)
+            words[i] ^= other.words[i];
+    }
+
+    public bool IsEmpty()
+    {
+        return !words.AsSpan().ContainsAnyExcept(0UL);
+    }
+
+    public int Cardinality()
+    {
+        int result = 0;
+        foreach (ulong word in words)
+            result += BitOperations.PopCount(word);
+        return result;
+    }
+
+    public int Count()
+    {
+        return words.Length * 64;
+    }
+
+    public int NextSetBit(int index)
+    {
+        for (int word = index >> 6; word < words.Length; word++, index = word << 6)
         {
-            array[i] = true;
-        }
-    }
-
-    public object Clone()
-    {
-        return new BitSet((BitArray)array.Clone());
-    }
-
-    public void Flip(int idx, int v)
-    {
-        for(var i = idx; i< v; i++)
-        {
-            array[i] = !array[i];
-        }
-    }
-
-    public void Flip(int idx)
-    {
-        array[idx] = !array[idx];
-    }
-
-    public void Or(BitSet a0)
-    {
-        a0.array.Length = array.Length = Math.Max(array.Length, a0.array.Length);
-        array.Or(a0.array);
-    }
-
-    public void Xor(BitSet a0)
-    {
-        array.Xor(a0.array);
-    }
-
-    public int NextClearBit(int clearIndex)
-    {
-        int i = clearIndex;
-        while (i < array.Length)
-        {
-            if (!array[i])
-            {
-                return i;
-            }
-            i++;
+            ulong rest = words[word] >> index;
+            if (rest != 0)
+                return index + BitOperations.TrailingZeroCount(rest);
         }
 
         return -1;
     }
 
-    public void Set(int min, int max, bool v)
+    // Behind the last bit set there is always a clear one.
+    public int NextClearBit(int index)
     {
-        for (var i = min; i < max; i++)
+        while (this[index])
+            index++;
+        return index;
+    }
+
+    public int PreviousSetBit(int index)
+    {
+        for (int i = Math.Min(index, Count() - 1); i >= 0; i--)
         {
-            array[i] = v;
+            if (this[i])
+                return i;
         }
+
+        return -1;
+    }
+
+    public object Clone()
+    {
+        BitSet clone = (BitSet)MemberwiseClone();
+        clone.words = (ulong[])words.Clone();
+        return clone;
+    }
+
+    public override bool Equals(object? obj)
+    {
+        if (obj is not BitSet other)
+            return false;
+        int shared = Math.Min(words.Length, other.words.Length);
+        return words.AsSpan(0, shared).SequenceEqual(other.words.AsSpan(0, shared))
+            && !words.AsSpan(shared).ContainsAnyExcept(0UL)
+            && !other.words.AsSpan(shared).ContainsAnyExcept(0UL);
+    }
+
+    public override int GetHashCode()
+    {
+        ulong hash = 1234;
+        for (int i = 0; i < words.Length; i++)
+            hash ^= words[i] * (ulong)(i + 1);
+        return (int)(hash >> 32 ^ hash);
+    }
+
+    private void Grow(int count)
+    {
+        if (count > words.Length)
+            Array.Resize(ref words, Math.Max(count, words.Length * 2));
     }
 }
