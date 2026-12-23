@@ -29,6 +29,6 @@ public class CountDownLatch
 
     public int GetCount()
     {
-        return Interlocked.Add(ref m_remain, 0);
+        return Math.Max(0, Volatile.Read(ref m_remain));
     }
 }
