@@ -1,6 +1,7 @@
 
 using System.Globalization;
 using System.Numerics;
+using J2N.Text;
 
 namespace J2N;
 public class DecimalFormat:NumberFormat
@@ -32,10 +33,16 @@ public class DecimalFormat:NumberFormat
     {
         switch(delta.Value)
         {
+            case int i:
+                return i.ToString(format, CultureInfo.InvariantCulture);
             case long l:
                 return l.ToString(format, CultureInfo.InvariantCulture);
+            case float f:
+                return f.ToString(format, CultureInfo.InvariantCulture);
             case double d:
                 return d.ToString(format, CultureInfo.InvariantCulture);
+            case decimal m:
+                return m.ToString(format, CultureInfo.InvariantCulture);
             case BigInteger bi:
                 return bi.ToString(format, CultureInfo.InvariantCulture);
         }
@@ -44,6 +51,22 @@ public class DecimalFormat:NumberFormat
 
     public DummyNumber Parse(string v)
     {
+        if (parseBigDecimal)
+        {
+            if (BigInteger.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out var bi))
+            {
+                return bi;
+            }
+            if (decimal.TryParse(v, NumberStyles.Number, CultureInfo.InvariantCulture, out var m))
+            {
+                return m;
+            }
+            if (double.TryParse(v, NumberStyles.Float | NumberStyles.AllowThousands, CultureInfo.InvariantCulture, out double d))
+            {
+                return d;
+            }
+            throw new ParseException(v, 0);
+        }
         if (int.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out var i))
         {
             return i;
@@ -52,11 +75,15 @@ public class DecimalFormat:NumberFormat
         {
             return l;
         }
-        if (float.TryParse(v, NumberStyles.Float | NumberStyles.AllowThousands, CultureInfo.InvariantCulture, out float f))
+        if (BigInteger.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out var big))
         {
-            return f;
+            return big;
         }
-        throw new NotImplementedException();
+        if (double.TryParse(v, NumberStyles.Float | NumberStyles.AllowThousands, CultureInfo.InvariantCulture, out double dbl))
+        {
+            return dbl;
+        }
+        throw new ParseException(v, 0);
     }
 
     public void SetParseBigDecimal(bool v)

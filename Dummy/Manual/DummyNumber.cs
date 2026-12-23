@@ -36,6 +36,14 @@ public class DummyNumber: IComparable<DummyNumber>
         {
             return i;
         }
+        if (b is decimal m)
+        {
+            return (float)m;
+        }
+        if (b is BigInteger bi)
+        {
+            return (float)bi;
+        }
         throw new NotImplementedException(b.GetType().Name);
     }
     public double DoubleValue()
@@ -55,6 +63,14 @@ public class DummyNumber: IComparable<DummyNumber>
         if (b is int i)
         {
             return i;
+        }
+        if (b is decimal m)
+        {
+            return (double)m;
+        }
+        if (b is BigInteger bi)
+        {
+            return (double)bi;
         }
         throw new NotImplementedException(b.GetType().Name);
     }
@@ -76,6 +92,14 @@ public class DummyNumber: IComparable<DummyNumber>
         {
             return (long)d;
         }
+        if (b is decimal m)
+        {
+            return (long)m;
+        }
+        if (b is BigInteger bi)
+        {
+            return unchecked((long)(ulong)(bi & ulong.MaxValue));
+        }
         throw new NotImplementedException(b.GetType().Name);
     }
     public int IntValue()
@@ -96,6 +120,14 @@ public class DummyNumber: IComparable<DummyNumber>
         {
             return checked((int)d);
         }
+        if (b is decimal m)
+        {
+            return checked((int)m);
+        }
+        if (b is BigInteger bi)
+        {
+            return unchecked((int)(uint)(bi & uint.MaxValue));
+        }
         throw new NotImplementedException();
     }
 
@@ -107,6 +139,7 @@ public class DummyNumber: IComparable<DummyNumber>
     public static implicit operator DummyNumber(float f) => new DummyNumber(f);
     public static implicit operator DummyNumber(double f) => new DummyNumber(f);
     public static implicit operator DummyNumber(BigInteger b) => new DummyNumber(b);
+    public static implicit operator DummyNumber(decimal m) => new DummyNumber(m);
    
     public int CompareTo(DummyNumber? other)
     {

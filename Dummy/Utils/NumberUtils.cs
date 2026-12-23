@@ -17,9 +17,7 @@ public static class NumberUtils
     }
     public static long LongValue(this BigInteger num)
     {
-        if (-num == long.MinValue)
-            return long.MinValue;
-        return (long)num;
+        return unchecked((long)(ulong)(num & ulong.MaxValue));
     }
     public static long BitCount(this BigInteger num)
     {
@@ -27,7 +25,7 @@ public static class NumberUtils
     }
     public static int IntValue(this BigInteger num)
     {
-        return (int)num;
+        return unchecked((int)(uint)(num & uint.MaxValue));
     }
     public static int IntValue(this long num)
     {

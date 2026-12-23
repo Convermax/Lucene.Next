@@ -23,6 +23,18 @@ public class BigDecimal
         this.exponent = exponent;
     }
 
+    public BigDecimal(decimal value)
+    {
+        int[] bits = decimal.GetBits(value);
+        bool negative = (bits[3] & unchecked((int)0x80000000)) != 0;
+        int scale = (bits[3] >> 16) & 0x7F;
+        BigInteger unscaled = (new BigInteger((uint)bits[2]) << 64)
+            | (new BigInteger((uint)bits[1]) << 32)
+            | (uint)bits[0];
+        this.mantissa = negative ? -unscaled : unscaled;
+        this.exponent = -scale;
+    }
+
     public BigDecimal(BigInteger mantissa)
     {
         this.mantissa = mantissa;
@@ -45,8 +57,8 @@ public class BigDecimal
     public BigInteger ToBigInteger()
     {
         return exponent < 0
-            ? BigInteger.One / (mantissa * BigInteger.Pow(-exponent, 10))
-            : (mantissa * BigInteger.Pow(exponent, 10));
+            ? mantissa / BigInteger.Pow(10, -exponent)
+            : mantissa * BigInteger.Pow(10, exponent);
     }
     public static BigDecimal operator *(BigDecimal left, BigDecimal right)
     {
@@ -60,8 +72,14 @@ public class BigDecimal
                 return new BigDecimal(i, 0);
             case long l:
                 return new BigDecimal(l, 0);
+            case BigInteger bi:
+                return new BigDecimal(bi);
+            case decimal m:
+                return new BigDecimal(m);
             case float f:
                 return new BigDecimal(f);
+            case double d:
+                return new BigDecimal(d);
         }
         throw new NotImplementedException(b.Value.GetType().Name);
     }
