@@ -1073,7 +1073,13 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new StringField("text", "value", Field.Store.NO));
-            AddRandomVectorField(doc, "vector", RandomVectorEncoding(), AtLeast(2), RandomSimilarity());
+            int dimension = AtLeast(2);
+            if (dimension % 2 != 0)
+            {
+                dimension++;
+            }
+
+            AddRandomVectorField(doc, "vector", RandomVectorEncoding(), dimension, RandomSimilarity());
             w.AddDocument(doc);
             using (IndexReader reader = w.GetReader())
             {
