@@ -1,5 +1,6 @@
 using System.Numerics;
 using System.Runtime.InteropServices;
+using Lucene.Util;
 
 namespace Lucene.Internal.Vectorization;
 
@@ -217,9 +218,41 @@ internal sealed class SimdVectorUtilSupport : VectorUtilSupport
         return scalar.FilterByScore(docBuffer, scoreBuffer, minScoreInclusive, upTo);
     }
 
+    // not the scalar code: its dot product rounds differently, so that a vector at the edge of the
+    // tolerance would be left alone here and still fail VectorUtil.isUnitVector
     public float[] L2normalize(float[] v, bool throwOnZero)
     {
-        return scalar.L2normalize(v, throwOnZero);
+        double squaredNorm = this.DotProduct(v, v);
+        if (squaredNorm == 0)
+        {
+            if (throwOnZero)
+            {
+                throw new ArgumentException("Cannot normalize a zero-length vector");
+            }
+            else
+            {
+                return v;
+            }
+        }
+
+        if (VectorUtil.IsUnitVector(squaredNorm))
+        {
+            return v;
+        }
+
+        float invNorm = 1.0F / (float)Math.Sqrt(squaredNorm);
+        var vectors = MemoryMarshal.Cast<float, Vector<float>>(v.AsSpan());
+        for (int i = 0; i < vectors.Length; i++)
+        {
+            vectors[i] *= invNorm;
+        }
+
+        for (int i = vectors.Length * Vector<float>.Count; i < v.Length; i++)
+        {
+            v[i] *= invNorm;
+        }
+
+        return v;
     }
 
     public void Expand8(int[] arr)
