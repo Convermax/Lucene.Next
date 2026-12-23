@@ -57,7 +57,6 @@ public class TestScorerUtil : LuceneTestCase
         }
     }
 
-    [AwaitsFix(bugUrl: "https://github.com/apache/lucene/issues/14303")]
     public virtual void TestLikelyImpactsEnum()
     {
         DocIdSetIterator iterator = DocIdSetIterator.All(10);
