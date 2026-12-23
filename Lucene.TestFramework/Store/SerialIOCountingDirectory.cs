@@ -25,17 +25,22 @@ using Xunit.Abstractions;
 namespace Lucene.Tests.Store;
 public class SerialIOCountingDirectory : FilterDirectory
 {
+    private sealed class PerThreadData
+    {
+        internal bool pendingFetch = false;
+    }
+
     // 4096 bytes per page
     private static readonly int PAGE_SHIFT = 12;
     // Assumed number of pages that are read ahead
     private static readonly int PAGE_READAHEAD = 4;
     private readonly LongAdder counter = new LongAdder();
-    private readonly CloseableThreadLocal<Lazy<bool>> pendingFetch = new AnonymousCloseableThreadLocal();
-    private sealed class AnonymousCloseableThreadLocal : CloseableThreadLocal<Lazy<bool>>
+    private readonly CloseableThreadLocal<PerThreadData> perThreadData = new AnonymousCloseableThreadLocal();
+    private sealed class AnonymousCloseableThreadLocal : CloseableThreadLocal<PerThreadData>
     {
-        protected override Lazy<bool> InitialValue()
+        protected override PerThreadData InitialValue()
         {
-            return new Lazy<bool>(false);
+            return new PerThreadData();
         }
     }
 
@@ -48,7 +53,7 @@ public class SerialIOCountingDirectory : FilterDirectory
 
     public override void Dispose()
     {
-        pendingFetch.Dispose();
+        perThreadData.Dispose();
         base.Dispose();
     }
 
@@ -129,7 +134,8 @@ public class SerialIOCountingDirectory : FilterDirectory
                 currentPage = page;
             }
 
-            this.pclass.pendingFetch.Set(new Lazy<bool>(false));
+            var data = this.pclass.perThreadData.Get();
+            data.pendingFetch = false;
         }
 
         public override bool Prefetch(long offset, long length)
@@ -147,16 +153,17 @@ public class SerialIOCountingDirectory : FilterDirectory
                 readAheadUpto = currentPage + PAGE_READAHEAD;
             }
 
+            var data = this.pclass.perThreadData.Get();
             if (firstPage >= currentPage && lastPage <= readAheadUpto)
             {
             }
-            else if (this.pclass.pendingFetch.Get().Value == false)
+            else if (data.pendingFetch == false)
             {
-                this.pclass.// If multiple prefetch calls are performed without a readXXX() call in-between, count a
+                // If multiple prefetch calls are performed without a readXXX() call in-between, count a
                 // single increment as these I/O requests can be performed in parallel.
-                counter.Increment();
+                this.pclass.counter.Increment();
                 pendingPages.Clear();
-                this.pclass.pendingFetch.Set(new Lazy<bool>(() => true));
+                data.pendingFetch = true;
             }
 
             for (long page = firstPage; page <= lastPage; ++page)
