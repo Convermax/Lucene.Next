@@ -742,7 +742,10 @@ public class TestLRUQueryCache : LuceneTestCase
         var accountableQuery = new AccountableDummyQuery();
         searcher.Count(accountableQuery);
         LRUQueryCache.QueryCacheKey queryCacheKey = new LRUQueryCache.QueryCacheKey(reader.GetReaderCacheHelper().GetKey(), accountableQuery);
-        var expectedRamBytesUsed = HASHTABLE_RAM_BYTES_PER_ENTRY + queryCacheKey.RamBytesUsed() + queryCache.GetChildResources().GetEnumerator().Next().RamBytesUsed();
+        var expectedRamBytesUsed = HASHTABLE_RAM_BYTES_PER_ENTRY + queryCacheKey.RamBytesUsed() +
+            // The query object is accounted once per distinct query, separately from the per-entry
+            // key overhead (here there is a single segment, so a single entry).
+            RamUsageEstimator.SizeOf(accountableQuery, 32) + queryCache.GetChildResources().GetEnumerator().Next().RamBytesUsed();
         AssertEquals(expectedRamBytesUsed, queryCache.RamBytesUsed());
         queryCache.AssertConsistent();
         queryCache.ClearQuery(accountableQuery);
@@ -2985,6 +2988,103 @@ public class TestLRUQueryCache : LuceneTestCase
             this.evictedCount = evictedCount;
             this.evictedTotalRam = evictedTotalRam;
         }
+    }
+
+    public virtual void TestReQueryWithEqualButDistinctQueryInstanceHits()
+    {
+        using Lucene.Store.Directory dir = NewDirectory();
+        using RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
+        doc.Add(new StringField("color", "red", Field.Store.NO));
+        w.AddDocument(doc);
+        w.ForceMerge(1);
+        using Lucene.Index.IndexReader reader = w.GetReader();
+        AssertEquals(1, reader.Leaves().Count);
+        IndexSearcher searcher = NewSearcher(reader);
+        AtomicInt64 hitCount = new AtomicInt64();
+        AtomicInt64 missCount = new AtomicInt64();
+        LRUQueryCache queryCache = new AnonymousLRUQueryCache4(1000000, 10000000, ((_) => true), Float.POSITIVE_INFINITY, hitCount, missCount);
+        searcher.SetQueryCache(queryCache);
+        searcher.SetQueryCachingPolicy(ALWAYS_CACHE);
+        searcher.Search(new ConstantScoreQuery(new TermQuery(new Term("color", "red"))), 1);
+        AssertEquals(0, hitCount.LongValue());
+        AssertEquals(1, missCount.LongValue());
+        // second request uses a distinct-but-value-equal Query instance
+        searcher.Search(new ConstantScoreQuery(new TermQuery(new Term("color", "red"))), 1);
+        AssertEquals(1, hitCount.LongValue());
+        AssertEquals(1, missCount.LongValue());
+        queryCache.Dispose();
+    }
+
+    private sealed class AnonymousLRUQueryCache4(int maxSize, long maxRamBytesUsed, System.Predicate<Lucene.Index.LeafReaderContext> leavesToCache, float skipCacheFactor, AtomicInt64 hitCount, AtomicInt64 missCount) : LRUQueryCache(maxSize, maxRamBytesUsed, leavesToCache, skipCacheFactor)
+    {
+        protected override void OnHit(object readerCoreKey, Query query)
+        {
+            base.OnHit(readerCoreKey, query);
+            hitCount.IncrementAndGet();
+        }
+
+        protected override void OnMiss(object readerCoreKey, Query query)
+        {
+            base.OnMiss(readerCoreKey, query);
+            missCount.IncrementAndGet();
+        }
+    }
+
+    private static Lucene.Index.IndexReader TwoSegmentIndex(Lucene.Store.Directory dir, string term)
+    {
+        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE);
+        using Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
+        for (int i = 0; i < 2; i++)
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            doc.Add(new StringField("f", term, Field.Store.NO));
+            w.AddDocument(doc);
+            w.Commit(); // separate segment per doc
+        }
+
+        Lucene.Index.IndexReader reader = DirectoryReader.Open(w);
+        AssertEquals(2, reader.Leaves().Count);
+        return reader;
+    }
+
+    public virtual void TestQueryRamAccountedOncePerDistinctQuery()
+    {
+        using Lucene.Store.Directory dir = NewDirectory();
+        // large term so the query bytes dominate per-entry and doc-id-set overhead
+        string bigTerm = new string('x', 4000);
+        using Lucene.Index.IndexReader reader = TwoSegmentIndex(dir, bigTerm);
+        IndexSearcher searcher = new IndexSearcher(reader);
+        LRUQueryCache queryCache = new LRUQueryCache(100, 100_000_000, ((_) => true), Float.POSITIVE_INFINITY);
+        searcher.SetQueryCache(queryCache);
+        searcher.SetQueryCachingPolicy(ALWAYS_CACHE);
+        TermQuery query = new TermQuery(new Term("f", bigTerm));
+        long queryBytes = RamUsageEstimator.SizeOf(query, 32);
+        searcher.Search(new ConstantScoreQuery(query), 1);
+        AssertEquals("cached on both segments", 2, queryCache.GetCacheSize());
+        AssertTrue("query bytes should be counted at least once", queryCache.RamBytesUsed() >= queryBytes);
+        AssertTrue("query bytes must not be double-counted across segments: " + queryCache.RamBytesUsed() + " should be < 2x " + queryBytes, queryCache.RamBytesUsed() < 2 * queryBytes);
+        queryCache.AssertConsistent();
+        queryCache.Dispose();
+    }
+
+    public virtual void TestCanonicalQueryInstanceSharedAcrossSegments()
+    {
+        using Lucene.Store.Directory dir = NewDirectory();
+        using Lucene.Index.IndexReader reader = TwoSegmentIndex(dir, "red");
+        LRUQueryCache queryCache = new LRUQueryCache(100, 100_000_000, ((_) => true), Float.POSITIVE_INFINITY);
+        Lucene.Index.IndexReader.CacheHelper h0 = reader.Leaves()[0].Reader().GetCoreCacheHelper();
+        Lucene.Index.IndexReader.CacheHelper h1 = reader.Leaves()[1].Reader().GetCoreCacheHelper();
+        Query qA = new TermQuery(new Term("f", "red"));
+        Query qB = new TermQuery(new Term("f", "red"));
+        AssertNotSame(qA, qB);
+        queryCache.PutIfAbsent(qA, new LRUQueryCache.CacheAndCount(DocIdSet.EMPTY, 0), h0);
+        queryCache.PutIfAbsent(qB, new LRUQueryCache.CacheAndCount(DocIdSet.EMPTY, 0), h1);
+        Dictionary<LRUQueryCache.QueryCacheKey, LRUQueryCache.QueryMetadata> unique = queryCache.GetUniqueQueries();
+        AssertEquals("one entry per segment", 2, unique.Count);
+        Query[] queries = unique.Keys.Select(k => k.query).ToArray();
+        AssertSame("both segment entries should share one canonical Query instance despite distinct inputs", queries[0], queries[1]);
+        queryCache.Dispose();
     }
 
     public class DefaultCleanUpThreadFactory : ThreadFactory

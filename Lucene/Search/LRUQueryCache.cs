@@ -351,8 +351,9 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
         if (!(key is ConstantScoreQuery == false))
             throw new InvalidOperationException("keyisConstantScoreQuery==false");
         IndexReader.CacheKey readerKey = cacheHelper.GetKey();
-        QueryCacheKey queryCacheKey = new QueryCacheKey(readerKey, key);
-        int partitionNumber = GetPartitionNumber(queryCacheKey);
+        int queryHash = key.GetHashCode();
+        QueryCacheKey queryCacheKey = new QueryCacheKey(readerKey, key, queryHash);
+        int partitionNumber = queryHash & (this.numberOfPartitions - 1);
         return this.lruQueryCachePartition[partitionNumber].Get(queryCacheKey, key, cacheHelper);
     }
 
@@ -363,9 +364,11 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
         if (!(query is ConstantScoreQuery == false))
             throw new InvalidOperationException("queryisConstantScoreQuery==false");
         IndexReader.CacheKey key = cacheHelper.GetKey();
-        QueryCacheKey queryCacheKey = new QueryCacheKey(key, query);
-        int partitionNumber = GetPartitionNumber(queryCacheKey);
-        this.lruQueryCachePartition[partitionNumber].PutIfAbsent(queryCacheKey, query, cacheHelper, cached);
+        // This saves computing the hash twice for the cache lookup and the routing.
+        int queryHash = query.GetHashCode();
+        QueryCacheKey queryCacheKey = new QueryCacheKey(key, query, queryHash);
+        int partitionNumber = queryHash & (this.numberOfPartitions - 1);
+        this.lruQueryCachePartition[partitionNumber].PutIfAbsent(queryCacheKey, query, queryHash, cacheHelper, cached);
     }
 
     /// <summary>
@@ -404,11 +407,13 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
         OnClear();
     }
 
-    private static long GetRamBytesUsed(Query query)
+    // Deep RAM cost of the query object itself. This is accounted once per distinct query in a
+    // partition (see LRUQueryCachePartition#uniqueQueries), not once per (segment, query) cache
+    // entry, because a query cached across N segments is a single shared Query instance on the heap.
+    private static long QueryRamBytesUsed(Query query)
     {
         // Here 32 represents a rough shallow size for a query object
-        long queryRamBytesUsed = RamUsageEstimator.SizeOf(query, 32);
-        return LINKED_HASHTABLE_RAM_BYTES_PER_ENTRY + queryRamBytesUsed;
+        return RamUsageEstimator.SizeOf(query, 32);
     }
 
     // pkg-private for testing
@@ -447,6 +452,12 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
                 foreach (CacheAndCount cached in this.lruQueryCachePartition[i].cache.Values())
                 {
                     recomputedRamBytesUsed += cached.RamBytesUsed();
+                }
+
+                // Query objects are accounted once per distinct query, not per entry.
+                foreach (LRUQueryCachePartition.QueryRef @ref in this.lruQueryCachePartition[i].uniqueQueries.Values)
+                {
+                    recomputedRamBytesUsed += @ref.queryBytes;
                 }
 
                 if (recomputedRamBytesUsed != Interlocked.Read(ref this.lruQueryCachePartition[i].ramBytesUsed))
@@ -975,6 +986,12 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
         internal /*volatile*/ long cacheCount;
         internal /*volatile*/ long cacheSize;
         internal readonly Dictionary<QueryCacheKey, LRUQueryCache.CacheAndCount> cache;
+        // Distinct queries held by this partition, keyed by value. Because routing is by query alone,
+        // every (segment, query) entry for a given query lands in this partition, so this map sees all
+        // of them. It canonicalizes queries to a single shared instance and reference-counts how many
+        // cache entries use each one, so the query object is accounted exactly once. Any mutation
+        // operations happen under the write lock.
+        internal readonly Dictionary<Query, QueryRef> uniqueQueries;
         internal LRUQueryCachePartition(int maxSize, long maxRamBytesUsed, LRUQueryCache pclass)
         {
             this.pclass = pclass;
@@ -986,7 +1003,67 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
             this.maxSize = maxSize;
             this.maxRamBytesUsed = maxRamBytesUsed;
             cache = new Dictionary<QueryCacheKey, LRUQueryCache.CacheAndCount>();
+            uniqueQueries = new Dictionary<Query, QueryRef>();
             Interlocked.Exchange(ref this.ramBytesUsed, 0);
+        }
+
+        /// <summary>
+        /// Canonical instance of a query held by this partition, plus a reference count of the cache
+        /// entries (one per segment) that use it and the RAM cost of the query object.
+        /// </summary>
+        internal sealed class QueryRef
+        {
+            internal readonly Query canonical;
+            internal readonly long queryBytes;
+            internal int refCount;
+            internal QueryRef(Query canonical, long queryBytes)
+            {
+                this.canonical = canonical;
+                this.queryBytes = queryBytes;
+            }
+        }
+
+        /// <summary>
+        /// Resolve {@code query} to this partition's canonical instance for that value, incrementing its
+        /// reference count (creating the entry on the first reference). Does not touch {@link
+        /// #ramBytesUsed}; callers add the query bytes to it on the first reference (when the returned
+        /// ref's count is 1). Must be called under the write lock. Returns the {@link QueryRef}.
+        /// </summary>
+        private QueryRef AcquireQuery(Query query)
+        {
+            if (!(writeLock.IsHeldByCurrentThread()))
+                throw new InvalidOperationException("writeLock.IsHeldByCurrentThread()");
+            if (!uniqueQueries.TryGetValue(query, out QueryRef @ref))
+            {
+                @ref = new QueryRef(query, QueryRamBytesUsed(query));
+                uniqueQueries.Add(query, @ref);
+            }
+
+            @ref.refCount++;
+            return @ref;
+        }
+
+        /// <summary>
+        /// Drop one reference to {@code query}'s canonical instance. On the last reference (1 -&gt; 0)
+        /// the query is removed and its query bytes are returned so the caller can subtract them from
+        /// {@link #ramBytesUsed}; otherwise returns 0. Must be called under the write lock.
+        /// </summary>
+        private long ReleaseQuery(Query query)
+        {
+            if (!(writeLock.IsHeldByCurrentThread()))
+                throw new InvalidOperationException("writeLock.IsHeldByCurrentThread()");
+            if (!uniqueQueries.TryGetValue(query, out QueryRef @ref))
+            {
+                return 0;
+            }
+
+            if (--@ref.refCount == 0)
+            {
+                uniqueQueries.Remove(query);
+                return @ref.queryBytes;
+            }
+
+            return 0;
         }
 
         internal virtual void SetMaxSize(int maxSize)
@@ -1084,33 +1161,41 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
             }
         }
 
-        internal virtual void PutIfAbsent(QueryCacheKey queryCacheKey, Query query, IndexReader.CacheHelper cacheHelper, LRUQueryCache.CacheAndCount cached)
+        internal virtual void PutIfAbsent(QueryCacheKey queryCacheKey, Query query, int queryHash, IndexReader.CacheHelper cacheHelper, LRUQueryCache.CacheAndCount cached)
         {
             if (!(query is BoostQuery == false))
                 throw new InvalidOperationException("queryisBoostQuery==false");
             if (!(query is ConstantScoreQuery == false))
                 throw new InvalidOperationException("queryisConstantScoreQuery==false");
-            // Pre-calculate values outside lock
-            long ramBytes = queryCacheKey.RamBytesUsed();
+            // Pre-calculate values outside lock. perEntryBytes is the query-independent per-entry
+            // overhead; the query object is accounted separately, once per distinct query.
+            long perEntryBytes = queryCacheKey.RamBytesUsed();
             IndexReader.CacheKey cacheKey = cacheHelper.GetKey();
             long cachedValueBytesUsed = HASHTABLE_RAM_BYTES_PER_ENTRY + cached.RamBytesUsed();
             writeLock.Lock();
             try
             {
-                // Use putIfAbsent return value to determine if insertion actually happened
-                LRUQueryCache.CacheAndCount existing = cache.PutIfAbsent(queryCacheKey, cached);
-                if (existing != null)
+                // Entry already cached: skip canonicalization and the reference count.
+                if (cache.ContainsKey(queryCacheKey))
                 {
-                    // Entry already exists, no work needed
                     return;
                 }
 
-                // Only execute side effects when insertion actually occurred
-                QueryMetadata metadata = new QueryMetadata(queryCacheKey.query, ramBytes);
-                uniqueCacheKeys.PutIfAbsent(queryCacheKey, metadata);
-                OnQueryCache(queryCacheKey, ramBytes);
+                // Absent: canonicalize the query to this partition's shared instance and store the entry
+                // under it, so every segment's entry for this query references a single Query object. We
+                // only acquire a reference on this path, so there is nothing to undo.
+                QueryRef @ref = AcquireQuery(query);
+                bool firstReference = @ref.refCount == 1;
+                Query canonical = @ref.canonical;
+                QueryCacheKey key = ReferenceEquals(canonical, queryCacheKey.query) ? queryCacheKey : new QueryCacheKey(cacheKey, canonical, queryHash);
+                cache.Add(key, cached);
+                // Account the query object only on the first entry that references it in this partition.
+                long queryBytes = perEntryBytes + (firstReference ? @ref.queryBytes : 0);
+                QueryMetadata metadata = new QueryMetadata(canonical, perEntryBytes);
+                uniqueCacheKeys.PutIfAbsent(key, metadata);
+                OnQueryCache(key, queryBytes);
                 OnDocIdSetCache(cacheKey, cachedValueBytesUsed);
-                this.pclass.OnCacheEntryInserted(cacheKey, queryCacheKey.query, ramBytes + cachedValueBytesUsed);
+                this.pclass.OnCacheEntryInserted(cacheKey, canonical, queryBytes + cachedValueBytesUsed);
                 EvictIfNecessary();
             }
             finally
@@ -1139,11 +1224,12 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
         }
 
         /// <summary>
-        /// Remove a cache entry. If {@code knownQueryBytes} is non-negative, it is used as the query RAM
-        /// cost (for cases where the uniqueCacheKeys entry was already removed externally, e.g. during
-        /// eviction). Otherwise the query bytes are looked up from uniqueCacheKeys.
+        /// Remove a cache entry. {@code knownPerEntryBytes} &gt;= 0 means the caller already removed the
+        /// {@code uniqueCacheKeys} entry (e.g. eviction) and passes its per-entry overhead; otherwise it
+        /// is removed here. The query's reference count is dropped, and the query bytes are subtracted
+        /// from {@link #ramBytesUsed} when its last entry goes.
         /// </summary>
-        private void Remove(QueryCacheKey queryCacheKey, long knownQueryBytes)
+        private void Remove(QueryCacheKey queryCacheKey, long knownPerEntryBytes)
         {
             writeLock.Lock();
             try
@@ -1156,20 +1242,28 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
                     OnDocIdSetEviction(queryCacheKey.cacheKey, 1, docIdSetBytes);
                 }
 
-                long queryBytes = 0;
-                if (knownQueryBytes >= 0)
+                long perEntryBytes;
+                bool tracked;
+                if (knownPerEntryBytes >= 0)
                 {
-                    // Query bytes already accounted for by caller (e.g. evictIfNecessary)
-                    queryBytes = knownQueryBytes;
+                    perEntryBytes = knownPerEntryBytes;
+                    tracked = true;
                 }
                 else
                 {
                     QueryMetadata queryMetadata = uniqueCacheKeys.RemoveAt(queryCacheKey);
-                    if (queryMetadata != null && queryMetadata.query != null)
-                    {
-                        queryBytes = queryMetadata.queryRamBytesUsed;
-                        OnQueryEviction(queryCacheKey, queryBytes);
-                    }
+                    tracked = queryMetadata != null && queryMetadata.query != null;
+                    perEntryBytes = tracked ? queryMetadata.queryRamBytesUsed : 0;
+                }
+
+                long queryBytes = 0;
+                if (tracked)
+                {
+                    // Drop this entry's reference to the query; reclaim the query bytes on the last
+                    // reference.
+                    long releasedQueryBytes = ReleaseQuery(queryCacheKey.query);
+                    queryBytes = perEntryBytes + releasedQueryBytes;
+                    OnQueryEviction(queryCacheKey, queryBytes);
                 }
 
                 if (cacheAndCount != null || queryBytes > 0)
@@ -1192,6 +1286,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
                 // Note that this also clears the uniqueCacheKeys map since mostRecentlyUsedCacheKeys is the
                 // uniqueCacheKeys.keySet view:
                 mostRecentlyUsedCacheKeys.Clear();
+                uniqueQueries.Clear();
                 OnClear();
             }
             finally
@@ -1242,7 +1337,6 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
                         throw new ConcurrentModificationException("Removal from the cache failed! This " + "is probably due to a query which has been modified after having been put into " + " the cache or a badly implemented clone(). Query class: [" + entry.Key.GetType() + "], query: [" + entry.Key + "]");
                     }
 
-                    OnQueryEviction(entry.Key, entry.Value.queryRamBytesUsed);
                     Remove(entry.Key, entry.Value.queryRamBytesUsed);
                 }
                 while (RequiresEviction());
@@ -1286,7 +1380,16 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
 
     public virtual int GetPartitionNumber(QueryCacheKey queryCacheKey)
     {
-        return queryCacheKey.GetHashCode() & (this.numberOfPartitions - 1);
+        return GetPartitionNumber(queryCacheKey.query);
+    }
+
+    // Route to a partition by the query alone (not the segment), so that every (segment, query) entry
+    // for a given query lands in the same partition. This lets each partition maintain a complete,
+    // cache-wide view of the queries it holds (see uniqueQueries), which is what makes per-partition
+    // query canonicalization and count-once RAM accounting correct.
+    private int GetPartitionNumber(Query query)
+    {
+        return query.GetHashCode() & (this.numberOfPartitions - 1);
     }
 
     /// <summary>
@@ -1325,17 +1428,23 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
         private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(QueryCacheKey));
         internal IndexReader.CacheKey cacheKey;
         internal Query query;
-        internal QueryCacheKey(IndexReader.CacheKey cacheKey, Query query)
+        private readonly int hash;
+        internal QueryCacheKey(IndexReader.CacheKey cacheKey, Query query) : this(cacheKey, query, query.GetHashCode())
+        {
+        }
+
+        // Variant that reuses an already-computed query.hashCode() to avoid recomputing it (query
+        // hashing, e.g. murmur over term bytes, is a hot cost on get/putIfAbsent).
+        internal QueryCacheKey(IndexReader.CacheKey cacheKey, Query query, int queryHash)
         {
             this.cacheKey = cacheKey;
             this.query = query;
+            this.hash = 31 * DummySystem.IdentityHashCode(cacheKey) + queryHash;
         }
 
         public override int GetHashCode()
         {
-            int res = DummySystem.IdentityHashCode(cacheKey);
-            res = 31 * res + DummySystem.IdentityHashCode(query);
-            return res;
+            return hash;
         }
 
         public override bool Equals(object o)
@@ -1354,7 +1463,9 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
 
         public virtual long RamBytesUsed()
         {
-            return BASE_RAM_BYTES_USED + GetRamBytesUsed(query);
+            // Per-entry overhead only: the QueryCacheKey object plus its slot in the uniqueCacheKeys
+            // LinkedHashMap. The query object is accounted separately, once per distinct query.
+            return BASE_RAM_BYTES_USED + LINKED_HASHTABLE_RAM_BYTES_PER_ENTRY;
         }
     }
 
