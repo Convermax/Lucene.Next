@@ -62,6 +62,8 @@ public sealed class MergingHnswGraphBuilder : HnswGraphBuilder
             throw new InvalidOperationException("This HnswGraphBuilder is frozen and cannot be updated");
         }
 
+        long startTimeNs = DummySystem.NanoTime();
+
         if (infoStream.IsEnabled(HNSW_COMPONENT))
         {
             string graphSizes = "";
@@ -84,6 +86,12 @@ public sealed class MergingHnswGraphBuilder : HnswGraphBuilder
             {
                 AddGraphNode(node);
             }
+        }
+
+        if (infoStream.IsEnabled(HNSW_COMPONENT))
+        {
+            double elapsedMs = (DummySystem.NanoTime() - startTimeNs) / 1_000_000.0;
+            infoStream.Message(HNSW_COMPONENT, String.Format(Locale.ROOT, "merge completed: {0} vectors from merging {1} graphs in {2:F2} ms", maxOrd, graphs.Length, elapsedMs));
         }
 
         return GetCompletedGraph();

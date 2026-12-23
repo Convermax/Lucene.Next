@@ -30,15 +30,23 @@ using Xunit.Abstractions;
 
 namespace Lucene.Index;
 /// <summary>
-/// Tests that aborting a merge (e.g. via {@link IndexWriter#rollback()}) promptly interrupts HNSW
-/// graph construction instead of blocking until the entire graph is built.
+/// Tests that aborting a merge (e.g. via {@link IndexWriter#rollback()}) interrupts HNSW graph
+/// construction instead of building the entire graph.
+///
+/// <p>The merge thread is held at the start of the graph build until the merge is marked aborted,
+/// and the test then asserts that the build never ran to completion, which holds at any segment
+/// size. The abort exception is deliberately not asserted on: it is swallowed as expected control
+/// flow, and a small unchecked build can finish without ever throwing.
 /// </summary>
 public class TestHnswMergeAbort : LuceneTestCase
 {
     private static readonly int DIM = 96;
     private static readonly int SEGMENTS = 4;
-    private static readonly int DOCS_PER_SEGMENT = 12_000;
-    private static readonly int BEAM_WIDTH = 250;
+    private static readonly int DOCS_PER_SEGMENT = 1_000;
+    private static readonly int BEAM_WIDTH = 100;
+    // always build a graph, no matter how small the segment is
+    private static readonly int TINY_SEGMENTS_THRESHOLD = 0;
+    private static readonly int LIVE_DOCS_AFTER_DELETES = SEGMENTS * DOCS_PER_SEGMENT / 2;
 
     /// <summary>
     /// Every segment carries more than {@code IncrementalHnswGraphMerger#DELETE_PCT_THRESHOLD}
@@ -47,7 +55,7 @@ public class TestHnswMergeAbort : LuceneTestCase
     /// </summary>
     public virtual void TestRollbackDuringFullRebuildMerge()
     {
-        DoTestRollbackDuringMerge(true, new Lucene99HnswVectorsFormat(16, BEAM_WIDTH));
+        DoTestRollbackDuringMerge(true, new Lucene99HnswVectorsFormat(16, BEAM_WIDTH, TINY_SEGMENTS_THRESHOLD), "build graph from " + LIVE_DOCS_AFTER_DELETES + " vectors");
     }
 
     /// <summary>
@@ -56,19 +64,20 @@ public class TestHnswMergeAbort : LuceneTestCase
     /// </summary>
     public virtual void TestRollbackDuringGraphJoinMerge()
     {
-        DoTestRollbackDuringMerge(false, new Lucene99HnswVectorsFormat(16, BEAM_WIDTH));
+        DoTestRollbackDuringMerge(false, new Lucene99HnswVectorsFormat(16, BEAM_WIDTH, TINY_SEGMENTS_THRESHOLD), "build graph from merging " + SEGMENTS + " graphs");
     }
 
     /// <summary>
     /// The merged graph is built by {@code HnswConcurrentMergeBuilder} workers ({@code numMergeWorkers
-    /// > 1}), which must forward the abort check to every worker.
+    /// > 1}), which must forward the abort check to every worker. The first worker to insert a node
+    /// trips the forwarded check.
     /// </summary>
     public virtual void TestRollbackDuringConcurrentMerge()
     {
         ExecutorService mergeExec = Executors.NewFixedThreadPool(2, new NamedThreadFactory("hnsw-merge-worker"));
         try
         {
-            DoTestRollbackDuringMerge(true, new Lucene99HnswVectorsFormat(16, BEAM_WIDTH, 2, mergeExec));
+            DoTestRollbackDuringMerge(true, new Lucene99HnswVectorsFormat(16, BEAM_WIDTH, 2, mergeExec, TINY_SEGMENTS_THRESHOLD), "build graph from " + LIVE_DOCS_AFTER_DELETES + " vectors, with 2 workers");
         }
         finally
         {
@@ -77,7 +86,7 @@ public class TestHnswMergeAbort : LuceneTestCase
         }
     }
 
-    private void DoTestRollbackDuringMerge(bool withDeletes, KnnVectorsFormat format)
+    private void DoTestRollbackDuringMerge(bool withDeletes, KnnVectorsFormat format, string expectedBuildStart)
     {
         using (Lucene.Store.Directory dir = NewDirectory())
         {
@@ -120,7 +129,10 @@ public class TestHnswMergeAbort : LuceneTestCase
             }
 
             CountDownLatch buildStarted = new CountDownLatch(1);
-            InfoStream latching = new AnonymousInfoStream(buildStarted);
+            CountDownLatch mergeAborted = new CountDownLatch(1);
+            AtomicBoolean releasedAfterAbort = new AtomicBoolean();
+            IList<string> hnswMessages = new List<string>();
+            InfoStream latching = new AnonymousInfoStream(hnswMessages, buildStarted, releasedAfterAbort, mergeAborted);
 
             Lucene.Index.IndexWriterConfig cfg2 = new Lucene.Index.IndexWriterConfig();
             cfg2.SetCodec(TestUtil.AlwaysKnnVectorsFormat(format));
@@ -143,10 +155,27 @@ public class TestHnswMergeAbort : LuceneTestCase
             try
             {
                 AssertTrue("HNSW graph construction never started", buildStarted.Await(120, TimeUnit.SECONDS));
-                long t0 = DummySystem.NanoTime();
                 w2.Rollback();
-                long rollbackMillis = (DummySystem.NanoTime() - t0) / 1_000_000;
-                AssertTrue("rollback() blocked for " + rollbackMillis + " ms waiting for HNSW graph construction to finish", rollbackMillis < 10_000);
+                AssertTrue("merge thread was not released by the abort signal", releasedAfterAbort.Get());
+                lock (hnswMessages)
+                {
+                    string buildStart = null;
+                    foreach (string message in hnswMessages)
+                    {
+                        if (message.StartsWith("build graph"))
+                        {
+                            buildStart = message;
+                            break;
+                        }
+                    }
+
+                    AssertNotNull("no graph build started", buildStart);
+                    AssertTrue("merge took an unexpected graph build path: " + buildStart, buildStart.StartsWith(expectedBuildStart));
+                    foreach (string message in hnswMessages)
+                    {
+                        AssertFalse("HNSW graph build ran to completion despite the aborted merge: " + message, message.StartsWith("addVectors [") || message.StartsWith("merge completed:"));
+                    }
+                }
             }
             finally
             {
@@ -156,19 +185,42 @@ public class TestHnswMergeAbort : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousInfoStream(CountDownLatch buildStarted) : InfoStream
+    private sealed class AnonymousInfoStream(IList<string> hnswMessages, CountDownLatch buildStarted, AtomicBoolean releasedAfterAbort, CountDownLatch mergeAborted) : InfoStream
     {
         public override void Message(string component, string message)
         {
-            if ("HNSW".Equals(component) && message.StartsWith("build graph"))
+            if ("HNSW".Equals(component))
             {
-                buildStarted.CountDown();
+                lock (hnswMessages)
+                {
+                    hnswMessages.Add(message);
+                }
+
+                if (message.StartsWith("build graph") && buildStarted.GetCount() > 0)
+                {
+                    buildStarted.CountDown();
+                    // hold the merge thread until the merge is marked aborted, so the abort
+                    // always lands mid-build
+                    try
+                    {
+                        releasedAfterAbort.Set(mergeAborted.Await(2, TimeUnit.MINUTES));
+                    }
+                    catch (System.Threading.ThreadInterruptedException e)
+                    {
+                        throw new Lucene.Util.ThreadInterruptedException(e);
+                    }
+                }
+            }
+            else if ("IW".Equals(component) && message.StartsWith("now wait for"))
+            {
+                // IndexWriter#abortMerges emits this after marking every running merge aborted
+                mergeAborted.CountDown();
             }
         }
 
         public override bool IsEnabled(string component)
         {
-            return "HNSW".Equals(component);
+            return "HNSW".Equals(component) || "IW".Equals(component);
         }
 
         public override void Dispose()

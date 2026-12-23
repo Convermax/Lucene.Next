@@ -46,7 +46,7 @@ fbac1e15233	2026-07-13	core	17	157	ported		Advance filter in MaxScoreBulkScorer 
 d7d12403905	2026-07-14	core	21	67	ported		Fix double-counting of Automaton in AutomatonQuery#ramBytesUsed (#16390)
 9d09aa71eef	2026-07-20	core	10	32	ported		Fix VectorScorer#bulk eagerly advancing its iterator (#16377)
 224f580a5d5	2026-07-21	analysis/common	228	0	ported		Refactor conditional statements to switch expression in Dictionary class (#16313)
-606a26dafd5	2026-07-24	core	13	92	todo		Speed up TestHnswMergeAbort and make its assertion deterministic (#16401)
+606a26dafd5	2026-07-24	core	13	92	ported		Speed up TestHnswMergeAbort and make its assertion deterministic (#16401)
 bfe5c847d3c	2026-07-27	codecs,core,queries,test-framework	2465	621	todo		Add fp16 (float16) vector encoding (without  support for quantization)  (#16383)
 ce3cd49ec4f	2026-07-27	core	18	110	todo		Do not drop strictly competitive boundary candidates in filtered HNSW search (#16409)
 61e22dd3e60	2026-07-28	core,test-framework	110	277	todo		Bulk nextDocsAndScores for constant-score disjunction clauses (#16394)
