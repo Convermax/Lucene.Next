@@ -169,7 +169,7 @@ public class MemorySegmentImpl : MemorySegment
     }
     public bool IsAccessibleBy(Thread currentThread)
     {
-        return true;
+        return arena.IsAccessibleBy(currentThread);
     }
 
     public bool IsLoaded()
@@ -284,7 +284,7 @@ public class NullMemorySegment : MemorySegment
 
     public bool IsAccessibleBy(Thread currentThread)
     {
-        return true;
+        return arena.IsAccessibleBy(currentThread);
     }
 
     public bool IsLoaded()
