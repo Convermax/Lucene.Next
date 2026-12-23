@@ -1262,6 +1262,127 @@ public class TestSortOptimization : LuceneTestCase
         dir.Dispose();
     }
 
+    /// <summary>
+    /// GITHUB#12370: when the sort field is missing from the whole index (not just one segment) and
+    /// the sort has no tie breaker, all documents tie on the missing value, so once the top-N queue is
+    /// full the remaining documents are non-competitive and must be skipped rather than fully
+    /// collected.
+    /// </summary>
+    public virtual void TestStringSortOptimizationFieldMissingInWholeIndex()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
+
+        // None of the documents index the sort field, so it is absent from every segment's FieldInfos.
+        int numDocs = AtLeast(10000);
+        for (int i = 0; i < numDocs; i++)
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            doc.Add(new StringField("other", Convert.ToString(i), Field.Store.NO));
+            writer.AddDocument(doc);
+        }
+
+        DirectoryReader reader = DirectoryReader.Open(writer);
+        writer.Dispose();
+        int numHits = 5;
+
+        { // ascending, sort-missing-first (the default for SortedSetSortField): missing is the best
+            // value, but with no tie breaker a second missing value can never displace one already in the
+            // queue, so the tail should be skipped.
+            SortField sortField = new SortedSetSortField("field_does_not_exist", false);
+            TopDocs topDocs = AssertSearchHits(reader, new Sort(sortField), numHits, null);
+            AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.value, numDocs);
+        }
+
+        { // descending, sort-missing-first
+            SortField sortField = new SortedSetSortField("field_does_not_exist", true);
+            TopDocs topDocs = AssertSearchHits(reader, new Sort(sortField), numHits, null);
+            AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.value, numDocs);
+        }
+
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    /// <summary>
+    /// GITHUB#12370: every document carries the SAME single value for the sort field, so with no tie
+    /// breaker they all compare equal and the tail is non-competitive once the queue is full, exactly
+    /// as when the field is missing from every segment.
+    /// </summary>
+    public virtual void TestStringSortOptimizationSingleValueInWholeIndex()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
+        int numDocs = AtLeast(10000);
+        for (int i = 0; i < numDocs; i++)
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            doc.Add(new SortedDocValuesField("field", new BytesRef("the only value")));
+            doc.Add(new StringField("field", "the only value", Field.Store.NO));
+            doc.Add(new StringField("other", Convert.ToString(i), Field.Store.NO));
+            writer.AddDocument(doc);
+        }
+
+        DirectoryReader reader = DirectoryReader.Open(writer);
+        writer.Dispose();
+        int numHits = 5;
+
+        { // ascending
+            SortField sortField = new SortField("field", SortField.Type.STRING, false);
+            TopDocs topDocs = AssertSearchHits(reader, new Sort(sortField), numHits, null);
+            AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.value, numDocs);
+        }
+
+        { // descending
+            SortField sortField = new SortField("field", SortField.Type.STRING, true);
+            TopDocs topDocs = AssertSearchHits(reader, new Sort(sortField), numHits, null);
+            AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.value, numDocs);
+        }
+
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    /// <summary>
+    /// GITHUB#12370, the remaining case: the sort field DOES exist and some documents have a value,
+    /// but with sort-missing-first the top-N queue fills entirely with missing values. With no tie
+    /// breaker a further missing value cannot displace one already in the queue, so the tail must be
+    /// skipped.
+    /// </summary>
+    public virtual void TestStringSortOptimizationQueueAllMissingSortMissingFirst()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
+
+        // Most documents lack the sort field, a few carry a value, so the field is present in
+        // FieldInfos but not dense -- unlike the missing-from-the-whole-index case above.
+        int numDocs = AtLeast(10000);
+        for (int i = 0; i < numDocs; i++)
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            if (i % 1000 == 0)
+            {
+                doc.Add(new SortedDocValuesField("field", new BytesRef("value" + i)));
+                doc.Add(new StringField("field", "value" + i, Field.Store.NO));
+            }
+
+            doc.Add(new StringField("other", Convert.ToString(i), Field.Store.NO));
+            writer.AddDocument(doc);
+        }
+
+        DirectoryReader reader = DirectoryReader.Open(writer);
+        writer.Dispose();
+        int numHits = 5;
+
+        // sortMissingFirst ascending: missing sorts best, so the queue is all-missing once full.
+        SortField sortField = new SortField("field", SortField.Type.STRING, false, SortField.STRING_FIRST);
+        TopDocs topDocs = AssertSearchHits(reader, new Sort(sortField), numHits, null);
+        AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.value, numDocs);
+
+        reader.Dispose();
+        dir.Dispose();
+    }
+
     private void DoTestStringSortOptimization(Lucene.Index.DirectoryReader reader)
     {
         int numDocs = reader.NumDocs();

@@ -313,8 +313,10 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
             }
             else if (this.pclass.reverse == this.pclass.sortMissingLast)
             {
-                // Missing values are always competitive, we can never skip
-                return false;
+                // Missing values sort best here, so they stay competitive for as long as the queue is not
+                // full of them. With no tie breaker they stop competing once it is, so skipping is still
+                // worth enabling; updateCompetitiveIterator decides when it can actually start.
+                return this.pclass.singleSort;
             }
             else
             {
@@ -494,6 +496,15 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
                 }
                 else if (this.pclass.sortMissingLast || dense)
                 {
+                    minOrd = 0;
+                }
+                else if (this.pclass.bottomValue == null && this.pclass.singleSort)
+                {
+                    // The worst entry in the queue is itself a missing value and there is no tie breaker, so
+                    // another missing value can no longer compete: missing values are no longer competitive.
+                    // (bottomValue==null is stronger than bottomOrd==missingOrd, which can also be produced
+                    // by
+                    // a real value that maps before ord 0 in this segment.)
                     minOrd = 0;
                 }
                 else
