@@ -153,16 +153,8 @@ public sealed class IOUtils
                     @object.Dispose();
                 }
             }
-            //java->c# port: added 2 exceptions to pass trough any errors
-            catch (InvalidOperationException)
-            {
-                throw;
-            }
-            catch (NotImplementedException)
-            {
-                throw;
-            }
-            catch (Exception e) when (e.IsBad())
+            // Java's AssertionError is an Error; an assertion is a plain InvalidOperationException here.
+            catch (Exception e) when (e.IsBad() || e is NotImplementedException || e.GetType() == typeof(InvalidOperationException))
             {
                 firstError = UseOrSuppress(firstError, e);
             }

@@ -66,7 +66,7 @@ public class TestIOUtils : LuceneTestCase
         Exception ex = new Exception("Ex");
         IOUtils.CloseWhileSuppressingExceptions(ex, exceptionClose);
         AssertThat(ex.GetSuppressed(), ArrayContaining(InstanceOf(typeof(System.IO.IOException))));
-        Exception topErr = new Exception("Err");
+        Exception topErr = new OutOfMemoryException("Err");
         Exception thrown = ExpectThrows(typeof(Exception), (() => IOUtils.CloseWhileSuppressingExceptions(topErr, exceptionClose, errorClose)));
         AssertThat(thrown, SameInstance(topErr));
         Exception[] suppressed = thrown.GetSuppressed();

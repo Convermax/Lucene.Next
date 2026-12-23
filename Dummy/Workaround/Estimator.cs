@@ -12,7 +12,7 @@ public static class JavaLikeExceptionFilter
     public static bool IsBad(this Exception ex)
     {
         return ex is OutOfMemoryException or InsufficientExecutionStackException or TypeInitializationException or TypeLoadException
-            or LinkageError or ServiceConfigurationError or UnknownError;
+            or LinkageError or ServiceConfigurationError or UnknownError or IOError;
     }
 }
 
