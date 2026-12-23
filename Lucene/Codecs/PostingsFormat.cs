@@ -92,7 +92,7 @@ public abstract class PostingsFormat : NamedSPILoader<PostingsFormat>.NamedSPI
     /// automatically cause a retry of the segment opening logic with the newly revised segments.
     /// </summary>
     public abstract FieldsProducer FieldsProducer(SegmentReadState state);
-    public virtual string ToString()
+    public override string ToString()
     {
         return "PostingsFormat(name=" + name + ")";
     }

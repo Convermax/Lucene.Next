@@ -983,7 +983,7 @@ public class TestBinarySortField : LuceneTestCase
                 // comparator
                 if (reader.Leaves().Count >= 2)
                 {
-                    IList<LeafReader> leaves = new List<LeafReader>();
+                    List<LeafReader> leaves = new List<LeafReader>();
                     foreach (LeafReaderContext ctx in reader.Leaves())
                     {
                         leaves.Add(ctx.Reader());

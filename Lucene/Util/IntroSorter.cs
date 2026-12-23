@@ -172,8 +172,8 @@ public abstract class IntroSorter : Lucene.Util.Sorter
         return Compare(i, k) < 0 ? i : k;
     }
 
-    protected abstract void SetPivot(int i);
-    protected abstract int ComparePivot(int j);
+    protected abstract override void SetPivot(int i);
+    protected abstract override int ComparePivot(int j);
     protected override int Compare(int i, int j)
     {
         SetPivot(i);

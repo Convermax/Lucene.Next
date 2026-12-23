@@ -84,7 +84,7 @@ public abstract class DocValuesFormat : NamedSPILoader<DocValuesFormat>.NamedSPI
         return name;
     }
 
-    public virtual string ToString()
+    public override string ToString()
     {
         return "DocValuesFormat(name=" + name + ")";
     }

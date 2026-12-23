@@ -650,7 +650,7 @@ internal abstract class SpatialQuery : Query
             cost[0]++;
         }
 
-        public void Visit(IntsRef @ref)
+        public override void Visit(IntsRef @ref)
         {
             for (int i = 0; i < @ref.length; i++)
             {
@@ -660,7 +660,7 @@ internal abstract class SpatialQuery : Query
             cost[0] += @ref.length;
         }
 
-        public void Visit(DocIdSetIterator iterator)
+        public override void Visit(DocIdSetIterator iterator)
         {
             result.Or(iterator);
             cost[0] += iterator.Cost();
@@ -736,7 +736,7 @@ internal abstract class SpatialQuery : Query
             excluded.Or(iterator);
         }
 
-        public void Visit(IntsRef @ref)
+        public override void Visit(IntsRef @ref)
         {
             for (int i = 0; i < @ref.length; i++)
             {
@@ -818,7 +818,7 @@ internal abstract class SpatialQuery : Query
             cost[0]--;
         }
 
-        public void Visit(IntsRef @ref)
+        public override void Visit(IntsRef @ref)
         {
             for (int i = 0; i < @ref.length; i++)
             {
@@ -828,7 +828,7 @@ internal abstract class SpatialQuery : Query
             cost[0] = Math.Max(0, cost[0] - @ref.length);
         }
 
-        public void Visit(DocIdSetIterator iterator)
+        public override void Visit(DocIdSetIterator iterator)
         {
             result.AndNot(iterator);
             cost[0] = Math.Max(0, cost[0] - iterator.Cost());

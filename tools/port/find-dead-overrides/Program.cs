@@ -27,11 +27,13 @@ foreach (string path in Directory.GetFiles(folder, "Lucene*.dll").Where(path => 
             {
                 slots++;
                 MethodInfo? own = type.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
-                    .FirstOrDefault(method => method.Name == declared.Name && Parameters(method).SequenceEqual(Parameters(declared)));
-                if (own != null && called != null && own.GetBaseDefinition() != called.GetBaseDefinition())
+                    .Where(method => method.Name == declared.Name && method.GetParameters().Length == declared.GetParameters().Length)
+                    .Where(method => !map.TargetMethods.Any(target => target?.MethodHandle == method.MethodHandle))
+                    .MaxBy(method => Parameters(method).SequenceEqual(Parameters(declared)));
+                if (own != null && called != null && called.DeclaringType != type && own.GetBaseDefinition() != called.GetBaseDefinition())
                 {
                     found++;
-                    Console.WriteLine($"{type}.{declared.Name}: {contract.Name} calls {called.DeclaringType}");
+                    Console.WriteLine($"{type}.{declared.Name}({string.Join(", ", Parameters(own))}): {contract.Name} wants ({string.Join(", ", Parameters(declared))}) and calls {called.DeclaringType}");
                 }
             }
         }

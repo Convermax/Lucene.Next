@@ -184,7 +184,7 @@ public class BinarySortField : SortField
 
     private sealed class AnonymousTermValComparator : FieldComparator.TermValComparator
     {
-        protected BinaryDocValues GetBinaryDocValues(LeafReaderContext context, string field)
+        protected override BinaryDocValues GetBinaryDocValues(LeafReaderContext context, string field)
         {
             return this.pclass.GetSortKeyDocValues(context.Reader());
         }

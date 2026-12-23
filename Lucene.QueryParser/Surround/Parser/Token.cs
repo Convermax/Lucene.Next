@@ -106,7 +106,7 @@ public class Token /*: java.io.Serializable*/
     /// <summary>
     /// Returns the image.
     /// </summary>
-    public virtual string ToString()
+    public override string ToString()
     {
         return image;
     }

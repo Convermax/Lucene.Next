@@ -99,7 +99,7 @@ public class GrowableWriter : PackedInts.Mutable
         return next;
     }
 
-    public virtual int Get(int index, long[] arr, int off, int len)
+    public override int Get(int index, long[] arr, int off, int len)
     {
         return current.Get(index, arr, off, len);
     }

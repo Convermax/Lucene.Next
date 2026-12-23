@@ -599,7 +599,7 @@ public interface IndexSorter
             this.valuesProvider = valuesProvider;
         }
 
-        public ComparableValues GetComparableValues(IList<LeafReader> readers)
+        public ComparableValues GetComparableValues(IReadOnlyList<LeafReader> readers)
         {
             BinaryDocValues[] values = new BinaryDocValues[readers.Count];
             // The current sort key of each segment's head, or null if the head document has no value. We

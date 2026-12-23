@@ -68,7 +68,7 @@ public class Lucene104ScalarQuantizedVectorsFormat : FlatVectorsFormat
         return 1024;
     }
 
-    public virtual string ToString()
+    public override string ToString()
     {
         return "Lucene104ScalarQuantizedVectorsFormat(name=" + NAME + ", encoding=" + encoding + ", flatVectorScorer=" + scorer + ", rawVectorFormat=" + rawVectorFormat + ")";
     }

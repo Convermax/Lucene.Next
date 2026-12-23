@@ -158,7 +158,7 @@ public class OutputStreamIndexOutput : Lucene.Store.IndexOutput
             }
         }
 
-        public void Write(byte[] b, int off, int len)
+        public override void Write(byte[] b, int off, int len)
         {
             if (len > buf.Length - count)
             {
