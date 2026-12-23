@@ -45,7 +45,7 @@ public class UpdateGraphsUtils
         {
             graph.Seek(0, v);
             int degree = graph.NeighborCount();
-            k = degree < 9 ? 2 : MathUtils.CeilDiv(degree, 4);
+            k = Coverage(degree);
             gExit += k;
             int gain = k + degree;
             heap.Push(Encode(gain, v));
@@ -66,7 +66,7 @@ public class UpdateGraphsUtils
                 ns[i++] = u;
             }
 
-            k = degree < 9 ? 2 : MathUtils.CeilDiv(degree, 4);
+            k = Coverage(degree);
             if (stale[v])
             {
                 // if stale, recalculate gain
@@ -113,6 +113,23 @@ public class UpdateGraphsUtils
         }
 
         return j;
+    }
+
+    /// <summary>
+    /// How many times a node needs to be covered by the nodes of the join set before we consider it
+    /// covered.
+    ///
+    /// <p>A node's neighbours are the only nodes that can cover it, so a node can never be covered
+    /// more than {@code degree} times. Requesting a bigger coverage than that would make the coverage
+    /// unsatisfiable, and the node would be forced to join the join set itself. This happens on
+    /// degenerate graphs (e.g. hub-and-spoke shapes produced by highly duplicated or low dimensional
+    /// vectors) where most of the nodes have a degree of 1: without clamping, every leaf ends up in
+    /// the join set, and the join set degenerates to the whole graph.
+    /// </summary>
+    private static int Coverage(int degree)
+    {
+        int k = degree < 9 ? 2 : MathUtils.CeilDiv(degree, 4);
+        return Math.Min(k, degree);
     }
 
     private static long Encode(int value1, int value2)
