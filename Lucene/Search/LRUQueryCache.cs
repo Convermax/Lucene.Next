@@ -37,23 +37,38 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     private readonly HashSet<IndexReader.CacheKey> keysToClean = Collections.NewSetFromMap(new ConcurrentDictionary<IndexReader.CacheKey, object>());
     private readonly HashSet<Query> queriesToClean = Collections.NewSetFromMap(new ConcurrentDictionary<Query, object>());
     private readonly ScheduledThreadPoolExecutor scheduler;
+
+    private static readonly int DEFAULT_NUMBER_OF_PARTITIONS = 16;
+
     /// <summary>
     /// Expert: Create a new instance that will cache at most <code>maxSize</code> cache entries (each
     /// entry being a segment-query pair) with at most <code>maxRamBytesUsed</code> bytes of memory,
-    /// only on leaves that satisfy {@code leavesToCache}.
+    /// only on leaves that satisfy {@code leavesToCache}. The cache is split into 16 partitions, or
+    /// into the largest power of two that is at most {@code maxSize} if {@code maxSize} is smaller.
+    /// {@code maxSize} must be positive. To turn caching off, use {@link
+    /// IndexSearcher#setQueryCache(QueryCache)} with {@code null} instead.
     /// 
     /// <p>Also, clauses whose cost is {@code skipCacheFactor} times more than the cost of the
     /// top-level query will not be cached in order to not slow down queries too much.
     /// </summary>
-    public LRUQueryCache(int maxSize, long maxRamBytesUsed, Predicate<LeafReaderContext> leavesToCache, float skipCacheFactor) : this(maxSize, maxRamBytesUsed, leavesToCache, skipCacheFactor, 16, null)
+    public LRUQueryCache(int maxSize, long maxRamBytesUsed, Predicate<LeafReaderContext> leavesToCache, float skipCacheFactor) : this(maxSize, maxRamBytesUsed, leavesToCache, skipCacheFactor, DefaultNumberOfPartitions(maxSize), null)
     {
+    }
+
+    // The default number of partitions, capped so that every partition can hold at least one entry.
+    private static int DefaultNumberOfPartitions(int maxSize)
+    {
+        return Integer.HighestOneBit(Math.Clamp(maxSize, 1, DEFAULT_NUMBER_OF_PARTITIONS));
     }
 
     /// <summary>
     /// Expert: Create a new instance that will cache at most <code>maxSize</code> cache entries (each
     /// entry being a segment-query pair) with at most <code>maxRamBytesUsed</code> bytes of memory,
     /// only on leaves that satisfy {@code leavesToCache}. The cache is internally split into {@code
-    /// numberOfPartitions} partitions to reduce lock contention.
+    /// numberOfPartitions} partitions to reduce lock contention. {@code maxSize} must be positive. To
+    /// turn caching off, use {@link IndexSearcher#setQueryCache(QueryCache)} with {@code null}
+    /// instead. {@code numberOfPartitions} must be a power of two and no greater than {@code maxSize},
+    /// and {@code maxSize} and {@code maxRamBytesUsed} are divided evenly across partitions.
     /// 
     /// <p>Also, clauses whose cost is {@code skipCacheFactor} times more than the cost of the
     /// top-level query will not be cached in order to not slow down queries too much.
@@ -67,6 +82,23 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     /// </summary>
     public LRUQueryCache(int maxSize, long maxRamBytesUsed, Predicate<LeafReaderContext> leavesToCache, float skipCacheFactor, int numberOfPartitions, CacheCleanUpParameters cacheCleanUpParameters)
     {
+        // A cache with maxSize=0 would build every entry and then evict it right away. If you don't
+        // want caching, turn the cache off instead.
+        if (maxSize <= 0)
+        {
+            throw new ArgumentException("maxSize must be positive, got " + maxSize + ". To disable query caching, use IndexSearcher#setQueryCache(null) instead.");
+        }
+
+        if (numberOfPartitions <= 0 || Integer.BitCount(numberOfPartitions) != 1)
+        {
+            throw new ArgumentException("numberOfPartitions must be a positive power of two, got " + numberOfPartitions);
+        }
+
+        if (maxSize < numberOfPartitions)
+        {
+            throw new ArgumentException("maxSize must be at least numberOfPartitions so that every partition can hold an entry," + " got maxSize=" + maxSize + ", numberOfPartitions=" + numberOfPartitions);
+        }
+
         this.maxRamBytesUsed = maxRamBytesUsed;
         this.leavesToCache = leavesToCache;
         if (skipCacheFactor >= 1 == false)
@@ -76,18 +108,15 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
         }
 
         this.skipCacheFactor = skipCacheFactor;
-        // Note that reads on this LinkedHashMap trigger modifications on the linked list under the
-        // hood, so reading from multiple threads is not thread-safe. This is why it is wrapped in a
-        // Collections#synchronizedMap.
         hitCount = new LongAdder();
         missCount = new LongAdder();
         this.numberOfPartitions = numberOfPartitions;
         this.lruQueryCachePartition = new LRUQueryCachePartition[numberOfPartitions];
-        int maxSizePerSegment = maxSize / this.numberOfPartitions;
-        long maxSizeInBytesPerSegment = (maxRamBytesUsed / this.numberOfPartitions);
+        int maxSizePerPartition = maxSize / this.numberOfPartitions;
+        long maxRamBytesUsedPerPartition = maxRamBytesUsed / this.numberOfPartitions;
         for (int i = 0; i < numberOfPartitions; i++)
         {
-            lruQueryCachePartition[i] = new LRUQueryCachePartition(maxSizePerSegment, maxSizeInBytesPerSegment, this);
+            lruQueryCachePartition[i] = new LRUQueryCachePartition(maxSizePerPartition, maxRamBytesUsedPerPartition, this);
         }
 
         if (cacheCleanUpParameters != null && cacheCleanUpParameters.GetScheduledThreadPoolExecutor().IsPresent())
@@ -144,6 +173,8 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     /// average documents per leave of the index. This should guarantee that all leaves from the upper
     /// {@link TieredMergePolicy tier} will be cached. Only clauses whose cost is at most 100x the cost
     /// of the top-level query will be cached in order to not hurt latency too much because of caching.
+    /// {@code maxSize} must be positive. To turn caching off, use {@link
+    /// IndexSearcher#setQueryCache(QueryCache)} with {@code null} instead.
     /// </summary>
     public LRUQueryCache(int maxSize, long maxRamBytesUsed) : this(maxSize, maxRamBytesUsed, new MinSegmentSizePredicate(10000).Test, 10)
     {
@@ -226,113 +257,59 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     }
 
     /// <summary>
-    /// Expert: callback when a cache entry is added to this cache. This is called once per (segment,
-    /// query) pair, so the same query may trigger this callback multiple times when cached against
-    /// different segments. Subclasses that need to track unique queries must perform their own
-    /// deduplication.
+    /// Expert: callback when a query is first cached. Fires once per distinct query (on its first
+    /// {@code (segment, query)} entry), with the RAM used by the query itself, so subclasses can track
+    /// unique cached queries without their own deduplication.
     /// 
     /// <p>This method is purely a notification hook for subclasses. Internal bookkeeping (RAM
     /// accounting, size tracking) is handled by the cache partitions.
     /// </summary>
     /// <remarks>
-    /// @deprecatedUse {@link #onCacheEntryInserted(Object, Query, long)} instead. In the current
-    ///     partitioned cache structure, {@code onQueryCache} and {@code onDocIdSetCache} always fire
-    ///     together for the same insertion event. This method will be removed in a future release.
     /// @see#onQueryEviction
     /// @lucene.experimental
     /// </remarks>
-    [Obsolete("Obsolete")]
     protected virtual void OnQueryCache(Query query, long ramBytesUsed)
     {
     }
 
     /// <summary>
-    /// Expert: callback when a cache entry is evicted from this cache. This is called once per
-    /// (segment, query) pair being evicted, so the same query may trigger this callback multiple times
-    /// as its entries across different segments are evicted independently. Subclasses that need to
-    /// track unique query evictions must perform their own deduplication.
+    /// Expert: callback when a query's last cache entry is evicted. Fires once per distinct query
+    /// (when its final {@code (segment, query)} entry goes), with the RAM reclaimed for the query
+    /// itself.
     /// 
     /// <p>This method is purely a notification hook for subclasses. Internal bookkeeping (RAM
     /// accounting, size tracking) is handled by the cache partitions.
     /// </summary>
     /// <remarks>
-    /// @deprecatedUse {@link #onCacheEntryEvicted(Object, Query, long)} instead. In the current
-    ///     partitioned cache structure, {@code onQueryEviction} and {@code onDocIdSetEviction} always
-    ///     fire together for the same eviction event. This method will be removed in a future release.
     /// @see#onQueryCache
     /// @lucene.experimental
     /// </remarks>
-    [Obsolete("Obsolete")]
     protected virtual void OnQueryEviction(Query query, long ramBytesUsed)
     {
     }
 
     /// <summary>
-    /// Expert: callback when a {@link DocIdSet} is added to this cache.
+    /// Expert: callback when a {@link DocIdSet} is cached for a {@code (segment, query)} entry. Fires
+    /// once per entry (i.e. once per segment for a given query), with the RAM used by the doc-id set
+    /// plus this entry's overhead.
     /// </summary>
     /// <remarks>
-    /// @deprecatedUse {@link #onCacheEntryInserted(Object, Query, long)} instead. In the current
-    ///     partitioned cache structure, {@code onQueryCache} and {@code onDocIdSetCache} always fire
-    ///     together for the same insertion event. This method will be removed in a future release.
     /// @see#onDocIdSetEviction
     /// @lucene.experimental
     /// </remarks>
-    [Obsolete("Obsolete")]
     protected virtual void OnDocIdSetCache(object readerCoreKey, long ramBytesUsed)
     {
     }
 
     /// <summary>
-    /// Expert: callback when one or more {@link DocIdSet}s are removed from this cache.
+    /// Expert: callback when a {@link DocIdSet} is removed from a {@code (segment, query)} entry.
+    /// Fires once per entry evicted.
     /// </summary>
     /// <remarks>
-    /// @deprecatedUse {@link #onCacheEntryEvicted(Object, Query, long)} instead. In the current
-    ///     partitioned cache structure, {@code onQueryEviction} and {@code onDocIdSetEviction} always
-    ///     fire together for the same eviction event. This method will be removed in a future release.
     /// @see#onDocIdSetCache
     /// @lucene.experimental
     /// </remarks>
-    [Obsolete("Obsolete")]
     protected virtual void OnDocIdSetEviction(object readerCoreKey, int numEntries, long sumRamBytesUsed)
-    {
-    }
-
-    /// <summary>
-    /// Expert: callback when a cache entry (a segment-query pair) is inserted into this cache. This
-    /// replaces the now-deprecated {@link #onQueryCache} and {@link #onDocIdSetCache} callbacks, which
-    /// in the current partitioned cache structure always fire together for the same insertion event.
-    /// 
-    /// <p>The {@code ramBytesUsed} parameter reflects the total RAM cost of this entry, including both
-    /// the query key overhead and the cached {@link DocIdSet} value.
-    /// </summary>
-    /// <param name = "readerCoreKey">the core cache key of the segment this entry belongs to</param>
-    /// <param name = "query">the query whose results are being cached</param>
-    /// <param name = "ramBytesUsed">total RAM bytes used by this cache entry</param>
-    /// <remarks>
-    /// @see#onCacheEntryEvicted
-    /// @lucene.experimental
-    /// </remarks>
-    protected virtual void OnCacheEntryInserted(object readerCoreKey, Query query, long ramBytesUsed)
-    {
-    }
-
-    /// <summary>
-    /// Expert: callback when a cache entry (a segment-query pair) is evicted from this cache. This
-    /// replaces the now-deprecated {@link #onQueryEviction} and {@link #onDocIdSetEviction} callbacks,
-    /// which in the current partitioned cache structure always fire together for the same eviction
-    /// event.
-    /// 
-    /// <p>The {@code ramBytesUsed} parameter reflects the total RAM cost of the evicted entry,
-    /// including both the query key overhead and the cached {@link DocIdSet} value.
-    /// </summary>
-    /// <param name = "readerCoreKey">the core cache key of the segment this entry belonged to</param>
-    /// <param name = "query">the query whose cached results are being evicted</param>
-    /// <param name = "ramBytesUsed">total RAM bytes freed by this eviction</param>
-    /// <remarks>
-    /// @see#onCacheEntryInserted
-    /// @lucene.experimental
-    /// </remarks>
-    protected virtual void OnCacheEntryEvicted(object readerCoreKey, Query query, long ramBytesUsed)
     {
     }
 
@@ -1027,26 +1004,38 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
         }
 
         /// <summary>
-        /// Drop one reference to {@code query}'s canonical instance. On the last reference (1 -&gt; 0)
-        /// the query is removed and its query bytes are returned so the caller can subtract them from
-        /// {@link #ramBytesUsed}; otherwise returns 0. Must be called under the write lock.
+        /// Drops one reference to {@code query}. If that was the last one, the query is removed and we
+        /// hand back its {@link QueryRef} so the caller can subtract its bytes from {@link
+        /// #ramBytesUsed}. Otherwise we return null. We signal "last reference" with a non-null ref and
+        /// not with the byte count, because an {@link Accountable} query can report 0 bytes. Call this
+        /// under the write lock.
         /// </summary>
-        private long ReleaseQuery(Query query)
+        private QueryRef ReleaseQuery(Query query)
         {
             if (!(writeLock.IsHeldByCurrentThread()))
                 throw new InvalidOperationException("writeLock.IsHeldByCurrentThread()");
             if (!uniqueQueries.TryGetValue(query, out QueryRef @ref))
             {
-                return 0;
+                return null;
             }
 
             if (--@ref.refCount == 0)
             {
                 uniqueQueries.Remove(query);
-                return @ref.queryBytes;
+                return @ref;
             }
 
-            return 0;
+            return null;
+        }
+
+        /// <summary>
+        /// How many bytes one (segment, query) entry costs: its key overhead, its slot in the cache map,
+        /// and the cached doc-id set. Both {@code putIfAbsent} and {@code remove} use this, so the bytes
+        /// we add and subtract always match up.
+        /// </summary>
+        private static long EntryBytes(long perEntryBytes, CacheAndCount cached)
+        {
+            return perEntryBytes + HASHTABLE_RAM_BYTES_PER_ENTRY + cached.RamBytesUsed();
         }
 
         internal virtual void SetMaxSize(int maxSize)
@@ -1151,10 +1140,10 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
             if (!(query is ConstantScoreQuery == false))
                 throw new InvalidOperationException("queryisConstantScoreQuery==false");
             // Pre-calculate values outside lock. perEntryBytes is the query-independent per-entry
-            // overhead; the query object is accounted separately, once per distinct query.
+            // overhead. The query object is accounted separately, once per distinct query.
             long perEntryBytes = queryCacheKey.RamBytesUsed();
             IndexReader.CacheKey cacheKey = cacheHelper.GetKey();
-            long cachedValueBytesUsed = HASHTABLE_RAM_BYTES_PER_ENTRY + cached.RamBytesUsed();
+            long entryBytes = EntryBytes(perEntryBytes, cached);
             writeLock.Lock();
             try
             {
@@ -1172,13 +1161,16 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
                 Query canonical = @ref.canonical;
                 QueryCacheKey key = ReferenceEquals(canonical, queryCacheKey.query) ? queryCacheKey : new QueryCacheKey(cacheKey, canonical, queryHash);
                 cache.Add(key, cached);
-                // Account the query object only on the first entry that references it in this partition.
-                long queryBytes = perEntryBytes + (firstReference ? @ref.queryBytes : 0);
+                // The query is accounted once per distinct query (on its first reference). The per-entry
+                // overhead and the cached doc-id set are accounted per (segment, query) entry.
                 QueryMetadata metadata = new QueryMetadata(canonical, perEntryBytes);
                 uniqueCacheKeys.PutIfAbsent(key, metadata);
-                OnQueryCache(key, queryBytes);
-                OnDocIdSetCache(cacheKey, cachedValueBytesUsed);
-                this.pclass.OnCacheEntryInserted(cacheKey, canonical, queryBytes + cachedValueBytesUsed);
+                if (firstReference)
+                {
+                    OnQueryCache(key, @ref.queryBytes);
+                }
+
+                OnDocIdSetCache(cacheKey, entryBytes);
                 EvictIfNecessary();
             }
             finally
@@ -1218,12 +1210,6 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
             try
             {
                 CacheAndCount cacheAndCount = cache.RemoveAt(queryCacheKey);
-                long docIdSetBytes = 0;
-                if (cacheAndCount != null)
-                {
-                    docIdSetBytes = HASHTABLE_RAM_BYTES_PER_ENTRY + cacheAndCount.RamBytesUsed();
-                    OnDocIdSetEviction(queryCacheKey.cacheKey, 1, docIdSetBytes);
-                }
 
                 long perEntryBytes;
                 bool tracked;
@@ -1239,19 +1225,20 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
                     perEntryBytes = tracked ? queryMetadata.queryRamBytesUsed : 0;
                 }
 
-                long queryBytes = 0;
-                if (tracked)
+                // Per (segment, query) entry: the cached doc-id set plus this entry's overhead.
+
+                long entryBytes = 0;
+                if (cacheAndCount != null)
                 {
-                    // Drop this entry's reference to the query; reclaim the query bytes on the last
-                    // reference.
-                    long releasedQueryBytes = ReleaseQuery(queryCacheKey.query);
-                    queryBytes = perEntryBytes + releasedQueryBytes;
-                    OnQueryEviction(queryCacheKey, queryBytes);
+                    entryBytes = EntryBytes(perEntryBytes, cacheAndCount);
+                    OnDocIdSetEviction(queryCacheKey.cacheKey, 1, entryBytes);
                 }
 
-                if (cacheAndCount != null || queryBytes > 0)
+                // Once per distinct query: reclaim the query bytes when its last entry goes.
+                QueryRef released = tracked ? ReleaseQuery(queryCacheKey.query) : null;
+                if (released != null)
                 {
-                    this.pclass.OnCacheEntryEvicted(queryCacheKey.cacheKey, queryCacheKey.query, queryBytes + docIdSetBytes);
+                    OnQueryEviction(queryCacheKey, released.queryBytes);
                 }
             }
             finally

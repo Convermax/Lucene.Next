@@ -1413,7 +1413,9 @@ public class TestLRUQueryCache : LuceneTestCase
             iters = AtLeast(2000);
         }
 
-        LRUQueryCache queryCache = new LRUQueryCache(maxSize, maxRamBytesUsed, ((_) => Random().NextBoolean()), Float.POSITIVE_INFINITY);
+        // Also checks that onQueryCache and onQueryEviction fire once per distinct query
+
+        QueryCallbackRecordingCache queryCache = new QueryCallbackRecordingCache(maxSize, maxRamBytesUsed, _ => Random().NextBoolean());
         IndexSearcher uncachedSearcher = null;
         IndexSearcher cachedSearcher = null;
         for (int i = 0; i < iters; ++i)
@@ -1451,13 +1453,20 @@ public class TestLRUQueryCache : LuceneTestCase
             if (Rarely())
             {
                 queryCache.AssertConsistent();
+                queryCache.AssertLiveQueriesMatchCache();
             }
         }
 
         queryCache.AssertConsistent();
+        queryCache.AssertLiveQueriesMatchCache();
         w.Dispose();
         reader.Dispose();
         dir.Dispose();
+        // All segments are closed now, so cleaning up evicts every remaining query
+        queryCache.CleanUp();
+        AssertEquals(0, queryCache.GetCacheSize());
+        AssertEquals(queryCache.queryCacheCalls.Count, queryCache.queryEvictionCalls.Count);
+        queryCache.AssertLiveQueriesMatchCache();
         queryCache.AssertConsistent();
         queryCache.Dispose();
     }
@@ -2860,20 +2869,64 @@ public class TestLRUQueryCache : LuceneTestCase
         queryCache.Dispose();
     }
 
-    public virtual void TestUnifiedCacheEntryCallbacks()
+    public virtual void TestInvalidNumberOfPartitions()
     {
-        // Track unified callback invocations
-        AtomicInt32 insertedCount = new AtomicInt32();
-        AtomicInt32 evictedCount = new AtomicInt32();
-        AtomicInt64 insertedTotalRam = new AtomicInt64();
-        AtomicInt64 evictedTotalRam = new AtomicInt64();
-        // Also track deprecated callbacks to verify consistency
-        AtomicInt64 deprecatedQueryCacheRam = new AtomicInt64();
-        AtomicInt64 deprecatedDocIdSetCacheRam = new AtomicInt64();
-        AtomicInt64 deprecatedQueryEvictionRam = new AtomicInt64();
-        AtomicInt64 deprecatedDocIdSetEvictionRam = new AtomicInt64();
-        // Use 1 partition, no background cleanup (manual cleanUp calls instead)
-        LRUQueryCache queryCache = new AnonymousLRUQueryCache3(2, 10000000, ((_) => true), 1, 1, null, deprecatedQueryCacheRam, deprecatedDocIdSetCacheRam, deprecatedQueryEvictionRam, deprecatedDocIdSetEvictionRam, insertedCount, insertedTotalRam, evictedCount, evictedTotalRam);
+        foreach (int numberOfPartitions in new int[] { 0, -1, 3, 10, 17 })
+        {
+            ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new LRUQueryCache(1000, 10000, _ => true, 1, numberOfPartitions, null));
+            AssertTrue(e.GetMessage(), e.GetMessage().Contains("power of two"));
+        }
+    }
+
+    public virtual void TestMaxSizeSmallerThanNumberOfPartitions()
+    {
+        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new LRUQueryCache(15, 10000, _ => true, 1, 16, null));
+        AssertTrue(e.GetMessage(), e.GetMessage().Contains("maxSize must be at least"));
+        // exactly one entry per partition is allowed
+        new LRUQueryCache(16, 10000, _ => true, 1, 16, null);
+    }
+
+    public virtual void TestNonPositiveMaxSizeIsRejected()
+    {
+        foreach (int maxSize in new int[] { 0, -1, int.MinValue })
+        {
+            IList<ThrowingRunnable> constructors = new List<ThrowingRunnable> { () => new LRUQueryCache(maxSize, 10000), () => new LRUQueryCache(maxSize, 10000, _ => true, 1), () => new LRUQueryCache(maxSize, 10000, _ => true, 1, 1, null) };
+            foreach (ThrowingRunnable constructor in constructors)
+            {
+                ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), constructor);
+                AssertTrue(e.GetMessage(), e.GetMessage().Contains("maxSize must be positive"));
+                // the message should point people at the right way to turn caching off
+                AssertTrue(e.GetMessage(), e.GetMessage().Contains("setQueryCache(null)"));
+            }
+        }
+        // the smallest valid cache still works
+        new LRUQueryCache(1, 10000).Dispose();
+    }
+
+    public virtual void TestDefaultNumberOfPartitionsFitsMaxSize()
+    {
+        foreach (int maxSize in new int[] { 1, 2, 3, 10, 15, 16, 17, 1000 })
+        {
+            LRUQueryCache cache = new LRUQueryCache(maxSize, 10000, _ => true, 1);
+            int numberOfPartitions = cache.GetLruQueryCacheSegments().Length;
+            AssertEquals(1, Integer.BitCount(numberOfPartitions));
+            AssertTrue(numberOfPartitions <= Math.Min(maxSize, 16));
+            AssertTrue(numberOfPartitions * 2 > Math.Min(maxSize, 16));
+        }
+    }
+
+    public virtual void TestCallbacksAccountRamConsistently()
+    {
+        AtomicInt32 docIdSetCacheCount = new AtomicInt32();
+        AtomicInt32 docIdSetEvictionCount = new AtomicInt32();
+        AtomicInt64 queryCacheRam = new AtomicInt64();
+        AtomicInt64 docIdSetCacheRam = new AtomicInt64();
+        AtomicInt64 queryEvictionRam = new AtomicInt64();
+        AtomicInt64 docIdSetEvictionRam = new AtomicInt64();
+
+        // maxSize=2 with 1 partition: 2 entries fit, the 3rd triggers eviction. No background cleanup
+        // (manual cleanUp calls instead).
+        LRUQueryCache queryCache = new AnonymousLRUQueryCache3(2, 10000000, ((_) => true), 1, 1, null, queryCacheRam, docIdSetCacheCount, docIdSetCacheRam, queryEvictionRam, docIdSetEvictionCount, docIdSetEvictionRam);
         // Force exactly 1 segment so cache behavior is deterministic.
         // Use a non-randomized IndexWriterConfig to prevent randomized flush thresholds
         // (e.g., tiny RAM buffer) from splitting 3 docs into multiple segments.
@@ -2892,9 +2945,6 @@ public class TestLRUQueryCache : LuceneTestCase
         iw.Commit();
         Lucene.Index.DirectoryReader reader = DirectoryReader.Open(iw);
         AssertEquals("Expected exactly 1 segment", 1, reader.Leaves().Count);
-        // maxSize=2 means 2 entries fit, 3rd triggers eviction
-        LRUQueryCache.LRUQueryCachePartition[] partitions = queryCache.GetLruQueryCacheSegments();
-        partitions[0].SetMaxSize(2);
         IndexSearcher searcher = new IndexSearcher(reader);
         searcher.SetQueryCache(queryCache);
         searcher.SetQueryCachingPolicy(ALWAYS_CACHE);
@@ -2903,28 +2953,28 @@ public class TestLRUQueryCache : LuceneTestCase
         Query query3 = new TermQuery(new Term("color", "green"));
         // Cache query1 — 1 segment, 1 insertion
         searcher.Search(new ConstantScoreQuery(query1), 1);
-        AssertEquals(1, insertedCount.Get());
-        AssertEquals(0, evictedCount.Get());
+        AssertEquals(1, docIdSetCacheCount.Get());
+        AssertEquals(0, docIdSetEvictionCount.Get());
+        AssertRamMatchesCallbacks(queryCache, queryCacheRam, docIdSetCacheRam, queryEvictionRam, docIdSetEvictionRam);
+
         // Cache query2 — fills cache to maxSize=2
         searcher.Search(new ConstantScoreQuery(query2), 1);
-        AssertEquals(2, insertedCount.Get());
-        AssertEquals(0, evictedCount.Get());
+        AssertEquals(2, docIdSetCacheCount.Get());
+        AssertEquals(0, docIdSetEvictionCount.Get());
+        AssertRamMatchesCallbacks(queryCache, queryCacheRam, docIdSetCacheRam, queryEvictionRam, docIdSetEvictionRam);
+
         // Cache query3 — triggers eviction of LRU entry (query1)
         searcher.Search(new ConstantScoreQuery(query3), 1);
-        AssertEquals(3, insertedCount.Get());
-        AssertTrue("Expected evictions but got none", evictedCount.Get() > 0);
-        // Verify unified callback RAM equals sum of deprecated callback RAM for insertions
-        AssertEquals("Unified inserted RAM should equal sum of deprecated query + docIdSet RAM", deprecatedQueryCacheRam.Get() + deprecatedDocIdSetCacheRam.Get(), insertedTotalRam.Get());
-        // Verify unified callback RAM equals sum of deprecated callback RAM for evictions
-        AssertEquals("Unified evicted RAM should equal sum of deprecated query + docIdSet eviction RAM", deprecatedQueryEvictionRam.Get() + deprecatedDocIdSetEvictionRam.Get(), evictedTotalRam.Get());
+        AssertEquals(3, docIdSetCacheCount.Get());
+        AssertEquals(1, docIdSetEvictionCount.Get());
+        AssertRamMatchesCallbacks(queryCache, queryCacheRam, docIdSetCacheRam, queryEvictionRam, docIdSetEvictionRam);
         // Close everything and clean up to trigger remaining evictions
         reader.Dispose();
         iw.Dispose();
         queryCache.CleanUp();
         // After full eviction, all inserted RAM should be accounted for in evicted RAM
-        AssertEquals("Total inserted RAM should equal total evicted RAM after full cleanup", insertedTotalRam.Get(), evictedTotalRam.Get());
-        // Verify the deprecated callbacks also balance
-        AssertEquals(deprecatedQueryCacheRam.Get() + deprecatedDocIdSetCacheRam.Get(), deprecatedQueryEvictionRam.Get() + deprecatedDocIdSetEvictionRam.Get());
+        AssertEquals(0, queryCache.RamBytesUsed());
+        AssertEquals("Total inserted RAM should equal total evicted RAM after full cleanup", queryCacheRam.Get() + docIdSetCacheRam.Get(), queryEvictionRam.Get() + docIdSetEvictionRam.Get());
         dir.Dispose();
         queryCache.Dispose();
     }
@@ -2934,68 +2984,49 @@ public class TestLRUQueryCache : LuceneTestCase
         protected override void OnQueryCache(Query query, long ramBytesUsed)
         {
             base.OnQueryCache(query, ramBytesUsed);
-            deprecatedQueryCacheRam.AddAndGet(ramBytesUsed);
+            queryCacheRam.AddAndGet(ramBytesUsed);
         }
 
         protected override void OnDocIdSetCache(object readerCoreKey, long ramBytesUsed)
         {
             base.OnDocIdSetCache(readerCoreKey, ramBytesUsed);
-            deprecatedDocIdSetCacheRam.AddAndGet(ramBytesUsed);
+            docIdSetCacheCount.IncrementAndGet();
+            docIdSetCacheRam.AddAndGet(ramBytesUsed);
         }
 
         protected override void OnQueryEviction(Query query, long ramBytesUsed)
         {
             base.OnQueryEviction(query, ramBytesUsed);
-            deprecatedQueryEvictionRam.AddAndGet(ramBytesUsed);
+            queryEvictionRam.AddAndGet(ramBytesUsed);
         }
 
         protected override void OnDocIdSetEviction(object readerCoreKey, int numEntries, long sumRamBytesUsed)
         {
             base.OnDocIdSetEviction(readerCoreKey, numEntries, sumRamBytesUsed);
-            deprecatedDocIdSetEvictionRam.AddAndGet(sumRamBytesUsed);
+            docIdSetEvictionCount.AddAndGet(numEntries);
+            docIdSetEvictionRam.AddAndGet(sumRamBytesUsed);
         }
 
-        protected override void OnCacheEntryInserted(object readerCoreKey, Query query, long ramBytesUsed)
+        private readonly AtomicInt64 queryCacheRam;
+        private readonly AtomicInt32 docIdSetCacheCount;
+        private readonly AtomicInt64 docIdSetCacheRam;
+        private readonly AtomicInt64 queryEvictionRam;
+        private readonly AtomicInt32 docIdSetEvictionCount;
+        private readonly AtomicInt64 docIdSetEvictionRam;
+        public AnonymousLRUQueryCache3(int maxSize, long maxRamBytesUsed, System.Predicate<Lucene.Index.LeafReaderContext> leavesToCache, float skipCacheFactor, int numberOfPartitions, Lucene.Search.LRUQueryCache.CacheCleanUpParameters cacheCleanUpParameters, AtomicInt64 queryCacheRam, AtomicInt32 docIdSetCacheCount, AtomicInt64 docIdSetCacheRam, AtomicInt64 queryEvictionRam, AtomicInt32 docIdSetEvictionCount, AtomicInt64 docIdSetEvictionRam) : base(maxSize, maxRamBytesUsed, leavesToCache, skipCacheFactor, numberOfPartitions, cacheCleanUpParameters)
         {
-            insertedCount.IncrementAndGet();
-            insertedTotalRam.AddAndGet(ramBytesUsed);
+            this.queryCacheRam = queryCacheRam;
+            this.docIdSetCacheCount = docIdSetCacheCount;
+            this.docIdSetCacheRam = docIdSetCacheRam;
+            this.queryEvictionRam = queryEvictionRam;
+            this.docIdSetEvictionCount = docIdSetEvictionCount;
+            this.docIdSetEvictionRam = docIdSetEvictionRam;
         }
+    }
 
-        protected override void OnCacheEntryEvicted(object readerCoreKey, Query query, long ramBytesUsed)
-        {
-            evictedCount.IncrementAndGet();
-            evictedTotalRam.AddAndGet(ramBytesUsed);
-        }
-
-        private readonly int maxSize;
-        private readonly long maxRamBytesUsed;
-        private readonly System.Predicate<Lucene.Index.LeafReaderContext> leavesToCache;
-        private readonly float skipCacheFactor;
-        private readonly int numberOfPartitions;
-        private readonly Lucene.Search.LRUQueryCache.CacheCleanUpParameters cacheCleanUpParameters;
-        private readonly // Also track deprecated callbacks to verify consistency
-        AtomicInt64 deprecatedQueryCacheRam;
-        private readonly AtomicInt64 deprecatedDocIdSetCacheRam;
-        private readonly AtomicInt64 deprecatedQueryEvictionRam;
-        private readonly AtomicInt64 deprecatedDocIdSetEvictionRam;
-        private readonly // Track unified callback invocations
-        AtomicInt32 insertedCount;
-        private readonly AtomicInt64 insertedTotalRam;
-        private readonly AtomicInt32 evictedCount;
-        private readonly AtomicInt64 evictedTotalRam;
-        public AnonymousLRUQueryCache3(int maxSize, long maxRamBytesUsed, System.Predicate<Lucene.Index.LeafReaderContext> leavesToCache, float skipCacheFactor, int numberOfPartitions, Lucene.Search.LRUQueryCache.CacheCleanUpParameters cacheCleanUpParameters, // Also track deprecated callbacks to verify consistency
-        AtomicInt64 deprecatedQueryCacheRam, AtomicInt64 deprecatedDocIdSetCacheRam, AtomicInt64 deprecatedQueryEvictionRam, AtomicInt64 deprecatedDocIdSetEvictionRam, // Track unified callback invocations
-        AtomicInt32 insertedCount, AtomicInt64 insertedTotalRam, AtomicInt32 evictedCount, AtomicInt64 evictedTotalRam) : base(maxSize, maxRamBytesUsed, leavesToCache, skipCacheFactor, numberOfPartitions, cacheCleanUpParameters)
-        {
-            this.deprecatedQueryCacheRam = deprecatedQueryCacheRam;
-            this.deprecatedDocIdSetCacheRam = deprecatedDocIdSetCacheRam;
-            this.deprecatedQueryEvictionRam = deprecatedQueryEvictionRam;
-            this.deprecatedDocIdSetEvictionRam = deprecatedDocIdSetEvictionRam;
-            this.insertedCount = insertedCount;
-            this.insertedTotalRam = insertedTotalRam;
-            this.evictedCount = evictedCount;
-            this.evictedTotalRam = evictedTotalRam;
-        }
+    private static void AssertRamMatchesCallbacks(LRUQueryCache queryCache, AtomicInt64 queryCacheRam, AtomicInt64 docIdSetCacheRam, AtomicInt64 queryEvictionRam, AtomicInt64 docIdSetEvictionRam)
+    {
+        AssertEquals(queryCacheRam.Get() + docIdSetCacheRam.Get() - queryEvictionRam.Get() - docIdSetEvictionRam.Get(), queryCache.RamBytesUsed());
     }
 
     public virtual void TestReQueryWithEqualButDistinctQueryInstanceHits()
@@ -3041,9 +3072,14 @@ public class TestLRUQueryCache : LuceneTestCase
 
     private static Lucene.Index.IndexReader TwoSegmentIndex(Lucene.Store.Directory dir, string term)
     {
+        return MultiSegmentIndex(dir, term, 2);
+    }
+
+    private static IndexReader MultiSegmentIndex(Lucene.Store.Directory dir, string term, int numSegments)
+    {
         Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE);
         using Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        for (int i = 0; i < 2; i++)
+        for (int i = 0; i < numSegments; i++)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new StringField("f", term, Field.Store.NO));
@@ -3052,7 +3088,7 @@ public class TestLRUQueryCache : LuceneTestCase
         }
 
         Lucene.Index.IndexReader reader = DirectoryReader.Open(w);
-        AssertEquals(2, reader.Leaves().Count);
+        AssertEquals(numSegments, reader.Leaves().Count);
         return reader;
     }
 
@@ -3093,6 +3129,301 @@ public class TestLRUQueryCache : LuceneTestCase
         Query[] queries = unique.Keys.Select(k => k.query).ToArray();
         AssertSame("both segment entries should share one canonical Query instance despite distinct inputs", queries[0], queries[1]);
         queryCache.Dispose();
+    }
+
+    public virtual void TestOnQueryCacheFiresOncePerDistinctQuery()
+    {
+        using (Lucene.Store.Directory dir = NewDirectory())
+        {
+            using (IndexReader reader = TwoSegmentIndex(dir, "red"))
+            {
+                AtomicInt64 queryCacheCalls = new AtomicInt64();
+                AtomicInt64 queryEvictionCalls = new AtomicInt64();
+                AtomicInt64 docIdSetCacheCalls = new AtomicInt64();
+                LRUQueryCache queryCache = new AnonymousLRUQueryCache6(queryCacheCalls, queryEvictionCalls, docIdSetCacheCalls);
+                IndexSearcher searcher = new IndexSearcher(reader);
+                searcher.SetQueryCache(queryCache);
+                searcher.SetQueryCachingPolicy(ALWAYS_CACHE);
+
+                Query query = new TermQuery(new Term("f", "red"));
+                searcher.Search(new ConstantScoreQuery(query), 1);
+
+                AssertEquals(2, queryCache.GetCacheSize()); // cached on both segments
+                AssertEquals("query cached once, not once per segment", 1, queryCacheCalls.Get());
+                AssertEquals("doc-id set cached per segment", 2, docIdSetCacheCalls.Get());
+
+                queryCache.ClearQuery(query);
+                queryCache.CleanUp();
+                AssertEquals("query evicted once, not once per segment", 1, queryEvictionCalls.Get());
+                queryCache.Dispose();
+            }
+        }
+    }
+
+    private sealed class AnonymousLRUQueryCache6(AtomicInt64 queryCacheCalls, AtomicInt64 queryEvictionCalls, AtomicInt64 docIdSetCacheCalls) : LRUQueryCache(100, 100_000_000, _ => true, float.PositiveInfinity)
+    {
+        protected override void OnQueryCache(Query query, long ramBytesUsed)
+        {
+            queryCacheCalls.IncrementAndGet();
+        }
+
+        protected override void OnQueryEviction(Query query, long ramBytesUsed)
+        {
+            queryEvictionCalls.IncrementAndGet();
+        }
+
+        protected override void OnDocIdSetCache(object readerCoreKey, long ramBytesUsed)
+        {
+            docIdSetCacheCalls.IncrementAndGet();
+        }
+    }
+
+    public virtual void TestOnQueryEvictionFiresWhenLastEntryIsEvicted()
+    {
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (IndexReader reader = MultiSegmentIndex(dir, "red", 3))
+        {
+            // 1 partition with room for 2 entries, so the LRU eviction order is deterministic
+            QueryCallbackRecordingCache queryCache = new QueryCallbackRecordingCache(2, 1);
+            IndexReader.CacheHelper h0 = reader.Leaves()[0].Reader().GetCoreCacheHelper();
+            IndexReader.CacheHelper h1 = reader.Leaves()[1].Reader().GetCoreCacheHelper();
+            IndexReader.CacheHelper h2 = reader.Leaves()[2].Reader().GetCoreCacheHelper();
+            Query a = new TermQuery(new Term("f", "a"));
+            Query b = new TermQuery(new Term("f", "b"));
+            Query c = new TermQuery(new Term("f", "c"));
+
+            PutEmpty(queryCache, a, h0);
+            PutEmpty(queryCache, a, h1);
+            AssertEquals("A cached on two segments fires once", ListUtils.Of(a), queryCache.queryCacheCalls);
+
+            // B evicts A's entry on h0 (the LRU entry), but A is still cached on h1
+            PutEmpty(queryCache, b, h2);
+            AssertEquals(1, queryCache.GetEvictionCount());
+            AssertEquals(ListUtils.Of(a, b), queryCache.queryCacheCalls);
+            AssertEquals("A still has an entry", ListUtils.Of(), queryCache.queryEvictionCalls);
+
+            // C evicts A's entry on h1, which is A's last entry
+            PutEmpty(queryCache, c, h0);
+            AssertEquals(2, queryCache.GetEvictionCount());
+            AssertEquals(ListUtils.Of(a, b, c), queryCache.queryCacheCalls);
+            AssertEquals(ListUtils.Of(a), queryCache.queryEvictionCalls);
+
+            // Re-caching A after it was fully evicted fires onQueryCache again. This evicts B's only
+            // entry, so B fires onQueryEviction.
+            PutEmpty(queryCache, a, h1);
+            AssertEquals(ListUtils.Of(a, b, c, a), queryCache.queryCacheCalls);
+            AssertEquals(ListUtils.Of(a, b), queryCache.queryEvictionCalls);
+
+            queryCache.AssertLiveQueriesMatchCache();
+            queryCache.AssertConsistent();
+            queryCache.Dispose();
+        }
+    }
+
+    /// <summary>
+    /// An Accountable query that reports 0 bytes, so its query bytes are 0.
+    /// </summary>
+    private class ZeroRamAccountableQuery : DummyQuery, Accountable
+    {
+        public long RamBytesUsed()
+        {
+            return 0;
+        }
+    }
+
+    public virtual void TestOnQueryEvictionFiresForZeroRamQuery()
+    {
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (IndexReader reader = MultiSegmentIndex(dir, "red", 3))
+        {
+            // 1 partition with room for 2 entries, so the LRU eviction order is deterministic
+            QueryCallbackRecordingCache queryCache = new QueryCallbackRecordingCache(2, 1);
+            IndexReader.CacheHelper h0 = reader.Leaves()[0].Reader().GetCoreCacheHelper();
+            IndexReader.CacheHelper h1 = reader.Leaves()[1].Reader().GetCoreCacheHelper();
+            IndexReader.CacheHelper h2 = reader.Leaves()[2].Reader().GetCoreCacheHelper();
+            Query zero = new ZeroRamAccountableQuery();
+            Query b = new TermQuery(new Term("f", "b"));
+            Query c = new TermQuery(new Term("f", "c"));
+
+            PutEmpty(queryCache, zero, h0);
+            PutEmpty(queryCache, zero, h1);
+            AssertEquals(ListUtils.Of(zero), queryCache.queryCacheCalls);
+
+            // B evicts zero's entry on h0, but zero is still cached on h1
+            PutEmpty(queryCache, b, h2);
+            AssertEquals(ListUtils.Of(), queryCache.queryEvictionCalls);
+
+            // C evicts zero's entry on h1, its last entry: onQueryEviction must fire even though the
+            // query reports 0 bytes
+            PutEmpty(queryCache, c, h0);
+            AssertEquals(ListUtils.Of(zero), queryCache.queryEvictionCalls);
+
+            // Re-caching it fires onQueryCache again (and evicts B), and clearing it fires
+            // onQueryEviction again
+            PutEmpty(queryCache, zero, h1);
+            AssertEquals(ListUtils.Of(zero, b, c, zero), queryCache.queryCacheCalls);
+            AssertEquals(ListUtils.Of(zero, b), queryCache.queryEvictionCalls);
+            queryCache.ClearQuery(zero);
+            queryCache.CleanUp();
+            AssertEquals(ListUtils.Of(zero, b, zero), queryCache.queryEvictionCalls);
+
+            queryCache.AssertLiveQueriesMatchCache();
+            queryCache.AssertConsistent();
+            queryCache.Dispose();
+        }
+    }
+
+    public virtual void TestOnQueryEvictionFiresWhenLastSegmentIsCleared()
+    {
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (IndexReader reader = TwoSegmentIndex(dir, "red"))
+        {
+            QueryCallbackRecordingCache queryCache = new QueryCallbackRecordingCache(100, 1);
+            IndexReader.CacheHelper h0 = reader.Leaves()[0].Reader().GetCoreCacheHelper();
+            IndexReader.CacheHelper h1 = reader.Leaves()[1].Reader().GetCoreCacheHelper();
+            Query a = new TermQuery(new Term("f", "a"));
+            Query b = new TermQuery(new Term("f", "b"));
+
+            PutEmpty(queryCache, a, h0);
+            PutEmpty(queryCache, a, h1);
+            PutEmpty(queryCache, b, h0);
+            AssertEquals(ListUtils.Of(a, b), queryCache.queryCacheCalls);
+
+            // Clearing segment 0 removes B's only entry and one of A's two entries
+            queryCache.ClearCoreCacheKey(h0.GetKey());
+            queryCache.CleanUp();
+            AssertEquals(1, queryCache.GetCacheSize());
+            AssertEquals(ListUtils.Of(b), queryCache.queryEvictionCalls);
+            queryCache.AssertLiveQueriesMatchCache();
+
+            // Clearing segment 1 removes A's last entry
+            queryCache.ClearCoreCacheKey(h1.GetKey());
+            queryCache.CleanUp();
+            AssertEquals(0, queryCache.GetCacheSize());
+            AssertEquals(ListUtils.Of(b, a), queryCache.queryEvictionCalls);
+            AssertEquals(0, queryCache.RamBytesUsed());
+            queryCache.AssertLiveQueriesMatchCache();
+            queryCache.Dispose();
+        }
+    }
+
+    public virtual void TestEqualQueryInstancesAreCachedAndEvictedOnce()
+    {
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (IndexReader reader = TwoSegmentIndex(dir, "red"))
+        {
+            QueryCallbackRecordingCache queryCache = new QueryCallbackRecordingCache(100, 1);
+            IndexReader.CacheHelper h0 = reader.Leaves()[0].Reader().GetCoreCacheHelper();
+            IndexReader.CacheHelper h1 = reader.Leaves()[1].Reader().GetCoreCacheHelper();
+            Query a1 = new TermQuery(new Term("f", "red"));
+            Query a2 = new TermQuery(new Term("f", "red"));
+            AssertNotSame(a1, a2);
+
+            PutEmpty(queryCache, a1, h0);
+            PutEmpty(queryCache, a2, h1);
+            AssertEquals(2, queryCache.GetCacheSize());
+            AssertEquals("equal queries are one distinct query", 1, queryCache.queryCacheCalls.Count);
+            AssertSame(a1, queryCache.queryCacheCalls[0]);
+
+            // Clear with a third, equal instance
+            queryCache.ClearQuery(new TermQuery(new Term("f", "red")));
+            queryCache.CleanUp();
+            AssertEquals(0, queryCache.GetCacheSize());
+            AssertEquals(1, queryCache.queryEvictionCalls.Count);
+            AssertSame("evicted query is the canonical instance", a1, queryCache.queryEvictionCalls[0]);
+            queryCache.AssertLiveQueriesMatchCache();
+            queryCache.Dispose();
+        }
+    }
+
+    public virtual void TestOnQueryCacheFiresOncePerDistinctQueryAcrossPartitions()
+    {
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (IndexReader reader = TwoSegmentIndex(dir, "red"))
+        {
+            QueryCallbackRecordingCache queryCache = new QueryCallbackRecordingCache(1000, 16);
+            IndexReader.CacheHelper h0 = reader.Leaves()[0].Reader().GetCoreCacheHelper();
+            IndexReader.CacheHelper h1 = reader.Leaves()[1].Reader().GetCoreCacheHelper();
+            int numQueries = AtLeast(50);
+            HashSet<Query> queries = new HashSet<Query>();
+            for (int i = 0; i < numQueries; i++)
+            {
+                Query query = new TermQuery(new Term("f", "term" + i));
+                queries.Add(query);
+                PutEmpty(queryCache, query, h0);
+                PutEmpty(queryCache, query, h1);
+            }
+
+            AssertEquals(2 * numQueries, queryCache.GetCacheSize());
+            long nonEmptyPartitions = DummyArrays.Stream(queryCache.GetLruQueryCacheSegments()).Filter(p => p.Keys().IsEmpty() == false).Count();
+            AssertTrue("queries should span several partitions", nonEmptyPartitions > 1);
+            AssertEquals(numQueries, queryCache.queryCacheCalls.Count);
+            AssertEquals(queries, new HashSet<Query>(queryCache.queryCacheCalls));
+
+            // Each query still has an entry on segment 1
+            queryCache.ClearCoreCacheKey(h0.GetKey());
+            queryCache.CleanUp();
+            AssertEquals(ListUtils.Of(), queryCache.queryEvictionCalls);
+
+            queryCache.ClearCoreCacheKey(h1.GetKey());
+            queryCache.CleanUp();
+            AssertEquals(numQueries, queryCache.queryEvictionCalls.Count);
+            AssertEquals(queries, new HashSet<Query>(queryCache.queryEvictionCalls));
+            AssertEquals(0, queryCache.RamBytesUsed());
+            queryCache.AssertLiveQueriesMatchCache();
+            queryCache.Dispose();
+        }
+    }
+
+    private static void PutEmpty(LRUQueryCache queryCache, Query query, IndexReader.CacheHelper cacheHelper)
+    {
+        queryCache.PutIfAbsent(query, new LRUQueryCache.CacheAndCount(DocIdSet.EMPTY, 0), cacheHelper);
+    }
+
+    /// <summary>
+    /// Records {@link #onQueryCache} and {@link #onQueryEviction} calls and checks that they fire once
+    /// per distinct query: {@code onQueryCache} only for a query that is not already cached, and
+    /// {@code onQueryEviction} only for a cached query, with the same RAM that was reported when it
+    /// was cached.
+    /// </summary>
+    private class QueryCallbackRecordingCache : LRUQueryCache
+    {
+        internal readonly IList<Query> queryCacheCalls = Collections.SynchronizedList(new List<Query>());
+        internal readonly IList<Query> queryEvictionCalls = Collections.SynchronizedList(new List<Query>());
+        private readonly ConcurrentDictionary<Query, long> liveQueryBytes = new ConcurrentDictionary<Query, long>();
+
+        internal QueryCallbackRecordingCache(int maxSize, int numberOfPartitions) : base(maxSize, 100_000_000, _ => true, float.PositiveInfinity, numberOfPartitions, null)
+        {
+        }
+
+        internal QueryCallbackRecordingCache(int maxSize, long maxRamBytesUsed, Predicate<LeafReaderContext> leavesToCache) : base(maxSize, maxRamBytesUsed, leavesToCache, float.PositiveInfinity)
+        {
+        }
+
+        protected override void OnQueryCache(Query query, long ramBytesUsed)
+        {
+            base.OnQueryCache(query, ramBytesUsed);
+            queryCacheCalls.Add(query);
+            long? previous = liveQueryBytes.Put(query, ramBytesUsed);
+            AssertNull("onQueryCache fired for a query that is already cached: " + query, previous);
+        }
+
+        protected override void OnQueryEviction(Query query, long ramBytesUsed)
+        {
+            base.OnQueryEviction(query, ramBytesUsed);
+            queryEvictionCalls.Add(query);
+            long? cachedBytes = liveQueryBytes.RemoveAt(query);
+            AssertNotNull("onQueryEviction fired for a query that is not cached: " + query, cachedBytes);
+            AssertEquals("evicted query bytes must match cached query bytes", cachedBytes.Value, ramBytesUsed);
+        }
+
+        /// <summary>
+        /// The queries the callbacks say are cached match the queries actually in the cache.
+        /// </summary>
+        internal virtual void AssertLiveQueriesMatchCache()
+        {
+            AssertEquals(new HashSet<Query>(CachedQueries()), new HashSet<Query>(liveQueryBytes.Keys));
+        }
     }
 
     public class DefaultCleanUpThreadFactory : ThreadFactory
