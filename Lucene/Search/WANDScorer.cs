@@ -651,22 +651,23 @@ internal sealed class WANDScorer : Scorer
 
     public override int AdvanceShallow(int target)
     {
-        // Propagate to improve score bounds
+        // Propagate to sub-scorers. Scorers past target constrain the boundary to docID - 1.
+        int newUpTo = DocIdSetIterator.NO_MORE_DOCS;
         foreach (Scorer scorer in allScorers)
         {
-            if (scorer.DocID() < target)
+            // Use <= instead of < so we still propagate and use the block boundary when already at
+            // target.
+            if (scorer.DocID() <= target)
             {
-                scorer.AdvanceShallow(target);
+                newUpTo = Math.Min(newUpTo, scorer.AdvanceShallow(target));
+            }
+            else if (scorer.DocID() != DocIdSetIterator.NO_MORE_DOCS)
+            {
+                newUpTo = Math.Min(newUpTo, scorer.DocID() - 1);
             }
         }
 
-        if (target <= upTo)
-        {
-            return upTo;
-        }
-
-        // TODO: implement
-        return DocIdSetIterator.NO_MORE_DOCS;
+        return newUpTo;
     }
 
     public override float GetMaxScore(int upTo)

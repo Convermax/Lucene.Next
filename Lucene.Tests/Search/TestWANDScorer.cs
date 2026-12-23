@@ -607,6 +607,59 @@ public class TestWANDScorer : LuceneTestCase
         dir.Dispose();
     }
 
+    /// <summary>
+    /// Test advanceShallow when WAND is nested inside a conjunction with BlockScoreQueryWrapper.
+    /// </summary>
+    public virtual void TestRandomNestedWAND()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        int numDocs = AtLeast(1000);
+        for (int i = 0; i < numDocs; ++i)
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            int numValues = Random().NextInt(1 << Random().NextInt(5));
+            int start = Random().NextInt(10);
+            for (int j = 0; j < numValues; ++j)
+            {
+                doc.Add(new StringField("foo", Convert.ToString(start + j), Field.Store.NO));
+            }
+
+            w.AddDocument(doc);
+        }
+
+        IndexReader reader = DirectoryReader.Open(w);
+        w.Dispose();
+        // turn off concurrent search to avoid Random object used across threads resulting into
+        // RuntimeException, as WANDScorerQuery#createWeight has reference to this searcher,
+        // but will be called during searching
+        IndexSearcher searcher = NewSearcher(reader, true, true, false);
+
+        for (int iter = 0; iter < 10; ++iter)
+        {
+            int start = Random().NextInt(10);
+            int numClauses = Random().NextInt(1 << Random().NextInt(5));
+            BooleanQuery.Builder builder = new BooleanQuery.Builder();
+            for (int i = 0; i < numClauses; ++i)
+            {
+                builder.Add(MaybeWrap(new TermQuery(new Term("foo", Convert.ToString(start + i)))), BooleanClause.Occur.SHOULD);
+            }
+
+            Query wandQuery = new WANDScorerQuery(builder.Build(), Random().NextBoolean());
+
+            int blockLength = TestUtil.NextInt(Random(), 2, 16);
+            Query wrappedWand = new BlockScoreQueryWrapper(wandQuery, blockLength);
+
+            int filterTerm = Random().NextInt(30);
+            Query nestedQuery = new BooleanQuery.Builder().Add(wrappedWand, BooleanClause.Occur.MUST).Add(new TermQuery(new Term("foo", Convert.ToString(filterTerm))), BooleanClause.Occur.MUST).Build();
+
+            CheckHits.CheckTopScores(Random(), nestedQuery, searcher);
+        }
+
+        reader.Dispose();
+        dir.Dispose();
+    }
+
     private class MaxScoreWrapperScorer : FilterScorer
     {
         private readonly int maxRange;

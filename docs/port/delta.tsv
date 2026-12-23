@@ -51,7 +51,7 @@ bfe5c847d3c	2026-07-27	codecs,core,queries,test-framework	2465	621	ported		Add f
 ce3cd49ec4f	2026-07-27	core	18	110	ported		Do not drop strictly competitive boundary candidates in filtered HNSW search (#16409)
 61e22dd3e60	2026-07-28	core,test-framework	110	277	ported		Bulk nextDocsAndScores for constant-score disjunction clauses (#16394)
 d18845e6bbf	2026-07-28	core	0	2	ported		Fix min/max bug in TestConstantScoreScorer
-62f29b6c915	2026-07-29	core	17	47	todo		used WANDScorer.advanceShallow() to enable block-max optimizations when nested in conjunctions (#16220)
+62f29b6c915	2026-07-29	core	17	47	ported		used WANDScorer.advanceShallow() to enable block-max optimizations when nested in conjunctions (#16220)
 04d33b4ce5d	2026-07-29	core	89	1123	todo		add bulk intoBitSet for SortedDocValues ordinal ranges (#16180)
 dce04adadf2	2026-07-30	codecs,core,test-framework	59	14	todo		Remove IOException from LeafReader#getSumDocFreq and LeafReader#getSumTotalTermFreq signatures (#16060)
 693a7234bad	2026-07-30	core	142	646	todo		Smarter use of sort-field optimizations in DV range queries (#16424)
