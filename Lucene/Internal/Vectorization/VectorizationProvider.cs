@@ -132,7 +132,7 @@ public abstract class VectorizationProvider
             }
 
             // don't use vector module with JVMCI (it does not work)
-            if (Constants.IS_JVMCI_VM)
+            if (Constants.IS_JVMCI_VM && Runtime.Version().Feature() < 25)
             {
                 LOG.Warning("Java runtime is using JVMCI Compiler; Java vector incubator API can't be enabled.");
                 return new DefaultVectorizationProvider();
