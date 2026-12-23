@@ -336,11 +336,10 @@ public class MinHashFilter : TokenFilter
 
         internal FixedSizeTreeSet(int capacity) : base()
         {
-            throw new NotImplementedException("TreeSet.Add is not virtual, FIXME");
             this.capacity = capacity;
         }
 
-        public virtual bool Add(E toAdd)
+        public override bool Add(E toAdd)
         {
             if (capacity <= Count)
             {

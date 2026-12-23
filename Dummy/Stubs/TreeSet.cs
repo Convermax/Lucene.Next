@@ -1,6 +1,6 @@
 
 namespace J2N;
-public class TreeSet<T1>: SortedSet<T1>
+public class TreeSet<T1>: SortedSet<T1>, ISet<T1>, ICollection<T1>
 {
     // Java orders strings by UTF-16 code unit; .NET's default string comparer is culture-sensitive.
     static readonly IComparer<T1> naturalOrder = typeof(T1) == typeof(string) ? (IComparer<T1>)StringComparer.Ordinal : Comparer<T1>.Default;
@@ -17,15 +17,30 @@ public class TreeSet<T1>: SortedSet<T1>
     {
         foreach(var item in collection)
         {
-            Add(item);
+            base.Add(item);
         }
     }
     public TreeSet(TreeSet<T1> collection): base(collection.Comparer)
     {
         foreach (var item in collection)
         {
-            Add(item);
+            base.Add(item);
         }
+    }
+
+    public new virtual bool Add(T1 item)
+    {
+        return base.Add(item);
+    }
+
+    bool ISet<T1>.Add(T1 item)
+    {
+        return Add(item);
+    }
+
+    void ICollection<T1>.Add(T1 item)
+    {
+        Add(item);
     }
 
     public void AddAll(TreeSet<T1> collection)
@@ -67,6 +82,8 @@ public class TreeSet<T1>: SortedSet<T1>
 
     public T1 PollFirst()
     {
+        if (Count == 0)
+            return default!;
         var value = Min;
         this.Remove(value);
         return value;
@@ -74,6 +91,8 @@ public class TreeSet<T1>: SortedSet<T1>
 
     public T1 PollLast()
     {
+        if (Count == 0)
+            return default!;
         var value = Max;
         this.Remove(value);
         return value;
