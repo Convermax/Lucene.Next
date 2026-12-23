@@ -1107,6 +1107,30 @@ public class AssertingLeafReader : FilterLeafReader
             return @in.BinaryValue();
         }
 
+        public override void BinaryValues(int size, int[] docs, BytesRef[] values)
+        {
+            AssertThread("Binary doc values", creationThread);
+            if (!(size >= 0))
+                throw new InvalidOperationException("size>=0");
+            if (!(size == 0 || docs[0] >= DocID()))
+                throw new InvalidOperationException("size==0||docs[0]>=DocID()");
+            if (!(size == 0 || docs[0] >= 0))
+                throw new InvalidOperationException("size==0||docs[0]>=0");
+            for (int i = 1; i < size; ++i)
+            {
+                if (!(docs[i] > docs[i - 1]))
+                    throw new InvalidOperationException("docs[i]>docs[i-1]");
+            }
+
+            if (!(size == 0 || docs[size - 1] < maxDoc))
+                throw new InvalidOperationException("size==0||docs[size-1]<maxDoc");
+            int expectedDocIdOnReturn = size == 0 ? DocID() : docs[size - 1];
+            base.BinaryValues(size, docs, values);
+            lastDocID = @in.DocID();
+            if (!(lastDocID == expectedDocIdOnReturn))
+                throw new InvalidOperationException("lastDocID==expectedDocIdOnReturn");
+        }
+
         public override string ToString()
         {
             return "AssertingBinaryDocValues(" + @in + ")";

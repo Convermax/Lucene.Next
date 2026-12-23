@@ -3898,6 +3898,46 @@ public sealed class CheckIndex : IDisposable
         }
     }
 
+    private static void CheckBulkFetchBinaryDocValues(string fieldName, BinaryDocValues bdv, BinaryDocValues bdv2, int maxDoc)
+    {
+        int[] docs = new int[16];
+        BytesRef[] values = new BytesRef[16];
+        for (int doc = -1; doc < maxDoc;)
+        {
+            int size = 0;
+            for (int j = 0; j < docs.Length; ++j)
+            {
+                doc += 1 + (j & 0x03);
+                if (doc >= maxDoc)
+                {
+                    break;
+                }
+
+                docs[size++] = doc;
+            }
+
+            bdv.BinaryValues(size, docs, values);
+            for (int j = 0; j < size; ++j)
+            {
+                if (bdv2.AdvanceExact(docs[j]))
+                {
+                    BytesRef expected = BytesRef.DeepCopyOf(bdv2.BinaryValue());
+                    if (values[j] == null || values[j].Equals(expected) == false)
+                    {
+                        throw new CheckIndexException("field " + fieldName + " #binaryValues reports different value: " + values[j] + " != " + expected);
+                    }
+                }
+                else
+                {
+                    if (values[j] != null)
+                    {
+                        throw new CheckIndexException("field " + fieldName + " #binaryValues reports non-null for missing doc: " + values[j]);
+                    }
+                }
+            }
+        }
+    }
+
     private static void CheckDocValues(FieldInfo fi, int maxDoc, DocValuesProducer dvReader, Lucene.Index.CheckIndex.Status.DocValuesStatus status)
     {
         if (fi.DocValuesSkipIndexType() != DocValuesSkipIndexType.NONE)
@@ -3927,6 +3967,7 @@ public sealed class CheckIndex : IDisposable
                 status.totalBinaryFields++;
                 CheckDVIterator(fi, dvReader.GetBinary);
                 CheckBinaryDocValues(fi.name, dvReader.GetBinary(fi), dvReader.GetBinary(fi));
+                CheckBulkFetchBinaryDocValues(fi.name, dvReader.GetBinary(fi), dvReader.GetBinary(fi), maxDoc);
                 break;
             case DocValuesType.NUMERIC:
                 status.totalNumericFields++;

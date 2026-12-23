@@ -232,6 +232,165 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         }
     }
 
+    public virtual void TestDenseBinaryValuesBulkFetch()
+    {
+        DoTestDenseBinaryValuesBulkFetch(true);
+        DoTestDenseBinaryValuesBulkFetch(false);
+    }
+
+    private void DoTestDenseBinaryValuesBulkFetch(bool fixedLength)
+    {
+        int numDocs = 512;
+        BytesRef[] expected = new BytesRef[numDocs];
+        for (int i = 0; i < numDocs; i++)
+        {
+            int length = fixedLength ? 8 : 1 + Random().NextInt(32);
+            byte[] bytes = new byte[length];
+            Random().NextBytes(bytes);
+            expected[i] = new BytesRef(bytes);
+        }
+
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig conf = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+        conf.SetMergeScheduler(new SerialMergeScheduler());
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
+        for (int i = 0; i < numDocs; i++)
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            doc.Add(new BinaryDocValuesField("binary", expected[i]));
+            writer.AddDocument(doc);
+        }
+
+        writer.ForceMerge(1);
+        using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
+        {
+            BinaryDocValues values = reader.Leaves()[0].Reader().GetBinaryDocValues("binary");
+            BinaryDocValues singleValues = reader.Leaves()[0].Reader().GetBinaryDocValues("binary");
+            AssertBulkBinaryValues(values, singleValues, expected, 0, 128, 1, fixedLength);
+            AssertBulkBinaryValues(values, singleValues, expected, 17, 128, 1, fixedLength);
+            AssertBulkBinaryValues(values, singleValues, expected, 0, 128, 2, fixedLength);
+        }
+
+        writer.Dispose();
+        dir.Dispose();
+    }
+
+    private static void AssertBulkBinaryValues(BinaryDocValues values, BinaryDocValues singleValues, BytesRef[] expected, int startDoc, int size, int docStep, bool fixedLength)
+    {
+        int[] docs = new int[size];
+        BytesRef[] actual = new BytesRef[size];
+        for (int i = 0; i < size; i++)
+        {
+            docs[i] = startDoc + i * docStep;
+        }
+
+        values.BinaryValues(size, docs, actual);
+        if (size != 0)
+        {
+            AssertEquals(docs[size - 1], values.DocID());
+        }
+
+        for (int i = 0; i < size; i++)
+        {
+            AssertTrue(singleValues.AdvanceExact(docs[i]));
+            BytesRef singleValue = BytesRef.DeepCopyOf(singleValues.BinaryValue());
+            AssertEquals("fixedLength=" + fixedLength + " doc=" + docs[i] + " startDoc=" + startDoc + " docStep=" + docStep, singleValue, actual[i]);
+            AssertEquals("fixedLength=" + fixedLength + " doc=" + docs[i], expected[docs[i]], singleValue);
+        }
+
+        // Verify offset-aware variant produces identical results
+        if (size > 2)
+        {
+            int docsOffset = 1;
+            int sliceSize = size - 2;
+            BytesRef sentinel = new BytesRef("SENTINEL");
+            BytesRef[] offsetActual = new BytesRef[sliceSize + 4];
+            int valuesOffset = 2;
+            DummyArrays.Fill(offsetActual, sentinel);
+            values.BinaryValues(sliceSize, docs, docsOffset, offsetActual, valuesOffset);
+            for (int i = 0; i < sliceSize; i++)
+            {
+                AssertEquals("offset variant mismatch at i=" + i + " fixedLength=" + fixedLength, actual[docsOffset + i], offsetActual[valuesOffset + i]);
+            }
+
+            // sentinel positions should be untouched
+            AssertSame(sentinel, offsetActual[0]);
+            AssertSame(sentinel, offsetActual[1]);
+            AssertSame(sentinel, offsetActual[valuesOffset + sliceSize]);
+        }
+    }
+
+    public virtual void TestSparseBinaryValuesBulkFetch()
+    {
+        int numDocs = 512;
+        BytesRef[] expected = new BytesRef[numDocs];
+        // Only even-numbered docs have binary values
+        for (int i = 0; i < numDocs; i++)
+        {
+            if (i % 2 == 0)
+            {
+                byte[] bytes = new byte[8];
+                Random().NextBytes(bytes);
+                expected[i] = new BytesRef(bytes);
+            }
+        }
+
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig conf = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+        conf.SetMergeScheduler(new SerialMergeScheduler());
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
+        for (int i = 0; i < numDocs; i++)
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            if (expected[i] != null)
+            {
+                doc.Add(new BinaryDocValuesField("binary", expected[i]));
+            }
+
+            writer.AddDocument(doc);
+        }
+
+        writer.ForceMerge(1);
+        using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
+        {
+            BinaryDocValues values = reader.Leaves()[0].Reader().GetBinaryDocValues("binary");
+            BinaryDocValues singleValues = reader.Leaves()[0].Reader().GetBinaryDocValues("binary");
+
+            // Request a mix of docs with and without values
+            int size = 64;
+            int[] docs = new int[size];
+            BytesRef[] actual = new BytesRef[size];
+            for (int i = 0; i < size; i++)
+            {
+                docs[i] = i * 4; // every 4th doc: even (has value) and odd (no value) mix
+            }
+
+            values.BinaryValues(size, docs, actual);
+            for (int i = 0; i < size; i++)
+            {
+                if (singleValues.AdvanceExact(docs[i]))
+                {
+                    BytesRef singleValue = BytesRef.DeepCopyOf(singleValues.BinaryValue());
+                    AssertNotNull("doc " + docs[i] + " should have a value", actual[i]);
+                    AssertEquals("doc " + docs[i], singleValue, actual[i]);
+                }
+                else
+                {
+                    AssertNull("doc " + docs[i] + " should be null", actual[i]);
+                }
+            }
+
+            // Test size == 0 edge case
+            BinaryDocValues zeroValues = reader.Leaves()[0].Reader().GetBinaryDocValues("binary");
+            int docIdBefore = zeroValues.DocID();
+            zeroValues.BinaryValues(0, new int[0], new BytesRef[0]);
+            AssertEquals(docIdBefore, zeroValues.DocID());
+        }
+
+        writer.Dispose();
+        dir.Dispose();
+    }
+
     private void DoTestSparseDocValuesVsStoredFields()
     {
         long[] values = new long[TestUtil.NextInt(Random(), 1, 500)];

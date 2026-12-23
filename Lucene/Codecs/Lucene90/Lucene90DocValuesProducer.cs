@@ -1460,6 +1460,34 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             return bytes;
         }
 
+        public override void BinaryValues(int size, int[] docs, int docsOffset, BytesRef[] values, int valuesOffset)
+        {
+            if (size == 0)
+            {
+                return;
+            }
+
+            byte[] bulk = new byte[size * length];
+            if (IsContiguous(size, docs, docsOffset))
+            {
+                bytesSlice.ReadBytes((long)(docs[docsOffset]) * length, bulk, 0, bulk.Length);
+            }
+            else
+            {
+                for (int di = docsOffset, bi = 0, end = docsOffset + size; di < end; di++, bi++)
+                {
+                    bytesSlice.ReadBytes((long)(docs[di]) * length, bulk, bi * length, length);
+                }
+            }
+
+            for (int i = 0; i < size; i++)
+            {
+                values[valuesOffset + i] = new BytesRef(bulk, i * length, length);
+            }
+
+            doc = docs[docsOffset + size - 1];
+        }
+
         private readonly int maxDoc;
         private readonly // fixed length
         int length;
@@ -1483,6 +1511,43 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             bytes.length = (int)((addresses[doc + 1L] - startOffset));
             bytesSlice.ReadBytes(startOffset, bytes.bytes, 0, bytes.length);
             return bytes;
+        }
+
+        public override void BinaryValues(int size, int[] docs, int docsOffset, BytesRef[] values, int valuesOffset)
+        {
+            if (size == 0)
+            {
+                return;
+            }
+
+            if (IsContiguous(size, docs, docsOffset))
+            {
+                long firstStart = addresses[docs[docsOffset]];
+                long lastEnd = addresses[docs[docsOffset + size - 1] + 1L];
+                int totalBytes = (int)(lastEnd - firstStart);
+                byte[] bulk = new byte[totalBytes];
+                bytesSlice.ReadBytes(firstStart, bulk, 0, totalBytes);
+                for (int di = docsOffset, vi = valuesOffset, end = docsOffset + size; di < end; di++, vi++)
+                {
+                    int offset = (int)(addresses[docs[di]] - firstStart);
+                    int len = (int)(addresses[docs[di] + 1L] - addresses[docs[di]]);
+                    values[vi] = new BytesRef(bulk, offset, len);
+                }
+            }
+            else
+            {
+                for (int di = docsOffset, vi = valuesOffset, end = docsOffset + size; di < end; di++, vi++)
+                {
+                    int d = docs[di];
+                    long startOffset = addresses[d];
+                    int len = (int)(addresses[d + 1L] - startOffset);
+                    byte[] b = new byte[len];
+                    bytesSlice.ReadBytes(startOffset, b, 0, len);
+                    values[vi] = new BytesRef(b, 0, len);
+                }
+            }
+
+            doc = docs[docsOffset + size - 1];
         }
 
         private readonly int maxDoc;
