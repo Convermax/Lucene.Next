@@ -114,7 +114,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
         /// </summary>
         public virtual BooleanQuery Build()
         {
-            return new BooleanQuery(minimumNumberShouldMatch, clauses.ToList());
+            return new BooleanQuery(minimumNumberShouldMatch, Collections.UnmodifiableList(clauses.ToList()));
         }
     }
 
@@ -129,11 +129,11 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
         this.minimumNumberShouldMatch = minimumNumberShouldMatch;
         this.clauses = clauses;
         clauseSets = new EnumMap<Lucene.Search.BooleanClause.Occur, ICollection<Query>>(typeof(Lucene.Search.BooleanClause.Occur));
-        // duplicates matter for SHOULD and MUST
-        clauseSets.Put(Occur.SHOULD, new Multiset<Query>());
+        // duplicates matter for SHOULD and MUST, but not for FILTER and MUST_NOT
+        // in the order of the enum, which is how Java's EnumMap lists them
         clauseSets.Put(Occur.MUST, new Multiset<Query>());
-        // but not for FILTER and MUST_NOT
         clauseSets.Put(Occur.FILTER, new HashSet<Query>());
+        clauseSets.Put(Occur.SHOULD, new Multiset<Query>());
         clauseSets.Put(Occur.MUST_NOT, new HashSet<Query>());
         foreach (BooleanClause clause in clauses)
         {

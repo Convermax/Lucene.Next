@@ -102,8 +102,7 @@ public class Collections
 
     public static ICollection<T>? UnmodifiableCollection<T>(ICollection<T> collection)
     {
-        //TODO: make unmodifiable
-        return collection;
+        return new FrozenViewCollection<T>(collection);
     }
 
     public static ISet<T> SynchronizedSet<T>(HashSet<T> value)
