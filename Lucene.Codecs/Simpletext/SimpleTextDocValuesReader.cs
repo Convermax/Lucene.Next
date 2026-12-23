@@ -754,7 +754,32 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
         }
     }
 
-    public override SortedNumericDocValues GetSortedNumeric(FieldInfo field)
+    public override SortedNumericDocValues GetSortedNumeric(FieldInfo fieldInfo)
+    {
+        OneField field = fields.GetValueOrDefault(fieldInfo.name);
+        if (!(field != null))
+            throw new InvalidOperationException("field!=null");
+        SortedNumericDocValues multi = GetMultiValuedSortedNumeric(fieldInfo);
+        if (IsSingleValued(field) == false)
+        {
+            return multi;
+        }
+
+        // Every document has at most one value: expose the column as a singleton, like the default
+        // codec does, so that consumers relying on DocValues.unwrapSingleton() see the same shape.
+        return DocValues.Singleton(SortedNumericSelector.Wrap(multi, SortedNumericSelector.Type.MIN, SortField.Type.LONG));
+    }
+
+    /// <summary>
+    /// Returns true if every document of the field has at most one value (according to the max value
+    /// count recorded by the writer), in which case the field is exposed as a singleton.
+    /// </summary>
+    private static bool IsSingleValued(OneField field)
+    {
+        return field.maxValueCount >= 0 && field.maxValueCount <= 1;
+    }
+
+    private SortedNumericDocValues GetMultiValuedSortedNumeric(FieldInfo field)
     {
         BinaryDocValues binary = GetBinary(field);
         return new AnonymousSortedNumericDocValues(binary);
@@ -848,6 +873,19 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
         // valid:
         if (!(field != null))
             throw new InvalidOperationException("field!=null");
+        SortedSetDocValues multi = GetMultiValuedSortedSet(field);
+        if (IsSingleValued(field) == false)
+        {
+            return multi;
+        }
+
+        // Every document has at most one ordinal: expose the column as a singleton, like the default
+        // codec does, so that consumers relying on DocValues.unwrapSingleton() see the same shape.
+        return DocValues.Singleton(SortedSetSelector.Wrap(multi, SortedSetSelector.Type.MIN));
+    }
+
+    private SortedSetDocValues GetMultiValuedSortedSet(OneField field)
+    {
         IndexInput @in = data.Clone();
         BytesRefBuilder scratch = new BytesRefBuilder();
         DecimalFormat decoder = new DecimalFormat(field.pattern, new DecimalFormatSymbols(Locale.ROOT));

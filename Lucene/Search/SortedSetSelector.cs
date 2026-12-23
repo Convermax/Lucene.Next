@@ -146,6 +146,7 @@ public class SortedSetSelector
         public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
         {
             @in.IntoBitSet(upTo, bitSet, offset);
+            SetOrd();
         }
 
         public override int DocIDRunEnd()
@@ -232,6 +233,7 @@ public class SortedSetSelector
         public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
         {
             @in.IntoBitSet(upTo, bitSet, offset);
+            SetOrd();
         }
 
         public override int DocIDRunEnd()
@@ -324,6 +326,7 @@ public class SortedSetSelector
         public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
         {
             @in.IntoBitSet(upTo, bitSet, offset);
+            SetOrd();
         }
 
         public override int DocIDRunEnd()
@@ -417,6 +420,7 @@ public class SortedSetSelector
         public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
         {
             @in.IntoBitSet(upTo, bitSet, offset);
+            SetOrd();
         }
 
         public override int DocIDRunEnd()
