@@ -27,8 +27,8 @@ public sealed class SetKeywordMarkerFilter : KeywordMarkerFilter
     private readonly CharTermAttribute termAtt;
     private readonly CharArraySet keywordSet;
     /// <summary>
-    /// Create a new KeywordSetMarkerFilter, that marks the current token as a keyword if the tokens
-    /// term buffer is contained in the given set via the {@link KeywordAttribute}.
+    /// Create a new {@link SetKeywordMarkerFilter}, that marks the current token as a keyword if the
+    /// tokens term buffer is contained in the given set via the {@link KeywordAttribute}.
     /// </summary>
     /// <param name = "in">TokenStream to filter</param>
     /// <param name = "keywordSet">the keywords set to lookup the current termbuffer</param>

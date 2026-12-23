@@ -30,7 +30,7 @@ public class StemmerUtil
     }
 
     /// <summary>
-    /// Returns true if the character array starts with the suffix.
+    /// Returns true if the character array starts with the prefix.
     /// </summary>
     /// <param name = "s">Input Buffer</param>
     /// <param name = "len">length of input buffer</param>

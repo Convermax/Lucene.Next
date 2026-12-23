@@ -67,8 +67,8 @@ public abstract class TFIDFSimilarity : Similarity
     /// </summary>
     /// <param name = "fieldStats">collection-level statistics</param>
     /// <param name = "termStats">term-level statistics for the term</param>
-    /// <returns>an Explain object that includes both an idf score factor and an explanation for the
-    ///     term.</returns>
+    /// <returns>an {@link Explanation} that includes both an idf score factor and an explanation for
+    /// the     term.</returns>
     public virtual Explanation IdfExplain(FieldStats fieldStats, TermStats termStats)
     {
         long df = termStats.docFreq;
@@ -84,7 +84,7 @@ public abstract class TFIDFSimilarity : Similarity
     /// </summary>
     /// <param name = "fieldStats">collection-level statistics</param>
     /// <param name = "termStats">term-level statistics for the terms in the phrase</param>
-    /// <returns>an Explain object that includes both an idf score factor for the phrase and an
+    /// <returns>an {@link Explanation} that includes both an idf score factor for the phrase and an
     ///     explanation for each term.</returns>
     public virtual Explanation IdfExplain(FieldStats fieldStats, TermStats[] termStats)
     {
