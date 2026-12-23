@@ -5,7 +5,8 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 // Lists code that compiles and still differs from Java:
 // a decimal cast straight to a small integer type, Math.Round, a method that calls itself where Java calls super or the outer
-// instance, and JDK stand-ins that ignore what they are asked.
+// instance, collections compared by reference, a type test that is never true, strings in the order of the culture, and JDK
+// stand-ins that ignore what they are asked.
 // usage: dotnet run --project tools/port/find-silent-defects -c Release -- <built C# checkout>
 string root = Path.GetFullPath(args[0]);
 string[] libraries = ["Lucene", "Lucene.Analysis", "Lucene.Codecs", "Lucene.Misc", "Lucene.Queries", "Lucene.QueryParser"];
@@ -38,10 +39,19 @@ foreach (string library in libraries.Append("Lucene.TestFramework"))
             else if (node is InvocationExpressionSyntax call && CalledName(call) is { } name)
             {
                 if (CallsItself(call, model)) Report("only calls itself: base or the outer instance", call);
+                if (ComparesReferences(call, name, model)) Report("compares references, Java the content: Objects.Equals or Objects.Hash", call);
+                if (name is "Sort" or "Order" or "OrderBy" or "OrderByDescending" or "ThenBy" && model.GetSymbolInfo(call).Symbol is IMethodSymbol sort && SortsStrings(sort)) Report("orders by culture: StringComparer.Ordinal", call);
                 if (name == "Round" && model.GetSymbolInfo(call).Symbol?.ContainingType.ToString() is "System.Math" or "System.MathF") Report("rounds halves to even: MathUtils.Round", call);
                 Called(library, name, call);
             }
-            else if (node is ObjectCreationExpressionSyntax { Type: SimpleNameSyntax type }) Called(library, "new " + type.Identifier.Text, node);
+            else if (TestedType(node) is { } tested && model.GetTypeInfo(tested).Type is INamedTypeSymbol { IsGenericType: true } generic
+                && generic.TypeParameters.Zip(generic.TypeArguments).Any(p => p.First.Variance == VarianceKind.None && p.Second.SpecialType == SpecialType.System_Object))
+                Report("true only for <object> itself, where Java's <?> is any type: a base type without arguments", node);
+            else if (node is ObjectCreationExpressionSyntax { Type: SimpleNameSyntax type } creation)
+            {
+                Called(library, "new " + type.Identifier.Text, node);
+                if (model.GetSymbolInfo(creation).Symbol is IMethodSymbol constructor && IsSortedByString(constructor)) Report("orders by culture: StringComparer.Ordinal", creation);
+            }
         }
     }
 }
@@ -99,6 +109,42 @@ static bool CallsItself(InvocationExpressionSyntax call, SemanticModel model)
         && call.ArgumentList.Arguments.Select(a => a.ToString()).SequenceEqual(method.ParameterList.Parameters.Select(p => p.Identifier.Text))
         && SymbolEqualityComparer.Default.Equals(model.GetSymbolInfo(call).Symbol, model.GetDeclaredSymbol(method));
 }
+
+static bool ComparesReferences(InvocationExpressionSyntax call, string name, SemanticModel model)
+{
+    if (name is not ("Equals" or "GetHashCode") || model.GetSymbolInfo(call).Symbol is not IMethodSymbol method) return false;
+    if (method.IsStatic) return method.Parameters.All(p => p.Type.SpecialType == SpecialType.System_Object) && call.ArgumentList.Arguments.Any(a => IsPlainCollection(model.GetTypeInfo(a.Expression).Type));
+    ExpressionSyntax? receiver = call.Expression is MemberAccessExpressionSyntax member ? member.Expression : call.Ancestors().OfType<ConditionalAccessExpressionSyntax>().FirstOrDefault()?.Expression;
+    return method.ContainingType.SpecialType == SpecialType.System_Object && receiver != null && IsPlainCollection(model.GetTypeInfo(receiver).Type);
+}
+
+static bool IsPlainCollection(ITypeSymbol? type)
+{
+    if (type is not INamedTypeSymbol { SpecialType: not SpecialType.System_String } || !type.AllInterfaces.Append(type).Any(i => i.SpecialType == SpecialType.System_Collections_IEnumerable)) return false;
+    for (ITypeSymbol? t = type; t is { SpecialType: not SpecialType.System_Object }; t = t.BaseType) if (t.GetMembers("Equals").OfType<IMethodSymbol>().Any(m => m.IsOverride)) return false;
+    return true;
+}
+
+static TypeSyntax? TestedType(SyntaxNode node) => node switch
+{
+    BinaryExpressionSyntax { RawKind: (int)SyntaxKind.IsExpression or (int)SyntaxKind.AsExpression, Right: TypeSyntax type } => type,
+    DeclarationPatternSyntax pattern => pattern.Type,
+    RecursivePatternSyntax pattern => pattern.Type,
+    TypePatternSyntax pattern => pattern.Type,
+    ConstantPatternSyntax { Expression: TypeSyntax type } => type,
+    _ => null,
+};
+
+static bool SortsStrings(IMethodSymbol method) => method.TypeArguments.Concat(method.ReceiverType is INamedTypeSymbol receiver ? receiver.TypeArguments : []).LastOrDefault()?.SpecialType == SpecialType.System_String && !HasComparer(method);
+
+static bool IsSortedByString(IMethodSymbol constructor)
+{
+    for (INamedTypeSymbol? t = constructor.ContainingType; t != null; t = t.BaseType)
+        if (t.Name is "SortedSet" or "SortedDictionary" or "SortedList") return t.TypeArguments[0].SpecialType == SpecialType.System_String && !HasComparer(constructor);
+    return false;
+}
+
+static bool HasComparer(IMethodSymbol method) => method.Parameters.Any(p => p.Type.Name.Contains("Compar"));
 
 static ITypeSymbol? Unwrap(ITypeSymbol? type) => type is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } nullable ? nullable.TypeArguments[0] : type;
 

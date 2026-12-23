@@ -30,6 +30,7 @@ The namespace `J2N` holds both our stand-ins and the NuGet package J2N, and they
 | `{ ... }` initializer in an anonymous class | A private constructor nobody calls | The body in the constructor that is called, or `: this()` |
 | `@Override` of a method with a default | The same method without `override`, or with `IList` where the interface has `IReadOnlyList`: callers get the default | `override`, and the parameter types of the base. The compiler lists the first kind as CS0114, `find-dead-overrides` the second |
 | A class overrides a default method of an interface that its base class leaves alone | A new `public` method: calls through the interface still reach the default | The interface named again on the class: `class FixedBitSet : BitSet, Bits` |
+| `x instanceof Foo<?>`, `case Foo<?> f`, or the raw `Foo` | `x is Foo<object>`, which is never true for a `Foo<float[]>` | A base class or interface without type arguments under the same name, as `VectorColumn` and `TopTermsRewrite` have |
 | Static fields computed from other static fields | The same fields in another order | Textual order decides in C#: define what is read before what reads it |
 | `IntervalIterator::end` | `this.pclass.IntervalIterator.End()` | `it => it.End()` |
 
@@ -80,7 +81,7 @@ The namespace `J2N` holds both our stand-ins and the NuGet package J2N, and they
 | --- | --- | --- |
 | `map.get(key)` that may miss | `map[key]`, which throws | `TryGetValue` or `GetValueOrDefault` |
 | `map.put(null, x)` | The same. `HashMap` takes a null key, `Dictionary` throws | A key that is never null |
-| `list.equals(other)`, `buffer.equals(other)` | The same call. .NET compares the objects, not what is in them, so a query never equals its copy and is never found in the query cache | `SequenceEqual`, with `Take(n)` for `subList(0, n)`; `Equals` and `GetHashCode` on the stand-in |
+| `list.equals(other)`, `buffer.equals(other)` | The same call. .NET compares the objects, not what is in them, so a query never equals its copy and is never found in the query cache | `Objects.Equals(a, b)` and `Objects.Hash(a)`, which look at the content of lists, sets and maps; `SequenceEqual` with `Take(n)` for `subList(0, n)`; `Equals` and `GetHashCode` on the stand-in |
 | A `Set` or `List` as a key or inside a set, compared by content | `HashSet` or `List`, compared by identity: nothing is ever found | A comparer: `new HashSetComparer<T>()` |
 | `a.equals(b)`, `hashCode()` on null | A call on null | `Objects.Equals`, `?.GetHashCode() ?? 0` |
 | `iterator.remove()` | Commented out | A loop that removes from the collection itself |

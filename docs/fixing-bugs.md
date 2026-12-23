@@ -39,7 +39,7 @@ Run them after porting or repairing more than a few lines. Usage is in the first
 | Tool in `tools/port/` | Finds |
 | --- | --- |
 | `find-translator-defects.py` | Labeled jumps, lost initializers, rethrows, fatal errors: compares each file with its Java |
-| `find-silent-defects` | Decimal casts, `Math.Round`, methods that call themselves, stand-ins that ignore what they are asked |
+| `find-silent-defects` | Decimal casts, `Math.Round`, methods that call themselves, collections compared by reference, type tests that are never true, strings in the order of the culture, stand-ins that ignore what they are asked |
 | `find-stubs` | Unported members a library can reach |
 | `find-dead-overrides` | Overrides of interface defaults that never run |
 | `throw-asserts.py` | Not a check: rewrites asserts that would end the process or do nothing |
