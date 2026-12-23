@@ -1,6 +1,4 @@
 using Lucene.Document;
-using Lucene.Expressions;
-using Lucene.Expressions.Js;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Store;
@@ -156,10 +154,8 @@ public class TestFunctionScoreQuery : FunctionTestSetup
     // check boosts with non-distributive score source
     public virtual void TestBoostsAreAppliedLast()
     {
-        SimpleBindings bindings = new SimpleBindings();
-        bindings.Add("score", DoubleValuesSource.SCORES);
-        Expression expr = JavascriptCompiler.Compile("ln(score + 4)");
-        Query q1 = new FunctionScoreQuery(new TermQuery(new Term(TEXT_FIELD, "text")), expr.GetDoubleValuesSource(bindings));
+        // Replaces JavascriptCompiler.Compile("ln(score + 4)") because lucene/expressions is not ported.
+        Query q1 = new FunctionScoreQuery(new TermQuery(new Term(TEXT_FIELD, "text")), LogScorePlusFourValuesSource.INSTANCE);
         TopDocs plain = searcher.Search(q1, 5);
         Query boosted = new BoostQuery(q1, 2);
         TopDocs afterboost = searcher.Search(boosted, 5);
@@ -219,10 +215,8 @@ public class TestFunctionScoreQuery : FunctionTestSetup
         FunctionScoreQuery q3 = new FunctionScoreQuery(new TermQuery(new Term(TEXT_FIELD, "first")), DoubleValuesSource.FromIntField(INT_FIELD));
         Query q4 = new FunctionScoreQuery(q3.GetWrappedQuery(), q3.GetSource());
         QueryUtils.CheckEqual(q3, q4);
-        SimpleBindings bindings = new SimpleBindings();
-        bindings.Add("score", DoubleValuesSource.SCORES);
-        Expression expr = JavascriptCompiler.Compile("ln(score + 4)");
-        FunctionScoreQuery q5 = new FunctionScoreQuery(new TermQuery(new Term(TEXT_FIELD, "text")), expr.GetDoubleValuesSource(bindings));
+        // Replaces JavascriptCompiler.Compile("ln(score + 4)") because lucene/expressions is not ported.
+        FunctionScoreQuery q5 = new FunctionScoreQuery(new TermQuery(new Term(TEXT_FIELD, "text")), LogScorePlusFourValuesSource.INSTANCE);
         Query q6 = new FunctionScoreQuery(q5.GetWrappedQuery(), q5.GetSource());
         QueryUtils.CheckEqual(q5, q6);
     }
@@ -241,24 +235,24 @@ public class TestFunctionScoreQuery : FunctionTestSetup
 
     private void AssertInnerScoreMode(ScoreMode expectedScoreMode, ScoreMode inputScoreMode, DoubleValuesSource valueSource)
     {
-        AtomicReference<ScoreMode> scoreModeInWeight = new AtomicReference();
+        ScoreMode[] scoreModeInWeight = new ScoreMode[1];
         Query innerQ = new AnonymousTermQuery(new Term(TEXT_FIELD, "a"), scoreModeInWeight);
         FunctionScoreQuery fq = new FunctionScoreQuery(innerQ, valueSource);
         fq.CreateWeight(searcher, inputScoreMode, 1F);
-        AssertEquals(expectedScoreMode, scoreModeInWeight.Get());
+        AssertEquals(expectedScoreMode, scoreModeInWeight[0]);
     }
 
     private sealed class AnonymousTermQuery : TermQuery
     {
         public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
         {
-            scoreModeInWeight.Set(scoreMode);
+            scoreModeInWeight[0] = scoreMode;
             return base.CreateWeight(searcher, scoreMode, boost);
         }
 
         private readonly Lucene.Index.Term t;
-        private readonly AtomicReference<ScoreMode> scoreModeInWeight;
-        public AnonymousTermQuery(Lucene.Index.Term t, AtomicReference<ScoreMode> scoreModeInWeight) : base(t)
+        private readonly ScoreMode[] scoreModeInWeight;
+        public AnonymousTermQuery(Lucene.Index.Term t, ScoreMode[] scoreModeInWeight) : base(t)
         {
             this.scoreModeInWeight = scoreModeInWeight;
         }
@@ -532,7 +526,7 @@ public class TestFunctionScoreQuery : FunctionTestSetup
 
         public override int GetHashCode()
         {
-            return System.IdentityHashCode(this);
+            return DummySystem.IdentityHashCode(this);
         }
 
         public override string ToString()
@@ -671,6 +665,59 @@ public class TestFunctionScoreQuery : FunctionTestSetup
 
                 // NONE must always return Float.POSITIVE_INFINITY
                 AssertEquals(float.PositiveInfinity, maxScoreNone, 0F);
+            }
+        }
+    }
+
+    private sealed class LogScorePlusFourValuesSource : DoubleValuesSource
+    {
+        internal static readonly LogScorePlusFourValuesSource INSTANCE = new LogScorePlusFourValuesSource();
+
+        public override DoubleValues GetValues(LeafReaderContext ctx, DoubleValues scores)
+        {
+            return new LogScorePlusFourValues(scores);
+        }
+
+        public override bool NeedsScores()
+        {
+            return true;
+        }
+
+        public override bool IsCacheable(LeafReaderContext ctx)
+        {
+            return false;
+        }
+
+        public override DoubleValuesSource Rewrite(IndexSearcher reader)
+        {
+            return this;
+        }
+
+        public override int GetHashCode()
+        {
+            return typeof(LogScorePlusFourValuesSource).GetHashCode();
+        }
+
+        public override bool Equals(object obj)
+        {
+            return obj is LogScorePlusFourValuesSource;
+        }
+
+        public override string ToString()
+        {
+            return "ln(score + 4)";
+        }
+
+        private sealed class LogScorePlusFourValues(DoubleValues scores) : DoubleValues
+        {
+            public override double DoubleValue()
+            {
+                return Math.Log(scores.DoubleValue() + 4);
+            }
+
+            public override bool AdvanceExact(int doc)
+            {
+                return scores.AdvanceExact(doc);
             }
         }
     }

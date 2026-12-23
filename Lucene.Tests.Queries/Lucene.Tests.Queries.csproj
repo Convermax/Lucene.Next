@@ -10,11 +10,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="Function\TestFunctionScoreQuery.cs" />
-  </ItemGroup>
-
-
-  <ItemGroup>
     <None Remove="xunit.runner.json" />
   </ItemGroup>
 
@@ -23,11 +18,6 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
-
-  <ItemGroup>
-    <None Include="Function\TestFunctionScoreQuery.cs" />
-  </ItemGroup>
-
 
    <ItemGroup>
     <ProjectReference Include="..\Lucene.Queries\Lucene.Queries.csproj" />
