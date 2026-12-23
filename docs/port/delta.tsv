@@ -49,7 +49,7 @@ d7d12403905	2026-07-14	core	21	67	ported		Fix double-counting of Automaton in Au
 606a26dafd5	2026-07-24	core	13	92	ported		Speed up TestHnswMergeAbort and make its assertion deterministic (#16401)
 bfe5c847d3c	2026-07-27	codecs,core,queries,test-framework	2465	621	ported		Add fp16 (float16) vector encoding (without  support for quantization)  (#16383)
 ce3cd49ec4f	2026-07-27	core	18	110	ported		Do not drop strictly competitive boundary candidates in filtered HNSW search (#16409)
-61e22dd3e60	2026-07-28	core,test-framework	110	277	todo		Bulk nextDocsAndScores for constant-score disjunction clauses (#16394)
+61e22dd3e60	2026-07-28	core,test-framework	110	277	ported		Bulk nextDocsAndScores for constant-score disjunction clauses (#16394)
 d18845e6bbf	2026-07-28	core	0	2	todo		Fix min/max bug in TestConstantScoreScorer
 62f29b6c915	2026-07-29	core	17	47	todo		used WANDScorer.advanceShallow() to enable block-max optimizations when nested in conjunctions (#16220)
 04d33b4ce5d	2026-07-29	core	89	1123	todo		add bulk intoBitSet for SortedDocValues ordinal ranges (#16180)

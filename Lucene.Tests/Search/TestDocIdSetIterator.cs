@@ -146,6 +146,33 @@ public class TestDocIdSetIterator : LuceneTestCase
         }
     }
 
+    public virtual void TestIntoArray()
+    {
+        DocIdSetIterator disi = DocIdSetIterator.Range(5, 20);
+        AssertEquals(5, disi.NextDoc());
+
+        // Stops when the array is full and leaves the iterator on the first doc that was not copied.
+        int[] docs = new int[4];
+        AssertEquals(4, disi.IntoArray(20, docs));
+        AssertArrayEquals(new int[] { 5, 6, 7, 8 }, docs);
+        AssertEquals(9, disi.DocID());
+
+        // Stops on upTo, which is exclusive.
+        AssertEquals(2, disi.IntoArray(11, docs));
+        AssertEquals(9, docs[0]);
+        AssertEquals(10, docs[1]);
+        AssertEquals(11, disi.DocID());
+
+        // No doc left below upTo.
+        AssertEquals(0, disi.IntoArray(11, docs));
+        AssertEquals(11, disi.DocID());
+
+        docs = new int[16];
+        AssertEquals(9, disi.IntoArray(NO_MORE_DOCS, docs));
+        AssertEquals(NO_MORE_DOCS, disi.DocID());
+        AssertEquals(0, disi.IntoArray(NO_MORE_DOCS, docs));
+    }
+
     public virtual void TestDocIDRunEndAll()
     {
         DocIdSetIterator it = DocIdSetIterator.All(13);

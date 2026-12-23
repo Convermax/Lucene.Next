@@ -23,6 +23,11 @@ using Xunit.Abstractions;
 namespace Lucene.Search;
 public sealed class DisjunctionDISIApproximation : AbstractDocIdSetIterator
 {
+    // Doc ID window that a single #intoArray call loads at a time. It matches
+    // MaxScoreBulkScorer#INNER_WINDOW_SIZE and DenseConjunctionBulkScorer#WINDOW_SIZE so that a
+    // single window covers a full scoring window, with a bit set that stays cache-resident.
+    private static readonly int WINDOW_SIZE = 4096;
+
     public static DisjunctionDISIApproximation Of(ICollection<DisiWrapper> subIterators, long leadCost)
     {
         return new DisjunctionDISIApproximation(subIterators, leadCost);
@@ -35,6 +40,8 @@ public sealed class DisjunctionDISIApproximation : AbstractDocIdSetIterator
     private readonly long cost;
     private DisiWrapper leadTop;
     private int minOtherDoc;
+    private FixedBitSet window; // lazily allocated by #intoArray
+
     public DisjunctionDISIApproximation(ICollection<DisiWrapper> subIterators, long leadCost)
     {
         DisiWrapper[] wrappers = subIterators.ToArray();
@@ -157,6 +164,40 @@ public sealed class DisjunctionDISIApproximation : AbstractDocIdSetIterator
         }
 
         doc = Math.Min(leadTop.doc, minOtherDoc);
+    }
+
+    public override int IntoArray(int upTo, int[] docs)
+    {
+        if (!(docs.Length > 0))
+            throw new InvalidOperationException("docs.Length>0");
+        // Loading a window of doc IDs through #intoBitSet performs one bulk load and one heap update
+        // per sub-iterator, while advancing one doc at a time performs a heap update per matching doc.
+        // The current doc always falls into the first window, so the loop below normally runs a single
+        // iteration. It only guards against a window that yields no doc, which callers would read as
+        // "no doc left below upTo".
+        int windowSize = Math.Min(docs.Length, WINDOW_SIZE);
+        while (doc < upTo)
+        {
+            if (window == null)
+            {
+                window = new FixedBitSet(WINDOW_SIZE);
+            }
+            else
+            {
+                window.Clear();
+            }
+
+            int windowMin = doc;
+            int windowMax = (int)Math.Min(upTo, (long)windowMin + windowSize);
+            IntoBitSet(windowMax, window, windowMin);
+            int size = window.IntoArray(0, windowMax - windowMin, windowMin, docs);
+            if (size != 0)
+            {
+                return size;
+            }
+        }
+
+        return 0;
     }
 
     /// <summary>

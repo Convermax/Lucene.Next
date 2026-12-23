@@ -7,6 +7,8 @@ using Lucene.Store;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
+using Lucene.Tests.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -203,6 +205,167 @@ public class TestConstantScoreScorer : LuceneTestCase
         {
             reader.Dispose();
             directory.Dispose();
+        }
+    }
+
+    /// <summary>
+    /// An empty {@link DocAndFloatFeatureBuffer} tells callers that the iterator has no doc left
+    /// before {@code upTo}, so batches whose docs are all deleted must not be reported as such.
+    /// </summary>
+    public virtual void TestNextDocsAndScoresSkipsFullyDeletedBatches()
+    {
+        int maxDoc = 10_000;
+        int firstLiveDoc = 9_000;
+        Bits liveDocs = new AnonymousBits(firstLiveDoc, maxDoc);
+
+        foreach (ScoreMode scoreMode in new ScoreMode[] { ScoreMode.COMPLETE, ScoreMode.TOP_SCORES })
+        {
+            foreach (bool disjunction in new bool[] { false, true })
+            {
+                DocIdSetIterator disi;
+                if (disjunction)
+                {
+                    disi = DisjunctionDISIApproximation.Of(ListUtils.Of(new DisiWrapper(new ConstantScoreScorer(1F, ScoreMode.COMPLETE_NO_SCORES, DocIdSetIterator.Range(0, 5_000)), false), new DisiWrapper(new ConstantScoreScorer(1F, ScoreMode.COMPLETE_NO_SCORES, DocIdSetIterator.Range(5_000, maxDoc)), false)), maxDoc);
+                }
+                else
+                {
+                    disi = DocIdSetIterator.All(maxDoc);
+                }
+
+                ConstantScoreScorer scorer = new ConstantScoreScorer(2F, scoreMode, disi);
+                AssertEquals(0, scorer.GetEnumerator().NextDoc());
+
+                DocAndFloatFeatureBuffer buffer = new DocAndFloatFeatureBuffer();
+                IList<int> collected = new List<int>();
+                for (scorer.NextDocsAndScores(maxDoc, liveDocs, buffer); buffer.size > 0; scorer.NextDocsAndScores(maxDoc, liveDocs, buffer))
+                {
+                    for (int i = 0; i < buffer.size; ++i)
+                    {
+                        collected.Add(buffer.docs[i]);
+                        AssertEquals(2F, buffer.features[i], 0F);
+                    }
+                }
+
+                IList<int> expected = new List<int>();
+                for (int doc = firstLiveDoc; doc < maxDoc; ++doc)
+                {
+                    expected.Add(doc);
+                }
+
+                AssertEquals(expected, collected);
+            }
+        }
+    }
+
+    private sealed class AnonymousBits(int firstLiveDoc, int maxDoc) : Bits
+    {
+        public bool Get(int index)
+        {
+            return index >= firstLiveDoc;
+        }
+
+        public int Length()
+        {
+            return maxDoc;
+        }
+    }
+
+    /// <summary>
+    /// Randomized companion to the test above. Reaching a fully deleted batch takes a doc ID range
+    /// that spans more than one batch together with deletions that cluster, so uniformly random
+    /// deletions over the small indexes that most randomized tests build never get there. Scorers are
+    /// wrapped in {@link AssertingScorer} so that the buffer contract is checked as well.
+    /// </summary>
+    public virtual void TestNextDocsAndScoresRandomClusteredDeletions()
+    {
+        int iters = AtLeast(10);
+        for (int iter = 0; iter < iters; ++iter)
+        {
+            int maxDoc = TestUtil.NextInt(Random(), 12_000, 30_000);
+            float density = 1F / (1 << Random().NextInt(3));
+
+            FixedBitSet matches = new FixedBitSet(maxDoc);
+            for (int doc = 0; doc < maxDoc; ++doc)
+            {
+                if (Random().NextFloat() < density)
+                {
+                    matches.Set(doc);
+                }
+            }
+
+            if (matches.Cardinality() == 0)
+            {
+                continue;
+            }
+
+            // A run of deleted docs wide enough to swallow a whole batch whatever its alignment, plus
+            // scattered deletions.
+            FixedBitSet liveDocs = new FixedBitSet(maxDoc);
+            liveDocs.Set(0, maxDoc);
+            int runLength = TestUtil.NextInt(Random(), 2 * 4096, 3 * 4096);
+            int runStart = TestUtil.NextInt(Random(), 0, maxDoc - runLength);
+            liveDocs.Clear(runStart, runStart + runLength);
+            for (int i = 0, scattered = Random().NextInt(100); i < scattered; ++i)
+            {
+                liveDocs.Clear(Random().NextInt(maxDoc));
+            }
+
+            IList<int> expected = new List<int>();
+            for (int doc = 0; doc < maxDoc; ++doc)
+            {
+                if (matches.Get(doc) && liveDocs.Get(doc))
+                {
+                    expected.Add(doc);
+                }
+            }
+
+            DocIdSetIterator disi;
+            if (Random().NextBoolean())
+            {
+                int numSubs = TestUtil.NextInt(Random(), 2, 4);
+                FixedBitSet[] subSets = new FixedBitSet[numSubs];
+                for (int i = 0; i < numSubs; ++i)
+                {
+                    subSets[i] = new FixedBitSet(maxDoc);
+                }
+
+                for (int doc = 0; doc < maxDoc; ++doc)
+                {
+                    if (matches.Get(doc))
+                    {
+                        subSets[Random().NextInt(numSubs)].Set(doc);
+                    }
+                }
+
+                IList<DisiWrapper> subs = new List<DisiWrapper>();
+                foreach (FixedBitSet subSet in subSets)
+                {
+                    subs.Add(new DisiWrapper(new ConstantScoreScorer(1F, ScoreMode.COMPLETE_NO_SCORES, new BitSetIterator(subSet, subSet.Cardinality())), false));
+                }
+
+                disi = DisjunctionDISIApproximation.Of(subs, maxDoc);
+            }
+            else
+            {
+                disi = new BitSetIterator(matches, matches.Cardinality());
+            }
+
+            ScoreMode scoreMode = Random().NextBoolean() ? ScoreMode.COMPLETE : ScoreMode.TOP_SCORES;
+            Scorer scorer = AssertingScorer.Wrap(new ConstantScoreScorer(2F, scoreMode, disi), true, false);
+            scorer.GetEnumerator().NextDoc();
+
+            DocAndFloatFeatureBuffer buffer = new DocAndFloatFeatureBuffer();
+            IList<int> collected = new List<int>();
+            for (scorer.NextDocsAndScores(maxDoc, liveDocs, buffer); buffer.size > 0; scorer.NextDocsAndScores(maxDoc, liveDocs, buffer))
+            {
+                for (int i = 0; i < buffer.size; ++i)
+                {
+                    collected.Add(buffer.docs[i]);
+                    AssertEquals(2F, buffer.features[i], 0F);
+                }
+            }
+
+            AssertEquals(expected, collected);
         }
     }
 

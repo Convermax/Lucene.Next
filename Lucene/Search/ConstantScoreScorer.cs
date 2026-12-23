@@ -54,8 +54,30 @@ public sealed class ConstantScoreScorer : Scorer
 
         public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
         {
+            if (doc != @delegate.DocID())
+            {
+                // The delegate was swapped for an empty iterator (see setMinCompetitiveScore); the
+                // default implementation terminates via nextDoc() without touching the stale delegate
+                // position.
+                base.IntoBitSet(upTo, bitSet, offset);
+                return;
+            }
+
             @delegate.IntoBitSet(upTo, bitSet, offset);
             doc = @delegate.DocID();
+        }
+
+        public override int IntoArray(int upTo, int[] docs)
+        {
+            if (doc != @delegate.DocID())
+            {
+                // See #intoBitSet.
+                return base.IntoArray(upTo, docs);
+            }
+
+            int size = @delegate.IntoArray(upTo, docs);
+            doc = @delegate.DocID();
+            return size;
         }
     }
 
@@ -162,22 +184,32 @@ public sealed class ConstantScoreScorer : Scorer
         return score;
     }
 
+    // Number of doc IDs that a single #nextDocsAndScores call loads at a time. It matches
+    // MaxScoreBulkScorer#INNER_WINDOW_SIZE, so that iterators which load doc IDs in bulk, such as
+    // disjunctions, can cover a full inner scoring window in a single call.
+    private static readonly int BATCH_SIZE = 4096;
+
     public override void NextDocsAndScores(int upTo, Bits liveDocs, DocAndFloatFeatureBuffer buffer)
     {
-        int batchSize = 64;
-        buffer.GrowNoCopy(batchSize);
-        int size = 0;
         DocIdSetIterator iterator = GetEnumerator();
-        for (int doc = iterator.DocID(); doc < upTo && size < batchSize; doc = iterator.NextDoc())
+        buffer.GrowNoCopy(BATCH_SIZE);
+        for (;;)
         {
-            if (liveDocs == null || liveDocs[doc])
+            buffer.size = iterator.IntoArray(upTo, buffer.docs);
+            DummyArrays.Fill(buffer.features, 0, buffer.size, score);
+            if (liveDocs == null || buffer.size == 0)
             {
-                buffer.docs[size] = doc;
-                ++size;
+                break;
+            }
+
+            buffer.Apply(liveDocs);
+            // An empty buffer indicates that there are no docs left before upTo. We may be unlucky, and
+            // there are docs left, but all docs from the current batch happen to be marked as deleted.
+            // So we need to iterate until we find a batch that has at least one non-deleted doc.
+            if (buffer.size != 0)
+            {
+                break;
             }
         }
-
-        DummyArrays.Fill(buffer.features, 0, size, score);
-        buffer.size = size;
     }
 }

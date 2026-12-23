@@ -411,5 +411,8 @@ public class AssertingScorer : Scorer
                 state = IteratorState.ITERATING;
             }
         }
+
+        if (!(buffer.size != 0 || doc >= upTo))
+            throw new InvalidOperationException("An empty buffer means that no doc is left before upTo=" + upTo + ", but the iterator is on doc=" + doc + ". Implementations that filter the buffer, e.g. on liveDocs, must keep loading" + " batches until one is non-empty.");
     }
 }
