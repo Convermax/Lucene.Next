@@ -577,10 +577,7 @@ public sealed class SynonymQuery : Query
 
                 return a.norm.CompareTo(b.norm);
             }));
-            foreach (FreqAndNormBuffer impacts in toMerge)
-            {
-                pq.Add(new AnonymousImpactsSource.SubIterator(impacts));
-            }
+            pq.AddAll(toMerge.Stream().Map(impacts => new AnonymousImpactsSource.SubIterator(impacts)));
 
             long sumTf = 0;
             AnonymousImpactsSource.SubIterator top = pq.Top();
