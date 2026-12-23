@@ -159,7 +159,7 @@ fe67d20e9e9	2026-10-01	core,test-framework	119	333	ported		Let merges read store
 82d73908cb1	2026-10-01	core	366	811	ported		Prefetch full-precision vectors when rescoring (#16705)
 cb276351c10	2026-10-01	core	4	0	todo		Add `DiversifyingChildrenFloat16KnnVectorQuery` for fp16 parent-block-join KNN search (#16738)
 e9ec8189bea	2026-10-04	core	7	0	ported		Add bugfix version 10.5.2
-6284024cc55	2026-10-04	core	1	0	todo		tidy
+6284024cc55	2026-10-04	core	1	0	skipped	only the layout of the source	tidy
 ed2d3ee8d49	2026-10-05	core	4	0	todo		Fix outdated SegmentInfos#readCommit javadocs (#16766)
 f30bd1b9b4f	2026-10-05	core	101	84	todo		GITHUB#7820: report which segment's .si could not be read (#16476)
 cbad01e83ef	2026-10-06	core	34	34	todo		Propagate getMergeInstance() through the quantized vector readers (#16622)
@@ -238,8 +238,8 @@ daa54f2e0cd	2026-11-13	core	136	243	todo		Delay and cap the prefetch backoff in 
 57f96b20d32	2026-11-15	core	39	0	todo		Clarify in IndexInput and RandomAccessInput Javadocs that IOException/EOFException leaves stream in undetermined state (#17026)
 a40bef9a787	2026-11-16	core	1	0	todo		Remove stale bytes copy when cloning CharTermAttributeImpl (#17020)
 9d2b5a15427	2026-11-16	analysis/common,core	74	0	todo		bump com.ibm.icu:icu4j from 78.3 to 79.1, Unicode constant to 18.0.0. (#17010)
-8114dc91c57	2026-11-17	analysis/common,codecs,core,misc,queries,queryparser,test-framework	766	3086	todo		Reformat sources with google-java-format 2.0.0 (backport 11x).
-71d5b1160a6	2026-11-17	analysis/common,core,queryparser	10	0	todo		Update checksums for regenerated resources.
+8114dc91c57	2026-11-17	analysis/common,codecs,core,misc,queries,queryparser,test-framework	766	3086	skipped	only the layout of the source	Reformat sources with google-java-format 2.0.0 (backport 11x).
+71d5b1160a6	2026-11-17	analysis/common,core,queryparser	10	0	skipped	only checksums of the Java build	Update checksums for regenerated resources.
 b98f116b317	2026-11-18	core	6	0	todo		Skip unused window cardinality in DenseConjunctionBulkScorer (#17021)
 f1b0f8e7c68	2026-11-19	analysis/common,core	26	0	todo		Speed up Jflex regeneration by an order of magnitude (#17035)
 83253a1de80	2026-11-19	queryparser	3	12	skipped	flexible queryparser is not in the build	escape '=', '<', '>' and '@' in flexible QueryParserUtil.escape (#16892)
