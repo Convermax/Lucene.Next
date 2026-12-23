@@ -65,6 +65,7 @@ The namespace `J2N` holds both our stand-ins and the NuGet package J2N, and they
 | `Integer`, `Long`, `Double` that may be null | `int`, `long`, `double` | `int?`, `long?`, `double?` |
 | `x != null` where `x` became a value type, or a `T` that may be one | The same, always true: `default` of a number is 0, not null | A nullable type, or a separate answer for "none". The compiler reports the first kind as CS0472 |
 | `atomicLong != null` | `!=` of `AtomicInt64`, which reads the value and crashes on null | `is not null` |
+| `AtomicReference<X>` where `X` is an interface | The same type of J2N, whose static constructor cannot create an interface and throws on first use | An array of one element, or `Volatile` on a field |
 | `ByteBuffer.allocate(n)` | A pooled array: longer than `n`, and not zeroed | `buffer.Capacity` for the length, never `buffer.Array.Length`; `ByteBuffer.Wrap(new byte[n])` where the array itself is kept |
 
 ### Text
