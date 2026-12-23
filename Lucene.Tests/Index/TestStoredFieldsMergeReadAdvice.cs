@@ -78,6 +78,51 @@ public class TestStoredFieldsMergeReadAdvice : LuceneTestCase
     }
 
     /// <summary>
+    /// The data file is written front to back and, as it is read, not reused.
+    /// </summary>
+    public virtual void TestDataIsWrittenSequentiallyAndNotReused()
+    {
+        IList<IOContext> dataWrites = new List<IOContext>();
+        using (Lucene.Store.Directory dir = new AnonymousFilterDirectory(dataWrites))
+        {
+            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig();
+            iwc.SetUseCompoundFile(false);
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+            {
+                for (int segment = 0; segment < 2; segment++)
+                {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    doc.Add(new StoredField("field", "value " + segment));
+                    w.AddDocument(doc);
+                    w.Commit();
+                }
+
+                w.ForceMerge(1);
+            }
+        }
+
+        AssertEquals("two flushes and a merge: " + dataWrites, 3, dataWrites.Count);
+        foreach (IOContext context in dataWrites)
+        {
+            AssertTrue(context.ToString(), context.Hints().Contains(DataAccessHint.SEQUENTIAL));
+            AssertTrue(context.ToString(), context.Hints().Contains(NoReuseHint.INSTANCE));
+        }
+    }
+
+    private sealed class AnonymousFilterDirectory(IList<IOContext> dataWrites) : FilterDirectory(NewDirectory())
+    {
+        public override Lucene.Store.IndexOutput CreateOutput(string name, IOContext context)
+        {
+            if (name.EndsWith(".fdt"))
+            {
+                dataWrites.Add(context);
+            }
+
+            return base.CreateOutput(name, context);
+        }
+    }
+
+    /// <summary>
     /// Nothing depends on the hook: finishing twice, or never, still leaves the mapping sound.
     /// </summary>
     public virtual void TestTheHookIsAHint()
