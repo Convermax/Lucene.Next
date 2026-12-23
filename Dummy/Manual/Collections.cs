@@ -29,7 +29,36 @@ public class Collections
 
     public static IDictionary<TK, TV> EmptyMap<TK,TV>()
     {
-        return FrozenDictionary<TK, TV>.Empty;
+        return EmptyDictionary<TK, TV>.Instance;
+    }
+
+    private sealed class EmptyDictionary<TK, TV> : IDictionary<TK, TV>
+    {
+        internal static readonly EmptyDictionary<TK, TV> Instance = new();
+        public TV this[TK key]
+        {
+            get => throw new KeyNotFoundException();
+            set => throw new NotSupportedException();
+        }
+        public ICollection<TK> Keys => Array.Empty<TK>();
+        public ICollection<TV> Values => Array.Empty<TV>();
+        public int Count => 0;
+        public bool IsReadOnly => true;
+        public void Add(TK key, TV value) => throw new NotSupportedException();
+        public void Add(KeyValuePair<TK, TV> item) => throw new NotSupportedException();
+        public void Clear() { }
+        public bool Contains(KeyValuePair<TK, TV> item) => false;
+        public bool ContainsKey(TK key) => false;
+        public void CopyTo(KeyValuePair<TK, TV>[] array, int arrayIndex) { }
+        public IEnumerator<KeyValuePair<TK, TV>> GetEnumerator() => Enumerable.Empty<KeyValuePair<TK, TV>>().GetEnumerator();
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+        public bool Remove(TK key) => false;
+        public bool Remove(KeyValuePair<TK, TV> item) => false;
+        public bool TryGetValue(TK key, out TV value)
+        {
+            value = default!;
+            return false;
+        }
     }
 
     public static ISet<TK> EmptySet<TK>()

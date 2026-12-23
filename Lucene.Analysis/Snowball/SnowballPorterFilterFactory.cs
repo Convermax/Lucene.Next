@@ -66,7 +66,7 @@ public class SnowballPorterFilterFactory : TokenFilterFactory, ResourceLoaderAwa
 
     public virtual void Inform(ResourceLoader loader)
     {
-        string className = "org.tartarus.snowball.ext." + language + "Stemmer";
+        string className = "Snowball." + language + "Stemmer";
         stemClass = loader.NewInstance<global::Snowball.Stemmer>(className, typeof(global::Snowball.Stemmer)).GetType();
         if (wordFiles != null)
         {

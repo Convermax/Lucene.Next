@@ -57,6 +57,8 @@ public static class TypeUtils
     }
     public static Type AsSubclass(this Type type, Type other)
     {
+        if (!other.IsAssignableFrom(type))
+            throw new InvalidCastException($"{type.FullName} is not a subclass of {other.FullName}");
         return type;
     }
     public static MethodInfo GetMethod(this Type type, string name,params Type[] argtypes)

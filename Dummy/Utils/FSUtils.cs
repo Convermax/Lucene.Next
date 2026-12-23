@@ -18,7 +18,7 @@ public static class FSUtils
     {
         if (di is DummyFileSystemInfo dfs)
             return dfs.Resolve(name);
-        return new DirectoryInfo(Path.Join( di.FullName, name));
+        return new DirectoryInfo(Path.Combine(di.FullName, name));
     }
     public static FileSystemInfo Resolve(this FileSystemInfo di, FileSystemInfo name)
     {

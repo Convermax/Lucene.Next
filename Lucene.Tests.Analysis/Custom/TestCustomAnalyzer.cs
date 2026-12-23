@@ -142,8 +142,7 @@ public class TestCustomAnalyzer : BaseTokenStreamTestCase
         // try with unmodifiableMap, should fail
         ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() =>
         {
-            throw new NotImplementedException("We have IDictionary immutable collections and params passed via reflection that can break somewhere unexpected");
-            //CustomAnalyzer.Builder().WithTokenizer("whitespace").AddTokenFilter("stop", stopConfigImmutable).Build();
+            CustomAnalyzer.Builder().WithTokenizer("whitespace").AddTokenFilter("stop", stopConfigImmutable).Build();
         }));
         a.Dispose();
     }

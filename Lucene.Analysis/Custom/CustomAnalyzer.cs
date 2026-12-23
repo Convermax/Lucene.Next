@@ -288,6 +288,23 @@ public sealed class CustomAnalyzer : Analyzer
             return this;
         }
 
+        public BuilderClass WithTokenizer(string name, IDictionary<string, string> @params)
+        {
+            if (@params is Dictionary<string, string> dict)
+                return WithTokenizer(name, dict);
+            Objects.RequireNonNull(name, "Tokenizer name may not be null");
+            Dictionary<string, string> copy = new Dictionary<string, string>(@params);
+            TokenizerFactory factory = TokenizerFactory.ForName(name, ApplyDefaultParams(copy));
+            foreach (string key in new List<string>(@params.Keys))
+            {
+                if (!copy.ContainsKey(key))
+                    @params.Remove(key);
+            }
+            tokenizer.Set(ApplyResourceLoader(factory));
+            componentsAdded = true;
+            return this;
+        }
+
         /// <summary>
         /// Adds the given token filter.
         /// </summary>
@@ -336,6 +353,23 @@ public sealed class CustomAnalyzer : Analyzer
         {
             Objects.RequireNonNull(name, "TokenFilter name may not be null");
             tokenFilters.Add(ApplyResourceLoader(TokenFilterFactory.ForName(name, ApplyDefaultParams(@params))));
+            componentsAdded = true;
+            return this;
+        }
+
+        public BuilderClass AddTokenFilter(string name, IDictionary<string, string> @params)
+        {
+            if (@params is Dictionary<string, string> dict)
+                return AddTokenFilter(name, dict);
+            Objects.RequireNonNull(name, "TokenFilter name may not be null");
+            Dictionary<string, string> copy = new Dictionary<string, string>(@params);
+            TokenFilterFactory factory = TokenFilterFactory.ForName(name, ApplyDefaultParams(copy));
+            foreach (string key in new List<string>(@params.Keys))
+            {
+                if (!copy.ContainsKey(key))
+                    @params.Remove(key);
+            }
+            tokenFilters.Add(ApplyResourceLoader(factory));
             componentsAdded = true;
             return this;
         }
@@ -396,6 +430,23 @@ public sealed class CustomAnalyzer : Analyzer
         {
             Objects.RequireNonNull(name, "CharFilter name may not be null");
             charFilters.Add(ApplyResourceLoader(CharFilterFactory.ForName(name, ApplyDefaultParams(@params))));
+            componentsAdded = true;
+            return this;
+        }
+
+        public BuilderClass AddCharFilter(string name, IDictionary<string, string> @params)
+        {
+            if (@params is Dictionary<string, string> dict)
+                return AddCharFilter(name, dict);
+            Objects.RequireNonNull(name, "CharFilter name may not be null");
+            Dictionary<string, string> copy = new Dictionary<string, string>(@params);
+            CharFilterFactory factory = CharFilterFactory.ForName(name, ApplyDefaultParams(copy));
+            foreach (string key in new List<string>(@params.Keys))
+            {
+                if (!copy.ContainsKey(key))
+                    @params.Remove(key);
+            }
+            charFilters.Add(ApplyResourceLoader(factory));
             componentsAdded = true;
             return this;
         }

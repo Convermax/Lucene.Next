@@ -40,7 +40,7 @@ public interface ResourceLoader
         Type clazz = FindClass<T>(cname, expectedType);
         try
         {
-            return (T)clazz.TypeInitializer.Invoke(null);
+            return clazz.GetConstructor().NewInstance<T>();
         }
         catch (Exception e)
         {

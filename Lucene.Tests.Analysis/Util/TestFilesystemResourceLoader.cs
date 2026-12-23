@@ -35,7 +35,7 @@ public class TestFilesystemResourceLoader : LuceneTestCase
         // the class does not exist, should fail!
         ExpectThrows<Exception>(typeof(Exception), (() =>
         {
-            rl.NewInstance<TokenFilterFactory>("org.apache.lucene.analysis.FooBarFilterFactory", typeof(TokenFilterFactory));
+            rl.NewInstance<TokenFilterFactory>("Lucene.Analysis.FooBarFilterFactory", typeof(TokenFilterFactory));
         }));
     }
 
@@ -45,7 +45,7 @@ public class TestFilesystemResourceLoader : LuceneTestCase
         CharArraySet set = WordlistLoader.GetSnowballWordSet(new System.IO.StreamReader(rl.OpenResource("org/apache/lucene/analysis/snowball/english_stop.txt"), Encoding.UTF8));
         AssertTrue(set.Contains("you"));
         // try to load a class; we use string comparison because classloader may be different...
-        AssertEquals("org.apache.lucene.analysis.util.RollingCharBuffer", rl.NewInstance<object>("org.apache.lucene.analysis.util.RollingCharBuffer", typeof(object)).GetType().GetName());
+        AssertEquals("Lucene.Analysis.Util.RollingCharBuffer", rl.NewInstance<object>("Lucene.Analysis.Util.RollingCharBuffer", typeof(object)).GetType().GetName());
     }
 
     public virtual void TestBaseDir()
