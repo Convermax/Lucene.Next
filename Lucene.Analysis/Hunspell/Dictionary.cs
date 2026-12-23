@@ -327,229 +327,200 @@ public class Dictionary
             if (line.IsEmpty())
                 continue;
             string firstWord = line.SplitRegex("\\s")[0];
-            // TODO: convert to a switch?
-            if ("AF".Equals(firstWord))
+            switch (firstWord)
             {
-                ParseAlias(line);
-            }
-            else if ("AM".Equals(firstWord))
-            {
-                ParseMorphAlias(line);
-            }
-            else if ("PFX".Equals(firstWord))
-            {
-                ParseAffix(prefixes, prefixContFlags, line, reader, PREFIX, seenPatterns, seenStrips, flags);
-            }
-            else if ("SFX".Equals(firstWord))
-            {
-                ParseAffix(suffixes, suffixContFlags, line, reader, SUFFIX, seenPatterns, seenStrips, flags);
-            }
-            else if (line.Equals("COMPLEXPREFIXES"))
-            {
-                complexPrefixes = true; // 2-stage prefix+1-stage suffix instead of 2-stage suffix+1-stage prefix
-            }
-            else if ("CIRCUMFIX".Equals(firstWord))
-            {
-                circumfix = flagParsingStrategy.ParseFlag(SingleArgument(reader, line));
-            }
-            else if ("KEEPCASE".Equals(firstWord))
-            {
-                keepcase = flagParsingStrategy.ParseFlag(SingleArgument(reader, line));
-            }
-            else if ("FORCEUCASE".Equals(firstWord))
-            {
-                forceUCase = flagParsingStrategy.ParseFlag(SingleArgument(reader, line));
-            }
-            else if ("NEEDAFFIX".Equals(firstWord) || "PSEUDOROOT".Equals(firstWord))
-            {
-                needaffix = flagParsingStrategy.ParseFlag(SingleArgument(reader, line));
-            }
-            else if ("ONLYINCOMPOUND".Equals(firstWord))
-            {
-                onlyincompound = flagParsingStrategy.ParseFlag(SingleArgument(reader, line));
-            }
-            else if ("CHECKSHARPS".Equals(firstWord))
-            {
-                checkSharpS = true;
-            }
-            else if ("IGNORE".Equals(firstWord))
-            {
-                ignore = SingleArgument(reader, line).ToCharArray();
-                DummyArrays.Sort(ignore);
-            }
-            else if ("ICONV".Equals(firstWord) || "OCONV".Equals(firstWord))
-            {
-                int num = ParseNum(reader, line);
-                ConvTable res = ParseConversions(reader, num);
-                if (line.StartsWith("I", StringComparison.Ordinal))
+                case "AF":
+                    ParseAlias(line);
+                    break;
+                case "AM":
+                    ParseMorphAlias(line);
+                    break;
+                case "PFX":
+                    ParseAffix(prefixes, prefixContFlags, line, reader, PREFIX, seenPatterns, seenStrips, flags);
+                    break;
+                case "SFX":
+                    ParseAffix(suffixes, suffixContFlags, line, reader, SUFFIX, seenPatterns, seenStrips, flags);
+                    break;
+                case "COMPLEXPREFIXES":
+                    complexPrefixes = true; // 2-stage prefix+1-stage suffix instead of 2-stage suffix+1-stage prefix
+                    break;
+                case "CIRCUMFIX":
+                    circumfix = flagParsingStrategy.ParseFlag(SingleArgument(reader, line));
+                    break;
+                case "KEEPCASE":
+                    keepcase = flagParsingStrategy.ParseFlag(SingleArgument(reader, line));
+                    break;
+                case "FORCEUCASE":
+                    forceUCase = flagParsingStrategy.ParseFlag(SingleArgument(reader, line));
+                    break;
+                case "NEEDAFFIX":
+                case "PSEUDOROOT":
+                    needaffix = flagParsingStrategy.ParseFlag(SingleArgument(reader, line));
+                    break;
+                case "ONLYINCOMPOUND":
+                    onlyincompound = flagParsingStrategy.ParseFlag(SingleArgument(reader, line));
+                    break;
+                case "CHECKSHARPS":
+                    checkSharpS = true;
+                    break;
+                case "IGNORE":
+                    ignore = SingleArgument(reader, line).ToCharArray();
+                    DummyArrays.Sort(ignore);
+                    break;
+                case "ICONV":
+                case "OCONV":
                 {
-                    iconv = res;
-                }
-                else
-                {
-                    oconv = res;
-                }
-            }
-            else if ("FULLSTRIP".Equals(firstWord))
-            {
-                fullStrip = true;
-            }
-            else if ("LANG".Equals(firstWord))
-            {
-                language = SingleArgument(reader, line);
-                this.alternateCasing = HasLanguage("tr", "az");
-            }
-            else if ("BREAK".Equals(firstWord))
-            {
-                breaks = ParseBreaks(reader, line);
-            }
-            else if ("WORDCHARS".Equals(firstWord))
-            {
-                wordChars = FirstArgument(reader, line);
-            }
-            else if ("TRY".Equals(firstWord))
-            {
-                tryChars = FirstArgument(reader, line);
-            }
-            else if ("REP".Equals(firstWord))
-            {
-                if (TolerateRepRuleCountMismatches())
-                {
-                    string[] parts = SplitBySpace(reader, line, 2, int.MaxValue);
-                    // ignore REP N, as actual N may be incorrect
-                    if (parts.Length >= 3)
+                    int num = ParseNum(reader, line);
+                    ConvTable res = ParseConversions(reader, num);
+                    if (line.StartsWith("I", StringComparison.Ordinal))
                     {
-                        repTable.Add(new RepEntry(parts[1], parts[2]));
+                        iconv = res;
                     }
+                    else
+                    {
+                        oconv = res;
+                    }
+                    break;
                 }
-                else
+                case "FULLSTRIP":
+                    fullStrip = true;
+                    break;
+                case "LANG":
+                    language = SingleArgument(reader, line);
+                    this.alternateCasing = HasLanguage("tr", "az");
+                    break;
+                case "BREAK":
+                    breaks = ParseBreaks(reader, line);
+                    break;
+                case "WORDCHARS":
+                    wordChars = FirstArgument(reader, line);
+                    break;
+                case "TRY":
+                    tryChars = FirstArgument(reader, line);
+                    break;
+                case "REP":
+                    if (TolerateRepRuleCountMismatches())
+                    {
+                        string[] parts = SplitBySpace(reader, line, 2, int.MaxValue);
+                        // ignore REP N, as actual N may be incorrect
+                        if (parts.Length >= 3)
+                        {
+                            repTable.Add(new RepEntry(parts[1], parts[2]));
+                        }
+                    }
+                    else
+                    {
+                        int count = ParseNum(reader, line);
+                        for (int i = 0; i < count; i++)
+                        {
+                            string[] parts = SplitBySpace(reader, reader.ReadLine(), 3, int.MaxValue);
+                            repTable.Add(new RepEntry(parts[1], parts[2]));
+                        }
+                    }
+                    break;
+                case "MAP":
                 {
                     int count = ParseNum(reader, line);
                     for (int i = 0; i < count; i++)
                     {
-                        string[] parts = SplitBySpace(reader, reader.ReadLine(), 3, int.MaxValue);
-                        repTable.Add(new RepEntry(parts[1], parts[2]));
+                        mapTable.Add(ParseMapEntry(reader, reader.ReadLine()));
                     }
+                    break;
                 }
-            }
-            else if ("MAP".Equals(firstWord))
-            {
-                int count = ParseNum(reader, line);
-                for (int i = 0; i < count; i++)
+                case "KEY":
+                    neighborKeyGroups = SingleArgument(reader, line).SplitRegex("\\|");
+                    break;
+                case "NOSPLITSUGS":
+                    enableSplitSuggestions = false;
+                    break;
+                case "MAXNGRAMSUGS":
+                    maxNGramSuggestions = int.Parse(SingleArgument(reader, line), CultureInfo.InvariantCulture);
+                    break;
+                case "MAXDIFF":
                 {
-                    mapTable.Add(ParseMapEntry(reader, reader.ReadLine()));
-                }
-            }
-            else if ("KEY".Equals(firstWord))
-            {
-                neighborKeyGroups = SingleArgument(reader, line).SplitRegex("\\|");
-            }
-            else if ("NOSPLITSUGS".Equals(firstWord))
-            {
-                enableSplitSuggestions = false;
-            }
-            else if ("MAXNGRAMSUGS".Equals(firstWord))
-            {
-                maxNGramSuggestions = int.Parse(SingleArgument(reader, line), CultureInfo.InvariantCulture);
-            }
-            else if ("MAXDIFF".Equals(firstWord))
-            {
-                int i = int.Parse(SingleArgument(reader, line), CultureInfo.InvariantCulture);
-                if (i < 0 || i > 10)
-                {
-                    throw new ParseException("MAXDIFF should be between 0 and 10", reader.GetLineNumber());
-                }
+                    int i = int.Parse(SingleArgument(reader, line), CultureInfo.InvariantCulture);
+                    if (i < 0 || i > 10)
+                    {
+                        throw new ParseException("MAXDIFF should be between 0 and 10", reader.GetLineNumber());
+                    }
 
-                maxDiff = i;
-            }
-            else if ("ONLYMAXDIFF".Equals(firstWord))
-            {
-                onlyMaxDiff = true;
-            }
-            else if ("FORBIDDENWORD".Equals(firstWord))
-            {
-                forbiddenword = flagParsingStrategy.ParseFlag(SingleArgument(reader, line));
-            }
-            else if ("NOSUGGEST".Equals(firstWord))
-            {
-                noSuggest = flagParsingStrategy.ParseFlag(SingleArgument(reader, line));
-            }
-            else if ("SUBSTANDARD".Equals(firstWord))
-            {
-                subStandard = flagParsingStrategy.ParseFlag(SingleArgument(reader, line));
-            }
-            else if ("COMPOUNDMIN".Equals(firstWord))
-            {
-                compoundMin = Math.Max(1, ParseNum(reader, line));
-            }
-            else if ("COMPOUNDWORDMAX".Equals(firstWord))
-            {
-                compoundMax = Math.Max(1, ParseNum(reader, line));
-            }
-            else if ("COMPOUNDRULE".Equals(firstWord))
-            {
-                compoundRules = ParseCompoundRules(reader, ParseNum(reader, line));
-            }
-            else if ("COMPOUNDFLAG".Equals(firstWord))
-            {
-                compoundFlag = flagParsingStrategy.ParseFlag(SingleArgument(reader, line));
-            }
-            else if ("COMPOUNDBEGIN".Equals(firstWord))
-            {
-                compoundBegin = flagParsingStrategy.ParseFlag(SingleArgument(reader, line));
-            }
-            else if ("COMPOUNDMIDDLE".Equals(firstWord))
-            {
-                compoundMiddle = flagParsingStrategy.ParseFlag(SingleArgument(reader, line));
-            }
-            else if ("COMPOUNDEND".Equals(firstWord))
-            {
-                compoundEnd = flagParsingStrategy.ParseFlag(SingleArgument(reader, line));
-            }
-            else if ("COMPOUNDPERMITFLAG".Equals(firstWord))
-            {
-                compoundPermit = flagParsingStrategy.ParseFlag(SingleArgument(reader, line));
-            }
-            else if ("COMPOUNDFORBIDFLAG".Equals(firstWord))
-            {
-                compoundForbid = flagParsingStrategy.ParseFlag(SingleArgument(reader, line));
-            }
-            else if ("CHECKCOMPOUNDCASE".Equals(firstWord))
-            {
-                checkCompoundCase = true;
-            }
-            else if ("CHECKCOMPOUNDDUP".Equals(firstWord))
-            {
-                checkCompoundDup = true;
-            }
-            else if ("CHECKCOMPOUNDREP".Equals(firstWord))
-            {
-                checkCompoundRep = true;
-            }
-            else if ("CHECKCOMPOUNDTRIPLE".Equals(firstWord))
-            {
-                checkCompoundTriple = true;
-            }
-            else if ("SIMPLIFIEDTRIPLE".Equals(firstWord))
-            {
-                simplifiedTriple = true;
-            }
-            else if ("CHECKCOMPOUNDPATTERN".Equals(firstWord))
-            {
-                int count = ParseNum(reader, line);
-                for (int i = 0; i < count; i++)
-                {
-                    checkCompoundPatterns.Add(new CheckCompoundPattern(reader.ReadLine(), flagParsingStrategy, this));
+                    maxDiff = i;
+                    break;
                 }
-            }
-            else if ("SET".Equals(firstWord))
-            {
-                CheckCriticalDirectiveSame("SET", reader, decoder.Charset(), GetDecoder(SingleArgument(reader, line)).Charset());
-            }
-            else if ("FLAG".Equals(firstWord))
-            {
-                FlagParsingStrategy strategy = GetFlagParsingStrategy(line, decoder.Charset());
-                CheckCriticalDirectiveSame("FLAG", reader, flagParsingStrategy.GetType(), strategy.GetType());
+                case "ONLYMAXDIFF":
+                    onlyMaxDiff = true;
+                    break;
+                case "FORBIDDENWORD":
+                    forbiddenword = flagParsingStrategy.ParseFlag(SingleArgument(reader, line));
+                    break;
+                case "NOSUGGEST":
+                    noSuggest = flagParsingStrategy.ParseFlag(SingleArgument(reader, line));
+                    break;
+                case "SUBSTANDARD":
+                    subStandard = flagParsingStrategy.ParseFlag(SingleArgument(reader, line));
+                    break;
+                case "COMPOUNDMIN":
+                    compoundMin = Math.Max(1, ParseNum(reader, line));
+                    break;
+                case "COMPOUNDWORDMAX":
+                    compoundMax = Math.Max(1, ParseNum(reader, line));
+                    break;
+                case "COMPOUNDRULE":
+                    compoundRules = ParseCompoundRules(reader, ParseNum(reader, line));
+                    break;
+                case "COMPOUNDFLAG":
+                    compoundFlag = flagParsingStrategy.ParseFlag(SingleArgument(reader, line));
+                    break;
+                case "COMPOUNDBEGIN":
+                    compoundBegin = flagParsingStrategy.ParseFlag(SingleArgument(reader, line));
+                    break;
+                case "COMPOUNDMIDDLE":
+                    compoundMiddle = flagParsingStrategy.ParseFlag(SingleArgument(reader, line));
+                    break;
+                case "COMPOUNDEND":
+                    compoundEnd = flagParsingStrategy.ParseFlag(SingleArgument(reader, line));
+                    break;
+                case "COMPOUNDPERMITFLAG":
+                    compoundPermit = flagParsingStrategy.ParseFlag(SingleArgument(reader, line));
+                    break;
+                case "COMPOUNDFORBIDFLAG":
+                    compoundForbid = flagParsingStrategy.ParseFlag(SingleArgument(reader, line));
+                    break;
+                case "CHECKCOMPOUNDCASE":
+                    checkCompoundCase = true;
+                    break;
+                case "CHECKCOMPOUNDDUP":
+                    checkCompoundDup = true;
+                    break;
+                case "CHECKCOMPOUNDREP":
+                    checkCompoundRep = true;
+                    break;
+                case "CHECKCOMPOUNDTRIPLE":
+                    checkCompoundTriple = true;
+                    break;
+                case "SIMPLIFIEDTRIPLE":
+                    simplifiedTriple = true;
+                    break;
+                case "CHECKCOMPOUNDPATTERN":
+                {
+                    int count = ParseNum(reader, line);
+                    for (int i = 0; i < count; i++)
+                    {
+                        checkCompoundPatterns.Add(new CheckCompoundPattern(reader.ReadLine(), flagParsingStrategy, this));
+                    }
+                    break;
+                }
+                case "SET":
+                    CheckCriticalDirectiveSame("SET", reader, decoder.Charset(), GetDecoder(SingleArgument(reader, line)).Charset());
+                    break;
+                case "FLAG":
+                {
+                    FlagParsingStrategy strategy = GetFlagParsingStrategy(line, decoder.Charset());
+                    CheckCriticalDirectiveSame("FLAG", reader, flagParsingStrategy.GetType(), strategy.GetType());
+                    break;
+                }
+                default:
+                    break;
             }
         }
 
