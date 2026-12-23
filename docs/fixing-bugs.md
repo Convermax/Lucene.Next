@@ -60,6 +60,7 @@ and `dotnet build <project> -c Release --no-incremental -p:EnableNETAnalyzers=tr
 
 - **Testing the wrong build.** The first version of `query-check` passed for every branch, because it loaded the same `Lucene.dll` each time. Look at the version line. It names the commit and not what you changed since, so for that compare the assembly with `cmp`: a repair in a stand-in is in `Dummy.dll`, not in `Lucene.dll`.
 - **Trusting a check that finds nothing.** Prove it on code that has the defect: an older package, or a deliberate mistake.
+- **Describing a bug from the code alone.** "Set queries are never found in the cache" was true only for sets of more than 16 terms, and "the writer closes when a file cannot be deleted" only when Windows denies access, not while a reader has the file open. Run the old package before you write down what it does.
 - **Taking a stack trace for the cause.** A "race" in `CachingMergeContext` was a test passing null as a key.
 - **Calling a difference random without repeating it**, and calling a timeout a hang without looking at the load.
 - **Shrugging off a test that fails because of the harness.** `TestApproximatePriorityQueue` had always failed on a wrong comparison of numbers. It was written to catch exactly the bug that made writers fail under load, and would have caught it at once. Repair the harness first; then the test can speak.
