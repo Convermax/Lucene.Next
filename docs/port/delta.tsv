@@ -122,7 +122,7 @@ bc9adc96cc5	2026-09-13	core	614	918	todo		Backwards-compatibility changes for [B
 a4d32c044e0	2026-09-15	core	43	109	todo		Rewrite full-coverage doc-values range queries to FieldExistsQuery (#16582)
 e2e9c7b05b7	2026-09-15	core	57	72	todo		Apply filter before scoring in MaxScoreBulkScorer (#16515)
 8ece74d1e21	2026-09-15	core	111	107	ported		Fix the COSINE merge scorer in Lucene104ScalarQuantizedVectorsReader (#16665)
-15f6f15cfc9	2026-09-16	core	0	12	todo		Modify `testMergeCosineWithNonUnitVectors` to avoid flat reader accessor (#16681)
+15f6f15cfc9	2026-09-16	core	0	12	ported		Modify `testMergeCosineWithNonUnitVectors` to avoid flat reader accessor (#16681)
 e26731b006e	2026-09-18	core	8	70	todo		Support two-phase filters in MaxScoreBulkScorer bitset path (#16520)
 cab6cfcb604	2026-09-18	core	852	941	todo		Implement data-blind scalar quantization (#16030)
 169cbffd12f	2026-09-21	core	594	835	todo		Allow single-valued updates for SortedNumericDocValues (#16581)

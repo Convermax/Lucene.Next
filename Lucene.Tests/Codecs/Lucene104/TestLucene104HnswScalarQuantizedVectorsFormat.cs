@@ -126,12 +126,10 @@ public class TestLucene104HnswScalarQuantizedVectorsFormat : BaseKnnVectorsForma
                     LeafReader r = GetOnlyLeafReader(reader);
                     SegmentReader segmentReader = (SegmentReader)FilterLeafReader.Unwrap(r);
                     FieldInfo fieldInfo = r.GetFieldInfos().FieldInfo("f");
-                    Lucene99HnswVectorsReader hnswReader = (Lucene99HnswVectorsReader)segmentReader.GetVectorReader().UnwrapReaderForField("f");
-                    FlatVectorsReader flatReader = hnswReader.GetFlatVectorsReader();
-                    QuantizedVectorsReader quantizedReader = (QuantizedVectorsReader)flatReader;
+                    QuantizedVectorsReader quantizedReader = (QuantizedVectorsReader)segmentReader.GetVectorReader().UnwrapReaderForField("f");
                     SegmentWriteState writeState = new SegmentWriteState(InfoStream.GetDefault(), dir, segmentReader.GetSegmentInfo().info, r.GetFieldInfos(), null, IOContext.DEFAULT);
                     KnnVectorValues quantizedValues = quantizedReader.GetQuantizedVectorValues("f");
-                    FlatVectorsScorer searchScorer = flatReader.GetFlatVectorScorer("f");
+                    FlatVectorsScorer searchScorer = new Lucene104ScalarQuantizedVectorScorer(FlatVectorScorerUtil.GetLucene99FlatVectorsScorer());
                     using (CloseableRandomVectorScorerSupplier mergeScorers = quantizedReader.GetRandomVectorScorerSupplierForMerge(fieldInfo, writeState))
                     {
                         FloatVectorValues rawValues = r.GetFloatVectorValues("f");
