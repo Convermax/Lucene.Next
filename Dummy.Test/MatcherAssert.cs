@@ -62,7 +62,11 @@ public class MatcherAssert
         }
         public static Matcher<T[]> ArrayContainingInAnyOrder<T>(params T[] items)
         {
-            return new Matcher<T[]>(arr => arr != null && Enumerable.SequenceEqual(arr.Order(), items.Order()));
+            return new Matcher<T[]>(arr =>
+            {
+                var rest = items.ToList();
+                return arr != null && arr.Length == rest.Count && arr.All(rest.Remove);
+            });
         }
         public static Matcher<string> MatchesRegex(string pattern)
         {

@@ -204,6 +204,14 @@ public interface IOContext
     }
 
     /// <summary>
+    /// Returns all the hints that are not of type {@code cls}
+    /// </summary>
+    Stream<object> RemoveHints(Type cls)
+    {
+        return Hints().Stream().Filter(h => !cls.IsInstance(h));
+    }
+
+    /// <summary>
     /// Returns an IOContext with the given hints.
     /// 
     /// <p>The returned context has the same {@link #context()}, {@link #mergeInfo()}, and {@link

@@ -21,6 +21,9 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
+using static System.MatcherAssert.Matchers;
+using static System.MatcherAssert;
+
 namespace Lucene.Store;
 public class TestIOContext : LuceneTestCase
 {
@@ -69,6 +72,19 @@ public class TestIOContext : LuceneTestCase
         AssertEquals(IOContext.Context.MERGE, withHint.DoContext());
         AssertNull(withHint.MergeInfo());
         AssertEquals(Set.Of<object>(DataAccessHint.SEQUENTIAL), withHint.Hints());
+    }
+
+    public virtual void TestHintsOfClass()
+    {
+        IOContext context = IOContext.DEFAULT.WithHints(CustomTestHint.CUSTOM_TEST_HINT1, PreloadHint.INSTANCE, DataAccessHint.SEQUENTIAL);
+        AssertThat(context.Hints<CustomTestHint>(typeof(CustomTestHint)).ToArray(), ArrayContainingInAnyOrder(CustomTestHint.CUSTOM_TEST_HINT1));
+    }
+
+    public virtual void TestRemoveHint()
+    {
+        IOContext context = IOContext.DEFAULT.WithHints(CustomTestHint.CUSTOM_TEST_HINT1, PreloadHint.INSTANCE, DataAccessHint.SEQUENTIAL);
+        AssertThat(context.RemoveHints(typeof(CustomTestHint)).ToArray(), ArrayContainingInAnyOrder<object>(PreloadHint.INSTANCE, DataAccessHint.SEQUENTIAL));
+        AssertThat(context.RemoveHints(typeof(DataAccessHint)).ToArray(), ArrayContainingInAnyOrder<object>(CustomTestHint.CUSTOM_TEST_HINT1, PreloadHint.INSTANCE));
     }
 
     protected virtual IList<Lucene.Store.IOContext> GetContexts()
