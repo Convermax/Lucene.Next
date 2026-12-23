@@ -96,8 +96,16 @@ public sealed class Version
     /// Match settings and bugs in Lucene's 10.5.1 release.
     /// </summary>
     /// <remarks>@deprecated Use latest</remarks>
+    /// <remarks>@deprecated (10.5.2) Use latest</remarks>
     [Obsolete]
     public static readonly Version LUCENE_10_5_1 = new Version(10, 5, 1);
+
+    /// <summary>
+    /// Match settings and bugs in Lucene's 10.5.2 release.
+    /// </summary>
+    /// <remarks>@deprecated Use latest</remarks>
+    [Obsolete]
+    public static readonly Version LUCENE_10_5_2 = new Version(10, 5, 2);
 
     /// <summary>
     /// Match settings and bugs in Lucene's 10.6.0 release.
