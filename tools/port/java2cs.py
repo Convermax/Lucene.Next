@@ -106,6 +106,14 @@ def declared(t):
     return types
 
 
+def arguments(t, i):
+    """how many the call has whose bracket opens at i"""
+    depth, commas = 0, 0
+    for x in t[i:close(t, i)]:
+        if x.kind == 'op': depth += (x.text in '([{') - (x.text in ')]}'); commas += x.text == ',' and depth == 1
+    return commas + (t[i + 1].text != ')')
+
+
 def substitute(t, types, classes):
     out, i = [], 0
     def put(kind, text, like=None, mark=None):
@@ -158,6 +166,7 @@ def substitute(t, types, classes):
                 if x.text == 'length' and h and h[0] == 'String': put('id', 'Length', x); i += 3; continue
             if x.text == 'get' and n == '(' and collection:
                 k = close(t, i + 1); out.pop(); put('op', '['); out.extend(substitute(t[i + 2:k], types, classes)); put('op', ']'); i = k + 1; continue
+            if n == '(' and (x.text, arguments(t, i + 1)) in (('substring', 2), ('append', 3)) and not types.get(t[i + 2].text, ('', False))[1]: put('id', x.text[0].upper() + x.text[1:] + 'FromTo', x); i += 1; continue
             if n == '(': put('id', METHOD.get(x.text, x.text[0].upper() + x.text[1:]), x); i += 1; continue
             put('id', '@' + x.text if x.text in KEYWORDS else x.text, x); i += 1; continue
         if x.text == '->': put('op', '=>', x)
@@ -172,6 +181,16 @@ def substitute(t, types, classes):
         else: out.append(x)
         i += 1
     return out
+
+
+def iterators(t):
+    """it.hasNext() and it.next(), where each hasNext() has one next(). What stays as it is does not compile"""
+    calls = {}
+    for i in range(len(t) - 4):
+        if t[i].kind == 'id' and t[i + 2].text in ('hasNext', 'next') and [x.text for x in (t[i + 1], t[i + 3], t[i + 4])] == ['.', '(', ')']: calls.setdefault(t[i].text, []).append(i + 2)
+    for i in sorted((i for c in calls.values() if [t[i].text for i in c] == ['hasNext', 'next'] * (len(c) // 2) for i in c), reverse=True):
+        if t[i].text == 'hasNext': t[i].text = 'moveNext'
+        else: t[i].text = 'Current'; del t[i + 1:i + 3]
 
 
 def loops(t):
@@ -429,6 +448,7 @@ def translate(java, inside=True, level=1, names=None, target=''):
     java = re.sub(r'(?m)^(package|import) [^;]*;\n', '', re.sub(r'\A/\*\n \* Licensed to.*?\*/\n', '', java, flags=re.S))
     t = scan(java)
     generics(t)
+    iterators(t)
     types = {n: (re.split(r'\W', k)[0], k.endswith('[]'), k) for n, k in (names or {}).items()}
     return '\n'.join(translate_tokens(t, types, inside, level)) + '\n'
 
