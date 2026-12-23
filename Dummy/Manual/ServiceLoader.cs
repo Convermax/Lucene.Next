@@ -19,7 +19,7 @@ public class ServiceLoader
                 continue;
             foreach (var type in assembly.GetTypes().Where(t => t.IsSubclassOf(clazz)))
             {
-                if (type.IsNested)
+                if (type.IsNested || type.IsAbstract || type.IsGenericTypeDefinition)
                     continue;
                 yield return type;
             }
@@ -35,9 +35,9 @@ public class ServiceLoader
                 continue;
             foreach (var type in assembly.GetTypes().Where(t => t.IsSubclassOf(clazz)))
             {
-                if(!type.GetConstructors().Any(c=>c.GetParameters().Length == 0))
+                if (type.IsAbstract || type.IsGenericTypeDefinition || type.IsNestedPrivate)
                     continue;
-                if (type.IsNestedPrivate)
+                if(!type.GetConstructors().Any(c=>c.GetParameters().Length == 0))
                     continue;
                 yield return (T)Activator.CreateInstance(type);
             }

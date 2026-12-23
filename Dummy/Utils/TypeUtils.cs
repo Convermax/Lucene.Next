@@ -330,7 +330,10 @@ public static class TypeUtils
     }
     public static ConstructorInfo GetConstructor<T>(this Type type, Type arg)
     {
-        return type.GetConstructor(new Type[] { arg });
+        var method = type.GetConstructor(new Type[] { arg });
+        if (method is null)
+            throw new NoSuchMethodException();
+        return method;
     }
     public static T? GetAnnotation<T>(this Type type, Type arg)
         where T: Attribute

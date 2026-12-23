@@ -166,7 +166,7 @@ public sealed class AnalysisSPILoader<S>
         FieldInfo field = service.GetField("NAME");
         if (field is null)
             throw new NoSuchFieldException("NAME");
-        if (field.IsStatic && field.IsInitOnly && Objects.Equals(field.DeclaringType, service) && Objects.Equals(field.FieldType, typeof(string)))
+        if (field.IsStatic && (field.IsInitOnly || field.IsLiteral) && Objects.Equals(field.DeclaringType, service) && Objects.Equals(field.FieldType, typeof(string)))
         {
             return ((string)(field.GetValue(null)));
         }
