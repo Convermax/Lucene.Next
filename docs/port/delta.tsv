@@ -13,7 +13,7 @@ f3d493be971	2026-06-24	core	61	0	ported		Rename prefix to prefixLength, suffix t
 955ed9e853b	2026-06-29	core	41	0	ported		Add suppressed exception details in NativeFSLockFactory lock acquisition failure (#16278)
 3a63f5e0723	2026-06-29	analysis/common,core,queries,test-framework	8	4	todo		deps(java): bump com.google.errorprone:error_prone_core from 2.49.0 to 2.50.0 (#16291)
 a759a950f7b	2026-06-30	core	72	670	ported		Optimize cached-filter conjunction batching (#16146)
-cf72e8dfd67	2026-06-30	test-framework	0	186	todo		Replace SimpleCollector driver with explicit leaf iteration in QueryUtils (#16266)
+cf72e8dfd67	2026-06-30	test-framework	0	186	ported		Replace SimpleCollector driver with explicit leaf iteration in QueryUtils (#16266)
 b6ca26f1212	2026-06-30	codecs,core,test-framework	394	165	todo		Check if merge is aborted during file integrity checksums (#16281)
 b843b4c6c39	2026-06-30	core,test-framework	177	172	todo		 Add bulk BinaryDocValues#binaryValues API (#16286)
 88f79193b18	2026-07-01	core	0	1	todo		Fix flaky test TestIndexOptions > testMultiValueForcesDeoptimization (#16315)

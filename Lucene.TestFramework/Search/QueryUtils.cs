@@ -362,108 +362,59 @@ public class QueryUtils: DummyAssert
             // System.out.print("Order:");for (int i = 0; i < order.length; i++)
             // System.out.print(order[i]==skip_op ? " skip()":" next()");
             // System.out.println();
-            int[] opidx = new[]
-            {
-                0
-            };
-            int[] lastDoc = new[]
-            {
-                -1
-            };
+            int lastDoc = -1;
+
+            // FUTURE: ensure scorer.doc()==-1
             float maxDiff = 1E-5F;
-            LeafReader[] lastReader = new LeafReader[]
+            LeafReader lastReader = null;
+            Query rewritten = s.Rewrite(q);
+            Weight outerWeight = s.CreateWeight(rewritten, ScoreMode.COMPLETE, 1);
+            Weight shadowWeight = s.CreateWeight(rewritten, ScoreMode.COMPLETE, 1);
+            int opidx = 0;
+            foreach (LeafReaderContext leafContext in readerContextArray)
             {
-                null
-            };
-            s.Search(q, new AnonymousSimpleCollector(readerContextArray, order, q, maxDiff, lastReader, lastDoc, skip_op, opidx, s));
-            if (lastReader[0] != null)
-            {
-                AssertNoPastSegmentEnd(q, s, lastReader[0], lastDoc[0], lastReader[0].GetLiveDocs());
-            }
-        }
-    }
-
-    private sealed class AnonymousSimpleCollector : SimpleCollector
-    {
-        private Scorable sc;
-        private Scorer scorer;
-        private DocIdSetIterator iterator;
-        private int leafPtr;
-        private IList<LeafReaderContext> readerContextArray;
-        private int[] order;
-        private Query q;
-        private float maxDiff;
-        private LeafReader[] lastReader;
-        private int[] lastDoc;
-        private readonly int skip_op;
-        private readonly int[] opidx;
-        private readonly IndexSearcher s;
-
-        public AnonymousSimpleCollector(IList<LeafReaderContext> readerContextArray, int[] order, Query q, float maxDiff, LeafReader[] lastReader, int[] lastDoc, int skip_op, int[] opidx, IndexSearcher s)
-        {
-            this.readerContextArray = readerContextArray;
-            this.order = order;
-            this.q = q;
-            this.maxDiff = maxDiff;
-            this.lastReader = lastReader;
-            this.lastDoc = lastDoc;
-            this.skip_op = skip_op;
-            this.opidx = opidx;
-            this.s = s;
-        }
-
-        public override void SetScorer(Scorable scorer)
-        {
-            this.sc = scorer;
-        }
-
-        public override void Collect(int doc)
-        {
-            float score = sc.Score();
-            lastDoc[0] = doc;
-            try
-            {
-                if (scorer == null)
+                if (lastReader != null)
                 {
-                    Query rewritten = s.Rewrite(q);
-                    Weight w = s.CreateWeight(rewritten, Lucene.Search.ScoreMode.COMPLETE, 1);
-                    LeafReaderContext context = readerContextArray[leafPtr];
-                    scorer = w.Scorer(context);
-                    iterator = scorer.GetEnumerator();
+                    AssertNoPastSegmentEnd(q, s, lastReader, lastDoc, leafContext.Reader().GetLiveDocs());
                 }
 
-                int op = order[(opidx[0]++) % order.Length];
-                // System.out.println(op==skip_op ?
-                // "skip("+(sdoc[0]+1)+")":"next()");
-                bool more = op == skip_op ? iterator.Advance(scorer.DocID() + 1) != DocIdSetIterator.NO_MORE_DOCS : iterator.NextDoc() != DocIdSetIterator.NO_MORE_DOCS;
-                AssertDocAndScore(doc, score, more, scorer, maxDiff, order, op, skip_op, q, s);
+                lastReader = leafContext.Reader();
+                lastDoc = -1;
+                Scorer scorer = null;
+                DocIdSetIterator iterator = null;
+                Scorer outerScorer = outerWeight.Scorer(leafContext);
+                if (outerScorer == null)
+                {
+                    continue;
+                }
+
+                DocIdSetIterator outerIterator = outerScorer.GetEnumerator();
+                Bits liveDocs = leafContext.Reader().GetLiveDocs();
+                int doc;
+                while ((doc = outerIterator.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+                {
+                    if (liveDocs != null && !liveDocs.Get(doc))
+                        continue;
+                    float score = outerScorer.Score();
+                    lastDoc = doc;
+                    if (scorer == null)
+                    {
+                        scorer = shadowWeight.Scorer(leafContext);
+                        iterator = scorer.GetEnumerator();
+                    }
+
+                    int op = order[(opidx++) % order.Length];
+                    // System.out.println(op==skip_op ?
+                    // "skip("+(sdoc[0]+1)+")":"next()");
+                    bool more = op == skip_op ? iterator.Advance(scorer.DocID() + 1) != DocIdSetIterator.NO_MORE_DOCS : iterator.NextDoc() != DocIdSetIterator.NO_MORE_DOCS;
+                    AssertDocAndScore(doc, score, more, scorer, maxDiff, order, op, skip_op, q, s);
+                }
             }
-            catch (System.IO.IOException e)
+
+            if (lastReader != null)
             {
-                throw new Exception(nameof(Exception), e);
+                AssertNoPastSegmentEnd(q, s, lastReader, lastDoc, lastReader.GetLiveDocs());
             }
-        }
-
-        public override ScoreMode ScoreMode()
-        {
-            return Lucene.Search.ScoreMode.COMPLETE;
-        }
-
-        protected override void DoSetNextReader(LeafReaderContext context)
-        {
-            // confirm that skipping beyond the last doc, on the
-            // previous reader, hits NO_MORE_DOCS
-            if (lastReader[0] != null)
-            {
-                AssertNoPastSegmentEnd(q, s, lastReader[0], lastDoc[0], context.Reader().GetLiveDocs());
-                leafPtr++;
-            }
-
-            lastReader[0] = context.Reader();
-            if (!(readerContextArray[leafPtr].Reader() == context.Reader()))
-                throw new InvalidOperationException("readerContextArray[leafPtr].Reader()==context.Reader()");
-            this.scorer = null;
-            lastDoc[0] = -1;
         }
     }
 
@@ -474,91 +425,51 @@ public class QueryUtils: DummyAssert
     {
         // System.out.println("checkFirstSkipTo: "+q);
         float maxDiff = 1E-3F;
-        int[] lastDoc = new[]
-        {
-            -1
-        };
-        LeafReader[] lastReader = new LeafReader[]
-        {
-            null
-        };
+        int lastDoc = -1;
+        LeafReader lastReader = null;
         IList<LeafReaderContext> context = s.GetTopReaderContext().Leaves();
         Query rewritten = s.Rewrite(q);
-        s.Search(q, new AnonymousSimpleCollector1(q, lastDoc, context, lastReader, maxDiff, rewritten, s));
-        if (lastReader[0] != null)
+        Weight outerWeight = s.CreateWeight(rewritten, ScoreMode.COMPLETE, 1);
+        Weight w = s.CreateWeight(rewritten, ScoreMode.COMPLETE, 1);
+        long intervalTimes32 = 1 * 32;
+        foreach (LeafReaderContext leafContext in context)
         {
-            AssertNoPastSegmentEnd(q, s, lastReader[0], lastDoc[0], lastReader[0].GetLiveDocs());
-        }
-    }
-
-    private sealed class AnonymousSimpleCollector1 : SimpleCollector
-    {
-        private readonly Weight w;
-        private Scorable scorer;
-        private int leafPtr;
-        private long intervalTimes32 = 1 * 32;
-        private readonly Query q;
-        private int[] lastDoc;
-        private IList<LeafReaderContext> context;
-        private LeafReader[] lastReader;
-        private float maxDiff;
-        private Query rewritten;
-        private readonly IndexSearcher s;
-
-        public AnonymousSimpleCollector1(Query q, int[] lastDoc, IList<LeafReaderContext> context, LeafReader[] lastReader, float maxDiff, Query rewritten, IndexSearcher s)
-        {
-            this.q = q;
-            this.lastDoc = lastDoc;
-            this.context = context;
-            this.lastReader = lastReader;
-            this.maxDiff = maxDiff;
-            this.rewritten = rewritten;
-            this.s = s;
-            w = s.CreateWeight(rewritten, Lucene.Search.ScoreMode.COMPLETE, 1);
-        }
-
-        public override void SetScorer(Scorable scorer)
-        {
-            this.scorer = scorer;
-        }
-
-        public override void Collect(int doc)
-        {
-            float score = scorer.Score();
-            try
+            if (lastReader != null)
             {
+                AssertNoPastSegmentEnd(q, s, lastReader, lastDoc, leafContext.Reader().GetLiveDocs());
+            }
+
+            lastReader = leafContext.Reader();
+            lastDoc = -1;
+            Scorer outerScorer = outerWeight.Scorer(leafContext);
+            if (outerScorer == null)
+            {
+                continue;
+            }
+
+            DocIdSetIterator outerIterator = outerScorer.GetEnumerator();
+            Bits liveDocs = leafContext.Reader().GetLiveDocs();
+            int doc;
+            while ((doc = outerIterator.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+            {
+                if (liveDocs != null && !liveDocs.Get(doc))
+                    continue;
+                float score = outerScorer.Score();
+
                 // The intervalTimes32 trick helps contain the runtime of this check: first we check
                 // every single doc in the interval, then after 32 docs we check every 2 docs, etc.
-                for (int i = lastDoc[0] + 1; i <= doc; i += (int)(intervalTimes32++ / 1024))
+                for (int i = lastDoc + 1; i <= doc; i += (int)(intervalTimes32++ / 1024))
                 {
-                    AssertAdvanceTo(doc, i, score, w, context[leafPtr], maxDiff);
+                    AssertAdvanceTo(doc, i, score, w, leafContext, maxDiff);
                 }
 
-                lastDoc[0] = doc;
-            }
-            catch (System.IO.IOException e)
-            {
-                throw new Exception(nameof(Exception), e);
+                lastDoc = doc;
             }
         }
 
-        public override ScoreMode ScoreMode()
+        if (lastReader != null)
         {
-            return Lucene.Search.ScoreMode.COMPLETE;
-        }
-
-        protected override void DoSetNextReader(LeafReaderContext context)
-        {
-            // confirm that skipping beyond the last doc, on the
-            // previous reader, hits NO_MORE_DOCS
-            if (lastReader[0] != null)
-            {
-                AssertNoPastSegmentEnd(q, s, lastReader[0], lastDoc[0], context.Reader().GetLiveDocs());
-                leafPtr++;
-            }
-
-            lastReader[0] = context.Reader();
-            lastDoc[0] = -1;
+            AssertNoPastSegmentEnd(q, s, lastReader, lastDoc, lastReader.GetLiveDocs());
         }
     }
 
