@@ -42,11 +42,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
     private readonly FlatVectorsReader rawVectorsReader;
     private readonly Lucene104ScalarQuantizedVectorScorer vectorScorer;
     public static readonly int EXHAUSTIVE_BULK_SCORE_ORDS = 64;
-    public Lucene104ScalarQuantizedVectorsReader(SegmentReadState state, FlatVectorsReader rawVectorsReader, Lucene104ScalarQuantizedVectorScorer vectorsScorer) : this(state, rawVectorsReader, vectorsScorer, DataAccessHint.RANDOM)
-    {
-    }
-
-    public Lucene104ScalarQuantizedVectorsReader(SegmentReadState state, FlatVectorsReader rawVectorsReader, Lucene104ScalarQuantizedVectorScorer vectorsScorer, DataAccessHint accessHint)
+    public Lucene104ScalarQuantizedVectorsReader(SegmentReadState state, FlatVectorsReader rawVectorsReader, Lucene104ScalarQuantizedVectorScorer vectorsScorer)
     {
         this.vectorScorer = vectorsScorer;
         this.rawVectorsReader = rawVectorsReader;
@@ -71,8 +67,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
                     CodecUtil.CheckFooter(meta, priorE);
                 }
 
-                object[] hints = Stream<object>.Of(FileTypeHint.DATA, FileDataHint.KNN_VECTORS, accessHint).Filter(v=>Objects.NonNull(v)).ToArray();
-                quantizedVectorData = OpenDataInput(state, versionMeta, VECTOR_DATA_EXTENSION, Lucene104ScalarQuantizedVectorsFormat.VECTOR_DATA_CODEC_NAME, state.context.WithHints(hints));
+                quantizedVectorData = OpenDataInput(state, versionMeta, VECTOR_DATA_EXTENSION, Lucene104ScalarQuantizedVectorsFormat.VECTOR_DATA_CODEC_NAME, /* how these are read is up to whoever wraps this format */ state.context.Union(FileTypeHint.DATA, FileDataHint.KNN_VECTORS));
             }
         }
         catch (Exception t)

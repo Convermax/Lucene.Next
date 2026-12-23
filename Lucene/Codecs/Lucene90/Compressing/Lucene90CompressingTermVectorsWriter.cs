@@ -246,7 +246,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, Ac
             CodecUtil.WriteIndexHeader(metaStream, VECTORS_INDEX_CODEC_NAME + "Meta", VERSION_CURRENT, si.GetId(), segmentSuffix);
             if (!(CodecUtil.IndexHeaderLength(VECTORS_INDEX_CODEC_NAME + "Meta", segmentSuffix) == metaStream.GetFilePointer()))
                 throw new InvalidOperationException("CodecUtil.IndexHeaderLength(VECTORS_INDEX_CODEC_NAME+\"Meta\",segmentSuffix)==metaStream.GetFilePointer()");
-            vectorsStream = directory.CreateOutput(IndexFileNames.SegmentFileName(segment, segmentSuffix, VECTORS_EXTENSION), context);
+            vectorsStream = directory.CreateOutput(IndexFileNames.SegmentFileName(segment, segmentSuffix, VECTORS_EXTENSION), context.Union(NoReuseHint.INSTANCE));
             CodecUtil.WriteIndexHeader(vectorsStream, formatName, VERSION_CURRENT, si.GetId(), segmentSuffix);
             if (!(CodecUtil.IndexHeaderLength(formatName, segmentSuffix) == vectorsStream.GetFilePointer()))
                 throw new InvalidOperationException("CodecUtil.IndexHeaderLength(formatName,segmentSuffix)==vectorsStream.GetFilePointer()");

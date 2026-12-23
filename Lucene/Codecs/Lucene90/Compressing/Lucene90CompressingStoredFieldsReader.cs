@@ -90,7 +90,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
         try
         {
             // Open the data file
-            fieldsStream = d.OpenInput(fieldsStreamFN, context.WithHints(FileTypeHint.DATA, DataAccessHint.RANDOM));
+            fieldsStream = d.OpenInput(fieldsStreamFN, context.WithHints(FileTypeHint.DATA, DataAccessHint.RANDOM, NoReuseHint.INSTANCE));
             version = CodecUtil.CheckIndexHeader(fieldsStream, formatName, VERSION_START, VERSION_CURRENT, si.GetId(), segmentSuffix);
             if (!(CodecUtil.IndexHeaderLength(formatName, segmentSuffix) == fieldsStream.GetFilePointer()))
                 throw new InvalidOperationException("CodecUtil.IndexHeaderLength(formatName,segmentSuffix)==fieldsStream.GetFilePointer()");

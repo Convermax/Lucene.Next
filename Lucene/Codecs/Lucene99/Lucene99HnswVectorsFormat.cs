@@ -3,6 +3,7 @@ using Lucene.Codecs.Hnsw;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Util.Hnsw;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -216,7 +217,7 @@ public sealed class Lucene99HnswVectorsFormat : KnnVectorsFormat
 
     public override KnnVectorsReader FieldsReader(SegmentReadState state)
     {
-        return new Lucene99HnswVectorsReader(state, flatVectorsFormat.FieldsReader(state));
+        return new Lucene99HnswVectorsReader(state, flatVectorsFormat.FieldsReader(state.WithHints(FileTypeHint.DATA, FileDataHint.KNN_VECTORS, DataAccessHint.RANDOM)));
     }
 
     public override int GetMaxDimensions(string fieldName)

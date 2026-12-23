@@ -38,9 +38,6 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
     private readonly IndexInput vectorData;
     private readonly FieldInfos fieldInfos;
     private readonly Lucene.Store.IOContext dataContext;
-    public Lucene99FlatVectorsReader(SegmentReadState state, FlatVectorsScorer scorer) : this(state, scorer, DataAccessHint.RANDOM)
-    {
-    }
 
     /// <summary>
     /// Creates a Lucene99FlatVectorsReader.
@@ -48,13 +45,13 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
     /// <param name = "state">the segment read state</param>
     /// <param name = "scorer">the flat vectors scorer</param>
     /// <param name = "accessHint">a data access hint, or null</param>
-    public Lucene99FlatVectorsReader(SegmentReadState state, FlatVectorsScorer scorer, DataAccessHint accessHint)
+    public Lucene99FlatVectorsReader(SegmentReadState state, FlatVectorsScorer scorer)
     {
         int versionMeta = ReadMetadata(state);
         this.vectorScorer = scorer;
         this.fieldInfos = state.fieldInfos;
-        object[] hints = Stream<object>.Of(FileTypeHint.DATA, FileDataHint.KNN_VECTORS, accessHint).Filter(v=>Objects.NonNull(v)).ToArray();
-        dataContext = state.context.WithHints(hints);
+        // how these are read is up to whoever wraps this format
+        dataContext = state.context.Union(FileTypeHint.DATA, FileDataHint.KNN_VECTORS);
         try
         {
             vectorData = OpenDataInput(state, versionMeta, Lucene99FlatVectorsFormat.VECTOR_DATA_EXTENSION, Lucene99FlatVectorsFormat.VECTOR_DATA_CODEC_NAME, dataContext);

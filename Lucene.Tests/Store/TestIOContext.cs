@@ -39,15 +39,18 @@ public class TestIOContext : LuceneTestCase
             AssertEquals(context.DoContext(), newContext.DoContext());
             AssertEquals(context.MergeInfo(), newContext.MergeInfo());
             AssertEquals(context.FlushInfo(), newContext.FlushInfo());
-            if (context != newContext)
-            {
-                AssertTrue(context.MergeInfo() == null && context.FlushInfo() == null);
-                AssertEquals(Set.Of(newHint), newContext.Hints());
-            }
-            else
-            {
-                AssertTrue(context.MergeInfo() != null || context.FlushInfo() != null);
-            }
+            AssertEquals(Set.Of(newHint), newContext.Hints());
+        }
+    }
+
+    /// <summary>
+    /// Every context rejects two hints of one type, since a hint is looked up by its type.
+    /// </summary>
+    public virtual void TestRejectsRepeatedHintType()
+    {
+        foreach (var context in GetContexts())
+        {
+            ExpectThrows<ArgumentException>(typeof(ArgumentException), () => context.WithHints(DataAccessHint.RANDOM, DataAccessHint.SEQUENTIAL));
         }
     }
 

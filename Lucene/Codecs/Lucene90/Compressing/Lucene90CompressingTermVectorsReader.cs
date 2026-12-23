@@ -93,7 +93,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
         {
             // Open the data file
             string vectorsStreamFN = IndexFileNames.SegmentFileName(segment, segmentSuffix, VECTORS_EXTENSION);
-            vectorsStream = d.OpenInput(vectorsStreamFN, context.WithHints(FileTypeHint.DATA, DataAccessHint.RANDOM));
+            vectorsStream = d.OpenInput(vectorsStreamFN, context.WithHints(FileTypeHint.DATA, DataAccessHint.RANDOM, NoReuseHint.INSTANCE));
             version = CodecUtil.CheckIndexHeader(vectorsStream, formatName, VERSION_START, VERSION_CURRENT, si.GetId(), segmentSuffix);
             if (!(CodecUtil.IndexHeaderLength(formatName, segmentSuffix) == vectorsStream.GetFilePointer()))
                 throw new InvalidOperationException("CodecUtil.IndexHeaderLength(formatName,segmentSuffix)==vectorsStream.GetFilePointer()");

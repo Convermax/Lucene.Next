@@ -5,6 +5,7 @@ using Lucene.Index;
 using Lucene.Search;
 using Lucene.Util.Hnsw;
 using static Lucene.Util.Quantization.QuantizedByteVectorValues;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -148,7 +149,7 @@ public class Lucene104HnswScalarQuantizedVectorsFormat : KnnVectorsFormat
 
     public override KnnVectorsReader FieldsReader(SegmentReadState state)
     {
-        return new Lucene99HnswVectorsReader(state, flatVectorsFormat.FieldsReader(state));
+        return new Lucene99HnswVectorsReader(state, flatVectorsFormat.FieldsReader(state.WithHints(FileTypeHint.DATA, FileDataHint.KNN_VECTORS, DataAccessHint.RANDOM)));
     }
 
     public override int GetMaxDimensions(string fieldName)

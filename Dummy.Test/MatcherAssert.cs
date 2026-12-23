@@ -44,6 +44,10 @@ public class MatcherAssert
         {
             return new Matcher<IEnumerable>(v => v != null && !v.GetEnumerator().MoveNext());
         }
+        public static Matcher<IEnumerable<object>> HasItem(object item)
+        {
+            return new Matcher<IEnumerable<object>>(v => v != null && v.Contains(item));
+        }
         public static Matcher<IEnumerable> HasSize(int size)
         {
             return new Matcher<IEnumerable>(v => v != null && (v is ICollection c ? c.Count : v.Cast<object>().Count()) == size);

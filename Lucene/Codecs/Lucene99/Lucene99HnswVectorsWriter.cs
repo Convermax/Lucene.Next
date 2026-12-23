@@ -407,7 +407,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
 
         if (flatVectorsReader is QuantizedVectorsReader quantizedVectorsReader && fieldInfo.GetVectorEncoding().Equals(VectorEncoding.FLOAT32))
         {
-            return quantizedVectorsReader.GetRandomVectorScorerSupplierForMerge(fieldInfo, segmentWriteState);
+            return quantizedVectorsReader.GetRandomVectorScorerSupplierForMerge(fieldInfo, segmentWriteState.WithHints(FileTypeHint.DATA, FileDataHint.KNN_VECTORS, DataAccessHint.RANDOM));
         }
 
         return null;
@@ -440,7 +440,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
             flatVectorWriter.Finish();
             flatVectorWriter.Dispose();
             flatWriterClosed = true;
-            SegmentReadState readState = new SegmentReadState(segmentWriteState.directory, segmentWriteState.segmentInfo, segmentWriteState.fieldInfos, segmentWriteState.context, segmentWriteState.segmentSuffix);
+            SegmentReadState readState = new SegmentReadState(segmentWriteState.directory, segmentWriteState.segmentInfo, segmentWriteState.fieldInfos, segmentWriteState.context.Union(FileTypeHint.DATA, FileDataHint.KNN_VECTORS, DataAccessHint.RANDOM), segmentWriteState.segmentSuffix);
             flatVectorsReader = flatVectorsFormat.FieldsReader(readState);
         }
     }

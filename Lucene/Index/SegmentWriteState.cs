@@ -105,6 +105,22 @@ public class SegmentWriteState
     }
 
     /// <summary>
+    /// Create a shallow copy of {@link SegmentWriteState} with a new {@link IOContext}.
+    /// </summary>
+    public SegmentWriteState(SegmentWriteState state, Lucene.Store.IOContext context)
+    {
+        infoStream = state.infoStream;
+        directory = state.directory;
+        segmentInfo = state.segmentInfo;
+        fieldInfos = state.fieldInfos;
+        this.context = context;
+        segmentSuffix = state.segmentSuffix;
+        segUpdates = state.segUpdates;
+        delCountOnFlush = state.delCountOnFlush;
+        liveDocs = state.liveDocs;
+    }
+
+    /// <summary>
     /// Create a shallow copy of {@link SegmentWriteState} with a new segment suffix.
     /// </summary>
     public SegmentWriteState(SegmentWriteState state, string segmentSuffix)
@@ -146,5 +162,13 @@ public class SegmentWriteState
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// Returns a copy of this state whose context carries the given hints in place of its own.
+    /// </summary>
+    public virtual SegmentWriteState WithHints(params object[] hints)
+    {
+        return new SegmentWriteState(this, context.WithHints(hints));
     }
 }

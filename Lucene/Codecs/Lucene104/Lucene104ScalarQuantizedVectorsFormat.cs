@@ -87,7 +87,7 @@ public class Lucene104ScalarQuantizedVectorsFormat : FlatVectorsFormat
 
     public override FlatVectorsReader FieldsReader(SegmentReadState state)
     {
-        return new Lucene104ScalarQuantizedVectorsReader(state, rawVectorFormat.FieldsReader(state), scorer);
+        return new Lucene104ScalarQuantizedVectorsReader(state, rawVectorFormat.FieldsReader(RescoreOnly(state)), scorer);
     }
 
     public override int GetMaxDimensions(string fieldName)
@@ -98,5 +98,13 @@ public class Lucene104ScalarQuantizedVectorsFormat : FlatVectorsFormat
     public override string ToString()
     {
         return "Lucene104ScalarQuantizedVectorsFormat(name=" + NAME + ", encoding=" + encoding + ", flatVectorScorer=" + scorer + ", rawVectorFormat=" + rawVectorFormat + ")";
+    }
+
+    /// <summary>
+    /// The raw vectors are only read back to rescore.
+    /// </summary>
+    private static SegmentReadState RescoreOnly(SegmentReadState state)
+    {
+        return new SegmentReadState(state, state.context.Union(NoReuseHint.INSTANCE));
     }
 }

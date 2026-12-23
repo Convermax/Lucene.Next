@@ -68,17 +68,25 @@ public interface IOContext
     /// </summary>
     static Lucene.Store.IOContext Merge(MergeInfo mergeInfo)
     {
+        return Merge(mergeInfo, Collections.EmptySet<object>());
+    }
+
+    private static IOContext Merge(MergeInfo mergeInfo, ISet<object> hints)
+    {
         Objects.RequireNonNull(mergeInfo);
-        return new AnonymousLuceneStoreIOContext(mergeInfo);
+        ISet<object> copy = DefaultIOContext.CheckOneHintPerType(hints);
+        return new AnonymousLuceneStoreIOContext(mergeInfo, copy);
     }
 
     class AnonymousLuceneStoreIOContext : IOContext
     {
         private MergeInfo mergeInfo;
+        private ISet<object> copy;
 
-        public AnonymousLuceneStoreIOContext(MergeInfo mergeInfo)
+        public AnonymousLuceneStoreIOContext(MergeInfo mergeInfo, ISet<object> copy)
         {
             this.mergeInfo = mergeInfo;
+            this.copy = copy;
         }
 
         public Context DoContext()
@@ -98,12 +106,12 @@ public interface IOContext
 
         public ISet<object> Hints()
         {
-            return Collections.EmptySet<object>();
+            return copy;
         }
 
         public IOContext WithHints(params object[] hints)
         {
-            return this;
+            return Merge(mergeInfo, Set.Of(hints));
         }
 
     }
@@ -113,17 +121,25 @@ public interface IOContext
     /// </summary>
     static Lucene.Store.IOContext Flush(FlushInfo flushInfo)
     {
+        return Flush(flushInfo, Collections.EmptySet<object>());
+    }
+
+    private static IOContext Flush(FlushInfo flushInfo, ISet<object> hints)
+    {
         Objects.RequireNonNull(flushInfo);
-        return new AnonymousLuceneStoreIOContext1(flushInfo);
+        ISet<object> copy = DefaultIOContext.CheckOneHintPerType(hints);
+        return new AnonymousLuceneStoreIOContext1(flushInfo, copy);
     }
 
     class AnonymousLuceneStoreIOContext1 : IOContext
     {
         private FlushInfo flushInfo;
+        private ISet<object> copy;
 
-        public AnonymousLuceneStoreIOContext1(FlushInfo flushInfo)
+        public AnonymousLuceneStoreIOContext1(FlushInfo flushInfo, ISet<object> copy)
         {
             this.flushInfo = flushInfo;
+            this.copy = copy;
         }
 
         public Context DoContext()
@@ -143,12 +159,12 @@ public interface IOContext
 
         public ISet<object> Hints()
         {
-            return Collections.EmptySet<object>();
+            return copy;
         }
 
         public IOContext WithHints(params object[] hints)
         {
-            return this;
+            return Flush(flushInfo, Set.Of(hints));
         }
 
     }
@@ -173,14 +189,12 @@ public interface IOContext
     /// Finds all hints of type {@code cls}
     /// </summary>
     Stream<T> Hints<T>(Type cls)
-        where T : FileOpenHint
     {
         return Hints().Stream().Filter(cls.IsInstance).Map(cls.Cast<T>);
     }
 
     /// <summary>
-    /// Returns an IOContext with the given hints, if it makes sense to do so for this specific
-    /// context. Otherwise, returns this context.
+    /// Returns an IOContext with the given hints.
     /// 
     /// <p>The returned context has the same {@link #context()}, {@link #mergeInfo()}, and {@link
     /// #flushInfo()} as this context.
@@ -188,4 +202,16 @@ public interface IOContext
     /// <p>This instance is immutable and unaffected by this method call.
     /// </summary>
     Lucene.Store.IOContext WithHints(params object[] hints);
+
+    /// <summary>
+    /// Returns an IOContext with the given hints added to the ones it already has. A hint it already
+    /// has is added once.
+    /// </summary>
+    /// <exception cref = "IllegalArgumentException">if that would give it two different hints of the same type</exception>
+    IOContext Union(params object[] hints)
+    {
+        HashSet<object> merged = new HashSet<object>(Hints());
+        merged.UnionWith(hints);
+        return WithHints(merged.ToArray());
+    }
 }

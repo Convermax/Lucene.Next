@@ -27,9 +27,16 @@ record DefaultIOContext: Lucene.Store.IOContext
 
     public DefaultIOContext(HashSet<object> hints)
     {
-        this.hints = Set.CopyOf(Objects.RequireNonNull(hints));
-        // there should only be one hint of each type in the IOContext
-        Dictionary<Type, IList<object>> hintClasses = hints.Stream().Collect(Collectors.GroupingBy<object>(v=>v.GetType()));
+        this.hints = CheckOneHintPerType(hints);
+    }
+
+    /// <summary>
+    /// Returns an immutable copy of {@code hints}, rejecting any type given more than once.
+    /// </summary>
+    internal static ISet<object> CheckOneHintPerType(ISet<object> hints)
+    {
+        ISet<object> copy = Set.CopyOf(Objects.RequireNonNull(hints));
+        Dictionary<Type, IList<object>> hintClasses = copy.Stream().Collect(Collectors.GroupingBy<object>(v=>v.GetType()));
         foreach (var hintType in hintClasses.EntrySet())
         {
             if (hintType.GetValue().Count > 1)
@@ -37,6 +44,8 @@ record DefaultIOContext: Lucene.Store.IOContext
                 throw new ArgumentException("Multiple hints of type " + hintType + " specified");
             }
         }
+
+        return copy;
     }
 
     public DefaultIOContext(params object[] hints) : this(new HashSet<object>(hints))

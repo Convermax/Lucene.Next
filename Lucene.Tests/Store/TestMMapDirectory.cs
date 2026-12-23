@@ -147,6 +147,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
         hints.AddAll(Enum.GetValues<FileTypeHint>().Cast<object>());
         hints.AddAll(Enum.GetValues<PreloadHint>().Cast<object>());
         hints.AddAll(Enum.GetValues<ReadOnceHint>().Cast<object>());
+        hints.AddAll(Enum.GetValues<NoReuseHint>().Cast<object>());
         foreach (var hint in hints)
         {
             var context = new DefaultIOContext(hint);

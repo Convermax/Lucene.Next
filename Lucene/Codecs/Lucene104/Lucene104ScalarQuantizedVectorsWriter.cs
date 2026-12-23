@@ -301,6 +301,15 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
     }
 
     /// <summary>
+    /// The quantized query vectors staged for the merge scorer. A graph build reads them by ordinal as
+    /// it walks, so they are read at random.
+    /// </summary>
+    private IOContext QueryDataContext()
+    {
+        return segmentWriteState.context.WithHints(FileTypeHint.DATA, FileDataHint.KNN_VECTORS, DataAccessHint.RANDOM);
+    }
+
+    /// <summary>
     /// Writes merged index-side and query-side records in one pass. Index-side records go to the
     /// quantized vector data file, while query-side records go to a temporary file owned by the
     /// returned handle.
@@ -329,7 +338,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         string queryDataName = null;
         try
         {
-            using (Lucene.Store.IndexOutput queryData = segmentWriteState.directory.CreateTempOutput(segmentWriteState.segmentInfo.name, "queries", segmentWriteState.context))
+            using (Lucene.Store.IndexOutput queryData = segmentWriteState.directory.CreateTempOutput(segmentWriteState.segmentInfo.name, "queries", QueryDataContext()))
             {
                 queryDataName = queryData.GetName();
                 KnnVectorValues.DocIndexIterator iterator = vectorValues.GetEnumerator();
@@ -357,7 +366,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
             throw;
         }
 
-        return new PreparedQueryData(segmentWriteState.directory, segmentWriteState.context, fieldInfo, vectorScorer, queryDataName);
+        return new PreparedQueryData(segmentWriteState.directory, QueryDataContext(), fieldInfo, vectorScorer, queryDataName);
     }
 
     /// <summary>

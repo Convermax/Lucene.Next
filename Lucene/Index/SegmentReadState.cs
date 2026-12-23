@@ -69,6 +69,18 @@ public class SegmentReadState
     }
 
     /// <summary>
+    /// Create a {@code SegmentReadState} with a new {@link IOContext}.
+    /// </summary>
+    public SegmentReadState(SegmentReadState other, Lucene.Store.IOContext context)
+    {
+        this.directory = other.directory;
+        this.segmentInfo = other.segmentInfo;
+        this.fieldInfos = other.fieldInfos;
+        this.context = context;
+        this.segmentSuffix = other.segmentSuffix;
+    }
+
+    /// <summary>
     /// Create a {@code SegmentReadState}.
     /// </summary>
     public SegmentReadState(SegmentReadState other, string newSegmentSuffix)
@@ -78,5 +90,13 @@ public class SegmentReadState
         this.fieldInfos = other.fieldInfos;
         this.context = other.context;
         this.segmentSuffix = newSegmentSuffix;
+    }
+
+    /// <summary>
+    /// Returns a copy of this state whose context carries the given hints in place of its own.
+    /// </summary>
+    public virtual SegmentReadState WithHints(params object[] hints)
+    {
+        return new SegmentReadState(this, context.WithHints(hints));
     }
 }
