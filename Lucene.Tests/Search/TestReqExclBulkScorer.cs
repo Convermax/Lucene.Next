@@ -36,7 +36,7 @@ public class TestReqExclBulkScorer : LuceneTestCase
 
     public virtual void TestRandomTwoPhase()
     {
-        int iters = AtLeast(10);
+        int iters = AtLeast(20);
         for (int iter = 0; iter < iters; ++iter)
         {
             DoTestRandom(true);
@@ -68,11 +68,12 @@ public class TestReqExclBulkScorer : LuceneTestCase
         ReqExclBulkScorer reqExcl;
         if (twoPhase)
         {
-            reqExcl = new ReqExclBulkScorer(reqBulkScorer, new RandomTwoPhaseView(Random(), excl.GetEnumerator()));
+            float matchCost = Random().NextBoolean() ? 0F : 1_000_000F;
+            reqExcl = new ReqExclBulkScorer(reqBulkScorer, new AnonymousRandomTwoPhaseView(matchCost, excl), maxDoc);
         }
         else
         {
-            reqExcl = new ReqExclBulkScorer(reqBulkScorer, excl.GetEnumerator());
+            reqExcl = new ReqExclBulkScorer(reqBulkScorer, excl.GetEnumerator(), maxDoc);
         }
 
         FixedBitSet actualMatches = new FixedBitSet(maxDoc);
@@ -149,6 +150,14 @@ public class TestReqExclBulkScorer : LuceneTestCase
         {
             this.req = req;
             iterator = req.GetEnumerator();
+        }
+    }
+
+    private sealed class AnonymousRandomTwoPhaseView(float matchCost, DocIdSet excl) : RandomTwoPhaseView(Random(), excl.GetEnumerator())
+    {
+        public override float MatchCost()
+        {
+            return matchCost;
         }
     }
 
@@ -237,7 +246,7 @@ public class TestReqExclBulkScorer : LuceneTestCase
         Bits acceptDocs = hasDelete ? accepted.AsReadOnlyBits() : null;
 
         BitSetIterator exclusion = new BitSetIterator(excluded, excluded.Cardinality());
-        ReqExclBulkScorer scorer = new ReqExclBulkScorer(new ConstantScoreBulkScorer(0F, ScoreMode.COMPLETE_NO_SCORES, new BitSetIterator(required, required.Cardinality())), exclusion);
+        ReqExclBulkScorer scorer = new ReqExclBulkScorer(new ConstantScoreBulkScorer(0F, ScoreMode.COMPLETE_NO_SCORES, new BitSetIterator(required, required.Cardinality())), exclusion, maxDoc);
         FixedBitSet actual = new FixedBitSet(maxDoc);
         AssertEquals(DocIdSetIterator.NO_MORE_DOCS, scorer.Score(new AnonymousLeafCollector2(actual), acceptDocs, 0, maxDoc));
 
@@ -282,7 +291,7 @@ public class TestReqExclBulkScorer : LuceneTestCase
         }
 
         BitSetIterator exclusion = new BitSetIterator(excluded, excluded.Cardinality());
-        ReqExclBulkScorer scorer = new ReqExclBulkScorer(new ConstantScoreBulkScorer(0F, ScoreMode.COMPLETE_NO_SCORES, DocIdSetIterator.All(maxDoc)), exclusion);
+        ReqExclBulkScorer scorer = new ReqExclBulkScorer(new ConstantScoreBulkScorer(0F, ScoreMode.COMPLETE_NO_SCORES, DocIdSetIterator.All(maxDoc)), exclusion, maxDoc);
         FixedBitSet collected = new FixedBitSet(maxDoc);
         AssertEquals(DocIdSetIterator.NO_MORE_DOCS, scorer.Score(new AnonymousLeafCollector3(collected), accepted != null ? accepted.AsReadOnlyBits() : null, 0, maxDoc));
 
@@ -332,5 +341,20 @@ public class TestReqExclBulkScorer : LuceneTestCase
         target.Set(0, target.Length());
         windowBits.ApplyMask(target, 108);
         AssertEquals(0, target.Cardinality());
+    }
+
+    public virtual void TestShouldUseWindow()
+    {
+        int maxDoc = 1_000_000;
+        // Dense required clause with dense exclusion uses bitset only if refinement is cheap
+        AssertTrue(ReqExclBulkScorer.ShouldUseWindow(maxDoc / 2, maxDoc / 2, 0F, maxDoc));
+        AssertFalse(ReqExclBulkScorer.ShouldUseWindow(maxDoc / 2, maxDoc / 2, float.MaxValue, maxDoc));
+
+        // Sparse required clause with dense, expensive exclusion should leapfrog
+        AssertFalse(ReqExclBulkScorer.ShouldUseWindow(1000, maxDoc / 2, 10F, maxDoc));
+
+        // Empty required never evaluates exclusions
+        AssertFalse(ReqExclBulkScorer.ShouldUseWindow(0, 1, 0F, maxDoc));
+        AssertFalse(ReqExclBulkScorer.ShouldUseWindow(1, 0, 0F, maxDoc));
     }
 }

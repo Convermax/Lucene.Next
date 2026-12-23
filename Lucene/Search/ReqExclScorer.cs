@@ -108,7 +108,7 @@ internal class ReqExclScorer : Scorer
     /// wrong, especially given that the cost of this method usually depends on how far you want to
     /// advance, but it's probably better than nothing.
     /// </summary>
-    private static readonly int ADVANCE_COST = 10;
+    internal static readonly int ADVANCE_COST = 10;
     private static float MatchCost(DocIdSetIterator reqApproximation, TwoPhaseIterator reqTwoPhaseIterator, DocIdSetIterator exclApproximation, TwoPhaseIterator exclTwoPhaseIterator)
     {
         // we perform 2 comparisons to advance exclApproximation

@@ -775,6 +775,160 @@ public class TestBooleanScorer : LuceneTestCase
         dir.Dispose();
     }
 
+    /// <summary>
+    /// Prohibited phrases are expensive to verify, so Scorer should avoid eager evaluation
+    /// </summary>
+    public virtual void TestProhibitedPhraseStrategy()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
+        for (int i = 0; i < 200; i++)
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            if (i == 1)
+            {
+                doc.Add(new StringField("tag", "rare", Field.Store.NO));
+            }
+
+            string text = i % 100 == 0 ? "quick brown fox" : "fox quick brown";
+            doc.Add(new TextField("text", text, Field.Store.NO));
+            w.AddDocument(doc);
+        }
+
+        w.ForceMerge(1);
+        IndexReader reader = w.GetReader();
+        w.Dispose();
+        IndexSearcher searcher = new IndexSearcher(reader);
+        searcher.SetQueryCache(null);
+        LeafReaderContext ctx = reader.Leaves().GetFirst();
+
+        CountingTwoPhaseQuery prohibited = new CountingTwoPhaseQuery(new PhraseQuery("text", "quick", "brown", "fox"));
+        Query query = new BooleanQuery.Builder().Add(new TermQuery(new Term("tag", "rare")), BooleanClause.Occur.FILTER).Add(prohibited, BooleanClause.Occur.MUST_NOT).Build();
+        Weight weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.COMPLETE, 1);
+        BulkScorer scorer = ((BooleanScorerSupplier)weight.ScorerSupplier(ctx)).BooleanScorer();
+        AssertThat(scorer, InstanceOf(typeof(ReqExclBulkScorer)));
+        var collector = new AnonymousLeafCollector8();
+        scorer.Score(collector, null, 0, DocIdSetIterator.NO_MORE_DOCS);
+
+        AssertEquals(1, collector.count);
+        AssertEquals(0, prohibited.intoBitSetCalls);
+        AssertThat(prohibited.matchesCalls, GreaterThan(0));
+
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    private sealed class AnonymousLeafCollector8() : LeafCollector
+    {
+        internal int count;
+
+        public void SetScorer(Scorable scorer)
+        {
+        }
+
+        public void Collect(int doc)
+        {
+            ++count;
+        }
+    }
+
+    /// <summary>
+    /// Wraps a query which exposes a {@link TwoPhaseIterator} and instruments how that iterator is
+    /// consumed.
+    /// </summary>
+    private class CountingTwoPhaseQuery : Query
+    {
+        private readonly Query @delegate;
+        internal int matchesCalls;
+        internal int intoBitSetCalls;
+
+        internal CountingTwoPhaseQuery(Query @delegate)
+        {
+            this.@delegate = @delegate;
+        }
+
+        public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
+        {
+            Weight inner = @delegate.CreateWeight(searcher, scoreMode, boost);
+            return new AnonymousFilterWeight(this, inner, scoreMode);
+        }
+
+        private sealed class AnonymousFilterWeight(CountingTwoPhaseQuery pclass, Weight inner, ScoreMode scoreMode) : FilterWeight(pclass, inner)
+        {
+            public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+            {
+                ScorerSupplier innerSS = inner.ScorerSupplier(context);
+                if (innerSS == null)
+                {
+                    return null;
+                }
+
+                return new AnonymousScorerSupplier1(innerSS, pclass, scoreMode);
+            }
+
+            private sealed class AnonymousScorerSupplier1(ScorerSupplier innerSS, CountingTwoPhaseQuery pclass, ScoreMode scoreMode) : ScorerSupplier
+            {
+                public override Scorer Get(long leadCost)
+                {
+                    TwoPhaseIterator innerTwoPhase = innerSS.Get(leadCost).TwoPhaseIterator();
+                    AssertNotNull("expected a two-phase scorer", innerTwoPhase);
+                    TwoPhaseIterator counting = new AnonymousTwoPhaseIterator1(pclass, innerTwoPhase);
+                    return new ConstantScoreScorer(0F, scoreMode, counting);
+                }
+
+                private sealed class AnonymousTwoPhaseIterator1(CountingTwoPhaseQuery pclass, TwoPhaseIterator innerTwoPhase) : TwoPhaseIterator(innerTwoPhase.Approximation())
+                {
+                    public override bool Matches()
+                    {
+                        ++pclass.matchesCalls;
+                        return innerTwoPhase.Matches();
+                    }
+
+                    public override float MatchCost()
+                    {
+                        return innerTwoPhase.MatchCost();
+                    }
+
+                    public override int DocIDRunEnd()
+                    {
+                        return innerTwoPhase.DocIDRunEnd();
+                    }
+
+                    public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
+                    {
+                        ++pclass.intoBitSetCalls;
+                        innerTwoPhase.IntoBitSet(upTo, bitSet, offset);
+                    }
+                }
+
+                public override long Cost()
+                {
+                    return innerSS.Cost();
+                }
+            }
+        }
+
+        public override void Visit(QueryVisitor visitor)
+        {
+            @delegate.Visit(visitor);
+        }
+
+        public override string ToString(string field)
+        {
+            return "CountingTwoPhase(" + @delegate.ToString(field) + ")";
+        }
+
+        public override bool Equals(Query obj)
+        {
+            return this == obj;
+        }
+
+        public override int GetHashCode()
+        {
+            return DummySystem.IdentityHashCode(this);
+        }
+    }
+
     public virtual void TestSparseClauseOptimization()
     {
         // When some windows have only one scorer that can match, the scorer will

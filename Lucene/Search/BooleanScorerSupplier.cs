@@ -269,7 +269,7 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
         {
             long positiveScorerCost = positiveScorer.Cost();
             Scorer prohibitedScorer = prohibited.Count == 1 ? prohibited[0] : new DisjunctionSumScorer(prohibited, ScoreMode.COMPLETE_NO_SCORES, positiveScorerCost);
-            return new ReqExclBulkScorer(positiveScorer, prohibitedScorer);
+            return new ReqExclBulkScorer(positiveScorer, prohibitedScorer, maxDoc);
         }
     }
 
