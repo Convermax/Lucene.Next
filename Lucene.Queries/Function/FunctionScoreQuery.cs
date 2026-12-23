@@ -240,9 +240,23 @@ public sealed class FunctionScoreQuery : Query
                 return 0;
             }
 
+            public override int AdvanceShallow(int target)
+            {
+                int innerShallow = @in.AdvanceShallow(target);
+                int scoreShallow = scores.AdvanceShallow(target);
+                return Math.Min(innerShallow, scoreShallow);
+            }
+
             public override float GetMaxScore(int upTo)
             {
-                return float.PositiveInfinity;
+                float innerMaxScore = @in.GetMaxScore(upTo);
+                float valueMaxScore = scores.GetMaxScore(upTo);
+                if (Float.IsInfinite(valueMaxScore))
+                {
+                    return float.PositiveInfinity;
+                }
+
+                return innerMaxScore * valueMaxScore * pclass.boost;
             }
 
             private readonly Lucene.Search.Scorer @in;

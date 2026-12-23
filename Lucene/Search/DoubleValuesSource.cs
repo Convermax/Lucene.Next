@@ -27,6 +27,17 @@ namespace Lucene.Search;
 public abstract class DoubleValuesSource /* : SegmentCacheable*/
 {
     /// <summary>
+    /// Monotonicity direction of a decoder function
+    /// </summary>
+    public enum Monotonicity
+    {
+        /// <summary>
+        /// Increasing function
+        /// </summary>
+        INCREASING, /** Decreasing function */ DECREASING, /** Non-monotonic or unknown direction function */ NONE
+    }
+
+    /// <summary>
     /// Returns a {@link DoubleValues} instance for the passed-in LeafReaderContext and scores
     /// 
     /// <p>If scores are not needed to calculate the values (ie {@link #needsScores() returns false},
@@ -285,13 +296,25 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
     }
 
     /// <summary>
-    /// Creates a DoubleValuesSource that wraps a generic NumericDocValues field
+    /// Creates a DoubleValuesSource that wraps a generic NumericDocValues field. Assumes no monotonic
+    /// direction by default (Monotonicity.NONE).
     /// </summary>
     /// <param name = "field">the field to wrap, must have NumericDocValues</param>
     /// <param name = "decoder">a function to convert the long-valued doc values to doubles</param>
     public static DoubleValuesSource FromField(string field, Func<long, double> decoder)
     {
-        return new FieldValuesSource(field, decoder);
+        return FromField(field, decoder, Monotonicity.NONE);
+    }
+
+    /// <summary>
+    /// Creates a DoubleValuesSource that wraps a generic NumericDocValues field
+    /// </summary>
+    /// <param name = "field">the field to wrap, must have NumericDocValues</param>
+    /// <param name = "decoder">a function to convert the long-valued doc values to doubles</param>
+    /// <param name = "monotonicity">the monotonicity direction of the decoder function</param>
+    public static DoubleValuesSource FromField(string field, Func<long, double> decoder, Monotonicity monotonicity)
+    {
+        return new FieldValuesSource(field, decoder, monotonicity);
     }
 
     /// <summary>
@@ -299,7 +322,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
     /// </summary>
     public static DoubleValuesSource FromDoubleField(string field)
     {
-        return FromField(field, BitConversion.Int64BitsToDouble);
+        return FromField(field, BitConversion.Int64BitsToDouble, Monotonicity.INCREASING);
     }
 
     /// <summary>
@@ -307,7 +330,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
     /// </summary>
     public static DoubleValuesSource FromFloatField(string field)
     {
-        return FromField(field, ((v) => (double)(FloatUtils.IntBitsToFloat((int)(v)))));
+        return FromField(field, ((v) => (double)(FloatUtils.IntBitsToFloat((int)(v)))), Monotonicity.INCREASING);
     }
 
     /// <summary>
@@ -315,7 +338,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
     /// </summary>
     public static DoubleValuesSource FromLongField(string field)
     {
-        return FromField(field, ((v) => (double)(v)));
+        return FromField(field, ((v) => (double)(v)), Monotonicity.INCREASING);
     }
 
     /// <summary>
@@ -504,10 +527,13 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
     {
         internal readonly string field;
         internal readonly Func<long, double> decoder;
-        internal FieldValuesSource(string field, Func<long, double> decoder)
+        internal readonly Monotonicity monotonicity;
+
+        internal FieldValuesSource(string field, Func<long, double> decoder, Monotonicity monotonicity)
         {
             this.field = field;
             this.decoder = decoder;
+            this.monotonicity = Objects.RequireNonNull(monotonicity);
         }
 
         public override bool Equals(object o)
@@ -517,7 +543,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
             if (o == null || GetType() != o.GetType())
                 return false;
             FieldValuesSource that = (FieldValuesSource)(o);
-            return Objects.Equals(field, that.field) && Objects.Equals(decoder, that.decoder);
+            return Objects.Equals(field, that.field) && Objects.Equals(decoder, that.decoder) && monotonicity == that.monotonicity;
         }
 
         public override string ToString()
@@ -527,13 +553,14 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
 
         public override int GetHashCode()
         {
-            return Objects.Hash(field?.GetHashCode() ?? 0, decoder?.GetHashCode() ?? 0);
+            return Objects.Hash(field?.GetHashCode() ?? 0, decoder?.GetHashCode() ?? 0, monotonicity);
         }
 
         public override DoubleValues GetValues(LeafReaderContext ctx, DoubleValues scores)
         {
             NumericDocValues values = DocValues.GetNumeric(ctx.Reader(), field);
-            return new AnonymousDoubleValues2(this, values);
+            DocValuesSkipper skipper = ctx.Reader().GetDocValuesSkipper(field);
+            return new AnonymousDoubleValues2(this, values, skipper);
         }
 
         private sealed class AnonymousDoubleValues2 : DoubleValues
@@ -548,12 +575,53 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
                 return values.AdvanceExact(target);
             }
 
+            public override int AdvanceShallow(int target)
+            {
+                if (skipper != null)
+                {
+                    skipper.Advance(target);
+                    return skipper.MaxDocID(0);
+                }
+
+                return DocIdSetIterator.NO_MORE_DOCS;
+            }
+
+            public override float GetMaxScore(int upTo)
+            {
+                if (skipper != null && this.pclass.monotonicity != Monotonicity.NONE)
+                {
+                    if (skipper.MinDocID(0) <= upTo)
+                    {
+                        long rawBound = (this.pclass.monotonicity == Monotonicity.INCREASING) ? skipper.MaxValue(0) : skipper.MinValue(0);
+                        return (float)this.pclass.decoder(rawBound);
+                    }
+                }
+
+                return float.PositiveInfinity;
+            }
+
+            public override float GetMinScore(int upTo)
+            {
+                if (skipper != null && this.pclass.monotonicity != Monotonicity.NONE)
+                {
+                    if (skipper.MinDocID(0) <= upTo)
+                    {
+                        long rawBound = (this.pclass.monotonicity == Monotonicity.INCREASING) ? skipper.MinValue(0) : skipper.MaxValue(0);
+                        return (float)this.pclass.decoder(rawBound);
+                    }
+                }
+
+                return float.NegativeInfinity;
+            }
+
             private readonly FieldValuesSource pclass;
             private readonly NumericDocValues values;
-            public AnonymousDoubleValues2(FieldValuesSource pclass, NumericDocValues values)
+            private readonly DocValuesSkipper skipper;
+            public AnonymousDoubleValues2(FieldValuesSource pclass, NumericDocValues values, DocValuesSkipper skipper)
             {
                 this.pclass = pclass;
                 this.values = values;
+                this.skipper = skipper;
             }
         }
 

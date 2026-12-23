@@ -31,6 +31,34 @@ public abstract class DoubleValues
     /// </summary>
     /// <returns>true if there is a value for this document</returns>
     public abstract bool AdvanceExact(int doc);
+
+    /// <summary>
+    /// Advance this instance to the given target document id to compute block-level upper bounds.
+    /// Default implementation returns {@link DocIdSetIterator#NO_MORE_DOCS}.
+    /// </summary>
+    public virtual int AdvanceShallow(int target)
+    {
+        return DocIdSetIterator.NO_MORE_DOCS;
+    }
+
+    /// <summary>
+    /// Return the maximum score that documents between the current position and {@code upTo} can
+    /// produce. Default implementation returns {@link Float#POSITIVE_INFINITY}.
+    /// </summary>
+    public virtual float GetMaxScore(int upTo)
+    {
+        return float.PositiveInfinity;
+    }
+
+    /// <summary>
+    /// Return the minimum score that documents between the current position and {@code upTo} can
+    /// produce. Default implementation returns {@link Float#NEGATIVE_INFINITY}.
+    /// </summary>
+    public virtual float GetMinScore(int upTo)
+    {
+        return float.NegativeInfinity;
+    }
+
     /// <summary>
     /// Wrap a DoubleValues instance, returning a default if the wrapped instance has no value
     /// </summary>
@@ -59,6 +87,16 @@ public abstract class DoubleValues
         {
             this.@in = @in;
             this.missingValue = missingValue;
+        }
+
+        public override int AdvanceShallow(int target)
+        {
+            return @in.AdvanceShallow(target);
+        }
+
+        public override float GetMaxScore(int upTo)
+        {
+            return @in.GetMaxScore(upTo);
         }
     }
 

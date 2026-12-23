@@ -304,4 +304,374 @@ public class TestFunctionScoreQuery : FunctionTestSetup
 
         AssertEquals(searchCount, weightCount);
     }
+
+    public virtual void TestMaxScoreDelegationWithDocValuesSkipper()
+    {
+        using (Lucene.Store.Directory dir = NewDirectory())
+        {
+            Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig();
+            using (Lucene.Index.IndexWriter indexWriter = new Lucene.Index.IndexWriter(dir, conf))
+            {
+                for (int i = 1; i <= 500; i++)
+                {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    doc.Add(new TextField(TEXT_FIELD, "test doc", Field.Store.NO));
+                    doc.Add(new NumericDocValuesField("val", i * 10));
+                    indexWriter.AddDocument(doc);
+                }
+
+                indexWriter.Commit();
+            }
+
+            using (DirectoryReader reader = DirectoryReader.Open(dir))
+            {
+                IndexSearcher searcher = new IndexSearcher(reader);
+                DoubleValuesSource valueSource = DoubleValuesSource.FromLongField("val");
+                Query q = new FunctionScoreQuery(new TermQuery(new Lucene.Index.Term(TEXT_FIELD, "test")), valueSource);
+
+                Weight weight = searcher.CreateWeight(q, ScoreMode.TOP_SCORES, 1F);
+                LeafReaderContext ctx = reader.Leaves()[0];
+                var scorerSupplier = weight.ScorerSupplier(ctx);
+                AssertNotNull(scorerSupplier);
+                var scorer = scorerSupplier.Get(long.MaxValue);
+                AssertNotNull(scorer);
+
+                int maxDoc = ctx.Reader().MaxDoc();
+                int shallowEnd = scorer.AdvanceShallow(0);
+                AssertTrue(shallowEnd >= 0);
+
+                float maxScore = scorer.GetMaxScore(maxDoc);
+                if (ctx.Reader().GetDocValuesSkipper("val") != null)
+                {
+                    AssertFalse(Float.IsInfinite(maxScore));
+                    AssertTrue(maxScore >= 5000F);
+                }
+                else
+                {
+                    AssertTrue(Float.IsInfinite(maxScore));
+                }
+            }
+        }
+    }
+
+    public virtual void TestMaxScorePruningTopDocs()
+    {
+        using (Lucene.Store.Directory dir = NewDirectory())
+        {
+            Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig();
+            using (Lucene.Index.IndexWriter indexWriter = new Lucene.Index.IndexWriter(dir, conf))
+            {
+                for (int i = 1; i <= 200; i++)
+                {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    doc.Add(new TextField(TEXT_FIELD, "prune search", Field.Store.NO));
+                    doc.Add(new NumericDocValuesField("score_val", i));
+                    indexWriter.AddDocument(doc);
+                }
+
+                indexWriter.Commit();
+            }
+
+            using (DirectoryReader reader = DirectoryReader.Open(dir))
+            {
+                IndexSearcher searcher = new IndexSearcher(reader);
+                Query baseQuery = new TermQuery(new Lucene.Index.Term(TEXT_FIELD, "prune"));
+                DoubleValuesSource valSource = DoubleValuesSource.FromLongField("score_val");
+                Query scriptQuery = new FunctionScoreQuery(baseQuery, valSource);
+
+                TopDocs topDocs = searcher.Search(scriptQuery, 5);
+                AssertEquals(5, topDocs.scoreDocs.Length);
+                // Highest numeric values (200, 199, 198, 197, 196) must be returned
+                AssertTrue(topDocs.scoreDocs[0].score >= 196F);
+            }
+        }
+    }
+
+    public virtual void TestMaxScoreMonotonicDecreasingFunction()
+    {
+        using (Lucene.Store.Directory dir = NewDirectory())
+        {
+            Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig();
+            using (Lucene.Index.IndexWriter indexWriter = new Lucene.Index.IndexWriter(dir, conf))
+            {
+                for (int i = 1; i <= 100; i++)
+                {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    doc.Add(new TextField(TEXT_FIELD, "decreasing", Field.Store.NO));
+                    doc.Add(new NumericDocValuesField("val", i * 10)); // 10..1000
+                    indexWriter.AddDocument(doc);
+                }
+
+                indexWriter.Commit();
+            }
+
+            using (DirectoryReader reader = DirectoryReader.Open(dir))
+            {
+                IndexSearcher searcher = new IndexSearcher(reader);
+                Query baseQuery = new TermQuery(new Lucene.Index.Term(TEXT_FIELD, "decreasing"));
+                // Monotonically decreasing function: f(x) = 10000.0 / x (Monotonicity.DECREASING)
+                DoubleValuesSource valSource = DoubleValuesSource.FromField("val", (v) => 10000.0 / v, DoubleValuesSource.Monotonicity.DECREASING);
+                Query scriptQuery = new FunctionScoreQuery(baseQuery, valSource);
+
+                LeafReaderContext ctx = reader.Leaves()[0];
+                Weight weight = scriptQuery.CreateWeight(searcher, ScoreMode.TOP_SCORES, 1F);
+                ScorerSupplier supplier = weight.ScorerSupplier(ctx);
+                AssertNotNull(supplier);
+                Scorer scorer = supplier.Get(long.MaxValue);
+
+                int maxDoc = ctx.Reader().MaxDoc();
+                scorer.AdvanceShallow(0);
+                float maxScore = scorer.GetMaxScore(maxDoc);
+
+                if (ctx.Reader().GetDocValuesSkipper("val") != null)
+                {
+                    // Minimum raw value (10) produces max score: 10000 / 10 = 1000.0
+                    AssertFalse(Float.IsInfinite(maxScore));
+                    AssertTrue("Expected maxScore >= 1000f but got " + JavaText.Format(maxScore), maxScore >= 1000F);
+                }
+            }
+        }
+    }
+
+    public virtual void TestCustomHomemadeIncreasingAndDecreasingFunction()
+    {
+        using (Lucene.Store.Directory dir = NewDirectory())
+        {
+            Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig();
+            using (Lucene.Index.IndexWriter indexWriter = new Lucene.Index.IndexWriter(dir, conf))
+            {
+                for (int i = 1; i <= 100; i++)
+                {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    doc.Add(new TextField(TEXT_FIELD, "custom test", Field.Store.NO));
+                    doc.Add(new NumericDocValuesField("val", i * 5)); // 5..500
+                    indexWriter.AddDocument(doc);
+                }
+
+                indexWriter.Commit();
+            }
+
+            using (DirectoryReader reader = DirectoryReader.Open(dir))
+            {
+                IndexSearcher searcher = new IndexSearcher(reader);
+                Query baseQuery = new TermQuery(new Lucene.Index.Term(TEXT_FIELD, "custom"));
+
+                // Homemade custom DoubleValuesSource class: f(x) = sqrt(x) [Increasing]
+                DoubleValuesSource customIncreasing = new AnonymousDoubleValuesSource();
+
+                Query q = new FunctionScoreQuery(baseQuery, customIncreasing);
+                LeafReaderContext ctx = reader.Leaves()[0];
+                Weight weight = q.CreateWeight(searcher, ScoreMode.TOP_SCORES, 1F);
+                ScorerSupplier supplier = weight.ScorerSupplier(ctx);
+                AssertNotNull(supplier);
+                Scorer scorer = supplier.Get(long.MaxValue);
+                scorer.AdvanceShallow(0);
+                float maxScore = scorer.GetMaxScore(ctx.Reader().MaxDoc());
+
+                if (ctx.Reader().GetDocValuesSkipper("val") != null)
+                {
+                    // Raw max is 500, sqrt(500) ~ 22.36
+                    AssertFalse(Float.IsInfinite(maxScore));
+                    AssertTrue(maxScore >= 22.3F);
+                }
+            }
+        }
+    }
+
+    private sealed class AnonymousDoubleValuesSource() : DoubleValuesSource
+    {
+        public override DoubleValues GetValues(LeafReaderContext ctx, DoubleValues scores)
+        {
+            DoubleValues @in = DoubleValuesSource.FromLongField("val").GetValues(ctx, scores);
+            return new AnonymousDoubleValues(@in);
+        }
+
+        private sealed class AnonymousDoubleValues(DoubleValues @in) : DoubleValues
+        {
+            public override double DoubleValue()
+            {
+                return Math.Sqrt(@in.DoubleValue());
+            }
+
+            public override bool AdvanceExact(int doc)
+            {
+                return @in.AdvanceExact(doc);
+            }
+
+            public override int AdvanceShallow(int target)
+            {
+                return @in.AdvanceShallow(target);
+            }
+
+            public override float GetMaxScore(int upTo)
+            {
+                float innerMax = @in.GetMaxScore(upTo);
+                return Float.IsInfinite(innerMax) ? float.PositiveInfinity : (float)Math.Sqrt(innerMax);
+            }
+        }
+
+        public override bool NeedsScores()
+        {
+            return false;
+        }
+
+        public override bool IsCacheable(LeafReaderContext ctx)
+        {
+            return true;
+        }
+
+        public override DoubleValuesSource Rewrite(IndexSearcher searcher)
+        {
+            return this;
+        }
+
+        public override bool Equals(object o)
+        {
+            return o == this;
+        }
+
+        public override int GetHashCode()
+        {
+            return System.IdentityHashCode(this);
+        }
+
+        public override string ToString()
+        {
+            return "customSqrt(val)";
+        }
+    }
+
+    public virtual void TestMaxScoreNonMonotonicFunction()
+    {
+        using (Lucene.Store.Directory dir = NewDirectory())
+        {
+            Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig();
+            using (Lucene.Index.IndexWriter indexWriter = new Lucene.Index.IndexWriter(dir, conf))
+            {
+                for (int i = 1; i <= 100; i++)
+                {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    doc.Add(new TextField(TEXT_FIELD, "nonmonotonic", Field.Store.NO));
+                    doc.Add(new NumericDocValuesField("val", i * 10));
+                    indexWriter.AddDocument(doc);
+                }
+
+                indexWriter.Commit();
+            }
+
+            using (DirectoryReader reader = DirectoryReader.Open(dir))
+            {
+                IndexSearcher searcher = new IndexSearcher(reader);
+                Query baseQuery = new TermQuery(new Lucene.Index.Term(TEXT_FIELD, "nonmonotonic"));
+
+                // A non-monotonic function (neither increasing nor decreasing)
+                // specifying Monotonicity.NONE
+                DoubleValuesSource valSource = DoubleValuesSource.FromField("val", (v) => Math.Sin((double)v), DoubleValuesSource.Monotonicity.NONE);
+                Query scriptQuery = new FunctionScoreQuery(baseQuery, valSource);
+
+                LeafReaderContext ctx = reader.Leaves()[0];
+                Weight weight = scriptQuery.CreateWeight(searcher, ScoreMode.TOP_SCORES, 1F);
+                ScorerSupplier supplier = weight.ScorerSupplier(ctx);
+                AssertNotNull(supplier);
+                Scorer scorer = supplier.Get(long.MaxValue);
+
+                int maxDoc = ctx.Reader().MaxDoc();
+                scorer.AdvanceShallow(0);
+                float maxScore = scorer.GetMaxScore(maxDoc);
+
+                // Since the function is neither increasing nor decreasing (Monotonicity.NONE),
+                // we cannot compute a tight block-level max score bound using the skipper.
+                // Therefore, it must return Float.POSITIVE_INFINITY, meaning the doc block
+                // cannot be pruned or skipped.
+                AssertEquals(float.PositiveInfinity, maxScore, 0F);
+            }
+        }
+    }
+
+    public virtual void TestConstantLambdaMonotonicity()
+    {
+        using (Lucene.Store.Directory dir = NewDirectory())
+        {
+            Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig();
+            using (Lucene.Index.IndexWriter indexWriter = new Lucene.Index.IndexWriter(dir, conf))
+            {
+                for (int i = 1; i <= 100; i++)
+                {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    doc.Add(new TextField(TEXT_FIELD, "constant test", Field.Store.NO));
+                    doc.Add(new NumericDocValuesField("val", i * 10));
+                    indexWriter.AddDocument(doc);
+                }
+
+                indexWriter.Commit();
+            }
+
+            using (DirectoryReader reader = DirectoryReader.Open(dir))
+            {
+                IndexSearcher searcher = new IndexSearcher(reader);
+                Query baseQuery = new TermQuery(new Lucene.Index.Term(TEXT_FIELD, "constant"));
+
+                // Create the three value sources with different monotonicity settings,
+                // all using the same constant lambda function: f(v) = 5.0
+                DoubleValuesSource sourceIncreasing = DoubleValuesSource.FromField("val", (_) => 5.0, DoubleValuesSource.Monotonicity.INCREASING);
+                DoubleValuesSource sourceDecreasing = DoubleValuesSource.FromField("val", (_) => 5.0, DoubleValuesSource.Monotonicity.DECREASING);
+                DoubleValuesSource sourceNone = DoubleValuesSource.FromField("val", (_) => 5.0, DoubleValuesSource.Monotonicity.NONE);
+
+                Query qIncreasing = new FunctionScoreQuery(baseQuery, sourceIncreasing);
+                Query qDecreasing = new FunctionScoreQuery(baseQuery, sourceDecreasing);
+                Query qNone = new FunctionScoreQuery(baseQuery, sourceNone);
+
+                // 1. Verify that all three queries produce the exact same top docs and scores
+                TopDocs tdIncreasing = searcher.Search(qIncreasing, 10);
+                TopDocs tdDecreasing = searcher.Search(qDecreasing, 10);
+                TopDocs tdNone = searcher.Search(qNone, 10);
+
+                AssertEquals(tdIncreasing.totalHits.value, tdDecreasing.totalHits.value);
+                AssertEquals(tdIncreasing.totalHits.value, tdNone.totalHits.value);
+                AssertEquals(tdIncreasing.scoreDocs.Length, tdDecreasing.scoreDocs.Length);
+                AssertEquals(tdIncreasing.scoreDocs.Length, tdNone.scoreDocs.Length);
+
+                for (int i = 0; i < tdIncreasing.scoreDocs.Length; i++)
+                {
+                    AssertEquals(tdIncreasing.scoreDocs[i].doc, tdDecreasing.scoreDocs[i].doc);
+                    AssertEquals(tdIncreasing.scoreDocs[i].doc, tdNone.scoreDocs[i].doc);
+                    AssertEquals(tdIncreasing.scoreDocs[i].score, tdDecreasing.scoreDocs[i].score, 1e-5F);
+                    AssertEquals(tdIncreasing.scoreDocs[i].score, tdNone.scoreDocs[i].score, 1e-5F);
+                }
+
+                // 2. Verify that they calculate appropriate maxScore bounds
+                LeafReaderContext ctx = reader.Leaves()[0];
+
+                // INCREASING
+                Weight wInc = qIncreasing.CreateWeight(searcher, ScoreMode.TOP_SCORES, 1F);
+                Scorer scorerInc = wInc.ScorerSupplier(ctx).Get(long.MaxValue);
+                scorerInc.AdvanceShallow(0);
+                float maxScoreInc = scorerInc.GetMaxScore(ctx.Reader().MaxDoc());
+
+                // DECREASING
+                Weight wDec = qDecreasing.CreateWeight(searcher, ScoreMode.TOP_SCORES, 1F);
+                Scorer scorerDec = wDec.ScorerSupplier(ctx).Get(long.MaxValue);
+                scorerDec.AdvanceShallow(0);
+                float maxScoreDec = scorerDec.GetMaxScore(ctx.Reader().MaxDoc());
+
+                // NONE
+                Weight wNone = qNone.CreateWeight(searcher, ScoreMode.TOP_SCORES, 1F);
+                Scorer scorerNone = wNone.ScorerSupplier(ctx).Get(long.MaxValue);
+                scorerNone.AdvanceShallow(0);
+                float maxScoreNone = scorerNone.GetMaxScore(ctx.Reader().MaxDoc());
+
+                if (ctx.Reader().GetDocValuesSkipper("val") != null)
+                {
+                    // If skipper exists, INCREASING and DECREASING should compute a tight finite max score
+                    // (5.0 * innerMaxScore)
+                    AssertFalse(Float.IsInfinite(maxScoreInc));
+                    AssertFalse(Float.IsInfinite(maxScoreDec));
+                    AssertEquals(maxScoreInc, maxScoreDec, 1e-5F);
+                }
+
+                // NONE must always return Float.POSITIVE_INFINITY
+                AssertEquals(float.PositiveInfinity, maxScoreNone, 0F);
+            }
+        }
+    }
 }

@@ -85,7 +85,7 @@ e13475a21f5	2026-08-19	misc	59	94	ported		Fix over-allocation of result bitset i
 7fbd268187f	2026-08-20	core,misc,test-framework	60	178	ported	without TestDirectIODirectoryCopyFrom: DirectIODirectory is not ported	Make Directory#copyFrom abstract, route FilterDirectory through createOutput (#16530)
 d24cbc9294d	2026-08-20	core,test-framework	104	32	ported		Move `long[]` group varint to backward-codecs (#16531)
 a1fcd50799f	2026-08-21	core	0	7	ported		Fix seed-dependent failure in TestTrackingTmpOutputDirectoryWrapper (#16544)
-0d4f93a9ff9	2026-08-22	core,queries	131	337	todo		Enable Block-Max WAND dynamic pruning for FunctionScoreQuery via DocValuesSkipper (+422% QPS) (#16431)
+0d4f93a9ff9	2026-08-22	core,queries	131	337	ported		Enable Block-Max WAND dynamic pruning for FunctionScoreQuery via DocValuesSkipper (+422% QPS) (#16431)
 d85fc27bb36	2026-08-23	core	6	0	ported		Fix stale block size comments in Lucene104 postings reader/writer (#16491)
 972293ce92e	2026-08-24	analysis/common	29	35	ported		Pattern replace keywords (#16489)
 2822b28b5ab	2026-08-25	core	13	91	ported		Add tests for incremental doc-values updates (#16418) (#16550)
