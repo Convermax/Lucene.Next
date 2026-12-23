@@ -78,6 +78,7 @@ internal sealed class CaseExpansion
             case 0x00DF:
                 // LATIN CAPITAL LETTER SHARP S
                 fn.Accept(0x1E9E);
+                fn.Accept(0x1DF95); // LATIN SMALL LIGATURE LONG S WITH DESCENDER S
                 break;
             case 0x00E5:
                 // ANGSTROM SIGN
@@ -381,6 +382,9 @@ internal sealed class CaseExpansion
                 // LATIN SMALL LETTER S WITH DOT ABOVE
                 fn.Accept(0x1E61);
                 break;
+            case 0x1E9E: // LATIN CAPITAL LETTER SHARP S
+                fn.Accept(0x1DF95); // LATIN SMALL LIGATURE LONG S WITH DESCENDER S
+                break;
             case 0x1FBE:
                 // COMBINING GREEK YPOGEGRAMMENI
                 fn.Accept(0x0345);
@@ -422,6 +426,10 @@ internal sealed class CaseExpansion
             case 0xFB06:
                 // LATIN SMALL LIGATURE LONG S T
                 fn.Accept(0xFB05);
+                break;
+            case 0x1DF95: // LATIN SMALL LIGATURE LONG S WITH DESCENDER S
+                fn.Accept(0x00DF); // LATIN SMALL LETTER SHARP S
+                fn.Accept(0x1E9E); // LATIN CAPITAL LETTER SHARP S
                 break;
         }
     }

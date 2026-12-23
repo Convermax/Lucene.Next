@@ -30,7 +30,7 @@ public sealed class UnicodeProps
     /// <summary>
     /// Unicode version that was used to generate this file: {@value}
     /// </summary>
-    public static readonly string UNICODE_VERSION = "17.0.0.0";
+    public static readonly string UNICODE_VERSION = "18.0.0.0";
     /// <summary>
     /// Bitset with Unicode WHITESPACE code points.
     /// </summary>
