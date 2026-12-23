@@ -39,7 +39,12 @@ def home(path, found):
     name, below = project(path), path.split('/src/')[1].split('/')[4:-1]
     module = path.split('/src/')[0].removeprefix('lucene/')
     if module != 'core' and below: below = below[1:]
-    near = next((p for (pr, folder, _), ps in found.items() for p in ps if pr == name and below and folder == below[-1].lower()), None)
+    def shared(p):
+        parts, n = [part.lower() for part in p.split('/')[:-1]], 0
+        while n < min(len(parts), len(below)) and parts[-1 - n] == below[-1 - n].lower(): n += 1
+        return n
+    near = max((p for (pr, _, _), ps in found.items() for p in ps if pr == name), key=shared, default=None)
+    if near and not shared(near): near = None
     folder = near.rsplit('/', 1)[0] if near else '/'.join([name] + [part.capitalize() for part in below])
     sibling = near or next(ps[0] for (pr, _, _), ps in found.items() if pr == name)
     space = re.search(r'(?m)^namespace ([\w.]+)', open(near, encoding='utf-8-sig').read()).group(1) if near else '.'.join([MODULES[module].replace('TestFramework', 'Tests')] + [part.capitalize() for part in below])
@@ -57,7 +62,7 @@ def key(line):
     """what two spellings of the same line have in common"""
     line = line.strip()
     if line.startswith('//'): return re.sub(r'\W+', '', line).lower()
-    line = re.sub(r'\s//.*', '', line)
+    line = re.sub(r'\bthis\.', '', re.sub(r'\s//.*', '', line))
     line = re.sub(r'\b(?:Lucene|System)\.(?:[A-Z]\w*\.)+', '', re.sub(r'\bnew \w+\[\]', 'new[]', line))
     while re.search(r'<[^<>()]*>', line): line = re.sub(r'<[^<>()]*>', '', line)
     return re.sub(r'[\s()@]+|(?<=\d)[_F](?=\W|\d|$)|\b(this|internal|virtual|sealed)\b', '', line).lower()
@@ -78,13 +83,16 @@ def stem(name): return re.sub(r'\d+$', '', name)
 
 
 def places(lines):
-    """where a text creates its anonymous classes: name -> (stem, the method, how many of its kind stand before it there)"""
-    found, seen, member = {}, collections.Counter(), ''
+    """where a text creates its anonymous classes: name -> (stem, the class and the method, how many of its kind stand before it there)"""
+    found, seen, member, inside = {}, collections.Counter(), '', []
     for line in lines:
+        m = re.match(r'(\s*)[^=(/]*\b(?:class|interface|enum|struct) (\w+)', line)
+        if m and not m.group(2).startswith('Anonymous'): inside = [c for c in inside if c[0] < len(m.group(1))] + [(len(m.group(1)), m.group(2))]
         m = re.match(r'\s*(?:(?:public|protected|internal|private|static|virtual|override|sealed|abstract|readonly|async|unsafe) )+.*?(\w+)(?:\(| =|;)', line)
         if m and 'private sealed class Anonymous' not in line: member = m.group(1) if '(' in line.split(' = ')[0] else line.split(' = ')[0].split()[-1]
         for name in re.findall(r'\bnew (Anonymous\w+)', line):
-            if name not in found: found[name] = (stem(name), member, seen[stem(name), member]); seen[stem(name), member] += 1
+            around = tuple(c[1] for c in inside if c[0] < len(line) - len(line.lstrip()))
+            if name not in found: found[name] = (stem(name), around, member, seen[stem(name), around, member]); seen[stem(name), around, member] += 1
     return found
 
 
@@ -124,7 +132,9 @@ def merge_line(base, new, ours):
         if None in at or at != list(range(at[0], at[0] + len(at))) if at else where.get(i1 - 1) is None or where.get(i1, where[i1 - 1] + 1) != where[i1 - 1] + 1: return None
         start = at[0] if at else where[i1 - 1] + 1
         out[start + shift:start + shift + len(at)] = n[j1:j2]; shift += (j2 - j1) - len(at)
-    return ours[:len(ours) - len(ours.lstrip())] + ''.join(out)
+    merged = ours[:len(ours) - len(ours.lstrip())] + ''.join(out)
+    balanced = all(merged.count(a) == merged.count(b) for a, b in ('()', '[]', '{}')) or ours.count('(') != ours.count(')')
+    return None if re.search(r'\bLucene\.(\w+\.)*[a-z]', merged) or not balanced else merged
 
 
 def logical(lines):
@@ -159,6 +169,48 @@ def finer(change, base, new):
     return rest(a, i, c, j) + [('replace', i, i + 1, j, j + 1)] + rest(i + 1, b, j + 1, d)
 
 
+def parameters(text):
+    """[(type, name)] of a parameter list"""
+    found, part, level = [], '', 0
+    for c in text + ',':
+        level += (c in '<([') - (c in '>)]')
+        if c == ',' and level == 0:
+            if part.strip(): found.append(tuple(part.strip().rsplit(' ', 1)))
+            part = ''
+        else: part += c
+    return found
+
+
+def recapture(lines, was, now):
+    """gives an anonymous class of ours, which keeps what it captures in fields, the parameters it needs now"""
+    head = re.compile(r'\s*private sealed class (Anonymous\w+)\((.*?)\) : ')
+    a, b = head.match(was), head.match(now)
+    if not (a and b): return False
+    old, new, name = parameters(a.group(2)), parameters(b.group(2)), a.group(1)
+    start = next((i for i, l in enumerate(lines) if re.search(rf'\bclass {name}\b', l)), None)
+    if start is None or head.match(lines[start]): return False
+    pad = lines[start][:depth(lines[start])]; end = next(i for i in range(start, len(lines)) if lines[i].startswith(pad + '}'))
+    maker = next((i for i in range(start, end) if re.match(rf'\s*public {name}\(', lines[i])), None)
+    gone, fresh = {n for _, n in old} - {n for _, n in new}, [(t, n) for t, n in new if n not in {m for _, m in old}]
+    if maker is None:
+        lines[end:end] = [''] + [f'{pad}    private readonly {t} {n};' for t, n in fresh] + [f'{pad}    public {name}({", ".join(f"{t} {n}" for t, n in fresh)})', pad + '    {'] + [f'{pad}        this.{n} = {n};' for _, n in fresh] + [pad + '    }']
+        return True
+    brace = next(i for i in range(maker, end) if lines[i].strip() == '{')
+    if brace > maker + 1:  # a head over several lines, with a stray comment in it
+        lines[maker:brace] = [' '.join([re.sub(r'\s*//.*', '', lines[maker])] + [re.sub(r'\s*//.*', '', l).strip() for l in lines[maker + 1:brace]])]; end -= brace - maker - 1
+    m = re.match(rf'(\s*public {name}\()(.*?)(\)(?: : base\(.*\))?)$', lines[maker]); have = [p for p in parameters(m.group(2)) if p[1] not in gone]
+    for t, n in fresh:
+        order = [x for _, x in new]; before = next((x for x in reversed(order[:order.index(n)]) if x in [y for _, y in have]), None)
+        have.insert([y for _, y in have].index(before) + 1 if before else 0, (t, n))
+        at = next((i for i in range(maker, end) if before and re.match(rf'\s*this\.{re.escape(before)} = ', lines[i])), maker + 1); lines.insert(at + 1, f'{pad}        this.{n} = {n};')
+        lines.insert(maker, f'{pad}    private readonly {t} {n};'); maker += 1; end += 2
+    lines[maker] = m.group(1) + ', '.join(f'{t} {n}' for t, n in have) + m.group(3)
+    for n in gone:
+        for i in range(end, start, -1):
+            if re.match(rf'\s*(private readonly \S.* {re.escape(n)};|this\.{re.escape(n)} = {re.escape(n)};)$', lines[i]): del lines[i]
+    return True
+
+
 def depth(line): return len(line) - len(line.lstrip())
 
 
@@ -188,6 +240,7 @@ def merge(ours, base, new):
         if tag == 'equal': continue
         old, text = [x[2] for x in sb[a:b]], new[sn[c][0]:sn[d - 1][1] + 1] if d > c else []
         at = [where.get(i) for i in range(a, b)]
+        if len(old) == 1 and d - c == 1 and recapture(lines, old[0], sn[c][2]): done += 1; continue
         if at and (None in at or at != list(range(at[0], at[0] + len(at)))):
             near = next((where[i] for i in range(a, -1, -1) if i in where), None)
             left.append((so[near][0] + 1 if near is not None else 1, old, text, [x[2] for x in so[near:near + (b - a) + 2]] if near is not None else [])); continue
@@ -230,20 +283,33 @@ def imports(before, after, lines, found):
                 break
 
 
+def spelled(lines, ours):
+    """names of types as our file spells them: where it always writes Lucene.Util.LongValues, so do the new lines"""
+    code = '\n'.join(l for l in ours if not l.lstrip().startswith(('//', 'using ', 'namespace ')))
+    full = {}
+    for m in re.finditer(r'(?<![\w.])((?:Lucene|System)(?:\.\w+)*\.)([A-Z]\w*)\b(?!\.[A-Z]\w*\.)', code): full.setdefault(m.group(2), m.group(1))
+    full = {n: f for n, f in full.items() if not re.search(rf'(?<![\w.]){n}\b(?!\s*[;,)=(])', code)}
+    if not full: return lines
+    names = re.compile(r'"(?:\\.|[^"\\])*"|(?<![\w."])(' + '|'.join(full) + r')\b(?=[\s.<>(),\[])')
+    return [l if l.lstrip().startswith('//') else names.sub(lambda m: full[m.group(1)] + m.group(1) if m.group(1) else m.group(), l) for l in lines]
+
+
 def translate(java):
     return java2cs.translate(java, level=0).rstrip('\n').split('\n')
 
 
 def main(java, commit, *parts):
     found = twins()
-    java2cs.interfaces.update(re.findall(r'\binterface (\w+)', git('.', 'grep', '-hoE', r'\binterface \w+', '--', '*.cs')))
+    known = set(re.findall(r'\binterface (\w+)', git('.', 'grep', '-hoE', r'\binterface \w+', '--', '*.cs')))
     for line in git(java, 'show', '--name-status', '-M', '--format=', commit).splitlines():
         status, old, *more = line.split('\t'); path = more[0] if more else old
         if not path.endswith('.java') or parts and not any(p in path for p in parts): continue
         if project(path) is None: print(f'--   not ported here: {path}'); continue
         name = (project(old), old.split('/')[-2].lower(), old.split('/')[-1][:-5].lower())
         if status == 'D': print(f'{path}\n     deleted in Java; ours: {found[name]}'); continue
-        try: after = translate(git(java, 'show', f'{commit}:{path}'))
+        text = git(java, 'show', f'{commit}:{path}')
+        java2cs.interfaces.clear(); java2cs.interfaces.update(known - set(re.findall(r'\bclass (\w+)', text)) | set(re.findall(r'\binterface (\w+)', text)))
+        try: after = translate(text)
         except Exception as e: print(f'{path}\n     cannot be translated: {e!r}'[:300]); continue
         if status == 'A':
             target, space, sibling = home(path, found)
@@ -256,8 +322,8 @@ def main(java, commit, *parts):
         for target in found[name]:
             raw = open(target, 'rb').read().decode('utf-8'); mark = '\ufeff' if raw.startswith('\ufeff') else ''; crlf = '\r\n' in raw
             ours = raw.removeprefix('\ufeff').replace('\r\n', '\n').split('\n')
-            base = rename(translate(git(java, 'show', f'{commit}^:{old}')), ours)
-            new = rename(after, base, blocks(ours))
+            base = rename(spelled(translate(git(java, 'show', f'{commit}^:{old}')), ours), ours)
+            new = rename(spelled(after, ours), base, blocks(ours))
             lines, left, done = merge(ours, base, new)
             imports(git(java, 'show', f'{commit}^:{old}'), git(java, 'show', f'{commit}:{path}'), lines, found)
             open(target, 'wb').write((mark + ('\r\n' if crlf else '\n').join(lines)).encode('utf-8'))
