@@ -23,25 +23,6 @@ using Xunit.Abstractions;
 namespace Lucene.Util;
 public class TestCharsRef : LuceneTestCase
 {
-    public virtual void TestUTF16InUTF8Order()
-    {
-        int numStrings = AtLeast(1000);
-        BytesRef[] utf8 = new BytesRef[numStrings];
-        CharsRef[] utf16 = new CharsRef[numStrings];
-        for (int i = 0; i < numStrings; i++)
-        {
-            string s = TestUtil.RandomUnicodeString(Random());
-            utf8[i] = new BytesRef(s);
-            utf16[i] = new CharsRef(s);
-        }
-
-        DummyArrays.Sort(utf8);
-        DummyArrays.Sort(utf16, CharsRef.GetUTF16SortedAsUTF8Comparator());
-        for (int i = 0; i < numStrings; i++)
-        {
-            AssertEquals(utf8[i].Utf8ToString(), utf16[i].ToString());
-        }
-    }
 
     public virtual void TestAppend()
     {

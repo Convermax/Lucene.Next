@@ -204,6 +204,31 @@ public class SynonymMap
             maxHorizontalContext = Math.Max(maxHorizontalContext, numOutputWords);
         }
 
+        /// <summary>
+        /// Compares by Unicode code point, which matches the UTF-8 byte order the FST requires.
+        /// </summary>
+        internal static int CompareCodePoints(CharsRef a, CharsRef b)
+        {
+            int aEnd = a.offset + a.length;
+            int bEnd = b.offset + b.length;
+            int i = a.offset;
+            int j = b.offset;
+            while (i < aEnd && j < bEnd)
+            {
+                int aCp = Character.CodePointAt(a.chars, i, aEnd);
+                int bCp = Character.CodePointAt(b.chars, j, bEnd);
+                if (aCp != bCp)
+                {
+                    return aCp.CompareTo(bCp);
+                }
+
+                i += Character.CharCount(aCp);
+                j += Character.CharCount(bCp);
+            }
+
+            return (aEnd - i).CompareTo(bEnd - j);
+        }
+
         private int CountWords(CharsRef chars)
         {
             int wordCount = 1;
@@ -256,7 +281,7 @@ public class SynonymMap
             byte[] spare = new byte[5];
             ISet<CharsRef> keys = workingSet.KeySet();
             CharsRef[] sortedKeys = keys.ToArray();
-            DummyArrays.Sort(sortedKeys, CharsRef.GetUTF16SortedAsUTF8Comparator());
+            DummyArrays.Sort(sortedKeys, Comparer<CharsRef>.Create(SynonymMap.Builder.CompareCodePoints));
             IntsRefBuilder scratchIntsRef = new IntsRefBuilder();
             // System.out.println("fmap.build");
             for (int keyIdx = 0; keyIdx < sortedKeys.Length; keyIdx++)

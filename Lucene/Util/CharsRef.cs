@@ -158,76 +158,11 @@ public sealed class CharsRef : IComparable<CharsRef>, ICharSequence, ICloneable
         return new CharsRef(chars, offset + start, end - start);
     }
 
-    /// <summary>
-    /// </summary>
-    /// <remarks>@deprecatedThis comparator is only a transition mechanism</remarks>
-    private static readonly IComparer<CharsRef> utf16SortedAsUTF8SortOrder = new UTF16SortedAsUTF8Comparator();
-
     public bool HasValue => chars != null;
 
     int ICharSequence.Length => Length();
 
     public char this[int index] => CharAt(index);
-
-    /// <summary>
-    /// </summary>
-    /// <remarks>@deprecatedThis comparator is only a transition mechanism</remarks>
-    [Obsolete("Obsolete")]
-    public static IComparer<CharsRef> GetUTF16SortedAsUTF8Comparator()
-    {
-        return utf16SortedAsUTF8SortOrder;
-    }
-
-    /// <summary>
-    /// </summary>
-    /// <remarks>@deprecatedThis comparator is only a transition mechanism</remarks>
-    [Obsolete("Obsolete")]
-    private class UTF16SortedAsUTF8Comparator : IComparer<CharsRef>
-    {
-        // Only singleton
-        internal UTF16SortedAsUTF8Comparator()
-        {
-        }
-
-        public virtual int Compare(CharsRef a, CharsRef b)
-        {
-            int aEnd = a.offset + a.length;
-            int bEnd = b.offset + b.length;
-            int i = DummyArrays.Mismatch(a.chars, a.offset, aEnd, b.chars, b.offset, bEnd);
-            if (i >= 0 && i < Math.Min(a.length, b.length))
-            {
-                char aChar = a.chars[a.offset + i];
-                char bChar = b.chars[b.offset + i];
-                /* aChar != bChar, fix up each one if they're both in or above the surrogate range, then compare them */
-                if (aChar >= 0xd800 && bChar >= 0xd800)
-                {
-                    if (aChar >= 0xe000)
-                    {
-                        aChar -= unchecked((char)0x800);
-                    }
-                    else
-                    {
-                        aChar += unchecked((char)0x2000);
-                    }
-
-                    if (bChar >= 0xe000)
-                    {
-                        bChar -= unchecked((char)0x800);
-                    }
-                    else
-                    {
-                        bChar += unchecked((char)0x2000);
-                    }
-                }
-
-                /* now aChar and bChar are in code point order */
-                return (int)(aChar) - (int)(bChar); /* int must be 32 bits wide */
-            }
-
-            // One is a prefix of the other, or, they are equal:
-            return a.length - b.length;
-        }
-    }
 
     /// <summary>
     /// Creates a new CharsRef that points to a copy of the chars from <code>other</code>
