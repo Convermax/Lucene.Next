@@ -116,13 +116,22 @@ public class FilteredHnswGraphSearcher : HnswGraphSearcher
         // A bound that holds the minimum similarity to the query vector that a candidate vector must
         // have to be considered.
         float minAcceptedSimilarity = MathUtils.NextUp(results.MinCompetitiveSimilarity());
+        // Allow one candidate equivalent to the current minimum, matching HnswGraphSearcher.
+        bool shouldExploreMinSim = true;
         while (candidates.Size() > 0 && results.EarlyTerminated() == false)
         {
             // get the best candidate (closest or best scoring)
             float topCandidateSimilarity = candidates.TopScore();
-            if (minAcceptedSimilarity > topCandidateSimilarity)
+            if (topCandidateSimilarity < minAcceptedSimilarity)
             {
-                break;
+                if (shouldExploreMinSim && MathUtils.NextUp(topCandidateSimilarity) == minAcceptedSimilarity)
+                {
+                    shouldExploreMinSim = false;
+                }
+                else
+                {
+                    break;
+                }
             }
 
             int topCandidateNode = candidates.Pop();
@@ -195,19 +204,24 @@ public class FilteredHnswGraphSearcher : HnswGraphSearcher
                 throw new InvalidOperationException("toScore.upto==0");
             float maxScore = toScore.Count() > 0 ? scorer.BulkScore(toScore.nodes, bulkScores, toScore.size) : float.NegativeInfinity;
             results.IncVisitedCount(toScore.Count());
-            if (maxScore > minAcceptedSimilarity)
+            if (maxScore > results.MinCompetitiveSimilarity())
             {
                 for (int i = 0; i < toScore.Count(); i++)
                 {
                     int idx = i + toScore.upto;
                     float friendSimilarity = bulkScores[idx];
-                    if (friendSimilarity > minAcceptedSimilarity)
+                    if (friendSimilarity >= minAcceptedSimilarity)
                     {
                         int ord = toScore.nodes[idx];
                         candidates.Add(ord, friendSimilarity);
                         if (results.Collect(ord, friendSimilarity))
                         {
+                            float oldMinAcceptedSimilarity = minAcceptedSimilarity;
                             minAcceptedSimilarity = MathUtils.NextUp(results.MinCompetitiveSimilarity());
+                            if (minAcceptedSimilarity > oldMinAcceptedSimilarity)
+                            {
+                                shouldExploreMinSim = true;
+                            }
                         }
                     }
                 }
