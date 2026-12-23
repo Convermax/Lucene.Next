@@ -77,7 +77,7 @@ public class Dl4jModelReader : IDisposable
 
         for (int i = 1; i < tokens.Length; i++)
         {
-            vector[i - 1] = float.Parse(tokens[i]);
+            vector[i - 1] = float.Parse(tokens[i], System.Globalization.CultureInfo.InvariantCulture);
         }
 
         return new TermAndVector(term, vector);

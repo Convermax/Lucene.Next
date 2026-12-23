@@ -1364,7 +1364,7 @@ public class RegExp
 
                     return MakeInterval(flags, imin, imax, digits);
                 }
-                catch (NumberFormatException e)
+                catch (Exception e) when (e is FormatException or OverflowException)
                 {
                     throw new ArgumentException("interval syntax error at position " + (pos - 1), e);
                 }

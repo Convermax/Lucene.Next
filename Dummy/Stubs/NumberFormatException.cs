@@ -1,5 +1,5 @@
 namespace J2N;
-public class NumberFormatException : Exception
+public class NumberFormatException : FormatException
 {
     public NumberFormatException()
     {

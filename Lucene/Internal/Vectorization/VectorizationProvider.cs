@@ -55,7 +55,7 @@ public abstract class VectorizationProvider
                 runtimeVersion = Math.Max(int.Parse(str), runtimeVersion);
             }
         }
-        catch (NumberFormatException _)
+        catch (Exception e) when (e is FormatException or OverflowException)
         {
             Logger.GetLogger(typeof(VectorizationProvider).GetName()).Warning("Cannot read sysprop " + UPPER_JAVA_FEATURE_VERSION_SYSPROP + ", so the default value will be used.");
         }

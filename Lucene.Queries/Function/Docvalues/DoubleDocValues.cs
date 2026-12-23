@@ -86,7 +86,7 @@ public abstract class DoubleDocValues : FunctionValues
         }
         else
         {
-            lower = double.Parse(lowerVal);
+            lower = double.Parse(lowerVal, System.Globalization.CultureInfo.InvariantCulture);
         }
 
         if (upperVal == null)
@@ -95,7 +95,7 @@ public abstract class DoubleDocValues : FunctionValues
         }
         else
         {
-            upper = double.Parse(upperVal);
+            upper = double.Parse(upperVal, System.Globalization.CultureInfo.InvariantCulture);
         }
 
         double l = lower;

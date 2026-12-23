@@ -41,7 +41,7 @@ public class EnumFieldSource : FieldCacheSource
         {
             intValue = int.Parse(valueStr);
         }
-        catch (NumberFormatException _)
+        catch (Exception e) when (e is FormatException or OverflowException)
         {
         }
 

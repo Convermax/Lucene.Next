@@ -372,9 +372,9 @@ public class SimpleWKTShapeParser
             {
                 try
                 {
-                    return double.Parse(stream.StringValue);
+                    return double.Parse(stream.StringValue, System.Globalization.CultureInfo.InvariantCulture);
                 }
-                catch (NumberFormatException _)
+                catch (Exception e) when (e is FormatException or OverflowException)
                 {
                     throw new ParseException("invalid number found: " + stream.StringValue, stream.LineNumber);
                 }

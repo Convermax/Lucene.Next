@@ -543,7 +543,7 @@ public class SimpleQueryParser : QueryBuilder
                     fuzziness = int.Parse(fuzzyString);
                 }
             }
-            catch (FormatException e)
+            catch (Exception e) when (e is FormatException or OverflowException)
             {
             }
 

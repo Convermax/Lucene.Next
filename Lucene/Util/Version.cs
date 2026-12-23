@@ -178,7 +178,7 @@ public sealed class Version
         {
             major = int.Parse(token);
         }
-        catch (FormatException nfe)
+        catch (Exception nfe) when (nfe is FormatException or OverflowException)
         {
             ParseException p = new ParseException("Failed to parse major version from \"" + token + "\" (got: " + version + ")", 0, nfe);
             throw p;
@@ -195,7 +195,7 @@ public sealed class Version
         {
             minor = int.Parse(token);
         }
-        catch (FormatException nfe)
+        catch (Exception nfe) when (nfe is FormatException or OverflowException)
         {
             ParseException p = new ParseException("Failed to parse minor version from \"" + token + "\" (got: " + version + ")", 0, nfe);
             throw p;
@@ -210,7 +210,7 @@ public sealed class Version
             {
                 bugfix = int.Parse(token);
             }
-            catch (FormatException nfe)
+            catch (Exception nfe) when (nfe is FormatException or OverflowException)
             {
                 ParseException p = new ParseException("Failed to parse bugfix version from \"" + token + "\" (got: " + version + ")", 0, nfe);
                 throw p;
@@ -223,7 +223,7 @@ public sealed class Version
                 {
                     prerelease = int.Parse(token);
                 }
-                catch (FormatException nfe)
+                catch (Exception nfe) when (nfe is FormatException or OverflowException)
                 {
                     ParseException p = new ParseException("Failed to parse prerelease version from \"" + token + "\" (got: " + version + ")", 0, nfe);
                     throw p;

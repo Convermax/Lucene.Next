@@ -221,7 +221,7 @@ internal sealed class IndexFileDeleter : IDisposable
                 {
                     maxSegmentGen = Math.Max(SegmentInfos.GenerationFromSegmentsFileName(fileName), maxSegmentGen);
                 }
-                catch (NumberFormatException _)
+                catch (Exception e) when (e is FormatException or OverflowException)
                 {
                 }
             }
@@ -231,7 +231,7 @@ internal sealed class IndexFileDeleter : IDisposable
                 {
                     maxSegmentGen = Math.Max(SegmentInfos.GenerationFromSegmentsFileName(fileName.Substring(8)), maxSegmentGen);
                 }
-                catch (NumberFormatException _)
+                catch (Exception e) when (e is FormatException or OverflowException)
                 {
                 }
             }
@@ -257,7 +257,7 @@ internal sealed class IndexFileDeleter : IDisposable
                 {
                     curGen = Math.Max(curGen.Value, IndexFileNames.ParseGeneration(fileName));
                 }
-                catch (NumberFormatException _)
+                catch (Exception e) when (e is FormatException or OverflowException)
                 {
                 }
 

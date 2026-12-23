@@ -43,7 +43,7 @@ public class PointRangeQueryBuilder : QueryBuilder
                 "float" => FloatPoint.NewRangeQuery(field, (lowerTerm == null ? Float.NEGATIVE_INFINITY : Float.ParseFloat(lowerTerm)), (upperTerm == null ? Float.POSITIVE_INFINITY : Float.ParseFloat(upperTerm))),
                 _ => new ParserException("type attribute must be one of: [long, int, double, float]")};
         }
-        catch (NumberFormatException nfe)
+        catch (Exception nfe) when (nfe is FormatException or OverflowException)
         {
             throw new ParserException("Could not parse lowerTerm or upperTerm into a number", nfe);
         }

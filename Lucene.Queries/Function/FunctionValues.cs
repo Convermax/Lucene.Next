@@ -273,7 +273,7 @@ public abstract class FunctionValues
         }
         else
         {
-            lower = float.Parse(lowerVal);
+            lower = float.Parse(lowerVal, System.Globalization.CultureInfo.InvariantCulture);
         }
 
         if (upperVal == null)
@@ -282,7 +282,7 @@ public abstract class FunctionValues
         }
         else
         {
-            upper = float.Parse(upperVal);
+            upper = float.Parse(upperVal, System.Globalization.CultureInfo.InvariantCulture);
         }
 
         float l = lower;

@@ -796,7 +796,7 @@ public class Dictionary
         {
             numLines = int.Parse(args[3]);
         }
-        catch (NumberFormatException _)
+        catch (Exception e) when (e is FormatException or OverflowException)
         {
             if (TolerateAffixRuleCountMismatches())
             {
@@ -1570,7 +1570,7 @@ public class Dictionary
                 int alias = int.Parse(morphData.Trim());
                 morphData = morphAliases[alias - 1];
             }
-            catch (NumberFormatException _)
+            catch (Exception e) when (e is FormatException or OverflowException)
             {
             }
         }

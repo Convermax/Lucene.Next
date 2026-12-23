@@ -52,7 +52,7 @@ public class HighFreqTerms
                 {
                     numTerms = int.Parse(args[i]);
                 }
-                catch (NumberFormatException _)
+                catch (Exception e) when (e is FormatException or OverflowException)
                 {
                     field = args[i];
                 }

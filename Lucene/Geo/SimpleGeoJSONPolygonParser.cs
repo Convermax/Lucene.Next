@@ -401,9 +401,9 @@ internal class SimpleGeoJSONPolygonParser
         // we only handle doubles
         try
         {
-            return double.Parse(b.ToString());
+            return double.Parse(b.ToString(), System.Globalization.CultureInfo.InvariantCulture);
         }
-        catch (NumberFormatException _)
+        catch (Exception e) when (e is FormatException or OverflowException)
         {
             upto = uptoStart;
             throw NewParseException("could not parse number as double");

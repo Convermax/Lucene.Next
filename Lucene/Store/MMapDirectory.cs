@@ -72,7 +72,7 @@ public class MMapDirectory : FSDirectory
                 groupKey += "-g";
             }
         }
-        catch (NumberFormatException _)
+        catch (Exception e) when (e is FormatException or OverflowException)
         {
         }
 
@@ -417,7 +417,7 @@ public class MMapDirectory : FSDirectory
                 ret = int.Parse(str);
             }
         }
-        catch (NumberFormatException _)
+        catch (Exception e) when (e is FormatException or OverflowException)
         {
             Logger.GetLogger(typeof(MMapDirectory).GetName()).Warning("Cannot read sysprop " + SHARED_ARENA_MAX_PERMITS_SYSPROP + ", so the default value will be used.");
         }
