@@ -174,8 +174,7 @@ internal sealed class SortedNumericDocValuesSetQuery : Query, Accountable
                 iterator = new AnonymousTwoPhaseIterator1(pclass, values);
             }
 
-            var scorer = new ConstantScoreScorer(Score(), scoreMode, iterator);
-            return new DefaultScorerSupplier(scorer);
+            return ConstantScoreScorerSupplier.FromIterator(TwoPhaseIterator.AsDocIdSetIterator(iterator), Score(), scoreMode, context.Reader().MaxDoc());
         }
 
         private readonly Lucene.Search.Query query;

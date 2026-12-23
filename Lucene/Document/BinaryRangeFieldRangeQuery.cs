@@ -130,8 +130,7 @@ internal abstract class BinaryRangeFieldRangeQuery : Query
 
             TwoPhaseIterator iterator;
             iterator = new AnonymousTwoPhaseIterator(this.pclass, values);
-            var scorer = new ConstantScoreScorer(Score(), scoreMode, iterator);
-            return new DefaultScorerSupplier(scorer);
+            return ConstantScoreScorerSupplier.FromIterator(TwoPhaseIterator.AsDocIdSetIterator(iterator), Score(), scoreMode, context.Reader().MaxDoc());
         }
 
         public override bool IsCacheable(LeafReaderContext ctx)

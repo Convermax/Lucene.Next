@@ -164,8 +164,7 @@ internal sealed class LatLonDocValuesBoxQuery : Query
             }
 
             TwoPhaseIterator iterator = new AnonymousTwoPhaseIterator(this.pclass, values);
-            var scorer = new ConstantScoreScorer(boost, scoreMode, iterator);
-            return new DefaultScorerSupplier(scorer);
+            return ConstantScoreScorerSupplier.FromIterator(TwoPhaseIterator.AsDocIdSetIterator(iterator), boost, scoreMode, context.Reader().MaxDoc());
         }
 
         public override bool IsCacheable(LeafReaderContext ctx)
