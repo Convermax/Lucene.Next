@@ -31,7 +31,7 @@ internal class RepEntry
     {
         mustStart = rawPattern.StartsWith("^", StringComparison.Ordinal);
         mustEnd = rawPattern.EndsWith("$", StringComparison.Ordinal);
-        pattern = rawPattern.Substring(mustStart ? 1 : 0, rawPattern.Length - (mustEnd ? 1 : 0));
+        pattern = rawPattern.Substring(mustStart ? 1 : 0, (rawPattern.Length - (mustEnd ? 1 : 0)) - (mustStart ? 1 : 0));
         replacement = rawReplacement.Replace('_', ' ');
         patternLen = pattern.Length;
     }

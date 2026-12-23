@@ -588,7 +588,7 @@ public class Dictionary
                     throw new ParseException("Unclosed parenthesis: " + line, reader.GetLineNumber());
                 }
 
-                mapEntry.Add(unparsed.Substring(j + 1, closing));
+                mapEntry.Add(unparsed.Substring(j + 1, closing - (j + 1)));
                 j = closing;
             }
             else
@@ -1240,7 +1240,7 @@ public class Dictionary
         if (NeedsInputCleaning(CharBuffer.Wrap(beforeSep)))
         {
             CleanInput(CharBuffer.Wrap(beforeSep), reuse);
-            reuse.Append(line, sep, line.Length);
+            reuse.Append(line, sep, line.Length - sep);
             toWrite = reuse;
         }
         else
@@ -1591,7 +1591,7 @@ public class Dictionary
                 {
                     if (result == null)
                         result = new List<string>();
-                    result.Add(morphData.Substring(start, i));
+                    result.Add(morphData.Substring(start, i - start));
                 }
 
                 start = i + 1;

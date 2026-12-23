@@ -325,7 +325,7 @@ internal class ModifyingSuggester
                 char c2 = word.CharAt(j);
                 string prefix = word.Substring(0, i);
                 string suffix = word.Substring(j + 1);
-                TrySuggestion(prefix + c2 + word.Substring(i + 1, j) + c1 + suffix);
+                TrySuggestion(prefix + c2 + word.Substring(i + 1, j - (i + 1)) + c1 + suffix);
             }
         }
     }
@@ -360,8 +360,8 @@ internal class ModifyingSuggester
             string prefix = word.Substring(0, i);
             for (int j = i + 2; j < word.Length && j <= i + MAX_CHAR_DISTANCE; j++)
             {
-                TrySuggestion(prefix + word.Substring(i + 1, j) + word.CharAt(i) + word.Substring(j));
-                TrySuggestion(prefix + word.CharAt(j) + word.Substring(i, j) + word.Substring(j + 1));
+                TrySuggestion(prefix + word.Substring(i + 1, j - (i + 1)) + word.CharAt(i) + word.Substring(j));
+                TrySuggestion(prefix + word.CharAt(j) + word.Substring(i, j - i) + word.Substring(j + 1));
             }
 
             if (i < word.Length - 1)

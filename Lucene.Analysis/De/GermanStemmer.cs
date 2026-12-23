@@ -84,15 +84,15 @@ public class GermanStemmer
         {
             if ((buffer.Length + substCount > 5) && buffer.Substring(buffer.Length - 2, buffer.Length).Equals("nd"))
             {
-                buffer.Delete(buffer.Length - 2, buffer.Length);
+                buffer.Delete(buffer.Length - 2, 2);
             }
             else if ((buffer.Length + substCount > 4) && buffer.Substring(buffer.Length - 2, buffer.Length).Equals("em"))
             {
-                buffer.Delete(buffer.Length - 2, buffer.Length);
+                buffer.Delete(buffer.Length - 2, 2);
             }
             else if ((buffer.Length + substCount > 4) && buffer.Substring(buffer.Length - 2, buffer.Length).Equals("er"))
             {
-                buffer.Delete(buffer.Length - 2, buffer.Length);
+                buffer.Delete(buffer.Length - 2, 2);
             }
             else if (buffer.CharAt(buffer.Length - 1) == 'e')
             {
@@ -150,7 +150,7 @@ public class GermanStemmer
             {
                 if (buffer.Substring(c, c + 4).Equals("gege"))
                 {
-                    buffer.Delete(c, c + 2);
+                    buffer.Delete(c, 2);
                     return;
                 }
             }
@@ -203,7 +203,7 @@ public class GermanStemmer
                 if ((c < buffer.Length - 2) && buffer.CharAt(c) == 's' && buffer.CharAt(c + 1) == 'c' && buffer.CharAt(c + 2) == 'h')
                 {
                     buffer.SetCharAt(c, '$');
-                    buffer.Delete(c + 1, c + 3);
+                    buffer.Delete(c + 1, 2);
                     substCount += 2;
                 }
                 else if (buffer.CharAt(c) == 'c' && buffer.CharAt(c + 1) == 'h')

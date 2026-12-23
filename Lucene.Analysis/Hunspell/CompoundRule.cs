@@ -39,14 +39,14 @@ internal class CompoundRule
                 break;
             }
 
-            parsedFlags.Append(dictionary.flagParsingStrategy.ParseFlags(rule.Substring(pos, lParen)));
+            parsedFlags.Append(dictionary.flagParsingStrategy.ParseFlags(rule.Substring(pos, lParen - pos)));
             int rParen = rule.IndexOf(')', lParen + 1);
             if (rParen < 0)
             {
                 throw new ArgumentException("Unmatched parentheses: " + rule);
             }
 
-            parsedFlags.Append(dictionary.flagParsingStrategy.ParseFlags(rule.Substring(lParen + 1, rParen)));
+            parsedFlags.Append(dictionary.flagParsingStrategy.ParseFlags(rule.Substring(lParen + 1, rParen - (lParen + 1))));
             pos = rParen + 1;
             if (pos < rule.Length && (rule.CharAt(pos) == '?' || rule.CharAt(pos) == '*'))
             {

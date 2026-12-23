@@ -405,7 +405,7 @@ internal sealed class Stemmer
             if (start >= 0)
             {
                 int nextSpace = data.IndexOf(' ', start + 3);
-                return data.Substring(start + 3, nextSpace < 0 ? data.Length : nextSpace);
+                return data.Substring(start + 3, (nextSpace < 0 ? data.Length : nextSpace) - (start + 3));
             }
         }
 

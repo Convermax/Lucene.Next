@@ -105,7 +105,7 @@ internal class ConvTable
 
             if (longestMatch >= 0)
             {
-                sb.Delete(i, longestMatch + 1);
+                sb.Delete(i, longestMatch + 1 - i);
                 sb.Insert(i, longestOutput);
                 i += (longestOutput.length - 1);
             }

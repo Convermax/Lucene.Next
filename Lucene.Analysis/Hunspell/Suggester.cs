@@ -256,7 +256,7 @@ public class Suggester
 
             if (chunkEnd > chunkStart)
             {
-                string chunk = word.Substring(chunkStart, chunkEnd);
+                string chunk = word.Substring(chunkStart, chunkEnd - chunkStart);
                 if (!speller.Spell(chunk))
                 {
                     foreach (string chunkSug in SuggestNoTimeout(chunk, checkCanceled))

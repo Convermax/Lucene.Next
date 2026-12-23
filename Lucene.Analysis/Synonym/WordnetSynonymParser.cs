@@ -41,7 +41,7 @@ public class WordnetSynonymParser : SynonymMap.Parser
             int synsetSize = 0;
             while ((line = br.ReadLine()) != null)
             {
-                string synSetID = line.Substring(2, 11);
+                string synSetID = line.Substring(2, 9);
                 if (!synSetID.Equals(lastSynSetID))
                 {
                     AddInternal(synset, synsetSize);
@@ -78,7 +78,7 @@ public class WordnetSynonymParser : SynonymMap.Parser
 
         int start = line.IndexOf('\'') + 1;
         int end = line.LastIndexOf('\'');
-        string text = line.Substring(start, end).Replace("''", "'");
+        string text = line.Substring(start, end - start).Replace("''", "'");
         return Analyze(text, reuse);
     }
 
