@@ -70,7 +70,10 @@ The namespace `J2N` holds both our stand-ins and the NuGet package J2N, and they
 | `a.compareTo(b)`, `startsWith`, `list.sort(null)`, a sorted collection of strings | The same call, which follows the machine's culture | `string.CompareOrdinal`, `StringComparison.Ordinal`, `StringComparer.Ordinal`. Analyzer rule CA1310 lists them |
 | `Double.parseDouble(s)`, `"" + x`, `Double.toString(x)` | `double.Parse(s)`, `x.ToString()`, in the machine's culture | `CultureInfo.InvariantCulture`. Analyzer rule CA1305 lists them |
 | `String.format("%d", n)` | `String.Format("%d", n)`, which prints `%d` | `{0}`. Analyzer rule CA2241 finds what does not match its arguments |
-| `s.split("\\s+")`, `s.split(" +")` | `s.Split("\\s+")`, which looks for that literal text | `Regex.Split` |
+| `s.substring(start, end)`, `sb.append(s, start, end)` | `s.Substring(start, end)`, `sb.Append(s, start, end)`, which take a length | `s.SubstringFromTo(start, end)`, `sb.AppendFromTo(s, start, end)` |
+| `s.split("\\s+")`, `s.split(" +")` | `s.Split("\\s+")`, which looks for that literal text | `s.SplitRegex("\\s+")` |
+| `s.split(" ")` | The same call. Java drops the empty strings at the end, .NET keeps them | Without them, where the text can end with the separator |
+| `sb.appendCodePoint(c)` | `sb.Append((char)c)`, which cuts a character beyond U+FFFF in half | `sb.AppendCodePoint(c)` |
 | `s.replaceAll(regex, "\\\\W")` | `Regex.Replace` with the same replacement | Java reads a backslash there as an escape, .NET does not |
 | A class or method name in a string, or looked up on the stack | The Java name, so nothing ever matches | The C# name; `NoInlining` on a method that is looked up |
 | `reader.read(chars)` at the end of the text | A test for -1 | `TextReader.Read` returns 0 there |
