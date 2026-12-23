@@ -26,7 +26,7 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 public class TestReaderUtil : LuceneTestCase
 {
-    public virtual void TestPartitionByLeafEmptyDocIds()
+    public virtual void TestEmpty()
     {
         using (Lucene.Store.Directory dir = NewDirectory())
         using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig()))
@@ -36,45 +36,23 @@ public class TestReaderUtil : LuceneTestCase
             using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
             {
                 IList<LeafReaderContext> leaves = reader.Leaves();
-                int[][] result = ReaderUtil.PartitionByLeaf(new ScoreDoc[0], leaves);
-                AssertEquals(leaves.Count, result.Length);
-                foreach (int[] leaf in result)
+                ReaderUtil.PartitionedHits partitioned = ReaderUtil.PartitionByLeaf(new int[0], leaves);
+                AssertEquals(leaves.Count, partitioned.docIdsByLeaf.Length);
+                AssertEquals(leaves.Count, partitioned.ordinalsByLeaf.Length);
+                for (int i = 0; i < leaves.Count; i++)
                 {
-                    AssertEquals(0, leaf.Length);
+                    AssertEquals(0, partitioned.docIdsByLeaf[i].Length);
+                    AssertEquals(0, partitioned.ordinalsByLeaf[i].Length);
                 }
             }
         }
     }
 
-    public virtual void TestPartitionByLeafSingleSegment()
-    {
-        using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig()))
-        {
-            for (int i = 0; i < 10; i++)
-            {
-                writer.AddDocument(new Lucene.Document.Document());
-            }
-
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
-            {
-                IList<LeafReaderContext> leaves = reader.Leaves();
-                AssertEquals(1, leaves.Count);
-                ScoreDoc[] hits = new[]
-                {
-                    new ScoreDoc(0, 1F),
-                    new ScoreDoc(3, 1F),
-                    new ScoreDoc(5, 1F),
-                    new ScoreDoc(9, 1F)
-                };
-                int[][] result = ReaderUtil.PartitionByLeaf(hits, leaves);
-                AssertEquals(1, result.Length);
-                AssertArrayEquals(new int[] { 0, 3, 5, 9 }, result[0]);
-            }
-        }
-    }
-
-    public virtual void TestPartitionByLeafMultipleSegments()
+    /// <summary>
+    /// Worked two-segment example with deliberately unsorted input: verifies per-leaf doc IDs are
+    /// sorted, ordinals point back into the original input array, and the round-trip invariant holds.
+    /// </summary>
+    public virtual void TestTracksOriginalPositions()
     {
         using (Lucene.Store.Directory dir = NewDirectory())
         using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE)))
@@ -85,42 +63,57 @@ public class TestReaderUtil : LuceneTestCase
             }
 
             writer.Commit();
-            // Create second segment
             for (int i = 0; i < 10; i++)
             {
                 writer.AddDocument(new Lucene.Document.Document());
             }
 
             writer.Commit();
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
+
+            using (DirectoryReader reader = DirectoryReader.Open(writer))
             {
                 IList<LeafReaderContext> leaves = reader.Leaves();
                 AssertEquals(2, leaves.Count);
-                // Hits in both segments
-                ScoreDoc[] hits = new[]
+
+                // Input order is intentionally not docId-sorted; we want to verify ordinals point back
+                // into this array (and that the per-leaf doc IDs come out sorted).
+                int[] docIds = new int[] { 18, 2, 10, 9 };
+                ReaderUtil.PartitionedHits partitioned = ReaderUtil.PartitionByLeaf(docIds, leaves);
+
+                // Leaf 0 holds docs 0-9: {2 (ord 1), 9 (ord 3)}
+                AssertArrayEquals(new int[] { 2, 9 }, partitioned.docIdsByLeaf[0]);
+                AssertArrayEquals(new int[] { 1, 3 }, partitioned.ordinalsByLeaf[0]);
+
+                // Leaf 1 holds docs 10-19: {10 (ord 2), 18 (ord 0)}
+                AssertArrayEquals(new int[] { 10, 18 }, partitioned.docIdsByLeaf[1]);
+                AssertArrayEquals(new int[] { 2, 0 }, partitioned.ordinalsByLeaf[1]);
+
+                // Round-trip: docIdsByLeaf[k][i] == globalDocIds[ordinalsByLeaf[k][i]]
+                for (int k = 0; k < leaves.Count; k++)
                 {
-                    new ScoreDoc(2, 1F),
-                    new ScoreDoc(9, 1F),
-                    new ScoreDoc(10, 1F),
-                    new ScoreDoc(18, 1F)
-                };
-                int[][] result = ReaderUtil.PartitionByLeaf(hits, leaves);
-                AssertEquals(2, result.Length);
-                // First segment: docs 0-9
-                AssertArrayEquals(new int[] { 2, 9 }, result[0]);
-                // Second segment: docs 10-19
-                AssertArrayEquals(new int[] { 10, 18 }, result[1]);
+                    int[] leafDocs = partitioned.docIdsByLeaf[k];
+                    int[] leafOrds = partitioned.ordinalsByLeaf[k];
+                    AssertEquals(leafDocs.Length, leafOrds.Length);
+                    for (int i = 0; i < leafDocs.Length; i++)
+                    {
+                        AssertEquals(docIds[leafOrds[i]], leafDocs[i]);
+                    }
+                }
             }
         }
     }
 
-    public virtual void TestPartitionByLeafSkipsSegmentsWithNoHits()
+    /// <summary>
+    /// Leaves with no hits (including an empty middle leaf and trailing empty leaves) come back empty.
+    /// </summary>
+
+    public virtual void TestSkipsSegmentsWithNoHits()
     {
         using (Lucene.Store.Directory dir = NewDirectory())
         using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE)))
         {
-            // Create 3 segments
-            for (int seg = 0; seg < 3; seg++)
+            // Create 4 segments (docs 0-9, 10-19, 20-29, 30-39).
+            for (int seg = 0; seg < 4; seg++)
             {
                 for (int i = 0; i < 10; i++)
                 {
@@ -130,27 +123,54 @@ public class TestReaderUtil : LuceneTestCase
                 writer.Commit();
             }
 
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
+            using (DirectoryReader reader = DirectoryReader.Open(writer))
             {
                 IList<LeafReaderContext> leaves = reader.Leaves();
-                AssertEquals(3, leaves.Count);
-                // Hits only in first and third segment (skip middle)
-                ScoreDoc[] hits = new[]
-                {
-                    new ScoreDoc(3, 1F),
-                    new ScoreDoc(25, 1F)
-                };
-                int[][] result = ReaderUtil.PartitionByLeaf(hits, leaves);
-                AssertEquals(3, result.Length);
-                AssertArrayEquals(new int[] { 3 }, result[0]);
-                // middle segment has no hits
-                AssertEquals(0, result[1].Length);
-                AssertArrayEquals(new int[] { 25 }, result[2]);
+                AssertEquals(4, leaves.Count);
+
+                // Hits only in the first and third segments: empty middle leaf (1) and trailing empty
+                // leaf (3). Input unsorted to also exercise sorting/ordinals.
+                int[] docIds = new int[] { 25, 3 };
+                ReaderUtil.PartitionedHits partitioned = ReaderUtil.PartitionByLeaf(docIds, leaves);
+
+                AssertEquals(4, partitioned.docIdsByLeaf.Length);
+                AssertEquals(4, partitioned.ordinalsByLeaf.Length);
+
+                AssertArrayEquals(new int[] { 3 }, partitioned.docIdsByLeaf[0]);
+                AssertArrayEquals(new int[] { 1 }, partitioned.ordinalsByLeaf[0]); // 3 was input index 1
+                AssertEquals(0, partitioned.docIdsByLeaf[1].Length); // empty middle leaf
+                AssertEquals(0, partitioned.ordinalsByLeaf[1].Length);
+                AssertArrayEquals(new int[] { 25 }, partitioned.docIdsByLeaf[2]);
+                AssertArrayEquals(new int[] { 0 }, partitioned.ordinalsByLeaf[2]); // 25 was input index 0
+                AssertEquals(0, partitioned.docIdsByLeaf[3].Length); // trailing empty leaf
+                AssertEquals(0, partitioned.ordinalsByLeaf[3].Length);
             }
         }
     }
 
-    public virtual void TestPartitionByLeafRandomized()
+    public virtual void TestDoesNotMutateInput()
+    {
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig()))
+        {
+            for (int i = 0; i < 10; i++)
+            {
+                writer.AddDocument(new Lucene.Document.Document());
+            }
+
+            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
+            {
+                IList<LeafReaderContext> leaves = reader.Leaves();
+                int[] docIds = new int[] { 9, 3, 0, 5 };
+                int[] copy = (int[])docIds.Clone();
+                ReaderUtil.PartitionByLeaf(docIds, leaves);
+                AssertArrayEquals(copy, docIds);
+            }
+        }
+    }
+
+
+    public virtual void TestRandomized()
     {
         for (int iter = 0; iter < 100; iter++)
         {
@@ -180,7 +200,7 @@ public class TestReaderUtil : LuceneTestCase
                 {
                     IList<LeafReaderContext> leaves = reader.Leaves();
                     AssertEquals(numSegments, leaves.Count);
-                    // Generate random hits (0 to totalDocs inclusive - covers empty and all-match)
+                    // Random hits (0 to totalDocs inclusive - covers empty and all-match).
                     int numHits = Random().NextInt(totalDocs + 1);
                     HashSet<int> hitSet = new HashSet<int>();
                     while (hitSet.Count < numHits)
@@ -189,33 +209,36 @@ public class TestReaderUtil : LuceneTestCase
                     }
 
                     int[] docIds = hitSet.ToArray();
-                    ScoreDoc[] hits = new ScoreDoc[docIds.Length];
-                    for (int i = 0; i < docIds.Length; i++)
-                    {
-                        hits[i] = new ScoreDoc(docIds[i], 1F);
-                    }
+                    ReaderUtil.PartitionedHits partitioned = ReaderUtil.PartitionByLeaf(docIds, leaves);
+                    int[][] docIdsByLeaf = partitioned.docIdsByLeaf;
+                    int[][] ordinalsByLeaf = partitioned.ordinalsByLeaf;
 
-                    int[][] result = ReaderUtil.PartitionByLeaf(hits, leaves);
-                    // Verify: result length matches leaves
-                    AssertEquals(numSegments, result.Length);
-                    // Verify: total hits preserved
-                    int totalResultDocs = DummyArrays.Stream(result).MapToInt(((a) => a.Length)).Sum();
+                    AssertEquals(numSegments, docIdsByLeaf.Length);
+                    AssertEquals(numSegments, ordinalsByLeaf.Length);
+
+                    // Total hits preserved.
+                    int totalResultDocs = DummyArrays.Stream(docIdsByLeaf).MapToInt(a => a.Length).Sum();
                     AssertEquals(docIds.Length, totalResultDocs);
-                    // Verify: each doc in correct leaf and sorted
-                    for (int leafIdx = 0; leafIdx < result.Length; leafIdx++)
+                    for (int leafIdx = 0; leafIdx < docIdsByLeaf.Length; leafIdx++)
                     {
-                        int[] leafDocs = result[leafIdx];
+                        int[] leafDocs = docIdsByLeaf[leafIdx];
+                        int[] leafOrds = ordinalsByLeaf[leafIdx];
+                        AssertEquals(leafDocs.Length, leafOrds.Length);
                         LeafReaderContext leaf = leaves[leafIdx];
                         int docBase = leaf.docBase;
                         int maxDoc = leaf.Reader().MaxDoc();
                         for (int i = 0; i < leafDocs.Length; i++)
                         {
                             int docId = leafDocs[i];
+                            // docId belongs to this leaf
                             AssertTrue(docId >= docBase && docId < docBase + maxDoc);
+                            // sorted ascending within leaf
                             if (i > 0)
                             {
                                 AssertTrue(leafDocs[i] > leafDocs[i - 1]);
                             }
+                            // ordinal points back to the original input
+                            AssertEquals(docIds[leafOrds[i]], docId);
                         }
                     }
                 }
