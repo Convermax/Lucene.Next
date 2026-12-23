@@ -1,6 +1,5 @@
 using Lucene.Index;
 using Lucene.Search;
-using static Lucene.Search.NumericFieldStats;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -76,23 +75,21 @@ internal sealed class SortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
             return MatchNoDocsQuery.INSTANCE;
         }
 
-        Stats stats = NumericFieldStats.GetStats(indexSearcher.GetIndexReader(), field);
-        if (stats != null)
+        long globalMin = DocValuesSkipper.GlobalMinValue(indexSearcher.GetIndexReader(), field);
+        long globalMax = DocValuesSkipper.GlobalMaxValue(indexSearcher.GetIndexReader(), field);
+        if (lowerValue > globalMax || upperValue < globalMin)
         {
-            if (lowerValue > stats.max || upperValue < stats.min)
+            return MatchNoDocsQuery.INSTANCE;
+        }
+
+        if (lowerValue <= globalMin && upperValue >= globalMax)
+        {
+            if (DocValuesSkipper.GlobalDocCount(indexSearcher.GetIndexReader(), field) == indexSearcher.GetIndexReader().MaxDoc())
             {
-                return MatchNoDocsQuery.INSTANCE;
+                return MatchAllDocsQuery.INSTANCE;
             }
-
-            if (lowerValue <= stats.min && upperValue >= stats.max)
+            else
             {
-                // Every value in the field falls within [lowerValue, upperValue], so this matches exactly
-                // the documents that have a value for the field.
-                if (stats.docCount == indexSearcher.GetIndexReader().MaxDoc())
-                {
-                    return MatchAllDocsQuery.INSTANCE;
-                }
-
                 return new FieldExistsQuery(field);
             }
         }

@@ -852,33 +852,55 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
     }
 
     [Test]
-    public virtual void TestRewriteWorksWithPointsButNoSkipIndex(Random random)
+    public virtual void TestDocValueQueryWhenFieldNameIsAlsoUsedForPoints(Random random)
     {
+        // GITHUB#16573: a field name used for both DoublePoint and (sorted-)numeric doc values must not
+        // let a point-stats-based range rewrite drop matching docs. Each exact-value query must find
+        // its
+        // one document, whether the doc-values were written as raw double bits (as Solr does) or via
+        // DoubleDocValuesField (as Lucene does), and whether or not the query is wrapped in an
+        // IndexOrDocValuesQuery.
+        string solrField = "solr_p_d_dv";
+        string luceneField = "lucene_p_d_dv";
+        IList<double> values = ListUtils.Of(double.Epsilon, double.MaxValue, double.NegativeInfinity, double.PositiveInfinity, -1D * double.Epsilon, -1D * double.MaxValue);
         using (Lucene.Store.Directory dir = NewDirectory())
+        using (RandomIndexWriter iw = new RandomIndexWriter(random, dir))
         {
-            using (RandomIndexWriter iw = new RandomIndexWriter(random, dir))
+            foreach (double val in values)
             {
-                for (int i = 0; i < 100; i++)
+                Lucene.Document.Document doc = new Lucene.Document.Document();
+                doc.Add(new DoublePoint(solrField, val));
+                doc.Add(new NumericDocValuesField(solrField, DoubleUtils.DoubleToInt64Bits(val)));
+                iw.AddDocument(doc);
+
+                doc = new Lucene.Document.Document();
+                doc.Add(new DoublePoint(luceneField, val));
+                doc.Add(new DoubleDocValuesField(luceneField, val));
+                iw.AddDocument(doc);
+            }
+
+            iw.Commit();
+            iw.ForceMerge(1);
+            using (IndexReader reader = iw.GetReader())
+            {
+                AssertEquals(1, reader.Leaves().Count);
+                IndexSearcher searcher = NewSearcher(reader, false);
+                IList<string> errors = new List<string>();
+                foreach (double val in values)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
-                    doc.Add(new LongField("field", 100 + i, Field.Store.NO));
-                    iw.AddDocument(doc);
+                    long solrBits = DoubleUtils.DoubleToInt64Bits(val);
+                    long luceneBits = DoubleUtils.DoubleToRawInt64Bits(val);
+                    foreach (Query q in ListUtils.Of(SortedNumericDocValuesField.NewSlowRangeQuery(luceneField, luceneBits, luceneBits), SortedNumericDocValuesField.NewSlowRangeQuery(solrField, solrBits, solrBits), /* wrapping in IndexOrDocValuesQuery must not change the result */ new IndexOrDocValuesQuery(DoublePoint.NewRangeQuery(luceneField, val, val), SortedNumericDocValuesField.NewSlowRangeQuery(luceneField, luceneBits, luceneBits)), new IndexOrDocValuesQuery(DoublePoint.NewRangeQuery(solrField, val, val), SortedNumericDocValuesField.NewSlowRangeQuery(solrField, solrBits, solrBits))))
+                    {
+                        TotalHits h = searcher.Search(q, 99999).totalHits;
+                        if (1 != h.value)
+                        {
+                            errors.Add(q + " => " + h);
+                        }
+                    }
                 }
 
-                iw.Commit();
-                using (IndexReader reader = iw.GetReader())
-                {
-                    IndexSearcher searcher = new IndexSearcher(reader);
-                    // Query range [0, 50] is entirely below field range [100, 199]
-                    Query query = SortedNumericDocValuesField.NewSlowRangeQuery("field", 0, 50);
-                    Query rewritten = searcher.Rewrite(query);
-                    AssertThat(rewritten, InstanceOf(typeof(MatchNoDocsQuery)));
-                    // Query range [0, 250] covers entire field range [100, 199]
-                    // and all docs have a value
-                    query = SortedNumericDocValuesField.NewSlowRangeQuery("field", 0, 250);
-                    rewritten = searcher.Rewrite(query);
-                    AssertThat(rewritten, InstanceOf(typeof(MatchAllDocsQuery)));
-                }
+                AssertEquals(ListUtils.Of<string>(), errors);
             }
         }
     }
