@@ -552,10 +552,15 @@ public sealed class RamUsageEstimator
 
     /// <summary>
     /// Returns the size in bytes of the {@link Accountable} object, using its {@link
-    /// Accountable#ramBytesUsed()} method.
+    /// Accountable#ramBytesUsed()} method. Returns 0, if the {@link Accountable} object is null.
     /// </summary>
     public static long SizeOf(Accountable accountable)
     {
+        if (accountable == null)
+        {
+            return 0;
+        }
+
         return accountable.RamBytesUsed();
     }
 

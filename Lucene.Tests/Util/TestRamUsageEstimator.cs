@@ -139,6 +139,12 @@ public class TestRamUsageEstimator : LuceneTestCase
         AssertEquals((double)(actual), (double)(estimated), (double)(actual) * errorFactor);
     }
 
+    public virtual void TestAccountable()
+    {
+        AssertEquals(0L, RamUsageEstimator.SizeOf((Accountable)null));
+        AssertEquals(1L, RamUsageEstimator.SizeOf(new DummyAccountable()));
+    }
+
     public virtual void TestCollection()
     {
         IList<object> list = new List<object>();
@@ -231,5 +237,13 @@ public class TestRamUsageEstimator : LuceneTestCase
 
     private class HolderSubclass2 : Holder
     {
+    }
+
+    private class DummyAccountable : Accountable
+    {
+        public virtual long RamBytesUsed()
+        {
+            return 1L;
+        }
     }
 }
