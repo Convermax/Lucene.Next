@@ -224,7 +224,7 @@ a2ad5f6d2e6	2026-11-04	core	20	44	todo		Remove deprecated RegExp.ASCII_CASE_INSE
 4608304fe19	2026-11-04	core	300	906	todo		Remove deprecated explicit vector similarity queries (#16965)
 98ef9ba94bc	2026-11-04	core	51	69	todo		SortingStoredFieldsConsumer should not use shared Arenas for tmp files (#16970)
 9bdd7da77e3	2026-11-04	analysis/common	2	11	todo		"LFV-663: Fix Brazilian ""logias"" stem replacement (#16972)"
-155342fb111	2026-11-04	misc	4	35	todo		LFV-155: Fix double DocValuesStats extrema initialization (#16971)
+155342fb111	2026-11-04	misc	4	35	ported		LFV-155: Fix double DocValuesStats extrema initialization (#16971)
 bef6d186109	2026-11-06	analysis/common	41	34	todo		Remove usages of TruncateTokenFilter constructor that corruted emoji (#16984)
 73b15949f19	2026-11-06	core	48	32	todo		Cleanup: Remove unused ArrayInPlaceMergeSorter class (#16848)
 8925978b876	2026-11-09	core	14	143	todo		Skip registering a doc-values-update field with no applicable update (#16989)

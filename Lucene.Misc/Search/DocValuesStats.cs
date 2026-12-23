@@ -284,7 +284,7 @@ public partial interface IDocValuesStats
         // To avoid boxing 'double' to 'Double' while the sum is computed, declare it as private
         // variable.
         private double sum = 0;
-        public DoubleDocValuesStats(string field) : base(field, double.MaxValue, double.MinValue)
+        public DoubleDocValuesStats(string field) : base(field, double.PositiveInfinity, double.NegativeInfinity)
         {
         }
 
@@ -484,7 +484,7 @@ public partial interface IDocValuesStats
         // To avoid boxing 'double' to 'Double' while the sum is computed, declare it as private
         // variable.
         private double sum = 0;
-        public SortedDoubleDocValuesStats(string field) : base(field, double.MaxValue, double.MinValue)
+        public SortedDoubleDocValuesStats(string field) : base(field, double.PositiveInfinity, double.NegativeInfinity)
         {
         }
 

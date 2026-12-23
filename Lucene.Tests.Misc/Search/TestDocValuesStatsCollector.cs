@@ -205,6 +205,35 @@ public class TestDocValuesStatsCollector : LuceneTestCase
         }
     }
 
+    public virtual void TestDoubleExtrema()
+    {
+        foreach (bool sorted in new bool[] { false, true })
+        {
+            foreach (double[] values in new double[][] { new double[] { -5, -3, -4 }, new double[] { 0.0 }, new double[] { double.NegativeInfinity }, new double[] { double.PositiveInfinity } })
+            {
+                using (Lucene.Store.Directory dir = NewDirectory())
+                using (RandomIndexWriter writer = new RandomIndexWriter(Random(), dir))
+                {
+                    foreach (double value in values)
+                    {
+                        Lucene.Document.Document doc = new Lucene.Document.Document();
+                        doc.Add(sorted ? new SortedNumericDocValuesField("double", BitConverter.DoubleToInt64Bits(value)) : new DoubleDocValuesField("double", value));
+                        writer.AddDocument(doc);
+                    }
+                    using (Lucene.Index.DirectoryReader reader = writer.GetReader())
+                    {
+                        DocValuesStatsCollectorManager<double, DocValuesStats<double>> manager = new DocValuesStatsCollectorManager<double, DocValuesStats<double>>(() => sorted ? (DocValuesStats<double>)new SortedDoubleDocValuesStats("double") : new DoubleDocValuesStats("double"));
+                        DocValuesStats<double> stats = NewSearcher(reader).Search(MatchAllDocsQuery.INSTANCE, manager);
+                        J2N.DoubleSummaryStatistics expected = new J2N.DoubleStream(values).SummaryStatistics();
+                        AssertEquals(expected.Count, stats.Count());
+                        AssertEquals(expected.Min, stats.Min(), 0.0);
+                        AssertEquals(expected.Max, stats.Max(), 0.0);
+                    }
+                }
+            }
+        }
+    }
+
     public virtual void TestDocsWithMultipleLongValues()
     {
         using (Lucene.Store.Directory dir = NewDirectory())
