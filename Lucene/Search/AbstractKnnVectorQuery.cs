@@ -132,7 +132,10 @@ public abstract class AbstractKnnVectorQuery : Query
                 throw new InvalidOperationException("leafReaderContexts.Count==tasks.Count");
             if (!(perLeafResults.Count == reader.Leaves().Count))
                 throw new InvalidOperationException("perLeafResults.Count==reader.Leaves().Count");
-            topK = RunSearchTasks(tasks, taskExecutor, perLeafResults, leafReaderContexts);
+            if (tasks.Count > 0)
+            {
+                topK = RunSearchTasks(tasks, taskExecutor, perLeafResults, leafReaderContexts);
+            }
         }
 
         if (topK.scoreDocs.Length == 0)
