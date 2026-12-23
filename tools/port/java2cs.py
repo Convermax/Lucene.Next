@@ -1,0 +1,448 @@
+"""Translates a piece of Java into C# in the style of this code. A help for typing, not a converter: read the result against the
+Java and docs/java-to-csharp.md, the compiler finds the rest. It knows the types of a snippet only from its declarations.
+
+usage: python tools/port/java2cs.py <file.java | ->                        whole text
+       python tools/port/java2cs.py <lucene checkout> <commit> <path>      the lines the commit adds to that file
+or     from java2cs import translate, added
+"""
+import re
+import subprocess
+import sys
+
+TOKEN = re.compile(r'''(?P<ws>[ \t\r\f]+)|(?P<nl>\n)|(?P<doc>/\*\*.*?\*/)|(?P<block>/\*.*?\*/)|(?P<line>//[^\n]*)
+|(?P<text>"""\s*\n.*?""")|(?P<str>"(?:\\.|[^"\\])*")|(?P<chr>'(?:\\.|[^'\\])+')
+|(?P<num>0[xX][0-9a-fA-F_]+[lL]?|0[bB][01_]+[lL]?|(?:\d[\d_]*\.?[\d_]*|\.\d[\d_]*)(?:[eE][+-]?\d+)?[fFdDlL]?)
+|(?P<id>[A-Za-z_$][\w$]*)|(?P<op>>>>=|<<=|>>=|>>>|\.\.\.|->|::|\+\+|--|&&|\|\||[-+*/%&|^!=<>]=|<<|>>|[-+*/%&|^!~=<>?:;,.(){}\[\]@])''', re.X | re.S)
+
+TYPES = {'boolean': 'bool', 'String': 'string', 'Object': 'object', 'byte': 'byte', 'Integer': 'int', 'Long': 'long', 'Float': 'float', 'Double': 'double', 'Boolean': 'bool', 'Byte': 'byte', 'Short': 'short', 'Character': 'char',
+         'List': 'IList', 'ArrayList': 'List', 'Map': 'Dictionary', 'HashMap': 'Dictionary', 'Set': 'HashSet', 'Collection': 'ICollection', 'Iterator': 'IEnumerator', 'Iterable': 'IEnumerable', 'Comparator': 'IComparer', 'Supplier': 'Func', 'Function': 'Func',
+         'CharSequence': 'ICharSequence', 'AtomicInteger': 'AtomicInt32', 'AtomicLong': 'AtomicInt64', 'Thread': 'ThreadWrapper', 'InputStream': 'Stream', 'OutputStream': 'Stream', 'Reader': 'System.IO.TextReader', 'StringReader': 'System.IO.StringReader', 'Closeable': 'IDisposable',
+         'Throwable': 'Exception', 'RuntimeException': 'Exception', 'Error': 'Exception', 'IllegalArgumentException': 'ArgumentException', 'IllegalStateException': 'InvalidOperationException', 'UnsupportedOperationException': 'NotSupportedException', 'IOException': 'System.IO.IOException',
+         'IndexOutOfBoundsException': 'IndexOutOfRangeException', 'ArrayIndexOutOfBoundsException': 'IndexOutOfRangeException', 'NullPointerException': 'NullReferenceException', 'EOFException': 'EndOfStreamException', 'AlreadyClosedException': 'ObjectDisposedException', 'ArithmeticException': 'OverflowException', 'NumberFormatException': 'FormatException',
+         'Directory': 'Lucene.Store.Directory', 'Document': 'Lucene.Document.Document', 'IndexWriter': 'Lucene.Index.IndexWriter', 'IndexWriterConfig': 'Lucene.Index.IndexWriterConfig', 'IndexOutput': 'Lucene.Store.IndexOutput', 'Automaton': 'Lucene.Util.Automaton.Automaton', 'SegmentInfo': 'Lucene.Index.SegmentInfo'}
+NUMBER = {'Integer': 'int', 'Long': 'long', 'Float': 'float', 'Double': 'double', 'Short': 'short', 'Byte': 'sbyte', 'Character': 'char'}
+CONSTANT = {'MAX_VALUE': 'MaxValue', 'MIN_VALUE': 'MinValue', 'POSITIVE_INFINITY': 'PositiveInfinity', 'NEGATIVE_INFINITY': 'NegativeInfinity', 'NaN': 'NaN'}
+STATIC = {'Integer.compare': 'J2N.Numerics.Int32.Compare', 'Long.compare': 'J2N.Numerics.Int64.Compare', 'Float.compare': 'FloatUtils.Compare', 'Double.compare': 'DoubleUtils.Compare', 'Integer.parseInt': 'int.Parse', 'Long.parseLong': 'long.Parse',
+          'Integer.toString': 'Convert.ToString', 'Long.toString': 'Convert.ToString', 'String.valueOf': 'Convert.ToString', 'Float.isNaN': 'float.IsNaN', 'Double.isNaN': 'double.IsNaN', 'Float.isFinite': 'float.IsFinite', 'Double.isFinite': 'double.IsFinite',
+          'Math.round': 'MathUtils.Round', 'Math.toIntExact': 'MathUtils.ToIntExact', 'Math.ceilDiv': 'MathUtils.CeilDiv', 'Math.floorDiv': 'MathUtils.FloorDiv', 'Math.floorMod': 'MathUtils.FloorMod', 'Math.abs': 'Math.Abs', 'Math.ceil': 'Math.Ceiling', 'Math.floorMod': 'MathUtils.FloorMod',
+          'Character.toLowerCase': 'CharUtils.ToLower', 'Character.toUpperCase': 'CharUtils.ToUpper', 'System.nanoTime': 'DummySystem.NanoTime', 'System.currentTimeMillis': 'DummySystem.CurrentTimeMillis', 'System.arraycopy': 'Array.Copy', 'List.of': 'ListUtils.Of', 'Arrays.asList': 'DummyArrays.AsList', 'Arrays.equals': 'DummyArrays.Equals', 'Arrays.toString': 'DummyArrays.ToString', 'Arrays.fill': 'DummyArrays.Fill', 'Arrays.sort': 'DummyArrays.Sort', 'Arrays.copyOf': 'DummyArrays.CopyOf', 'Arrays.copyOfRange': 'DummyArrays.CopyOfRange', 'Arrays.stream': 'DummyArrays.Stream', 'Arrays.hashCode': 'DummyArrays.GetHashCode', 'Thread.sleep': 'Thread.Sleep', 'Thread.currentThread': 'Thread.CurrentThread'}
+METHOD = {'close': 'Dispose', 'iterator': 'GetEnumerator', 'hashCode': 'GetHashCode', 'getClass': 'GetType', 'toArray': 'ToArray'}
+KEYWORDS = set('in out ref is as object string params delegate operator event lock base fixed checked unchecked decimal using namespace internal virtual override readonly struct uint ulong ushort sbyte typeof sizeof stackalloc explicit implicit extern goto foreach unsafe'.split())
+JAVA = set('if for while switch catch return new throw else do try synchronized case instanceof assert super this'.split())
+MODIFIERS = set('public protected private static final abstract native transient volatile synchronized default sealed'.split())
+taken = set()
+COLLECTIONS = {'List', 'ArrayList', 'Map', 'HashMap', 'Set', 'HashSet', 'Collection', 'LinkedHashMap', 'LinkedHashSet', 'TreeMap', 'TreeSet', 'Deque', 'Queue'}
+REFS = {'BytesRef', 'CharsRef', 'IntsRef', 'LongsRef'}
+PRIMITIVES = {'int', 'long', 'float', 'double', 'byte', 'short', 'char', 'boolean'}
+
+
+class T:
+    def __init__(self, kind, text, first=False, blank=False):
+        self.kind, self.text, self.first, self.blank, self.mark = kind, text, first, blank, None
+
+    def __repr__(self): return self.text
+
+
+def scan(java):
+    out, first, blank, newlines, i = [], True, False, 1, 0
+    while i < len(java):
+        m = TOKEN.match(java, i)
+        if not m: raise ValueError('cannot read: ' + java[i:i + 40])
+        i, kind = m.end(), m.lastgroup
+        if kind == 'nl': newlines += 1
+        elif kind != 'ws':
+            out.append(T(kind, m.group(), newlines > 0, newlines > 1))
+            newlines = 0
+    return out
+
+
+def close(t, i, a='(', b=')'):
+    """the index of the bracket that closes the one at i"""
+    depth = 0
+    for k in range(i, len(t)):
+        if t[k].kind == 'op':
+            if t[k].text == a: depth += 1
+            elif t[k].text == b:
+                depth -= 1
+                if depth == 0: return k
+    raise ValueError(f'{a} is never closed: ' + ' '.join(map(str, t[i:i + 12])))
+
+
+def generics(t):
+    """marks the angle brackets of type arguments, and splits >> and >>> where they close some"""
+    i = 0
+    while i < len(t):
+        if t[i].text == '<' and i and (t[i - 1].kind == 'id' and t[i - 1].text[0].isupper() or t[i - 1].text in ('.', 'static', 'final', 'public', 'private')):
+            depth, k = 0, i
+            while k < len(t):
+                x = t[k]
+                if x.text == '<': depth += 1
+                elif x.kind == 'op' and set(x.text) == {'>'}:
+                    if len(x.text) > 1:
+                        t[k:k + 1] = [T('op', '>', x.first) for _ in x.text]
+                    depth -= 1
+                    if depth == 0: break
+                elif not (x.kind == 'id' or x.text in ('?', ',', '.', '[', ']', '&')): break
+                k += 1
+            if depth == 0:
+                for x in t[i:k + 1]:
+                    if x.text in '<>': x.mark = 'gen'
+                    elif x.text == '?': x.mark = 'wild'
+        i += 1
+
+
+def declared(t):
+    """the names a snippet declares, with their types"""
+    types = {}
+    for i in range(len(t) - 1):
+        if t[i].kind != 'id' or not (t[i].text in PRIMITIVES or t[i].text[0].isupper()): continue
+        k = i + 1
+        if t[k].text == '<' and t[k].mark == 'gen': k = close(t, k, '<', '>') + 1
+        array = False
+        while k + 1 < len(t) and t[k].text == '[' and t[k + 1].text == ']': k, array = k + 2, True
+        if k + 1 < len(t) and t[k].text == '...': k, array = k + 1, True
+        if k + 1 < len(t) and t[k].kind == 'id' and t[k].text not in JAVA and t[k + 1].text in ('=', ';', ',', ')', ':'):
+            types.setdefault(t[k].text, (t[i].text, array, ''.join(x.text for x in t[i:k])))
+    return types
+
+
+def substitute(t, types, classes):
+    out, i = [], 0
+    def put(kind, text, like=None, mark=None):
+        x = T(kind, text, like.first if like else False, like.blank if like else False); x.mark = mark; out.append(x)
+    def holder():
+        """what stands before the dot that was put last"""
+        if len(out) < 2: return None
+        x = out[-2]
+        return types.get(x.text) if x.kind == 'id' and (len(out) < 3 or out[-3].text != '.' or out[-4].text == 'this') else ('call', False, '') if x.text == ')' else None
+    while i < len(t):
+        x, n = t[i], t[i + 1].text if i + 1 < len(t) else ''
+        dotted = bool(out) and out[-1].text == '.'
+        if x.kind == 'op' and x.text == '@' and t[i + 1].kind == 'id':
+            name, k = t[i + 1].text, i + 2
+            if k < len(t) and t[k].text == '(': k = close(t, k) + 1
+            if name == 'Override': put('id', 'override', x, 'mod')
+            elif name not in ('SuppressWarnings', 'SafeVarargs', 'Deprecated', 'FunctionalInterface', 'Test'): put('raw', '[' + name + ']', x)
+            i = k; continue
+        if x.kind == 'id' and not dotted:
+            if x.text == 'throws':
+                while t[i].text not in ('{', ';'): i += 1
+                continue
+            two = x.text + '.' + t[i + 2].text if n == '.' and i + 2 < len(t) else ''
+            if two in STATIC: put('id', STATIC[two], x); i += 3; continue
+            if x.text in NUMBER and n == '.':
+                c = t[i + 2].text
+                if c in CONSTANT: put('id', NUMBER[x.text] + '.' + ('Epsilon' if c == 'MIN_VALUE' and x.text in ('Float', 'Double') else CONSTANT[c]), x); i += 3; continue
+                if c == 'BYTES': put('id', 'sizeof(' + NUMBER[x.text] + ')', x); i += 3; continue
+            if two == 'System.out': put('id', 'DummySystem.@out', x); i += 3; continue
+            if x.text == 'expectThrows' and n == '(' and t[i + 3].text == '.' and t[i + 4].text == 'class':
+                e = TYPES.get(t[i + 2].text, t[i + 2].text); put('id', f'ExpectThrows<{e}>', x); put('op', '('); put('id', f'typeof({e})'); i += 5; continue
+            if n == '.' and i + 2 < len(t) and t[i + 2].text == 'class': put('id', f'typeof({TYPES.get(x.text, x.text)})', x); i += 3; continue
+            if x.text == 'super': put('id', 'base', x); i += 1; continue
+            if x.text == 'instanceof': put('op', 'is', x); i += 1; continue
+            if x.text == 'synchronized' and n == '(': put('id', 'lock', x); i += 1; continue
+            if x.text == 'Occur' and (n == '.' or i): put('id', 'BooleanClause.Occur', x); i += 1; continue
+            if x.text == 'Field' and n != '.': put('id', 'Lucene.Document.Field', x); i += 1; continue
+            if x.text in TYPES and n != '.' and not (i and t[i - 1].text == 'class'): put('id', TYPES[x.text], x); i += 1; continue
+            if x.text in JAVA or x.text in MODIFIERS: put('id', x.text, x); i += 1; continue
+            if n == '(' and x.text[0].islower() and not (out and out[-1].text == 'new'): put('id', x.text[0].upper() + x.text[1:], x); i += 1; continue
+            put('id', '@' + x.text if x.text in KEYWORDS else x.text, x); i += 1; continue
+        if x.kind == 'id' and dotted:
+            h = holder(); collection = bool(h) and (h[0] in COLLECTIONS and not h[1])
+            before = ' '.join(y.text for y in out[-5:-1])
+            if before.endswith('( )') and re.search(r'(?:Leaves|Clauses|GetChildren|Disjuncts) \( \)$', before): collection = True
+            if x.text == 'length' and n != '(':
+                put('id', 'length' if h and h[0] in REFS and not h[1] else 'Length', x); i += 1; continue
+            if n == '(' and t[i + 2].text == ')':
+                if x.text == 'size' and collection: put('id', 'Count', x); i += 3; continue
+                if x.text == 'length' and h and h[0] == 'String': put('id', 'Length', x); i += 3; continue
+            if x.text == 'get' and n == '(' and collection:
+                k = close(t, i + 1); out.pop(); put('op', '['); out.extend(substitute(t[i + 2:k], types, classes)); put('op', ']'); i = k + 1; continue
+            if n == '(': put('id', METHOD.get(x.text, x.text[0].upper() + x.text[1:]), x); i += 1; continue
+            put('id', '@' + x.text if x.text in KEYWORDS else x.text, x); i += 1; continue
+        if x.text == '->': put('op', '=>', x)
+        elif x.text == '...': put('op', '[]', x); out[-1].mark = 'params'
+        elif x.mark == 'wild':
+            if n in ('extends', 'super'): i += 2; continue
+            put('id', 'object', x)
+        elif x.kind == 'num': put('num', re.sub('[fdl]$', lambda m: m.group().upper(), x.text) if not x.text.lower().startswith('0x') else x.text, x)
+        elif x.kind == 'text':
+            lines = x.text[3:-3].split('\n')[1:]; pad = min((len(l) - len(l.lstrip()) for l in lines if l.strip()), default=0)
+            body = '\n'.join(l[pad:].rstrip() for l in lines); put('str', '"' + re.sub(r'\\\n', '', body).replace('\n', '\\n') + '"', x)
+        else: out.append(x)
+        i += 1
+    return out
+
+
+def loops(t):
+    """for (T x : xs), try (X x = ...; Y y = ...), assert c : m"""
+    i = 0
+    while i < len(t):
+        if t[i].kind == 'id' and t[i].text == 'for' and t[i + 1].text == '(':
+            k, depth = close(t, i + 1), 0
+            for j in range(i + 2, k):
+                if t[j].text in '([': depth += 1
+                elif t[j].text in ')]': depth -= 1
+                elif depth == 0 and t[j].text in (';', '?'): break
+                elif depth == 0 and t[j].text == ':': t[i].text = 'foreach'; t[j].kind, t[j].text = 'op', 'in'; break
+        if t[i].kind == 'id' and t[i].text == 'try' and t[i + 1].text == '(':
+            k, depth, t[i].text = close(t, i + 1), 0, 'using'
+            for j in range(k - 1, i + 1, -1):
+                if t[j].text in (')', '}'): depth += 1
+                elif t[j].text in ('(', '{') : depth -= 1
+                elif depth == 0 and t[j].text == ';':
+                    if j == k - 1: del t[j]
+                    else: t[j:j + 1] = [T('op', ')'), T('id', 'using', True), T('op', '(')]
+        if t[i].kind == 'id' and t[i].text == 'assert' and t[i + 1].text not in ('=', '.', '('  if False else '='):
+            k, depth, colon = i, 0, None
+            while t[k].text != ';' or depth:
+                if t[k].text in ('(', '{', '['): depth += 1
+                elif t[k].text in (')', '}', ']'): depth -= 1
+                elif t[k].text == ':' and depth == 0 and colon is None and not any(y.text == '?' for y in t[i:k]): colon = k
+                k += 1
+            c, m = t[i + 1:colon or k], t[colon + 1:k] if colon else None
+            message = m or [T('str', '"' + ''.join(y.text for y in c).replace('\\', '\\\\').replace('"', '\\"') + '"')]
+            new = [T('id', 'if', t[i].first, t[i].blank), T('op', '('), T('op', '!'), T('op', '(')] + c + [T('op', ')'), T('op', ')'), T('id', 'throw'), T('id', 'new'), T('id', 'InvalidOperationException'), T('op', '(')] + message + [T('op', ')'), T('op', ';')]
+            t[i:k + 1] = new
+        i += 1
+    return t
+
+
+def modifiers(t, inside):
+    """turns the modifiers of members and classes round, and the parts of a class header"""
+    i, start = 0, True
+    stack = ['class' if inside else 'code']
+    while i < len(t):
+        x = t[i]
+        if start and stack[-1] == 'class' and x.kind in ('id', 'raw'):
+            k, mods = i, []
+            while k < len(t) and (t[k].kind == 'raw' or t[k].text in MODIFIERS or t[k].text == 'override' and t[k].mark == 'mod' or t[k].kind in ('line', 'doc', 'block')):
+                if t[k].kind == 'id': mods.append(t[k].text)
+                k += 1
+            e, depth = k, 0
+            while e < len(t) and not (t[e].text in ('{', ';', '=', '(') and depth == 0):
+                e += 1
+            head, stop = t[k:e], t[e].text if e < len(t) else ''
+            keep = [y for y in t[i:k] if y.kind in ('raw', 'line', 'doc', 'block')]
+            word = head[0].text if head else ''
+            if word in ('class', 'interface', 'enum', 'record'):
+                new = [m for m in mods if m in ('public', 'protected', 'private')] or (['internal'] if True else [])
+                if 'abstract' in mods: new.append('abstract')
+                if 'final' in mods and word == 'class': new.append('sealed')
+                for y in head:
+                    if y.text in ('extends', 'implements'): y.kind, y.text = 'op', ':' if not any(z.text == ':' for z in head[:head.index(y)]) else ','
+                kind = 'class'
+            else:
+                access = [m for m in mods if m in ('public', 'protected', 'private')] or ['internal']
+                method = stop == '('
+                name = head[-1].text if head else ''
+                ctor = method and len(head) == 1
+                new = access + (['static'] if 'static' in mods else [])
+                if 'abstract' in mods: new.append('abstract')
+                if 'override' in mods: new += (['sealed'] if 'final' in mods else []) + ['override']
+                elif method and not ctor and not set(mods) & {'static', 'private', 'final', 'abstract'}: new.append('virtual')
+                if not method and 'final' in mods: new.append('readonly')
+                if ctor: head[0].text = name
+                kind = 'code'
+            first = t[i].first or True
+            made = [T('id', m) for m in new if not (new == ['internal'] and word == '')]
+            if made: made[0].first, made[0].blank = first, t[i].blank if not keep else False
+            t[i:e] = keep + made + head
+            i += len(keep) + len(made) + len(head)
+            start = False
+            pending = kind
+            # up to the body
+            while i < len(t) and t[i].text not in ('{', ';'):
+                if t[i].text == '(': i = close(t, i)
+                elif t[i].text == '=':
+                    depth = 0
+                    while t[i].text != ';' or depth:
+                        if t[i].text in ('(', '{', '['): depth += 1
+                        elif t[i].text in (')', '}', ']'): depth -= 1
+                        i += 1
+                    break
+                i += 1
+            if i < len(t) and t[i].text == '{': stack.append(pending); start = pending == 'class'
+            else: start = True
+            i += 1
+            continue
+        if x.text == '{': stack.append('code')
+        elif x.text == '}':
+            if len(stack) > 1: stack.pop()
+            start = stack[-1] == 'class'
+        i += 1
+    return [y for y in t if not (y.kind == 'id' and y.text == 'final')]
+
+
+def doc(text):
+    lines = [re.sub(r'^\s*\*? ?', '', l).rstrip() for l in text[3:-2].split('\n')]
+    lines = [l for l in lines]
+    while lines and not lines[0]: lines.pop(0)
+    while lines and not lines[-1]: lines.pop()
+    k = next((i for i, l in enumerate(lines) if l.startswith('@')), len(lines))
+    out = ['/// <summary>'] + ['/// ' + l for l in lines[:k]] if k else []
+    while len(out) > 1 and out[-1] == '/// ': out.pop()
+    if out: out.append('/// </summary>')
+    for tag in re.split(r'\n(?=@)', '\n'.join(lines[k:])) if k < len(lines) else []:
+        name, _, rest = tag.partition(' ')
+        rest = rest.strip()
+        if name == '@param': p, _, d = rest.partition(' '); s = f'<param name = "{p}">{d}</param>'
+        elif name == '@return': s = f'<returns>{rest}</returns>'
+        elif name == '@throws': p, _, d = rest.partition(' '); s = f'<exception cref = "{p}">{d}</exception>'
+        else: s = f'<remarks>{tag.strip()}</remarks>'
+        out += ['/// ' + l.strip() for l in s.split('\n')]
+    return out
+
+
+def lift(t, types):
+    """takes anonymous classes out: new X(args) { ... } becomes new AnonymousX(captured), the class follows as text"""
+    lifted, i = [], 0
+    while i < len(t):
+        if t[i].kind == 'id' and t[i].text == 'new' and t[i + 1].kind == 'id' and (t[i + 1].text[0].isupper()):
+            k = i + 2
+            while t[k].text == '.': k += 2
+            if t[k].text == '<' : k = close(t, k, '<', '>') + 1
+            if t[k].text == '(' and close(t, k) + 1 < len(t) and t[close(t, k) + 1].text == '{':
+                a = close(t, k); z = close(t, a + 1, '{', '}')
+                base, args, body = t[i + 1:k], t[k + 1:a], t[a + 2:z]
+                own = declared(body)
+                used = [n for n in dict.fromkeys(y.text for y in body + args if y.kind == 'id') if n in types and (n not in own)]
+                stem = 'Anonymous' + re.sub(r'\W', '', base[0].text)
+                name = next(n for n in [stem] + [stem + str(j) for j in range(1, 1000)] if n not in taken)
+                taken.add(name)
+                lifted.append((name, base, args, body, [(types[n][2], n) for n in used]))
+                call = [T('id', 'new'), T('id', name), T('op', '(')]
+                for j, n in enumerate(used): call += ([T('op', ',')] if j else []) + [T('id', n)]
+                call[0].first = t[i].first
+                t[i:z + 1] = call + [T('op', ')')]
+        i += 1
+    return lifted
+
+
+CONTROL = {'if', 'for', 'foreach', 'while', 'switch', 'catch', 'using', 'lock'}
+
+
+def show(t, level):
+    lines, cur, stack, pad = [], '', [('block', 0, level)], level
+    depth, control, single, after = 0, False, 0, False
+    previous = None
+
+    def flush():
+        nonlocal cur, single
+        if cur.strip(): lines.append('    ' * (pad + single) + cur.strip())
+        cur, single = '', 0
+
+    def space(a, b):
+        if a is None or not cur or cur.endswith(' '): return ''
+        x, y = a.text, b.text
+        if a.mark == 'gen' and x == '<' or b.mark == 'gen' or a.mark == 'cast' or a.mark == 'unary': return ''
+        if x in ('(', '[', '.', '!', '~', '@') or y in (')', ']', ',', ';', '.', '[', '[]'): return ''
+        if y == '(': return ' ' if x in CONTROL | {'return', 'throw', 'in', 'is', 'case', 'else', '=>', ','} or a.kind == 'op' and x not in (')', ']', '>') else ''
+        if y in ('++', '--') and (a.kind == 'id' or x in (']', ')')): return ''
+        if x in ('++', '--') and b.kind == 'id': return ''
+        if x == '::' or y == '::': return ''
+        if y == ':' and b.mark == 'label': return ''
+        return ' '
+
+    # casts and unary signs
+    for i, x in enumerate(t):
+        if x.text == '(' and x.kind == 'op' and i + 2 < len(t):
+            k = close(t, i)
+            inner = t[i + 1:k]
+            if inner and all(y.kind == 'id' or y.text in ('.', '[', ']', '<', '>', ',') for y in inner) and k + 1 < len(t) and (i == 0 or t[i - 1].kind == 'op' and t[i - 1].text not in (')', ']') or t[i - 1].text in ('return', 'case', 'throw')):
+                n = t[k + 1]; name = inner[0].text
+                if (name in PRIMITIVES | {'bool', 'string', 'object'} or name[0].isupper() and (n.kind in ('id', 'str', 'num', 'chr') and n.text not in ('is', 'in') or n.text == '(')) and (n.kind in ('id', 'num', 'str', 'chr') or n.text in ('(', '-', '!', '~')): t[k].mark = 'cast'
+        if x.text in ('-', '+', '!', '~') and (i == 0 or t[i - 1].kind == 'op' and t[i - 1].text not in (')', ']') and t[i - 1].mark != 'cast' or t[i - 1].mark == 'cast' or t[i - 1].text in ('return', 'case', '=>')): x.mark = 'unary'
+
+    for i, x in enumerate(t):
+        n = t[i + 1] if i + 1 < len(t) else None
+        if x.kind in ('line', 'block', 'doc'):
+            if x.kind != 'doc' and not x.first and lines and not cur: lines[-1] += ' ' + x.text
+            elif depth or cur.strip():
+                if x.kind == 'line' and cur.strip(): cur += ' /* ' + x.text[2:].strip() + ' */ '
+                else: cur += ' ' + x.text + ' '
+            else:
+                if x.blank and lines and lines[-1].strip() not in ('{', ''): lines.append('')
+                text = doc(x.text) if x.kind == 'doc' else x.text.split('\n')
+                lines.extend('    ' * pad + l.strip() if l.strip() else '' for l in text); after = False
+            continue
+        if not cur and depth == 0:
+            if (after and x.text not in ('}', 'else', 'catch', 'finally', 'while', ')', ';', ',') or x.blank and lines and lines[-1].strip() not in ('{', '') and not lines[-1].strip().startswith('//')) and lines and lines[-1] != '': lines.append('')
+            after = False
+        if x.text == '{' and x.kind == 'op':
+            p = previous.text if previous else ''
+            if p in ('=', '{', ',', ']', '(', 'return') and not (p == ']' and False) or stack[-1][0] == 'init':
+                nested = stack[-1][0] == 'init' and p in ('{', ',')
+                cur += ('new[] ' if nested or p == '=' else '') if not cur.endswith(' ') or True else ''
+                cur = cur.rstrip() + ' { '; stack.append(('init', depth, pad)); previous = x; continue
+            stack.append(('lambda' if p == '=>' else 'block', depth, pad)); flush(); lines.append('    ' * pad + '{'); pad += 1; depth = 0; previous = x; control = False; continue
+        if x.text == '}' and x.kind == 'op':
+            kind, depth, before = stack.pop()
+            if kind == 'init': cur = cur.rstrip().rstrip(',') + ' }'; previous = x; continue
+            flush(); pad = before
+            while lines and lines[-1] == '': lines.pop()
+            if kind == 'lambda': cur = '}'; previous = x; continue
+            lines.append('    ' * pad + '}'); after = True; previous = x; continue
+        if x.text == '(' and x.kind == 'op': depth += 1
+        elif x.text == ')' and x.kind == 'op': depth -= 1
+        if x.text == ':' and depth == 0 and re.match(r'(case .*|default|\w+)$', cur.strip()) and '?' not in cur: x.mark = 'label'
+        if x.text == '=' and n is not None and n.text == '{': pass
+        cur += space(previous, x) + x.text
+        if x.text == ';' and depth == 0 and stack[-1][0] != 'init': flush()
+        elif x.mark == 'label': flush()
+        elif x.kind == 'raw': flush()
+        elif x.text == ')' and depth == 0 and n is not None and n.text not in ('{', ';') and re.match(r'(if|for|foreach|while|using|else if|lock) ?\(', cur.strip()) and n.text not in ('.', '&&', '||', '?', '=', '+', '-') and n.kind != 'op' or x.text == 'else' and n is not None and n.text not in ('{', 'if'):
+            keep = cur.strip(); flush(); single = 0 if keep.startswith('using') and n.text == 'using' else 1
+        previous = x
+    flush()
+    return lines
+
+
+def member(name, base, args, body, captured, types, level):
+    parameters = ', '.join(f"{render(k)} {'@' * (n in KEYWORDS)}{n}" for k, n in captured)
+    a = ' '.join(show(loops(substitute(args, types, {})), 0)).strip()
+    b = ''.join(show(substitute(base, types, {}), 0))
+    interface = f'({a})' if a else ''
+    inner = translate_tokens(body, types, True, level + 1)
+    return ['', '    ' * level + f'private sealed class {name}({parameters}) : {b}{interface}', '    ' * level + '{'] + inner + ['    ' * level + '}']
+
+
+def render(java_type):
+    tokens = scan(java_type); generics(tokens)
+    return ''.join(show(substitute(tokens, {}, {}), 0))
+
+
+def translate_tokens(t, types, inside, level):
+    types = {**types, **declared(t)}
+    lifted = lift(t, types)
+    t = modifiers(loops(substitute(t, types, {})), inside)
+    lines = show(t, level)
+    for name, base, args, body, captured in lifted: lines += member(name, base, args, body, captured, types, level)
+    return lines
+
+
+def translate(java, inside=True, level=1, names=None, target=''):
+    """java: some members of a class, or statements when inside is False. names: extra declarations, {'name': 'JavaType'}.
+    target: the text of the C# file it goes to, for the names that are taken there"""
+    taken.clear()
+    taken.update(re.findall(r'class (Anonymous\w+)', target))
+    java = re.sub(r'(?m)^(package|import) [^;]*;\n', '', re.sub(r'\A/\*\n \* Licensed to.*?\*/\n', '', java, flags=re.S))
+    t = scan(java)
+    generics(t)
+    types = {n: (re.split(r'\W', k)[0], k.endswith('[]'), k) for n, k in (names or {}).items()}
+    return '\n'.join(translate_tokens(t, types, inside, level)) + '\n'
+
+
+def added(checkout, commit, path):
+    whole = subprocess.run(['git', '-C', checkout, 'show', '-M', '--format=', '-U0', commit], capture_output=True, text=True, encoding='utf-8', check=True).stdout
+    diff = next(d for d in re.split(r'(?m)^(?=diff --git )', whole) if f'\n+++ b/{path}\n' in d)
+    return [''.join(l[1:] + '\n' for l in h.split('\n')[1:] if l.startswith('+')) for h in re.split(r'\n(?=@@ )', diff)[1:]]
+
+
+if __name__ == '__main__':
+    sys.stdout.reconfigure(encoding='utf-8', newline='\n')
+    if len(sys.argv) == 4:
+        for hunk in added(*sys.argv[1:]):
+            if not hunk.lstrip().startswith('import '): print(translate(hunk))
+    elif len(sys.argv) == 2: print(translate(sys.stdin.read() if sys.argv[1] == '-' else open(sys.argv[1], encoding='utf-8').read()))
+    else: sys.exit(__doc__)
