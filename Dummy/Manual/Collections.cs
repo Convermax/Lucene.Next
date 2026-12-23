@@ -62,12 +62,12 @@ public class Collections
 
     public static void Sort<T>(IList<T> wordList)
     {
-        Sort(wordList, typeof(T) == typeof(string) ? (IComparer<T>)StringComparer.Ordinal : Comparer<T>.Default);
+        Sort(wordList, Comparator.Natural<T>());
     }
     public static void Sort<T>(IList<T> wordList,IComparer<T> comparer)
     {
         // Java's sort is stable; List<T>.Sort is not.
-        comparer ??= typeof(T) == typeof(string) ? (IComparer<T>)StringComparer.Ordinal : Comparer<T>.Default;
+        comparer ??= Comparator.Natural<T>();
         var sorted = wordList.OrderBy(x => x, comparer).ToArray();
         for (var i = 0; i < sorted.Length; i++)
         {
@@ -164,12 +164,13 @@ public class Collections
 
     public static IComparer<T> ReverseOrder<T>()
     {
-        return WrapperUtils.Create((T l, T r) => Comparer<T>.Default.Compare(r, l));
+        var order = Comparator.Natural<T>();
+        return WrapperUtils.Create((T l, T r) => order.Compare(r, l));
     }
 
     public static int BinarySearch<T>(List<T> terms, T target)
     {
-        return terms.BinarySearch(target);
+        return terms.BinarySearch(target, Comparator.Natural<T>());
     }
 
     public static IEnumerable<T> NCopies<T>(int numLevels, T value)

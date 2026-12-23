@@ -47,7 +47,7 @@ public class Comparator
     }
 
     // Java orders strings by UTF-16 code unit; .NET's default string comparer is culture-sensitive.
-    private static IComparer<T> Natural<T>()
+    internal static IComparer<T> Natural<T>()
     {
         return typeof(T) == typeof(string) ? (IComparer<T>)StringComparer.Ordinal : Comparer<T>.Default;
     }

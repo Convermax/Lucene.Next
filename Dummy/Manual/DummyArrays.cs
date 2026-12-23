@@ -151,7 +151,7 @@ public class DummyArrays
 
     public static int BinarySearch<T>(T[] docs, int resultIndex, int length, T upper)
     {
-        return Array.BinarySearch(docs, resultIndex, length - resultIndex, upper);
+        return Array.BinarySearch(docs, resultIndex, length - resultIndex, upper, Comparator.Natural<T>());
     }
 
     public static int BinarySearch<T>(T[] docs, T val, IComparer<T> comparer)
@@ -160,7 +160,7 @@ public class DummyArrays
     }
     public static int BinarySearch<T>(T[] docs, T v)
     {
-        return Array.BinarySearch(docs, v);
+        return Array.BinarySearch(docs, v, Comparator.Natural<T>());
     }
 
     public static int Compare<T>(T[] a, int aFromIndex, int aToIndex, T[] b, int bFromIndex, int bToIndex)
@@ -283,12 +283,12 @@ public class DummyArrays
 
     public static void Sort<T>(T[] points)
     {
-        MergeSort.Sort(points);
+        MergeSort.Sort(points, Comparator.Natural<T>());
     }
 
     public static void Sort<T>(T[] currentDoc, int from, int to)
     {
-        MergeSort.Sort(currentDoc, from, to - from, Comparer<T>.Default);
+        MergeSort.Sort(currentDoc, from, to - from, Comparator.Natural<T>());
     }
 
     public static LongStream Stream(long[] parentSplits)
