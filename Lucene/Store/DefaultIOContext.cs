@@ -23,11 +23,11 @@ using static Lucene.Store.IOContext;
 namespace Lucene.Store;
 record DefaultIOContext: Lucene.Store.IOContext
 {
-    private readonly HashSet<object> hints;
+    private readonly ISet<object> hints;
 
     public DefaultIOContext(HashSet<object> hints)
     {
-        this.hints = new HashSet<object>(Objects.RequireNonNull(hints));
+        this.hints = Set.CopyOf(Objects.RequireNonNull(hints));
         // there should only be one hint of each type in the IOContext
         Dictionary<Type, IList<object>> hintClasses = hints.Stream().Collect(Collectors.GroupingBy<object>(v=>v.GetType()));
         foreach (var hintType in hintClasses.EntrySet())
@@ -63,9 +63,9 @@ record DefaultIOContext: Lucene.Store.IOContext
         return new DefaultIOContext(hints);
     }
 
-    public HashSet<object> Hints()
+    public ISet<object> Hints()
     {
-        return new HashSet<object>(hints);
+        return hints;
     }
 
     public virtual bool Equals(DefaultIOContext? other)

@@ -505,6 +505,8 @@ public static class CollectionUtils
     }
     public static bool RemoveAll<TK>(this ISet<TK> set, IEnumerable<TK> vals)
     {
+        if (set.IsReadOnly)
+            throw new NotSupportedException();
         // As in Java, the smaller side is walked, so the larger one says what is equal.
         if (vals is ICollection<TK> others && set.Count <= others.Count)
         {

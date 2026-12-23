@@ -96,9 +96,9 @@ public interface IOContext
             return null;
         }
 
-        public HashSet<object> Hints()
+        public ISet<object> Hints()
         {
-            return new HashSet<object>();
+            return Collections.EmptySet<object>();
         }
 
         public IOContext WithHints(params object[] hints)
@@ -141,9 +141,9 @@ public interface IOContext
             return flushInfo;
         }
 
-        public HashSet<object> Hints()
+        public ISet<object> Hints()
         {
-            return new HashSet<object>();
+            return Collections.EmptySet<object>();
         }
 
         public IOContext WithHints(params object[] hints)
@@ -168,7 +168,7 @@ public interface IOContext
     /// <summary>
     /// Any hints on how the file will be opened
     /// </summary>
-    HashSet<object> Hints();
+    ISet<object> Hints();
     /// <summary>
     /// Finds all hints of type {@code cls}
     /// </summary>
