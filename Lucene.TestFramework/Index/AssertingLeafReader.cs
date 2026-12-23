@@ -925,6 +925,18 @@ public class AssertingLeafReader : FilterLeafReader
             lastDocID = DocID();
         }
 
+        public override void RangeIntoBitSet(int fromDoc, int toDoc, long minValue, long maxValue, FixedBitSet bitSet, int offset)
+        {
+            AssertThread("Numeric doc values", creationThread);
+            if (!(fromDoc >= 0))
+                throw new InvalidOperationException("fromDoc>=0");
+            if (!(fromDoc <= toDoc))
+                throw new InvalidOperationException("fromDoc<=toDoc");
+            if (!(toDoc <= maxDoc))
+                throw new InvalidOperationException("toDoc<=maxDoc");
+            base.RangeIntoBitSet(fromDoc, toDoc, minValue, maxValue, bitSet, offset);
+        }
+
         public override int DocIDRunEnd()
         {
             AssertThread("Numeric doc values", creationThread);
@@ -1399,6 +1411,18 @@ public class AssertingLeafReader : FilterLeafReader
                 throw new InvalidOperationException("DocID()>=upTo");
             lastDocID = DocID();
             valueUpto = 0;
+        }
+
+        public override void RangeIntoBitSet(int fromDoc, int toDoc, long minValue, long maxValue, FixedBitSet bitSet, int offset)
+        {
+            AssertThread("Sorted numeric doc values", creationThread);
+            if (!(fromDoc >= 0))
+                throw new InvalidOperationException("fromDoc>=0");
+            if (!(fromDoc <= toDoc))
+                throw new InvalidOperationException("fromDoc<=toDoc");
+            if (!(toDoc <= maxDoc))
+                throw new InvalidOperationException("toDoc<=maxDoc");
+            base.RangeIntoBitSet(fromDoc, toDoc, minValue, maxValue, bitSet, offset);
         }
 
         public override int DocIDRunEnd()

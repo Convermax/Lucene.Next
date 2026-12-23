@@ -26,6 +26,10 @@ public interface DocValuesRangeSupport
     /// <summary>
     /// Fills {@code bitSet} with the doc IDs in {@code [fromDoc, toDoc)} whose values (read via {@code
     /// values}) are in {@code [minValue, maxValue]}.
+    ///
+    /// <p>Callers must ensure that {@code 0 <= fromDoc <= toDoc} and that every index in {@code
+    /// [fromDoc, toDoc)} is valid for {@code values}. Otherwise, the behavior is undefined and
+    /// implementations may throw exceptions.
     /// </summary>
     /// <param name = "values">random-access reader for the doc values</param>
     /// <param name = "fromDoc">first doc ID to evaluate (inclusive)</param>
@@ -42,6 +46,10 @@ public interface DocValuesRangeSupport
     /// 
     /// <p>This method only supports <b>fixed-cardinality</b> fields where every document has exactly
     /// {@code cardinality} values stored contiguously starting at index {@code doc * cardinality}.
+    ///
+    /// <p>Callers must ensure that {@code 0 <= fromDoc <= toDoc} and that every index in {@code
+    /// [(long) fromDoc * cardinality, (long) toDoc * cardinality)} is valid for {@code values}.
+    /// Otherwise, the behavior is undefined and implementations may throw exceptions.
     /// </summary>
     /// <param name = "cardinality">number of values per document (must be &gt; 0)</param>
     void SortedNumericRangeIntoBitSet(Lucene.Util.LongValues values, int fromDoc, int toDoc, int cardinality, long minValue, long maxValue, FixedBitSet bitSet, int offset)
