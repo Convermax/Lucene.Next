@@ -260,7 +260,7 @@ c83d24b7b44	2026-11-25	codecs	34	123	ported		Fix int overflow bugs in FuzzySet s
 c8bc635de1d	2026-11-26	core	0	151	ported		Add duelling tests for DV range paths (#17079)
 c3428d0bbae	2026-11-26	test-framework	0	981	ported		Add fuzz tests for bulk docvalues methods (#17078)
 cd97de3d367	2026-11-26	test-framework	0	154	ported		Add delegate constructors to all Asserting formats (#17080)
-3346063cbe0	2026-11-27	core,test-framework	0	139	todo		Convert more DocValues tests to use RandomLongValues (#17085)
+3346063cbe0	2026-11-27	core,test-framework	0	139	ported		Convert more DocValues tests to use RandomLongValues (#17085)
 278b0d20d3f	2026-11-27	core	0	4	ported		Avoid small index buffers in TestCompressingXXXFormat (#17086)
 bc20ad4e796	2026-11-27	queries	150	285	ported		Avoid over-expanding unordered intervals over fixed-width disjunctions (#17084)
 3d3919765f8	2026-11-30	core	6	150	ported		Clamp carried-over doc-values update delGen on merge (#16988)

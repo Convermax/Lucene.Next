@@ -56,6 +56,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
     /// </summary>
     public virtual void TestDefaultBudgetHeavyStackingAndFolding()
     {
+        RandomLongValues randomValues = RandomLongValues.Random(Random());
         Lucene.Index.IndexWriterConfig conf = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMaxDocValuesOverlays(Lucene.Index.IndexWriterConfig.DEFAULT_MAX_DOC_VALUES_OVERLAYS);
         using (Lucene.Store.Directory dir = NewDirectory())
         using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, conf))
@@ -79,7 +80,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
             for (int i = 0; i < updates; i++)
             {
                 string id = "d" + Random().NextInt(numDocs);
-                long v = Random().NextLong();
+                long v = randomValues.NextValue();
                 string field = Random().NextBoolean() ? "a" : "b";
                 w.UpdateNumericDocValue(new Term("id", id), field, v);
                 (field.Equals("a") ? expectedA : expectedB).Put(id, v);
@@ -136,6 +137,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
     /// </summary>
     public virtual void TestRandomizedSetOnlyUpdates()
     {
+        RandomLongValues randomValues = RandomLongValues.Random(Random());
         using (Lucene.Store.Directory dir = NewDirectory())
         using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, IncrementalConfig()))
         {
@@ -154,7 +156,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
             for (int i = 0; i < updates; i++)
             {
                 string id = "d" + Random().NextInt(numDocs);
-                long v = Random().NextLong();
+                long v = randomValues.NextValue();
                 w.UpdateNumericDocValue(new Term("id", id), "val", v);
                 expected.Put(id, v);
                 if (Rarely())
@@ -328,6 +330,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
     /// </summary>
     public virtual void TestMultipleUpdatableFields()
     {
+        RandomLongValues randomValues = RandomLongValues.Random(Random());
         using (Lucene.Store.Directory dir = NewDirectory())
         using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, IncrementalConfig()))
         {
@@ -359,7 +362,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
             {
                 int i = Random().NextInt(numDocs);
                 int f = Random().NextInt(numFields);
-                long v = Random().NextLong();
+                long v = randomValues.NextValue();
                 w.UpdateNumericDocValue(new Term("id", "d" + i), "f" + f, v);
                 expected[i][f] = v;
                 if (Rarely())
@@ -392,6 +395,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
     /// </summary>
     public virtual void TestUpdatesInterleavedWithDeletes()
     {
+        RandomLongValues randomValues = RandomLongValues.Random(Random());
         using (Lucene.Store.Directory dir = NewDirectory())
         using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, IncrementalConfig()))
         {
@@ -417,7 +421,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
                 }
                 else if (expected.ContainsKey(id))
                 {
-                    long v = Random().NextLong();
+                    long v = randomValues.NextValue();
                     w.UpdateNumericDocValue(new Term("id", id), "val", v);
                     expected.Put(id, v);
                 }
@@ -444,6 +448,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
     /// </summary>
     public virtual void TestSortedIndexWithUpdates()
     {
+        RandomLongValues randomValues = RandomLongValues.Random(Random());
         using (Lucene.Store.Directory dir = NewDirectory())
         {
             Lucene.Index.IndexWriterConfig conf = IncrementalConfig().SetIndexSort(new Sort(new SortField("sortkey", SortField.Type.LONG)));
@@ -464,7 +469,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
                 for (int u = 0; u < AtLeast(200); u++)
                 {
                     string id = "d" + Random().NextInt(numDocs);
-                    long v = Random().NextLong();
+                    long v = randomValues.NextValue();
                     w.UpdateNumericDocValue(new Term("id", id), "val", v);
                     expected.Put(id, v);
                     if (Rarely())
@@ -490,6 +495,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
     /// </summary>
     public virtual void TestAddIndexesFromUpdatedIndex()
     {
+        RandomLongValues randomValues = RandomLongValues.Random(Random());
         using (Lucene.Store.Directory src = NewDirectory())
         using (Lucene.Store.Directory dst = NewDirectory())
         {
@@ -509,7 +515,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
                 for (int u = 0; u < AtLeast(150); u++)
                 {
                     string id = "d" + Random().NextInt(numDocs);
-                    long v = Random().NextLong();
+                    long v = randomValues.NextValue();
                     w.UpdateNumericDocValue(new Term("id", id), "val", v);
                     expected.Put(id, v);
                 }

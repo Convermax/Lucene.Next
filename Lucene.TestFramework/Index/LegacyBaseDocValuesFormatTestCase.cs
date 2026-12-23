@@ -36,6 +36,19 @@ using Xunit.Abstractions;
 namespace Lucene.Tests.Index;
 public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTestCase
 {
+    private RandomLongValues longValues;
+
+    // the values of a test come from the same distribution, so that patterns in the values show
+    private long NextLongValue()
+    {
+        if (longValues == null)
+        {
+            longValues = RandomLongValues.Random(Random());
+        }
+
+        return longValues.NextValue();
+    }
+
     protected override void AddRandomFields(Lucene.Document.Document doc)
     {
         if (Usually())
@@ -54,7 +67,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         numValues = Random().NextInt(5);
         for (int i = 0; i < numValues; ++i)
         {
-            doc.Add(new SortedNumericDocValuesField("sndv", TestUtil.NextLong(Random(), long.MinValue, long.MaxValue)));
+            doc.Add(new SortedNumericDocValuesField("sndv", NextLongValue()));
         }
     }
 
@@ -2870,7 +2883,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             storedBinField.SetBytesValue(buffer);
             dvBinField.SetBytesValue(buffer);
             dvSortedField.SetBytesValue(buffer);
-            long numericValue = Random().NextLong();
+            long numericValue = NextLongValue();
             storedNumericField.SetStringValue(Convert.ToString(numericValue));
             dvNumericField.SetLongValue(numericValue);
             writer.AddDocument(doc);
@@ -2984,7 +2997,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             storedBinField.SetBytesValue(buffer);
             dvBinField.SetBytesValue(buffer);
             dvSortedField.SetBytesValue(buffer);
-            long numericValue = Random().NextLong();
+            long numericValue = NextLongValue();
             storedNumericField.SetStringValue(Convert.ToString(numericValue));
             dvNumericField.SetLongValue(numericValue);
             Lucene.Document.Document doc = new Lucene.Document.Document();
@@ -3019,7 +3032,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             ISet<long> numValues = new TreeSet<long>();
             for (int j = 0; j < numSortedNumericFields; j++)
             {
-                numValues.Add(TestUtil.NextLong(Random(), long.MinValue, long.MaxValue));
+                numValues.Add(NextLongValue());
             }
 
             foreach (long l in numValues)
@@ -3181,8 +3194,8 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
             for (int j = 0; j < numSortedNums; j++)
             {
-                doc.Add(new SortedNumericDocValuesField("sn" + j, TestUtil.NextLong(Random(), long.MinValue, long.MaxValue)));
-                doc.Add(new SortedNumericDocValuesField("sn" + j, TestUtil.NextLong(Random(), long.MinValue, long.MaxValue)));
+                doc.Add(new SortedNumericDocValuesField("sn" + j, NextLongValue()));
+                doc.Add(new SortedNumericDocValuesField("sn" + j, NextLongValue()));
             }
 
             writer.AddDocument(doc);

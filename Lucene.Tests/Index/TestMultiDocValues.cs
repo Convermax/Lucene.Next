@@ -39,9 +39,10 @@ public class TestMultiDocValues : LuceneTestCase
         iwc.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
         int numDocs = TEST_NIGHTLY ? AtLeast(500) : AtLeast(50);
+        RandomLongValues values = RandomLongValues.Random(Random());
         for (int i = 0; i < numDocs; i++)
         {
-            field.SetLongValue(Random().NextLong());
+            field.SetLongValue(values.NextValue());
             iw.AddDocument(doc);
             if (Random().NextInt(17) == 0)
             {
@@ -368,13 +369,14 @@ public class TestMultiDocValues : LuceneTestCase
         iwc.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
         int numDocs = TEST_NIGHTLY ? AtLeast(500) : AtLeast(50);
+        RandomLongValues values = RandomLongValues.Random(Random());
         for (int i = 0; i < numDocs; i++)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
             int numValues = Random().NextInt(5);
             for (int j = 0; j < numValues; j++)
             {
-                doc.Add(new SortedNumericDocValuesField("nums", TestUtil.NextLong(Random(), long.MinValue, long.MaxValue)));
+                doc.Add(new SortedNumericDocValuesField("nums", values.NextValue()));
             }
 
             iw.AddDocument(doc);

@@ -38,20 +38,21 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
         for (int iter = 0; iter < iters; ++iter)
         {
             Lucene.Store.Directory dir = NewDirectory();
+            RandomLongValues randomValues = RandomLongValues.Random(Random());
+
             Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
             bool reverse = Random().NextBoolean();
             bool enableMissingValue = Random().NextBoolean();
             long? missingValue = null;
             if (enableMissingValue)
             {
-                missingValue = Random().NextBoolean() ? TestUtil.NextLong(Random(), -100, 10000) : (Random().NextBoolean() ? long.MinValue : long.MaxValue);
+                missingValue = Random().NextBoolean() ? randomValues.NextValue() : (Random().NextBoolean() ? long.MinValue : long.MaxValue);
             }
 
             SortField sortField = new SortedNumericSortField("dv", SortField.Type.LONG, reverse, SortedNumericSelector.Type.MIN, missingValue);
             iwc.SetIndexSort(new Sort(sortField));
             RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
             int numDocs = AtLeast(100);
-            RandomLongValues randomValues = RandomLongValues.Random(Random());
             long[] inputValues = new long[numDocs];
             bool[] hasValue = new bool[numDocs];
             for (int i = 0; i < numDocs; ++i)
@@ -757,12 +758,13 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
         for (int iter = 0; iter < iters; ++iter)
         {
             Lucene.Store.Directory dir = NewDirectory();
+            RandomLongValues randomValues = RandomLongValues.Random(Random());
             Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
             bool enableMissingValue = Random().NextBoolean();
             long? missingValue = null;
             if (enableMissingValue)
             {
-                missingValue = Random().NextBoolean() ? TestUtil.NextLong(Random(), -100, 10000) : (Random().NextBoolean() ? long.MinValue : long.MaxValue);
+                missingValue = Random().NextBoolean() ? randomValues.NextValue() : (Random().NextBoolean() ? long.MinValue : long.MaxValue);
             }
 
             SortField sortField = new SortedNumericSortField("field", SortField.Type.LONG, false, SortedNumericSelector.Type.MIN, missingValue);
@@ -775,7 +777,7 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
                 int numValues = TestUtil.NextInt(Random(), 0, 1);
                 for (int j = 0; j < numValues; ++j)
                 {
-                    long value = TestUtil.NextLong(Random(), -100, 10000);
+                    long value = randomValues.NextValue();
                     doc = CreateSNDVAndPointDocument("field", value);
                 }
 
@@ -792,8 +794,9 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
             writer.Dispose();
             for (int i = 0; i < 100; ++i)
             {
-                long min = Random().NextBoolean() ? long.MinValue : TestUtil.NextLong(Random(), -100, 10000);
-                long max = Random().NextBoolean() ? long.MaxValue : TestUtil.NextLong(Random(), -100, 10000);
+                Bounds bounds = randomValues.NextBound();
+                long min = bounds.Min();
+                long max = bounds.Max();
                 Query q1 = LongPoint.NewRangeQuery("field", min, max);
                 Query fallbackQuery = LongPoint.NewRangeQuery("field", min, max);
                 Query q2 = new IndexSortSortedNumericDocValuesRangeQuery("field", min, max, fallbackQuery);

@@ -179,6 +179,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
 
     public virtual void TestStressMultiThreading()
     {
+        RandomLongValues randomValues = RandomLongValues.Random(Random());
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
@@ -203,7 +204,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
             doc.Add(new StringField("updKey", g, Field.Store.NO));
             for (int j = 0; j < numFields; j++)
             {
-                long value = Random().NextInt();
+                long value = randomValues.NextValue();
                 doc.Add(new BinaryDocValuesField("f" + j, TestBinaryDocValuesUpdates.ToBytes(value)));
                 // control, always updated to f * 2
                 doc.Add(new NumericDocValuesField("cf" + j, value * 2));
@@ -271,6 +272,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
             try
             {
                 Random random = Random();
+                RandomLongValues updateValues = RandomLongValues.Random(random);
                 while (numUpdates.GetAndDecrement() > 0)
                 {
                     double group = random.NextDouble();
@@ -288,7 +290,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
                     int field = Random().NextInt(numFields);
                     string f = "f" + field;
                     string cf = "cf" + field;
-                    long updValue = random.NextInt();
+                    long updValue = updateValues.NextValue();
                     //              System.err.println("[" + Thread.currentThread().getName() + "] t="
                     // + t + ", f=" + f + ", updValue=" + updValue);
                     writer.UpdateDocValues(t, new BinaryDocValuesField(f, TestBinaryDocValuesUpdates.ToBytes(updValue)), new NumericDocValuesField(cf, updValue * 2));
@@ -381,6 +383,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
 
     public virtual void TestUpdateDifferentDocsInDifferentGens()
     {
+        RandomLongValues randomValues = RandomLongValues.Random(Random());
         // update same document multiple times across generations
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
@@ -391,7 +394,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new StringField("id", "doc" + i, Field.Store.NO));
-            long value = Random().NextInt();
+            long value = randomValues.NextValue();
             doc.Add(new BinaryDocValuesField("f", TestBinaryDocValuesUpdates.ToBytes(value)));
             doc.Add(new NumericDocValuesField("cf", value * 2));
             writer.AddDocument(doc);
@@ -402,7 +405,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         {
             int doc = Random().NextInt(numDocs);
             Term t = new Term("id", "doc" + doc);
-            long value = Random().NextLong();
+            long value = randomValues.NextValue();
             if (Random().NextBoolean())
             {
                 DoUpdate(t, writer, new BinaryDocValuesField("f", TestBinaryDocValuesUpdates.ToBytes(value)), new NumericDocValuesField("cf", value * 2));
@@ -436,6 +439,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
     [Nightly]
     public virtual void TestTonsOfUpdates()
     {
+        RandomLongValues randomValues = RandomLongValues.Random(Random());
         // LUCENE-5248: make sure that when there are many updates, we don't use too much RAM
         Lucene.Store.Directory dir = NewDirectory();
         Random random = Random();
@@ -469,7 +473,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
 
             for (int j = 0; j < numBinaryFields; j++)
             {
-                long val = random.NextInt();
+                long val = randomValues.NextValue();
                 doc.Add(new BinaryDocValuesField("f" + j, TestBinaryDocValuesUpdates.ToBytes(val)));
                 doc.Add(new NumericDocValuesField("cf" + j, val * 2));
             }
@@ -488,7 +492,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         {
             int field = random.NextInt(numBinaryFields);
             Term updateTerm = new Term("upd", RandomPicks.RandomFrom(random, updateTerms));
-            long value = random.NextInt();
+            long value = randomValues.NextValue();
             writer.UpdateDocValues(updateTerm, new BinaryDocValuesField("f" + field, TestBinaryDocValuesUpdates.ToBytes(value)), new NumericDocValuesField("cf" + field, value * 2));
         }
 
@@ -565,6 +569,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
 
     public virtual void TestTryUpdateMultiThreaded()
     {
+        RandomLongValues randomValues = RandomLongValues.Random(Random());
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
@@ -574,7 +579,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         {
             locks[i] = new System.Threading.Lock();
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            values[i] = Random().NextLong();
+            values[i] = randomValues.NextValue();
             doc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
             doc.Add(new NumericDocValuesField("value", values[i]));
             writer.AddDocument(doc);
@@ -587,6 +592,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         {
             threads[i] = new ThreadWrapper((() =>
             {
+                RandomLongValues updateValues = RandomLongValues.Random(Random());
                 try
                 {
                     barrier.Await();
@@ -597,7 +603,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
                         try
                         {
                             // sometimes reset it
-                            long? value = Rarely() ? null : Random().NextLong();
+                            long? value = Rarely() ? null : updateValues.NextValue();
                             if (Random().NextBoolean())
                             {
                                 writer.UpdateDocValues(new Term("id", docId + ""), new NumericDocValuesField("value", value));

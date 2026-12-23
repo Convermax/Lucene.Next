@@ -82,6 +82,7 @@ public class TestDuelingCodecs : LuceneTestCase
     public static void CreateRandomIndex(int numdocs, RandomIndexWriter writer, int seed)
     {
         Random random = new Random(seed);
+        RandomLongValues numericValues = RandomLongValues.Random(random);
         // primary source for our data is from linefiledocs, it's realistic.
         LineFileDocs lineFileDocs = new LineFileDocs(random);
         // TODO: we should add other fields that use things like docs&freqs but omit positions,
@@ -109,17 +110,17 @@ public class TestDuelingCodecs : LuceneTestCase
             document.RemoveFields("sparsenumeric");
             if (random.NextInt(4) == 2)
             {
-                document.Add(new NumericDocValuesField("sparsenumeric", random.NextInt()));
+                document.Add(new NumericDocValuesField("sparsenumeric", numericValues.NextValue()));
             }
 
             // add sortednumeric sometimes
             document.RemoveFields("sparsesortednum");
             if (random.NextInt(5) == 1)
             {
-                document.Add(new SortedNumericDocValuesField("sparsesortednum", random.NextLong()));
+                document.Add(new SortedNumericDocValuesField("sparsesortednum", numericValues.NextValue()));
                 if (random.NextBoolean())
                 {
-                    document.Add(new SortedNumericDocValuesField("sparsesortednum", random.NextLong()));
+                    document.Add(new SortedNumericDocValuesField("sparsesortednum", numericValues.NextValue()));
                 }
             }
 

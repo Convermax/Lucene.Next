@@ -461,9 +461,10 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
     private void DoTestSparseDocValuesVsStoredFields()
     {
         long[] values = new long[TestUtil.NextInt(Random(), 1, 500)];
+        RandomLongValues distribution = RandomLongValues.Random(Random());
         for (int i = 0; i < values.Length; ++i)
         {
-            values[i] = Random().NextLong();
+            values[i] = distribution.NextValue();
         }
 
         Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir());
