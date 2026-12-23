@@ -143,7 +143,7 @@ c73e2e4aad1	2026-09-28	analysis/common	8	0	ported		docs: change since tags to 10
 8d999e9487d	2026-09-28	core	110	163	ported		Validate vector values in columnar addBatch (#16708)
 55fd2e75fb2	2026-09-28	core	468	337	ported		Fp16 re ranking and prefetch support (#16628)
 b304eeae024	2026-09-28	analysis/common	3	9	ported		fix: don't process empty strings in thai user dictionary
-020802ff070	2026-09-29	core	171	91	todo		Add `Float16VectorSimilarityQuery` for similarity threshold search over fp16 vectors (#16735) (part of #16725)
+020802ff070	2026-09-29	core	171	91	ported		Add `Float16VectorSimilarityQuery` for similarity threshold search over fp16 vectors (#16735) (part of #16725)
 8cd74fed97b	2026-09-29	core	29	0	todo		Record FST ramBytesUsed correctly (#15133)
 2a38fffef52	2026-09-29	core	5	66	ported		Reject LZ4 match offsets that point before the start of the output (#16478)
 c857eeebe7e	2026-09-29	core	31	0	todo		Make DocAndScoreQuery public (#16686)
