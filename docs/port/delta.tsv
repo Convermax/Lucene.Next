@@ -196,7 +196,7 @@ b4383f066b8	2026-10-22	core	18	29	ported		Throw proper CorruptIndexException in 
 ea57360912e	2026-10-24	core,test-framework	510	1422	ported		Open files twice for sequential reads only when it helps (#16883)
 cb19aecba8f	2026-10-26	core	1	0	ported		Bring back assertion that was removed as part of #16891. (#16895)
 e1c4184cb98	2026-10-26	core	5	23	ported		Add an IOContext method to remove a hint type (#16898)
-cf398bfb142	2026-10-26	core	1	183	todo		Clamp BlockMaxConjunctionBulkScorer scoring bound to maxDoc (#16855)
+cf398bfb142	2026-10-26	core	1	183	ported		Clamp BlockMaxConjunctionBulkScorer scoring bound to maxDoc (#16855)
 c50bc9523db	2026-10-26	core	474	358	ported		Speed up concurrent HNSW merges by joining the smaller graphs (#16794)
 49483e82b35	2026-10-26	core	194	205	ported		Open merges with a merge context again (#16905)
 f4cc6ac2097	2026-10-26	queries	56	28	ported		Throw TooManyClauses on intervals over-expansion (#16899)

@@ -76,6 +76,7 @@ internal sealed class BlockMaxConjunctionBulkScorer : BulkScorer
 
     public override int Score(LeafCollector collector, Bits acceptDocs, int min, int max)
     {
+        max = Math.Min(max, maxDoc);
         collector.SetScorer(scorable);
         int windowMin = Math.Max(lead.DocID(), min);
         if (scorable.minCompetitiveScore == 0)
