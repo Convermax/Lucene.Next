@@ -215,7 +215,7 @@ e5c8f72f00f	2026-10-30	core	7	72	todo		Disable sort-based early termination for 
 92a00fdffbd	2026-10-30	core	0	2	todo		Fix flaky TestSortOptimization.testDocSortOptimization (#16954)
 5aca2b9b331	2026-10-30	queries	0	7	ported		Fix flaky TestCommonTermsQuery test (#16955)
 f64ce060eec	2026-11-02	core	14	5	ported		Remove deprecated MergeSpecification#segString(Directory) (#16963)
-319bdb587ce	2026-11-02	core	7	0	todo		Add missing unreleased 10.6.1 version constant
+319bdb587ce	2026-11-02	core	7	0	ported		Add missing unreleased 10.6.1 version constant
 8a06a0f4715	2026-11-02	analysis/common,core	129	52	todo		Remove deprecated FixBrokenOffsetsFilter and FixBrokenOffsetsFilterFactory (#16964)
 a6a26f9b251	2026-11-03	core	16	51	todo		Removed usage of deprecated no-args constructors of Match[All|No]DocsQuery (#16962)
 359b909f4c9	2026-11-03	core	25	93	todo		Expand long overlapping LZ4 matches with bulk copies (#16746)
