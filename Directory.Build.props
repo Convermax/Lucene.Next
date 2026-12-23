@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <!-- A member that was translated without "override" compiles, hides the inherited one, and is never called. -->
+    <WarningsAsErrors>$(WarningsAsErrors);CS0114</WarningsAsErrors>
+  </PropertyGroup>
+</Project>

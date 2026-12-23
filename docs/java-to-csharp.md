@@ -29,8 +29,9 @@ The namespace `J2N` holds both our stand-ins and the NuGet package J2N, and they
 | `synchronized (Outer.this)` | `lock (this)`, another lock | `lock (this.pclass)` |
 | `super.foo()`, or `Outer.this.foo()` inside the inner class's own `foo()` | `Foo()`: it calls itself until the stack overflows, and that ends the process | `base.Foo()`, `this.pclass.Foo()` |
 | `{ ... }` initializer in an anonymous class | A private constructor nobody calls | The body in the constructor that is called, or `: this()` |
-| `@Override` of a method with a default | The same method without `override`, or with `IList` where the interface has `IReadOnlyList`: callers get the default | `override`, and the parameter types of the base. The compiler lists the first kind as CS0114, `find-dead-overrides` the second |
+| `@Override` of a method with a default | The same method without `override`, or with `IList` where the interface has `IReadOnlyList`: callers get the default | `override`, and the parameter types of the base. The compiler refuses the first kind (CS0114), `find-dead-overrides` lists the second |
 | A class overrides a default method of an interface that its base class leaves alone | A new `public` method: calls through the interface still reach the default | The interface named again on the class: `class FixedBitSet : BitSet, Bits` |
+| An enum with a field, such as `FLOAT32(4)` | The field as the number of the enum. `ordinal()`, `values()` and the index files then go by the size, not by the place | The numbers as Java counts the places, from 0 on, and the field as an extension method. See `VectorEncoding` on the port |
 | `x instanceof Foo<?>`, `case Foo<?> f`, or the raw `Foo` | `x is Foo<object>`, which is never true for a `Foo<float[]>` | A base class or interface without type arguments under the same name, as `VectorColumn` and `TopTermsRewrite` have |
 | Static fields computed from other static fields | The same fields in another order | Textual order decides in C#: define what is read before what reads it |
 | `IntervalIterator::end` | `this.pclass.IntervalIterator.End()` | `it => it.End()` |
