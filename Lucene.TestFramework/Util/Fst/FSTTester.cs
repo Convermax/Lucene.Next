@@ -283,13 +283,11 @@ public class FSTTester<T>: DummyAssert
         FSTCompiler<T> fstCompiler = fstCompilerBuilder.Build();
         foreach (InputOutput<T> pair in pairs)
         {
-            if (pair.output is IList<T>)
+            if (pair.output is System.Collections.IList longValues)
             {
-                IList<T> longValues = (IList<T>)(pair.output);
-                FSTCompiler<T> fstCompilerObject = (FSTCompiler<T>)(fstCompiler);
-                foreach (T value in longValues)
+                foreach (object value in longValues)
                 {
-                    fstCompilerObject.Add(pair.input,(T) value);
+                    fstCompiler.Add(pair.input, (T)value);
                 }
             }
             else
@@ -378,6 +376,17 @@ public class FSTTester<T>: DummyAssert
 
     protected virtual bool OutputsEqual(T a, T b)
     {
+        if (a is System.Collections.IList la && b is System.Collections.IList lb)
+        {
+            if (la.Count != lb.Count)
+                return false;
+            for (int i = 0; i < la.Count; i++)
+            {
+                if (!object.Equals(la[i], lb[i]))
+                    return false;
+            }
+            return true;
+        }
         return a.Equals(b);
     }
 

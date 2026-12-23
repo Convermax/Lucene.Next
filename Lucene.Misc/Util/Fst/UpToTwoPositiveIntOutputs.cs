@@ -40,6 +40,7 @@ public sealed class UpToTwoPositiveIntOutputs : Outputs<object>
     }
 
     private static readonly long NO_OUTPUT = 0L;
+    private static readonly object NO_OUTPUT_OBJ = NO_OUTPUT;
     private readonly bool doShare;
     private static readonly UpToTwoPositiveIntOutputs singletonShare = new UpToTwoPositiveIntOutputs(true);
     private static readonly UpToTwoPositiveIntOutputs singletonNoShare = new UpToTwoPositiveIntOutputs(false);
@@ -80,7 +81,7 @@ public sealed class UpToTwoPositiveIntOutputs : Outputs<object>
         long output2 = (long)(_output2);
         if (output1 == NO_OUTPUT || output2 == NO_OUTPUT)
         {
-            return NO_OUTPUT;
+            return NO_OUTPUT_OBJ;
         }
         else if (doShare)
         {
@@ -92,11 +93,11 @@ public sealed class UpToTwoPositiveIntOutputs : Outputs<object>
         }
         else if (output1.Equals(output2))
         {
-            return output1;
+            return _output1;
         }
         else
         {
-            return NO_OUTPUT;
+            return NO_OUTPUT_OBJ;
         }
     }
 
@@ -112,11 +113,11 @@ public sealed class UpToTwoPositiveIntOutputs : Outputs<object>
             throw new InvalidOperationException("output>=inc");
         if (inc == NO_OUTPUT)
         {
-            return output;
+            return _output;
         }
         else if (output.Equals(inc))
         {
-            return NO_OUTPUT;
+            return NO_OUTPUT_OBJ;
         }
         else
         {
@@ -136,11 +137,11 @@ public sealed class UpToTwoPositiveIntOutputs : Outputs<object>
             long output = (long)(_output);
             if (prefix == NO_OUTPUT)
             {
-                return output;
+                return _output;
             }
             else if (output == NO_OUTPUT)
             {
-                return prefix;
+                return _prefix;
             }
             else
             {
@@ -181,7 +182,7 @@ public sealed class UpToTwoPositiveIntOutputs : Outputs<object>
             long v = code >>> 1;
             if (v == 0)
             {
-                return NO_OUTPUT;
+                return NO_OUTPUT_OBJ;
             }
             else
             {
@@ -229,7 +230,7 @@ public sealed class UpToTwoPositiveIntOutputs : Outputs<object>
 
     public override object GetNoOutput()
     {
-        return NO_OUTPUT;
+        return NO_OUTPUT_OBJ;
     }
 
     public override string OutputToString(object output)

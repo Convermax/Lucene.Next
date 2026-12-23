@@ -137,7 +137,7 @@ public class TestFSTsMisc : LuceneTestCase
             for (int idx = 0; idx < terms.Length; idx++)
             {
                 int outputCount = TestUtil.NextInt(Random(), 1, 7);
-                IList<long> values = new List<long>();
+                IList<J2N.Numerics.Int64> values = new List<J2N.Numerics.Int64>();
                 for (int i = 0; i < outputCount; i++)
                 {
                     // Sometimes go backwards
@@ -176,16 +176,16 @@ public class TestFSTsMisc : LuceneTestCase
 
         protected override bool OutputsEqual(object output1, object output2)
         {
-            if (output1 is TwoLongs t1 && output2 is IList<long>)
+            if (output1 is TwoLongs t1 && output2 is System.Collections.IList list2)
             {
-                return DummyArrays.AsList(t1.first, t1.second).Equals(output2);
+                return list2.Count == 2 && object.Equals(t1.first, list2[0]) && object.Equals(t1.second, list2[1]);
             }
-            else if (output2 is TwoLongs t2 && output1 is IList<long>)
+            else if (output2 is TwoLongs t2 && output1 is System.Collections.IList list1)
             {
-                return DummyArrays.AsList(t2.first, t2.second).Equals(output1);
+                return list1.Count == 2 && object.Equals(t2.first, list1[0]) && object.Equals(t2.second, list1[1]);
             }
 
-            return output1.Equals(output2);
+            return base.OutputsEqual(output1, output2);
         }
     }
 

@@ -32,16 +32,64 @@ public sealed class ListOfOutputs<T> : Outputs<object>
         this.outputs = outputs;
     }
 
+    private sealed class OutputList : List<T>
+    {
+        public OutputList()
+        {
+        }
+
+        public OutputList(int capacity) : base(capacity)
+        {
+        }
+
+        public override bool Equals(object? obj)
+        {
+            if (ReferenceEquals(this, obj))
+                return true;
+            if (obj is IList<T> other && Count == other.Count)
+            {
+                var comparer = EqualityComparer<T>.Default;
+                for (int i = 0; i < Count; i++)
+                {
+                    if (!comparer.Equals(this[i], other[i]))
+                        return false;
+                }
+                return true;
+            }
+            return false;
+        }
+
+        public override int GetHashCode()
+        {
+            int h = 1;
+            foreach (T e in this)
+            {
+                h = 31 * h + (e is null ? 0 : e.GetHashCode());
+            }
+            return h;
+        }
+    }
+
+    private static T Cast(object output)
+    {
+        if (typeof(T) == typeof(J2N.Numerics.Int64) && output is long l)
+        {
+            return (T)(object)J2N.Numerics.Int64.GetInstance(l);
+        }
+
+        return (T)output;
+    }
+
     public override object Common(object output1, object output2)
     {
         // These will never be a list:
-        return outputs.Common((T)(output1), (T)(output2));
+        return outputs.Common(Cast(output1), Cast(output2));
     }
 
     public override object Subtract(object @object, object inc)
     {
         // These will never be a list:
-        return outputs.Subtract((T)(@object), (T)(inc));
+        return outputs.Subtract(Cast(@object), Cast(inc));
     }
 
     public override object Add(object prefix, object output)
@@ -50,15 +98,15 @@ public sealed class ListOfOutputs<T> : Outputs<object>
             throw new InvalidOperationException("!(prefixisIList)");
         if (!(output is IList<T>))
         {
-            return outputs.Add((T)(prefix), (T)(output));
+            return outputs.Add(Cast(prefix), Cast(output));
         }
         else
         {
             IList<T> outputList = (IList<T>)(output);
-            IList<T> addedList = new List<T>(outputList.Count);
+            IList<T> addedList = new OutputList(outputList.Count);
             foreach (T _output in outputList)
             {
-                addedList.Add(outputs.Add((T)(prefix), _output));
+                addedList.Add(outputs.Add(Cast(prefix), _output));
             }
 
             return addedList;
@@ -69,7 +117,7 @@ public sealed class ListOfOutputs<T> : Outputs<object>
     {
         if (!(!(output is IList<T>)))
             throw new InvalidOperationException("!(outputisIList)");
-        outputs.Write((T)(output), @out);
+        outputs.Write(Cast(output), @out);
     }
 
     public override void WriteFinalOutput(object output, Lucene.Store.DataOutput @out)
@@ -77,7 +125,7 @@ public sealed class ListOfOutputs<T> : Outputs<object>
         if (!(output is IList<T>))
         {
             @out.WriteVInt(1);
-            outputs.Write((T)(output), @out);
+            outputs.Write(Cast(output), @out);
         }
         else
         {
@@ -109,7 +157,7 @@ public sealed class ListOfOutputs<T> : Outputs<object>
         }
         else
         {
-            IList<T> outputList = new List<T>(count);
+            IList<T> outputList = new OutputList(count);
             for (int i = 0; i < count; i++)
             {
                 outputList.Add(outputs.Read(@in));
@@ -137,7 +185,7 @@ public sealed class ListOfOutputs<T> : Outputs<object>
     {
         if (!(output is IList<T>))
         {
-            return outputs.OutputToString((T)(output));
+            return outputs.OutputToString(Cast(output));
         }
         else
         {
@@ -161,10 +209,10 @@ public sealed class ListOfOutputs<T> : Outputs<object>
 
     public override object Merge(object first, object second)
     {
-        IList<T> outputList = new List<T>();
+        IList<T> outputList = new OutputList();
         if (!(first is IList<T>))
         {
-            outputList.Add((T)(first));
+            outputList.Add(Cast(first));
         }
         else
         {
@@ -173,7 +221,7 @@ public sealed class ListOfOutputs<T> : Outputs<object>
 
         if (!(second is IList<T>))
         {
-            outputList.Add((T)(second));
+            outputList.Add(Cast(second));
         }
         else
         {
@@ -195,8 +243,8 @@ public sealed class ListOfOutputs<T> : Outputs<object>
     {
         if (!(output is IList<T>))
         {
-            IList<T> result = new List<T>(1);
-            result.Add((T)(output));
+            IList<T> result = new OutputList(1);
+            result.Add(Cast(output));
             return result;
         }
         else
@@ -223,7 +271,7 @@ public sealed class ListOfOutputs<T> : Outputs<object>
         }
         else
         {
-            bytes += outputs.RamBytesUsed((T)(output));
+            bytes += outputs.RamBytesUsed(Cast(output));
         }
 
         return bytes;
