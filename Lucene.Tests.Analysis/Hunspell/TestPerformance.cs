@@ -222,7 +222,7 @@ public class TestPerformance : LuceneTestCase
         IList<string> fromBase = @base.SuggestNoTimeout(word, (() =>
         {
         }));
-        if (!fromBase.Equals(fromOptimized))
+        if (!Objects.Equals(fromBase, fromOptimized))
         {
             Fail("Optimization breaks suggestions: " + ("for '" + word + "', base=" + fromBase + ", optimized=" + fromOptimized));
         }

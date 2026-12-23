@@ -596,7 +596,7 @@ public class TestFuzzyQuery : LuceneTestCase
                     expectedTop.Add(expected[ed][i].term);
                 }
 
-                if (actual.Equals(expectedTop) == false)
+                if (Objects.Equals(actual, expectedTop) == false)
                 {
                     StringBuilder sb = new StringBuilder();
                     sb.Append("FAILED: query=" + queryTerm + " ed=" + ed + " queueSize=" + queueSize + " vs expected match size=" + expected[ed].Count + " prefixLength=" + prefixLength + "\n");

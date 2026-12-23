@@ -375,7 +375,7 @@ public class TestLRUQueryCache : LuceneTestCase
         AssertEquals(Collections.EmptyList<Query>(), queryCache.CachedQueries());
         searcher.SetQueryCachingPolicy(ALWAYS_CACHE);
         searcher.Search(new ConstantScoreQuery(red), 1);
-        if (!(queryCache.CachedQueries().Equals(Collections.EmptyList<Query>())))
+        if (!(Objects.Equals(queryCache.CachedQueries(), Collections.EmptyList<Query>())))
         {
             AssertEquals(DummyArrays.AsList(red), queryCache.CachedQueries());
         }
@@ -387,7 +387,7 @@ public class TestLRUQueryCache : LuceneTestCase
         }
 
         searcher.Search(new ConstantScoreQuery(green), 1);
-        if (!(queryCache.CachedQueries().Equals(DummyArrays.AsList(red))))
+        if (!(Objects.Equals(queryCache.CachedQueries(), DummyArrays.AsList(red))))
         {
             AssertEquals(DummyArrays.AsList(red, green), queryCache.CachedQueries());
         }
@@ -401,7 +401,7 @@ public class TestLRUQueryCache : LuceneTestCase
         searcher.Search(new ConstantScoreQuery(red), 1);
         AssertEquals(DummyArrays.AsList(green, red), queryCache.CachedQueries());
         searcher.Search(new ConstantScoreQuery(blue), 1);
-        if (!(queryCache.CachedQueries().Equals(DummyArrays.AsList(green, red))))
+        if (!(Objects.Equals(queryCache.CachedQueries(), DummyArrays.AsList(green, red))))
         {
             AssertEquals(DummyArrays.AsList(red, blue), queryCache.CachedQueries());
         }
@@ -415,7 +415,7 @@ public class TestLRUQueryCache : LuceneTestCase
         searcher.Search(new ConstantScoreQuery(blue), 1);
         AssertEquals(DummyArrays.AsList(red, blue), queryCache.CachedQueries());
         searcher.Search(new ConstantScoreQuery(green), 1);
-        if (!(queryCache.CachedQueries().Equals(DummyArrays.AsList(red, blue))))
+        if (!(Objects.Equals(queryCache.CachedQueries(), DummyArrays.AsList(red, blue))))
         {
             AssertEquals(DummyArrays.AsList(blue, green), queryCache.CachedQueries());
         }

@@ -177,7 +177,7 @@ public class TestIndexWriterUnicode : LuceneTestCase
 
         if (isTop)
         {
-            AssertTrue(allTerms.Equals(seenTerms));
+            AssertTrue(Objects.Equals(allTerms, seenTerms));
         }
 
         // Test seeking:

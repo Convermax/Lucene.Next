@@ -93,7 +93,7 @@ public class TestShuffleFS : MockFileSystemTestCase
 
             // we should always see the same files.
             AssertEquals(new HashSet<string>(expected), new HashSet<string>(seen));
-            if (!expected.Equals(seen))
+            if (!Objects.Equals(expected, seen))
             {
                 return;
             }

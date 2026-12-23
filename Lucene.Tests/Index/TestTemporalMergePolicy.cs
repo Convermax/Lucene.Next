@@ -148,13 +148,13 @@ public class TestTemporalMergePolicy : LuceneTestCase
         MergePolicy.MergeSpecification spec = policy.FindForcedMerges(infos, 1, segmentsToMerge, new StubMergeContext());
         AssertNotNull(spec);
         AssertEquals("one merge per window", 2, spec.merges.Count);
-        HashSet<HashSet<SegmentCommitInfo>> actual = new HashSet<HashSet<SegmentCommitInfo>>();
+        HashSet<HashSet<SegmentCommitInfo>> actual = new HashSet<HashSet<SegmentCommitInfo>>(new HashSetComparer<SegmentCommitInfo>());
         foreach (MergePolicy.OneMerge merge in spec.merges)
         {
             actual.Add(new HashSet<SegmentCommitInfo>(merge.segments));
         }
 
-        HashSet<HashSet<SegmentCommitInfo>> expected = new HashSet<HashSet<SegmentCommitInfo>>();
+        HashSet<HashSet<SegmentCommitInfo>> expected = new HashSet<HashSet<SegmentCommitInfo>>(new HashSetComparer<SegmentCommitInfo>());
         expected.Add(new HashSet<SegmentCommitInfo>(DummyArrays.AsList(segA1, segA2)));
         expected.Add(new HashSet<SegmentCommitInfo>(DummyArrays.AsList(segB1, segB2)));
         AssertEquals(expected, actual);
