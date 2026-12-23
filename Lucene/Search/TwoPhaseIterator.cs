@@ -154,4 +154,45 @@ public abstract class TwoPhaseIterator
             }
         }
     }
+
+    /// <summary>
+    /// Confirms {@link #matches()} only for the doc IDs whose bit is set in {@code bitSet} (the
+    /// document whose ID is {@code i} being stored at bit {@code i - offset}), clearing bits for docs
+    /// that turn out not to match. Upon return {@link #approximation()} is positioned on the first doc
+    /// that is {@code >= upTo}, mirroring {@link #intoBitSet}.
+    ///
+    /// <p>Prefer this over {@link #intoBitSet} followed by a separate intersection when {@code bitSet}
+    /// already holds a candidate set narrowed down by other clauses of a conjunction: it avoids
+    /// confirming matches for docs that are already known not to be candidates.
+    ///
+    /// <p>The default implementation walks the set bits of {@code bitSet} one at a time, advancing
+    /// {@link #approximation()} to each and calling {@link #matches()}. Implementations that can
+    /// classify a whole span of a sparse candidate set in bulk -- for instance a block-based skip
+    /// index that can tell that an entire span is fully matching or fully non-matching without
+    /// visiting doc values -- should override this.
+    /// </summary>
+    public virtual void ApplyMask(int upTo, FixedBitSet bitSet, int offset)
+    {
+        DocIdSetIterator approximation = Approximation();
+        int upperBound = Math.Min(bitSet.Length(), upTo - offset);
+        for (int i = bitSet.NextSetBit(0); i != DocIdSetIterator.NO_MORE_DOCS && i < upperBound; i = i + 1 >= bitSet.Length() ? DocIdSetIterator.NO_MORE_DOCS : bitSet.NextSetBit(i + 1))
+        {
+            int doc = offset + i;
+            int approxDoc = approximation.DocID();
+            if (approxDoc < doc)
+            {
+                approxDoc = approximation.Advance(doc);
+            }
+
+            if (approxDoc != doc || Matches() == false)
+            {
+                bitSet.Clear(i);
+            }
+        }
+
+        if (approximation.DocID() < upTo)
+        {
+            approximation.Advance(upTo);
+        }
+    }
 }

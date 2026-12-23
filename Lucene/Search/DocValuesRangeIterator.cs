@@ -321,9 +321,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
             {
                 int blockStart = blockIterator.DocID();
                 SkipBlockRangeIterator.Match match = blockIterator.GetMatch();
-                // For MAYBE blocks docIDRunEnd() is conservative (doc+1), so use the full block boundary to
-                // evaluate the whole block at once.
-                int blockEnd = match == SkipBlockRangeIterator.Match.MAYBE ? Math.Min(upTo, blockIterator.BlockEnd()) : Math.Min(upTo, blockIterator.DocIDRunEnd());
+                int blockEnd = BlockEnd(upTo, match);
                 switch (match)
                 {
                     case YES:
@@ -357,6 +355,67 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
         /// Confirms the docs of a single MAYBE block in {@code [blockStart, blockEnd)}.
         /// </summary>
         internal abstract void IntoMaybeBlock(int blockStart, int blockEnd, FixedBitSet bitSet, int offset);
+
+        // For MAYBE blocks docIDRunEnd() is conservative (doc+1), so use the full block boundary to
+        // evaluate/classify the whole block at once.
+        private int BlockEnd(int upTo, SkipBlockRangeIterator.Match match)
+        {
+            return match == SkipBlockRangeIterator.Match.MAYBE ? Math.Min(upTo, blockIterator.BlockEnd()) : Math.Min(upTo, blockIterator.DocIDRunEnd());
+        }
+
+        public sealed override void ApplyMask(int upTo, FixedBitSet bitSet, int offset)
+        {
+            int cursor = offset;
+            FixedBitSet scratch = null;
+            while (blockIterator.DocID() < upTo)
+            {
+                int blockStart = blockIterator.DocID();
+                if (cursor < blockStart)
+                {
+                    // [cursor, blockStart) doesn't intersect the query range at all -- clear all bits
+                    // in this range
+                    bitSet.Clear(cursor - offset, blockStart - offset);
+                }
+
+                SkipBlockRangeIterator.Match match = blockIterator.GetMatch();
+                int blockEnd = BlockEnd(upTo, match);
+                if (match != SkipBlockRangeIterator.Match.YES && bitSet.NextSetBit(blockStart - offset, blockEnd - offset) != DocIdSetIterator.NO_MORE_DOCS)
+                {
+                    int blockLength = blockEnd - blockStart;
+                    if (scratch == null || scratch.Length() < blockLength)
+                    {
+                        scratch = new FixedBitSet(blockLength);
+                    }
+
+                    if (match == SkipBlockRangeIterator.Match.YES_IF_PRESENT)
+                    {
+                        if (disi.DocID() < blockStart)
+                        {
+                            disi.Advance(blockStart);
+                        }
+
+                        disi.IntoBitSet(blockEnd, scratch, blockStart);
+                    }
+                    else
+                    {
+                        IntoMaybeBlock(blockStart, blockEnd, scratch, blockStart);
+                    }
+
+                    FixedBitSet.AndRange(scratch, 0, bitSet, blockStart - offset, blockLength);
+                    scratch.Clear(0, blockLength);
+                }
+
+                cursor = blockEnd;
+                blockIterator.Advance(blockEnd);
+            }
+
+            if (cursor < upTo)
+            {
+                // The blockIterator has moved past upTo so any remaining bits above the cursor
+                // do not match
+                bitSet.Clear(cursor - offset, upTo - offset);
+            }
+        }
     }
 
     /// <summary>

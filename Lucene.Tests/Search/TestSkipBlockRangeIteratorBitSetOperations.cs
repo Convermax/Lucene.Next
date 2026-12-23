@@ -26,7 +26,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Search;
-public class TestSkipBlockRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
+public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTests
 {
     // Use enough docs to span at least 4 skip blocks (default skip block size = 4096 docs).
     private static readonly int DOC_COUNT = 4096 * 4;
@@ -913,6 +913,479 @@ public class TestSkipBlockRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
                 fastDv.RangeIntoBitSet(0, values.Length, rangeMin, rangeMax, actual, 0);
                 AssertEquals(message, expected, actual);
             }
+        }
+    }
+
+    /// <summary>
+    /// With every doc a candidate, {@code applyMask} must confirm exactly the same docs as {@code
+    /// intoBitSet} would set from scratch.
+    /// </summary>
+    public virtual void TestApplyMaskWithFullCandidateSetMatchesIntoBitSet()
+    {
+        long queryMin = 10;
+        long queryMax = 20;
+
+        NumericDocValues values = DocValues(queryMin, queryMax);
+        DocValuesSkipper skipper = DocValuesSkipper(queryMin, queryMax, true);
+        DocValuesRangeIterator intoBitSetIter = DocValuesRangeIterator.ForRange(values, skipper, queryMin, queryMax);
+        intoBitSetIter.Approximation().NextDoc();
+        FixedBitSet expected = new FixedBitSet(2048);
+        intoBitSetIter.IntoBitSet(2048, expected, 0);
+
+        values = DocValues(queryMin, queryMax);
+        skipper = DocValuesSkipper(queryMin, queryMax, true);
+        DocValuesRangeIterator maskIter = DocValuesRangeIterator.ForRange(values, skipper, queryMin, queryMax);
+        maskIter.Approximation().NextDoc();
+        FixedBitSet allCandidates = new FixedBitSet(2048);
+        allCandidates.Set(0, 2048);
+        maskIter.ApplyMask(2048, allCandidates, 0);
+
+        AssertEquals("applyMask with every doc a candidate must match intoBitSet", expected, allCandidates);
+    }
+
+    /// <summary>
+    /// {@code applyMask} must only ever clear candidate bits, never set new ones.
+    /// </summary>
+    public virtual void TestApplyMaskNeverSetsBitsOutsideInitialCandidates()
+    {
+        long queryMin = 10;
+        long queryMax = 20;
+
+        NumericDocValues values = DocValues(queryMin, queryMax);
+        DocValuesSkipper skipper = DocValuesSkipper(queryMin, queryMax, true);
+        DocValuesRangeIterator iter = DocValuesRangeIterator.ForRange(values, skipper, queryMin, queryMax);
+        iter.Approximation().NextDoc();
+
+        Random rng = Random();
+        FixedBitSet candidates = new FixedBitSet(2048);
+        FixedBitSet originalCandidates = new FixedBitSet(2048);
+        for (int d = 0; d < 2048; d++)
+        {
+            if (rng.NextInt(5) == 0)
+            {
+                candidates.Set(d);
+                originalCandidates.Set(d);
+            }
+        }
+
+        iter.ApplyMask(2048, candidates, 0);
+
+        FixedBitSet extra = candidates.Clone();
+        extra.AndNot(originalCandidates);
+        AssertEquals("applyMask must never set a bit that wasn't already a candidate", 0, extra.Cardinality());
+    }
+
+    /// <summary>
+    /// Directly tests applyMask() against a linear scan restricted to a random candidate set, across
+    /// all block types (YES, NO, MAYBE, YES_IF_PRESENT).
+    /// </summary>
+    public virtual void TestApplyMaskMatchesLinearScanRestrictedToCandidates()
+    {
+        long queryMin = 10;
+        long queryMax = 20;
+
+        Random rng = Random();
+        FixedBitSet candidates = new FixedBitSet(2048);
+        for (int d = 0; d < 2048; d++)
+        {
+            if (rng.NextBoolean())
+            {
+                candidates.Set(d);
+            }
+        }
+
+        NumericDocValues refValues = DocValues(queryMin, queryMax);
+        FixedBitSet expected = new FixedBitSet(2048);
+        for (int d = refValues.NextDoc(); d != DocIdSetIterator.NO_MORE_DOCS && d < 2048; d = refValues.NextDoc())
+        {
+            if (candidates.Get(d) && refValues.LongValue() >= queryMin && refValues.LongValue() <= queryMax)
+            {
+                expected.Set(d);
+            }
+        }
+
+        NumericDocValues values = DocValues(queryMin, queryMax);
+        DocValuesSkipper skipper = DocValuesSkipper(queryMin, queryMax, true);
+        DocValuesRangeIterator iter = DocValuesRangeIterator.ForRange(values, skipper, queryMin, queryMax);
+        iter.Approximation().NextDoc();
+
+        FixedBitSet actual = candidates.Clone();
+        iter.ApplyMask(2048, actual, 0);
+
+        AssertEquals("applyMask must match linear scan restricted to candidates", expected, actual);
+    }
+
+    /// <summary>
+    /// A YES block means every doc in it matches, so its candidate bits must remain untouched.
+    /// </summary>
+    public virtual void TestApplyMaskLeavesYesBlockCandidatesSet()
+    {
+        long queryMin = 10;
+        long queryMax = 20;
+
+        NumericDocValues values = DocValues(queryMin, queryMax);
+        DocValuesSkipper skipper = DocValuesSkipper(queryMin, queryMax, true);
+        DocValuesRangeIterator iter = DocValuesRangeIterator.ForRange(values, skipper, queryMin, queryMax);
+        iter.Approximation().NextDoc();
+
+        // Docs [0, 128) are dense and within [queryMin, queryMax]: a YES block.
+        FixedBitSet candidates = new FixedBitSet(2048);
+        candidates.Set(0, 128);
+
+        iter.ApplyMask(128, candidates, 0);
+
+        AssertEquals("Every candidate in a YES block must remain set", 128, candidates.Cardinality());
+    }
+
+    /// <summary>
+    /// A YES_IF_PRESENT block means every doc that has a value matches; applyMask must clear
+    /// candidates whose doc has no value while leaving present candidates set.
+    /// </summary>
+    public virtual void TestApplyMaskClearsAbsentCandidatesInYesIfPresentBlock()
+    {
+        long queryMin = 10;
+        long queryMax = 20;
+
+        NumericDocValues values = DocValues(queryMin, queryMax);
+        DocValuesSkipper skipper = DocValuesSkipper(queryMin, queryMax, true);
+        DocValuesRangeIterator iter = DocValuesRangeIterator.ForRange(values, skipper, queryMin, queryMax);
+        // Docs [1088, 1152) are sparse (only even docs have a value) but every present value is
+        // within [queryMin, queryMax]: a YES_IF_PRESENT block.
+        AssertEquals(1088, iter.Approximation().Advance(1088));
+
+        FixedBitSet candidates = new FixedBitSet(2048);
+        candidates.Set(1088, 1152);
+
+        iter.ApplyMask(1152, candidates, 0);
+
+        for (int d = 1088; d < 1152; d++)
+        {
+            if (d % 2 == 0)
+            {
+                AssertTrue("Present doc " + d + " in a YES_IF_PRESENT block must remain a candidate", candidates.Get(d));
+            }
+            else
+            {
+                AssertFalse("Absent doc " + d + " must be cleared", candidates.Get(d));
+            }
+        }
+    }
+
+    /// <summary>
+    /// A MAYBE block has no block-level shortcut; applyMask must confirm each candidate doc
+    /// individually against the predicate.
+    /// </summary>
+    public virtual void TestApplyMaskConfirmsIndividualCandidatesInMaybeBlock()
+    {
+        long queryMin = 10;
+        long queryMax = 20;
+
+        // Docs [512, 1024) mix in-range and out-of-range values depending on (d/2)%3: a MAYBE block.
+        NumericDocValues refValues = DocValues(queryMin, queryMax);
+        FixedBitSet expected = new FixedBitSet(2048);
+        for (int d = 512; d < 1024; d++)
+        {
+            refValues.AdvanceExact(d);
+            if (refValues.LongValue() >= queryMin && refValues.LongValue() <= queryMax)
+            {
+                expected.Set(d);
+            }
+        }
+
+        AssertTrue("Test requires a genuine mix of matches and non-matches", expected.Cardinality() > 0 && expected.Cardinality() < 512);
+
+        NumericDocValues values = DocValues(queryMin, queryMax);
+        DocValuesSkipper skipper = DocValuesSkipper(queryMin, queryMax, true);
+        DocValuesRangeIterator iter = DocValuesRangeIterator.ForRange(values, skipper, queryMin, queryMax);
+        iter.Approximation().Advance(512);
+
+        FixedBitSet candidates = new FixedBitSet(2048);
+        candidates.Set(512, 1024);
+        iter.ApplyMask(1024, candidates, 0);
+
+        AssertEquals("applyMask must confirm each candidate individually in a MAYBE block", expected, candidates);
+    }
+
+    /// <summary>
+    /// When there are no candidates anywhere in the requested range, applyMask must never touch doc
+    /// values -- not even to bulk-scan presence for a YES_IF_PRESENT block or evaluate the predicate
+    /// for a MAYBE block.
+    /// </summary>
+    public virtual void TestApplyMaskTouchesNoDocValuesWhenNoCandidates()
+    {
+        long queryMin = 10;
+        long queryMax = 20;
+
+        int[] callCount =new[] { 0 };
+        NumericDocValues @delegate = DocValues(queryMin, queryMax);
+        NumericDocValues counting = new AnonymousNumericDocValues1(callCount, @delegate);
+
+        DocValuesSkipper skipper = DocValuesSkipper(queryMin, queryMax, true);
+        DocValuesRangeIterator iter = DocValuesRangeIterator.ForRange(counting, skipper, queryMin, queryMax);
+        // approximation() is the block iterator over the skipper, not `counting`, so positioning it
+        // never touches doc values.
+        iter.Approximation().NextDoc();
+        AssertEquals(0, callCount[0]);
+
+        FixedBitSet noCandidates = new FixedBitSet(2048); // nothing is a candidate anywhere
+        iter.ApplyMask(2048, noCandidates, 0);
+
+        AssertEquals("applyMask must not touch doc values when there are no candidates", 0, callCount[0]);
+        AssertEquals(0, noCandidates.Cardinality());
+    }
+
+    /// <summary>
+    /// applyMask must leave the approximation positioned at or beyond upTo, mirroring intoBitSet.
+    /// </summary>
+    public virtual void TestApplyMaskAdvancesApproximationToUpTo()
+    {
+        long queryMin = 10;
+        long queryMax = 20;
+
+        NumericDocValues values = DocValues(queryMin, queryMax);
+        DocValuesSkipper skipper = DocValuesSkipper(queryMin, queryMax, true);
+        DocValuesRangeIterator iter = DocValuesRangeIterator.ForRange(values, skipper, queryMin, queryMax);
+        DocIdSetIterator approximation = iter.Approximation();
+        AssertEquals(0, approximation.NextDoc());
+
+        FixedBitSet candidates = new FixedBitSet(2048);
+        candidates.Set(0, 128);
+        iter.ApplyMask(128, candidates, 0);
+
+        AssertTrue("approximation must be positioned at or beyond upTo after applyMask, but was " + approximation.DocID(), approximation.DocID() >= 128);
+    }
+
+    /// <summary>
+    /// Regression test for a leading NO-gap: if the caller has already advanced the approximation past
+    /// {@code offset} into a {@code [offset, blockStart)} span that doesn't intersect the query range
+    /// at all -- as DenseConjunctionBulkScorer does when a middle clause's block covering windowBase
+    /// is a NO block -- applyMask must still clear any candidates sitting in that gap rather than
+    /// leaving them untouched because no block ever "lands" on them.
+    /// </summary>
+    public virtual void TestApplyMaskClearsLeadingNoGap()
+    {
+        long queryMin = 10;
+        long queryMax = 20;
+
+        NumericDocValues values = DocValues(queryMin, queryMax);
+        DocValuesSkipper skipper = DocValuesSkipper(queryMin, queryMax, true);
+        DocValuesRangeIterator iter = DocValuesRangeIterator.ForRange(values, skipper, queryMin, queryMax);
+
+        // 300 is inside the [256, 512) NO region (values queryMin-1, entirely out of range), so
+        // advancing from there jumps straight past it -- exactly what DenseConjunctionBulkScorer's
+        // own advance(windowBase) does for a middle clause.
+        int windowBase = 300;
+        int landedAt = iter.Approximation().Advance(windowBase);
+        AssertTrue("test requires advancing from within a NO region to jump forward", landedAt > windowBase);
+
+        FixedBitSet candidates = new FixedBitSet(2048 - windowBase);
+        candidates.Set(0, candidates.Length()); // every doc from windowBase onward is a candidate
+
+        iter.ApplyMask(2048, candidates, windowBase);
+
+        for (int d = windowBase; d < landedAt; d++)
+        {
+            AssertFalse("doc " + d + " is in the leading NO gap and must be cleared", candidates.Get(d - windowBase));
+        }
+    }
+
+    /// <summary>
+    /// Regression test for the degenerate case where the approximation is already positioned at or
+    /// beyond {@code upTo} when applyMask is called, because the whole requested window falls inside a
+    /// NO gap. The while loop body never runs, so applyMask must still clear every candidate via the
+    /// trailing gap check rather than leaving the loop having done nothing.
+    /// </summary>
+    public virtual void TestApplyMaskWhenApproximationStartsAtOrPastUpTo()
+    {
+        long queryMin = 10;
+        long queryMax = 20;
+
+        NumericDocValues values = DocValues(queryMin, queryMax);
+        DocValuesSkipper skipper = DocValuesSkipper(queryMin, queryMax, true);
+        DocValuesRangeIterator iter = DocValuesRangeIterator.ForRange(values, skipper, queryMin, queryMax);
+
+        int windowBase = 300;
+        int landedAt = iter.Approximation().Advance(windowBase);
+        int upTo = windowBase + 50;
+        AssertTrue("test requires the approximation to land beyond a small window", landedAt >= upTo);
+
+        FixedBitSet candidates = new FixedBitSet(upTo - windowBase);
+        candidates.Set(0, candidates.Length());
+
+        iter.ApplyMask(upTo, candidates, windowBase);
+
+        AssertEquals("the whole window is a NO gap; every candidate must be cleared", 0, candidates.Cardinality());
+    }
+
+    /// <summary>
+    /// Regression test ensuring the MAYBE branch of applyMask keeps confirming via the bulk (SIMD-
+    /// capable) {@link NumericDocValues#rangeIntoBitSet} path instead of falling back to a scalar
+    /// per-doc {@code matches()} loop, which would silently lose vectorization once a range clause
+    /// becomes a trailing clause in a conjunction rather than the sole/leading clause.
+    /// </summary>
+    public virtual void TestApplyMaskMaybeBlockUsesVectorizedPath()
+    {
+        long queryMin = 10;
+        long queryMax = 20;
+
+        int[] rangeIntoBitSetCalls =new[] { 0 };
+        NumericDocValues @delegate = DocValues(queryMin, queryMax);
+        NumericDocValues counting = new AnonymousNumericDocValues2(@delegate, rangeIntoBitSetCalls);
+
+        DocValuesSkipper skipper = DocValuesSkipper(queryMin, queryMax, true);
+        DocValuesRangeIterator iter = DocValuesRangeIterator.ForRange(counting, skipper, queryMin, queryMax);
+        // Docs [512, 1024) mix in-range and out-of-range values: a MAYBE region.
+        iter.Approximation().Advance(512);
+
+        FixedBitSet candidates = new FixedBitSet(2048);
+        candidates.Set(512, 1024);
+
+        iter.ApplyMask(1024, candidates, 0);
+
+        AssertTrue("MAYBE block confirmation must use the vectorized rangeIntoBitSet path, not a scalar" + " per-doc fallback", rangeIntoBitSetCalls[0] > 0);
+    }
+
+    /// <summary>
+    /// Randomized end-to-end check on a real index: applyMask must match per-doc evaluation restricted
+    /// to a random candidate set, across random data and range selectivities.
+    /// </summary>
+    public virtual void TestApplyMaskMatchesPerDocEvaluationOnRealIndex()
+    {
+        Random rng = Random();
+        for (int iter = 0; iter < 10; iter++)
+        {
+            int numDocs = rng.NextInt(4096, 4096 * 3);
+            long maxValue = rng.NextInt(100, 10000);
+            long rangeMin = rng.NextLong(0, maxValue / 2);
+            long rangeMax = rangeMin + rng.NextLong(1, maxValue / 2);
+
+            using (Lucene.Store.Directory dir = NewDirectory())
+            {
+                Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetCodec(new Lucene104Codec());
+                long[] values = new long[numDocs];
+                using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+                {
+                    for (int i = 0; i < numDocs; i++)
+                    {
+                        values[i] = rng.NextLong(0, maxValue);
+                        Lucene.Document.Document doc = new Lucene.Document.Document();
+                        doc.Add(NumericDocValuesField.IndexedField("val", values[i]));
+                        w.AddDocument(doc);
+                    }
+
+                    w.ForceMerge(1);
+                }
+
+                using (DirectoryReader reader = DirectoryReader.Open(dir))
+                {
+                    LeafReaderContext ctx = reader.Leaves()[0];
+                    DocValuesSkipper skipper = ctx.Reader().GetDocValuesSkipper("val");
+                    AssertNotNull("Field must have a skip index", skipper);
+
+                    FixedBitSet candidates = new FixedBitSet(numDocs);
+                    for (int d = 0; d < numDocs; d++)
+                    {
+                        if (rng.NextInt(3) != 0)
+                        {
+                            candidates.Set(d);
+                        }
+                    }
+
+                    FixedBitSet expected = candidates.Clone();
+                    for (int d = 0; d < numDocs; d++)
+                    {
+                        if (expected.Get(d) && (values[d] < rangeMin || values[d] > rangeMax))
+                        {
+                            expected.Clear(d);
+                        }
+                    }
+
+                    NumericDocValues dv = ctx.Reader().GetNumericDocValues("val");
+                    DocValuesRangeIterator rangeIter = DocValuesRangeIterator.ForRange(dv, skipper, rangeMin, rangeMax);
+                    rangeIter.Approximation().NextDoc();
+
+                    FixedBitSet actual = candidates.Clone();
+                    rangeIter.ApplyMask(numDocs, actual, 0);
+
+                    AssertEquals("applyMask must match per-doc evaluation restricted to candidates (numDocs=" + numDocs + ", range=[" + rangeMin + "," + rangeMax + "])", expected, actual);
+                }
+            }
+        }
+    }
+
+    private sealed class AnonymousNumericDocValues1(int[] callCount, NumericDocValues @delegate) : NumericDocValues
+    {
+        public override long LongValue()
+        {
+            callCount[0]++;
+            return @delegate.LongValue();
+        }
+
+        public override bool AdvanceExact(int target)
+        {
+            callCount[0]++;
+            return @delegate.AdvanceExact(target);
+        }
+
+        public override int DocID()
+        {
+            return @delegate.DocID();
+        }
+
+        public override int NextDoc()
+        {
+            callCount[0]++;
+            return @delegate.NextDoc();
+        }
+
+        public override int Advance(int target)
+        {
+            callCount[0]++;
+            return @delegate.Advance(target);
+        }
+
+        public override long Cost()
+        {
+            return @delegate.Cost();
+        }
+    }
+
+    private sealed class AnonymousNumericDocValues2(NumericDocValues @delegate, int[] rangeIntoBitSetCalls) : NumericDocValues
+    {
+        public override long LongValue()
+        {
+            return @delegate.LongValue();
+        }
+
+        public override bool AdvanceExact(int target)
+        {
+            return @delegate.AdvanceExact(target);
+        }
+
+        public override int DocID()
+        {
+            return @delegate.DocID();
+        }
+
+        public override int NextDoc()
+        {
+            return @delegate.NextDoc();
+        }
+
+        public override int Advance(int target)
+        {
+            return @delegate.Advance(target);
+        }
+
+        public override long Cost()
+        {
+            return @delegate.Cost();
+        }
+
+        public override void RangeIntoBitSet(int fromDoc, int toDoc, long minValue, long maxValue, FixedBitSet bitSet, int offset)
+        {
+            rangeIntoBitSetCalls[0]++;
+            base.RangeIntoBitSet(fromDoc, toDoc, minValue, maxValue, bitSet, offset);
         }
     }
 }

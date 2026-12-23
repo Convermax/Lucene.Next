@@ -255,7 +255,9 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
             }
         }
 
-        // "sparse" mirrors the bit set's own WINDOW_SIZE/4 bulk-confirm cutoff (leadCost <= maxDoc/4).
+        // "sparse" means the lead clause's cost estimates it matches at most 1/4 of the document
+        // space -- cheap enough that leap-frog's per-survivor confirmation beats materializing a bit
+        // set for the whole window.
         bool sparse = windowClauses.IsEmpty() == false && windowClauses[0].approximation.Cost() <= (long)(maxDoc) / 4;
         if (skippableTwoPhase && sparse)
         {
@@ -314,9 +316,6 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
 
         int windowSize = windowMax - windowBase;
         int threshold = windowSize / DENSITY_THRESHOLD_INVERSE;
-        // Above this many surviving docs, decoding a two-phase clause's whole window in one shot beats
-        // confirming each survivor one at a time; below it we confirm survivors only.
-        int bulkConfirmThreshold = windowSize / 4;
         // the leading clause at index 0 is already applied
         int upTo = 1;
         for (int cardinality = windowMatches.Cardinality(); upTo < iterators.Count && cardinality >= threshold; upTo++, cardinality = windowMatches.Cardinality())
@@ -328,33 +327,17 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
             }
 
             TwoPhaseIterator twoPhase = other.twoPhase;
-            if (twoPhase != null && cardinality < bulkConfirmThreshold)
+            if (twoPhase != null)
             {
-                // Sparse survivors + per-doc confirmation: confirm only the docs that survived the cheaper
-                // clauses (the bit set gates matches()), never decoding a doc another clause excluded.
-                DocIdSetIterator approximation = other.approximation;
-                for (int windowMatch = windowMatches.NextSetBit(0); windowMatch != DocIdSetIterator.NO_MORE_DOCS;)
-                {
-                    int doc = windowBase + windowMatch;
-                    int otherDoc = approximation.DocID();
-                    if (otherDoc < doc)
-                    {
-                        otherDoc = approximation.Advance(doc);
-                    }
-
-                    if (otherDoc != doc || twoPhase.Matches() == false)
-                    {
-                        windowMatches.Clear(windowMatch);
-                    }
-
-                    windowMatch = Advance(windowMatches, windowMatch + 1);
-                }
+                // Confirm only against docs that are still candidates: the default implementation walks
+                // survivors one at a time, never decoding a doc another clause already excluded, while
+                // implementations with real bulk support (e.g. a block-based skip index) can classify
+                // whole spans of the candidate set without calling matches() at all.
+                twoPhase.ApplyMask(windowMax, windowMatches, windowBase);
             }
             else
             {
-                // Dense survivors, or a plain iterator: load this clause's matches in bulk and intersect.
-                // For a two-phase clause this still confirms matches() via its (possibly vectorized)
-                // intoBitSet.
+                // Plain iterator: load its own matches in bulk and intersect.
                 other.IntoBitSet(windowMax, clauseWindowMatches, windowBase);
                 windowMatches.And(clauseWindowMatches);
                 clauseWindowMatches.Clear();

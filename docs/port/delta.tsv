@@ -30,7 +30,7 @@ ffb86f9bdc2	2026-07-03	core	4	4	ported		Fix integer underflow in assertion in Sp
 4a724291f04	2026-07-06	analysis/common	150	0	todo		feat: Add API to use custom dictionary suggester (#16363)
 a9eb52b6f89	2026-07-06	core	16	0	ported		Add ASCII fast-path to CharacterUtils.toLowerCase (#16355)
 4c9b5e65674	2026-07-07	core	0	38	ported		Fix occasional ConcurrentModificationException in TestInfoStream (#16364)
-9b6ca1356f5	2026-07-07	core	126	706	todo		Add TwoPhaseIterator.applyMask() method (#16362)
+9b6ca1356f5	2026-07-07	core	126	706	ported		Add TwoPhaseIterator.applyMask() method (#16362)
 c4e4e9b1cf8	2026-07-07	core	6	85	todo		Order two-phase iterators in DenseConjunctionBulkScorer by matchCost (#16370)
 4856c11d1c0	2026-07-07	core	5	12	todo		Fix inconsistent null handling between array and single object version RAM estimation (#16296)
 6f3c1d7ad69	2026-07-08	core	20	75	todo		Revert TwoPhaseIterator#docIDRunEnd default to approximation().docID()
