@@ -203,9 +203,8 @@ public sealed class CharacterUtils
         while (read < len)
         {
             int r = reader.Read(dest, offset + read, len - read);
-            if (r < len - read)
+            if (r <= 0)
             {
-                read += r;
                 break;
             }
 

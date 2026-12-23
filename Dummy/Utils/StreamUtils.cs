@@ -95,8 +95,8 @@ public static class StreamUtils
     public static byte[] ReadNBytes(this Stream stream, int count)
     {
         var res = new byte[count];
-        stream.Read(res, 0 , count);
-        return res;
+        int read = stream.ReadAtLeast(res, count, throwOnEndOfStream: false);
+        return res[..read];
     }
     public static bool MarkSupported(this Stream stream)
     {
