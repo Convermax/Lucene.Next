@@ -91,6 +91,14 @@ public sealed class Version
     /// </remarks>
     [Obsolete("Use LATEST")]
     public static readonly Lucene.Util.Version LUCENE_10_5_0 = new Lucene.Util.Version(10, 5, 0);
+
+    /// <summary>
+    /// Match settings and bugs in Lucene's 10.5.1 release.
+    /// </summary>
+    /// <remarks>@deprecated Use latest</remarks>
+    [Obsolete]
+    public static readonly Version LUCENE_10_5_1 = new Version(10, 5, 1);
+
     /// <summary>
     /// Match settings and bugs in Lucene's 10.6.0 release.
     /// </summary>
