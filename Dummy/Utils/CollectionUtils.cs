@@ -413,10 +413,14 @@ public static class CollectionUtils
     }
     public static bool RetainAll<TK>(this ICollection<TK> list, IEnumerable<TK> other)
     {
+        var elements = new List<TK>();
+        foreach (var element in list)
+            elements.Add(element);
         var removed = false;
-        foreach(var element in other)
+        foreach (var element in elements)
         {
-            removed =  list.Remove(element) || removed;
+            if (!other.Contains(element))
+                removed |= list.Remove(element);
         }
         return removed;
     }
