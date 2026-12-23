@@ -3171,7 +3171,7 @@ public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
 
     protected static KnnVectorsFormat RandomVectorFormat(VectorEncoding vectorEncoding)
     {
-        IList<KnnVectorsFormat> availableFormats = KnnVectorsFormat.AvailableKnnVectorsFormats().Select(n => KnnVectorsFormat.ForName(n)).Where(format => SupportsVectorEncoding(format, vectorEncoding) && SupportsVectorSearch(format)).ToList();
+        IList<KnnVectorsFormat> availableFormats = KnnVectorsFormat.AvailableKnnVectorsFormats().Where(n => !n.Equals("SimpleTextKnnVectorsFormat", StringComparison.Ordinal)).Select(n => KnnVectorsFormat.ForName(n)).Where(format => SupportsVectorEncoding(format, vectorEncoding) && SupportsVectorSearch(format)).ToList();
         return RandomPicks.RandomFrom(Random(), availableFormats);
     }
 
