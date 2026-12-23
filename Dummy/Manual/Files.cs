@@ -105,9 +105,19 @@ public static class Files
         return Directory.CreateTempSubdirectory(path);
     }
 
-    public static DirectoryInfo CreateTempDirectory(DirectoryInfo di, string path)
+    public static DirectoryInfo CreateTempDirectory(DirectoryInfo di, string prefix)
     {
-        return Directory.CreateTempSubdirectory(Path.Combine(di.ToAbsolutePath().ToString(), path));
+        string baseDir = di.ToAbsolutePath().ToString();
+        Directory.CreateDirectory(baseDir);
+        for (int i = 0; i < 10000; i++)
+        {
+            string candidate = Path.Combine(baseDir, $"{prefix}{Guid.NewGuid():N}");
+            if (!Directory.Exists(candidate) && !File.Exists(candidate))
+            {
+                return Directory.CreateDirectory(candidate);
+            }
+        }
+        throw new IOException($"Unable to create temporary directory in {baseDir}");
     }
     public static FileSystemInfo CreateTempFile(FileSystemInfo dir, object? prefix, object? suffix)
     {

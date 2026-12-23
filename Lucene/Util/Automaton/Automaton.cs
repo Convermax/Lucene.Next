@@ -939,7 +939,6 @@ public class Automaton : Accountable, TransitionAccessor
         /// </summary>
         public Builder() : this(16, 16)
         {
-            sorter = new AnonymousInPlaceMergeSorter2(this);
         }
 
         /// <summary>
@@ -952,6 +951,7 @@ public class Automaton : Accountable, TransitionAccessor
         {
             isAccept = new System.BitSet(numStates);
             transitions = new int[numTransitions * 4];
+            sorter = new AnonymousInPlaceMergeSorter2(this);
         }
 
         /// <summary>

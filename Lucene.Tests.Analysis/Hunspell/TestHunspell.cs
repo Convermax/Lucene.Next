@@ -101,7 +101,7 @@ public class TestHunspell : StemmerTestBase /* LuceneTestCase */
     public virtual void TestAnalysisApi()
     {
         Hunspell hunspell = LoadNoTimeout("base");
-        AssertEquals(hunspell.AnalyzeSimpleWord("nonexistent"), new List<string> { });
+        AssertEquals(hunspell.AnalyzeSimpleWord("nonexistent"), new List<AffixedWord> { });
         AffixedWord word = hunspell.AnalyzeSimpleWord("recreated")[0];
         CheckAffixedWord(word, "create", new List<string> { "A" }, new List<string> { "D" });
     }

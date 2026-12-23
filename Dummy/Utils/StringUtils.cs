@@ -23,11 +23,17 @@ public static class StringUtils
     }
     public static string ToLowerCase(this string str, CultureInfo culture)
     {
-        return str.ToLower(culture);
+        string lower = str.ToLower(culture);
+        if (lower.IndexOf('\u0130') >= 0 && culture.TwoLetterISOLanguageName is not ("tr" or "az"))
+            return lower.Replace("\u0130", "i\u0307", StringComparison.Ordinal);
+        return lower;
     }
     public static string ToUpperCase(this string str, CultureInfo format)
     {
-        return str.ToUpper(format);
+        string upper = str.ToUpper(format);
+        if (upper.IndexOf('\u00df') >= 0)
+            return upper.Replace("\u00df", "SS", StringComparison.Ordinal);
+        return upper;
     }
     public static string ReplaceFirst(this string str, string val, string repl)
     {

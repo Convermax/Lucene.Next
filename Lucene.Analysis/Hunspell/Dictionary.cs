@@ -1076,7 +1076,7 @@ public class Dictionary
 
     private static Encoding ReplacingDecoder(Encoding charset)
     {
-        return Encoding.GetEncoding(charset.CodePage, EncoderFallback.ReplacementFallback, DecoderFallback.ExceptionFallback);
+        return Encoding.GetEncoding(charset.CodePage, EncoderFallback.ReplacementFallback, DecoderFallback.ReplacementFallback);
         //return charset.NewDecoder().OnMalformedInput(CodingErrorAction.REPLACE);
     }
 
@@ -1102,7 +1102,7 @@ public class Dictionary
         }
         else if ("UTF-8".Equals(flagType))
         {
-            if (DEFAULT_CHARSET.Equals(charset))
+            if (DEFAULT_CHARSET.CodePage == charset.CodePage)
             {
                 return new DefaultAsUtf8FlagParsingStrategy();
             }
