@@ -7,8 +7,10 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace System.Collections.Generic;
@@ -81,9 +83,49 @@ public static class CollectionUtils
         return last;
     }
 
+    private const int ConcurrentLockStripes = 32;
+    private static readonly ConditionalWeakTable<object, Lock[]> ConcurrentLocks = new();
+
+    private static Lock LockFor<TK, TV>(ConcurrentDictionary<TK, TV> dic, TK key)
+    {
+        var stripes = ConcurrentLocks.GetValue(dic, static _ =>
+        {
+            var arr = new Lock[ConcurrentLockStripes];
+            for (int i = 0; i < arr.Length; i++)
+            {
+                arr[i] = new Lock();
+            }
+
+            return arr;
+        });
+        int hash = key is null ? 0 : dic.Comparer.GetHashCode(key);
+        return stripes[hash & (ConcurrentLockStripes - 1)];
+    }
+
     public static TV Compute<TK, TV>(this IDictionary<TK, TV> dic, TK key, Func<TK,TV,TV> remap)
         where TV: class
     {
+        if (dic is ConcurrentDictionary<TK, TV> concurrent)
+        {
+            lock (LockFor(concurrent, key))
+            {
+                concurrent.TryGetValue(key, out var existing);
+                var computed = remap(key, existing);
+                if (computed is null)
+                {
+                    if (existing is not null)
+                    {
+                        concurrent.TryRemove(key, out _);
+                    }
+
+                    return null;
+                }
+
+                concurrent[key] = computed;
+                return computed;
+            }
+        }
+
         var existingValue = dic.GetValueOrDefaultNullable(key);
         var val = remap(key, existingValue);
         if(val is null)
@@ -99,6 +141,17 @@ public static class CollectionUtils
     public static TV Compute<TK, TV>(this IDictionary<TK, TV> dic, TK key, Func<TK, TV?, TV> remap, TV dummy = default)
         where TV : struct
     {
+        if (dic is ConcurrentDictionary<TK, TV> concurrent)
+        {
+            lock (LockFor(concurrent, key))
+            {
+                TV? existing = concurrent.TryGetValue(key, out var found) ? found : null;
+                var computed = remap(key, existing);
+                concurrent[key] = computed;
+                return computed;
+            }
+        }
+
         var existingValue = dic.GetValueOrDefaultNullable(key, null);
         var val = remap(key, existingValue);
         dic[key] = val;
@@ -107,6 +160,28 @@ public static class CollectionUtils
     public static TV? Compute<TK, TV>(this IDictionary<TK, TV> dic, TK key, Func<TK, TV?, TV?> remap)
         where TV : struct
     {
+        if (dic is ConcurrentDictionary<TK, TV> concurrent)
+        {
+            lock (LockFor(concurrent, key))
+            {
+                bool hasExisting = concurrent.TryGetValue(key, out var found);
+                TV? existing = hasExisting ? found : null;
+                var computed = remap(key, existing);
+                if (computed is null)
+                {
+                    if (hasExisting)
+                    {
+                        concurrent.TryRemove(key, out _);
+                    }
+
+                    return null;
+                }
+
+                concurrent[key] = computed.Value;
+                return computed;
+            }
+        }
+
         var existingValue = dic.GetValueOrDefaultNullable(key, null);
         var val = remap(key, existingValue);
         if (val is null)
@@ -125,6 +200,31 @@ public static class CollectionUtils
     }
     public static void Merge<TK, TV>(this IDictionary<TK, TV> dic, TK key, TV value, Func<TV,TV,TV> merge)
     {
+        if (dic is ConcurrentDictionary<TK, TV> concurrent)
+        {
+            lock (LockFor(concurrent, key))
+            {
+                if (concurrent.TryGetValue(key, out var existing))
+                {
+                    var merged = merge(existing, value);
+                    if (merged is null)
+                    {
+                        concurrent.TryRemove(key, out _);
+                    }
+                    else
+                    {
+                        concurrent[key] = merged;
+                    }
+                }
+                else if (value is not null)
+                {
+                    concurrent[key] = value;
+                }
+            }
+
+            return;
+        }
+
         if(!dic.TryAdd(key, value))
         {
             dic[key] = merge(dic[key], value);
@@ -144,6 +244,11 @@ public static class CollectionUtils
     }
     public static TV ComputeIfAbsent<TK, TV>(this IDictionary<TK, TV> dic,TK key, Func<TK, TV> func)
     {
+        if (dic is ConcurrentDictionary<TK, TV> concurrent)
+        {
+            return concurrent.ComputeIfAbsent(key, func);
+        }
+
         if(dic.TryGetValue(key, out var val))
         {
             return val;
@@ -154,7 +259,26 @@ public static class CollectionUtils
     }
     public static TV ComputeIfAbsent<TK, TV>(this ConcurrentDictionary<TK, TV> dic, TK key, Func<TK, TV> func)
     {
-        return dic.GetOrAdd(key, func);
+        if (dic.TryGetValue(key, out var val))
+        {
+            return val;
+        }
+
+        lock (LockFor(dic, key))
+        {
+            if (dic.TryGetValue(key, out val))
+            {
+                return val;
+            }
+
+            var res = func(key);
+            if (res is not null)
+            {
+                dic[key] = res;
+            }
+
+            return res;
+        }
     }
     public static IEnumerable<KeyValuePair<TK,TV>> EntrySet<TK, TV>(this IEnumerable<KeyValuePair<TK, TV>> dic)
     {
