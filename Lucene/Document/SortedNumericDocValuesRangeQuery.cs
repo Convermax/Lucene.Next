@@ -84,9 +84,16 @@ internal sealed class SortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
                 return MatchNoDocsQuery.INSTANCE;
             }
 
-            if (lowerValue <= stats.min && upperValue >= stats.max && stats.docCount == indexSearcher.GetIndexReader().MaxDoc())
+            if (lowerValue <= stats.min && upperValue >= stats.max)
             {
-                return MatchAllDocsQuery.INSTANCE;
+                // Every value in the field falls within [lowerValue, upperValue], so this matches exactly
+                // the documents that have a value for the field.
+                if (stats.docCount == indexSearcher.GetIndexReader().MaxDoc())
+                {
+                    return MatchAllDocsQuery.INSTANCE;
+                }
+
+                return new FieldExistsQuery(field);
             }
         }
 

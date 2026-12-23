@@ -376,20 +376,70 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
         dir.Dispose();
     }
 
-    public virtual void TestRewriteFallbackQuery()
+    public virtual void TestRewriteFallbackToMatchNone()
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         writer.AddDocument(new Lucene.Document.Document());
         IndexReader reader = writer.GetReader();
-        // Create an (unrealistic) fallback query that is sure to be rewritten.
+        // An empty BooleanQuery rewrites to a MatchNoDocsQuery; the wrapper matches the same docs as
+        // its
+        // fallback, so it collapses to that MatchNoDocsQuery instead of re-wrapping it.
         Query fallbackQuery = new BooleanQuery.Builder().Build();
         Query query = new IndexSortSortedNumericDocValuesRangeQuery("field", 1, 42, fallbackQuery);
+        AssertEquals(MatchNoDocsQuery.INSTANCE, query.Rewrite(NewSearcher(reader)));
+
+        writer.Dispose();
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    public void TestRewriteFallbackReWrapped()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
+        writer.AddDocument(new Lucene.Document.Document());
+        IndexReader reader = writer.GetReader();
+
+        // A fallback that rewrites to a non-terminal query (BoostQuery with boost 1 unwraps to its
+        // inner query) keeps the index-sort wrapper, now wrapping the rewritten fallback.
+        TermQuery inner = new TermQuery(new Term("field", "x"));
+        Query fallbackQuery = new BoostQuery(inner, 1.0F);
+        Query query = new IndexSortSortedNumericDocValuesRangeQuery("field", 1, 42, fallbackQuery);
+
         Query rewrittenQuery = query.Rewrite(NewSearcher(reader));
-        AssertNotEquals(query, rewrittenQuery);
         MatcherAssert.AssertThat(rewrittenQuery, InstanceOf(typeof(IndexSortSortedNumericDocValuesRangeQuery)));
-        IndexSortSortedNumericDocValuesRangeQuery rangeQuery = (IndexSortSortedNumericDocValuesRangeQuery)(rewrittenQuery);
-        AssertEquals(MatchNoDocsQuery.INSTANCE, rangeQuery.GetFallbackQuery());
+        AssertEquals(inner, ((IndexSortSortedNumericDocValuesRangeQuery)rewrittenQuery).GetFallbackQuery());
+        writer.Dispose();
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    public void TestRewriteFallbackToFieldExists()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
+        // Indexed (skip-indexed) sorted-numeric field on all docs but one, so the field is sparse and
+        // its values span [100, 108].
+        for (int i = 0; i < 10; i++)
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            if (i != 5)
+            {
+                doc.Add(SortedNumericDocValuesField.IndexedField("field", 100 + i));
+            }
+
+            writer.AddDocument(doc);
+        }
+
+        IndexReader reader = writer.GetReader();
+
+        // A range covering every value of the sparse field: the fallback rewrites to a
+        // FieldExistsQuery,
+        // which the index-sort query must return directly rather than re-wrapping.
+        Query fallbackQuery = SortedNumericDocValuesField.NewSlowRangeQuery("field", 0, 250);
+        Query query = new IndexSortSortedNumericDocValuesRangeQuery("field", 0, 250, fallbackQuery);
+        AssertEquals(new FieldExistsQuery("field"), query.Rewrite(NewSearcher(reader)));
         writer.Dispose();
         reader.Dispose();
         dir.Dispose();

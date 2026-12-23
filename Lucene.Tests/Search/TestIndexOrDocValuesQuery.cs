@@ -209,4 +209,38 @@ public class TestIndexOrDocValuesQuery : LuceneTestCase
             }
         }
     }
+
+    public virtual void TestRewriteToFieldExistsWhenBothSidesCoverAllValues()
+    {
+        var config = NewIndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec());
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, config))
+        {
+            for (int i = 0; i < 10; ++i)
+            {
+                Lucene.Document.Document doc = new Lucene.Document.Document();
+                // sparse field: a value on every doc but one, so it can't rewrite to MatchAllDocsQuery
+                if (i != 5)
+                {
+                    doc.Add(new LongPoint("sparse", 100 + i));
+                    doc.Add(SortedNumericDocValuesField.IndexedField("sparse", 100 + i));
+                }
+
+                w.AddDocument(doc);
+            }
+
+            w.ForceMerge(1);
+
+            using (IndexReader reader = DirectoryReader.Open(w))
+            {
+                IndexSearcher searcher = NewSearcher(reader);
+                // A range covering every value of the sparse field: both the point and the doc-values side
+                // rewrite to a FieldExistsQuery, so the wrapper collapses to a single FieldExistsQuery
+                // rather than re-wrapping two identical queries.
+                IndexOrDocValuesQuery query = new IndexOrDocValuesQuery(LongPoint.NewRangeQuery("sparse", 0, 250), SortedNumericDocValuesField.NewSlowRangeQuery("sparse", 0, 250));
+                QueryUtils.Check(Random(), query, searcher);
+                AssertEquals(new FieldExistsQuery("sparse"), query.Rewrite(searcher));
+            }
+        }
+    }
 }

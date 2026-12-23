@@ -91,9 +91,12 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
         }
 
         Query rewrittenFallback = fallbackQuery.Rewrite(indexSearcher);
-        if (rewrittenFallback.GetType() == typeof(MatchAllDocsQuery))
+        // This query matches the same documents as its fallback, so if the fallback simplifies to a
+        // terminal query - match-all, match-none, or field-exists (e.g. a range covering every value of
+        // a sparse field) - the index-sort optimization adds nothing and we return it directly.
+        if (rewrittenFallback.GetType() == typeof(MatchAllDocsQuery) || rewrittenFallback.GetType() == typeof(MatchNoDocsQuery) || rewrittenFallback.GetType() == typeof(FieldExistsQuery))
         {
-            return MatchAllDocsQuery.INSTANCE;
+            return rewrittenFallback;
         }
 
         if (rewrittenFallback == fallbackQuery)

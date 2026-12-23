@@ -93,6 +93,21 @@ public sealed class IndexOrDocValuesQuery : Query
             return MatchNoDocsQuery.INSTANCE;
         }
 
+        if (dvRewrite.GetType() == typeof(FieldExistsQuery))
+        {
+            return dvRewrite;
+        }
+        else if (indexRewrite.GetType() == typeof(FieldExistsQuery))
+        {
+            return indexRewrite;
+        }
+        // If both sides rewrite to the same query there is no longer a choice to make between an
+        // index-based and a doc-values-based execution, so drop the wrapper.
+        if (indexRewrite.Equals(dvRewrite))
+        {
+            return indexRewrite;
+        }
+
         if (indexQuery != indexRewrite || dvQuery != dvRewrite)
         {
             return new IndexOrDocValuesQuery(indexRewrite, dvRewrite);

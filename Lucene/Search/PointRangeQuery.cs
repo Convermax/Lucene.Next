@@ -654,17 +654,7 @@ public abstract class PointRangeQuery : Query
 
     private bool CanRewriteToMatchAllQuery(IndexReader reader)
     {
-        foreach (LeafReaderContext context in reader.Leaves())
-        {
-            LeafReader leaf = context.Reader();
-            PointValues values = leaf.GetPointValues(field);
-            if (values == null || values.GetDocCount() != leaf.MaxDoc())
-            {
-                return false;
-            }
-        }
-
-        return true;
+        return reader.MaxDoc() == PointValues.GetDocCount(reader, field);
     }
 
     private bool CanRewriteToFieldExistsQuery(IndexReader reader)

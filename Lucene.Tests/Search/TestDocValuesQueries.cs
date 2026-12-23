@@ -838,11 +838,15 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
                 AssertThat(searcher.Rewrite(SortedNumericDocValuesField.NewSlowRangeQuery("sparse", 0, 50)), InstanceOf(typeof(MatchNoDocsQuery)));
                 AssertThat(searcher.Rewrite(SortedNumericDocValuesField.NewSlowRangeQuery("super_sparse", 0, 50)), InstanceOf(typeof(MatchNoDocsQuery)));
                 AssertThat(searcher.Rewrite(SortedNumericDocValuesField.NewSlowRangeQuery("super_sparse", 250, 350)), InstanceOf(typeof(MatchNoDocsQuery)));
-                AssertThat(searcher.Rewrite(SortedNumericDocValuesField.NewSlowRangeQuery("super_sparse", 174, 174)).GetType().ToString(), ContainsString("SortedNumericDocValuesRangeQuery"));
+                // A range that covers the field's only value but not every doc rewrites to a
+                // FieldExistsQuery (super_sparse has a value on a single doc).
+                AssertEquals(new FieldExistsQuery("super_sparse"), searcher.Rewrite(SortedNumericDocValuesField.NewSlowRangeQuery("super_sparse", 174, 174)));
                 AssertThat(searcher.Rewrite(SortedNumericDocValuesField.NewSlowRangeQuery("with_index", 0, 150)).GetType().ToString(), ContainsString("SortedNumericDocValuesRangeQuery"));
                 AssertThat(searcher.Rewrite(SortedNumericDocValuesField.NewSlowRangeQuery("with_index", 150, 250)).GetType().ToString(), ContainsString("SortedNumericDocValuesRangeQuery"));
                 AssertThat(searcher.Rewrite(SortedNumericDocValuesField.NewSlowRangeQuery("with_index", 120, 150)).GetType().ToString(), ContainsString("SortedNumericDocValuesRangeQuery"));
-                AssertThat(searcher.Rewrite(SortedNumericDocValuesField.NewSlowRangeQuery("sparse", 0, 250)).GetType().ToString(), ContainsString("SortedNumericDocValuesRangeQuery"));
+                // A range that covers every value of a sparse field (a value on all but one doc) rewrites
+                // to a FieldExistsQuery rather than staying a range query.
+                AssertEquals(new FieldExistsQuery("sparse"), searcher.Rewrite(SortedNumericDocValuesField.NewSlowRangeQuery("sparse", 0, 250)));
             }
         }
     }
