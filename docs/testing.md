@@ -1,0 +1,109 @@
+# Testing
+
+## The gate: two programs
+
+```
+dotnet run --project tools/port/query-check -c Release
+dotnet run --project tools/port/writer-check -c Release
+```
+
+`query-check` indexes random documents and compares thirteen query shapes, top hits, sorting and nearest vectors with a brute-force answer. `writer-check` uses an index the way a server does: many threads, operations that fail, readers reopened again and again, commits that must reach the disk. Both take about a minute, and both have failed on packages we shipped, so they do find things.
+
+Their first line names the build they loaded: `Lucene 1.0.0+<commit>` for a checkout, the version for a package. Read it. The commit is the one that was checked out; changes not committed do not show.
+
+A race shows only when it happens, and that depends on what else the machine is doing. One pass of `writer-check` proves little about threads: repeat it when you have changed something there.
+
+Run them after every change to the core, and on Linux too before a release: most servers run it, and only Linux can count disk flushes. From Git Bash:
+
+```
+export MSYS_NO_PATHCONV=1
+dotnet build tools/port/writer-check -c Release -o .tmp/writer-check
+docker run --rm --cpus 6 --memory 3g -v "$(pwd -W)/.tmp/writer-check:/app:ro" mcr.microsoft.com/dotnet/sdk:11.0-resolute dotnet /app/writer-check.dll
+```
+
+With `-p:LucenePackage=11.0.0-alpha.11` they test that package instead of the checkout ([releasing.md](releasing.md)).
+
+## The ported tests
+
+Seven projects, 10,000 tests and more. They run as plain programs, one process per class, so that a class that hangs costs only its own time.
+
+```
+dotnet build Lucene.sln -c Release
+node tools/port/run-tests.mjs run . Lucene.Tests .tmp/run/Lucene.Tests.tsv --jobs 8 --timeout 150
+node tools/port/run-tests.mjs compare tools/port/baseline/Lucene.Tests.tsv .tmp/run/Lucene.Tests.tsv
+```
+
+The first build takes up to five minutes. With 9 jobs on a quiet machine `Lucene.Tests` takes about 8 minutes, all seven projects about 12, and twice that beside somebody else's work. The runner prints one line at the end; until then `<out>.tsv.log` grows, which also holds the failure texts. `--filter <regex>` picks classes by name.
+
+**How much to run.** After a change: the gate, and the classes that test what you touched. All of `Lucene.Tests` only when the change is in something that much of the library uses. All seven projects before a release.
+
+**Many tests fail, and some fail at random.** A total says nothing; only `compare` does. The baseline lists every test that failed in at least one of several runs of the same code, so what `compare` calls worse deserves a look. When your change makes tests pass, or fail for a reason you accept, run the project three times, `merge` the runs into a new baseline and commit it with the change:
+
+```
+node tools/port/run-tests.mjs merge tools/port/baseline/Lucene.Tests.tsv .tmp/run/1.tsv .tmp/run/2.tsv .tmp/run/3.tsv
+```
+
+### One class, one test
+
+```
+cd Lucene.Tests/bin/Release/net11.0
+./Lucene.Tests.exe -class Lucene.Index.TestIndexWriter -noColor -noLogo
+./Lucene.Tests.exe -method Lucene.Document.TestDoubleRange.TestToString -noColor -noLogo
+```
+
+Each run draws a codec, a directory, a locale and a time zone. Environment variables fix them. Their names have dots, so in Git Bash only `env` can set them:
+
+```
+env tests.locale=de-DE tests.directory=NIOFSDirectory ./Lucene.Tests.exe -method ...
+```
+
+`tests.locale=de-DE` turns a culture bug from a random failure into a certain one.
+
+### On Linux
+
+```
+export MSYS_NO_PATHCONV=1
+docker run -d --rm --name lucene-linux-tests -e TEMP=/tmp --cpus 8 --memory 3g --init mcr.microsoft.com/dotnet/sdk:11.0-resolute sleep 14400
+docker exec lucene-linux-tests mkdir -p /tests
+docker cp Lucene.Tests/bin/Release/net11.0/. lucene-linux-tests:/tests/Lucene.Tests
+node tools/port/run-tests.mjs run . Lucene.Tests .tmp/run/linux.tsv --jobs 6 --timeout 150 --container lucene-linux-tests
+docker rm -f lucene-linux-tests
+```
+
+The harness needs the `TEMP` variable. `Lucene.Tests` takes about 14 minutes this way.
+
+## Judging a failure
+
+1. **Is it new?** Ask `compare`, not your memory.
+2. **Does it repeat?** Run the class a few times. Build the old code in a second worktree and run both side by side, under the same load.
+3. **Was the machine busy?** A class that needs 15 seconds runs into its limit when several suites and builds run at once. Repeat it alone before you call it a hang.
+4. **Is it the harness?** More often than not it is. The usual signs:
+
+| Sign | Cause |
+| --- | --- |
+| `Expected exception ... but no exception was thrown` | The test makes an operation fail when it finds a Java method name, such as `sync`, on the stack |
+| `was not present in the dictionary` in `Lucene.Tests.*` | A lookup that may miss, translated as `map[key]` |
+| A null reference in an `Anonymous...` class of a test | An outer field nobody sets (CS0649), often hidden by a local of the same name |
+| No hit at all where one is expected | Input built wrongly, such as `Split(" +")` for Java's `split(" +")` |
+| `0,1` for `0.1`, `was not in a correct format` | The random locale. This one can be the library too |
+| `Could not find file`, `classpath resource not found` | A resource that was not copied from the Java tree |
+| `Test only works when...`, `test only works for...` | An assumption that should skip the test |
+| The tests pass, the process never ends | A thread pool the harness left running |
+
+   Repair it all the same: until then the test cannot find what it was written for.
+
+5. Only then the library: [fixing-bugs.md](fixing-bugs.md).
+
+A stuck process tells where it hangs:
+
+```
+dotnet-dump collect -p <pid> -o hang.dmp
+dotnet-dump analyze hang.dmp -c "clrstack -all" -c exit
+```
+
+## What the tests do not see
+
+- **Effects nobody asserts.** For almost two years no commit reached the disk, and every test passed. When a call has an effect outside the process, measure the effect: Linux counts the flushes of each disk in `/proc/diskstats`.
+- **Errors in the middle of an operation.** Most tests for them wait for a Java method name on the stack, so the failure they want never happens. `writer-check failures` covers the main ones.
+- **Memory, and long uptime.** `writer-check readers` holds the one leak that was found.
+- **The other operating system.** Error codes, folder handles, temporary paths and file locks differ.
