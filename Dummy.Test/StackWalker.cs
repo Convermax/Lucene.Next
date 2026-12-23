@@ -18,7 +18,7 @@ public class StackWalker
     [MethodImpl(MethodImplOptions.NoInlining)]
     public T Walk<T>(Func<Stream<global::J2N.StackFrame>, T> fn)
     {
-        var frames = new StackTrace(1).GetFrames()
+        var frames = new StackTrace(1, false).GetFrames()
             .Select(frame => frame.GetMethod())
             .Where(method => method?.DeclaringType != null)
             .Select(method => new global::J2N.StackFrame(method!));
