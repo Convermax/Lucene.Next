@@ -48,6 +48,10 @@ public class MatcherAssert
         {
             return new Matcher<IEnumerable<object>>(v => v != null && v.Contains(item));
         }
+        public static Matcher<IEnumerable<T>> HasItems<T>(params T[] items)
+        {
+            return new Matcher<IEnumerable<T>>(v => v != null && items.All(v.Contains));
+        }
         public static Matcher<IEnumerable> HasSize(int size)
         {
             return new Matcher<IEnumerable>(v => v != null && (v is ICollection c ? c.Count : v.Cast<object>().Count()) == size);
@@ -237,7 +241,7 @@ public class MatcherAssert
 
         public static Matcher<IEnumerable<T>> ContainsInAnyOrder<T>(params T[] args)
         {
-            return new Matcher<IEnumerable<T>>(v => v != null && Enumerable.SequenceEqual(v.Order(), args.Order()));
+            return new Matcher<IEnumerable<T>>(v => v != null && ArrayContainingInAnyOrder(args).Matches(v.ToArray()));
         }
         public static Matcher<IEnumerable<T>> EveryItem<T>(Matcher<T> matcher)
         {

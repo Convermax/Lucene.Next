@@ -48,7 +48,7 @@ internal sealed class FieldsIndexReader : FieldsIndex
         startPointersMeta = DirectMonotonicReader.LoadMeta(metaIn, numChunks, blockShift);
         startPointersEndPointer = metaIn.ReadLong();
         maxPointer = metaIn.ReadLong();
-        indexInput = dir.OpenInput(IndexFileNames.SegmentFileName(name, suffix, extension), context.WithHints(FileTypeHint.INDEX));
+        indexInput = dir.OpenInput(IndexFileNames.SegmentFileName(name, suffix, extension), context.OverrideHints(FileTypeHint.INDEX));
         try
         {
             CodecUtil.CheckIndexHeader(indexInput, codecName + "Idx", VERSION_START, VERSION_CURRENT, id, suffix);

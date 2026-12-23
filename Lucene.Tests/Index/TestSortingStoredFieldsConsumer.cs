@@ -4,6 +4,7 @@ using Lucene.Document;
 using Lucene.Store;
 using Lucene.Tests.Util;
 using Lucene.Util;
+using Lucene.Search;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,6 +25,8 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static System.MatcherAssert.Matchers;
+using static System.MatcherAssert;
 
 namespace Lucene.Index;
 public class TestSortingStoredFieldsConsumer : LuceneTestCase
@@ -127,6 +130,53 @@ public class TestSortingStoredFieldsConsumer : LuceneTestCase
         public AnonymousDocMap(int numDocs)
         {
             this.numDocs = numDocs;
+        }
+    }
+
+    /// <summary>
+    /// The temporary stored fields are read back on the flushing thread only, so their index must be
+    /// opened read-once to let directories confine it to that thread.
+    /// </summary>
+    public virtual void TestTempFilesOpenedReadOnce()
+    {
+        IList<IOContext> tempIndexOpens = new List<IOContext>();
+        using (Lucene.Store.Directory dir = new AnonymousFilterDirectory1(tempIndexOpens))
+        {
+            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetIndexSort(new Sort(new SortField("sort", SortField.Type.LONG)));
+            using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, iwc))
+            {
+                for (int i = 0; i < 10; i++)
+                {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    doc.Add(new NumericDocValuesField("sort", 10 - i));
+                    doc.Add(new StoredField("stored", i));
+                    FieldType withVectors = new FieldType(TextField.TYPE_NOT_STORED);
+                    withVectors.SetStoreTermVectors(true);
+                    doc.Add(new Lucene.Document.Field("vectors", "a b c", withVectors));
+                    writer.AddDocument(doc);
+                }
+
+                writer.Commit();
+            }
+        }
+
+        AssertEquals(4, tempIndexOpens.Count); // fdx, fdt, tvx and tvd
+        foreach (IOContext context in tempIndexOpens)
+        {
+            AssertThat(context.Hints(), HasItems<object>(ReadOnceHint.INSTANCE, DataAccessHint.RANDOM));
+        }
+    }
+
+    private sealed class AnonymousFilterDirectory1(IList<IOContext> tempIndexOpens) : FilterDirectory(new ByteBuffersDirectory())
+    {
+        public override IndexInput OpenInput(string name, IOContext context)
+        {
+            if (name.EndsWith(".tmp") && name.Matches(".*\\.(fdx|fdt|tvx|tvd)__.*"))
+            {
+                tempIndexOpens.Add(context);
+            }
+
+            return base.OpenInput(name, context);
         }
     }
 }

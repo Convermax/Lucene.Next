@@ -87,6 +87,17 @@ public class TestIOContext : LuceneTestCase
         AssertThat(context.RemoveHints(typeof(DataAccessHint)).ToArray(), ArrayContainingInAnyOrder<object>(CustomTestHint.CUSTOM_TEST_HINT1, PreloadHint.INSTANCE));
     }
 
+    public virtual void TestOverrideHints()
+    {
+        IOContext context = IOContext.READONCE.OverrideHints(DataAccessHint.RANDOM, FileTypeHint.INDEX);
+        AssertThat(context.Hints(), ContainsInAnyOrder<object>(DataAccessHint.RANDOM, FileTypeHint.INDEX, ReadOnceHint.INSTANCE));
+        AssertEquals(IOContext.READONCE.DoContext(), context.DoContext());
+
+        IOContext replaced = context.OverrideHints(FileTypeHint.DATA);
+        AssertThat(replaced.Hints(), ContainsInAnyOrder<object>(DataAccessHint.RANDOM, FileTypeHint.DATA, ReadOnceHint.INSTANCE));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => IOContext.DEFAULT.OverrideHints(DataAccessHint.RANDOM, DataAccessHint.SEQUENTIAL));
+    }
+
     protected virtual IList<Lucene.Store.IOContext> GetContexts()
     {
         return ListUtils.Of(IOContext.DEFAULT, IOContext.READONCE, IOContext.Flush(new FlushInfo(1, 2)), IOContext.Merge(), IOContext.Merge(new MergeInfo(1, 2, true, 4)));

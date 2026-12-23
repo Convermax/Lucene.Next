@@ -100,7 +100,7 @@ internal sealed class SortingStoredFieldsConsumer : StoredFieldsConsumer
     internal override void Flush(SegmentWriteState state, Lucene.Index.Sorter.DocMap sortMap)
     {
         base.Flush(state, sortMap);
-        StoredFieldsReader reader = TEMP_STORED_FIELDS_FORMAT.FieldsReader(tmpDirectory, state.segmentInfo, state.fieldInfos, IOContext.DEFAULT);
+        StoredFieldsReader reader = TEMP_STORED_FIELDS_FORMAT.FieldsReader(tmpDirectory, state.segmentInfo, state.fieldInfos, IOContext.READONCE_SINGLETHREAD.OverrideHints(DataAccessHint.RANDOM));
         // Don't pull a merge instance, since merge instances optimize for
         // sequential access while we consume stored fields in random order here.
         StoredFieldsWriter sortWriter = codec.StoredFieldsFormat().FieldsWriter(state.directory, state.segmentInfo, state.context);

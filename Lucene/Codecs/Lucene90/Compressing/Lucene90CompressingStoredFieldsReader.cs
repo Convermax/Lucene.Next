@@ -99,7 +99,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
         fieldInfos = fn;
         numDocs = si.MaxDoc();
         this.directory = d;
-        this.dataContext = context.WithHints(FileTypeHint.DATA, DataAccessHint.RANDOM, NoReuseHint.INSTANCE);
+        this.dataContext = context.OverrideHints(FileTypeHint.DATA, DataAccessHint.RANDOM, NoReuseHint.INSTANCE);
         this.original = this;
 
         this.fieldsStreamFN = IndexFileNames.SegmentFileName(segment, segmentSuffix, FIELDS_EXTENSION);

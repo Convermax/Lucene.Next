@@ -38,7 +38,7 @@ internal sealed class SortingTermVectorsConsumer : TermVectorsConsumer
         base.Flush(fieldsToFlush, state, sortMap, norms);
         if (tmpDirectory != null)
         {
-            TermVectorsReader reader = TEMP_TERM_VECTORS_FORMAT.VectorsReader(tmpDirectory, state.segmentInfo, state.fieldInfos, IOContext.DEFAULT);
+            TermVectorsReader reader = TEMP_TERM_VECTORS_FORMAT.VectorsReader(tmpDirectory, state.segmentInfo, state.fieldInfos, IOContext.READONCE_SINGLETHREAD.OverrideHints(DataAccessHint.RANDOM));
             // Don't pull a merge instance, since merge instances optimize for
             // sequential access while term vectors will likely be accessed in random
             // order here.

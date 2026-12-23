@@ -63,6 +63,14 @@ public interface IOContext
     /// thread as the thread that opens the underlying storage.
     /// </summary>
     public static readonly Lucene.Store.IOContext READONCE = new DefaultIOContext(DataAccessHint.SEQUENTIAL, ReadOnceHint.INSTANCE);
+
+    /// <summary>
+    /// A default context for reads that are all performed in the same thread as the one that opens the
+    /// underlying storage, which lets the directory confine the input to that thread. It carries no
+    /// {@link DataAccessHint}, so callers can set the access pattern with {@link #overrideHints}.
+    /// </summary>
+    public static readonly Lucene.Store.IOContext READONCE_SINGLETHREAD = new DefaultIOContext(ReadOnceHint.INSTANCE);
+
     /// <summary>
     /// Returns an {@link IOContext} for merging with the specified {@link MergeInfo}
     /// </summary>
@@ -230,6 +238,26 @@ public interface IOContext
     {
         HashSet<object> merged = new HashSet<object>(Hints());
         merged.UnionWith(hints);
+        return WithHints(merged.ToArray());
+    }
+
+    /// <summary>
+    /// Returns an IOContext with the given hints added to the ones it already has. A hint type that is
+    /// already present is overridden by a hint of the same type passed in here.
+    ///
+    /// <p>Unlike {@link #union}, a hint of the same type as a given hint is replaced rather than
+    /// rejected, and unlike {@link #withHints}, existing hints of other types are preserved.
+    /// </summary>
+    /// <exception cref = "IllegalArgumentException">if two of the given hints are of the same type</exception>
+    IOContext OverrideHints(params object[] hints)
+    {
+        IList<object> merged = new List<object>(Hints());
+        foreach (object hint in hints)
+        {
+            merged.RemoveIf(existing => existing.GetType() == hint.GetType());
+        }
+
+        Collections.AddAll(merged, hints);
         return WithHints(merged.ToArray());
     }
 }
