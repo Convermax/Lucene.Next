@@ -46,6 +46,7 @@ public class TestHighFreqTerms : LuceneTestCase
         dir = null;
         reader = null;
         writer = null;
+        base.Dispose();
     }
 
     /// <summary>

@@ -66,6 +66,8 @@ public class TestLazyDocument : LuceneTestCase
             {
             }
         }
+
+        base.Dispose();
     }
 
     public TestLazyDocument()

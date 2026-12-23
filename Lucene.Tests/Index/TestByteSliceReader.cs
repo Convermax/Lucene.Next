@@ -51,10 +51,11 @@ public class TestByteSliceReader : LuceneTestCase,IDisposable
         BLOCK_POOL_END = upto;
     }
 
-    public void Dispose()
+    public override void Dispose()
     {
         RANDOM_DATA = null;
         BLOCK_POOL = null;
+        base.Dispose();
     }
 
     public virtual void TestReadByte()

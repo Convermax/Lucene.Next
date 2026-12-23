@@ -47,9 +47,10 @@ public class TestReadOnlyIndex : LuceneTestCase, IDisposable
         analyzer.Dispose();
     }
 
-    public void Dispose()
+    public override void Dispose()
     {
         indexPath = null;
+        base.Dispose();
     }
 
     public virtual void DoTestReadOnlyIndex()

@@ -44,6 +44,7 @@ public class TestKnnGraph : LuceneTestCase
     private VectorSimilarityFunction similarityFunction;
     public override void SetUp()
     {
+        base.SetUp();
         randSeed = Random().NextLong();
         if (Random().NextBoolean())
         {

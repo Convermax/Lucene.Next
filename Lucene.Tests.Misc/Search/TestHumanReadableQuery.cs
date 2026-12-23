@@ -58,6 +58,7 @@ public class TestHumanReadableQuery : LuceneTestCase
         searcher = null;
         reader = null;
         directory = null;
+        base.Dispose();
     }
 
     public virtual void TestHitsEqualPhraseQuery()

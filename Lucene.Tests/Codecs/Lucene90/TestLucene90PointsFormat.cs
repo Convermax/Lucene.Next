@@ -34,6 +34,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
     private int maxPointsInLeafNode;
     public override void SetUp()
     {
+        base.SetUp();
         // standard issue
         Codec defaultCodec = TestUtil.GetDefaultCodec();
         if (Random().NextBoolean())

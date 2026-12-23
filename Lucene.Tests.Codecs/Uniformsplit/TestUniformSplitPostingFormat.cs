@@ -31,6 +31,7 @@ public class TestUniformSplitPostingFormat : BasePostingsFormatTestCase
     private bool shouldCheckDecoderWasCalled = true;
     public override void SetUp()
     {
+        base.SetUp();
         checkEncoding = Random().NextBoolean();
         codec = TestUtil.AlwaysPostingsFormat(GetPostingsFormat());
     }

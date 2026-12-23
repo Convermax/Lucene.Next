@@ -255,7 +255,7 @@ public class TestComplexPhraseQuery : LuceneTestCaseJupiter
     }
 
 
-    public override void Dispose()
+    public override void TearDown()
     {
         base.TearDown();
         IOUtils.Dispose(reader, rd);

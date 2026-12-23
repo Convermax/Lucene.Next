@@ -28,6 +28,7 @@ public class TestByteVectorSimilarityQuery : BaseVectorSimilarityQueryTestCase<b
 {
     public override void SetUp()
     {
+        base.SetUp();
         vectorField = GetType().GetSimpleName() + ":VectorField";
         idField = GetType().GetSimpleName() + ":IdField";
         function = VectorSimilarityFunction.EUCLIDEAN;

@@ -51,7 +51,7 @@ public class TestDefaultCodecParallelizesIO : LuceneTestCase, IDisposable
         reader = DirectoryReader.Open(dir);
     }
 
-    public void Dispose()
+    public override void Dispose()
     {
         base.Dispose();
         IOUtils.Dispose(reader, dir);
