@@ -51,10 +51,6 @@ public sealed class HardlinkCopyDirectoryWrapper : FilterDirectory
                 {
                     Files.CreateHardLink(toPath.Resolve(destFile), fromPath.Resolve(srcFile));
                 }
-                catch (DirectoryNotFoundException ex)
-                {
-                    suppressedException = ex; // in these cases we bubble up since it's a true error condition.
-                }
                 catch (System.IO.FileNotFoundException ex)
                 {
                     suppressedException = ex; // in these cases we bubble up since it's a true error condition.
@@ -80,14 +76,6 @@ public sealed class HardlinkCopyDirectoryWrapper : FilterDirectory
                 }
                 catch ( // we don't have permission to use hard-links just fall back to byte copy
                 SecurityException ex)
-                {
-                    // hard-links are not supported or the files are on different filesystems
-                    // we could go deeper and check if their filesstores are the same and opt
-                    // out earlier but for now we just fall back to normal file-copy
-                    suppressedException = ex;
-                }
-                catch ( // we don't have permission to use hard-links just fall back to byte copy
-                UnauthorizedAccessException ex)
                 {
                     // hard-links are not supported or the files are on different filesystems
                     // we could go deeper and check if their filesstores are the same and opt

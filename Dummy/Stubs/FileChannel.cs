@@ -16,9 +16,7 @@ public abstract class FileChannel: IDisposable
 
     public static FileChannel Open(FileSystemInfo path, params OpenOption[]  options)
     {
-        if (path is DummyFileSystemInfo dfi)
-            return dfi.GetFileSystem().Provider().NewFileChannel(path, new HashSet<OpenOption>(options), Array.Empty<FileAttribute<object>>());
-        return OpenDefault(path, options);
+        return Files.Provider(path).NewFileChannel(path, new HashSet<OpenOption>(options), Array.Empty<FileAttribute<object>>());
     }
 
     internal static FileChannel OpenDefault(FileSystemInfo path, params OpenOption[] options)
@@ -28,16 +26,7 @@ public abstract class FileChannel: IDisposable
             return new FileChannelImpl(new FileStream(OpenDirectory(path.FullName), FileAccess.Read, 0));
         }
 
-        FileMode mode = options.Length == 0 ? FileMode.Open : Files.ToMode(options);
-        FileAccess access = options.Length == 0 ? FileAccess.Read : Files.ToAccess(options);
-        try
-        {
-            return new FileChannelImpl(new FileStream(path.FullName, mode, access, FileShare.ReadWrite, bufferSize: 0));
-        }
-        catch (IOException ioe) when (Files.IsAlreadyExists(ioe))
-        {
-            throw new FileAlreadyExistsException($"File already exists {path.FullName}", ioe) { HResult = ioe.HResult };
-        }
+        return new FileChannelImpl(Files.OpenStream(path, options, FileShare.ReadWrite, bufferSize: 0));
     }
 
     // .NET refuses to open a directory as a file, so the handle to sync it with comes from libc.

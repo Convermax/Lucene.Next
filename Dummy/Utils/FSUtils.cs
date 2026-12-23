@@ -32,7 +32,9 @@ public static class FSUtils
     {
         if (di is DummyFileSystemInfo dfs)
             return dfs.ToRealPath(options);
-        return di;
+        if (!Files.Exists(di))
+            throw new FileNotFoundException(di.FullName);
+        return new DirectoryInfo(di.FullName);
     }
     public static FileSystemInfo ToAbsolutePath(this FileSystemInfo di)
     {

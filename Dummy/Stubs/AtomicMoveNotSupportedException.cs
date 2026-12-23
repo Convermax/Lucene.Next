@@ -1,12 +1,7 @@
 namespace J2N;
-public class AtomicMoveNotSupportedException : Exception
+public class AtomicMoveNotSupportedException : FileSystemException
 {
-    private string dest;
-    private string v;
-
-    public AtomicMoveNotSupportedException(string? message, string dest, string v) : base(message)
+    public AtomicMoveNotSupportedException(string? source, string? target, string? reason) : base(source, target, reason)
     {
-        this.dest = dest;
-        this.v = v;
     }
 }

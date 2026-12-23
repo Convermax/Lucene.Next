@@ -127,7 +127,7 @@ public class TestIOUtils : LuceneTestCase
         {
             if (Files.IsDirectory(path))
             {
-                throw new UnauthorizedAccessException(path.ToString());
+                throw new AccessDeniedException(path.ToString());
             }
 
             return @delegate.NewFileChannel(path, options, attrs);
@@ -146,7 +146,7 @@ public class TestIOUtils : LuceneTestCase
         }
         else
         {
-            ExpectThrows<UnauthorizedAccessException>(typeof(UnauthorizedAccessException), (() => IOUtils.Fsync(wrapped, true)));
+            ExpectThrows<AccessDeniedException>(typeof(AccessDeniedException), (() => IOUtils.Fsync(wrapped, true)));
         }
     }
 

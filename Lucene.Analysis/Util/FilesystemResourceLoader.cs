@@ -74,10 +74,6 @@ public sealed class FilesystemResourceLoader : ResourceLoader
         {
             return @delegate.OpenResource(resource);
         }
-        catch (DirectoryNotFoundException _)
-        {
-            return @delegate.OpenResource(resource);
-        }
     }
 
     public T NewInstance<T>(string cname, Type expectedType)

@@ -208,7 +208,7 @@ public sealed class ByteBuffersDirectory : BaseDirectory
             IndexInput local = this.content;
             if (local == null)
             {
-                throw new UnauthorizedAccessException("Can't open a file still open for writing: " + fileName);
+                throw new AccessDeniedException("Can't open a file still open for writing: " + fileName);
             }
 
             return local.Clone();

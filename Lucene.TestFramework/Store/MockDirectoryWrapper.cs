@@ -903,7 +903,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
             // cannot open a file for input if it's still open for output.
             if (!allowReadingFilesStillOpenForWrite && openFilesForWrite.Contains(name))
             {
-                throw FillOpenTrace(new UnauthorizedAccessException("MockDirectoryWrapper: file \"" + name + "\" is still open for writing"), name, false);
+                throw FillOpenTrace(new AccessDeniedException("MockDirectoryWrapper: file \"" + name + "\" is still open for writing"), name, false);
             }
 
             context = LuceneTestCase.NewIOContext(randomState, context);

@@ -47,7 +47,7 @@ public sealed class SimpleFSLockFactory : FSLockFactory
             // convert optional specific exception to our optional specific exception
             throw new LockObtainFailedException("Lock held elsewhere: " + lockFile, e);
         }
-        catch (UnauthorizedAccessException e)
+        catch (AccessDeniedException e)
         {
             // convert optional specific exception to our optional specific exception
             throw new LockObtainFailedException("Lock held elsewhere: " + lockFile, e);

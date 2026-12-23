@@ -5,6 +5,8 @@ using System.IO;
 namespace J2N;
 public class FileSystemProvider
 {
+    internal static readonly FileSystemProvider Default = new();
+
     public virtual void CheckAccess(FileSystemInfo directoryInfo, AccessMode[] modes)
     {
         if (!File.Exists(directoryInfo.FullName) && !Directory.Exists(directoryInfo.FullName))
@@ -13,14 +15,14 @@ public class FileSystemProvider
 
     public virtual void Copy(FileSystemInfo directoryInfo1, FileSystemInfo directoryInfo2, CopyOption[] options)
     {
-        File.Copy(directoryInfo1.FullName, directoryInfo2.FullName, overwrite: false);
+        Files.WithJavaErrors(directoryInfo2, () => File.Copy(directoryInfo1.FullName, directoryInfo2.FullName, overwrite: false));
     }
 
     public virtual void CreateDirectory(FileSystemInfo directoryInfo, FileAttribute<object>[] attrs)
     {
         if (Directory.Exists(directoryInfo.FullName) || File.Exists(directoryInfo.FullName))
             throw new IOException("Directory already exists " + directoryInfo.FullName);
-        Directory.CreateDirectory(directoryInfo.FullName);
+        Files.WithJavaErrors(directoryInfo, () => Directory.CreateDirectory(directoryInfo.FullName));
     }
 
     public virtual void CreateLink(FileSystemInfo directoryInfo1, FileSystemInfo directoryInfo2)
@@ -35,19 +37,20 @@ public class FileSystemProvider
 
     public virtual void Delete(FileSystemInfo directoryInfo)
     {
-        Files.Delete(directoryInfo);
+        if (!DeleteIfExists(directoryInfo))
+            throw new FileNotFoundException(directoryInfo.FullName);
     }
 
     public virtual bool DeleteIfExists(FileSystemInfo directoryInfo)
     {
         if (File.Exists(directoryInfo.FullName))
         {
-            File.Delete(directoryInfo.FullName);
+            Files.WithJavaErrors(directoryInfo, () => File.Delete(directoryInfo.FullName));
             return true;
         }
         if (Directory.Exists(directoryInfo.FullName))
         {
-            Directory.Delete(directoryInfo.FullName);
+            Files.WithJavaErrors(directoryInfo, () => Directory.Delete(directoryInfo.FullName));
             return true;
         }
         return false;
@@ -84,45 +87,24 @@ public class FileSystemProvider
 
     public virtual void Move(FileSystemInfo directoryInfo1, FileSystemInfo directoryInfo2, CopyOption[] options)
     {
-        bool overwrite = options.Any(o => o is Files.StandardCopyOptionWrapper w && w.Option == StandardCopyOption.REPLACE_EXISTING);
-        File.Move(directoryInfo1.FullName, directoryInfo2.FullName, overwrite);
+        // The JDK replaces an existing target on an atomic move too, on Windows and on Unix.
+        bool overwrite = options.Any(o => o is Files.StandardCopyOptionWrapper { Option: StandardCopyOption.REPLACE_EXISTING or StandardCopyOption.ATOMIC_MOVE });
+        Files.WithJavaErrors(directoryInfo2, () => File.Move(directoryInfo1.FullName, directoryInfo2.FullName, overwrite));
     }
 
     public virtual AsynchronousFileChannel NewAsynchronousFileChannel(FileSystemInfo directoryInfo, HashSet<OpenOption> options, ExecutorService? executor, FileAttribute<object>[] attrs)
     {
-        var optArr = options.ToArray();
-        FileMode mode = optArr.Length == 0 ? FileMode.Open : Files.ToMode(optArr);
-        FileAccess access = optArr.Length == 0 ? FileAccess.Read : Files.ToAccess(optArr);
-        try
-        {
-            var stream = new FileStream(directoryInfo.FullName, mode, access, FileShare.ReadWrite, 4096, useAsync: true);
-            return new AsynchronousFileChannelImpl(stream);
-        }
-        catch (IOException ioe) when (Files.IsAlreadyExists(ioe))
-        {
-            throw new FileAlreadyExistsException($"File already exists {directoryInfo.FullName}", ioe) { HResult = ioe.HResult };
-        }
+        return new AsynchronousFileChannelImpl(Files.OpenStream(directoryInfo, options.ToArray(), FileShare.ReadWrite, useAsync: true));
     }
 
     public virtual SeekableByteChannel NewByteChannel(FileSystemInfo directoryInfo, HashSet<OpenOption> options, FileAttribute<object>[] attrs)
     {
-        var optArr = options.ToArray();
-        FileMode mode = optArr.Length == 0 ? FileMode.Open : Files.ToMode(optArr);
-        FileAccess access = optArr.Length == 0 ? FileAccess.Read : Files.ToAccess(optArr);
-        try
-        {
-            return new FileStreamSeekableByteChannel(new FileStream(directoryInfo.FullName, mode, access, FileShare.ReadWrite));
-        }
-        catch (IOException ioe) when (Files.IsAlreadyExists(ioe))
-        {
-            throw new FileAlreadyExistsException($"File already exists {directoryInfo.FullName}", ioe) { HResult = ioe.HResult };
-        }
+        return new FileStreamSeekableByteChannel(Files.OpenStream(directoryInfo, options.ToArray(), FileShare.ReadWrite));
     }
 
     public virtual DirectoryStream<FileSystemInfo> NewDirectoryStream(FileSystemInfo directoryInfo, Filter<FileSystemInfo> wrappedFilter)
     {
-        var entries = new DirectoryInfo(directoryInfo.ToUri().LocalPath).GetFileSystemInfos("*")
-            .Select(e => (FileSystemInfo)e)
+        var entries = Files.WithJavaErrors(directoryInfo, () => new DirectoryInfo(directoryInfo.ToUri().LocalPath).GetFileSystemInfos("*"))
             .Where(e => wrappedFilter is null || wrappedFilter.Accept(e))
             .ToList();
         return new DirectoryStream<FileSystemInfo>(entries);
@@ -135,23 +117,14 @@ public class FileSystemProvider
 
     public virtual Stream NewInputStream(FileSystemInfo directoryInfo, OpenOption[] options)
     {
-        if (options.Length == 0)
-            return new FileStream(directoryInfo.FullName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, 0);
-        return new FileStream(directoryInfo.FullName, Files.ToMode(options), Files.ToAccess(options), FileShare.ReadWrite, 0);
+        return Files.OpenStream(directoryInfo, options, FileShare.ReadWrite, bufferSize: 0);
     }
 
     public virtual Stream NewOutputStream(FileSystemInfo directoryInfo, params OpenOption[] options)
     {
-        try
-        {
-            if (options.Length == 0)
-                return File.Open(directoryInfo.FullName, FileMode.Create, FileAccess.Write, FileShare.Read);
-            return File.Open(directoryInfo.FullName, Files.ToMode(options), Files.ToAccess(options), FileShare.Read);
-        }
-        catch (IOException ioe) when (Files.IsAlreadyExists(ioe))
-        {
-            throw new FileAlreadyExistsException($"File already exists {directoryInfo.FullName}", ioe) { HResult = ioe.HResult };
-        }
+        if (options.Length == 0)
+            return Files.OpenStream(directoryInfo, FileMode.Create, FileAccess.Write, FileShare.Read);
+        return Files.OpenStream(directoryInfo, options, FileShare.Read);
     }
 
     public virtual V GetFileAttributeView<V>(System.IO.FileSystemInfo path, Type type, params LinkOption[] options)
@@ -163,6 +136,7 @@ public class FileSystemProvider
     public virtual A ReadAttributes<A>(FileSystemInfo directoryInfo, Type type, LinkOption[] options)
         where A : BasicFileAttributes
     {
+        CheckAccess(directoryInfo, Array.Empty<AccessMode>());
         return (A)new BasicFileAttributes(new FileInfo(directoryInfo.FullName));
     }
     public virtual Dictionary<string, object> ReadAttributes(System.IO.FileSystemInfo path, string attributes, params LinkOption[] options)

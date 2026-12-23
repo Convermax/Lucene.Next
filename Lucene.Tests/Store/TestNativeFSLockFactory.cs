@@ -111,7 +111,7 @@ public class TestNativeFSLockFactory : BaseLockFactoryTestCase
         {
             if (path.GetFileName().ToString().Equals("test.lock"))
             {
-                throw new UnauthorizedAccessException(path.ToString() + "fake access denied", null);
+                throw new AccessDeniedException(path.ToString(), null, "fake access denied");
             }
 
             return base.NewByteChannel(path, options, attrs);
@@ -132,7 +132,7 @@ public class TestNativeFSLockFactory : BaseLockFactoryTestCase
         {
             dir.ObtainLock("test.lock");
         }));
-        UnauthorizedAccessException suppressed = (UnauthorizedAccessException)(expected.GetSuppressed()[0]);
+        AccessDeniedException suppressed = (AccessDeniedException)(expected.GetSuppressed()[0]);
         AssertTrue(suppressed.GetMessage().Contains("fake access denied"));
         dir.Dispose();
     }

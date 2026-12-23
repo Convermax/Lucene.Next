@@ -47,7 +47,7 @@ public class TestVirusCheckingFS : MockFileSystemTestCase
             {
                 Files.Delete(path);
             }
-            catch (UnauthorizedAccessException ade)
+            catch (AccessDeniedException ade)
             {
                 // expected (sometimes)
                 AssertTrue(ade.GetMessage().Contains("VirusCheckingFS is randomly refusing to delete file "));

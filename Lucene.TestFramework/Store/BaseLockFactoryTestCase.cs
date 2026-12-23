@@ -276,7 +276,7 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
                 }
                 catch (Exception t)
                 {
-                    if (Constants.WINDOWS && t is UnauthorizedAccessException)
+                    if (Constants.WINDOWS && t is AccessDeniedException)
                     {
                         // LUCENE-6684: suppress this: on Windows, a file in the curious "pending delete" state
                         // can

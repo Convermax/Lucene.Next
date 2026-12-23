@@ -5,8 +5,8 @@ public class FileSystemException : IOException
     private readonly string? other;
     private readonly string? reason;
 
-    public FileSystemException(string? file, string? other, string? reason)
-        : base(FormatMessage(file, other, reason))
+    public FileSystemException(string? file, string? other, string? reason, Exception? cause = null)
+        : base(FormatMessage(file, other, reason), cause)
     {
         this.file = file;
         this.other = other;

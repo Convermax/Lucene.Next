@@ -678,7 +678,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                                             throw new InvalidOperationException("input!=null");
                                     }
                                 }
-                                catch (UnauthorizedAccessException _)
+                                catch (AccessDeniedException _)
                                 {
                                 }
                                 catch (System.IO.IOException oe)

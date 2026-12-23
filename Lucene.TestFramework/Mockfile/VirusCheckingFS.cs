@@ -59,7 +59,7 @@ public class VirusCheckingFS : FilterFileSystemProvider
                 DummySystem.@out.Println("NOTE: VirusCheckingFS now refusing to delete " + path);
             }
 
-            throw new UnauthorizedAccessException("VirusCheckingFS is randomly refusing to delete file \"" + path + "\"");
+            throw new AccessDeniedException("VirusCheckingFS is randomly refusing to delete file \"" + path + "\"");
         }
 
         base.Delete(path);

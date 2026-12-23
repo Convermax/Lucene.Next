@@ -12,21 +12,57 @@ namespace J2N;
 
 public static class Files
 {
+    internal static FileSystemProvider Provider(FileSystemInfo path)
+    {
+        return path is DummyFileSystemInfo dfi ? dfi.GetFileSystem().Provider() : FileSystemProvider.Default;
+    }
+
+    // .NET reports some failures with types that code translated from Java does not catch: a refused
+    // access is not an IOException there, a missing folder is not a FileNotFoundException.
+    internal static T WithJavaErrors<T>(FileSystemInfo path, Func<T> operation)
+    {
+        try
+        {
+            return operation();
+        }
+        catch (UnauthorizedAccessException e)
+        {
+            throw new AccessDeniedException(path.FullName, e);
+        }
+        catch (DirectoryNotFoundException e)
+        {
+            throw new FileNotFoundException(e.Message, path.FullName, e);
+        }
+        catch (IOException e) when (IsAlreadyExists(e))
+        {
+            throw new FileAlreadyExistsException($"File already exists {path.FullName}", e) { HResult = e.HResult };
+        }
+    }
+
+    internal static void WithJavaErrors(FileSystemInfo path, Action operation)
+    {
+        WithJavaErrors(path, () =>
+        {
+            operation();
+            return true;
+        });
+    }
+
+    // The JDK lets others delete a file it has open, on Windows too.
+    internal static FileStream OpenStream(FileSystemInfo path, FileMode mode, FileAccess access, FileShare share, int bufferSize = 4096, bool useAsync = false)
+    {
+        return WithJavaErrors(path, () => new FileStream(path.FullName, mode, access, share | FileShare.Delete, bufferSize, useAsync));
+    }
+
+    internal static FileStream OpenStream(FileSystemInfo path, OpenOption[] options, FileShare share, int bufferSize = 4096, bool useAsync = false)
+    {
+        return OpenStream(path, ToMode(options), ToAccess(options), share, bufferSize, useAsync);
+    }
+
     public static void Copy(FileSystemInfo source, FileSystemInfo target)
     {
-        if (source is DummyFileSystemInfo dfi)
-        {
-            dfi.GetFileSystem().Provider().Copy(source, target, Array.Empty<CopyOption>());
-            return;
-        }
-        if (target is DummyFileSystemInfo dfiTarget)
-        {
-            dfiTarget.GetFileSystem().Provider().Copy(source, target, Array.Empty<CopyOption>());
-            return;
-        }
-        if (Exists(target))
-            throw new FileAlreadyExistsException($"File already exists {target.FullName}");
-        File.Copy(source.FullName, target.FullName, overwrite: false);
+        var provider = Provider(source is DummyFileSystemInfo ? source : target);
+        provider.Copy(source, target, Array.Empty<CopyOption>());
     }
 
     public static void CreateDirectories(FileSystemInfo path)
@@ -60,12 +96,7 @@ public static class Files
 
     public static FileSystemInfo CreateFile(FileSystemInfo lockFile)
     {
-        if (lockFile is DummyFileSystemInfo dfi)
-        {
-            dfi.GetFileSystem().Provider().NewOutputStream(lockFile, OpenOption.CREATE_NEW, OpenOption.WRITE).Dispose();
-            return lockFile;
-        }
-        File.Create(lockFile.FullName).Dispose();
+        NewByteChannel(lockFile, OpenOption.CREATE_NEW, OpenOption.WRITE).Dispose();
         return lockFile;
     }
 
@@ -101,35 +132,12 @@ public static class Files
 
     public static void Delete(FileSystemInfo file)
     {
-        if (file is DummyFileSystemInfo dfi)
-        {
-            dfi.GetFileSystem().Provider().Delete(file);
-            return;
-        }
-        if (File.Exists(file.FullName))
-        {
-            File.Delete(file.FullName);
-        }
-        else if (Directory.Exists(file.FullName))
-        {
-            Directory.Delete(file.FullName);
-        }
-        else
-        {
-            throw new FileNotFoundException(file.FullName);
-        }
+        Provider(file).Delete(file);
     }
 
     public static void DeleteIfExists(FileSystemInfo file)
     {
-        if (file is DummyFileSystemInfo dfi)
-        {
-            dfi.GetFileSystem().Provider().DeleteIfExists(file);
-            return;
-        }
-        if (!File.Exists(file.FullName))
-            return;
-        File.Delete(file.FullName);
+        Provider(file).DeleteIfExists(file);
     }
 
     public static bool Exists(FileSystemInfo location)
@@ -156,19 +164,13 @@ public static class Files
 
     public static void Move(FileSystemInfo v1, FileSystemInfo v2, object aTOMIC_MOVE)
     {
-        if (v1 is DummyFileSystemInfo dfi)
+        CopyOption[] opts = aTOMIC_MOVE switch
         {
-            CopyOption[] opts = aTOMIC_MOVE switch
-            {
-                CopyOption co => [co],
-                StandardCopyOption sco => [new StandardCopyOptionWrapper(sco)],
-                _ => Array.Empty<CopyOption>()
-            };
-            dfi.GetFileSystem().Provider().Move(v1, v2, opts);
-            return;
-        }
-        bool overwrite = Equals(aTOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-        File.Move(v1.FullName, v2.FullName, overwrite);
+            CopyOption co => [co],
+            StandardCopyOption sco => [new StandardCopyOptionWrapper(sco)],
+            _ => Array.Empty<CopyOption>()
+        };
+        Provider(v1).Move(v1, v2, opts);
     }
 
     internal sealed class StandardCopyOptionWrapper : CopyOption
@@ -179,12 +181,7 @@ public static class Files
 
     public static void Move(FileSystemInfo file, FileSystemInfo target)
     {
-        if (file is DummyFileSystemInfo dfi)
-        {
-            dfi.GetFileSystem().Provider().Move(file, target, Array.Empty<CopyOption>());
-            return;
-        }
-        File.Move(file.FullName, target.FullName, overwrite: false);
+        Provider(file).Move(file, target, Array.Empty<CopyOption>());
     }
 
     public static StreamReader NewBufferedReader(FileSystemInfo stopwords, Encoding uTF_8)
@@ -206,29 +203,12 @@ public static class Files
 
     public static SeekableByteChannel NewByteChannel(FileSystemInfo file, params OpenOption[] options)
     {
-        if (file is DummyFileSystemInfo dfi)
-        {
-            return dfi.GetFileSystem().Provider().NewByteChannel(file, new HashSet<OpenOption>(options), Array.Empty<FileAttribute<object>>());
-        }
-        FileMode mode = options.Length == 0 ? FileMode.Open : ToMode(options);
-        FileAccess access = options.Length == 0 ? FileAccess.Read : ToAccess(options);
-        try
-        {
-            return new FileStreamSeekableByteChannel(new FileStream(file.FullName, mode, access, FileShare.ReadWrite));
-        }
-        catch (IOException ioe) when (IsAlreadyExists(ioe))
-        {
-            throw new FileAlreadyExistsException($"File already exists {file.FullName}", ioe) { HResult = ioe.HResult };
-        }
+        return Provider(file).NewByteChannel(file, new HashSet<OpenOption>(options), Array.Empty<FileAttribute<object>>());
     }
 
     public static DirectoryStream<FileSystemInfo> NewDirectoryStream(FileSystemInfo dir)
     {
-        if (dir is DummyFileSystemInfo dfi)
-        {
-            return dfi.GetFileSystem().Provider().NewDirectoryStream(dir, AcceptAllFilter.Instance);
-        }
-        return NewDirectoryStream(dir, "*");
+        return Provider(dir).NewDirectoryStream(dir, AcceptAllFilter.Instance);
     }
 
     private sealed class AcceptAllFilter : Filter<FileSystemInfo>
@@ -239,14 +219,7 @@ public static class Files
 
     public static DirectoryStream<FileSystemInfo> NewDirectoryStream(FileSystemInfo dir, string v)
     {
-        if (dir is DummyFileSystemInfo dfi)
-        {
-            return dfi.GetFileSystem().Provider().NewDirectoryStream(dir, new GlobFilter(v));
-        }
-        var entries = new DirectoryInfo(dir.ToUri().LocalPath).GetFileSystemInfos(v)
-            .Select(e => (FileSystemInfo)e)
-            .ToList();
-        return new DirectoryStream<FileSystemInfo>(entries);
+        return Provider(dir).NewDirectoryStream(dir, new GlobFilter(v));
     }
 
     private sealed class GlobFilter : Filter<FileSystemInfo>
@@ -261,30 +234,12 @@ public static class Files
 
     public static Stream NewInputStream(FileSystemInfo path, params OpenOption[] options)
     {
-        if (path is DummyFileSystemInfo dfi)
-            return dfi.GetFileSystem().Provider().NewInputStream(path, options);
-        if (options.Length == 0)
-            return new FileStream(path.FullName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, 0);
-
-        return new FileStream(path.FullName, ToMode(options), ToAccess(options), FileShare.ReadWrite, 0);
+        return Provider(path).NewInputStream(path, options);
     }
+
     public static Stream NewOutputStream(FileSystemInfo directoryInfo, params OpenOption[] options)
     {
-        if (directoryInfo is DummyFileSystemInfo dfi)
-            return dfi.GetFileSystem().Provider().NewOutputStream(directoryInfo, options);
-        try
-        {
-            if (options.Length == 0)
-                return NewOutputStream(directoryInfo);
-            return File.Open(directoryInfo.FullName, ToMode(options), ToAccess(options), FileShare.Read);
-        } 
-        catch(IOException ioe) when (IsAlreadyExists(ioe))
-        {
-            throw new FileAlreadyExistsException($"File already exists {directoryInfo.FullName}", ioe)
-            {
-                HResult = ioe.HResult
-            };
-        }
+        return Provider(directoryInfo).NewOutputStream(directoryInfo, options);
     }
 
     internal static bool IsAlreadyExists(IOException ioe)
@@ -322,9 +277,7 @@ public static class Files
 
     public static Stream NewOutputStream(FileSystemInfo path)
     {
-        if (path is DummyFileSystemInfo dfi)
-            return dfi.GetFileSystem().Provider().NewOutputStream(path);
-        return File.Open(path.FullName, FileMode.Create, FileAccess.Write, FileShare.Read);
+        return Provider(path).NewOutputStream(path);
     }
 
     public static byte[] ReadAllBytes(FileSystemInfo output)
@@ -357,9 +310,7 @@ public static class Files
 
     public static BasicFileAttributes ReadAttributes(FileSystemInfo realPath, Type type)
     {
-        if (realPath is DummyFileSystemInfo dfi)
-            return dfi.GetFileSystem().Provider().ReadAttributes<BasicFileAttributes>(realPath, type, Array.Empty<LinkOption>());
-        return new BasicFileAttributes(new FileInfo(realPath.FullName));
+        return Provider(realPath).ReadAttributes<BasicFileAttributes>(realPath, type, Array.Empty<LinkOption>());
     }
 
     public static long Size(FileSystemInfo value)
@@ -369,7 +320,8 @@ public static class Files
 
     public static void WalkFileTree<T>(FileSystemInfo location, FileVisitor<T> visitor)
     {
-        if (!IsDirectory(location))
+        // Java does not follow links here, so deleting a tree removes a link and leaves its target alone.
+        if (!IsDirectory(location) || new DirectoryInfo(location.FullName).LinkTarget != null)
         {
             visitor.VisitFile(location, ReadAttributes(location, typeof(BasicFileAttributes)));
             return;
@@ -460,10 +412,8 @@ public static class Files
 
         var error = System.Runtime.InteropServices.Marshal.GetLastPInvokeError();
         var message = $"Cannot link {link.FullName} to {existing.FullName}: {System.Runtime.InteropServices.Marshal.GetPInvokeErrorMessage(error)}";
-        if (error == 2)
+        if (error == 2 || (windows && error == 3))
             throw new FileNotFoundException(message);
-        if (windows && error == 3)
-            throw new DirectoryNotFoundException(message);
         if (error == (windows ? 183 : 17))
             throw new FileAlreadyExistsException(message);
         throw new IOException(message);

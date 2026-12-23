@@ -8,20 +8,7 @@ public abstract class AsynchronousFileChannel :IDisposable
     public static AsynchronousFileChannel Open(FileSystemInfo directoryInfo, ISet<OpenOption> opts, ExecutorService? executorService)
     {
         var optSet = opts is HashSet<OpenOption> hs ? hs : new HashSet<OpenOption>(opts);
-        if (directoryInfo is DummyFileSystemInfo dfi)
-            return dfi.GetFileSystem().Provider().NewAsynchronousFileChannel(directoryInfo, optSet, executorService, Array.Empty<FileAttribute<object>>());
-        var optArr = optSet.ToArray();
-        FileMode mode = optArr.Length == 0 ? FileMode.Open : Files.ToMode(optArr);
-        FileAccess access = optArr.Length == 0 ? FileAccess.Read : Files.ToAccess(optArr);
-        try
-        {
-            var stream = new FileStream(directoryInfo.FullName, mode, access, FileShare.ReadWrite, 4096, useAsync: true);
-            return new AsynchronousFileChannelImpl(stream);
-        }
-        catch (IOException ioe) when (Files.IsAlreadyExists(ioe))
-        {
-            throw new FileAlreadyExistsException($"File already exists {directoryInfo.FullName}", ioe) { HResult = ioe.HResult };
-        }
+        return Files.Provider(directoryInfo).NewAsynchronousFileChannel(directoryInfo, optSet, executorService, Array.Empty<FileAttribute<object>>());
     }
     public static AsynchronousFileChannel Open(FileSystemInfo directoryInfo)
     {
@@ -68,7 +55,7 @@ internal sealed class AsynchronousFileChannelImpl : AsynchronousFileChannel
         stream.Dispose();
     }
 
-    public override void Force(bool metaData) => stream.Flush(metaData);
+    public override void Force(bool metaData) => stream.Flush(true);
 
     public override bool IsOpen() => open;
 
