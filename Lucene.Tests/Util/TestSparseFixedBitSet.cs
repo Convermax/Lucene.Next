@@ -191,4 +191,9 @@ public class TestSparseFixedBitSet : BaseBitSetTestCase<SparseFixedBitSet>
             }
         }
     }
+
+    public virtual void TestLargeValuesDoNotOverflow()
+    {
+        AssertEquals(524288, SparseFixedBitSet.BlockCount(2147479553));
+    }
 }

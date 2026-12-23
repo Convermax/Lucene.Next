@@ -26,7 +26,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet, Bits
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(SparseFixedBitSet));
     private static readonly long SINGLE_ELEMENT_ARRAY_BYTES_USED = RamUsageEstimator.SizeOf(new long[1]);
     private static readonly int MASK_4096 = (1 << 12) - 1;
-    private static int BlockCount(int length)
+    internal static int BlockCount(int length)
     {
         int blockCount = length >>> 12;
         if ((blockCount << 12) < length)
@@ -34,8 +34,8 @@ public class SparseFixedBitSet : Lucene.Util.BitSet, Bits
             ++blockCount;
         }
 
-        if (!((blockCount << 12) >= length))
-            throw new InvalidOperationException("(blockCount<<12)>=length");
+        if (!(((long)(blockCount) << 12) >= length))
+            throw new InvalidOperationException("((long)(blockCount)<<12)>=length");
         return blockCount;
     }
 
