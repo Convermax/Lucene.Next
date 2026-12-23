@@ -5,6 +5,7 @@ using Lucene.Store;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 using Lucene.Util;
+using Lucene.Tests.Mockfile;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,6 +28,9 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Index;
+// Doc-values updates keep one producer (up to three open files) per live generation of each updated
+// field, so open handles scale with segments x updated fields x generations x stale readers.
+[HandleLimitFS.MaxOpenHandlesAttribute(limit: HandleLimitFS.MaxOpenHandlesAttribute.MAX_OPEN_FILES * 4)]
 public class TestMixedDocValuesUpdates : LuceneTestCase
 {
     public virtual void TestManyReopensAndFields()
@@ -207,6 +211,10 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
 
             writer.AddDocument(doc);
         }
+
+        // Cap the segment count: the updates below touch every segment, and each segment keeps
+        // several files open per live doc-values generation of each updated field.
+        writer.ForceMerge(4);
 
         CountDownLatch done = new CountDownLatch(numThreads);
         AtomicInt32 numUpdates = new AtomicInt32(AtLeast(100));
