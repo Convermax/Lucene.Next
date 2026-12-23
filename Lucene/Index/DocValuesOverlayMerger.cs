@@ -35,6 +35,7 @@ namespace Lucene.Index;
 internal sealed class DocValuesOverlayMerger
 {
     private readonly DocValuesIterator[] layers; // newest first
+    private readonly int[] layerDocs; // layerDocs[i] == layers[i].docID(), kept here to save calls
     private readonly int[] heap; // 1-based; holds layer indices, ordered by (docID, index)
     private readonly int size;
     private int docID = -1;
@@ -44,10 +45,12 @@ internal sealed class DocValuesOverlayMerger
     {
         this.layers = layers;
         this.size = layers.Length;
+        this.layerDocs = new int[size];
         this.heap = new int[size + 1];
         // all layers start at docID -1, so indices in natural order are already a valid min-heap
         for (int i = 0; i < size; i++)
         {
+            layerDocs[i] = -1;
             heap[i + 1] = i;
         }
     }
@@ -72,27 +75,31 @@ internal sealed class DocValuesOverlayMerger
 
     internal int Advance(int target)
     {
-        while (layers[heap[1]].DocID() < target)
+        int top = heap[1];
+        while (layerDocs[top] < target)
         {
-            layers[heap[1]].Advance(target);
+            layerDocs[top] = layers[top].Advance(target);
             SiftDown();
+            top = heap[1];
         }
 
-        docID = layers[heap[1]].DocID();
-        winner = docID == DocIdSetIterator.NO_MORE_DOCS ? -1 : heap[1];
+        docID = layerDocs[top];
+        winner = docID == DocIdSetIterator.NO_MORE_DOCS ? -1 : top;
         return docID;
     }
 
     internal bool AdvanceExact(int target)
     {
-        while (layers[heap[1]].DocID() < target)
+        int top = heap[1];
+        while (layerDocs[top] < target)
         {
-            layers[heap[1]].Advance(target);
+            layerDocs[top] = layers[top].Advance(target);
             SiftDown();
+            top = heap[1];
         }
 
         docID = target;
-        winner = layers[heap[1]].DocID() == target ? heap[1] : -1;
+        winner = layerDocs[top] == target ? top : -1;
         return winner != -1;
     }
 
@@ -140,8 +147,8 @@ internal sealed class DocValuesOverlayMerger
 
     private bool Less(int a, int b)
     {
-        int da = layers[a].DocID();
-        int db = layers[b].DocID();
+        int da = layerDocs[a];
+        int db = layerDocs[b];
         if (da != db)
         {
             return da < db;

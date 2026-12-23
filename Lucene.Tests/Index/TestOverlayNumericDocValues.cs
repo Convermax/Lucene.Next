@@ -167,4 +167,232 @@ public class TestOverlayNumericDocValues : LuceneTestCase
         AssertEquals(109, overlay.LongValue());
         AssertEquals(DocIdSetIterator.NO_MORE_DOCS, overlay.NextDoc());
     }
+
+    /// <summary>
+    /// Array-backed {@link NumericDocValues} that, unlike {@link #sparse}, supports every access
+    /// pattern on one instance, and fails on a call the iterator contract does not allow.
+    /// </summary>
+    private static NumericDocValues Strict(int[] docs, long[] values)
+    {
+        return new AnonymousNumericDocValues1(docs, values);
+    }
+
+    private sealed class AnonymousNumericDocValues1(int[] docs, long[] values) : NumericDocValues
+    {
+        internal int doc = -1;
+        internal int idx = -1; // index of the first doc >= doc
+        internal bool onValue;
+
+        private int LowerBound(int target)
+        {
+            int i = Array.BinarySearch(docs, target);
+            return i >= 0 ? i : -i - 1;
+        }
+
+        public override long LongValue()
+        {
+            if (onValue == false)
+            {
+                throw new InvalidOperationException("longValue() without a value on doc " + doc);
+            }
+
+            return values[idx];
+        }
+
+        public override int DocID()
+        {
+            return doc;
+        }
+
+        public override int NextDoc()
+        {
+            return Advance(doc + 1);
+        }
+
+        public override int Advance(int target)
+        {
+            if (target <= doc)
+            {
+                throw new InvalidOperationException("advance(" + target + ") from doc " + doc);
+            }
+
+            idx = LowerBound(target);
+            doc = idx < docs.Length ? docs[idx] : DocIdSetIterator.NO_MORE_DOCS;
+            onValue = idx < docs.Length;
+            return doc;
+        }
+
+        public override bool AdvanceExact(int target)
+        {
+            if (target < doc)
+            {
+                throw new InvalidOperationException("advanceExact(" + target + ") from doc " + doc);
+            }
+
+            idx = LowerBound(target);
+            doc = target;
+            onValue = idx < docs.Length && docs[idx] == target;
+            return onValue;
+        }
+
+        public override int DocIDRunEnd()
+        {
+            if (onValue == false)
+            {
+                throw new InvalidOperationException("docIDRunEnd() without a value on doc " + doc);
+            }
+
+            int i = idx;
+            while (i + 1 < docs.Length && docs[i + 1] == docs[i] + 1)
+            {
+                i++;
+            }
+
+            return docs[i] + 1;
+        }
+
+        public override long Cost()
+        {
+            return docs.Length;
+        }
+    }
+
+    /// <summary>
+    /// Random layers read through a random mix of advanceExact, advance, nextDoc, longValues and
+    /// docIDRunEnd on one instance, against the newest-wins model.
+    /// </summary>
+    public virtual void TestRandomInterleavedAccess()
+    {
+        for (int iter = 0; iter < AtLeast(200); iter++)
+        {
+            int maxDoc = TestUtil.NextInt(Random(), 1, 500);
+            int numLayers = TestUtil.NextInt(Random(), 1, 5);
+            int[][] layerDocs = new int[numLayers][];
+            long[][] layerValues = new long[numLayers][];
+            long?[] expected = new long?[maxDoc];
+            // oldest (the base) first, so newer layers overwrite the model
+            for (int l = numLayers - 1; l >= 0; l--)
+            {
+                bool isBase = l == numLayers - 1;
+                double density = isBase && Random().NextBoolean() ? 1.0 : Random().NextDouble() * (isBase ? 1 : 0.2);
+                IList<int> docs = new List<int>();
+                for (int d = 0; d < maxDoc; d++)
+                {
+                    if (Random().NextDouble() < density)
+                    {
+                        docs.Add(d);
+                    }
+                }
+
+                layerDocs[l] = docs.ToArray();
+                layerValues[l] = new long[docs.Count];
+                for (int i = 0; i < docs.Count; i++)
+                {
+                    layerValues[l][i] = Random().NextLong();
+                    expected[docs[i]] = layerValues[l][i];
+                }
+            }
+
+            NumericDocValues[] layers = new NumericDocValues[numLayers];
+            for (int l = 0; l < numLayers; l++)
+            {
+                layers[l] = Strict(layerDocs[l], layerValues[l]);
+            }
+
+            OverlayNumericDocValues overlay = new OverlayNumericDocValues(layers);
+
+            int doc = -1;
+            while (true)
+            {
+                int op = Random().NextInt(5);
+                if (op == 0)
+                { // advanceExact
+                    int target = TestUtil.NextInt(Random(), Math.Max(doc, 0), maxDoc - 1);
+                    bool has = overlay.AdvanceExact(target);
+                    doc = target;
+                    AssertEquals(target, overlay.DocID());
+                    AssertEquals("doc " + target, expected[target] != null, has);
+                    if (has)
+                    {
+                        AssertEquals("doc " + target, (long)expected[target], overlay.LongValue());
+                    }
+                }
+                else if (op == 1 || op == 2)
+                { // advance or nextDoc
+                    int target = op == 2 ? doc + 1 : TestUtil.NextInt(Random(), doc + 1, maxDoc + 2);
+                    int got = op == 2 ? overlay.NextDoc() : overlay.Advance(target);
+                    int want = DocIdSetIterator.NO_MORE_DOCS;
+                    for (int d = target; d < maxDoc; d++)
+                    {
+                        if (expected[d] != null)
+                        {
+                            want = d;
+                            break;
+                        }
+                    }
+
+                    AssertEquals("advance to " + target, want, got);
+                    if (got == DocIdSetIterator.NO_MORE_DOCS)
+                    {
+                        break;
+                    }
+
+                    doc = got;
+                    AssertEquals("doc " + got, (long)expected[got], overlay.LongValue());
+                }
+                else if (op == 3)
+                { // longValues over a sorted random sample from the current doc on
+                    int from = Math.Max(doc, 0);
+                    IList<int> sample = new List<int>();
+                    for (int d = from; d < maxDoc; d++)
+                    {
+                        if (Random().NextInt(4) == 0)
+                        {
+                            sample.Add(d);
+                        }
+                    }
+
+                    if (sample.IsEmpty())
+                    {
+                        continue;
+                    }
+
+                    int offset = Random().NextInt(3);
+                    int[] docs = new int[offset + sample.Count];
+                    for (int i = 0; i < sample.Count; i++)
+                    {
+                        docs[offset + i] = sample[i];
+                    }
+
+                    long[] values = new long[offset + sample.Count];
+                    long missing = Random().NextLong();
+                    overlay.LongValues(sample.Count, docs, offset, values, offset, missing);
+                    for (int i = 0; i < sample.Count; i++)
+                    {
+                        long? want = expected[sample[i]];
+                        AssertEquals("doc " + sample[i], want == null ? missing : want, values[offset + i]);
+                    }
+
+                    doc = sample[sample.Count - 1];
+                    AssertEquals(doc, overlay.DocID());
+                }
+                else if (doc >= 0 && expected[doc] != null && overlay.AdvanceExact(doc))
+                { // run end
+                    int runEnd = overlay.DocIDRunEnd();
+                    AssertTrue("run end " + runEnd + " on doc " + doc, runEnd > doc && runEnd <= maxDoc);
+                    for (int d = doc; d < runEnd; d++)
+                    {
+                        AssertNotNull("doc " + d + " in the run of " + doc, expected[d]);
+                    }
+
+                    AssertEquals((long)expected[doc], overlay.LongValue());
+                }
+
+                if (doc >= maxDoc - 1 && Random().NextInt(4) == 0)
+                {
+                    break;
+                }
+            }
+        }
+    }
 }
