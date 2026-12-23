@@ -461,9 +461,26 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
         try
         {
             int charCount = v.Length;
+            Special.ByteBuffer currentBlock = this.currentBlock;
+            // Fast path for short strings (charCount <= 42): the VInt length prefix is guaranteed to be 1
+            // byte,
+            // so we can encode directly and backfill the length without computing the UTF-8 byte count
+            // upfront.
+            if (charCount <= UnicodeUtil.MAX_CHARS_FOR_1_BYTE_VINT && currentBlock.HasArray && currentBlock.Remaining >= 1 + charCount * UnicodeUtil.MAX_UTF8_BYTES_PER_CHAR)
+            {
+                byte[] array = currentBlock.Array;
+                int startingPos = currentBlock.Position;
+                int off = currentBlock.ArrayOffset + startingPos;
+                int encodedEnd = UnicodeUtil.UTF16toUTF8(CharBuffer.Wrap(v.ToCharArray()), 0, charCount, array, off + 1);
+                int encodedLen = encodedEnd - (off + 1);
+                array[off] = (byte)encodedLen;
+                currentBlock.Position = (startingPos + 1 + encodedLen);
+                return;
+            }
+
             int byteLen = UnicodeUtil.CalcUTF16toUTF8Length(v, 0, charCount);
             WriteVInt(byteLen);
-            Special.ByteBuffer currentBlock = this.currentBlock;
+            currentBlock = this.currentBlock;
             if (currentBlock.HasArray && currentBlock.Remaining >= byteLen)
             {
                 int startingPos = currentBlock.Position;
