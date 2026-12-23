@@ -142,6 +142,11 @@ public sealed class FieldReader : Terms
 
     public override Lucene.Index.TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
     {
+        return Intersect(compiled, startTerm, null);
+    }
+
+    public override Lucene.Index.TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm, QueryTimeout queryTimeout)
+    {
         // if (DEBUG) System.out.println("  FieldReader.intersect startTerm=" +
         // ToStringUtils.bytesRefToString(startTerm));
         // System.out.println("intersect: " + compiled.type + " a=" + compiled.automaton);
@@ -152,7 +157,7 @@ public sealed class FieldReader : Terms
             throw new ArgumentException("please use CompiledAutomaton.getTermsEnum instead");
         }
 
-        return new IntersectTermsEnum(this, NewReader(), compiled.GetTransitionAccessor(), compiled.GetByteRunnable(), compiled.commonSuffixRef, startTerm);
+        return new IntersectTermsEnum(this, NewReader(), compiled.GetTransitionAccessor(), compiled.GetByteRunnable(), compiled.commonSuffixRef, startTerm, queryTimeout);
     }
 
     public override string ToString()

@@ -173,6 +173,11 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
                 return delegateTerms.Intersect(compiled, startTerm);
             }
 
+            public override Lucene.Index.TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm, QueryTimeout queryTimeout)
+            {
+                return delegateTerms.Intersect(compiled, startTerm, queryTimeout);
+            }
+
             public override Lucene.Index.TermsEnum GetEnumerator()
             {
                 return new BloomFilteredTermsEnum(pclass, delegateTerms, filter);

@@ -5,6 +5,8 @@ using Lucene.Store;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 using Lucene.Util;
+using Lucene.Tests.Index;
+using Lucene.Util.Automaton;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -251,6 +253,67 @@ public class TestExitableDirectoryReader : LuceneTestCase
         searcher.Search(query, 10);
         reader.Dispose();
         directory.Dispose();
+    }
+
+    private sealed class CustomException : Exception
+    {
+    }
+
+    /// <summary>
+    /// A match-nothing leading wildcard scans every term in one next() call; it must be stoppable.
+    /// </summary>
+    public virtual void TestExitableTermsIntersectChecksTimeoutDuringScan()
+    {
+        int numTerms = 20_000;
+        using (Lucene.Store.Directory directory = NewDirectory())
+        {
+            Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig().SetCodec(TestUtil.AlwaysPostingsFormat(TestUtil.GetDefaultPostingsFormat()));
+            using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, iwc))
+            {
+                for (int i = 0; i < numTerms; i++)
+                {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    doc.Add(new StringField("f", String.Format(Locale.ROOT, "{0:D10}", i), Field.Store.NO));
+                    writer.AddDocument(doc);
+                }
+
+                writer.ForceMerge(1);
+            }
+
+            CompiledAutomaton matchNothing = new CompiledAutomaton(new RegExp(".*q999").ToAutomaton());
+            DirectoryReader reader = DirectoryReader.Open(directory);
+            if (Random().NextBoolean())
+            {
+                reader = new AssertingDirectoryReader(reader);
+            }
+
+            try
+            {
+                // Poll 1 is in the ExitableTermsEnum constructor; polls 2 and 3 come from inside next().
+                int[] polls = new int[1];
+                QueryTimeout exitOnThirdPoll = () => ++polls[0] >= 3;
+                Lucene.Index.TermsEnum te = GetOnlyLeafReader(new ExitableDirectoryReader(reader, exitOnThirdPoll)).Terms("f").Intersect(matchNothing, null);
+                ExpectThrows<ExitingReaderException>(typeof(ExitingReaderException), () => te.Next());
+                AssertEquals(3, polls[0]);
+
+                CountingQueryTimeout neverExit = new CountingQueryTimeout();
+                te = GetOnlyLeafReader(new ExitableDirectoryReader(reader, neverExit.ShouldExit)).Terms("f").Intersect(matchNothing, null);
+                AssertNull(te.Next());
+                AssertTrue("polls=" + neverExit.GetShouldExitCallCount(), neverExit.GetShouldExitCallCount() > numTerms / 1024);
+
+                // A caller can surface its own exception by throwing it from shouldExit().
+                QueryTimeout custom = () =>
+                {
+                    throw new CustomException();
+                };
+                Lucene.Index.TermsEnum customTe = GetOnlyLeafReader(reader).Terms("f").Intersect(matchNothing, null, custom);
+                ExpectThrows<CustomException>(typeof(CustomException), () => customTe.Next());
+            }
+            finally
+            {
+                reader.Dispose();
+            }
+        }
     }
 
     public virtual void TestExitableTermsMinAndMax()

@@ -2,6 +2,7 @@ using Lucene.Index;
 using Lucene.Store;
 using Lucene.Util;
 using Lucene.Util.Automaton;
+using static Lucene.Index.ExitableDirectoryReader;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -38,11 +39,19 @@ internal sealed class IntersectTermsEnum : BaseTermsEnum
     internal readonly TrieReader trieReader;
     internal readonly FieldReader fr;
     private BytesRef savedStartTerm;
+
+    // A single next() may scan many terms, so the timeout is checked every 512 scan steps.
+    private readonly QueryTimeout queryTimeout;
+    private static readonly int NUM_SCAN_STEPS_PER_TIMEOUT_CHECK_MASK = (1 << 9) - 1;
+    private int scanSteps;
+
     // TODO: in some cases we can filter by length?  eg
     // regexp foo*bar must be at least length 6 bytes
-    public IntersectTermsEnum(FieldReader fr, TrieReader trieReader, TransitionAccessor automaton, ByteRunnable runAutomaton, BytesRef commonSuffix, BytesRef startTerm)
+    public IntersectTermsEnum(FieldReader fr, TrieReader trieReader, TransitionAccessor automaton, ByteRunnable runAutomaton, BytesRef commonSuffix, BytesRef startTerm, QueryTimeout queryTimeout)
     {
         this.fr = fr;
+        this.queryTimeout = queryTimeout;
+
         if (!(automaton != null))
             throw new InvalidOperationException("automaton!=null");
         if (!(runAutomaton != null))
@@ -372,6 +381,11 @@ internal sealed class IntersectTermsEnum : BaseTermsEnum
         bool isSubBlock = PopPushNext();
             while (true)
             {
+                if (queryTimeout != null && (++scanSteps & NUM_SCAN_STEPS_PER_TIMEOUT_CHECK_MASK) == 0 && queryTimeout())
+                {
+                    throw new ExitingReaderException("The request took too long to intersect terms. Timeout: " + queryTimeout);
+                }
+
                 if (!(currentFrame.transition == currentTransition))
                     throw new InvalidOperationException("currentFrame.transition==currentTransition");
                 int state;

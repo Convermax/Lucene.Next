@@ -186,6 +186,17 @@ public class AssertingLeafReader : FilterLeafReader
             return new AssertingTermsEnum(termsEnum, HasFreqs());
         }
 
+        public override TermsEnum Intersect(CompiledAutomaton automaton, BytesRef bytes, QueryTimeout queryTimeout)
+        {
+            AssertThread("Terms", creationThread);
+            TermsEnum termsEnum = @in.Intersect(automaton, bytes, queryTimeout);
+            if (!(termsEnum != null))
+                throw new InvalidOperationException("termsEnum!=null");
+            if (!(bytes == null || bytes.IsValid()))
+                throw new InvalidOperationException("bytes==null||bytes.IsValid()");
+            return new AssertingTermsEnum(termsEnum, HasFreqs());
+        }
+
         public override BytesRef GetMin()
         {
             AssertThread("Terms", creationThread);

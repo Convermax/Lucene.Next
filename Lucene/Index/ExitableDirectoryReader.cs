@@ -1114,7 +1114,8 @@ public class ExitableDirectoryReader : FilterDirectoryReader
 
         public override Lucene.Index.TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
         {
-            return new ExitableTermsEnum(@in.Intersect(compiled, startTerm), queryTimeout);
+            Lucene.Index.TermsEnum termsEnum = @in.Intersect(compiled, startTerm, queryTimeout);
+            return new ExitableTermsEnum(termsEnum, queryTimeout);
         }
 
         public override Lucene.Index.TermsEnum GetEnumerator()

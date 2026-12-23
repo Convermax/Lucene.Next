@@ -148,10 +148,15 @@ public sealed class MultiTerms : Terms
 
     public override Lucene.Index.TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
     {
+        return Intersect(compiled, startTerm, null);
+    }
+
+    public override TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm, QueryTimeout queryTimeout)
+    {
         IList<TermsEnumIndex> termsEnums = new List<TermsEnumIndex>();
         for (int i = 0; i < subs.Length; i++)
         {
-            Lucene.Index.TermsEnum termsEnum = subs[i].Intersect(compiled, startTerm);
+            Lucene.Index.TermsEnum termsEnum = subs[i].Intersect(compiled, startTerm, queryTimeout);
             if (termsEnum != null)
             {
                 termsEnums.Add(new TermsEnumIndex(termsEnum, i));

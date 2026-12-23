@@ -106,6 +106,17 @@ public abstract class Terms
     }
 
     /// <summary>
+    /// Like {@link #intersect(CompiledAutomaton, BytesRef)}, but the returned enum may also check the
+    /// timeout while it scans terms internally. The default implementation ignores the timeout.
+    /// </summary>
+    /// <param name = "queryTimeout">the timeout to check, or {@code null}</param>
+    /// <remarks>@lucene.experimental</remarks>
+    public virtual TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm, QueryTimeout queryTimeout)
+    {
+        return Intersect(compiled, startTerm);
+    }
+
+    /// <summary>
     /// Returns the number of terms for this field, or -1 if this measure isn't stored by the codec.
     /// Note that, just like other term measures, this measure does not take deleted documents into
     /// account.
