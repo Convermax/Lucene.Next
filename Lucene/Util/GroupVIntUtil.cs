@@ -146,16 +146,6 @@ public sealed class GroupVIntUtil
         return sizeof(int) - (Integer.NumberOfLeadingZeros(v | 1) >> 3);
     }
 
-    private static int ToInt(long value)
-    {
-        if ((LongUtils.CompareUnsigned(value, 0xFFFFFFFFL) > 0))
-        {
-            throw new OverflowException("integer overflow");
-        }
-
-        return (int)(value);
-    }
-
     /// <summary>
     /// The implementation for group-varint encoding, It uses a maximum of {@link
     /// #MAX_LENGTH_PER_GROUP} bytes scratch buffer.
@@ -191,85 +181,4 @@ public sealed class GroupVIntUtil
         }
     }
 
-    /// <summary>
-    /// Read all the group varints, including the tail vints to a long[].
-    /// </summary>
-    /// <param name = "dst">the array to read ints into.</param>
-    /// <param name = "limit">the number of int values to read.</param>
-    /// <remarks>
-    /// @lucene.experimental
-    /// @deprecatedOnly for backwards codecs
-    /// </remarks>
-    [Obsolete("Obsolete")]
-    public static void ReadGroupVInts(Lucene.Store.DataInput @in, long[] dst, int limit)
-    {
-        int i;
-        for (i = 0; i <= limit - 4; i += 4)
-        {
-            ReadGroupVInt(@in, dst, i);
-        }
-
-        for (; i < limit; ++i)
-        {
-            dst[i] = @in.ReadVInt() & 0xFFFFFFFFL;
-        }
-    }
-
-    /// <summary>
-    /// Default implementation of read single group, for optimal performance, you should use {@link
-    /// GroupVIntUtil#readGroupVInts(DataInput, long[], int)} instead.
-    /// </summary>
-    /// <param name = "in">the input to use to read data.</param>
-    /// <param name = "dst">the array to read ints into.</param>
-    /// <param name = "offset">the offset in the array to start storing ints.</param>
-    /// <remarks>@deprecatedOnly for backwards codecs</remarks>
-    [Obsolete("Obsolete")]
-    public static void ReadGroupVInt(Lucene.Store.DataInput @in, long[] dst, int offset)
-    {
-        int flag = @in.ReadByte() & 0xFF;
-        int n1Minus1 = flag >> 6;
-        int n2Minus1 = (flag >> 4) & 0x03;
-        int n3Minus1 = (flag >> 2) & 0x03;
-        int n4Minus1 = flag & 0x03;
-        dst[offset] = ReadIntInGroup(@in, n1Minus1) & 0xFFFFFFFFL;
-        dst[offset + 1] = ReadIntInGroup(@in, n2Minus1) & 0xFFFFFFFFL;
-        dst[offset + 2] = ReadIntInGroup(@in, n3Minus1) & 0xFFFFFFFFL;
-        dst[offset + 3] = ReadIntInGroup(@in, n4Minus1) & 0xFFFFFFFFL;
-    }
-
-    /// <summary>
-    /// The implementation for group-varint encoding, It uses a maximum of {@link
-    /// #MAX_LENGTH_PER_GROUP} bytes scratch buffer.
-    /// </summary>
-    [Obsolete("Obsolete")]
-    public static void WriteGroupVInts(Lucene.Store.DataOutput @out, byte[] scratch, long[] values, int limit)
-    {
-        int readPos = 0;
-        // encode each group
-        while ((limit - readPos) >= 4)
-        {
-            int writePos = 0;
-            int n1Minus1 = NumBytes(ToInt(values[readPos])) - 1;
-            int n2Minus1 = NumBytes(ToInt(values[readPos + 1])) - 1;
-            int n3Minus1 = NumBytes(ToInt(values[readPos + 2])) - 1;
-            int n4Minus1 = NumBytes(ToInt(values[readPos + 3])) - 1;
-            int flag = (n1Minus1 << 6) | (n2Minus1 << 4) | (n3Minus1 << 2) | (n4Minus1);
-            scratch[writePos++] = (byte)(flag);
-            BitUtil.VH_LE_INT.Set(scratch, writePos, (int)((values[readPos++])));
-            writePos += n1Minus1 + 1;
-            BitUtil.VH_LE_INT.Set(scratch, writePos, (int)((values[readPos++])));
-            writePos += n2Minus1 + 1;
-            BitUtil.VH_LE_INT.Set(scratch, writePos, (int)((values[readPos++])));
-            writePos += n3Minus1 + 1;
-            BitUtil.VH_LE_INT.Set(scratch, writePos, (int)((values[readPos++])));
-            writePos += n4Minus1 + 1;
-            @out.WriteBytes(scratch, writePos);
-        }
-
-        // tail vints
-        for (; readPos < limit; readPos++)
-        {
-            @out.WriteVInt(ToInt(values[readPos]));
-        }
-    }
 }

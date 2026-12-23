@@ -1589,44 +1589,6 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
         }
     }
 
-    [Obsolete("Obsolete")]
-    public virtual void TestGroupVIntOverflow()
-    {
-        using (Lucene.Store.Directory dir = GetDirectory(CreateTempDir("testGroupVIntOverflow")))
-        {
-            int size = 32;
-            long[] values = new long[size];
-            long[] restore = new long[size];
-            // values[0] = 2147483648 as long, but as int it is -2147483648
-            values[0] = 1L << 31;
-            for (int i = 0; i < size; i++)
-            {
-                if (Random().NextBoolean())
-                {
-                    values[i] = values[0];
-                }
-            }
-
-            // a smaller limit value cover default implementation of readGroupVInts
-            // and a bigger limit value cover the faster implementation.
-            int limit = Random().NextInt(1, size);
-            Lucene.Store.IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT);
-            @out.WriteGroupVInts(values, limit);
-            @out.Dispose();
-            using (IndexInput @in = dir.OpenInput("test", IOContext.DEFAULT))
-            {
-                GroupVIntUtil.ReadGroupVInts(@in, restore, limit);
-                for (int i = 0; i < limit; i++)
-                {
-                    AssertEquals(values[i], restore[i]);
-                }
-            }
-
-            values[0] = 0xFFFFFFFFL + 1;
-            AssertThrows(typeof(OverflowException), (() => @out.WriteGroupVInts(values, 4)));
-        }
-    }
-
     public virtual void TestGroupVInt()
     {
         using (Lucene.Store.Directory dir = GetDirectory(CreateTempDir("testGroupVInt")))
