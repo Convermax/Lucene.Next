@@ -29,7 +29,6 @@ public class TestTruncateTokenFilterFactory : BaseTokenStreamFactoryTestCase
     public virtual void TestCharTruncating()
     {
         TestCharTruncating(TruncateTokenFilterFactory.TRUNCATE_AFTER_CHARS_KEY);
-        TestCharTruncating(TruncateTokenFilterFactory.PREFIX_LENGTH_KEY);
         TestCharTruncating(null);
     }
 
@@ -45,7 +44,6 @@ public class TestTruncateTokenFilterFactory : BaseTokenStreamFactoryTestCase
     public virtual void TestCodePointTruncating()
     {
         TestCodePointTruncating(TruncateTokenFilterFactory.TRUNCATE_AFTER_CODEPOINTS_KEY);
-        TestCodePointTruncating(TruncateTokenFilterFactory.PREFIX_LENGTH_KEY);
         TestCodePointTruncating(null);
     }
 
@@ -73,6 +71,14 @@ public class TestTruncateTokenFilterFactory : BaseTokenStreamFactoryTestCase
             TokenFilterFactory("Truncate", TruncateTokenFilterFactory.TRUNCATE_AFTER_CODEPOINTS_KEY, "5", TruncateTokenFilterFactory.TRUNCATE_AFTER_CHARS_KEY, "6");
         }));
         AssertTrue(expected.GetMessage().Contains("Can only give one of the following parameters:"));
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        {
+            TokenFilterFactory("Truncate", "prefixLength", "3");
+        }));
+        string msg = expected.GetMessage();
+        int idx1 = msg.IndexOf("Unknown parameter(s):", StringComparison.Ordinal);
+        int idx2 = msg.IndexOf("prefixLength", StringComparison.Ordinal);
+        AssertTrue(idx1 >= 0 && idx2 > idx1);
     }
 
     /// <summary>

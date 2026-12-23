@@ -53,7 +53,7 @@ public class TestProtectedTermFilterFactory : BaseTokenStreamFactoryTestCase
     {
         string str = "Foo Clara Bar David";
         TokenStream stream = WhitespaceMockTokenizer(str);
-        stream = TokenFilterFactory("ProtectedTerm", "ignoreCase", "true", "protected", "protected-1.txt", "wrappedFilters", "lowercase, truncate", "truncate.prefixLength", "2").Create(stream);
+        stream = TokenFilterFactory("ProtectedTerm", "ignoreCase", "true", "protected", "protected-1.txt", "wrappedFilters", "lowercase, truncate", "truncate.truncateAfterChars", "2").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "Foo", "cl", "Bar", "da" });
     }
 
@@ -61,15 +61,15 @@ public class TestProtectedTermFilterFactory : BaseTokenStreamFactoryTestCase
     {
         string str = "Foo Clara Bar David";
         TokenStream stream = WhitespaceMockTokenizer(str);
-        stream = TokenFilterFactory("ProtectedTerm", "ignoreCase", "true", "protected", "protected-1.txt", "wrappedFilters", "truncate-A, reversestring, truncate-B", "truncate-A.prefixLength", "3", "truncate-B.prefixLength", "2").Create(stream);
+        stream = TokenFilterFactory("ProtectedTerm", "ignoreCase", "true", "protected", "protected-1.txt", "wrappedFilters", "truncate-A, reversestring, truncate-B", "truncate-A.truncateAfterChars", "3", "truncate-B.truncateAfterChars", "2").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "Foo", "al", "Bar", "va" });
         // same-named wrapped filters, one with an ID and another without
         stream = WhitespaceMockTokenizer(str);
-        stream = TokenFilterFactory("ProtectedTerm", "ignoreCase", "true", "protected", "protected-1.txt", "wrappedFilters", "truncate, reversestring, truncate-A", "truncate.prefixLength", "3", "truncate-A.prefixLength", "2").Create(stream);
+        stream = TokenFilterFactory("ProtectedTerm", "ignoreCase", "true", "protected", "protected-1.txt", "wrappedFilters", "truncate, reversestring, truncate-A", "truncate.truncateAfterChars", "3", "truncate-A.truncateAfterChars", "2").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "Foo", "al", "Bar", "va" });
         // Case-insensitive wrapped "filter-id"
         stream = WhitespaceMockTokenizer(str);
-        stream = TokenFilterFactory("ProtectedTerm", "ignoreCase", "true", "protected", "protected-1.txt", "wrappedFilters", "TRUNCATE-a, reversestring, truncate-b", "truncate-A.prefixLength", "3", "TRUNCATE-B.prefixLength", "2").Create(stream);
+        stream = TokenFilterFactory("ProtectedTerm", "ignoreCase", "true", "protected", "protected-1.txt", "wrappedFilters", "TRUNCATE-a, reversestring, truncate-b", "truncate-A.truncateAfterChars", "3", "TRUNCATE-B.truncateAfterChars", "2").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "Foo", "al", "Bar", "va" });
     }
 
@@ -90,8 +90,8 @@ public class TestProtectedTermFilterFactory : BaseTokenStreamFactoryTestCase
         exception = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => TokenFilterFactory("ProtectedTerm", "protected", "protected-1.txt", "wrappedFilters", "truncate-ABC, truncate-abc")));
         AssertTrue(exception.GetMessage().Contains("wrappedFilters contains duplicate"));
         // mismatched wrapped filter and associated args
-        exception = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => TokenFilterFactory("ProtectedTerm", "protected", "protected-1.txt", "wrappedFilters", "truncate-A, reversestring, truncate-B", "truncate.prefixLength", "3", "truncate-A.prefixLength", "2")));
-        AssertTrue(exception.GetMessage().Contains("Unknown parameters: {truncate.prefixLength=3}"));
+        exception = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => TokenFilterFactory("ProtectedTerm", "protected", "protected-1.txt", "wrappedFilters", "truncate-A, reversestring, truncate-B", "truncate.truncateAfterChars", "3", "truncate-A.truncateAfterChars", "2")));
+        AssertTrue(exception.GetMessage().Contains("Unknown parameters: {truncate.truncateAfterChars=3}"));
         // missing required arg(s) for wrapped filter
         string str = "Foo Clara Bar David";
         TokenStream stream = WhitespaceMockTokenizer(str);
