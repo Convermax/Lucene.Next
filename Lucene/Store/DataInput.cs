@@ -250,11 +250,11 @@ public abstract class DataInput : ICloneable
         int count = ReadVInt();
         if (count == 0)
         {
-            return new Dictionary<string, string>();
+            return Collections.EmptyMap<string, string>();
         }
         else if (count == 1)
         {
-            return Map.Of(ReadString(), ReadString());
+            return Collections.SingletonMap(ReadString(), ReadString());
         }
         else
         {
@@ -264,7 +264,7 @@ public abstract class DataInput : ICloneable
                 entries[i] = new KeyValuePair<string, string>(ReadString(), ReadString());
             }
 
-            return new Dictionary<string, string>(entries);
+            return Collections.UnmodifiableMap(new Dictionary<string, string>(entries));
         }
     }
 
@@ -277,11 +277,11 @@ public abstract class DataInput : ICloneable
         int count = ReadVInt();
         if (count == 0)
         {
-            return new HashSet<string>();
+            return Collections.EmptySet<string>();
         }
         else if (count == 1)
         {
-            return Set.Of(ReadString());
+            return Collections.Singleton(ReadString());
         }
         else
         {
@@ -291,7 +291,7 @@ public abstract class DataInput : ICloneable
                 set[i] = ReadString();
             }
 
-            return Set.Of(set);
+            return Collections.UnmodifiableSet(new HashSet<string>(set));
         }
     }
 
