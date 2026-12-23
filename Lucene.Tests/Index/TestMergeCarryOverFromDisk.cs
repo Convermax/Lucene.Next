@@ -37,6 +37,75 @@ namespace Lucene.Index;
 /// </summary>
 public class TestMergeCarryOverFromDisk : LuceneTestCase
 {
+    public virtual void TestReleasePendingUpdatesWithoutReaderPooling()
+    {
+        Lucene.Index.IndexWriterConfig conf = new Lucene.Index.IndexWriterConfig().SetReaderPooling(false).SetMergeScheduler(new SerialMergeScheduler()).SetMaxDocValuesOverlays(1);
+        using (MergePausingDirectory dir = new MergePausingDirectory(NewDirectory()))
+        {
+            using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf))
+            {
+                // Create two source segments with the same id so each update affects both documents.
+                for (int segment = 0; segment < 2; segment++)
+                {
+                    Lucene.Document.Document document = new Lucene.Document.Document();
+                    document.Add(new StringField("id", "0", StringField.Store.NO));
+                    document.Add(new NumericDocValuesField("ndv", 0));
+                    writer.AddDocument(document);
+                    writer.Flush();
+                }
+
+                ThreadWrapper merger = new ThreadWrapper(() =>
+                {
+                    try
+                    {
+                        writer.ForceMerge(1);
+                    }
+                    catch (Exception t)
+                    {
+                        dir.failure.Set(t);
+                    }
+                }, "forceMerge");
+                merger.Start();
+                try
+                {
+                    // Pause the merge until creating the pending update DV delta.
+                    AssertTrue(dir.mergeStarted.Await(60, TimeUnit.SECONDS));
+                    // Creating the new dv delta files to the two segments with written to disk.
+                    writer.UpdateNumericDocValue(new Term("id", "0"), "ndv", 100);
+                    writer.Flush();
+                    // Crating another update without writing all pending DV updates to disk.
+                    writer.UpdateNumericDocValue(new Term("id", "0"), "ndv", 200);
+                    writer.AddDocument(new Lucene.Document.Document());
+                    // Only flush the empty document buffer, without written DV to disk, to make sure we can
+                    // trigger the written DV updates to disk in merge thread.
+                    AssertTrue(writer.FlushNextBuffer());
+                }
+                finally
+                {
+                    dir.resumeMerge.CountDown();
+                    merger.Join(60000);
+                }
+
+                AssertFalse(merger.IsAlive());
+                AssertNull("forceMerge failed: " + dir.failure.Get(), dir.failure.Get());
+                writer.Commit();
+                using (DirectoryReader reader = DirectoryReader.Open(dir))
+                {
+                    AssertEquals(3, reader.NumDocs());
+                    int updatedDocs = 0;
+                    NumericDocValues values = MultiDocValues.GetNumericValues(reader, "ndv");
+                    while (values.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
+                    {
+                        AssertEquals(200, values.LongValue());
+                        updatedDocs++;
+                    }
+                    // Both two documents must retain the latest value.
+                    AssertEquals(2, updatedDocs);
+                }
+            }
+        }
+    }
+
     /// <summary>
     /// Wraps a directory, pausing the first merge output write until the test releases it.
     /// </summary>
