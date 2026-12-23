@@ -179,7 +179,7 @@ f94888d85c1	2026-10-11	core,test-framework	39	287	ported		Merges read compound f
 94557355c65	2026-10-12	core	260	0	todo		Fix up to 150x slowdown of byte vector distances once both signed and uint8 variants have run (#16807)
 d8d5f31ae76	2026-10-13	queries	250	0	ported		Remove VectorValueSource and MultiValueSource (#16814)
 2eb462541b1	2026-10-13	analysis/common,core	79	87	ported		Remove deprecated CharsRef UTF16-UTF8 Comparator (#16834)
-1169cd2007d	2026-10-14	core	19	17	todo		Upgrade DocIdSetBuilder to use FixedBitSet eagerly once exceeding the threshold (#16089)
+1169cd2007d	2026-10-14	core	19	17	ported		Upgrade DocIdSetBuilder to use FixedBitSet eagerly once exceeding the threshold (#16089)
 17c80dc1c32	2026-10-14	core	57	0	todo		Remove supportsConcurrency constructors (#16833)
 2a22e97184a	2026-10-14	core	7	0	ported		Add next minor version 10.7.0
 af9d10f5f1d	2026-10-14	core	10	0	ported		Add scalar quantization support for FLOAT16 vectors in the dedup KNN codec (#16710)

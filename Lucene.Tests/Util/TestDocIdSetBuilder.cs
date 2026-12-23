@@ -103,6 +103,24 @@ public class TestDocIdSetBuilder : LuceneTestCase
         AssertEquals(new BitDocIdSet(@ref), result);
     }
 
+    public virtual void TestExpectMoreUpgradesToBitSet()
+    {
+        int maxDoc = 1 << 14;
+        DocIdSetBuilder builder = new DocIdSetBuilder(maxDoc);
+        builder.Grow(1).Add(7);
+
+        builder.ExpectMore((maxDoc >>> 7) + 1L);
+        builder.Grow(1).Add(11);
+
+        DocIdSet result = builder.Build();
+        AssertTrue(result is BitDocIdSet);
+        DocIdSetIterator iterator = result.GetEnumerator();
+        AssertEquals(7, iterator.NextDoc());
+        AssertEquals(11, iterator.NextDoc());
+        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, iterator.NextDoc());
+        AssertEquals(2, iterator.Cost());
+    }
+
     public virtual void TestRandom()
     {
         int maxDoc = TEST_NIGHTLY ? TestUtil.NextInt(Random(), 1, 10000000) : TestUtil.NextInt(Random(), 1, 100000);

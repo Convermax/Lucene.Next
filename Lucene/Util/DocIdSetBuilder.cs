@@ -244,6 +244,24 @@ public sealed class DocIdSetBuilder
         return adder;
     }
 
+    /// <summary>
+    /// If the builder is still in buffer (sparse) mode and this hint indicates the total number of
+    /// docs will exceed the threshold above which a FixedBitSet is preferred, eagerly upgrade to
+    /// FixedBitSet.
+    /// </summary>
+    public void ExpectMore(long expectedDocs)
+    {
+        if (bitSet != null || expectedDocs <= 0)
+        {
+            return;
+        }
+
+        if ((long)totalAllocated + expectedDocs > threshold)
+        {
+            UpgradeToBitSet();
+        }
+    }
+
     private void EnsureBufferCapacity(int numDocs)
     {
         if (buffers.IsEmpty())

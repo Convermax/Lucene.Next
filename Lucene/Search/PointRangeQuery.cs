@@ -257,6 +257,13 @@ public abstract class PointRangeQuery : Query
                 return new BitSetIterator(result, cost[0]);
             }
 
+            if (cost != -1 && pclass.numDims == 1)
+            {
+                // A 1D range has at most two crossing leaves, so its estimate is accurate enough
+                // to choose the builder representation up front.
+                result.ExpectMore(cost);
+            }
+
             values.Intersect(visitor);
             return result.Build().GetEnumerator();
         }
@@ -280,12 +287,14 @@ public abstract class PointRangeQuery : Query
         private readonly int maxDoc;
         private readonly LeafReader reader;
         private readonly PointValues values;
+        private readonly PointRangeQuery pclass;
         public AnonymousConstantScoreScorerSupplier(float score, Lucene.Search.ScoreMode scoreMode, int maxDoc, LeafReader reader, PointValues values, PointRangeQuery pclass, AnonymousConstantScoreWeight aclass) : base(score, scoreMode, maxDoc)
         {
             this.aclass = aclass;
             this.scoreMode = scoreMode;
             this.reader = reader;
             this.values = values;
+            this.pclass = pclass;
             this.scoreMode = scoreMode;
             result = new DocIdSetBuilder(reader.MaxDoc(), values);
             visitor = aclass.GetIntersectVisitor(result);
