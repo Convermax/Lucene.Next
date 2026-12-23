@@ -672,6 +672,8 @@ public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
                         // truncate it
                         term.length = random.NextInt(term.length);
                     }
+
+                    tests.Add(term);
                 }
                 else if (code == 2)
                 {
