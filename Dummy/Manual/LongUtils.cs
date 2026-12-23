@@ -35,7 +35,7 @@ public class LongUtils
 
     public static long ReverseBytes(long v)
     {
-        return BitConverter.ToInt64(BitConverter.GetBytes(v).Reverse().ToArray());
+        return System.Buffers.Binary.BinaryPrimitives.ReverseEndianness(v);
     }
 
     public static long RotateLeft(long k1, int v)

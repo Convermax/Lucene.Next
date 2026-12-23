@@ -10,14 +10,7 @@ public class Integer
 
     public static int BitCount(int n)
     {
-        var count = 0;
-        while (n != 0)
-        {
-            count++;
-            n &= (n - 1); //walking through all the bits which are set to one
-        }
-
-        return count;
+        return BitOperations.PopCount(unchecked((uint)n));
     }
 
     public static int CompareUnsigned(int v1, int v2)
@@ -47,7 +40,7 @@ public class Integer
 
     public static int ReverseBytes(int v)
     {
-        return BitConverter.ToInt32(BitConverter.GetBytes(v).Reverse().ToArray());
+        return System.Buffers.Binary.BinaryPrimitives.ReverseEndianness(v);
     }
 
     public static int RotateLeft(int value, int count)
