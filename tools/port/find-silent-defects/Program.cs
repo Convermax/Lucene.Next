@@ -7,7 +7,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 // a decimal cast straight to a small integer type, Math.Round, a method that calls itself where Java calls super or the outer
 // instance, collections compared by reference, a type test that is never true, strings in the order of the culture, and JDK
 // stand-ins that ignore what they are asked.
-// usage: dotnet run --project tools/port/find-silent-defects -c Release -- <built C# checkout>
+// usage: dotnet run --project tools/port/find-silent-defects -c Release -- <built C# checkout> [project]...   the libraries by default
 string root = Path.GetFullPath(args[0]);
 string[] libraries = ["Lucene", "Lucene.Analysis", "Lucene.Codecs", "Lucene.Misc", "Lucene.Queries", "Lucene.QueryParser"];
 CSharpParseOptions parse = new(LanguageVersion.Preview);
@@ -20,7 +20,7 @@ foreach (string dll in Directory.GetDirectories(root).Select(p => Path.Combine(p
 
 int found = 0;
 Dictionary<string, List<string>> calls = [];
-foreach (string library in libraries.Append("Lucene.TestFramework"))
+foreach (string library in args.Length > 1 ? args[1..] : [.. libraries, "Lucene.TestFramework"])
 {
     SyntaxTree[] trees = Parse(library);
     var others = references.Where(x => !x.Key.Equals(library, StringComparison.OrdinalIgnoreCase)).Select(x => MetadataReference.CreateFromFile(x.Value));
