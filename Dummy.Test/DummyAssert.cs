@@ -155,6 +155,10 @@ public class DummyAssert
         else
             Assert.Equal(a, b);
     }
+    public static void AssertEquals(string message, ListUtils.Nothing a, System.Collections.IEnumerable b)
+    {
+        Assert.False(b is null || b.GetEnumerator().MoveNext(), message);
+    }
     public static void AssertEquals<T>(string message, ISet<T> a, ISet<T> b)
         where T : struct
     {

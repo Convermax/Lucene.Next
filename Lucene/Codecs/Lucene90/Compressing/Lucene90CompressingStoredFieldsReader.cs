@@ -53,13 +53,29 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
     // clustering similar documents together. NOTE: this cache must be small since it's fully scanned.
     private readonly long[] prefetchedBlockIDCache;
     private int prefetchedBlockIDCacheIndex;
-    private bool closed;
+    private volatile bool closed;
+    // what a merge needs to map the data file for itself
+    private readonly Lucene.Store.Directory directory;
+    private readonly string fieldsStreamFN;
+    private readonly Lucene.Store.IOContext context;
+    // the reader this one was cloned from, which owns the mapping merges read
+    private readonly Lucene90CompressingStoredFieldsReader original;
+    private IndexInput mergeFieldsStream;
+    // merge instances handed out and not yet finished
+    private int mergeInstances;
+    // set once this merge instance has released the mapping
+    private bool mergeFinished;
+
     // used by clone
-    private Lucene90CompressingStoredFieldsReader(Lucene90CompressingStoredFieldsReader reader, bool merging)
+    private Lucene90CompressingStoredFieldsReader(Lucene90CompressingStoredFieldsReader reader, bool merging, IndexInput fieldsStream)
     {
         this.version = reader.version;
         this.fieldInfos = reader.fieldInfos;
-        this.fieldsStream = reader.fieldsStream.Clone();
+        this.fieldsStream = fieldsStream;
+        this.directory = reader.directory;
+        this.fieldsStreamFN = reader.fieldsStreamFN;
+        this.context = reader.context;
+        this.original = reader.original;
         this.indexReader = reader.indexReader.Clone();
         this.maxPointer = reader.maxPointer;
         this.chunkSize = reader.chunkSize;
@@ -85,7 +101,11 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
         string segment = si.name;
         fieldInfos = fn;
         numDocs = si.MaxDoc();
-        string fieldsStreamFN = IndexFileNames.SegmentFileName(segment, segmentSuffix, FIELDS_EXTENSION);
+        this.directory = d;
+        this.context = context;
+        this.original = this;
+
+        this.fieldsStreamFN = IndexFileNames.SegmentFileName(segment, segmentSuffix, FIELDS_EXTENSION);
         Lucene.Store.ChecksumIndexInput metaIn = null;
         try
         {
@@ -175,8 +195,19 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
     {
         if (!closed)
         {
-            IOUtils.Dispose(indexReader, fieldsStream);
+            IOUtils.Dispose(indexReader, fieldsStream, MergeFieldsStreamToClose());
             closed = true;
+        }
+    }
+
+    /// <summary>
+    /// The mapping a merge opened, read under the lock that guards it, closed outside it.
+    /// </summary>
+    private IndexInput MergeFieldsStreamToClose()
+    {
+        lock (this)
+        {
+            return original == this && mergeFieldsStream != fieldsStream ? mergeFieldsStream : null;
         }
     }
 
@@ -686,13 +717,98 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
     public override StoredFieldsReader Clone()
     {
         EnsureOpen();
-        return new Lucene90CompressingStoredFieldsReader(this, false);
+        return new Lucene90CompressingStoredFieldsReader(this, false, fieldsStream.Clone());
     }
 
     public override StoredFieldsReader GetMergeInstance()
     {
         EnsureOpen();
-        return new Lucene90CompressingStoredFieldsReader(this, true);
+        IndexInput stream = original.MergeFieldsStream();
+        bool success = false;
+        try
+        {
+            StoredFieldsReader mergeInstance = new Lucene90CompressingStoredFieldsReader(this, true, stream.Clone());
+            success = true;
+            return mergeInstance;
+        }
+        finally
+        {
+            if (success == false)
+            {
+                original.ReleaseMergeFieldsStream();
+            }
+        }
+    }
+
+    /// <summary>
+    /// The data file as a merge reads it, front to back. Advice applies to a whole mapping, so a merge
+    /// maps the file again. Mapped on the first merge, released by {@link #finishMerge()}.
+    /// </summary>
+    private IndexInput MergeFieldsStream()
+    {
+        lock (this)
+        {
+            if (!(original == this))
+                throw new InvalidOperationException("original==this");
+            EnsureOpen();
+            if (mergeFieldsStream == null)
+            {
+                if (context.DoContext() == Lucene.Store.IOContext.Context.MERGE)
+                {
+                    // opened by a merge to begin with, so it already advises sequential reads
+                    mergeFieldsStream = fieldsStream;
+                }
+                else
+                {
+                    try
+                    {
+                        mergeFieldsStream = directory.OpenInput(fieldsStreamFN, Lucene.Store.IOContext.Merge().WithHints(FileTypeHint.DATA, DataAccessHint.SEQUENTIAL, NoReuseHint.INSTANCE));
+                    }
+                    catch (FileNotFoundException _)
+                    {
+                        // an open reader outlives its files, so fall back to the mapping it already holds
+                        mergeFieldsStream = fieldsStream;
+                    }
+                }
+            }
+
+            mergeInstances++;
+            return mergeFieldsStream;
+        }
+    }
+
+    /// <summary>
+    /// Releases the mapping once no other merge instance holds it. A later merge maps it again.
+    /// </summary>
+    public override void FinishMerge()
+    {
+        if (merging == false || mergeFinished)
+        {
+            return;
+        }
+
+        mergeFinished = true;
+        original.ReleaseMergeFieldsStream();
+    }
+
+    private void ReleaseMergeFieldsStream()
+    {
+        lock (this)
+        {
+            if (!(original == this))
+                throw new InvalidOperationException("original==this");
+            if (closed || mergeInstances == 0 || --mergeInstances > 0)
+            {
+                return;
+            }
+
+            if (mergeFieldsStream != null && mergeFieldsStream != fieldsStream)
+            {
+                mergeFieldsStream.Dispose();
+            }
+
+            mergeFieldsStream = null;
+        }
     }
 
     internal int GetVersion()

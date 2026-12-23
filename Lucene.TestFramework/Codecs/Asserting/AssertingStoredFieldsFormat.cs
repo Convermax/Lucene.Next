@@ -101,6 +101,11 @@ public class AssertingStoredFieldsFormat : StoredFieldsFormat
             return new AssertingStoredFieldsReader(@in.GetMergeInstance(), maxDoc, true);
         }
 
+        public override void FinishMerge()
+        {
+            @in.FinishMerge();
+        }
+
         public override string ToString()
         {
             return GetType().GetSimpleName() + "(" + @in.ToString() + ")";

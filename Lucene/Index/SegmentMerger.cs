@@ -361,5 +361,13 @@ internal sealed class SegmentMerger
                 reader.FinishMerge();
             }
         }
+
+        foreach (StoredFieldsReader reader in mergeState.storedFieldsReaders)
+        {
+            if (reader != null)
+            {
+                reader.FinishMerge();
+            }
+        }
     }
 }

@@ -50,6 +50,16 @@ public abstract class StoredFieldsReader : StoredFields, ICloneable, IDisposable
         return this;
     }
 
+    /// <summary>
+    /// Optional: release what {@link #getMergeInstance()} set up, once the merge is over. Whatever is
+    /// not released here is released by {@link #close()}.
+    ///
+    /// <p>The default implementation is empty
+    /// </summary>
+    public virtual void FinishMerge()
+    {
+    }
+
     public abstract void Dispose();
     object System.ICloneable.Clone()
     {
