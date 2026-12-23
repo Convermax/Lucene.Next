@@ -379,7 +379,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
         long vectorIndexOffset = vectorIndex.GetFilePointer();
         OnHeapHnswGraph graph = null;
         int[][] vectorIndexNodeOffsets = null;
-        HnswGraphMerger merger = CreateGraphMerger(fieldInfo, scorerSupplier, mergeState.intraMergeTaskExecutor == null ? null : new TaskExecutor(mergeState.intraMergeTaskExecutor), numMergeWorkers);
+        HnswGraphMerger merger = CreateGraphMerger(fieldInfo, scorerSupplier, mergeState.intraMergeTaskExecutor == null ? null : new TaskExecutor(mergeState.intraMergeTaskExecutor), numMergeWorkers, mergeState.CheckAborted);
         for (int i = 0; i < mergeState.liveDocs.Length; i++)
         {
             if (HasVectorValues(mergeState.fieldInfos[i], fieldInfo.name))
@@ -545,19 +545,19 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
         }
     }
 
-    private HnswGraphMerger CreateGraphMerger(FieldInfo fieldInfo, RandomVectorScorerSupplier scorerSupplier, TaskExecutor parallelMergeTaskExecutor, int numParallelMergeWorkers)
+    private HnswGraphMerger CreateGraphMerger(FieldInfo fieldInfo, RandomVectorScorerSupplier scorerSupplier, TaskExecutor parallelMergeTaskExecutor, int numParallelMergeWorkers, IORunnable abortCheck)
     {
         if (mergeExec != null)
         {
-            return new ConcurrentHnswMerger(fieldInfo, scorerSupplier, M, beamWidth, mergeExec, numMergeWorkers);
+            return new ConcurrentHnswMerger(fieldInfo, scorerSupplier, M, beamWidth, mergeExec, numMergeWorkers, abortCheck);
         }
 
         if (parallelMergeTaskExecutor != null && numParallelMergeWorkers > 1)
         {
-            return new ConcurrentHnswMerger(fieldInfo, scorerSupplier, M, beamWidth, parallelMergeTaskExecutor, numParallelMergeWorkers);
+            return new ConcurrentHnswMerger(fieldInfo, scorerSupplier, M, beamWidth, parallelMergeTaskExecutor, numParallelMergeWorkers, abortCheck);
         }
 
-        return new IncrementalHnswGraphMerger(fieldInfo, scorerSupplier, M, beamWidth);
+        return new IncrementalHnswGraphMerger(fieldInfo, scorerSupplier, M, beamWidth, abortCheck);
     }
 
     public override void Dispose()

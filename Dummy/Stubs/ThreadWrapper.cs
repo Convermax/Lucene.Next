@@ -131,9 +131,10 @@ public class ThreadWrapper:IComparable<Thread>, IDisposable
         if (this.catched is not null)
             throw new Exception(catched.Message, catched);
     }
-    public void Join(int v)
+    /// <summary>As in Java, a time of zero waits for ever.</summary>
+    public void Join(long millis)
     {
-        thread.Join(v);
+        thread.Join(millis == 0 ? System.Threading.Timeout.InfiniteTimeSpan : TimeSpan.FromMilliseconds(millis));
         if (this.catched is not null)
             throw new Exception(catched.Message, catched);
     }

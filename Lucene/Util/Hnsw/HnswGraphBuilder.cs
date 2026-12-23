@@ -66,6 +66,7 @@ public class HnswGraphBuilder : HnswBuilder
     protected internal readonly OnHeapHnswGraph hnsw;
     protected readonly HnswLock hnswLock;
     protected InfoStream infoStream = InfoStream.GetDefault();
+    private IORunnable abortCheck;
     protected bool frozen;
     /// <summary>
     /// Merge-level start time in nanoseconds. When set, the periodic progress prints (every 10K
@@ -182,6 +183,17 @@ public class HnswGraphBuilder : HnswBuilder
         this.infoStream = infoStream;
     }
 
+    public virtual void SetAbortCheck(IORunnable abortCheck)
+    {
+        Objects.RequireNonNull(abortCheck);
+        if (this.abortCheck != null)
+        {
+            throw new InvalidOperationException("abort check was already set");
+        }
+
+        this.abortCheck = abortCheck;
+    }
+
     public virtual OnHeapHnswGraph GetCompletedGraph()
     {
         if (!frozen)
@@ -258,6 +270,11 @@ public class HnswGraphBuilder : HnswBuilder
         if (frozen)
         {
             throw new InvalidOperationException("Graph builder is already frozen");
+        }
+
+        if (abortCheck != null)
+        {
+            abortCheck();
         }
 
         int nodeLevel = GetRandomGraphLevel(ml, random);

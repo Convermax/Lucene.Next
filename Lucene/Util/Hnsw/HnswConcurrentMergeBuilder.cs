@@ -107,6 +107,14 @@ public class HnswConcurrentMergeBuilder : HnswBuilder
         }
     }
 
+    public virtual void SetAbortCheck(IORunnable abortCheck)
+    {
+        foreach (HnswBuilder worker in workers)
+        {
+            worker.SetAbortCheck(abortCheck);
+        }
+    }
+
     public virtual OnHeapHnswGraph GetCompletedGraph()
     {
         if (frozen == false)

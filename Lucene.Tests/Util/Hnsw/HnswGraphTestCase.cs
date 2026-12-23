@@ -758,6 +758,19 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => HnswGraphBuilder.Create(scorerSupplier, 10, 0, 0)));
     }
 
+    public virtual void TestAbortCheckSetAtMostOnce()
+    {
+        RandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(VectorValues(1, 1));
+        HnswGraphBuilder builder = HnswGraphBuilder.Create(scorerSupplier, 10, 10, 0);
+        ExpectThrows<NullReferenceException>(typeof(NullReferenceException), () => builder.SetAbortCheck(null));
+        builder.SetAbortCheck(() =>
+        {
+        });
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => builder.SetAbortCheck(() =>
+        {
+        }));
+    }
+
     // TODO: incredibly slow
     [Nightly]
     public virtual void TestRamUsageEstimate()

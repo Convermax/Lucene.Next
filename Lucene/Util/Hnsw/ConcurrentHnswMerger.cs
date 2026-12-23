@@ -34,7 +34,15 @@ public class ConcurrentHnswMerger : IncrementalHnswGraphMerger
     /// <summary>
     /// </summary>
     /// <param name = "fieldInfo">FieldInfo for the field being merged</param>
-    public ConcurrentHnswMerger(FieldInfo fieldInfo, RandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, TaskExecutor taskExecutor, int numWorker) : base(fieldInfo, scorerSupplier, M, beamWidth)
+    public ConcurrentHnswMerger(FieldInfo fieldInfo, RandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, TaskExecutor taskExecutor, int numWorker) : this(fieldInfo, scorerSupplier, M, beamWidth, taskExecutor, numWorker, null)
+    {
+    }
+
+    /// <param name = "fieldInfo">FieldInfo for the field being merged</param>
+    /// <param name = "abortCheck">optional check invoked before every node insertion during graph construction;
+    /// may throw {@link org.apache.lucene.index.MergePolicy.MergeAbortedException} to abort the
+    /// build when the surrounding merge has been aborted, or null</param>
+    public ConcurrentHnswMerger(FieldInfo fieldInfo, RandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, TaskExecutor taskExecutor, int numWorker, IORunnable abortCheck) : base(fieldInfo, scorerSupplier, M, beamWidth, abortCheck)
     {
         this.taskExecutor = taskExecutor;
         this.numWorker = numWorker;

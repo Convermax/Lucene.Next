@@ -33,6 +33,8 @@ public class IncrementalHnswGraphMerger : HnswGraphMerger
     protected readonly RandomVectorScorerSupplier scorerSupplier;
     protected readonly int M;
     protected readonly int beamWidth;
+    protected readonly IORunnable abortCheck;
+
     protected IList<GraphReader> graphReaders = new List<GraphReader>();
     protected GraphReader largestGraphReader;
     private int numReaders = 0;
@@ -55,12 +57,21 @@ public class IncrementalHnswGraphMerger : HnswGraphMerger
     /// <summary>
     /// </summary>
     /// <param name = "fieldInfo">FieldInfo for the field being merged</param>
-    public IncrementalHnswGraphMerger(FieldInfo fieldInfo, RandomVectorScorerSupplier scorerSupplier, int M, int beamWidth)
+    public IncrementalHnswGraphMerger(FieldInfo fieldInfo, RandomVectorScorerSupplier scorerSupplier, int M, int beamWidth) : this(fieldInfo, scorerSupplier, M, beamWidth, null)
+    {
+    }
+
+    /// <param name = "fieldInfo">FieldInfo for the field being merged</param>
+    /// <param name = "abortCheck">optional check invoked before every node insertion during graph construction;
+    /// may throw {@link org.apache.lucene.index.MergePolicy.MergeAbortedException} to abort the
+    /// build when the surrounding merge has been aborted, or null</param>
+    public IncrementalHnswGraphMerger(FieldInfo fieldInfo, RandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, IORunnable abortCheck)
     {
         this.fieldInfo = fieldInfo;
         this.scorerSupplier = scorerSupplier;
         this.M = M;
         this.beamWidth = beamWidth;
+        this.abortCheck = abortCheck;
     }
 
     /// <summary>
@@ -200,6 +211,11 @@ public class IncrementalHnswGraphMerger : HnswGraphMerger
     {
         HnswBuilder builder = CreateBuilder(mergedVectorValues, maxOrd);
         builder.SetInfoStream(infoStream);
+        if (abortCheck != null)
+        {
+            builder.SetAbortCheck(abortCheck);
+        }
+
         return builder.Build(maxOrd);
     }
 
