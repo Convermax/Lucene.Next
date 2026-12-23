@@ -50,12 +50,12 @@ public sealed class Lucene90DocValuesFormat : DocValuesFormat
 
     public override DocValuesConsumer FieldsConsumer(SegmentWriteState state)
     {
-        return new Lucene90DocValuesConsumer(state, skipIndexIntervalSize, DATA_CODEC, DATA_EXTENSION, META_CODEC, META_EXTENSION, SKIP_INDEX_CODEC, SKIP_INDEX_EXTENSION);
+        return new Lucene90DocValuesConsumer(state, skipIndexIntervalSize, DATA_CODEC, DATA_EXTENSION, META_CODEC, META_EXTENSION, SKIP_INDEX_CODEC, SKIP_INDEX_EXTENSION, DISI_CODEC, DISI_EXTENSION);
     }
 
     public override DocValuesProducer FieldsProducer(SegmentReadState state)
     {
-        return new Lucene90DocValuesProducer(state, DATA_CODEC, DATA_EXTENSION, META_CODEC, META_EXTENSION, SKIP_INDEX_CODEC, SKIP_INDEX_EXTENSION);
+        return new Lucene90DocValuesProducer(state, DATA_CODEC, DATA_EXTENSION, META_CODEC, META_EXTENSION, SKIP_INDEX_CODEC, SKIP_INDEX_EXTENSION, DISI_CODEC, DISI_EXTENSION);
     }
 
     internal static readonly string DATA_CODEC = "Lucene90DocValuesData";
@@ -64,10 +64,14 @@ public sealed class Lucene90DocValuesFormat : DocValuesFormat
     internal static readonly string META_EXTENSION = "dvm";
     internal static readonly string SKIP_INDEX_CODEC = "Lucene90DocValuesSkipIndex";
     internal static readonly string SKIP_INDEX_EXTENSION = "dvs";
+    internal static readonly string DISI_CODEC = "Lucene90DocValuesDISI";
+    internal static readonly string DISI_EXTENSION = "dvp";
     internal static readonly int VERSION_START = 0;
     internal static readonly int VERSION_SKIPPER_SEPARATE_FILE = 1;
     internal static readonly int VERSION_SKIPPER_MAX_VALUE_COUNT = 2;
-    internal static readonly int VERSION_CURRENT = VERSION_SKIPPER_MAX_VALUE_COUNT;
+    // Moves the sparse-field IndexedDISI from .dvd into a dedicated .dvp file.
+    internal static readonly int VERSION_DISI_SEPARATE_FILE = 3;
+    internal static readonly int VERSION_CURRENT = VERSION_DISI_SEPARATE_FILE;
     // indicates docvalues type
     internal static readonly byte NUMERIC = 0;
     internal static readonly byte BINARY = 1;

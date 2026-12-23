@@ -391,6 +391,73 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         dir.Dispose();
     }
 
+    public virtual void TestSparseDISIStoredInSeparateFile()
+    {
+        // A .dvp always gets a header + footer, so just checking it exists proves nothing. Instead
+        // compare a sparse field against a dense-only baseline: only the sparse one should write an
+        // IndexedDISI, so its .dvp must be bigger.
+        int numDocs = 512;
+
+        // Dense baseline: no IndexedDISI, so .dvp is just header + footer.
+        long denseDvpBytes;
+        using (Lucene.Store.Directory dir = NewDirectory())
+        {
+            Lucene.Index.IndexWriterConfig conf = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(new SerialMergeScheduler()).SetUseCompoundFile(false); // keep .dvp visible in the listing
+            using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf))
+            {
+                for (int i = 0; i < numDocs; i++)
+                {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    doc.Add(new NumericDocValuesField("dv", i)); // every doc -> dense
+                    writer.AddDocument(doc);
+                }
+
+                writer.ForceMerge(1);
+            }
+
+            denseDvpBytes = TotalBytes(dir, Lucene90DocValuesFormat.DISI_EXTENSION);
+            AssertTrue("a segment with doc values should always have a .dvp", denseDvpBytes > 0);
+        }
+
+        // Sparse field: only some docs have a value, so we expect an IndexedDISI in .dvp.
+        using (Lucene.Store.Directory dir = NewDirectory())
+        {
+            Lucene.Index.IndexWriterConfig conf = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(new SerialMergeScheduler()).SetUseCompoundFile(false);
+            using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf))
+            {
+                for (int i = 0; i < numDocs; i++)
+                {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    if (i % 2 == 0)
+                    { // only even docs -> sparse
+                        doc.Add(new NumericDocValuesField("dv", i));
+                    }
+
+                    writer.AddDocument(doc);
+                }
+
+                writer.ForceMerge(1);
+            }
+
+            long sparseDvpBytes = TotalBytes(dir, Lucene90DocValuesFormat.DISI_EXTENSION);
+            AssertTrue("sparse IndexedDISI should live in .dvp (sparse=" + sparseDvpBytes + "B, dense=" + denseDvpBytes + "B)", sparseDvpBytes > denseDvpBytes);
+        }
+    }
+
+    private static long TotalBytes(Lucene.Store.Directory dir, string extension)
+    {
+        long total = 0;
+        foreach (string file in dir.ListAll())
+        {
+            if (file.EndsWith("." + extension))
+            {
+                total += dir.FileLength(file);
+            }
+        }
+
+        return total;
+    }
+
     private void DoTestSparseDocValuesVsStoredFields()
     {
         long[] values = new long[TestUtil.NextInt(Random(), 1, 500)];

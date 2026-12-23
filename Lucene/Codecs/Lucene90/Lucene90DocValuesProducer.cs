@@ -42,13 +42,16 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
     private readonly IntObjectHashMap<DocValuesSkipperEntry> skippers;
     private readonly IndexInput data;
     private readonly IndexInput skipIndexData;
+    // Sparse-field presence (IndexedDISI) file. Null for pre-VERSION_DISI_SEPARATE_FILE segments,
+    // which still keep the IndexedDISI in .dvd.
+    private readonly IndexInput disiData;
     private readonly int maxDoc;
     private int version = -1;
     private readonly bool merging;
     /// <summary>
     /// expert: instantiates a new reader
     /// </summary>
-    internal Lucene90DocValuesProducer(SegmentReadState state, string dataCodec, string dataExtension, string metaCodec, string metaExtension, string skipIndexCodec, string skipIndexExtension)
+    internal Lucene90DocValuesProducer(SegmentReadState state, string dataCodec, string dataExtension, string metaCodec, string metaExtension, string skipIndexCodec, string skipIndexExtension, string disiCodec, string disiExtension)
     {
         string metaName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, metaExtension);
         this.maxDoc = state.segmentInfo.MaxDoc();
@@ -132,10 +135,38 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         {
             this.skipIndexData = null;
         }
+
+        if (version >= Lucene90DocValuesFormat.VERSION_DISI_SEPARATE_FILE)
+        {
+            IndexInput disiIn = null;
+            try
+            {
+                string disiName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, disiExtension);
+                disiIn = state.directory.OpenInput(disiName, state.context.WithHints(FileTypeHint.INDEX));
+                int disiVersion = CodecUtil.CheckIndexHeader(disiIn, disiCodec, Lucene90DocValuesFormat.VERSION_DISI_SEPARATE_FILE, Lucene90DocValuesFormat.VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
+                if (version != disiVersion)
+                {
+                    throw new Lucene.Index.CorruptIndexException("Format versions mismatch: meta=" + version + ", disi=" + disiVersion, disiIn);
+                }
+
+                CodecUtil.RetrieveChecksum(disiIn);
+            }
+            catch (Exception t)
+            {
+                IOUtils.CloseWhileSuppressingExceptions(t, data, skipIndexData, disiIn);
+                throw;
+            }
+
+            this.disiData = disiIn;
+        }
+        else
+        {
+            this.disiData = null;
+        }
     }
 
     // Used for cloning
-    private Lucene90DocValuesProducer(IntObjectHashMap<NumericEntry> numerics, IntObjectHashMap<BinaryEntry> binaries, IntObjectHashMap<SortedEntry> sorted, IntObjectHashMap<SortedSetEntry> sortedSets, IntObjectHashMap<SortedNumericEntry> sortedNumerics, IntObjectHashMap<DocValuesSkipperEntry> skippers, IndexInput data, IndexInput skipIndexData, int maxDoc, int version, bool merging)
+    private Lucene90DocValuesProducer(IntObjectHashMap<NumericEntry> numerics, IntObjectHashMap<BinaryEntry> binaries, IntObjectHashMap<SortedEntry> sorted, IntObjectHashMap<SortedSetEntry> sortedSets, IntObjectHashMap<SortedNumericEntry> sortedNumerics, IntObjectHashMap<DocValuesSkipperEntry> skippers, IndexInput data, IndexInput skipIndexData, IndexInput disiData, int maxDoc, int version, bool merging)
     {
         this.numerics = numerics;
         this.binaries = binaries;
@@ -145,6 +176,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         this.skippers = skippers;
         this.data = data.Clone();
         this.skipIndexData = skipIndexData != null ? skipIndexData.Clone() : null;
+        this.disiData = disiData != null ? disiData.Clone() : null;
         this.maxDoc = maxDoc;
         this.version = version;
         this.merging = merging;
@@ -152,7 +184,20 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
     public override DocValuesProducer GetMergeInstance()
     {
-        return new Lucene90DocValuesProducer(numerics, binaries, sorted, sortedSets, sortedNumerics, skippers, data, skipIndexData, maxDoc, version, true);
+        return new Lucene90DocValuesProducer(numerics, binaries, sorted, sortedSets, sortedNumerics, skippers, data, skipIndexData, disiData, maxDoc, version, true);
+    }
+
+    /// <summary>
+    /// Builds a sparse field's {@link IndexedDISI}.
+    ///
+    /// <p>Since {@link Lucene90DocValuesFormat#VERSION_DISI_SEPARATE_FILE} the bytes live in the
+    /// {@code .dvp} file; for older segments they are inline in {@code .dvd}. The offset, length and
+    /// shape are read from the metadata in both cases.
+    /// </summary>
+    private IndexedDISI NewIndexedDISI(long docsWithFieldOffset, long docsWithFieldLength, short jumpTableEntryCount, byte denseRankPower, long numValues)
+    {
+        IndexInput @in = disiData != null ? disiData : data;
+        return new IndexedDISI(@in, docsWithFieldOffset, docsWithFieldLength, jumpTableEntryCount, denseRankPower, numValues);
     }
 
     private void InferMaxValueCounts(FieldInfos fieldInfos)
@@ -430,7 +475,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
     public override void Dispose()
     {
-        IOUtils.Dispose(data, skipIndexData);
+        IOUtils.Dispose(data, skipIndexData, disiData);
     }
 
     private record DocValuesSkipperEntry(long offset, long length, long minValue, long maxValue, int docCount, int maxDocId, int maxValueCount)
@@ -873,7 +918,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         else
         {
             // sparse
-            IndexedDISI disi = new IndexedDISI(data, entry.docsWithFieldOffset, entry.docsWithFieldLength, entry.jumpTableEntryCount, entry.denseRankPower, entry.numValues);
+            IndexedDISI disi = NewIndexedDISI(entry.docsWithFieldOffset, entry.docsWithFieldLength, entry.jumpTableEntryCount, entry.denseRankPower, entry.numValues);
             if (entry.bitsPerValue == 0)
             {
                 return new AnonymousSparseNumericDocValues(disi, entry);
@@ -1473,7 +1518,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         else
         {
             // sparse
-            IndexedDISI disi = new IndexedDISI(data, entry.docsWithFieldOffset, entry.docsWithFieldLength, entry.jumpTableEntryCount, entry.denseRankPower, entry.numDocsWithField);
+            IndexedDISI disi = NewIndexedDISI(entry.docsWithFieldOffset, entry.docsWithFieldLength, entry.jumpTableEntryCount, entry.denseRankPower, entry.numDocsWithField);
             if (entry.minLength == entry.maxLength)
             {
                 // fixed length
@@ -1693,7 +1738,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             else if (ordsEntry.docsWithFieldOffset >= 0)
             {
                 // sparse but non-empty
-                IndexedDISI disi = new IndexedDISI(data, ordsEntry.docsWithFieldOffset, ordsEntry.docsWithFieldLength, ordsEntry.jumpTableEntryCount, ordsEntry.denseRankPower, ordsEntry.numValues);
+                IndexedDISI disi = NewIndexedDISI(ordsEntry.docsWithFieldOffset, ordsEntry.docsWithFieldLength, ordsEntry.jumpTableEntryCount, ordsEntry.denseRankPower, ordsEntry.numValues);
                 return new AnonymousBaseSortedDocValues1(entry, values, disi, this);
             }
         }
@@ -2301,7 +2346,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         else
         {
             // sparse
-            IndexedDISI disi = new IndexedDISI(data, entry.docsWithFieldOffset, entry.docsWithFieldLength, entry.jumpTableEntryCount, entry.denseRankPower, entry.numDocsWithField);
+            IndexedDISI disi = NewIndexedDISI(entry.docsWithFieldOffset, entry.docsWithFieldLength, entry.jumpTableEntryCount, entry.denseRankPower, entry.numDocsWithField);
             return new AnonymousSortedNumericDocValues1(this, disi, values, entry, hasGcdEncoding, addresses);
         }
     }
@@ -2664,7 +2709,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             else if (ordsEntry.docsWithFieldOffset >= 0)
             {
                 // sparse but non-empty
-                IndexedDISI disi = new IndexedDISI(data, ordsEntry.docsWithFieldOffset, ordsEntry.docsWithFieldLength, ordsEntry.jumpTableEntryCount, ordsEntry.denseRankPower, ordsEntry.numValues);
+                IndexedDISI disi = NewIndexedDISI(ordsEntry.docsWithFieldOffset, ordsEntry.docsWithFieldLength, ordsEntry.jumpTableEntryCount, ordsEntry.denseRankPower, ordsEntry.numValues);
                 return new AnonymousBaseSortedSetDocValues1(entry, data, values, disi, addresses, this);
             }
         }
@@ -2906,6 +2951,11 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         if (skipIndexData != null)
         {
             CodecUtil.ChecksumEntireFile(skipIndexData, merge);
+        }
+
+        if (disiData != null)
+        {
+            CodecUtil.ChecksumEntireFile(disiData, merge);
         }
     }
 

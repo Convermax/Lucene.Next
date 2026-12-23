@@ -31,14 +31,14 @@ using Xunit.Abstractions;
 namespace Lucene.Codecs.Lucene90;
 internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
 {
-    internal Lucene.Store.IndexOutput data, meta, skipIndex;
+    internal Lucene.Store.IndexOutput data, meta, skipIndex, disiData;
     internal readonly int maxDoc;
     private byte[] termsDictBuffer;
     private readonly int skipIndexIntervalSize;
     /// <summary>
     /// expert: Creates a new writer
     /// </summary>
-    public Lucene90DocValuesConsumer(SegmentWriteState state, int skipIndexIntervalSize, string dataCodec, string dataExtension, string metaCodec, string metaExtension, string skipIndexCodec, string skipIndexExtension)
+    public Lucene90DocValuesConsumer(SegmentWriteState state, int skipIndexIntervalSize, string dataCodec, string dataExtension, string metaCodec, string metaExtension, string skipIndexCodec, string skipIndexExtension, string disiCodec, string disiExtension)
     {
         this.termsDictBuffer = new byte[1 << 14];
         try
@@ -52,6 +52,9 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
             string skipIndexName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, skipIndexExtension);
             skipIndex = state.directory.CreateOutput(skipIndexName, state.context);
             CodecUtil.WriteIndexHeader(skipIndex, skipIndexCodec, Lucene90DocValuesFormat.VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
+            string disiName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, disiExtension);
+            disiData = state.directory.CreateOutput(disiName, state.context);
+            CodecUtil.WriteIndexHeader(disiData, disiCodec, Lucene90DocValuesFormat.VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
             maxDoc = state.segmentInfo.MaxDoc();
             this.skipIndexIntervalSize = skipIndexIntervalSize;
         }
@@ -87,19 +90,38 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
                     // write checksum
                     CodecUtil.WriteFooter(skipIndex);
                 }
+
+                if (disiData != null)
+                {
+                    CodecUtil.WriteFooter(disiData); // write checksum
+                }
             }
             catch (Exception t)
             {
-                IOUtils.CloseWhileSuppressingExceptions(t, data, meta, skipIndex);
+                IOUtils.CloseWhileSuppressingExceptions(t, data, meta, skipIndex, disiData);
                 throw;
             }
 
-            IOUtils.Dispose(data, meta, skipIndex);
+            IOUtils.Dispose(data, meta, skipIndex, disiData);
         }
         finally
         {
-            meta = data = skipIndex = null;
+            meta = data = skipIndex = disiData = null;
         }
+    }
+
+    /// <summary>
+    /// Writes a sparse field's {@link IndexedDISI} to the {@code .dvp} file and records its offset,
+    /// length and shape in the metadata.
+    /// </summary>
+    private void WriteDISI(DocIdSetIterator values)
+    {
+        long offset = disiData.GetFilePointer();
+        meta.WriteLong(offset); // docsWithFieldOffset (into .dvp)
+        short jumpTableEntryCount = IndexedDISI.WriteBitSet(values, disiData, IndexedDISI.DEFAULT_DENSE_RANK_POWER);
+        meta.WriteLong(disiData.GetFilePointer() - offset); // docsWithFieldLength (region in .dvp)
+        meta.WriteShort(jumpTableEntryCount);
+        meta.WriteByte(IndexedDISI.DEFAULT_DENSE_RANK_POWER);
     }
 
     public override void AddNumericField(FieldInfo field, DocValuesProducer valuesProducer)
@@ -484,15 +506,8 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         else
         {
             // meta[data.offset, data.length]: IndexedDISI structure for documents with values
-            long offset = data.GetFilePointer();
-            // docsWithFieldOffset
-            meta.WriteLong(offset);
             values = valuesProducer.GetSortedNumeric(field);
-            short jumpTableEntryCount = IndexedDISI.WriteBitSet(values, data, IndexedDISI.DEFAULT_DENSE_RANK_POWER);
-            // docsWithFieldLength
-            meta.WriteLong(data.GetFilePointer() - offset);
-            meta.WriteShort(jumpTableEntryCount);
-            meta.WriteByte(IndexedDISI.DEFAULT_DENSE_RANK_POWER);
+            WriteDISI(values);
         }
 
         meta.WriteLong(numValues);
@@ -733,15 +748,8 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         }
         else
         {
-            long offset = data.GetFilePointer();
-            // docsWithFieldOffset
-            meta.WriteLong(offset);
             values = valuesProducer.GetBinary(field);
-            short jumpTableEntryCount = IndexedDISI.WriteBitSet(values, data, IndexedDISI.DEFAULT_DENSE_RANK_POWER);
-            // docsWithFieldLength
-            meta.WriteLong(data.GetFilePointer() - offset);
-            meta.WriteShort(jumpTableEntryCount);
-            meta.WriteByte(IndexedDISI.DEFAULT_DENSE_RANK_POWER);
+            WriteDISI(values);
         }
 
         meta.WriteInt(numDocsWithField);
