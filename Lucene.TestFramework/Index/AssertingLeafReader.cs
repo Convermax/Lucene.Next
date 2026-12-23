@@ -2196,6 +2196,14 @@ public class AssertingLeafReader : FilterLeafReader
             AssertThread("Bits", creationThread);
             return @in.Length();
         }
+
+        public virtual void ApplyMask(FixedBitSet bitSet, int offset)
+        {
+            AssertThread("Bits", creationThread);
+            if (!(offset >= 0))
+                throw new InvalidOperationException("offset>=0");
+            @in.ApplyMask(bitSet, offset);
+        }
     }
 
     public override Bits GetLiveDocs()

@@ -1014,11 +1014,20 @@ public sealed class FixedBitSet : Lucene.Util.BitSet, Bits
             int length = bits.Length();
             FixedBitSet bitSet = new FixedBitSet(length);
             bitSet.Set(0, length);
-            for (int i = 0; i < length; ++i)
+            if (bits is LiveDocs)
             {
-                if (bits[i] == false)
+                bits.ApplyMask(bitSet, 0);
+            }
+            else
+            {
+                // The default Bits#applyMask calls nextSetBit per set bit, which is several times slower
+                // than this loop on a fully set bit set.
+                for (int i = 0; i < length; ++i)
                 {
-                    bitSet.Clear(i);
+                    if (bits[i] == false)
+                    {
+                        bitSet.Clear(i);
+                    }
                 }
             }
 
