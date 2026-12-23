@@ -74,8 +74,6 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
         IOUtils.Dispose(READER, DIR);
         READER = null;
         DIR = null;
-        RestoreCPUCoreCount();
-        ShutdownExecutorService();
     }
 
     /// <summary>

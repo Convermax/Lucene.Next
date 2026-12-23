@@ -232,7 +232,9 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
             // This is the chain of before-after callbacks that must be called in the right order for
             // compatibility
             // with junit4 implementation.
-            this.beforeAfters = new OrderedBeforeAfterCallbacks(new List<BeforeAfterCallback> { perThreadRandom, installFrameworkInfraSupport, classEnvRule, fieldToType, installEnvInfo, tempFileSupplier });
+            IList<BeforeAfterCallback> callbacks = new List<BeforeAfterCallback> { perThreadRandom, installFrameworkInfraSupport, classEnvRule, fieldToType, installEnvInfo, tempFileSupplier };
+            callbacks.AddAll(LuceneTestCaseParent.SuiteCallbacks());
+            this.beforeAfters = new OrderedBeforeAfterCallbacks(callbacks);
             beforeAfters.Before();
         }
 
@@ -462,7 +464,9 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
         private OrderedBeforeAfterCallbacks callbacks;
         public virtual void BeforeEach(ExtensionContext context)
         {
-            this.callbacks = new OrderedBeforeAfterCallbacks(new List<BeforeAfterCallback> { new TestRuleSetupAndRestoreInstanceEnv() });
+            IList<BeforeAfterCallback> testCallbacks = new List<BeforeAfterCallback> { new TestRuleSetupAndRestoreInstanceEnv() };
+            testCallbacks.AddAll(LuceneTestCaseParent.TestCallbacks());
+            this.callbacks = new OrderedBeforeAfterCallbacks(testCallbacks);
             callbacks.Before();
         }
 

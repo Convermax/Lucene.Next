@@ -134,6 +134,7 @@ internal sealed class LuceneXunitTestClassRunner : XunitTestClassRunner
     private IDisposable? classScope;
     private SetupAndRestoreStaticEnv? classEnv;
     private TemporaryFilesSupplier? tempFiles;
+    private LuceneTestCaseJupiter.OrderedBeforeAfterCallbacks? suiteCallbacks;
     private bool classEnvStarted;
     private bool tempFilesInitialized;
     private string? classSkipReason;
@@ -186,6 +187,8 @@ internal sealed class LuceneXunitTestClassRunner : XunitTestClassRunner
                 classEnv.Before();
                 tempFilesInitialized = true;
                 tempFiles.Before();
+                suiteCallbacks = new LuceneTestCaseJupiter.OrderedBeforeAfterCallbacks(LuceneTestCaseParent.SuiteCallbacks());
+                suiteCallbacks.Before();
                 foreach (MethodInfo method in GetLifecycleMethods(testClass, typeof(BeforeClass), baseFirst: true))
                 {
                     try
@@ -228,13 +231,20 @@ internal sealed class LuceneXunitTestClassRunner : XunitTestClassRunner
     protected override async ValueTask<RunSummary> RunTestMethod(XunitTestClassRunnerContext ctxt, IXunitTestMethod testMethod, IReadOnlyCollection<IXunitTestCase> testCases, object?[] constructorArguments)
     {
         RandomizedContext.Current().BeginTest(testMethod.MethodName);
+        LuceneTestCaseJupiter.OrderedBeforeAfterCallbacks? testCallbacks = null;
+        if (typeof(LuceneTestCaseParent).IsAssignableFrom(ctxt.TestClass.Class))
+        {
+            testCallbacks = new LuceneTestCaseJupiter.OrderedBeforeAfterCallbacks(LuceneTestCaseParent.TestCallbacks());
+            testCallbacks.Before();
+        }
         try
         {
             return await base.RunTestMethod(ctxt, testMethod, testCases, constructorArguments);
         }
         finally
         {
-            ctxt.Aggregator.Run(LuceneTestCaseParent.ShutdownExecutorService);
+            if (testCallbacks is not null)
+                ctxt.Aggregator.Run(() => testCallbacks.After());
             ctxt.Aggregator.Run(() => RandomizedContext.Current().TriggerClose(LifecycleScope.TEST));
         }
     }
@@ -262,7 +272,12 @@ internal sealed class LuceneXunitTestClassRunner : XunitTestClassRunner
             }
         }
 
-        ctxt.Aggregator.Run(LuceneTestCaseParent.ShutdownExecutorService);
+        if (suiteCallbacks is not null)
+        {
+            var callbacks = suiteCallbacks;
+            suiteCallbacks = null;
+            ctxt.Aggregator.Run(() => callbacks.After());
+        }
         ctxt.Aggregator.Run(() => RandomizedContext.Current().TriggerClose(LifecycleScope.SUITE));
         if (tempFilesInitialized && tempFiles is not null)
             ctxt.Aggregator.Run(() => tempFiles.After());

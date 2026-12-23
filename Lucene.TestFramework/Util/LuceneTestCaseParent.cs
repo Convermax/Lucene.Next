@@ -106,10 +106,6 @@ public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
 
     public virtual void SetUp()
     {
-        OverrideClassDefaultQueryCache();
-        OverrideTestDefaultQueryCache();
-        SetupCPUCoreCount();
-        SetUpExecutorService();
     }
 
     private bool tearDownCalled;
@@ -136,9 +132,6 @@ public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
                 defaultFieldToType.Reset();
             RestoreIndexWriterMaxDocs();
             TestRuleLimitSysouts.DetachTestCapture();
-            ShutdownExecutorService();
-            ResetTestDefaultQueryCache();
-            ResetClassDefaultQueryCache();
             RandomizedContext.Current().TriggerClose();
         }
     }
@@ -1192,7 +1185,7 @@ public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
         if (!(concurrency != Concurrency.NONE))
             throw new InvalidOperationException("concurrency!=Concurrency.NONE");
         // Rarely test slices without partitions even though intra-segment concurrency is supported
-        return IndexSearcher.Slices(leaves, maxDocsPerSlice, maxSegmentsPerSlice, concurrency == Concurrency.INTRA_SEGMENT && Frequently());
+        return IndexSearcher.Slices(leaves, maxDocsPerSlice, maxSegmentsPerSlice, concurrency == Concurrency.INTRA_SEGMENT && TestUtil.NextInt(Random(), 0, 100) < 90);
     }
 
     /// <summary>
@@ -2786,103 +2779,30 @@ public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
         }
     }
 
-    private static readonly QueryCache DEFAULT_QUERY_CACHE = IndexSearcher.GetDefaultQueryCache();
-    private static readonly QueryCachingPolicy DEFAULT_CACHING_POLICY = IndexSearcher.GetDefaultQueryCachingPolicy();
-    private static LRUQueryCache classQueryCache;
+    /// <summary>
+    /// A before-after hook providing {@link ExecutorService}.
+    /// </summary>
+    private static readonly SharedExecutorService sharedExecutor = new SharedExecutorService();
 
-    private static LRUQueryCache CreateAndOverrideDefaultQueryCache()
+    /// <summary>
+    /// Suite-level setup and cleanup of the shared state used by this class. Test framework-specific
+    /// subclasses must call these, in order, from their suite-level before/after hooks, after {@link
+    /// #setTestFrameworkInfra} has been called.
+    /// </summary>
+    internal static IList<BeforeAfterCallback> SuiteCallbacks()
     {
-        LRUQueryCache lruQueryCache = new LRUQueryCache(10000, 1 << 25, ((_) => true), float.PositiveInfinity);
-        IndexSearcher.SetDefaultQueryCache(lruQueryCache);
-        IndexSearcher.SetDefaultQueryCachingPolicy(MAYBE_CACHE_POLICY);
-        return lruQueryCache;
+        // we need to reset the query cache at suite level so that tests that instantiate an
+        // IndexSearcher in suite-level hooks use a fresh new cache
+        return new List<BeforeAfterCallback> { new SetupAndRestoreQueryCache(), new SetupAndRestoreCpuCoreCount(), sharedExecutor };
     }
 
-    [BeforeClass]
-    public static void OverrideClassDefaultQueryCache()
+    /// <summary>
+    /// Test-level setup and cleanup of the shared state used by this class. Test framework-specific
+    /// subclasses must call these, in order, from their test-level before/after hooks.
+    /// </summary>
+    internal static IList<BeforeAfterCallback> TestCallbacks()
     {
-        // we need to reset the query cache in an @BeforeClass so that tests that
-        // instantiate an IndexSearcher in an @BeforeClass method use a fresh new cache
-        classQueryCache = CreateAndOverrideDefaultQueryCache();
-    }
-
-    [AfterClass]
-    public static void ResetClassDefaultQueryCache()
-    {
-        IndexSearcher.SetDefaultQueryCache(DEFAULT_QUERY_CACHE);
-        IndexSearcher.SetDefaultQueryCachingPolicy(DEFAULT_CACHING_POLICY);
-        if (classQueryCache != null)
-        {
-            classQueryCache.Clear();
-        }
-
-        IOUtils.Dispose(classQueryCache);
-        classQueryCache = null;
-    }
-
-    private LRUQueryCache methodQueryCache;
-
-    [Before]
-    public virtual void OverrideTestDefaultQueryCache()
-    {
-        methodQueryCache = CreateAndOverrideDefaultQueryCache();
-    }
-
-    [After]
-    public virtual void ResetTestDefaultQueryCache()
-    {
-        // Restore the class-level cache so TestRules and @AfterClass still see a
-        // test-scoped cache rather than the process-wide production default.
-        IndexSearcher.SetDefaultQueryCache(classQueryCache);
-        IndexSearcher.SetDefaultQueryCachingPolicy(MAYBE_CACHE_POLICY);
-        if (methodQueryCache != null)
-        {
-            methodQueryCache.Clear();
-        }
-
-        IOUtils.Dispose(methodQueryCache);
-        methodQueryCache = null;
-    }
-
-    [BeforeClass]
-    public static void SetupCPUCoreCount()
-    {
-        // Randomize core count so CMS varies its dynamic defaults, and this also "fixes" core
-        // count from the master seed so it will always be the same on reproduce:
-        int numCores = TestUtil.NextInt(Random(), 1, 4);
-        DummySystem.SetProperty(ConcurrentMergeScheduler.DEFAULT_CPU_CORE_COUNT_PROPERTY, Convert.ToString(numCores));
-    }
-
-    [AfterClass]
-    public static void RestoreCPUCoreCount()
-    {
-        DummySystem.ClearProperty(ConcurrentMergeScheduler.DEFAULT_CPU_CORE_COUNT_PROPERTY);
-    }
-
-    private static ExecutorService executor;
-    [BeforeClass]
-    public static void SetUpExecutorService()
-    {
-        if (executor != null)
-        {
-            ShutdownExecutorService();
-        }
-        int threads = TestUtil.NextInt(Random(), 1, 2);
-        executor = new ThreadPoolExecutor(threads, threads, 0L, TimeUnit.MILLISECONDS, new LinkedBlockingQueue<Runnable>(), new NamedThreadFactory("LuceneTestCase"));
-        // uncomment to intensify LUCENE-3840
-        // executor.prestartAllCoreThreads();
-        if (VERBOSE)
-        {
-            DummySystem.@out.Println("NOTE: Created shared ExecutorService with " + threads + " threads");
-        }
-    }
-
-    [AfterClass]
-    public static void ShutdownExecutorService()
-    {
-        var ex = executor;
-        executor = null;
-        TestUtil.ShutdownExecutorService(ex);
+        return new List<BeforeAfterCallback> { new SetupAndRestoreQueryCache() };
     }
 
     /// <summary>
@@ -3012,7 +2932,7 @@ public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
             }
             else
             {
-                ex = executor;
+                ex = sharedExecutor.Get();
                 if (VERBOSE)
                 {
                     DummySystem.@out.Println("NOTE: newSearcher using shared ExecutorService");
