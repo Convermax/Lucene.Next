@@ -402,7 +402,9 @@ internal class LuceneXunitMethodProvider : XunitTestFrameworkDiscoverer
             var knownFactAttr = baseAttr?.Skip is not null ? baseAttr : methodFactAttr ?? baseAttr ?? defaultFactAttribute;
             try
             {
-                bool isTest = methodFactAttr is null ? IsTestMethod(testMethod) : true;
+                bool isTest = methodFactAttr is null
+                    ? typeof(LuceneTestCaseParent).IsAssignableFrom(testClass.Class) && IsTestMethod(testMethod)
+                    : true;
 
                 if (!isTest)
                     continue;
