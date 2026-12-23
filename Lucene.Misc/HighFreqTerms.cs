@@ -117,7 +117,7 @@ public class HighFreqTerms
     }
 
     /// <summary>
-    /// Compares terms by docTermFreq
+    /// Compares terms by {@link TermStats#docFreq}
     /// </summary>
     public sealed class DocFreqComparator : IComparer<TermStats>
     {

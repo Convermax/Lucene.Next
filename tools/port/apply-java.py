@@ -54,7 +54,9 @@ def home(path, found):
 def twins():
     found = collections.defaultdict(list)
     for path in git('.', 'ls-files', '*.cs').splitlines():
-        if path.count('/') > 1: found[path.split('/')[0], path.split('/')[-2].lower(), path.split('/')[-1][:-3].lower()].append(path)
+        folder, name = path.split('/')[0], path.split('/')[-1][:-3].lower()
+        if path.count('/') > 1: found[folder, path.split('/')[-2].lower(), name].append(path)
+        elif '/' in path: found[folder, folder.removeprefix('Lucene.Tests').removeprefix('Lucene').lstrip('.').lower() or 'lucene', name].append(path)
     return found
 
 
