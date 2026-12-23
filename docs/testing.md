@@ -72,7 +72,7 @@ node tools/port/run-tests.mjs run . Lucene.Tests .tmp/run/linux.tsv --jobs 6 --t
 docker rm -f lucene-linux-tests
 ```
 
-On `main` the harness needs the `TEMP` variable. `Lucene.Tests` takes about 14 minutes this way.
+On `main` the harness needs the `TEMP` variable. `Lucene.Tests` takes 7 to 14 minutes this way. Give the runner relative paths: with `MSYS_NO_PATHCONV` set, `/c/x` becomes the folder `C:\c\x`.
 
 ## Judging a failure
 

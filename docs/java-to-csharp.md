@@ -76,7 +76,7 @@ The namespace `J2N` holds both our stand-ins and the NuGet package J2N, and they
 | `sb.appendCodePoint(c)` | `sb.Append((char)c)`, which cuts a character beyond U+FFFF in half | `sb.AppendCodePoint(c)` |
 | `s.replaceAll(regex, "\\\\W")` | `Regex.Replace` with the same replacement | Java reads a backslash there as an escape, .NET does not |
 | A class or method name in a string, or looked up on the stack | The Java name, so nothing ever matches | The C# name; `NoInlining` on a method that is looked up |
-| `reader.read(chars)` at the end of the text | A test for -1 | `TextReader.Read` returns 0 there |
+| `reader.read(chars)` until it returns -1 | A test for -1, or for fewer characters than asked | `TextReader.Read` returns 0 at the end, and before it any number of characters it likes. The same goes for `Stream.Read` |
 
 ### Collections
 
@@ -116,6 +116,7 @@ Known to do less, and accepted:
 - `main` labels its indexes 10.1.0 (`Version.LATEST`), where its Java says 11.0.0. The indexes in use carry that label, so it stays. The port says 11.0.0.
 - Java finds out who calls by walking the stack. .NET leaves frames out: it inlines small methods, and it jumps where a call is the last statement. So on the port `VectorizationProvider` forbids inlining on the way to its check, and the setters of `TestSecrets` do without the stack. Written as in Java, the port did not start with tiered compilation off.
 - `DocValuesStats` for doubles starts its maximum at the most negative double. Java 10 starts at the smallest positive one, which is wrong for fields with only negative values; Java 11 fixed it.
+- `Thread.Interrupt` also strikes where a `lock` has to wait; Java's `synchronized` never throws. So it can cut a cleanup short and leave files open: do not interrupt a thread that works on an index. `TestIndexWriter.TestThreadInterruptDeadlock` fails for that reason, in one run of six on the port and in two of three on `main`.
 - A test gets 60 seconds. One second, as it was, failed hundreds of sound tests.
 
 Not done yet, on both branches: in the classic query parser's date ranges a two-digit year is not read as a date, and the upper bound ignores the parser's time zone.

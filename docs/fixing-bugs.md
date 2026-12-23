@@ -27,6 +27,8 @@
 | `fields out of order`, results that depend on the machine | Order or parsing by culture. Try `tests.locale=de-DE` |
 | The process ends with `Stack overflow`, or without a word | A method that calls itself where Java calls `super`; `Trace.Fail`. Neither can be caught |
 | Memory grows with every reopened reader | Something holds readers strongly where Java holds them weakly |
+| `MockDirectoryWrapper: cannot close: there are still N open files` | Who opened them. Java's report says so; in .NET an exception that was never thrown has no stack trace. For the time of the search, wrap the one made in `AddFileHandle` in `ExceptionDispatchInfo.SetCurrentStackTrace(...)` |
+| Text that ends too early | A loop that takes a short read for the end of the reader |
 | Right on Windows, wrong on Linux | Error codes, folders opened as files, the temporary folder, culture |
 | `expected: DWDQ: [ generation: ...` | The same bookkeeping. Only when it comes about once in hundreds of runs under extreme load is it the race that Java has too: `DocumentsWriterFlushControl.nextPendingFlush` reads `fullFlush` without the lock |
 
