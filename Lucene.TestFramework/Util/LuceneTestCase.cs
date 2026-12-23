@@ -429,7 +429,8 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
     /// </summary>
     public static Type GetTestClass()
     {
-        return classNameRule.GetTestClass();
+        // xUnit runs no class rules, so classNameRule never learns the class.
+        return RandomizedContext.Current().GetTargetClass();
     }
 
     /// <summary>
