@@ -810,7 +810,9 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
                     for (int j = 0; j < expected.Length; j++)
                     {
                         AssertEquals(expected[j].doc, actual[j].doc);
-                        AssertEquals(expected[j].score, actual[j].score, 0F);
+                        // the two directories are randomized independently, so the scorers (heap vs
+                        // memory-segment SIMD) may differ in float rounding
+                        AssertEquals(expected[j].score, actual[j].score, 1e-5F);
                     }
                 }
             }
