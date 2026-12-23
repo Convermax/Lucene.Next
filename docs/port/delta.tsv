@@ -299,7 +299,7 @@ cbd5220da21	2026-12-14	analysis/common,core,misc,queries,test-framework	0	528	po
 f29608e52c5	2026-12-15	queries	600	467	ported		Push Intervals.maxGaps() filtering directly into ordered and unordered sources (#17148)
 eb8a9738821	2026-12-15	core	22	45	ported		Collect sparse constant-score iterators one doc at a time (#17029)
 0cda575efcd	2026-12-15	core	4	86	ported		Fix NPE when copying merged vector values with segments that have no vectors (#17161)
-12c2ea1c39f	2026-12-16	core	422	374	todo		Backport #16306 (#17172)
+12c2ea1c39f	2026-12-16	core	422	374	ported		Backport #16306 (#17172)
 54b856785ff	2026-12-17	core	780	439	ported		Compute the centroid and quantize merged vectors on the merge workers (#16871)
 ce2a47cd276	2026-12-18	analysis/common	7	68	ported		Shrink HTMLStripCharFilter initial buffer to 4096 chars (#17057)
 c861144f0ef	2026-12-18	core	482	444	todo		Add Java-backed tests for NativeVectorUtilSupport (#16795)

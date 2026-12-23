@@ -79,7 +79,10 @@ public class TestUsageTrackingFilterCachingPolicy : LuceneTestCase
         IndexReader reader = w.GetReader();
         w.Dispose();
         IndexSearcher searcher = new IndexSearcher(reader);
-        UsageTrackingQueryCachingPolicy policy = new UsageTrackingQueryCachingPolicy();
+        // This test counts uses across bq, q1 and q2, so it needs them all to share one history window.
+        // Histories smaller than 64 use a single stripe; with the default (striped) history, bq could
+        // land in q1's stripe, depending on its class hash, and push q1's earlier uses out of it.
+        UsageTrackingQueryCachingPolicy policy = new UsageTrackingQueryCachingPolicy(31);
         LRUQueryCache cache = new LRUQueryCache(10, long.MaxValue, ((_) => true), Float.POSITIVE_INFINITY, 1, null);
         searcher.SetQueryCache(cache);
         searcher.SetQueryCachingPolicy(policy);
@@ -107,6 +110,32 @@ public class TestUsageTrackingFilterCachingPolicy : LuceneTestCase
         AssertEquals(2, cache.GetCacheSize());
         reader.Dispose();
         dir.Dispose();
+    }
+
+    public virtual void TestInvalidHistorySize()
+    {
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new UsageTrackingQueryCachingPolicy(1));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new UsageTrackingQueryCachingPolicy(0));
+    }
+
+    public virtual void TestConsecutiveUsesAreCounted()
+    {
+        // Whatever the history size, a query that is used minFrequencyToCache times in a row must be
+        // cached. Small histories must not end up with stripes too small to ever reach the threshold.
+        foreach (int historySize in new int[] { 5, 8, 31, 32, 63, 64, 100, 256, 1000, TestUtil.NextInt(Random(), 5, 5000) })
+        {
+            UsageTrackingQueryCachingPolicy policy = new UsageTrackingQueryCachingPolicy(historySize);
+            DummyQuery q = new DummyQuery(Random().NextInt());
+            int minFrequency = policy.MinFrequencyToCache(q);
+            for (int i = 0; i < minFrequency; ++i)
+            {
+                AssertFalse("historySize=" + historySize, policy.ShouldCache(q));
+                AssertEquals(i, policy.Frequency(q));
+                policy.OnUse(q);
+            }
+
+            AssertTrue("historySize=" + historySize, policy.ShouldCache(q));
+        }
     }
 
     private class DummyQuery : Query

@@ -95,18 +95,26 @@ public class UsageTrackingQueryCachingPolicy : QueryCachingPolicy
         return false;
     }
 
-    private readonly FrequencyTrackingRingBuffer recentlyUsedFilters;
+    /// <summary>
+    /// Recently used hash codes. The history is striped so that concurrent searches on different
+    /// queries do not contend on a single lock, see {@link StripedFrequencyTracker}.
+    /// </summary>
+    private readonly StripedFrequencyTracker recentlyUsedFilters;
     /// <summary>
     /// Expert: Create a new instance with a configurable history size. Beware of passing too large
     /// values for the size of the history, either {@link #minFrequencyToCache} returns low values and
     /// this means some filters that are rarely used will be cached, which would hurt performance. Or
     /// {@link #minFrequencyToCache} returns high values that are function of the size of the history
     /// but then filters will be slow to make it to the cache.
+    ///
+    /// <p>Internally the history is split into stripes of 32 to 64 entries (a single stripe is used
+    /// for histories smaller than 64), and a query only competes for history slots with the queries of
+    /// its own stripe. The default history of 256 is split into 8 stripes.
     /// </summary>
     /// <param name = "historySize">the number of recently used filters to track</param>
     public UsageTrackingQueryCachingPolicy(int historySize)
     {
-        this.recentlyUsedFilters = new FrequencyTrackingRingBuffer(historySize, SENTINEL);
+        this.recentlyUsedFilters = new StripedFrequencyTracker(historySize, SENTINEL);
     }
 
     /// <summary>
@@ -123,7 +131,7 @@ public class UsageTrackingQueryCachingPolicy : QueryCachingPolicy
     /// to build a {@link DocIdSetIterator}, like {@link MultiTermQuery}, point-based queries or {@link
     /// TermInSetQuery}, and 5 for other filters.
     /// </summary>
-    protected virtual int MinFrequencyToCache(Query query)
+    protected internal virtual int MinFrequencyToCache(Query query)
     {
         if (IsCostly(query))
         {
@@ -158,16 +166,11 @@ public class UsageTrackingQueryCachingPolicy : QueryCachingPolicy
             return;
         }
 
-        // call hashCode outside of sync block
-        // in case it's somewhat expensive:
-        int hashCode = query.GetHashCode();
         // we only track hash codes to avoid holding references to possible
         // large queries; this may cause rare false positives, but at worse
         // this just means we cache a query that was not in fact used enough:
-        lock (this)
-        {
-            recentlyUsedFilters.Add(hashCode);
-        }
+        int hashCode = query.GetHashCode();
+        recentlyUsedFilters.Add(hashCode);
     }
 
     internal virtual int Frequency(Query query)
@@ -176,13 +179,8 @@ public class UsageTrackingQueryCachingPolicy : QueryCachingPolicy
             throw new InvalidOperationException("queryisBoostQuery==false");
         if (!(query is ConstantScoreQuery == false))
             throw new InvalidOperationException("queryisConstantScoreQuery==false");
-        // call hashCode outside of sync block
-        // in case it's somewhat expensive:
         int hashCode = query.GetHashCode();
-        lock (this)
-        {
-            return recentlyUsedFilters.Frequency(hashCode);
-        }
+        return recentlyUsedFilters.Frequency(hashCode);
     }
 
     public virtual bool ShouldCache(Query query)
