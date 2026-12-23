@@ -122,6 +122,25 @@ public class TestThaiAnalyzer : BaseTokenStreamTestCase
         analyzer.Dispose();
     }
 
+    /// <summary>
+    /// LUCENE-4253, #14730: Test that common content words in compounds are not over-filtered
+    /// </summary>
+    public virtual void TestCompoundAndContentWordsNotOverFiltered()
+    {
+        Analyzer analyzer = new ThaiAnalyzer();
+        // Issue #14730: "ที่ผ่านมา" should retain "ผ่าน" and "มา"
+        AssertAnalyzesTo(analyzer, "ที่ผ่านมา", new string[] { "ผ่าน", "มา" });
+        // "เปิดตัวสินค้า" should retain "เปิด"
+        AssertAnalyzesTo(analyzer, "เปิดตัวสินค้า", new string[] { "เปิด", "ตัว", "สินค้า" });
+        // "ส่งออก" should retain both "ส่ง" and "ออก"
+        AssertAnalyzesTo(analyzer, "ส่งออก", new string[] { "ส่ง", "ออก" });
+        // "วันหยุด" should retain "วัน"
+        AssertAnalyzesTo(analyzer, "วันหยุด", new string[] { "วัน", "หยุด" });
+        // "ผลการเรียน" should retain "ผล" and "เรียน"
+        AssertAnalyzesTo(analyzer, "ผลการเรียน", new string[] { "ผล", "เรียน" });
+        analyzer.Dispose();
+    }
+
     public virtual void TestNormalization()
     {
         Analyzer analyzer = new ThaiAnalyzer(CharArraySet.EMPTY_SET);
