@@ -56,6 +56,59 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
         return MockVectorValues.FromValues(values);
     }
 
+    public virtual void TestReconnectsNodeDecayedBelowFloorDuringMerge()
+    {
+        // Pin vectors, both graph seeds, and similarity so the merged graph is identical every run.
+        long savedRandSeed = HnswGraphBuilder.randSeed;
+        try
+        {
+            HnswGraphBuilder.randSeed = 42;
+            similarityFunction = VectorSimilarityFunction.EUCLIDEAN;
+            int M = 16;
+            int beamWidth = 100;
+            int size = 128;
+            int dim = 16;
+            MockVectorValues vectors = MockVectorValues.FromValues(CreateRandomFloatVectors(size, dim, new Random(42)));
+            RandomVectorScorerSupplier supplier = BuildScorerSupplier(vectors);
+            OnHeapHnswGraph graph = HnswGraphBuilder.Create(supplier, M, beamWidth, 42).Build(size);
+
+            int entry = graph.EntryNode();
+            int target = entry == 0 ? 1 : 0;
+
+            // Degree 10, below the floor (0.5 * 2M = 16). Deleting one neighbor leaves 9: too small a
+            // loss for the per-merge check, but below the floor, so only the cumulative check flags it.
+            int degreeBefore = 10;
+            NeighborArray targetNeighbors = graph.GetNeighbors(0, target);
+            targetNeighbors.Clear();
+            for (int node = 0, added = 0; added < degreeBefore; node++)
+            {
+                if (node != target && node != entry)
+                {
+                    targetNeighbors.AddOutOfOrder(node, float.NaN);
+                    added++;
+                }
+            }
+
+            int deleted = targetNeighbors.Nodes()[0];
+            int[] newOrdMap = new int[size];
+            for (int i = 0; i < size; i++)
+            {
+                newOrdMap[i] = i;
+            }
+
+            newOrdMap[deleted] = -1;
+
+            OnHeapHnswGraph merged = InitializedHnswGraphBuilder.InitGraph(graph, newOrdMap, size, beamWidth, supplier);
+
+            // Old per-merge-only check leaves the target at 9; the cumulative check reconnects it.
+            AssertTrue("target below the cumulative floor should be reconnected during merge", merged.GetNeighbors(0, target).Size() >= degreeBefore);
+        }
+        finally
+        {
+            HnswGraphBuilder.randSeed = savedRandSeed;
+        }
+    }
+
     internal override MockVectorValues VectorValues(LeafReader reader, string fieldName)
     {
         FloatVectorValues vectorValues = reader.GetFloatVectorValues(fieldName);
