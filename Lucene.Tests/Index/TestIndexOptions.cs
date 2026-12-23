@@ -369,6 +369,7 @@ public class TestIndexOptions : LuceneTestCase
         w.AddDocument(Collections.Singleton(new Lucene.Document.Field("foo", "val2", ftB)));
         // Doc 3
         w.AddDocument(Collections.Singleton(new Lucene.Document.Field("foo", "val3", ftB)));
+        w.ForceMerge(1);
         using (LeafReader r = GetOnlyLeafReader(DirectoryReader.Open(w)))
         {
             AssertEquals(4, r.MaxDoc());
