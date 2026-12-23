@@ -83,7 +83,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
         try
         {
             meta = state.directory.CreateOutput(metaFileName, state.context);
-            vectorIndex = state.directory.CreateOutput(indexDataFileName, state.context);
+            vectorIndex = state.directory.CreateOutput(indexDataFileName, state.context.Union(FileTypeHint.DATA, FileDataHint.KNN_VECTORS));
             CodecUtil.WriteIndexHeader(meta, Lucene99HnswVectorsFormat.META_CODEC_NAME, version, state.segmentInfo.GetId(), state.segmentSuffix);
             CodecUtil.WriteIndexHeader(vectorIndex, Lucene99HnswVectorsFormat.VECTOR_INDEX_CODEC_NAME, version, state.segmentInfo.GetId(), state.segmentSuffix);
         }

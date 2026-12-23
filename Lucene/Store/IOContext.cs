@@ -68,12 +68,21 @@ public interface IOContext
     /// </summary>
     static Lucene.Store.IOContext Merge(MergeInfo mergeInfo)
     {
+        Objects.RequireNonNull(mergeInfo);
         return Merge(mergeInfo, Collections.EmptySet<object>());
+    }
+
+    /// <summary>
+    /// Returns an {@link IOContext} for merging when the caller does not know how large the merge is.
+    /// Unlike {@link #merge(MergeInfo)}, {@link #mergeInfo()} on the returned context is {@code null}.
+    /// </summary>
+    static IOContext Merge()
+    {
+        return Merge(null, Collections.EmptySet<object>());
     }
 
     private static IOContext Merge(MergeInfo mergeInfo, ISet<object> hints)
     {
-        Objects.RequireNonNull(mergeInfo);
         ISet<object> copy = DefaultIOContext.CheckOneHintPerType(hints);
         return new AnonymousLuceneStoreIOContext(mergeInfo, copy);
     }
@@ -174,7 +183,8 @@ public interface IOContext
     /// </summary>
     Context DoContext();
     /// <summary>
-    /// Merge info, if {@link #context()} is {@link Context#MERGE}
+    /// Merge info, or {@code null} if {@link #context()} is not {@link Context#MERGE}, or if it is but
+    /// the caller does not know how large the merge is (see {@link #merge()}).
     /// </summary>
     MergeInfo MergeInfo();
     /// <summary>

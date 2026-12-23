@@ -154,7 +154,7 @@ aae7dc11cac	2026-09-30	core	0	164	ported		Remove vector merge scorer tests that 
 8557a5c29cf	2026-09-30	test-framework	0	53	ported		Release default LRUQueryCache as early as possible in tests (#16740)
 5e537615b29	2026-09-30	core	18	36	todo		Rewrite BooleanQuery to MatchNoDocsQuery when it has MUST_NOT clause (#16667)
 cec7bdd1a0c	2026-09-30	core	17	176	ported		Use quantized vectors for fp16 HNSW graph merging (#16687)
-c95aa21a7b7	2026-10-01	core,misc	159	453	todo		Let a merge read the vectors through its own mapping (#16749)
+c95aa21a7b7	2026-10-01	core,misc	159	453	ported		Let a merge read the vectors through its own mapping (#16749)
 fe67d20e9e9	2026-10-01	core,test-framework	119	333	todo		Let merges read stored fields sequentially without disturbing searches (#16684)
 82d73908cb1	2026-10-01	core	366	811	todo		Prefetch full-precision vectors when rescoring (#16705)
 cb276351c10	2026-10-01	core	4	0	todo		Add `DiversifyingChildrenFloat16KnnVectorQuery` for fp16 parent-block-join KNN search (#16738)

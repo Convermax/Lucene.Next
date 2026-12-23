@@ -61,7 +61,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         try
         {
             meta = state.directory.CreateOutput(metaFileName, state.context);
-            vectorData = state.directory.CreateOutput(vectorDataFileName, state.context);
+            vectorData = state.directory.CreateOutput(vectorDataFileName, state.context.Union(FileTypeHint.DATA, FileDataHint.KNN_VECTORS));
             CodecUtil.WriteIndexHeader(meta, Lucene104ScalarQuantizedVectorsFormat.META_CODEC_NAME, Lucene104ScalarQuantizedVectorsFormat.VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
             CodecUtil.WriteIndexHeader(vectorData, Lucene104ScalarQuantizedVectorsFormat.VECTOR_DATA_CODEC_NAME, Lucene104ScalarQuantizedVectorsFormat.VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
         }

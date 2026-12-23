@@ -190,6 +190,61 @@ public class TestVectorAccessHints : LuceneTestCase
     }
 
     /// <summary>
+    /// What a writer says about the vector files it creates.
+    /// </summary>
+    public virtual void TestWrittenVectorsSayWhatTheyHold()
+    {
+        Opens creates = new Opens();
+        using (Lucene.Store.Directory dir = new RecordingDirectory(NewDirectory(), new Opens(), creates))
+        {
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, WriterConfig(new Lucene99HnswVectorsFormat())))
+            {
+                AddDocuments(w, 16);
+            }
+
+            foreach (string extension in ListUtils.Of(Lucene99FlatVectorsFormat.VECTOR_DATA_EXTENSION, Lucene99HnswVectorsFormat.VECTOR_INDEX_EXTENSION))
+            {
+                IList<Open> written = creates.EndingWith(extension);
+                MatcherAssert.AssertThat("nothing was created: " + creates, written, Not(Empty()));
+                foreach (Open create in written)
+                {
+                    MatcherAssert.AssertThat("created without saying it holds vectors: " + create, create.context.Hints(), HasItem(FileDataHint.KNN_VECTORS));
+                    MatcherAssert.AssertThat("the vectors a graph searches are worth keeping: " + create, create.context.Hints(), Not(HasItem(NoReuseHint.INSTANCE)));
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// The raw vectors a quantized format keeps only to rescore, as they are written.
+    /// </summary>
+    public virtual void TestWrittenRescoreVectorsSayTheyAreNotReused()
+    {
+        Opens creates = new Opens();
+        using (Lucene.Store.Directory dir = new RecordingDirectory(NewDirectory(), new Opens(), creates))
+        {
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, WriterConfig(new Lucene104HnswScalarQuantizedVectorsFormat())))
+            {
+                AddDocuments(w, 16);
+            }
+
+            IList<Open> raw = creates.EndingWith(Lucene99FlatVectorsFormat.VECTOR_DATA_EXTENSION);
+            MatcherAssert.AssertThat("no raw vectors were created: " + creates, raw, Not(Empty()));
+            foreach (Open create in raw)
+            {
+                MatcherAssert.AssertThat("the raw vectors are only read back to rescore: " + create, create.context.Hints(), HasItem(NoReuseHint.INSTANCE));
+            }
+
+            IList<Open> quantized = creates.EndingWith("veq");
+            MatcherAssert.AssertThat("no quantized vectors created: " + creates, quantized, Not(Empty()));
+            foreach (Open create in quantized)
+            {
+                MatcherAssert.AssertThat("the quantized vectors a graph searches are worth keeping: " + create, create.context.Hints(), Not(HasItem(NoReuseHint.INSTANCE)));
+            }
+        }
+    }
+
+    /// <summary>
     /// A read state for the flat format holding the vectors of the single segment in {@code dir}.
     /// </summary>
     private static SegmentReadState FlatReadState(Lucene.Store.Directory dir, IOContext context)
@@ -249,7 +304,7 @@ public class TestVectorAccessHints : LuceneTestCase
     }
 
     /// <summary>
-    /// One {@link Directory#openInput} call.
+    /// One {@link Directory#openInput} or {@link Directory#createOutput} call.
     /// </summary>
     private record Open(string name, IOContext context)
     {
@@ -313,16 +368,28 @@ public class TestVectorAccessHints : LuceneTestCase
     private sealed class RecordingDirectory : FilterDirectory
     {
         private readonly Opens opens;
+        private readonly Opens creates;
 
-        internal RecordingDirectory(Lucene.Store.Directory @in, Opens opens) : base(@in)
+        internal RecordingDirectory(Lucene.Store.Directory @in, Opens opens) : this(@in, opens, new Opens())
+        {
+        }
+
+        internal RecordingDirectory(Lucene.Store.Directory @in, Opens opens, Opens creates) : base(@in)
         {
             this.opens = opens;
+            this.creates = creates;
         }
 
         public override IndexInput OpenInput(string name, IOContext context)
         {
             opens.Record(name, context);
             return base.OpenInput(name, context);
+        }
+
+        public override Lucene.Store.IndexOutput CreateOutput(string name, IOContext context)
+        {
+            creates.Record(name, context);
+            return base.CreateOutput(name, context);
         }
     }
 }

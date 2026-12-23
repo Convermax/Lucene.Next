@@ -82,7 +82,7 @@ public class Lucene104ScalarQuantizedVectorsFormat : FlatVectorsFormat
 
     public override FlatVectorsWriter FieldsWriter(SegmentWriteState state)
     {
-        return new Lucene104ScalarQuantizedVectorsWriter(state, encoding, rawVectorFormat.FieldsWriter(state), scorer);
+        return new Lucene104ScalarQuantizedVectorsWriter(state, encoding, rawVectorFormat.FieldsWriter(RescoreOnly(state)), scorer);
     }
 
     public override FlatVectorsReader FieldsReader(SegmentReadState state)
@@ -106,5 +106,10 @@ public class Lucene104ScalarQuantizedVectorsFormat : FlatVectorsFormat
     private static SegmentReadState RescoreOnly(SegmentReadState state)
     {
         return new SegmentReadState(state, state.context.Union(NoReuseHint.INSTANCE));
+    }
+
+    private static SegmentWriteState RescoreOnly(SegmentWriteState state)
+    {
+        return new SegmentWriteState(state, state.context.Union(NoReuseHint.INSTANCE));
     }
 }

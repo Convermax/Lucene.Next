@@ -33,11 +33,18 @@ namespace Lucene.Codecs.Lucene99;
 public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
 {
     private static readonly long SHALLOW_SIZE = RamUsageEstimator.ShallowSizeOfInstance(typeof(Lucene99FlatVectorsFormat));
-    private readonly IntObjectHashMap<FieldEntry> fields = new IntObjectHashMap<FieldEntry>();
+    private readonly IntObjectHashMap<FieldEntry> fields;
     private readonly FlatVectorsScorer vectorScorer;
     private readonly IndexInput vectorData;
     private readonly FieldInfos fieldInfos;
     private readonly Lucene.Store.IOContext dataContext;
+    private readonly Lucene.Store.Directory directory;
+    private readonly string vectorDataFN;
+    // the reader that owns the mapping merges read
+    private readonly Lucene99FlatVectorsReader original;
+    private IndexInput mergeVectorData;
+    // merge instances handed out and not yet finished
+    private int mergeInstances;
 
     /// <summary>
     /// Creates a Lucene99FlatVectorsReader.
@@ -47,20 +54,39 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
     /// <param name = "accessHint">a data access hint, or null</param>
     public Lucene99FlatVectorsReader(SegmentReadState state, FlatVectorsScorer scorer)
     {
+        this.fields = new IntObjectHashMap<FieldEntry>();
         int versionMeta = ReadMetadata(state);
         this.vectorScorer = scorer;
         this.fieldInfos = state.fieldInfos;
+        this.directory = state.directory;
+        this.original = this;
         // how these are read is up to whoever wraps this format
         dataContext = state.context.Union(FileTypeHint.DATA, FileDataHint.KNN_VECTORS);
+        this.vectorDataFN = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, Lucene99FlatVectorsFormat.VECTOR_DATA_EXTENSION);
         try
         {
-            vectorData = OpenDataInput(state, versionMeta, Lucene99FlatVectorsFormat.VECTOR_DATA_EXTENSION, Lucene99FlatVectorsFormat.VECTOR_DATA_CODEC_NAME, dataContext);
+            vectorData = OpenDataInput(state, versionMeta, vectorDataFN, Lucene99FlatVectorsFormat.VECTOR_DATA_CODEC_NAME, dataContext);
         }
         catch (Exception t)
         {
             IOUtils.CloseWhileSuppressingExceptions(t, this);
             throw;
         }
+    }
+
+    /// <summary>
+    /// Reads the same fields as {@code reader}, through the mapping a merge opened for itself.
+    /// </summary>
+    private Lucene99FlatVectorsReader(Lucene99FlatVectorsReader reader, IndexInput vectorData)
+    {
+        this.fields = reader.fields;
+        this.vectorScorer = reader.vectorScorer;
+        this.fieldInfos = reader.fieldInfos;
+        this.dataContext = reader.dataContext;
+        this.directory = reader.directory;
+        this.vectorDataFN = reader.vectorDataFN;
+        this.original = reader.original;
+        this.vectorData = vectorData;
     }
 
     private int ReadMetadata(SegmentReadState state)
@@ -88,9 +114,8 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
         return versionMeta;
     }
 
-    private static IndexInput OpenDataInput(SegmentReadState state, int versionMeta, string fileExtension, string codecName, Lucene.Store.IOContext context)
+    private static IndexInput OpenDataInput(SegmentReadState state, int versionMeta, string fileName, string codecName, Lucene.Store.IOContext context)
     {
-        string fileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, fileExtension);
         IndexInput @in = state.directory.OpenInput(fileName, context);
         try
         {
@@ -148,9 +173,57 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
 
     public override FlatVectorsReader GetMergeInstance()
     {
-        // Update the read advice since vectors are guaranteed to be accessed sequentially for merge
-        vectorData.UpdateIOContext(dataContext.WithHints(DataAccessHint.SEQUENTIAL));
-        return this;
+        IndexInput data = original.MergeVectorData();
+        bool success = false;
+        try
+        {
+            FlatVectorsReader mergeInstance = new Lucene99FlatVectorsReader(this, data.Clone());
+            success = true;
+            return mergeInstance;
+        }
+        finally
+        {
+            if (success == false)
+            {
+                original.ReleaseMergeVectorData();
+            }
+        }
+    }
+
+    /// <summary>
+    /// The vectors as a merge reads them, front to back and once. Advice belongs to a mapping, so a
+    /// merge maps the file again. Mapped on the first merge, released by {@link #finishMerge()}.
+    /// </summary>
+    private IndexInput MergeVectorData()
+    {
+        lock (this)
+        {
+            if (!(original == this))
+                throw new InvalidOperationException("original==this");
+            if (mergeVectorData == null)
+            {
+                if (dataContext.DoContext() == Lucene.Store.IOContext.Context.MERGE)
+                {
+                    // opened by a merge to begin with, so it already reads the file front to back
+                    mergeVectorData = vectorData;
+                }
+                else
+                {
+                    try
+                    {
+                        mergeVectorData = directory.OpenInput(vectorDataFN, Lucene.Store.IOContext.Merge().WithHints(FileTypeHint.DATA, FileDataHint.KNN_VECTORS, DataAccessHint.SEQUENTIAL, NoReuseHint.INSTANCE));
+                    }
+                    catch (FileNotFoundException _)
+                    {
+                        // an open reader outlives its files, so fall back to the mapping it already holds
+                        mergeVectorData = vectorData;
+                    }
+                }
+            }
+
+            mergeInstances++;
+            return mergeVectorData;
+        }
     }
 
     private FieldEntry GetFieldEntryOrThrow(string field)
@@ -217,16 +290,49 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
         return vectorScorer.GetRandomVectorScorer(fieldEntry.similarityFunction, OffHeapFloat16VectorValues.Load(fieldEntry.similarityFunction, vectorScorer, fieldEntry.ordToDoc, fieldEntry.vectorEncoding, fieldEntry.dimension, fieldEntry.vectorDataOffset, fieldEntry.vectorDataLength, vectorData), target);
     }
 
+    /// <summary>
+    /// Closes the mapping a merge used, once no merge instance holds it. A later merge maps the file
+    /// again.
+    /// </summary>
     public override void FinishMerge()
     {
-        // This makes sure that the access pattern hint is reverted back since HNSW implementation
-        // needs it
-        vectorData.UpdateIOContext(dataContext);
+        original.ReleaseMergeVectorData();
+    }
+
+    private void ReleaseMergeVectorData()
+    {
+        lock (this)
+        {
+            if (!(original == this))
+                throw new InvalidOperationException("original==this");
+            if (--mergeInstances > 0)
+            {
+                return;
+            }
+
+            if (mergeVectorData != null && mergeVectorData != vectorData)
+            {
+                mergeVectorData.Dispose();
+            }
+
+            mergeVectorData = null;
+        }
     }
 
     public override void Dispose()
     {
-        IOUtils.Dispose(vectorData);
+        IOUtils.Dispose(vectorData, MergeVectorDataToClose());
+    }
+
+    /// <summary>
+    /// The mapping a merge opened, read under the lock that guards it, closed outside it.
+    /// </summary>
+    private IndexInput MergeVectorDataToClose()
+    {
+        lock (this)
+        {
+            return original == this && mergeVectorData != vectorData ? mergeVectorData : null;
+        }
     }
 
     private record FieldEntry(VectorSimilarityFunction similarityFunction, VectorEncoding vectorEncoding, long vectorDataOffset, long vectorDataLength, int dimension, int size, OrdToDocDISIReaderConfiguration ordToDoc, FieldInfo info):ValidatedRecord

@@ -54,9 +54,26 @@ public class TestIOContext : LuceneTestCase
         }
     }
 
+    /// <summary>
+    /// A merge context with no MergeInfo, which is all a reader reopening a file can say.
+    /// </summary>
+    public virtual void TestMergeWithoutMergeInfo()
+    {
+        IOContext context = IOContext.Merge();
+        AssertEquals(IOContext.Context.MERGE, context.DoContext());
+        AssertNull(context.MergeInfo());
+        AssertNull(context.FlushInfo());
+        AssertEquals(Set.Of<object>(), context.Hints());
+
+        IOContext withHint = context.WithHints(DataAccessHint.SEQUENTIAL);
+        AssertEquals(IOContext.Context.MERGE, withHint.DoContext());
+        AssertNull(withHint.MergeInfo());
+        AssertEquals(Set.Of<object>(DataAccessHint.SEQUENTIAL), withHint.Hints());
+    }
+
     protected virtual IList<Lucene.Store.IOContext> GetContexts()
     {
-        return ListUtils.Of(IOContext.DEFAULT, IOContext.READONCE, IOContext.Flush(new FlushInfo(1, 2)), IOContext.Merge(new MergeInfo(1, 2, true, 4)));
+        return ListUtils.Of(IOContext.DEFAULT, IOContext.READONCE, IOContext.Flush(new FlushInfo(1, 2)), IOContext.Merge(), IOContext.Merge(new MergeInfo(1, 2, true, 4)));
     }
 
     internal static object RandomHint()

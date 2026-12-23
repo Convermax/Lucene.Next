@@ -114,9 +114,9 @@ public class DirectIODirectory : FilterDirectory
 
     /// <summary>
     /// Determines if direct IO should be used for a file. By default this tests if it is a merge
-    /// context and if the merge or file length exceeds the minimum size (see {@link
-    /// #DEFAULT_MIN_BYTES_DIRECT}). Subclasses may override method to enforce direct IO for specific
-    /// file types.
+    /// context and if the merge, when its size is known, or the file length exceeds the minimum size
+    /// (see {@link #DEFAULT_MIN_BYTES_DIRECT}). Subclasses may override method to enforce direct IO
+    /// for specific file types.
     /// </summary>
     /// <param name = "name">file name (unused by default implementation)</param>
     /// <param name = "context">information about merge size</param>
@@ -126,7 +126,7 @@ public class DirectIODirectory : FilterDirectory
     ///     requested from delegate directory.</returns>
     protected virtual bool UseDirectIO(string name, Lucene.Store.IOContext context, OptionalLong fileLength)
     {
-        return context.context == Context.MERGE && context.mergeInfo.estimatedMergeBytes >= minBytesDirect && fileLength.OrElse(minBytesDirect) >= minBytesDirect;
+        return context.context == Context.MERGE && (context.MergeInfo() == null || context.mergeInfo.estimatedMergeBytes >= minBytesDirect) && fileLength.OrElse(minBytesDirect) >= minBytesDirect;
     }
 
     public override IndexInput OpenInput(string name, Lucene.Store.IOContext context)

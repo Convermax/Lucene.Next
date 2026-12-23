@@ -180,6 +180,11 @@ public class TestDirectIODirectory : BaseDirectoryTestCase
             AssertFalse(dir.UseDirectIO("dummy", IOContext.Merge(new MergeInfo(numDocs, smallSize, true, -1)), OptionalLong.Of(smallSize)));
             AssertFalse(dir.UseDirectIO("dummy", IOContext.Merge(new MergeInfo(numDocs, smallSize, true, -1)), OptionalLong.Of(largeSize)));
             AssertFalse(dir.UseDirectIO("dummy", IOContext.Merge(new MergeInfo(numDocs, largeSize, true, -1)), OptionalLong.Of(smallSize)));
+
+            // a merge that does not say how large it is leaves the decision to the file length
+            AssertTrue(dir.UseDirectIO("dummy", IOContext.Merge(), OptionalLong.Of(largeSize)));
+            AssertFalse(dir.UseDirectIO("dummy", IOContext.Merge(), OptionalLong.Of(smallSize)));
+
             AssertFalse(dir.UseDirectIO("dummy", IOContext.Flush(new FlushInfo(numDocs, largeSize)), OptionalLong.Empty()));
             AssertFalse(dir.UseDirectIO("dummy", IOContext.Flush(new FlushInfo(numDocs, smallSize)), OptionalLong.Empty()));
             AssertFalse(dir.UseDirectIO("dummy", IOContext.Flush(new FlushInfo(numDocs, largeSize)), OptionalLong.Of(largeSize)));

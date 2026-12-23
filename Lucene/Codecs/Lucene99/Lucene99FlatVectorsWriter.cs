@@ -75,7 +75,8 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
         try
         {
             meta = state.directory.CreateOutput(metaFileName, state.context);
-            vectorData = state.directory.CreateOutput(vectorDataFileName, state.context);
+            // how these are read is up to whoever wraps this format
+            vectorData = state.directory.CreateOutput(vectorDataFileName, state.context.Union(FileTypeHint.DATA, FileDataHint.KNN_VECTORS));
             CodecUtil.WriteIndexHeader(meta, Lucene99FlatVectorsFormat.META_CODEC_NAME, Lucene99FlatVectorsFormat.VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
             CodecUtil.WriteIndexHeader(vectorData, Lucene99FlatVectorsFormat.VECTOR_DATA_CODEC_NAME, Lucene99FlatVectorsFormat.VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
         }
