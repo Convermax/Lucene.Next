@@ -380,23 +380,26 @@ internal class CustomTraceListener
 internal class LuceneXunitMethodProvider : XunitTestFrameworkDiscoverer
 {
 
-    static readonly FactAttribute defaultFactAttribute = new FactAttribute() { Timeout = 60_000 };
+    internal static readonly int TestTimeoutMs = DummySystem.SystemPropertyAsBoolean(LuceneTestCaseParent.SYSPROP_NIGHTLY, false) ? 300_000 : 60_000;
+    static readonly FactAttribute defaultFactAttribute = new FactAttribute() { Timeout = TestTimeoutMs };
     public LuceneXunitMethodProvider(XunitTestAssembly xunitTestAssembly):base(xunitTestAssembly)
     {
     }
 
     protected override async ValueTask<bool> FindTestsForType(IXunitTestClass testClass, ITestFrameworkDiscoveryOptions discoveryOptions, Func<ITestCase, ValueTask<bool>> discoveryCallback)
     {
-        var baseAttr = testClass.Class.GetCustomAttribute<NightlyAttribute>() 
-            ?? (FactAttribute)testClass.Class.GetCustomAttribute<MonsterAttribute>() 
-            ?? (FactAttribute)testClass.Class.GetCustomAttribute<SkippableFactAttribute>();
+        var baseAttr = (FactAttribute?)testClass.Class.GetCustomAttribute<MonsterAttribute>()
+            ?? (FactAttribute?)testClass.Class.GetCustomAttribute<WeeklyAttribute>()
+            ?? (FactAttribute?)testClass.Class.GetCustomAttribute<SkippableFactAttribute>()
+            ?? (FactAttribute?)testClass.Class.GetCustomAttribute<AwaitsFixAttribute>()
+            ?? (FactAttribute?)testClass.Class.GetCustomAttribute<NightlyAttribute>();
         //defaultFactAttribute.Timeout = discoveryOptions.GetValue<int>("longRunningTestSeconds") * 1000;
         ThreadWrapper.SetInterruptTimer(defaultFactAttribute.Timeout);
         foreach (var method in testClass.Methods)
         {
             var testMethod = new XunitTestMethod(testClass, method, []);
             var methodFactAttr = testMethod.FactAttributes.SingleOrDefault();
-            var knownFactAttr = methodFactAttr ?? baseAttr ?? defaultFactAttribute;
+            var knownFactAttr = baseAttr?.Skip is not null ? baseAttr : methodFactAttr ?? baseAttr ?? defaultFactAttribute;
             try
             {
                 bool isTest = methodFactAttr is null ? IsTestMethod(testMethod) : true;

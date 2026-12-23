@@ -76,9 +76,10 @@ function summary(rows) {
 async function run([checkout, project, out], named) {
   const root = path.resolve(checkout);
   const [, framework] = fs.readFileSync(path.join(root, project, `${project}.csproj`), 'utf8').match(/<TargetFramework>(.+?)</);
-  const seconds = Number(named.timeout ?? 60);
+  const nightly = /^true$/i.test(process.env['tests.nightly'] ?? '');
+  const seconds = Number(named.timeout ?? (nightly ? 600 : 60));
   const exe = named.container
-    ? ['docker', 'exec', named.container, 'timeout', '-s', 'KILL', String(seconds), 'dotnet', `/tests/${project}/${project}.dll`]
+    ? ['docker', 'exec', ...(nightly ? ['-e', 'tests.nightly=true'] : []), named.container, 'timeout', '-s', 'KILL', String(seconds), 'dotnet', `/tests/${project}/${project}.dll`]
     : [path.join(root, project, 'bin', 'Release', framework, `${project}.exe`)];
   const temp = path.join(path.dirname(path.resolve(out)), `temp-${project}-${process.pid}`);
   fs.mkdirSync(temp, { recursive: true });

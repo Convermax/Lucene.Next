@@ -97,7 +97,7 @@ public class RandomizedTest:DummyAssert
 
     public static bool IsNightly()
     {
-        return false;
+        return DummySystem.SystemPropertyAsBoolean("tests.nightly", false);
     }
     public static int AtMost(int val)
     {

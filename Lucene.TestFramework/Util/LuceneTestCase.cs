@@ -53,7 +53,14 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
     {
         public NightlyAttribute() : base()
         {
-            Skip = "Nightly";
+            if (DummySystem.SystemPropertyAsBoolean(SYSPROP_NIGHTLY, false))
+            {
+                Timeout = Lucene.Net.Tests.TestFramework.LuceneXunitMethodProvider.TestTimeoutMs;
+            }
+            else
+            {
+                Skip = "Nightly";
+            }
         }
     }
 
@@ -63,8 +70,13 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
     [TestGroup(enabled: false, sysProperty: SYSPROP_WEEKLY)]
     [Tag("weekly")]
     [TagState(enabled: false, sysProperty: SYSPROP_WEEKLY)]
-    public class WeeklyAttribute : System.Attribute
+    [AttributeUsage(AttributeTargets.Method | AttributeTargets.Class, AllowMultiple = false)]
+    public class WeeklyAttribute : FactAttribute
     {
+        public WeeklyAttribute() : base()
+        {
+            Skip = "Weekly";
+        }
     }
 
     /// <summary>
