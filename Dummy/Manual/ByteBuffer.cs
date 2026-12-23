@@ -16,6 +16,7 @@ public class ByteBuffer: IDisposable
 {
     private static ArrayPool<byte> pool = ArrayPool<byte>.Create();
     private bool pooled;
+    private ByteOrder order = ByteOrder.BigEndian;
     protected int limit = 0;
     protected int position = 0;
     public readonly byte[] Array;
@@ -90,12 +91,8 @@ public class ByteBuffer: IDisposable
 
     public ByteOrder Order
     {
-        get { return ByteOrder.LittleEndian; }
-        set
-        {
-            if (value != ByteOrder.LittleEndian)
-                throw new NotImplementedException();
-        }
+        get { return order; }
+        set { order = value; }
     }
     public int Position
     {
@@ -175,7 +172,9 @@ public class ByteBuffer: IDisposable
         int newPosition = GetAndAssertIndex(position, sizeof(int));
 
         int baseOffset = ArrayOffset + position;
-        int result = BitConverter.ToInt32(Array, baseOffset);
+        int result = order == ByteOrder.LittleEndian
+            ? BinaryPrimitives.ReadInt32LittleEndian(Array.AsSpan(baseOffset))
+            : BinaryPrimitives.ReadInt32BigEndian(Array.AsSpan(baseOffset));
         position = newPosition;
         return result;
     }
@@ -186,7 +185,9 @@ public class ByteBuffer: IDisposable
         GetAndAssertIndex(index, sizeof(int));
 
         int baseOffset = ArrayOffset + index;
-        return BitConverter.ToInt32(Array, baseOffset);
+        return order == ByteOrder.LittleEndian
+            ? BinaryPrimitives.ReadInt32LittleEndian(Array.AsSpan(baseOffset))
+            : BinaryPrimitives.ReadInt32BigEndian(Array.AsSpan(baseOffset));
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -195,7 +196,9 @@ public class ByteBuffer: IDisposable
         int newPosition = GetAndAssertIndex(position, sizeof(short));
 
         int baseOffset = ArrayOffset + position;
-        short result = BitConverter.ToInt16(Array, baseOffset);
+        short result = order == ByteOrder.LittleEndian
+            ? BinaryPrimitives.ReadInt16LittleEndian(Array.AsSpan(baseOffset))
+            : BinaryPrimitives.ReadInt16BigEndian(Array.AsSpan(baseOffset));
         position = newPosition;
         return result;
     }
@@ -206,7 +209,9 @@ public class ByteBuffer: IDisposable
         GetAndAssertIndex(index, sizeof(short));
 
         int baseOffset = ArrayOffset + index;
-        return BitConverter.ToInt16(Array, baseOffset);
+        return order == ByteOrder.LittleEndian
+            ? BinaryPrimitives.ReadInt16LittleEndian(Array.AsSpan(baseOffset))
+            : BinaryPrimitives.ReadInt16BigEndian(Array.AsSpan(baseOffset));
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -215,7 +220,9 @@ public class ByteBuffer: IDisposable
         int newPosition = GetAndAssertIndex(position, sizeof(long));
 
         int baseOffset = ArrayOffset + position;
-        long result = BitConverter.ToInt64(Array, baseOffset);
+        long result = order == ByteOrder.LittleEndian
+            ? BinaryPrimitives.ReadInt64LittleEndian(Array.AsSpan(baseOffset))
+            : BinaryPrimitives.ReadInt64BigEndian(Array.AsSpan(baseOffset));
         position = newPosition;
         return result;
     }
@@ -226,7 +233,9 @@ public class ByteBuffer: IDisposable
         GetAndAssertIndex(index, sizeof(long));
         
         int baseOffset = ArrayOffset + index;
-        return BitConverter.ToInt64(Array, baseOffset);
+        return order == ByteOrder.LittleEndian
+            ? BinaryPrimitives.ReadInt64LittleEndian(Array.AsSpan(baseOffset))
+            : BinaryPrimitives.ReadInt64BigEndian(Array.AsSpan(baseOffset));
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -235,7 +244,9 @@ public class ByteBuffer: IDisposable
         GetAndAssertIndex(index, sizeof(float));
 
         int baseOffset = ArrayOffset + index;
-        return BitConverter.ToSingle(Array, baseOffset);
+        return order == ByteOrder.LittleEndian
+            ? BinaryPrimitives.ReadSingleLittleEndian(Array.AsSpan(baseOffset))
+            : BinaryPrimitives.ReadSingleBigEndian(Array.AsSpan(baseOffset));
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -267,7 +278,10 @@ public class ByteBuffer: IDisposable
         int newPosition = GetAndAssertIndex(position, sizeof(float));
 
         int baseOffset = ArrayOffset + position;
-        BinaryPrimitives.WriteSingleLittleEndian(Array.AsSpan(baseOffset), value);
+        if (order == ByteOrder.LittleEndian)
+            BinaryPrimitives.WriteSingleLittleEndian(Array.AsSpan(baseOffset), value);
+        else
+            BinaryPrimitives.WriteSingleBigEndian(Array.AsSpan(baseOffset), value);
         position = newPosition;
         return this;
     }
@@ -280,7 +294,10 @@ public class ByteBuffer: IDisposable
         GetAndAssertIndex(index, sizeof(float));
 
         int baseOffset = ArrayOffset + index;
-        BinaryPrimitives.WriteSingleLittleEndian(Array.AsSpan(baseOffset), value);
+        if (order == ByteOrder.LittleEndian)
+            BinaryPrimitives.WriteSingleLittleEndian(Array.AsSpan(baseOffset), value);
+        else
+            BinaryPrimitives.WriteSingleBigEndian(Array.AsSpan(baseOffset), value);
     }
 
     public void Put(ByteBuffer block)
@@ -331,7 +348,10 @@ public class ByteBuffer: IDisposable
         GetAndAssertIndex(index, sizeof(short));
 
         int baseOffset = ArrayOffset + index;
-        BinaryPrimitives.WriteInt16LittleEndian(Array.AsSpan(baseOffset), value);
+        if (order == ByteOrder.LittleEndian)
+            BinaryPrimitives.WriteInt16LittleEndian(Array.AsSpan(baseOffset), value);
+        else
+            BinaryPrimitives.WriteInt16BigEndian(Array.AsSpan(baseOffset), value);
     }
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void PutShort(short value)
@@ -342,7 +362,10 @@ public class ByteBuffer: IDisposable
         int newPosition = GetAndAssertIndex(position, sizeof(short));
 
         int baseOffset = ArrayOffset + position;
-        BinaryPrimitives.WriteInt16LittleEndian(Array.AsSpan(baseOffset), value);
+        if (order == ByteOrder.LittleEndian)
+            BinaryPrimitives.WriteInt16LittleEndian(Array.AsSpan(baseOffset), value);
+        else
+            BinaryPrimitives.WriteInt16BigEndian(Array.AsSpan(baseOffset), value);
         position = newPosition;
     }
 
@@ -355,7 +378,10 @@ public class ByteBuffer: IDisposable
         int newPosition = GetAndAssertIndex(position, sizeof(long));
 
         int baseOffset = ArrayOffset + position;
-        BinaryPrimitives.WriteInt64LittleEndian(Array.AsSpan(baseOffset), value);
+        if (order == ByteOrder.LittleEndian)
+            BinaryPrimitives.WriteInt64LittleEndian(Array.AsSpan(baseOffset), value);
+        else
+            BinaryPrimitives.WriteInt64BigEndian(Array.AsSpan(baseOffset), value);
         position = newPosition;
     }
 
@@ -368,7 +394,10 @@ public class ByteBuffer: IDisposable
         int newPosition = GetAndAssertIndex(position, sizeof(int));
 
         int baseOffset = ArrayOffset + position;
-        BinaryPrimitives.WriteInt32LittleEndian(Array.AsSpan(baseOffset), value);
+        if (order == ByteOrder.LittleEndian)
+            BinaryPrimitives.WriteInt32LittleEndian(Array.AsSpan(baseOffset), value);
+        else
+            BinaryPrimitives.WriteInt32BigEndian(Array.AsSpan(baseOffset), value);
         position = newPosition;
         return this;
     }
@@ -384,30 +413,33 @@ public class ByteBuffer: IDisposable
     public Special.SingleBuffer AsFloatBuffer()
     {
         return new SingleBuffer(
-                new ByteBuffer(Array, ArrayOffset + position, Remaining)
+                new ByteBuffer(Array, ArrayOffset + position, Remaining, IsReadOnly)
                 {
                     position = 0,
-                    limit = Remaining
+                    limit = Remaining,
+                    order = order
                 }
         );
     }
     public Special.LongBuffer AsLongBuffer()
     {
         return new LongBuffer(
-                new ByteBuffer(Array, ArrayOffset + position, Remaining)
+                new ByteBuffer(Array, ArrayOffset + position, Remaining, IsReadOnly)
                 {
                     position = 0,
-                    limit = Remaining
+                    limit = Remaining,
+                    order = order
                 }
         );
     }
     public Special.IntBuffer AsIntBuffer()
     {
         return new IntBuffer(
-                new ByteBuffer(Array, ArrayOffset + position, Remaining)
+                new ByteBuffer(Array, ArrayOffset + position, Remaining, IsReadOnly)
                 {
                     position = 0,
-                    limit = Remaining
+                    limit = Remaining,
+                    order = order
                 }
         );
     }

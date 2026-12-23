@@ -25,11 +25,37 @@ public class SingleBuffer(ByteBuffer buffer)
     }
     public void Get(float[] destination, int offset, int length)
     {
-        buffer.Get(destination, offset, length, sizeof(float));
+        if (buffer.Order == ByteOrder.LittleEndian)
+        {
+            buffer.Get(destination, offset, length, sizeof(float));
+            return;
+        }
+        if (length > Remaining)
+            throw new BufferUnderflowException();
+        var span = buffer.Array.AsSpan(buffer.ArrayOffset + buffer.Position);
+        for (int i = 0; i < length; i++)
+        {
+            destination[offset + i] = BinaryPrimitives.ReadSingleBigEndian(span.Slice(i * sizeof(float), sizeof(float)));
+        }
+        buffer.Position += length * sizeof(float);
     }
 
     public void Put(float[] src)
     {
-        buffer.Put(src, 0, src.Length, sizeof(float));
+        if (buffer.Order == ByteOrder.LittleEndian)
+        {
+            buffer.Put(src, 0, src.Length, sizeof(float));
+            return;
+        }
+        if (buffer.IsReadOnly)
+            throw new NotSupportedException();
+        if (src.Length > Remaining)
+            throw new BufferOverflowException();
+        var span = buffer.Array.AsSpan(buffer.ArrayOffset + buffer.Position);
+        for (int i = 0; i < src.Length; i++)
+        {
+            BinaryPrimitives.WriteSingleBigEndian(span.Slice(i * sizeof(float), sizeof(float)), src[i]);
+        }
+        buffer.Position += src.Length * sizeof(float);
     }
 }
