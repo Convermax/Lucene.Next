@@ -227,7 +227,7 @@ a2ad5f6d2e6	2026-11-04	core	20	44	todo		Remove deprecated RegExp.ASCII_CASE_INSE
 155342fb111	2026-11-04	misc	4	35	ported		LFV-155: Fix double DocValuesStats extrema initialization (#16971)
 bef6d186109	2026-11-06	analysis/common	41	34	ported		Remove usages of TruncateTokenFilter constructor that corruted emoji (#16984)
 73b15949f19	2026-11-06	core	48	32	todo		Cleanup: Remove unused ArrayInPlaceMergeSorter class (#16848)
-8925978b876	2026-11-09	core	14	143	todo		Skip registering a doc-values-update field with no applicable update (#16989)
+8925978b876	2026-11-09	core	14	143	ported		Skip registering a doc-values-update field with no applicable update (#16989)
 0add35a699f	2026-11-09	core	0	3	todo		Avoid very slow edge cases in TestTermOrdValComparatorAdaptiveSkipping (#16994)
 099901f939c	2026-11-09	analysis/common,core,test-framework	88	479	todo		Update java/infrastructure dependencies, fix new errorprone warnings. (#16978)
 6e2170366cd	2026-11-11	core	2	0	todo		LongsRef.deepCopyOf javadoc fix (#16936)
