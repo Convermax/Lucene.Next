@@ -44,6 +44,7 @@ Run them after porting or repairing more than a few lines. Usage is in the first
 | `find-silent-defects` | Decimal casts, `Math.Round`, methods that call themselves, collections compared by reference, type tests that are never true, strings in the order of the culture, fields used in place of captured locals, dictionaries read as if a missing key gave null, iterators that move on twice, an end passed for a length, stand-ins that ignore what they are asked |
 | `find-stubs` | Unported members a library can reach |
 | `find-dead-overrides` | Overrides of interface defaults that never run |
+| `apply-java.py`, `java2cs.py` | Not checks: put a Java commit into the C# files, translate a piece of Java. Run on a commit that is ported already, from its parent, the first one shows what a reviewer should look at |
 | `throw-asserts.py` | Not a check: rewrites asserts that would end the process or do nothing |
 | `compare-branches.py` | Repairs one branch has and the other lost |
 | `stacks.py` | Not a check: prints where a hanging process waits |

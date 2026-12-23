@@ -27,6 +27,7 @@ STATIC = {'Integer.compare': 'J2N.Numerics.Int32.Compare', 'Long.compare': 'J2N.
           'Math.round': 'MathUtils.Round', 'Math.toIntExact': 'MathUtils.ToIntExact', 'Math.ceilDiv': 'MathUtils.CeilDiv', 'Math.floorDiv': 'MathUtils.FloorDiv', 'Math.floorMod': 'MathUtils.FloorMod', 'Math.abs': 'Math.Abs', 'Math.ceil': 'Math.Ceiling', 'Math.floorMod': 'MathUtils.FloorMod',
           'Character.toLowerCase': 'CharUtils.ToLower', 'Character.toUpperCase': 'CharUtils.ToUpper', 'System.nanoTime': 'DummySystem.NanoTime', 'System.currentTimeMillis': 'DummySystem.CurrentTimeMillis', 'System.arraycopy': 'Array.Copy', 'List.of': 'ListUtils.Of', 'Arrays.asList': 'DummyArrays.AsList', 'Arrays.equals': 'DummyArrays.Equals', 'Arrays.toString': 'DummyArrays.ToString', 'Arrays.fill': 'DummyArrays.Fill', 'Arrays.sort': 'DummyArrays.Sort', 'Arrays.copyOf': 'DummyArrays.CopyOf', 'Arrays.copyOfRange': 'DummyArrays.CopyOfRange', 'Arrays.stream': 'DummyArrays.Stream', 'Arrays.hashCode': 'DummyArrays.GetHashCode', 'Thread.sleep': 'Thread.Sleep', 'Thread.currentThread': 'Thread.CurrentThread'}
 METHOD = {'close': 'Dispose', 'iterator': 'GetEnumerator', 'hashCode': 'GetHashCode', 'getClass': 'GetType', 'toArray': 'ToArray'}
+interfaces = set()  # names of C# interfaces, whose methods are not overridden; apply-java.py fills it
 KEYWORDS = set('in out ref is as object string params delegate operator event lock base fixed checked unchecked decimal using namespace internal virtual override readonly struct uint ulong ushort sbyte typeof sizeof stackalloc explicit implicit extern goto foreach unsafe'.split())
 JAVA = set('if for while switch catch return new throw else do try synchronized case instanceof assert super this'.split())
 MODIFIERS = set('public protected private static final abstract native transient volatile synchronized default sealed'.split())
@@ -91,6 +92,61 @@ def generics(t):
         i += 1
 
 
+def diamonds(t):
+    """new ArrayList<>() takes the type arguments of the variable it is assigned to"""
+    known, i = {}, 0
+    while i < len(t) - 1:
+        if t[i].kind == 'id' and t[i + 1].mark == 'gen' and t[i + 1].text == '<':
+            k = close(t, i + 1, '<', '>')
+            if k > i + 2 and k + 2 < len(t) and t[k + 1].kind == 'id' and t[k + 2].text in ('=', ';', ',', ')'): known[t[k + 1].text] = t[i + 2:k]
+            if k == i + 2 and i > 2 and t[i - 1].text == 'new' and t[i - 2].text == '=' and t[i - 3].text in known: t[k:k] = [T(x.kind, x.text) for x in known[t[i - 3].text]]; mark(t, i + 1)
+        i += 1
+
+
+def mark(t, i):
+    for x in t[i:close(t, i, '<', '>') + 1]:
+        if x.text in ('<', '>'): x.mark = 'gen'
+        elif x.text == '?': x.mark = 'wild'
+
+
+def switches(t):
+    """switch with arrows: as an expression it becomes C#'s own, as a statement each case gets its break"""
+    i = 0
+    while i < len(t):
+        if t[i].kind == 'id' and t[i].text == 'switch' and t[i + 1].text == '(':
+            a = close(t, i + 1) + 1; z = close(t, a, '{', '}')
+            value = i > 0 and t[i - 1].text in ('return', '=', '(', ',', '->', '?', ':', '+')
+            arms, k = [], a + 1
+            while k < z:
+                e, depth = k, 0
+                while e < z and not (depth == 0 and t[e].text in ('->', ':')): depth += (t[e].text in ('(', '[')) - (t[e].text in (')', ']')); e += 1
+                if e == z or t[e].text == ':': arms = None; break
+                f, depth = e + 1, 0
+                if t[f].text == '{': f = close(t, f, '{', '}')
+                else:
+                    while depth or t[f].text != ';': depth += (t[f].text in ('(', '[', '{')) - (t[f].text in (')', ']', '}')); f += 1
+                arms.append((t[k:e], t[e + 1:f + 1])); k = f + 1
+            if arms and not (value and any(b[0].text == '{' for _, b in arms)):
+                new = []
+                for label, body in arms:
+                    notes = [x for x in label if x.kind in ('line', 'block')]; label = [x for x in label if x not in notes]
+                    names = [x for x in label[1:]] if label[0].text == 'case' else []
+                    if value:
+                        new += notes + (names and [T('id', 'or') if x.text == ',' else x for x in names] or [T('id', '_')]) + [T('op', '->')] + body[:-1] + [T('op', ',')]
+                    else:
+                        new += notes + [T('id', label[0].text, True)]
+                        for x in names: new += [T('op', ':'), T('id', 'case')] if x.text == ',' else [x]
+                        new += [T('op', ':')] + body + ([] if body[0].text in ('return', 'throw') or body[0].text == '{' and any(x.text in ('return', 'throw') for x in body[-6:]) else [T('id', 'break'), T('op', ';')])
+                if value:
+                    first, blank = t[i].first, t[i].blank
+                    if all(x.kind == 'id' or x.text in '.()' for x in t[i + 2:a - 1]): del t[a - 1], t[i + 1]; a -= 2; z -= 2
+                    brace = T('op', '{'); brace.mark = 'arms'
+                    t[i:z + 1] = t[i + 1:a] + [T('id', 'switch'), brace] + new[:-1] + [T('op', '}')]
+                    t[i].first, t[i].blank = first, blank
+                else: t[a + 1:z] = new
+        i += 1
+
+
 def declared(t):
     """the names a snippet declares, with their types"""
     types = {}
@@ -138,6 +194,7 @@ def substitute(t, types, classes):
                 continue
             two = x.text + '.' + t[i + 2].text if n == '.' and i + 2 < len(t) else ''
             if two in STATIC: put('id', STATIC[two], x); i += 3; continue
+            if x.text in ('addAttribute', 'getAttribute') and n == '(' and t[i + 3].text == '.' and t[i + 4].text == 'class': put('id', f'{x.text[0].upper()}{x.text[1:]}<{t[i + 2].text}>', x); i += 1; continue
             if x.text in NUMBER and n == '.':
                 c = t[i + 2].text
                 if c in CONSTANT: put('id', NUMBER[x.text] + '.' + ('Epsilon' if c == 'MIN_VALUE' and x.text in ('Float', 'Double') else CONSTANT[c]), x); i += 3; continue
@@ -147,6 +204,7 @@ def substitute(t, types, classes):
                 e = TYPES.get(t[i + 2].text, t[i + 2].text); put('id', f'ExpectThrows<{e}>', x); put('op', '('); put('id', f'typeof({e})'); i += 5; continue
             if n == '.' and i + 2 < len(t) and t[i + 2].text == 'class': put('id', f'typeof({TYPES.get(x.text, x.text)})', x); i += 3; continue
             if x.text == 'super': put('id', 'base', x); i += 1; continue
+            if x.text == 'AssertionError' and i and t[i - 1].text == 'new': put('id', 'InvalidOperationException', x); i += 1; continue
             if x.text == 'instanceof': put('op', 'is', x); i += 1; continue
             if x.text == 'synchronized' and n == '(': put('id', 'lock', x); i += 1; continue
             if x.text == 'Occur' and (n == '.' or i): put('id', 'BooleanClause.Occur', x); i += 1; continue
@@ -167,8 +225,10 @@ def substitute(t, types, classes):
             if x.text == 'get' and n == '(' and collection:
                 k = close(t, i + 1); out.pop(); put('op', '['); out.extend(substitute(t[i + 2:k], types, classes)); put('op', ']'); i = k + 1; continue
             if n == '(' and (x.text, arguments(t, i + 1)) in (('substring', 2), ('append', 3)) and not types.get(t[i + 2].text, ('', False))[1]: put('id', x.text[0].upper() + x.text[1:] + 'FromTo', x); i += 1; continue
-            if n == '(': put('id', METHOD.get(x.text, x.text[0].upper() + x.text[1:]), x); i += 1; continue
+            if n == '(' or n == '<' and t[i + 1].mark == 'gen' and x.text[0].islower(): put('id', METHOD.get(x.text, x.text[0].upper() + x.text[1:]), x); i += 1; continue
             put('id', '@' + x.text if x.text in KEYWORDS else x.text, x); i += 1; continue
+        if x.text == '::' and out and (out[-1].text in (')', ']', 'this') or out[-1].kind == 'id' and out[-1].text[0].islower() and '.' not in out[-1].text) and t[i + 1].text != 'new':
+            put('op', '.', x); n = t[i + 1].text; put('id', METHOD.get(n, n[0].upper() + n[1:])); i += 2; continue
         if x.text == '->': put('op', '=>', x)
         elif x.text == '...': put('op', '[]', x); out[-1].mark = 'params'
         elif x.mark == 'wild':
@@ -227,13 +287,14 @@ def loops(t):
     return t
 
 
-def modifiers(t, inside):
-    """turns the modifiers of members and classes round, and the parts of a class header"""
+def modifiers(t, inside, kind='class'):
+    """turns the modifiers of members and classes round, and the parts of a class header. Where the body belongs to: a class with
+    a base ('class'), one without ('plain'), an anonymous class ('sealed', 'sealed plain' when its base is an interface)"""
     i, start = 0, True
-    stack = ['class' if inside else 'code']
+    stack, classes = [kind if inside else 'code'], []
     while i < len(t):
         x = t[i]
-        if start and stack[-1] == 'class' and x.kind in ('id', 'raw'):
+        if start and stack[-1] != 'code' and x.kind in ('id', 'raw'):
             k, mods = i, []
             while k < len(t) and (t[k].kind == 'raw' or t[k].text in MODIFIERS or t[k].text == 'override' and t[k].mark == 'mod' or t[k].kind in ('line', 'doc', 'block')):
                 if t[k].kind == 'id': mods.append(t[k].text)
@@ -243,14 +304,16 @@ def modifiers(t, inside):
                 e += 1
             head, stop = t[k:e], t[e].text if e < len(t) else ''
             keep = [y for y in t[i:k] if y.kind in ('raw', 'line', 'doc', 'block')]
-            word = head[0].text if head else ''
+            word, based = head[0].text if head else '', False
             if word in ('class', 'interface', 'enum', 'record'):
                 new = [m for m in mods if m in ('public', 'protected', 'private')] or (['internal'] if True else [])
                 if 'abstract' in mods: new.append('abstract')
                 if 'final' in mods and word == 'class': new.append('sealed')
                 for y in head:
+                    if y.text == 'extends' and word == 'class': based = True
                     if y.text in ('extends', 'implements'): y.kind, y.text = 'op', ':' if not any(z.text == ':' for z in head[:head.index(y)]) else ','
-                kind = 'class'
+                kind = 'class' if based else 'plain'
+                if len(head) > 1: classes.append((len(stack), head[1].text))
             else:
                 access = [m for m in mods if m in ('public', 'protected', 'private')] or ['internal']
                 method = stop == '('
@@ -258,11 +321,12 @@ def modifiers(t, inside):
                 ctor = method and len(head) == 1
                 new = access + (['static'] if 'static' in mods else [])
                 if 'abstract' in mods: new.append('abstract')
-                if 'override' in mods: new += (['sealed'] if 'final' in mods else []) + ['override']
-                elif method and not ctor and not set(mods) & {'static', 'private', 'final', 'abstract'}: new.append('virtual')
+                if 'override' in mods and ('plain' not in stack[-1] or name in ('ToString', 'Equals', 'GetHashCode')): new += (['sealed'] if 'final' in mods else []) + ['override']
+                elif method and not ctor and 'sealed' not in stack[-1] and not set(mods) & {'static', 'private', 'final', 'abstract'}: new.append('virtual')
                 if not method and 'final' in mods: new.append('readonly')
                 if ctor: head[0].text = name
                 kind = 'code'
+                if mods == ['static'] and not head and stop == '{' and classes: new, head = ['static'], [T('id', classes[-1][1]), T('op', '('), T('op', ')')]
             first = t[i].first or True
             made = [T('id', m) for m in new if not (new == ['internal'] and word == '')]
             if made: made[0].first, made[0].blank = first, t[i].blank if not keep else False
@@ -281,14 +345,15 @@ def modifiers(t, inside):
                         i += 1
                     break
                 i += 1
-            if i < len(t) and t[i].text == '{': stack.append(pending); start = pending == 'class'
+            if i < len(t) and t[i].text == '{': stack.append(pending); start = pending != 'code'
             else: start = True
             i += 1
             continue
         if x.text == '{': stack.append('code')
         elif x.text == '}':
             if len(stack) > 1: stack.pop()
-            start = stack[-1] == 'class'
+            while classes and classes[-1][0] >= len(stack): classes.pop()
+            start = stack[-1] != 'code'
         i += 1
     return [y for y in t if not (y.kind == 'id' and y.text == 'final')]
 
@@ -311,6 +376,19 @@ def doc(text):
         else: s = f'<remarks>{tag.strip()}</remarks>'
         out += ['/// ' + l.strip() for l in s.split('\n')]
     return out
+
+
+def chained(lines):
+    """this(...) and super(...) at the start of a constructor go into its head"""
+    i = 0
+    while i + 2 < len(lines):
+        m = re.match(r'\s*(this|base)(\(.*\));( //.*)?$', lines[i + 2])
+        if m and lines[i + 1].strip() == '{' and re.match(r'\s*(?:(?:public|protected|internal|private) )?[A-Z]\w*\(.*\)$', lines[i]):
+            if m.group(2) != '()' or m.group(1) == 'this': lines[i] += f' : {m.group(1)}{m.group(2)}'
+            del lines[i + 2]
+            if not lines[i + 2].strip(): del lines[i + 2]
+        i += 1
+    return lines
 
 
 def lift(t, types):
@@ -388,11 +466,12 @@ def show(t, level):
         if not cur and depth == 0:
             if (after and x.text not in ('}', 'else', 'catch', 'finally', 'while', ')', ';', ',') or x.blank and lines and lines[-1].strip() not in ('{', '') and not lines[-1].strip().startswith('//')) and lines and lines[-1] != '': lines.append('')
             after = False
+        if x.mark == 'arms': stack.append(('arms', depth, pad)); flush(); lines.append('    ' * pad + '{'); pad += 1; depth = 0; previous = x; continue
         if x.text == '{' and x.kind == 'op':
             p = previous.text if previous else ''
             if p in ('=', '{', ',', ']', '(', 'return') and not (p == ']' and False) or stack[-1][0] == 'init':
                 nested = stack[-1][0] == 'init' and p in ('{', ',')
-                cur += ('new[] ' if nested or p == '=' else '') if not cur.endswith(' ') or True else ''
+                cur += ' new[] ' if p == '=' else 'new[] ' if nested else ''
                 cur = cur.rstrip() + ' { '; stack.append(('init', depth, pad)); previous = x; continue
             stack.append(('lambda' if p == '=>' else 'block', depth, pad)); flush(); lines.append('    ' * pad + '{'); pad += 1; depth = 0; previous = x; control = False; continue
         if x.text == '}' and x.kind == 'op':
@@ -400,20 +479,32 @@ def show(t, level):
             if kind == 'init': cur = cur.rstrip().rstrip(',') + ' }'; previous = x; continue
             flush(); pad = before
             while lines and lines[-1] == '': lines.pop()
-            if kind == 'lambda': cur = '}'; previous = x; continue
+            if kind in ('lambda', 'arms'): cur = '}'; previous = x; continue
             lines.append('    ' * pad + '}'); after = True; previous = x; continue
         if x.text == '(' and x.kind == 'op': depth += 1
         elif x.text == ')' and x.kind == 'op': depth -= 1
         if x.text == ':' and depth == 0 and re.match(r'(case .*|default|\w+)$', cur.strip()) and '?' not in cur: x.mark = 'label'
         if x.text == '=' and n is not None and n.text == '{': pass
         cur += space(previous, x) + x.text
-        if x.text == ';' and depth == 0 and stack[-1][0] != 'init': flush()
+        if x.text == ';' and depth == 0 and stack[-1][0] != 'init' or x.text == ',' and depth == 0 and stack[-1][0] == 'arms': flush()
         elif x.mark == 'label': flush()
         elif x.kind == 'raw': flush()
         elif x.text == ')' and depth == 0 and n is not None and n.text not in ('{', ';') and re.match(r'(if|for|foreach|while|using|else if|lock) ?\(', cur.strip()) and n.text not in ('.', '&&', '||', '?', '=', '+', '-') and n.kind != 'op' or x.text == 'else' and n is not None and n.text not in ('{', 'if'):
             keep = cur.strip(); flush(); single = 0 if keep.startswith('using') and n.text == 'using' else 1
         previous = x
     flush()
+    return chained(cases(lines))
+
+
+def cases(lines):
+    """indents what follows a case label"""
+    labels = []
+    for i, l in enumerate(lines):
+        if not l.strip(): continue
+        depth, label = (len(l) - len(l.lstrip())) // 4, re.match(r'(case .*|default):( //.*)?$', l.strip())
+        while labels and depth < labels[-1]: labels.pop()
+        if label and (not labels or labels[-1] != depth): labels.append(depth)
+        lines[i] = '    ' * (len(labels) - bool(label)) + l
     return lines
 
 
@@ -422,7 +513,7 @@ def member(name, base, args, body, captured, types, level):
     a = ' '.join(show(loops(substitute(args, types, {})), 0)).strip()
     b = ''.join(show(substitute(base, types, {}), 0))
     interface = f'({a})' if a else ''
-    inner = translate_tokens(body, types, True, level + 1)
+    inner = translate_tokens(body, types, True, level + 1, 'sealed plain' if any(x.text in interfaces for x in base) else 'sealed')
     return ['', '    ' * level + f'private sealed class {name}({parameters}) : {b}{interface}', '    ' * level + '{'] + inner + ['    ' * level + '}']
 
 
@@ -431,13 +522,31 @@ def render(java_type):
     return ''.join(show(substitute(tokens, {}, {}), 0))
 
 
-def translate_tokens(t, types, inside, level):
+def translate_tokens(t, types, inside, level, kind='class'):
     types = {**types, **declared(t)}
     lifted = lift(t, types)
-    t = modifiers(loops(substitute(t, types, {})), inside)
+    t = modifiers(loops(substitute(t, types, {})), inside, kind)
     lines = show(t, level)
-    for name, base, args, body, captured in lifted: lines += member(name, base, args, body, captured, types, level)
+    for name, base, args, body, captured in reversed(lifted):
+        at, depth = place(lines, 'new ' + name + '(', level) if inside else (len(lines), level)
+        lines[at:at] = member(name, base, args, body, captured, types, depth)
     return lines
+
+
+def place(lines, text, level):
+    """the line after the member that holds a text, and how deep that member is"""
+    def deep(l): return (len(l) - len(l.lstrip())) // 4
+    use = next((i for i, l in enumerate(lines) if text in l), None)
+    if use is None: return len(lines), level
+    depth, i = deep(lines[use]), use
+    while i > 0:
+        i -= 1
+        if lines[i].strip() == '{' and deep(lines[i]) < depth:
+            depth = deep(lines[i])
+            if re.match(r'[^=(]*\b(class|interface|enum|record|struct) \w+', lines[i - 1].strip()): level = depth + 1; break
+    end = use
+    while end < len(lines) and not (lines[end].strip() and deep(lines[end]) == level and lines[end].rstrip()[-1] in '};'): end += 1
+    return min(end + 1, len(lines)), level
 
 
 def translate(java, inside=True, level=1, names=None, target=''):
@@ -445,9 +554,15 @@ def translate(java, inside=True, level=1, names=None, target=''):
     target: the text of the C# file it goes to, for the names that are taken there"""
     taken.clear()
     taken.update(re.findall(r'class (Anonymous\w+)', target))
-    java = re.sub(r'(?m)^(package|import) [^;]*;\n', '', re.sub(r'\A/\*\n \* Licensed to.*?\*/\n', '', java, flags=re.S))
+    java = re.sub(r'(?m)^(package|import) [^;]*;.*\n', '', re.sub(r'\A/\*\n \* Licensed to.*?\*/\n', '', java, flags=re.S))
     t = scan(java)
     generics(t)
+    for i in range(len(t) - 1, 0, -1):
+        if t[i].text == '<' and t[i].mark == 'gen' and t[i - 1].text == '.':
+            k = close(t, i, '<', '>') + 1
+            t[i:k + 1] = [t[k]] + t[i:k]
+    diamonds(t)
+    switches(t)
     iterators(t)
     types = {n: (re.split(r'\W', k)[0], k.endswith('[]'), k) for n, k in (names or {}).items()}
     return '\n'.join(translate_tokens(t, types, inside, level)) + '\n'

@@ -1,0 +1,271 @@
+"""Puts the changes of a Java commit into the C# files.
+
+Translates each Java file before and after the commit in the same way (java2cs.py), so that the difference is a patch in C#, and
+applies it where our file has the same lines, apart from blanks, brackets and type arguments. Writes the files and prints what
+it could not place, with the old lines, the new ones and ours. It saves the typing, not the reading: compare `git diff` with the
+Java, then the compiler and the tests.
+
+usage: python tools/port/apply-java.py <lucene checkout> <commit> [part of a path]...      from the root of this checkout
+"""
+import collections
+import difflib
+import pathlib
+import re
+import subprocess
+import sys
+
+import java2cs
+
+MODULES = {
+    'core': 'Lucene', 'codecs': 'Lucene.Codecs', 'misc': 'Lucene.Misc', 'queries': 'Lucene.Queries',
+    'queryparser': 'Lucene.QueryParser', 'analysis/common': 'Lucene.Analysis', 'test-framework': 'Lucene.TestFramework',
+}
+ANONYMOUS = re.compile(r'\bAnonymous[A-Za-z]\w*')
+
+
+def git(repository, *arguments):
+    return subprocess.run(['git', '-C', repository, *arguments], check=True, capture_output=True).stdout.decode('utf-8', 'replace')
+
+
+def project(path):
+    for module, name in MODULES.items():
+        if path.startswith(f'lucene/{module}/src/java/'): return name
+        if path.startswith(f'lucene/{module}/src/test/'): return 'Lucene.Tests' + name.removeprefix('Lucene')
+    return None
+
+
+def home(path, found):
+    """where a new file goes: its path, its namespace, and a file of ours whose using lines it can have"""
+    name, below = project(path), path.split('/src/')[1].split('/')[4:-1]
+    module = path.split('/src/')[0].removeprefix('lucene/')
+    if module != 'core' and below: below = below[1:]
+    near = next((p for (pr, folder, _), ps in found.items() for p in ps if pr == name and below and folder == below[-1].lower()), None)
+    folder = near.rsplit('/', 1)[0] if near else '/'.join([name] + [part.capitalize() for part in below])
+    sibling = near or next(ps[0] for (pr, _, _), ps in found.items() if pr == name)
+    space = re.search(r'(?m)^namespace ([\w.]+)', open(near, encoding='utf-8-sig').read()).group(1) if near else '.'.join([MODULES[module].replace('TestFramework', 'Tests')] + [part.capitalize() for part in below])
+    return f'{folder}/{path.split("/")[-1][:-5]}.cs', space, sibling
+
+
+def twins():
+    found = collections.defaultdict(list)
+    for path in git('.', 'ls-files', '*.cs').splitlines():
+        if path.count('/') > 1: found[path.split('/')[0], path.split('/')[-2].lower(), path.split('/')[-1][:-3].lower()].append(path)
+    return found
+
+
+def key(line):
+    """what two spellings of the same line have in common"""
+    line = line.strip()
+    if line.startswith('//'): return re.sub(r'\W+', '', line).lower()
+    line = re.sub(r'\s//.*', '', line)
+    line = re.sub(r'\b(?:Lucene|System)\.(?:[A-Z]\w*\.)+', '', re.sub(r'\bnew \w+\[\]', 'new[]', line))
+    while re.search(r'<[^<>()]*>', line): line = re.sub(r'<[^<>()]*>', '', line)
+    return re.sub(r'[\s()@]+|(?<=\d)[_F](?=\W|\d|$)|\b(this|internal|virtual|sealed)\b', '', line).lower()
+
+
+def blocks(lines):
+    """the anonymous classes of a text: name -> its lines as keys, without the names"""
+    found = {}
+    for i, line in enumerate(lines):
+        m = re.match(r'(\s*)private sealed class (Anonymous\w+)', line)
+        if m:
+            end = next((k for k in range(i + 1, len(lines)) if lines[k].startswith(m.group(1) + '}')), len(lines))
+            found[m.group(2)] = collections.Counter(filter(None, (key(ANONYMOUS.sub('', l)) for l in lines[i + 1:end])))
+    return found
+
+
+def stem(name): return re.sub(r'\d+$', '', name)
+
+
+def places(lines):
+    """where a text creates its anonymous classes: name -> (stem, the method, how many of its kind stand before it there)"""
+    found, seen, member = {}, collections.Counter(), ''
+    for line in lines:
+        m = re.match(r'\s*(?:(?:public|protected|internal|private|static|virtual|override|sealed|abstract|readonly|async|unsafe) )+.*?(\w+)(?:\(| =|;)', line)
+        if m and 'private sealed class Anonymous' not in line: member = m.group(1) if '(' in line.split(' = ')[0] else line.split(' = ')[0].split()[-1]
+        for name in re.findall(r'\bnew (Anonymous\w+)', line):
+            if name not in found: found[name] = (stem(name), member, seen[stem(name), member]); seen[stem(name), member] += 1
+    return found
+
+
+def rename(lines, like, avoid=()):
+    """gives the anonymous classes of a text the names that the same ones have in another: those in the same method first"""
+    mine, theirs, names = blocks(lines), blocks(like), {}
+    at = {place: name for name, place in places(like).items()}
+    for name, place in places(lines).items():
+        if place in at: names[name] = at[place]
+    pairs = []
+    for i, (a, x) in enumerate(mine.items()):
+        for j, (b, y) in enumerate(theirs.items()):
+            if a not in names and b not in names.values() and (stem(a).lower() in stem(b).lower() or stem(b).lower() in stem(a).lower()):
+                pairs.append((-sum((x & y).values()) / max(1, sum((x | y).values())), abs(i - j), a, b))
+    for same, _, a, b in sorted(pairs):
+        if a not in names and b not in names.values() and same < -0.5: names[a] = b
+    taken = set(theirs) | set(avoid) | set(names.values())
+    for a in mine:
+        if a not in names:
+            names[a] = next(n for n in [a] + [stem(a) + str(k) for k in range(1, 1000)] if n not in taken); taken.add(names[a])
+    return [ANONYMOUS.sub(lambda m: names.get(m.group(), m.group()), l) for l in lines]
+
+
+def tokens(line): return re.findall(r'\w+|"(?:\\.|[^"\\])*"|\s+|.', line)
+
+
+def merge_line(base, new, ours):
+    """the change from base to new in a line of ours that is not quite base, or None"""
+    b, n, o = tokens(base.strip()), tokens(new.strip()), tokens(ours.strip())
+    where = {}
+    for m in difflib.SequenceMatcher(None, b, o, autojunk=False).get_matching_blocks():
+        for k in range(m.size): where[m.a + k] = m.b + k
+    out, shift = list(o), 0
+    for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, b, n, autojunk=False).get_opcodes():
+        if tag == 'equal': continue
+        at = [where.get(k) for k in range(i1, i2)]
+        if None in at or at != list(range(at[0], at[0] + len(at))) if at else where.get(i1 - 1) is None or where.get(i1, where[i1 - 1] + 1) != where[i1 - 1] + 1: return None
+        start = at[0] if at else where[i1 - 1] + 1
+        out[start + shift:start + shift + len(at)] = n[j1:j2]; shift += (j2 - j1) - len(at)
+    return ours[:len(ours) - len(ours.lstrip())] + ''.join(out)
+
+
+def logical(lines):
+    """the lines with text as (first, last, text); an array written over several lines is one"""
+    found, i = [], 0
+    while i < len(lines):
+        first, line = i, lines[i]
+        if line.rstrip().endswith('[]') and i + 1 < len(lines) and lines[i + 1].strip() == '{':
+            pad = line[:len(line) - len(line.lstrip())]
+            i = next((k for k in range(i + 2, len(lines)) if lines[k].startswith(pad + '}')), i)
+        if line.strip(): found.append((first, i, ' '.join([line] + [l.strip() for l in lines[first + 1:i + 1]])))
+        i += 1
+    return found
+
+
+def alike(a, b):
+    """how much two lines resemble each other, 0 to 1; giant lines, the tables of generated code, only when they are equal"""
+    if a == b: return 1
+    if max(len(a), len(b)) > 2000 or min(len(a), len(b)) * 3 < max(len(a), len(b)): return 0
+    m = difflib.SequenceMatcher(None, a, b, autojunk=False)
+    return m.ratio() if m.quick_ratio() > 0.55 else 0
+
+
+def finer(change, base, new):
+    """splits a replacement of a few lines by more or fewer into the lines that resemble each other and the rest"""
+    tag, a, b, c, d = change
+    if tag != 'replace' or b - a == d - c or (b - a) * (d - c) > 2000: return [change]
+    best = max((alike(base[i], new[j]), -i, -j) for i in range(a, b) for j in range(c, d))
+    if best[0] < 0.6: return [change]
+    i, j = -best[1], -best[2]
+    def rest(a, b, c, d): return [] if a == b and c == d else finer(('replace' if a < b and c < d else 'delete' if a < b else 'insert', a, b, c, d), base, new)
+    return rest(a, i, c, j) + [('replace', i, i + 1, j, j + 1)] + rest(i + 1, b, j + 1, d)
+
+
+def depth(line): return len(line) - len(line.lstrip())
+
+
+def merge(ours, base, new):
+    """puts the difference between base and new into ours; returns the lines, and what found no place"""
+    sb, so, sn = logical(base), logical(ours), logical(new)
+    kb, ko = [key(x[2]) for x in sb], [key(x[2]) for x in so]
+    where = {}
+    for tag, a, b, c, d in difflib.SequenceMatcher(None, kb, ko, autojunk=False).get_opcodes():
+        if tag == 'equal': where.update(zip(range(a, b), range(c, d)))
+        elif tag == 'replace':
+            k = c
+            for i in range(a, b):
+                best = max(((alike(kb[i], ko[j]), -j) for j in range(k, min(d, k + 12))), default=(0, 0))
+                if best[0] > 0.75: where[i] = -best[1]; k = where[i] + 1
+    lines, left, done = list(ours), [], 0
+
+    def exact(x): return x[2] if re.fullmatch(r'[\s{}();]*', x[2]) else x[2].strip()
+    eb, en = [exact(x) for x in sb], [exact(x) for x in sn]
+    changes = [part for change in difflib.SequenceMatcher(None, eb, en, autojunk=False).get_opcodes() for part in finer(change, eb, en)]
+    for tag, a, b, c, d in changes:
+        for i, j in zip(range(a, b), range(c, d)) if tag == 'equal' else ():
+            deeper = depth(sn[j][2]) - depth(sb[i][2])
+            for k in range(so[where[i]][0], so[where[i]][1] + 1) if deeper and i in where else ():
+                if lines[k].strip(): lines[k] = ' ' * max(0, depth(lines[k]) + deeper) + lines[k].lstrip()
+    for tag, a, b, c, d in reversed(changes):
+        if tag == 'equal': continue
+        old, text = [x[2] for x in sb[a:b]], new[sn[c][0]:sn[d - 1][1] + 1] if d > c else []
+        at = [where.get(i) for i in range(a, b)]
+        if at and (None in at or at != list(range(at[0], at[0] + len(at)))):
+            near = next((where[i] for i in range(a, -1, -1) if i in where), None)
+            left.append((so[near][0] + 1 if near is not None else 1, old, text, [x[2] for x in so[near:near + (b - a) + 2]] if near is not None else [])); continue
+        if any(sb[i][2].strip() != so[where[i]][2].strip() for i in range(a, b)):
+            merged = [merge_line(sb[a + k][2], sn[c + k][2], so[where[a + k]][2]) for k in range(b - a)] if b - a == d - c else [None]
+            same = all(kb[i] == ko[where[i]] for i in range(a, b))
+            if None in merged and not same: left.append((so[at[0]][0] + 1, old, text, [x[2] for x in so[at[0]:at[-1] + 1]])); continue
+            if None not in merged:
+                for k in reversed(range(len(merged))): lines[so[at[k]][0]:so[at[k]][1] + 1] = [merged[k]]
+                done += 1; continue
+        if at: start, end = so[at[0]][0], so[at[-1]][1] + 1
+        else:
+            before, after = where.get(a - 1), where.get(a)
+            if before is None and after is None: left.append((1, old, text, [])); continue
+            start = end = so[before][1] + 1 if before is not None else so[after][0]
+            if before is not None and after is not None and after != before + 1: left.append((start, ['(put in after this line, but ours goes on differently)'], text[:3], [x[2] for x in so[before:before + 3]]))
+            if c and sn[c][0] > sn[c - 1][1] + 1 and before is not None and so[before][2].strip() != '{': text = [''] + text
+            if d < len(sn) and sn[d][0] > sn[d - 1][1] + 1 and start < len(lines) and lines[start].strip(): text = text + ['']
+        # the depth of our lines, not the translator's
+        ourself = so[at[0]] if at else so[before] if before is not None else so[after]
+        like = sb[a] if at or before is None else sb[a - 1]
+        move = depth(ourself[2]) - depth(like[2])
+        if not text and start and end < len(lines) and not lines[end].strip() and (not lines[start - 1].strip() or lines[start - 1].strip() == '{'): end += 1
+        lines[start:end] = [' ' * max(0, depth(l) + move) + l.strip() if l.strip() else '' for l in text]
+        done += 1
+    return lines, left[::-1], done
+
+
+def imports(java, before, after, lines, found):
+    """adds the using lines for the classes the Java imports now"""
+    def names(text): return set(re.findall(r'(?m)^import org\.apache\.lucene\.([\w.]+);', text))
+    for name in sorted(names(after) - names(before)):
+        folder, leaf = (name.split('.')[-2:] + [''])[:2]
+        for (_, f, n), paths in found.items():
+            if (f, n) == (folder.lower(), leaf.lower()):
+                space = next((l[10:-1] for l in open(paths[0], encoding='utf-8-sig').read().replace('\r\n', '\n').split('\n') if l.startswith('namespace ') and l.endswith(';')), None)
+                if space and f'using {space};' not in lines and f'namespace {space};' not in lines:
+                    at = max((i for i, l in enumerate(lines) if re.match(r'using Lucene\.[\w.]+;', l)), default=-1)
+                    lines.insert(at + 1, f'using {space};')
+                break
+
+
+def translate(java):
+    return java2cs.translate(java, level=0).rstrip('\n').split('\n')
+
+
+def main(java, commit, *parts):
+    found = twins()
+    java2cs.interfaces.update(re.findall(r'\binterface (\w+)', git('.', 'grep', '-hoE', r'\binterface \w+', '--', '*.cs')))
+    for line in git(java, 'show', '--name-status', '-M', '--format=', commit).splitlines():
+        status, old, *more = line.split('\t'); path = more[0] if more else old
+        if not path.endswith('.java') or parts and not any(p in path for p in parts): continue
+        if project(path) is None: print(f'--   not ported here: {path}'); continue
+        name = (project(old), old.split('/')[-2].lower(), old.split('/')[-1][:-5].lower())
+        if status == 'D': print(f'{path}\n     deleted in Java; ours: {found[name]}'); continue
+        try: after = translate(git(java, 'show', f'{commit}:{path}'))
+        except Exception as e: print(f'{path}\n     cannot be translated: {e!r}'[:300]); continue
+        if status == 'A':
+            target, space, sibling = home(path, found)
+            text = open(sibling, encoding='utf-8-sig').read().replace('\r\n', '\n')
+            head = text[:text.index('\nnamespace ') + 1] + f'namespace {space};\n'
+            pathlib.Path(target).parent.mkdir(parents=True, exist_ok=True)
+            open(target, 'w', encoding='utf-8', newline='\n').write(head + '\n'.join(after) + '\n'); print(f'{target}\n     new, {len(after)} lines, with the using lines of {sibling}'); continue
+        if not found[name]: print(f'--   not here: {path}'); continue
+        for target in found[name]:
+            raw = open(target, 'rb').read().decode('utf-8'); mark = '\ufeff' if raw.startswith('\ufeff') else ''; crlf = '\r\n' in raw
+            ours = raw.removeprefix('\ufeff').replace('\r\n', '\n').split('\n')
+            base = rename(translate(git(java, 'show', f'{commit}^:{old}')), ours)
+            new = rename(after, base, blocks(ours))
+            lines, left, done = merge(ours, base, new)
+            imports(java, git(java, 'show', f'{commit}^:{old}'), git(java, 'show', f'{commit}:{path}'), lines, found)
+            open(target, 'wb').write((mark + ('\r\n' if crlf else '\n').join(lines)).encode('utf-8'))
+            print(f'{target}\n     {done} changes in, {len(left)} by hand')
+            for at, was, now, mine in left:
+                print(f'     line {at}', *(f'        - {l.strip()}' for l in was), *(f'        + {l.strip()}' for l in now), *(f'        = {l.strip()}' for l in mine), sep='\n')
+
+
+if __name__ == '__main__':
+    sys.stdout.reconfigure(encoding='utf-8')
+    if len(sys.argv) < 3: sys.exit(__doc__)
+    main(*sys.argv[1:])
