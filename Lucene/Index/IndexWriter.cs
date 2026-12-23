@@ -4077,7 +4077,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             {
                 if (infoStream.IsEnabled("IW"))
                 {
-                    infoStream.Message("IW", "now run merges during commit: " + pointInTimeMerges.SegString(directory));
+                    infoStream.Message("IW", "now run merges during commit: " + pointInTimeMerges);
                 }
 
                 eventListener.BeginMergeOnFullFlush(pointInTimeMerges);

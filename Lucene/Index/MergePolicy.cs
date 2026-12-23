@@ -597,19 +597,6 @@ public abstract class MergePolicy
             merges.Add(merge);
         }
 
-        /// <summary>
-        /// Returns a description of the merges in this specification
-        /// </summary>
-        /// <remarks>
-        /// @deprecatedUse {@link #toString()} instead. The {@code Directory} parameter is ignored and
-        ///     will be removed in a future release.
-        /// </remarks>
-        [Obsolete("Obsolete")]
-        public virtual string SegString(Lucene.Store.Directory dir)
-        {
-            return ToString();
-        }
-
         public override string ToString()
         {
             StringBuilder b = new StringBuilder();

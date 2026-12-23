@@ -630,11 +630,6 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 {
                     base.Add(new ReindexingOneMerge(pclass, merge.segments));
                 }
-
-                public override string SegString(Lucene.Store.Directory dir)
-                {
-                    return "ReindexingMergeSpec(" + base.SegString(dir) + ")";
-                }
                 private readonly ReindexingReader pclass;
             }
 
