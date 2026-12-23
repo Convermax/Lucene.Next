@@ -716,6 +716,238 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
     }
 
     /// <summary>
+    /// advanceExact on the doc the iterator is already on must read the doc's values again from the
+    /// first one. An update over a multi-valued column is written as a delta overlay on the base
+    /// column, so the values of a doc that was not updated come from the multi-valued base.
+    /// </summary>
+    public virtual void TestAdvanceExactSameDocOverMultiValuedBase()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        conf.SetMaxDocValuesOverlays(1 + Random().NextInt(4)); // write the update as a delta overlay
+        conf.SetMergePolicy(NoMergePolicy.INSTANCE); // a merge would fold the overlay away
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
+        Dictionary<string, long[]> expected = new Dictionary<string, long[]>();
+        for (int i = 0; i < 10; i++)
+        {
+            writer.AddDocument(Doc(i, 100 + i, 200 + i, 300 + i));
+            expected.Put("doc-" + i, new long[] { 100 + i, 200 + i, 300 + i });
+        }
+
+        writer.Commit();
+        writer.UpdateSortedNumericDocValue(new Term("id", "doc-5"), "val", 7);
+        expected.Put("doc-5", new long[] { 7 });
+        using (DirectoryReader reader = DirectoryReader.Open(writer))
+        {
+            bool overlaid = false;
+            foreach (LeafReaderContext ctx in reader.Leaves())
+            {
+                overlaid |= ctx.Reader().GetSortedNumericDocValues("val") is OverlaySortedNumericDocValues;
+            }
+
+            AssertTrue("the update should be read through an overlay", overlaid);
+            AssertReadsSameDocAgain(reader, expected);
+        }
+
+        IOUtils.Dispose(writer, dir);
+    }
+
+    /// <summary>
+    /// Sorting by a multi-valued field reads each doc that can enter the full queue twice: once to
+    /// compare it with the bottom of the queue and once more to copy it into the queue. Both reads
+    /// must see the doc's values, also after updates were layered over the multi-valued column.
+    /// </summary>
+    public virtual void TestSortOnMultiValuedFieldAfterUpdate()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        conf.SetMaxDocValuesOverlays(1 + Random().NextInt(4)); // write the updates as delta overlays
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
+        int numDocs = AtLeast(20);
+        Dictionary<string, long[]> expected = new Dictionary<string, long[]>();
+        for (int i = 0; i < numDocs; i++)
+        {
+            writer.AddDocument(Doc(i, 1000 + i, 2000 + i));
+            expected.Put("doc-" + i, new long[] { 1000 + i, 2000 + i });
+        }
+
+        writer.Commit();
+        // Update a few docs to a single value below or above every other value. All sort values stay
+        // distinct, so the expected top hits are unambiguous.
+        for (int i = 0; i < numDocs; i++)
+        {
+            if (i == 0 || Random().NextInt(4) == 0)
+            {
+                long value = Random().NextBoolean() ? i : 3000 + i;
+                writer.UpdateSortedNumericDocValue(new Term("id", "doc-" + i), "val", value);
+                expected.Put("doc-" + i, new long[] { value });
+            }
+        }
+
+        using (DirectoryReader reader = DirectoryReader.Open(writer))
+        {
+            IndexSearcher searcher = NewSearcher(reader);
+            foreach (SortedNumericSelector.Type selector in Enum.GetValues<SortedNumericSelector.Type>())
+            {
+                foreach (bool reverse in new bool[] { false, true })
+                {
+                    IList<long> selected = new List<long>();
+                    foreach (long[] values in expected.Values())
+                    {
+                        selected.Add(selector == SortedNumericSelector.Type.MIN ? values[0] : values[values.Length - 1]);
+                    }
+
+                    selected.Sort(reverse ? Collections.ReverseOrder<long>() : Comparator.NaturalOrder<long>());
+                    int n = TestUtil.NextInt(Random(), 1, 5); // fewer than numDocs, so the queue fills up
+
+                    Sort sort = new Sort(new SortedNumericSortField("val", SortField.Type.LONG, reverse, selector));
+                    TopFieldDocs top = searcher.Search(MatchAllDocsQuery.INSTANCE, n, sort);
+                    IList<long> actual = new List<long>();
+                    foreach (ScoreDoc hit in top.scoreDocs)
+                    {
+                        actual.Add((long)((FieldDoc)hit).fields.GetValue(0));
+                    }
+
+                    AssertEquals(selector + " reverse=" + JavaText.Format(reverse), selected.SubList(0, n), actual);
+                }
+            }
+        }
+
+        IOUtils.Dispose(writer, dir);
+    }
+
+    /// <summary>
+    /// Random multi-valued docs and updates, every doc read twice through advanceExact.
+    /// </summary>
+    public virtual void TestRandomAdvanceExactSameDocMultiValued()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        conf.SetMaxDocValuesOverlays(1 + Random().NextInt(4)); // write the updates as delta overlays
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
+        int numDocs = AtLeast(50);
+        Dictionary<string, long[]> expected = new Dictionary<string, long[]>();
+        for (int i = 0; i < numDocs; i++)
+        {
+            long[] vals = new long[1 + Random().NextInt(4)];
+            for (int j = 0; j < vals.Length; j++)
+            {
+                vals[j] = Random().NextInt(1000);
+            }
+
+            writer.AddDocument(Doc(i, vals));
+            long[] sorted = (long[])vals.Clone();
+            DummyArrays.Sort(sorted); // a sorted-numeric column returns its values ascending, keeping dups
+            expected.Put("doc-" + i, sorted);
+            if (Rarely())
+            {
+                writer.Commit();
+            }
+        }
+
+        int numUpdates = AtLeast(20);
+        for (int u = 0; u < numUpdates; u++)
+        {
+            int id = Random().NextInt(numDocs);
+            long v = Random().NextInt(1000);
+            writer.UpdateSortedNumericDocValue(new Term("id", "doc-" + id), "val", v);
+            expected.Put("doc-" + id, new long[] { v });
+            if (Rarely())
+            {
+                writer.Commit();
+            }
+        }
+
+        using (DirectoryReader reader = DirectoryReader.Open(writer))
+        {
+            AssertReadsSameDocAgain(reader, expected);
+        }
+
+        IOUtils.Dispose(writer, dir);
+    }
+
+    /// <summary>
+    /// Checks every doc of the reader, which must all have values and be live, twice: with
+    /// advanceExact on every doc, and with nextDoc. Each time it reads a random prefix of the doc's
+    /// values, calls advanceExact on the same doc again and checks that it reads all of the doc's
+    /// values from the first one.
+    /// </summary>
+    private static void AssertReadsSameDocAgain(DirectoryReader reader, Dictionary<string, long[]> expected)
+    {
+        foreach (LeafReaderContext ctx in reader.Leaves())
+        {
+            LeafReader leaf = ctx.Reader();
+            AssertNull(leaf.GetLiveDocs());
+            Dictionary<int, string> ids = IdsByDoc(leaf);
+
+            SortedNumericDocValues dv = leaf.GetSortedNumericDocValues("val");
+            for (int doc = 0; doc < leaf.MaxDoc(); doc++)
+            {
+                AssertTrue(dv.AdvanceExact(doc));
+                AssertReadsDocAgain(dv, expected.GetValueOrDefault(ids.GetValueOrDefault(doc)));
+            }
+
+            dv = leaf.GetSortedNumericDocValues("val");
+            int count = 0;
+            for (int doc = dv.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = dv.NextDoc())
+            {
+                AssertReadsDocAgain(dv, expected.GetValueOrDefault(ids.GetValueOrDefault(doc)));
+                count++;
+            }
+
+            AssertEquals(leaf.MaxDoc(), count);
+        }
+    }
+
+    private static void AssertReadsDocAgain(SortedNumericDocValues dv, long[] expected)
+    {
+        int doc = dv.DocID();
+        AssertEquals(expected.Length, dv.DocValueCount());
+        int prefix = Random().NextInt(expected.Length + 1);
+        for (int i = 0; i < prefix; i++)
+        {
+            AssertEquals("doc " + doc, expected[i], dv.NextValue());
+        }
+
+        AssertTrue(dv.AdvanceExact(doc));
+        AssertEquals(expected.Length, dv.DocValueCount());
+        long[] actual = new long[dv.DocValueCount()];
+        for (int i = 0; i < actual.Length; i++)
+        {
+            actual[i] = dv.NextValue();
+        }
+
+        AssertArrayEquals("doc " + doc + " after reading " + prefix + " values", expected, actual);
+    }
+
+    /// <summary>
+    /// Maps each doc of the leaf to its "id" term.
+    /// </summary>
+    private static Dictionary<int, string> IdsByDoc(LeafReader leaf)
+    {
+        Dictionary<int, string> idByDoc = new Dictionary<int, string>();
+        Terms idTerms = leaf.Terms("id");
+        if (idTerms == null)
+        {
+            return idByDoc;
+        }
+
+        TermsEnum te = idTerms.GetEnumerator();
+        Lucene.Util.BytesRef term;
+        while ((term = te.Next()) != null)
+        {
+            PostingsEnum pe = te.Postings(null, PostingsEnum.NONE);
+            int d;
+            while ((d = pe.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+            {
+                idByDoc.Put(d, term.Utf8ToString());
+            }
+        }
+
+        return idByDoc;
+    }
+
+    /// <summary>
     /// Collect field "val" for all live docs, keyed by the "id" stored term.
     /// </summary>
     private static IDictionary<string, long[]> Collect(DirectoryReader reader)
@@ -733,23 +965,15 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
         {
             LeafReader lr = ctx.Reader();
             SortedNumericDocValues dv = lr.GetSortedNumericDocValues(field);
-            Terms idTerms = lr.Terms("id");
-            if (idTerms == null || dv == null)
+            if (dv == null)
             {
                 continue;
             }
 
-            Dictionary<int, string> idByDoc = new Dictionary<int, string>();
-            TermsEnum te = idTerms.GetEnumerator();
-            Lucene.Util.BytesRef term;
-            while ((term = te.Next()) != null)
+            Dictionary<int, string> idByDoc = IdsByDoc(lr);
+            if (idByDoc.IsEmpty())
             {
-                PostingsEnum pe = te.Postings(null, PostingsEnum.NONE);
-                int d;
-                while ((d = pe.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
-                {
-                    idByDoc.Put(d, term.Utf8ToString());
-                }
+                continue;
             }
 
             Bits liveDocs = lr.GetLiveDocs();

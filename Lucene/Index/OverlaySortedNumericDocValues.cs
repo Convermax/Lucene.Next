@@ -53,7 +53,14 @@ internal sealed class OverlaySortedNumericDocValues : SortedNumericDocValues
 
     public override bool AdvanceExact(int target)
     {
-        return merger.AdvanceExact(target);
+        if (merger.AdvanceExact(target) == false)
+        {
+            return false;
+        }
+        // On a repeated call for the current doc the merger moves no layer, so the winning layer's
+        // value cursor stays where the previous reads left it. Positioning the layer on the doc
+        // restarts it.
+        return layers[merger.ValueLayer()].AdvanceExact(target);
     }
 
     public override int DocID()
