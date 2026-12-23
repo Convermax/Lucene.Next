@@ -132,6 +132,27 @@ public sealed unsafe class MemorySegment
         MappedReads.Leave(reader);
     }
 
+    /// <summary>
+    /// Decodes many small values under one protection: <paramref name="decoder"/> gets the memory from the position to the
+    /// end, must not keep it, and says how much of it it has used.
+    /// </summary>
+    public int Decode(long position, Decoder decoder, int[] target, int count)
+    {
+        if (position < 0 || position > size)
+            ThrowOutOfRange();
+        MappedReads.Reader reader = MappedReads.Enter(arena, ref lastReader);
+        try
+        {
+            return decoder(new ReadOnlySpan<byte>(address + position, (int)Math.Min(size - position, int.MaxValue)), target, count);
+        }
+        finally
+        {
+            MappedReads.Leave(reader);
+        }
+    }
+
+    public delegate int Decoder(ReadOnlySpan<byte> memory, int[] target, int count);
+
     public static MemorySegment? OfArray(byte[] queryVector)
     {
         throw new NotImplementedException();

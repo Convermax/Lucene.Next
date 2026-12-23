@@ -19,6 +19,8 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Buffers.Binary;
+using Lucene.Store;
 
 namespace Lucene.Util;
 public sealed class GroupVIntUtil
@@ -40,6 +42,12 @@ public sealed class GroupVIntUtil
     /// <remarks>@lucene.experimental</remarks>
     public static void ReadGroupVInts(Lucene.Store.DataInput @in, int[] dst, int limit)
     {
+        // HotSpot inlines the reads below, .NET does not: decode all values of a mapped file in one call.
+        if (@in is MemorySegmentIndexInput mapped && mapped.ReadGroupVInts(dst, limit))
+        {
+            return;
+        }
+
         int i;
         for (i = 0; i <= limit - 4; i += 4)
         {
@@ -50,6 +58,49 @@ public sealed class GroupVIntUtil
         {
             dst[i] = @in.ReadVInt();
         }
+    }
+
+    internal static readonly MemorySegment.Decoder DECODER = Decode;
+    // The caller made sure that the memory holds the longest possible encoding.
+    private static int Decode(ReadOnlySpan<byte> memory, int[] dst, int limit)
+    {
+        int pos = 0;
+        int i;
+        for (i = 0; i <= limit - 4; i += 4)
+        {
+            int flag = memory[pos++];
+            int n1Minus1 = flag >> 6;
+            int n2Minus1 = (flag >> 4) & 0x03;
+            int n3Minus1 = (flag >> 2) & 0x03;
+            int n4Minus1 = flag & 0x03;
+            dst[i] = BinaryPrimitives.ReadInt32LittleEndian(memory.Slice(pos)) & INT_MASKS[n1Minus1];
+            pos += 1 + n1Minus1;
+            dst[i + 1] = BinaryPrimitives.ReadInt32LittleEndian(memory.Slice(pos)) & INT_MASKS[n2Minus1];
+            pos += 1 + n2Minus1;
+            dst[i + 2] = BinaryPrimitives.ReadInt32LittleEndian(memory.Slice(pos)) & INT_MASKS[n3Minus1];
+            pos += 1 + n3Minus1;
+            dst[i + 3] = BinaryPrimitives.ReadInt32LittleEndian(memory.Slice(pos)) & INT_MASKS[n4Minus1];
+            pos += 1 + n4Minus1;
+        }
+
+        for (; i < limit; ++i)
+        {
+            // as DataInput#readVInt
+            int v = 0;
+            for (int shift = 0; shift < 32; shift += 7)
+            {
+                byte b = memory[pos++];
+                v |= (b & 0x7F) << shift;
+                if ((b & 0x80) == 0)
+                {
+                    break;
+                }
+            }
+
+            dst[i] = v;
+        }
+
+        return pos;
     }
 
     /// <summary>

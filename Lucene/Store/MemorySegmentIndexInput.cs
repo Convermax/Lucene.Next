@@ -345,16 +345,70 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
         }
     }
 
+    // HotSpot inlines the reads of single bytes, .NET does not: both fetch eight at once, unless the segment ends.
     public override int ReadVInt()
     {
-        // this can make JVM less confused (see LUCENE-10366)
+        MemorySegment segment = curSegment;
+        if (segment != null && segment.ByteSize() - curPosition >= sizeof(long))
+        {
+            long bytes = segment.Get(LAYOUT_LE_LONG, curPosition);
+            int value = (int)bytes & 0x7F;
+            int length = 1;
+            for (; (bytes & 0x80) != 0 && length < 5; length++)
+            {
+                bytes >>>= 8;
+                value |= ((int)bytes & 0x7F) << (7 * length);
+            }
+
+            // the fifth byte has four bits left, the slow way says what is wrong with others
+            if ((bytes & 0xFF) < (length == 5 ? 0x10 : 0x80))
+            {
+                curPosition += length;
+                return value;
+            }
+        }
+
         return base.ReadVInt();
     }
 
     public override long ReadVLong()
     {
-        // this can make JVM less confused (see LUCENE-10366)
+        MemorySegment segment = curSegment;
+        if (segment != null && segment.ByteSize() - curPosition >= sizeof(long))
+        {
+            long bytes = segment.Get(LAYOUT_LE_LONG, curPosition);
+            long value = bytes & 0x7F;
+            int length = 1;
+            for (; (bytes & 0x80) != 0 && length < sizeof(long); length++)
+            {
+                bytes >>>= 8;
+                value |= (bytes & 0x7F) << (7 * length);
+            }
+
+            if ((bytes & 0x80) == 0)
+            {
+                curPosition += length;
+                return value;
+            }
+        }
+
         return base.ReadVLong();
+    }
+
+    /// <summary>
+    /// Reads all of them in one call, or none and returns false when the segment may end before.
+    /// </summary>
+    /// <remarks>@seeGroupVIntUtil#readGroupVInts</remarks>
+    internal bool ReadGroupVInts(int[] dst, int limit)
+    {
+        MemorySegment segment = curSegment;
+        if (segment == null || segment.ByteSize() - curPosition < 5L * limit)
+        {
+            return false;
+        }
+
+        curPosition += segment.Decode(curPosition, GroupVIntUtil.DECODER, dst, limit);
+        return true;
     }
 
     public override long ReadLong()
