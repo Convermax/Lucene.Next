@@ -23,14 +23,6 @@ using Xunit.Abstractions;
 namespace Lucene.Queryparser.Surround.Query;
 public class Test01Exceptions : LuceneTestCase
 {
-    /// <summary>
-    /// Main for running test case by itself.
-    /// </summary>
-    public static void Main(string[] args)
-    {
-        TestRunner.Run(new TestSuite(typeof(Test01Exceptions)));
-    }
-
     internal bool verbose = false;
     /* to show actual parsing error messages */
     internal readonly string fieldName = "bi";
@@ -64,7 +56,7 @@ public class Test01Exceptions : LuceneTestCase
     public virtual void DoTest01Exceptions()
     {
         string m = ExceptionQueryTestFacade.GetFailQueries(exceptionQueries, verbose);
-        if (m.Length() > 0)
+        if (m.Length > 0)
         {
             Fail("No ParseException for:\n" + m);
         }

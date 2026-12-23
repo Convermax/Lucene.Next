@@ -30,20 +30,6 @@
     <None Include="Flexible\**" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Compile Remove="Surround\Query\BooleanQueryTestFacade.cs" />
-    <Compile Remove="Surround\Query\Test01Exceptions.cs" />
-    <Compile Remove="Surround\Query\Test02Boolean.cs" />
-    <Compile Remove="Surround\Query\Test03Distance.cs" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <None Include="Surround\Query\BooleanQueryTestFacade.cs" />
-    <None Include="Surround\Query\Test01Exceptions.cs" />
-    <None Include="Surround\Query\Test02Boolean.cs" />
-    <None Include="Surround\Query\Test03Distance.cs" />
-  </ItemGroup>
-
 
    <ItemGroup>
     <ProjectReference Include="..\Lucene.QueryParser\Lucene.QueryParser.csproj" />

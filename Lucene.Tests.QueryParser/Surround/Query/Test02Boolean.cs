@@ -23,11 +23,6 @@ using Xunit.Abstractions;
 namespace Lucene.Queryparser.Surround.Query;
 public class Test02Boolean : LuceneTestCase
 {
-    public static void Main(string[] args)
-    {
-        TestRunner.Run(new TestSuite(typeof(Test02Boolean)));
-    }
-
     internal readonly string fieldName = "bi";
     internal bool verbose = false;
     internal int maxBasicQueries = 16;
@@ -84,7 +79,7 @@ public class Test02Boolean : LuceneTestCase
 
     public virtual void Test02Terms04()
     {
-        int[] expdnrs = new[]
+        int[] expdnrs = new int[]
         {
         };
         NormalTest1("kxork*", expdnrs);
@@ -103,7 +98,7 @@ public class Test02Boolean : LuceneTestCase
 
     public virtual void Test02Terms06()
     {
-        int[] expdnrs = new[]
+        int[] expdnrs = new int[]
         {
         };
         NormalTest1("ab", expdnrs);
@@ -111,7 +106,7 @@ public class Test02Boolean : LuceneTestCase
 
     public virtual void Test02Terms10()
     {
-        int[] expdnrs = new[]
+        int[] expdnrs = new int[]
         {
         };
         NormalTest1("abc?", expdnrs);
@@ -170,7 +165,7 @@ public class Test02Boolean : LuceneTestCase
 
     public virtual void Test02Terms23()
     {
-        int[] expdnrs = new[]
+        int[] expdnrs = new int[]
         {
         };
         NormalTest1("w?da?", expdnrs);

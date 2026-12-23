@@ -23,11 +23,6 @@ using Xunit.Abstractions;
 namespace Lucene.Queryparser.Surround.Query;
 public class Test03Distance : LuceneTestCase
 {
-    public static void Main(string[] args)
-    {
-        TestRunner.Run(new TestSuite(typeof(Test03Distance)));
-    }
-
     internal bool verbose = false;
     internal int maxBasicQueries = 16;
     internal string[] exceptionQueries = new[]
@@ -45,7 +40,7 @@ public class Test03Distance : LuceneTestCase
     public virtual void Test00Exceptions()
     {
         string m = ExceptionQueryTestFacade.GetFailQueries(exceptionQueries, verbose);
-        if (m.Length() > 0)
+        if (m.Length > 0)
         {
             Fail("No ParseException for:\n" + m);
         }
@@ -111,7 +106,7 @@ public class Test03Distance : LuceneTestCase
 
     public virtual void Test0W02()
     {
-        int[] expdnrs = new[]
+        int[] expdnrs = new int[]
         {
         };
         DistanceTest1("word2 w word1", expdnrs);
@@ -119,7 +114,7 @@ public class Test03Distance : LuceneTestCase
 
     public virtual void Test0W03()
     {
-        int[] expdnrs = new[]
+        int[] expdnrs = new int[]
         {
         };
         DistanceTest1("word2 2W word1", expdnrs);
@@ -145,7 +140,7 @@ public class Test03Distance : LuceneTestCase
 
     public virtual void Test0W04()
     {
-        int[] expdnrs = new[]
+        int[] expdnrs = new int[]
         {
         };
         DistanceTest1("word2 3w word1", expdnrs);
@@ -171,7 +166,7 @@ public class Test03Distance : LuceneTestCase
 
     public virtual void Test0W05()
     {
-        int[] expdnrs = new[]
+        int[] expdnrs = new int[]
         {
         };
         DistanceTest1("orda1 w orda3", expdnrs);

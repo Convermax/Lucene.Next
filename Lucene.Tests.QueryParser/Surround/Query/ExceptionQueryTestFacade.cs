@@ -43,7 +43,7 @@ public class ExceptionQueryTestFacade
                 DummySystem.@out.Println("Query: " + queryText + "\nParsed as: " + lq.ToString());
             }
         }
-        catch (Classic.ParseException e)
+        catch (Lucene.Queryparser.Surround.Parser.ParseException e)
         {
             if (verbose)
             {

@@ -54,8 +54,9 @@ public class BooleanQueryTestFacade
         internal bool[] encountered;
         private Scorable scorer = null;
         private int docBase = 0;
-        internal TestCollector()
+        internal TestCollector(BooleanQueryTestFacade pclass)
         {
+            this.pclass = pclass;
             totalMatched = 0;
             encountered = new bool[this.pclass.expectedDocNrs.Length];
         }
@@ -122,18 +123,20 @@ public class BooleanQueryTestFacade
         using (IndexReader reader = DirectoryReader.Open(dBase.GetDb()))
         {
             IndexSearcher searcher = new IndexSearcher(reader);
-            searcher.Search(query, new AnonymousCollectorManager());
+            searcher.Search(query, new AnonymousCollectorManager(this, collector));
         }
 
-        collector.Get().CheckNrHits();
+        collector.TryGet(out TestCollector c);
+        c.CheckNrHits();
     }
 
-    private sealed class AnonymousCollectorManager : CollectorManager<Collector, DummyVoid>
+    private sealed class AnonymousCollectorManager(BooleanQueryTestFacade outer, SetOnce<TestCollector> collector) : CollectorManager<Collector, DummyVoid>
     {
         public Collector NewCollector()
         {
-            collector.Set(new TestCollector());
-            return collector.Get();
+            TestCollector c = new TestCollector(outer);
+            collector.Set(c);
+            return c;
         }
 
         public DummyVoid Reduce(ICollection<Collector> collectors)
