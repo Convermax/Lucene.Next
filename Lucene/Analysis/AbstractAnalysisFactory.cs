@@ -302,7 +302,7 @@ public abstract class AbstractAnalysisFactory
         {
             return new Regex(Require(args, name), RegexOptions.Compiled);
         }
-        catch (PatternSyntaxException e)
+        catch (Exception e) when (e is PatternSyntaxException or RegexParseException)
         {
             throw new ArgumentException("Configuration Error: '" + name + "' can not be parsed in " + this.GetType().GetSimpleName(), e);
         }

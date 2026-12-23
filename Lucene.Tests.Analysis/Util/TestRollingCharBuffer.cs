@@ -107,7 +107,7 @@ public class TestRollingCharBuffer : LuceneTestCase
                         DummySystem.@out.Println("    slice start=" + start + " length=" + length);
                     }
 
-                    AssertEquals(s.Substring(start, start + length), new string (buffer.Get(start, length)));
+                    AssertEquals(s.Substring(start, length), new string (buffer.Get(start, length)));
                 }
 
                 if (availCount > 0 && random.NextInt(20) == 17)

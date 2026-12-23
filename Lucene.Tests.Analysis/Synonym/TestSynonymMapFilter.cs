@@ -101,7 +101,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
                     expectedToken = expectedAtPos[atPos].Substring(0, colonIndex);
                     if (underbarIndex != -1)
                     {
-                        expectedEndOffset = int.Parse(expectedAtPos[atPos].Substring(1 + colonIndex, underbarIndex));
+                        expectedEndOffset = int.Parse(expectedAtPos[atPos].Substring(1 + colonIndex, underbarIndex - (1 + colonIndex)));
                         expectedPosLen = int.Parse(expectedAtPos[atPos].Substring(1 + underbarIndex));
                     }
                     else

@@ -38,7 +38,7 @@ public class TestMappingCharFilterFactory : BaseTokenStreamFactoryTestCase
             f.ParseString("\\u000");
         }));
         // invalid hex number
-        ExpectThrows<NumberFormatException>(typeof(NumberFormatException), (() =>
+        ExpectThrows<FormatException>(typeof(FormatException), (() =>
         {
             f.ParseString("\\u123x");
         }));

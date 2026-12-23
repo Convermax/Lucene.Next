@@ -249,7 +249,7 @@ public class TestNGramTokenFilter : BaseTokenStreamTestCase
                     AssertEquals(s.Length, offsetAtt.EndOffset());
                     int startIndex = Character.OffsetByCodePoints(s, 0, start);
                     int endIndex = Character.OffsetByCodePoints(s, 0, end);
-                    AssertEquals(s.Substring(startIndex, endIndex), termAtt.ToString());
+                    AssertEquals(s.Substring(startIndex, endIndex - startIndex), termAtt.ToString());
                 }
             }
 

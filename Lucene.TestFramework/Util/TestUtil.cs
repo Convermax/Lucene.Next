@@ -2196,7 +2196,7 @@ public sealed class TestUtil
                     return p;
                 }
             }
-            catch (PatternSyntaxException _)
+            catch (Exception _) when (_ is PatternSyntaxException or RegexParseException)
             {
             }
         }

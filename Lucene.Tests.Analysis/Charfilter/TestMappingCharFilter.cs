@@ -395,7 +395,7 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
                         // We found a match here!
                         if (VERBOSE)
                         {
-                            DummySystem.@out.Println("    match=" + content.Substring(charIdx, charIdx + matchLen) + " @ off=" + charIdx + " repl=" + matchRepl);
+                            DummySystem.@out.Println("    match=" + content.Substring(charIdx, matchLen) + " @ off=" + charIdx + " repl=" + matchRepl);
                         }
 
                         output.Append(matchRepl);

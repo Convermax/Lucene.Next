@@ -49,7 +49,7 @@ public class TestPatternTokenizer : BaseTokenStreamTestCase
             new[]
             {
                 "-1",
-                "\\p{Space}",
+                "[ \\t\\n\\x0B\\f\\r]",
                 "aaa   bbb \t\tccc  ",
                 "aaa bbb ccc"
             },

@@ -78,7 +78,7 @@ public class TestPatternReplaceCharFilterFactory : BaseTokenStreamFactoryTestCas
         TokenStream ts = WhitespaceMockTokenizer(reader);
         AssertTokenStreamContents(ts, new string[] { "aaa", "bbb-ccc" }, new int[] { 0, 5 }, new int[] { 3, 13 });
         reader = new System.IO.StringReader("a\\b\\0\\-c\\é\\ d");
-        reader = CharFilterFactory("PatternReplace", "pattern", "\\\\([^\\p{IsAlphabetic}\\p{Digit}])", "replacement", "$1").Create(reader);
+        reader = CharFilterFactory("PatternReplace", "pattern", "\\\\([^\\p{L}\\p{Nl}0-9])", "replacement", "$1").Create(reader);
         ts = WhitespaceMockTokenizer(reader);
         AssertTokenStreamContents(ts, new string[] { "a\\b\\0-c\\é", "d" }, new int[] { 0, 12 }, new int[] { 10, 13 });
     }
