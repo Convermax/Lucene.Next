@@ -26,11 +26,13 @@ internal class ConvTable
 {
     private readonly FST<CharsRef> fst;
     private readonly FixedBitSet firstCharHashes;
+    private readonly FixedBitSet lastCharHashes;
     private readonly int mod;
     internal ConvTable(TreeMap<string, string> mappings)
     {
-        mod = Math.Max(256, Integer.HighestOneBit(mappings.Count) << 1);
+        mod = Math.Max(4096, Integer.HighestOneBit(mappings.Count) << 1);
         firstCharHashes = new FixedBitSet(mod);
+        lastCharHashes = new FixedBitSet(mod);
         try
         {
             Outputs<CharsRef> outputs = CharSequenceOutputs.GetSingleton();
@@ -42,6 +44,7 @@ internal class ConvTable
                 if (!(key.Length > 0))
                     throw new InvalidOperationException("key.Length()>0");
                 firstCharHashes.Set(key.CharAt(0) % mod);
+                lastCharHashes.Set(key.CharAt(key.Length - 1) % mod);
                 Lucene.Util.Fst.Util.ToUTF16(key, scratchInts);
                 fstCompiler.Add(scratchInts.Get(), new CharsRef(entry.GetValue()));
             }
@@ -115,5 +118,10 @@ internal class ConvTable
     internal virtual bool MightReplaceChar(char c)
     {
         return firstCharHashes[c % mod];
+    }
+
+    internal virtual bool MightEndKey(char c)
+    {
+        return lastCharHashes[c % mod];
     }
 }

@@ -56,9 +56,15 @@ public static class WordCaseUtils
         bool seenLower = false;
         for (int i = 1; i < length; i++)
         {
-            CharCase cc = ToCharCase(word[i]);
-            seenUpper = seenUpper || cc == CharCase.UPPER;
-            seenLower = seenLower || cc == CharCase.LOWER;
+            char c = word[i];
+            if (!seenUpper && Char.IsUpper(c))
+            {
+                seenUpper = true;
+            }
+            else if (!seenLower && ToCharCase(c) == CharCase.LOWER)
+            {
+                seenLower = true;
+            }
             if (seenUpper && seenLower)
                 break;
         }
@@ -94,9 +100,15 @@ public static class WordCaseUtils
         bool seenLower = false;
         for (int i = 1; i < length; i++)
         {
-            CharCase cc = ToCharCase(word.CharAt(i));
-            seenUpper = seenUpper || cc == CharCase.UPPER;
-            seenLower = seenLower || cc == CharCase.LOWER;
+            char c = word.CharAt(i);
+            if (!seenUpper && Char.IsUpper(c))
+            {
+                seenUpper = true;
+            }
+            else if (!seenLower && ToCharCase(c) == CharCase.LOWER)
+            {
+                seenLower = true;
+            }
             if (seenUpper && seenLower)
                 break;
         }

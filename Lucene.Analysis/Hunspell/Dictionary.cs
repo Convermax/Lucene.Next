@@ -1091,9 +1091,9 @@ public class Dictionary
     // flag separator after escaping
     private static readonly char FLAG_SEPARATOR = (char)0x1f;
     private static readonly char MORPH_SEPARATOR = (char)0x1e; // separator for boundary of entry (may be followed by morph data)
-    private string UnescapeEntry(string entry)
+    private static string UnescapeEntry(string entry, StringBuilder sb)
     {
-        StringBuilder sb = new StringBuilder();
+        sb.SetLength(0);
         int end = MorphBoundary(entry);
         for (int i = 0; i < end; i++)
         {
@@ -1191,7 +1191,7 @@ public class Dictionary
                     continue;
                 }
 
-                line = UnescapeEntry(line);
+                line = UnescapeEntry(line, sb);
                 // if we haven't seen any custom morphological data, try to parse one
                 if (!hasCustomMorphData)
                 {
@@ -1800,7 +1800,7 @@ public class Dictionary
             for (int i = 0; i < input.Length; i++)
             {
                 char ch = input.CharAt(i);
-                if (ignore != null && DummyArrays.BinarySearch(ignore, ch) >= 0 || ignoreCase && CaseFold(ch) != ch || iconv != null && iconv.MightReplaceChar(ch))
+                if (ignore != null && DummyArrays.BinarySearch(ignore, ch) >= 0 || ignoreCase && CaseFold(ch) != ch || iconv != null && iconv.MightEndKey(ch))
                 {
                     return true;
                 }
