@@ -41,6 +41,7 @@ public class TestStoredFieldsMergeReadAdvice : LuceneTestCase
         using (Lucene.Store.Directory dir = new RecordingDirectory(NewDirectory(), opens))
         {
             Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig();
+            iwc.SetCodec(TestUtil.GetDefaultCodec()); // the merge advice is the default format's
             iwc.SetUseCompoundFile(false); // so the directory sees the data file by name
             using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
             {
@@ -86,6 +87,7 @@ public class TestStoredFieldsMergeReadAdvice : LuceneTestCase
         using (Lucene.Store.Directory dir = new AnonymousFilterDirectory(dataWrites))
         {
             Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig();
+            iwc.SetCodec(TestUtil.GetDefaultCodec());
             iwc.SetUseCompoundFile(false);
             using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
             {
@@ -225,6 +227,7 @@ public class TestStoredFieldsMergeReadAdvice : LuceneTestCase
     private static void WriteDocuments(Lucene.Store.Directory dir)
     {
         Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig();
+        iwc.SetCodec(TestUtil.GetDefaultCodec()); // the merge advice is the default format's
         iwc.SetUseCompoundFile(false); // so the directory sees the data file by name
         using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
         {
