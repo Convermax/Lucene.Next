@@ -258,7 +258,7 @@ public class TestLRUQueryCache : LuceneTestCase
     {
         using Lucene.Store.Directory dir = NewDirectory();
         using RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        // Add a document so that queries actually match and get cached.
+        // Index one document so there is a segment for entries to be cached on.
         Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new StringField("color", "red", Field.Store.NO));
         w.AddDocument(doc);
@@ -289,7 +289,7 @@ public class TestLRUQueryCache : LuceneTestCase
                     {
                         int queryId = threadId * numIterations + i;
                         Query q = new TermQuery(new Term("color", "q" + queryId));
-                        searcher.Count(q);
+                        searcher.Search(new ConstantScoreQuery(q), 1);
                         if ((i & 3) == 0 && i > 0)
                         {
                             Query toClear = new TermQuery(new Term("color", "q" + (queryId - numQueryThreads)));
@@ -342,6 +342,10 @@ public class TestLRUQueryCache : LuceneTestCase
             throw error.Get();
         }
 
+        // Sanity check: entries were cached, and cleanUp() removed the cleared ones
+        queryCache.CleanUp();
+        AssertTrue("nothing was cached", queryCache.GetCacheCount() > 0);
+        AssertTrue("cleanUp removed nothing", queryCache.GetEvictionCount() > 0);
         queryCache.AssertConsistent();
     }
 
