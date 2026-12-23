@@ -232,6 +232,26 @@ public class DummyAssert
 
     public static void AssertArrayEquals<T>(T[] a, T[] b)
     {
+        if (ReferenceEquals(a, b))
+            return;
+        if (a is not null && b is not null && a.Length == b.Length)
+        {
+            bool equal = (a, b) switch
+            {
+                (byte[] x, byte[] y) => x.AsSpan().SequenceEqual(y),
+                (sbyte[] x, sbyte[] y) => x.AsSpan().SequenceEqual(y),
+                (short[] x, short[] y) => x.AsSpan().SequenceEqual(y),
+                (ushort[] x, ushort[] y) => x.AsSpan().SequenceEqual(y),
+                (int[] x, int[] y) => x.AsSpan().SequenceEqual(y),
+                (uint[] x, uint[] y) => x.AsSpan().SequenceEqual(y),
+                (long[] x, long[] y) => x.AsSpan().SequenceEqual(y),
+                (ulong[] x, ulong[] y) => x.AsSpan().SequenceEqual(y),
+                (char[] x, char[] y) => x.AsSpan().SequenceEqual(y),
+                _ => false,
+            };
+            if (equal)
+                return;
+        }
         Assert.Equal(a, b);
     }
 
