@@ -357,7 +357,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         doc.Add(NewTextField("test", "test", Field.Store.YES));
         writer.AddDocument(doc);
         manager.MaybeRefresh();
-        ThreadWrapper t = new AnonymousThreadWrapper(this, signal, manager, latch);
+        ThreadWrapper t = new AnonymousThreadWrapper(writer, signal, manager, latch);
         t.Start();
         // wait in addDocument to let some reopens go through
         writer.waitAfterUpdate = true;
@@ -407,7 +407,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
             {
                 signal.Await();
                 manager.MaybeRefresh();
-                this.pclass.writer.DeleteDocuments(new TermQuery(new Term("foo", "barista")));
+                writer.DeleteDocuments(new TermQuery(new Term("foo", "barista")));
                 // kick off another reopen so we inc. the internal gen
                 manager.MaybeRefresh();
             }
@@ -422,13 +422,13 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
             }
         }
 
-        private readonly TestControlledRealTimeReopenThread pclass;
+        private readonly LatchedIndexWriter writer;
         private readonly CountDownLatch signal;
         private readonly SearcherManager manager;
         private readonly CountDownLatch latch;
-        public AnonymousThreadWrapper(TestControlledRealTimeReopenThread pclass, CountDownLatch signal, SearcherManager manager, CountDownLatch latch)
+        public AnonymousThreadWrapper(LatchedIndexWriter writer, CountDownLatch signal, SearcherManager manager, CountDownLatch latch)
         {
-            this.pclass = pclass;
+            this.writer = writer;
             this.signal = signal;
             this.manager = manager;
             this.latch = latch;
