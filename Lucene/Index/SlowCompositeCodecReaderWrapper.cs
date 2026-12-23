@@ -318,6 +318,12 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
     {
         internal virtual DocValuesSub<T> Copy()
         {
+            if (sub == null)
+            {
+                // a segment with no vectors for the field: nothing to copy, and the record is immutable
+                return this;
+            }
+
             return new DocValuesSub<T>((T)((sub.Copy())), docStart, ordStart);
         }
     }
