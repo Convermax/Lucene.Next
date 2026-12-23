@@ -86,14 +86,18 @@ public sealed class RamUsageEstimator
         Dictionary<Type, int> primitiveSizesMap = new IdentityHashMap<Type, int>();
         primitiveSizesMap.Put(typeof(bool), 1);
         primitiveSizesMap.Put(typeof(byte), 1);
+        primitiveSizesMap.Put(typeof(sbyte), 1);
         primitiveSizesMap.Put(typeof(char), sizeof(char));
         primitiveSizesMap.Put(typeof(short), sizeof(short));
+        primitiveSizesMap.Put(typeof(ushort), sizeof(ushort));
         primitiveSizesMap.Put(typeof(int), sizeof(int));
         primitiveSizesMap.Put(typeof(uint), sizeof(uint));
         primitiveSizesMap.Put(typeof(float), sizeof(float));
         primitiveSizesMap.Put(typeof(double), sizeof(double));
         primitiveSizesMap.Put(typeof(long), sizeof(long));
         primitiveSizesMap.Put(typeof(ulong), sizeof(ulong));
+        primitiveSizesMap.Put(typeof(IntPtr), IntPtr.Size);
+        primitiveSizesMap.Put(typeof(UIntPtr), UIntPtr.Size);
         primitiveSizes = Collections.UnmodifiableMap(primitiveSizesMap);
     }
 

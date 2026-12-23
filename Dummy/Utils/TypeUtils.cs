@@ -41,7 +41,7 @@ public static class TypeUtils
     }
     public static FieldInfo[] GetDeclaredFields(this Type type)
     {
-        return type.GetFields();
+        return type.GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly);
     }
     public static bool DesiredAssertionStatus(this Type type)
     {

@@ -43,7 +43,7 @@ public sealed class PagedBytes : Accountable
     /// <remarks>@see#freeze</remarks>
     public sealed class Reader : Accountable
     {
-        private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(System.IO.TextReader));
+        private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(Reader));
         private readonly byte[][] blocks;
         private readonly int blockBits;
         private readonly int blockMask;

@@ -121,7 +121,7 @@ public class Collections
     }
     public static HashSet<TK> NewSetFromMap<TK, TV>(IdentityHashMap<TK, TV> weakHashMap)
     {
-        return weakHashMap.Keys.ToHashSet();
+        return new HashSet<TK>(weakHashMap.Keys, weakHashMap.Comparer);
     }
 
     public static void AddAll<T>(ISet<T> completeReaderSet, T[] readers)
