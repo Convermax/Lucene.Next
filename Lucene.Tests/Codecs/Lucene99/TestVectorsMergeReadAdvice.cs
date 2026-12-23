@@ -6,6 +6,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 using Lucene.Document;
 using Lucene.Store;
+using Lucene.Codecs.Lucene104;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -38,11 +39,21 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
 
     public virtual void TestMergeOpensItsOwnVectors()
     {
+        AssertMergeOpensItsOwnVectors(new Lucene99HnswVectorsFormat());
+    }
+
+    public virtual void TestQuantizedMergeOpensItsOwnVectors()
+    {
+        AssertMergeOpensItsOwnVectors(new Lucene104HnswScalarQuantizedVectorsFormat());
+    }
+
+    private static void AssertMergeOpensItsOwnVectors(KnnVectorsFormat format)
+    {
         Opens opens = new Opens();
         using (Lucene.Store.Directory dir = new RecordingDirectory(NewDirectory(), opens))
         {
             Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig();
-            iwc.SetCodec(TestUtil.AlwaysKnnVectorsFormat(new Lucene99HnswVectorsFormat()));
+            iwc.SetCodec(TestUtil.AlwaysKnnVectorsFormat(format));
             iwc.SetUseCompoundFile(false); // so the directory sees the data file by name
             using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
             {
@@ -70,6 +81,7 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
                     AssertFalse("the merge never opened the vectors for itself: " + opens, sequential.IsEmpty());
                     foreach (Open open in sequential)
                     {
+                        AssertTrue("the merge did not read the vectors it opened: " + open, open.Read());
                         AssertTrue("the merge kept its vectors open: " + open, open.Closed());
                     }
                 }
@@ -81,11 +93,21 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
 
     public virtual void TestTheMappingIsSharedThenReleasedByTheLastMergeInstance()
     {
+        AssertMappingIsSharedThenReleasedByTheLastMergeInstance(new Lucene99HnswVectorsFormat());
+    }
+
+    public virtual void TestQuantizedMappingIsSharedThenReleasedByTheLastMergeInstance()
+    {
+        AssertMappingIsSharedThenReleasedByTheLastMergeInstance(new Lucene104HnswScalarQuantizedVectorsFormat());
+    }
+
+    private static void AssertMappingIsSharedThenReleasedByTheLastMergeInstance(KnnVectorsFormat format)
+    {
         Opens opens = new Opens();
         using (Lucene.Store.Directory dir = new RecordingDirectory(NewDirectory(), opens))
         {
             Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig();
-            iwc.SetCodec(TestUtil.AlwaysKnnVectorsFormat(new Lucene99HnswVectorsFormat()));
+            iwc.SetCodec(TestUtil.AlwaysKnnVectorsFormat(format));
             iwc.SetUseCompoundFile(false);
             using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
             {
@@ -260,6 +282,7 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
         private readonly string name;
         private readonly IOContext context;
         internal volatile bool closed;
+        internal volatile bool read;
 
         internal Open(string name, IOContext context)
         {
@@ -292,9 +315,17 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
             return closed;
         }
 
+        /// <summary>
+        /// Whether the input was sliced, which is how the vectors are read.
+        /// </summary>
+        internal bool Read()
+        {
+            return read;
+        }
+
         public override string ToString()
         {
-            return name + " [hint=" + Hint() + " closed=" + JavaText.Format(closed) + "]";
+            return name + " [hint=" + Hint() + " closed=" + JavaText.Format(closed) + " read=" + JavaText.Format(read) + "]";
         }
     }
 
@@ -406,6 +437,7 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
 
         public override IndexInput Slice(string sliceDescription, long offset, long length)
         {
+            open.read = true;
             return new RecordingIndexInput(@in.Slice(sliceDescription, offset, length), name, open, opens);
         }
     }

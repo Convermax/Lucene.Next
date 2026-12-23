@@ -37,13 +37,14 @@ namespace Lucene.Codecs.Lucene104;
 public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, QuantizedVectorsReader
 {
     private static readonly long SHALLOW_SIZE = RamUsageEstimator.ShallowSizeOfInstance(typeof(Lucene104ScalarQuantizedVectorsReader));
-    private readonly Dictionary<string, FieldEntry> fields = new Dictionary<string, FieldEntry>();
+    private readonly Dictionary<string, FieldEntry> fields;
     private readonly IndexInput quantizedVectorData;
     private readonly FlatVectorsReader rawVectorsReader;
     private readonly Lucene104ScalarQuantizedVectorScorer vectorScorer;
     public static readonly int EXHAUSTIVE_BULK_SCORE_ORDS = 64;
     public Lucene104ScalarQuantizedVectorsReader(SegmentReadState state, FlatVectorsReader rawVectorsReader, Lucene104ScalarQuantizedVectorScorer vectorsScorer)
     {
+        this.fields = new Dictionary<string, FieldEntry>();
         this.vectorScorer = vectorsScorer;
         this.rawVectorsReader = rawVectorsReader;
         int versionMeta = -1;
@@ -75,6 +76,37 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
             IOUtils.CloseWhileSuppressingExceptions(t, this);
             throw;
         }
+    }
+
+    /// <summary>
+    /// Copy constructor for {@link #getMergeInstance()}: the copy shares {@code reader}'s open state
+    /// and reads raw vectors through {@code rawVectorsReader}, normally the original raw reader's
+    /// merge instance. It is used only by the merging thread and is never closed: {@link
+    /// #finishMerge()} releases the raw merge instance.
+    /// </summary>
+    protected Lucene104ScalarQuantizedVectorsReader(Lucene104ScalarQuantizedVectorsReader reader, FlatVectorsReader rawVectorsReader)
+    {
+        this.fields = reader.fields;
+        this.quantizedVectorData = reader.quantizedVectorData;
+        this.rawVectorsReader = rawVectorsReader;
+        this.vectorScorer = reader.vectorScorer;
+    }
+
+    /// <summary>
+    /// Returns a copy of this reader that reads raw vectors through the raw reader's merge instance. A
+    /// subclass must override this method and build its own copy through the {@link
+    /// #Lucene104ScalarQuantizedVectorsReader(Lucene104ScalarQuantizedVectorsReader,
+    /// FlatVectorsReader) copy constructor}, or its merge instance will be a plain {@code
+    /// Lucene104ScalarQuantizedVectorsReader}.
+    /// </summary>
+    public override FlatVectorsReader GetMergeInstance()
+    {
+        return new Lucene104ScalarQuantizedVectorsReader(this, rawVectorsReader.GetMergeInstance());
+    }
+
+    public override void FinishMerge()
+    {
+        rawVectorsReader.FinishMerge();
     }
 
     private void ReadFields(Lucene.Store.ChecksumIndexInput meta, FieldInfos infos)
