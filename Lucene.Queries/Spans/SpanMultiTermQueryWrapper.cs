@@ -41,9 +41,9 @@ public class SpanMultiTermQueryWrapper<Q> : SpanQuery
     private static SpanRewriteMethod SelectRewriteMethod(MultiTermQuery query)
     {
         MultiTermQuery.RewriteMethod method = query.GetRewriteMethod();
-        if (method is TopTermsRewrite<object>)
+        if (method is TopTermsRewrite topTerms)
         {
-            int pqsize = ((TopTermsRewrite<object>)(method)).GetSize();
+            int pqsize = topTerms.GetSize();
             return new TopTermsSpanBooleanQueryRewrite(pqsize);
         }
         else

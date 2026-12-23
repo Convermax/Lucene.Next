@@ -22,7 +22,15 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Search;
-public abstract class TopTermsRewrite<B> : TermCollectingRewrite<B>
+/// <summary>
+/// Java's {@code TopTermsRewrite<?>}: a rewrite with any kind of builder.
+/// </summary>
+public interface TopTermsRewrite
+{
+    int GetSize();
+}
+
+public abstract class TopTermsRewrite<B> : TermCollectingRewrite<B>, TopTermsRewrite
 {
     private readonly int size;
     /// <summary>
