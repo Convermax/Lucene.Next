@@ -10,7 +10,7 @@ AssemblyLoadContext.Default.Resolving += (context, name) =>
     return File.Exists(path) ? context.LoadFromAssemblyPath(path) : null;
 };
 int found = 0, slots = 0, skipped = 0;
-foreach (string path in Directory.GetFiles(folder, "Lucene*.dll").Where(path => !Path.GetFileName(path).Contains("Test")))
+foreach (string path in Directory.GetFiles(folder, "Lucene*.dll"))
 {
     foreach (Type definition in AssemblyLoadContext.Default.LoadFromAssemblyPath(path).GetTypes().Where(type => type.IsClass))
     {
