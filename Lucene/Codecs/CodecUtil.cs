@@ -587,6 +587,15 @@ public sealed class CodecUtil
 
     internal static long ChecksumEntireFile(IndexInput input, MergePolicy.OneMerge merge, long abortCheckInterval)
     {
+        if (merge != null && merge.AreInputsVerified())
+        {
+            // This merge read this file end to end once already, and a second pass over the same bytes
+            // cannot find anything the first one missed. Reading the footer still catches a truncated
+            // file. Read it off a clone, as the full check below does: the caller's input is live and
+            // seeking it would move a position the caller still depends on.
+            return RetrieveChecksum(input.Clone());
+        }
+
         IndexInput clone = input.Clone();
         clone.Seek(0);
         Lucene.Store.ChecksumIndexInput @in = new BufferedChecksumIndexInput(clone);

@@ -338,47 +338,57 @@ public abstract class CodecReader : LeafReader
 
     public override void CheckIntegrity()
     {
+        CheckIntegrity(null);
+    }
+
+    /// <summary>
+    /// {@link #checkIntegrity()} on behalf of a merge, which is told about so that a long checksum can
+    /// notice it has been aborted. Covers exactly what the formats verify for themselves when their
+    /// merges begin, and so nothing of the compound file that may contain them.
+    /// </summary>
+    internal virtual void CheckIntegrity(MergePolicy.OneMerge merge)
+    {
         EnsureOpen();
         // terms/postings
         if (GetPostingsReader() != null)
         {
-            GetPostingsReader().CheckIntegrity(null);
+            GetPostingsReader().CheckIntegrity(merge);
         }
 
         // norms
         if (GetNormsReader() != null)
         {
-            GetNormsReader().CheckIntegrity(null);
+            GetNormsReader().CheckIntegrity(merge);
         }
 
         // docvalues
         if (GetDocValuesReader() != null)
         {
-            GetDocValuesReader().CheckIntegrity(null);
+            GetDocValuesReader().CheckIntegrity(merge);
         }
 
         // stored fields
         if (GetFieldsReader() != null)
         {
-            GetFieldsReader().CheckIntegrity(null);
+            GetFieldsReader().CheckIntegrity(merge);
         }
 
         // term vectors
         if (GetTermVectorsReader() != null)
         {
-            GetTermVectorsReader().CheckIntegrity(null);
+            GetTermVectorsReader().CheckIntegrity(merge);
         }
 
         // points
         if (GetPointsReader() != null)
         {
-            GetPointsReader().CheckIntegrity(null);
+            GetPointsReader().CheckIntegrity(merge);
         }
 
         // vectors
         if (GetVectorReader() != null)
         {
-            GetVectorReader().CheckIntegrity(null);
+            GetVectorReader().CheckIntegrity(merge);
         }
     }
 }

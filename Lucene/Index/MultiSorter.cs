@@ -90,15 +90,29 @@ internal sealed class MultiSorter
         PackedLongValues.Builder[] builders = new PackedLongValues.Builder[leafCount];
         for (int i = 0; i < leafCount; i++)
         {
-            CodecReader reader = readers[i];
-            LeafAndDocID leaf = new LeafAndDocID(i, reader.GetLiveDocs(), reader.MaxDoc());
-            SetComparableValues(comparables, parents[i], i, leaf.docID);
-            queue.Add(leaf);
             builders[i] = PackedLongValues.MonotonicBuilder(PackedInts.COMPACT);
         }
 
-        // merge sort:
+        // Only live documents take part in the ordering. A deleted document keeps its slot in the
+        // reader's doc map (the builder must see every doc id, in order) but never enters the queue.
+        // Its sort value may be missing rather than merely irrelevant: a range-restricted merge input
+        // hides the values of the documents outside its range, and letting those documents compete
+        // sorts them as "missing", which can make the concatenation look sorted while the live
+        // documents are not.
         int mappedDocID = 0;
+        for (int i = 0; i < leafCount; i++)
+        {
+            CodecReader reader = readers[i];
+            LeafAndDocID leaf = new LeafAndDocID(i, reader.GetLiveDocs(), reader.MaxDoc());
+            SkipDeleted(leaf, builders[i], mappedDocID);
+            if (leaf.docID < leaf.maxDoc)
+            {
+                SetComparableValues(comparables, parents[i], i, leaf.docID);
+                queue.Add(leaf);
+            }
+        }
+
+        // merge sort:
         int lastReaderIndex = 0;
         bool isSorted = true;
         while (queue.Size() != 0)
@@ -112,12 +126,10 @@ internal sealed class MultiSorter
 
             lastReaderIndex = top.readerIndex;
             builders[top.readerIndex].Add(mappedDocID);
-            if (top.liveDocs == null || top.liveDocs[top.docID])
-            {
-                mappedDocID++;
-            }
+            mappedDocID++;
 
             top.docID++;
+            SkipDeleted(top, builders[top.readerIndex], mappedDocID);
             if (top.docID < top.maxDoc)
             {
                 SetComparableValues(comparables, parents[top.readerIndex], top.readerIndex, top.docID);
@@ -166,6 +178,24 @@ internal sealed class MultiSorter
         foreach (IndexSorter.ComparableValues comparable in comparables)
         {
             comparable.SetTopValue(readerIndex, effectiveDocID);
+        }
+    }
+
+    /// <summary>
+    /// Advances {@code leaf} past deleted documents, giving each a doc-map slot so that the builder
+    /// stays dense and monotonic. Deleted documents are mapped to -1 by the returned doc maps, so the
+    /// value recorded here is never read.
+    /// </summary>
+    private static void SkipDeleted(LeafAndDocID leaf, PackedLongValues.Builder builder, int mappedDocID)
+    {
+        if (leaf.liveDocs == null)
+        {
+            return;
+        }
+        while (leaf.docID < leaf.maxDoc && leaf.liveDocs.Get(leaf.docID) == false)
+        {
+            builder.Add(mappedDocID);
+            leaf.docID++;
         }
     }
 

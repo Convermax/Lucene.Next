@@ -53,6 +53,20 @@ public class OneMergeWrappingMergePolicy : FilterMergePolicy
         return WrapSpec(@in.FindFullFlushMerges(mergeTrigger, segmentInfos, mergeContext));
     }
 
+    /// <summary>
+    /// Wrapping creates a new {@link MergePolicy.OneMerge}, so any behaviour not forwarded is lost.
+    /// Losing partitioning would silently produce a single output instead of several, so it is checked
+    /// rather than left to be discovered as missing data. Extend {@link MergePolicy.FilterOneMerge} to
+    /// forward automatically.
+    /// </summary>
+    private static void CheckPreserved(Lucene.Index.MergePolicy.OneMerge original, Lucene.Index.MergePolicy.OneMerge wrapped)
+    {
+        if (original.IsPartitioned() && wrapped.IsPartitioned() == false)
+        {
+            throw new InvalidOperationException("wrapping dropped the partitioning of a OneMerge: " + wrapped.GetType().GetName() + " must forward isPartitioned()/getDocRangePartitions(List), " + "e.g. by extending MergePolicy.FilterOneMerge");
+        }
+    }
+
     private Lucene.Index.MergePolicy.MergeSpecification WrapSpec(Lucene.Index.MergePolicy.MergeSpecification spec)
     {
         Lucene.Index.MergePolicy.MergeSpecification wrapped = spec == null ? null : new Lucene.Index.MergePolicy.MergeSpecification();
@@ -60,7 +74,9 @@ public class OneMergeWrappingMergePolicy : FilterMergePolicy
         {
             foreach (Lucene.Index.MergePolicy.OneMerge merge in spec.merges)
             {
-                wrapped.Add(wrapOneMerge(merge));
+                Lucene.Index.MergePolicy.OneMerge w = wrapOneMerge(merge);
+                CheckPreserved(merge, w);
+                wrapped.Add(w);
             }
         }
 

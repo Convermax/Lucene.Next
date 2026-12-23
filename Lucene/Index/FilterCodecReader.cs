@@ -121,6 +121,11 @@ public abstract class FilterCodecReader : CodecReader
         @in.CheckIntegrity();
     }
 
+    internal override void CheckIntegrity(MergePolicy.OneMerge merge)
+    {
+        @in.CheckIntegrity(merge);
+    }
+
     /// <summary>
     /// Returns the wrapped {@link CodecReader}.
     /// </summary>

@@ -1127,9 +1127,23 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// </summary>
     internal void ApplyMergeChanges(MergePolicy.OneMerge merge, bool dropSegment)
     {
-        if (indexCreatedVersionMajor >= 7 && merge.info.info.minVersion == null)
+        ApplyMergeChanges(merge, dropSegment ? ListUtils.Of<SegmentCommitInfo>() : ListUtils.Of(merge.info));
+    }
+
+    /// <summary>
+    /// Swap this merge's input segments for {@code toInsert}, which holds every surviving output. A
+    /// normal merge passes a singleton (or an empty list when the result is fully deleted); a
+    /// partitioned merge passes one entry per non-dropped output. All outputs are inserted at the
+    /// position of the first input, preserving segment order.
+    /// </summary>
+    internal void ApplyMergeChanges(MergePolicy.OneMerge merge, IList<SegmentCommitInfo> toInsert)
+    {
+        foreach (SegmentCommitInfo info in toInsert)
         {
-            throw new ArgumentException("All segments must record the minVersion for indices created on or after Lucene 7");
+            if (indexCreatedVersionMajor >= 7 && info.info.minVersion == null)
+            {
+                throw new ArgumentException("All segments must record the minVersion for indices created on or after Lucene 7");
+            }
         }
 
         HashSet<SegmentCommitInfo> mergedAway = new HashSet<SegmentCommitInfo>(merge.segments);
@@ -1142,11 +1156,18 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             SegmentCommitInfo info = segments[segIdx];
             if (mergedAway.Contains(info))
             {
-                if (!inserted && !dropSegment)
+                if (!inserted && toInsert.IsEmpty() == false)
                 {
-                    segments[segIdx] = merge.info;
-                    inserted = true;
+                    segments[segIdx] = toInsert[0];
                     newSegIdx++;
+                    for (int k = 1; k < toInsert.Count; k++)
+                    {
+                        segments.Add(newSegIdx++, toInsert[k]);
+                        cnt++;
+                        segIdx++;
+                    }
+
+                    inserted = true;
                 }
             }
             else
@@ -1163,9 +1184,9 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
         // deleted while we are merging, in which case it should
         // be the case that the new segment is also all deleted,
         // we insert it at the beginning if it should not be dropped:
-        if (!inserted && !dropSegment)
+        if (!inserted && toInsert.IsEmpty() == false)
         {
-            segments.Add(0, merge.info);
+            segments.InsertRange(0, toInsert);
         }
     }
 

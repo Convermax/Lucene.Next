@@ -354,9 +354,24 @@ internal sealed class SegmentMerger
 
     internal void CleanupMerge()
     {
+        CleanupMerge(new HashSet<KnnVectorsReader>(ReferenceEqualityComparer.Instance));
+    }
+
+    /// <summary>
+    /// Finishes each merge instance exactly once, skipping any the caller has already finished.
+    ///
+    /// <p>A partitioned merge builds one merger per output over the same input readers, and {@link
+    /// KnnVectorsReader#getMergeInstance()} may return {@code this} -- {@code
+    /// Lucene99FlatVectorsReader} does, having only flipped the read advice on an input it keeps.
+    /// Finishing once per output would then touch that input again after the first call reverted it,
+    /// so the outputs share the set of readers they have finished.
+    /// </summary>
+    internal void CleanupMerge(HashSet<KnnVectorsReader> finished)
+    {
         foreach (KnnVectorsReader reader in mergeState.knnVectorsReaders)
         {
-            if (reader != null)
+            // Keyed on the reader underneath: every output of a partitioned merge narrows the same one.
+            if (reader != null && finished.Add(DocRangeKnnVectorsReader.Unwrap(reader)))
             {
                 reader.FinishMerge();
             }

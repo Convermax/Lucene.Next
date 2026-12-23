@@ -186,8 +186,12 @@ public abstract class MergePolicy
     public class OneMerge
     {
         internal readonly CompletableFuture<bool> mergeCompleted = new CompletableFuture<bool>();
-        // used by IndexWriter
+        // used by IndexWriter; the sole output of a normal merge
         internal SegmentCommitInfo info;
+        // Non-null only for a partitioned merge (getDocRangePartitions() != null), in
+        // which case it holds one SegmentCommitInfo per output. `info` stays null.
+        // used by IndexWriter
+        internal IList<SegmentCommitInfo> infos;
         // used by IndexWriter
         internal bool registerDone;
         // used by IndexWriter
@@ -217,6 +221,34 @@ public abstract class MergePolicy
         /// </summary>
         private readonly Lucene.Index.MergePolicy.OneMergeProgress mergeProgress;
         internal /*volatile*/ long mergeStartNS = -1;
+
+        private volatile bool inputsVerified;
+
+        /// <summary>
+        /// Whether this merge has already verified the checksums of every file of every input, so that a
+        /// pass over them need only check that the footer is intact.
+        ///
+        /// <p>Each codec opens its merge by checksumming the input files it is about to read, which
+        /// costs a full read of them; an ordinary merge therefore reads its inputs twice to write them
+        /// once. A merge that runs several passes over the same inputs -- one per output of a
+        /// partitioned merge -- would pay that once per pass, and a second verification of the same
+        /// bytes cannot find anything the first one missed.
+        /// </summary>
+        /// <remarks>@lucene.internal</remarks>
+        public virtual bool AreInputsVerified()
+        {
+            return inputsVerified;
+        }
+
+        /// <summary>
+        /// Records that every input of this merge has been verified. Only {@link IndexWriter} sets this,
+        /// and only after verifying all of them, so it can never suppress a check that has not happened.
+        /// </summary>
+        internal virtual void MarkInputsVerified()
+        {
+            inputsVerified = true;
+        }
+
         /// <summary>
         /// Total number of documents in segments to be merged, not accounting for deletions.
         /// </summary>
@@ -347,12 +379,108 @@ public abstract class MergePolicy
         }
 
         /// <summary>
+        /// Expert: split this merge into several output segments, each holding a contiguous doc range of
+        /// every input.
+        ///
+        /// <p>Returns {@code null} (the default) for the usual behaviour of producing exactly one
+        /// segment. Called once, <b>after</b> merge readers have been opened, so an implementation may
+        /// inspect {@link #getMergeReader()} to place boundaries on real key values rather than on doc
+        /// counts.
+        ///
+        /// <p><b>Cost:</b> bytes written are unaffected -- every document is written exactly once, into
+        /// whichever output owns it. Reads depend on whether a format can skip by document range. The
+        /// inputs are verified once for the whole merge rather than once per output, and doc values seek
+        /// to the range an output owns, so those cost about what an ordinary merge costs.
+        ///
+        /// <p>Two formats cannot skip, and each output reads them in full: a terms dictionary is ordered
+        /// by term, so a term's postings are spread across every output and masking documents saves
+        /// nothing; and a block k-d tree is ordered by value, so no leaf can be skipped by document
+        /// range. Both are linear in the output count. Stored fields and term vectors are read by random
+        /// access per document, so an output touches only the chunks its own range falls in, plus the
+        /// two it straddles -- a constant penalty rather than one that grows with the output count.
+        ///
+        /// <p>Note that splitting a merge does not reduce the segment count the way an ordinary merge
+        /// does, so a policy that partitions also has to choose merges whose inputs belong to the same
+        /// part of the key space; otherwise the same data is merged apart and back together repeatedly.
+        ///
+        /// <p>Expressing the split as boundaries rather than arbitrary doc sets makes the two properties
+        /// {@link IndexWriter} depends on structural rather than a caller obligation: the outputs are
+        /// <b>disjoint</b> and together <b>cover every document</b>. {@link DocRangePartitions} checks
+        /// the shape, and {@link IndexWriter} checks it against the inputs.
+        ///
+        /// <p><b>Wrapping policies must delegate this method and {@link #isPartitioned()}.</b> Extend
+        /// {@link FilterOneMerge}, which forwards both; a wrapper that forgets them downgrades the merge
+        /// to a single output, with no error unless it goes through {@link OneMergeWrappingMergePolicy}.
+        ///
+        /// <p>An index sort is not required, but it is what makes an output mean something: because
+        /// every input is then sorted by the same key, a contiguous doc range is a contiguous key range,
+        /// so each output holds a range of keys and is itself correctly sorted. Without one the split is
+        /// still well defined -- the documents are simply distributed by position.
+        /// </summary>
+        /// <remarks>@lucene.experimental</remarks>
+        public virtual DocRangePartitions GetDocRangePartitions(IList<CodecReader> readers)
+        {
+            return null;
+        }
+
+        /// <summary>
+        /// Whether this merge produces several segments. Must be cheap: {@link IndexWriter} calls it to
+        /// pick a code path, before merge readers exist.
+        /// </summary>
+        /// <remarks>@lucene.experimental</remarks>
+        public virtual bool IsPartitioned()
+        {
+            return false;
+        }
+
+        /// <summary>
+        /// Set by IndexWriter once {@link #getDocRangePartitions(List)} has been resolved.
+        /// </summary>
+        internal int outputCount = 1;
+
+        /// <summary>
+        /// Number of segments this merge produces; 1 unless it is partitioned.
+        /// </summary>
+        public int GetOutputCount()
+        {
+            return outputCount;
+        }
+
+        /// <summary>
         /// Expert: Sets the {@link SegmentCommitInfo} of the merged segment. Allows sub-classes to e.g.
         /// {@link SegmentInfo#addDiagnostics(Map) add diagnostic} properties.
         /// </summary>
         public virtual void SetMergeInfo(SegmentCommitInfo info)
         {
             this.info = info;
+        }
+
+        /// <summary>
+        /// Expert: sets the {@link SegmentCommitInfo} of one output of a partitioned merge.
+        /// </summary>
+        /// <remarks>@lucene.experimental</remarks>
+        public virtual void SetMergeInfo(int output, SegmentCommitInfo info)
+        {
+            if (infos == null)
+            {
+                infos = new List<SegmentCommitInfo>();
+            }
+            while (infos.Count <= output)
+            {
+                infos.Add(null);
+            }
+
+            infos[output] = info;
+        }
+
+        /// <summary>
+        /// Returns every {@link SegmentCommitInfo} this merge produced: a singleton for a normal merge,
+        /// one per output for a partitioned merge. Entries may be null before the merge has run.
+        /// </summary>
+        /// <remarks>@lucene.experimental</remarks>
+        public virtual IList<SegmentCommitInfo> GetMergeInfos()
+        {
+            return infos != null ? infos : Collections.SingletonList(info);
         }
 
         /// <summary>
@@ -563,12 +691,54 @@ public abstract class MergePolicy
             }
         }
 
-        /// <summary>
-        /// Returns the merge readers or an empty list if the readers were not initialized yet.
-        /// </summary>
         internal virtual IList<MergeReader> GetMergeReader()
         {
             return mergeReaders;
+        }
+    }
+
+    /// <summary>
+    /// A {@link OneMerge} that forwards every behavioural method to another merge.
+    ///
+    /// <p>Wrapping a merge by hand is error-prone: a wrapper that forgets to forward {@link
+    /// OneMerge#isPartitioned()} and {@link OneMerge#getDocRangePartitions(List)} silently turns a
+    /// partitioned merge back into a single-output one. Extend this instead of {@link OneMerge} when
+    /// wrapping, and new behaviour is inherited automatically.
+    /// </summary>
+    /// <remarks>@lucene.experimental</remarks>
+    public class FilterOneMerge : OneMerge
+    {
+        /// <summary>
+        /// The merge being wrapped.
+        /// </summary>
+        protected readonly OneMerge @in;
+
+        /// <summary>
+        /// Wrap {@code in}.
+        /// </summary>
+        public FilterOneMerge(OneMerge @in) : base(@in)
+        {
+            this.@in = @in;
+        }
+
+        public override bool IsPartitioned()
+        {
+            return @in.IsPartitioned();
+        }
+
+        public override DocRangePartitions GetDocRangePartitions(IList<CodecReader> readers)
+        {
+            return @in.GetDocRangePartitions(readers);
+        }
+
+        public override CodecReader WrapForMerge(CodecReader reader)
+        {
+            return @in.WrapForMerge(reader);
+        }
+
+        public override Sorter.DocMap Reorder(CodecReader reader, Lucene.Store.Directory dir, Executor executor)
+        {
+            return @in.Reorder(reader, dir, executor);
         }
     }
 

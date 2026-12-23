@@ -3452,6 +3452,18 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
             MergePolicy mergePolicy = config.GetMergePolicy();
             MergePolicy.MergeSpecification spec = mergePolicy.FindMerges(readers);
+            if (spec != null)
+            {
+                foreach (MergePolicy.OneMerge merge in spec.merges)
+                {
+                    // This API merges on its own path, which writes a single segment.
+                    if (merge.IsPartitioned())
+                    {
+                        throw new NotSupportedException("addIndexes(CodecReader...) cannot run a partitioned merge");
+                    }
+                }
+            }
+
             bool mergeSuccess = false;
             if (spec != null && spec.merges.Count > 0)
             {
@@ -4207,24 +4219,25 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         return pointInTimeMerges;
     }
 
-    private sealed class AnonymousLuceneIndexMergePolicyOneMerge : MergePolicy.OneMerge
+    private sealed class AnonymousLuceneIndexMergePolicyOneMerge : MergePolicy.FilterOneMerge
     {
-        internal SegmentCommitInfo origInfo;
+        // The outputs that survived, in index order.
+        internal IList<SegmentCommitInfo> origInfos = ListUtils.Of<SegmentCommitInfo>();
         internal readonly AtomicBoolean onlyOnce = new AtomicBoolean(false);
         public override void MergeFinished(bool committed, bool segmentDropped)
         {
-            if (!(ThreadingUtils.HoldsLock(this)))
+            if (!(ThreadingUtils.HoldsLock(this.pclass)))
                 throw new InvalidOperationException("Thread.HoldsLock(this)");
             // includedInCommit will be set (above, by our caller) to false if the
             // allowed max wall clock
             // time (IWC.getMaxCommitMergeWaitMillis()) has elapsed, which means we did
             // not make the timeout
             // and will not commit our merge to the to-be-committed SegmentInfos
-            if (segmentDropped == false && committed && stopCollectingMergeResults() == false)
+            if (segmentDropped == false && committed && stopCollectingMergeResults() == false && EveryOutputKept())
             {
                 // make sure onMergeComplete really was called:
-                if (!(origInfo != null))
-                    throw new InvalidOperationException("origInfo!=null");
+                if (!(origInfos.IsEmpty() == false))
+                    throw new InvalidOperationException("origInfos.IsEmpty()==false");
                 if (this.pclass.infoStream.IsEnabled("IW"))
                 {
                     this.pclass.infoStream.Message("IW", "now apply merge during commit: " + toWrap.SegString());
@@ -4232,10 +4245,13 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
                 if (trigger == MergeTrigger.COMMIT)
                 {
-                    this.pclass.// if we do this in a getReader call here this is obsolete since we
+                    // if we do this in a getReader call here this is obsolete since we
                     // already hold a reader that has
                     // incRef'd these files
-                    deleter.IncRef(origInfo.Files());
+                    foreach (SegmentCommitInfo @out in origInfos)
+                    {
+                        this.pclass.deleter.IncRef(@out.Files());
+                    }
                 }
 
                 HashSet<string> mergedSegmentNames = new HashSet<string>();
@@ -4262,10 +4278,13 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
                 // Construct a OneMerge that applies to toCommit
                 MergePolicy.OneMerge applicableMerge = new MergePolicy.OneMerge(toCommitMergedAwaySegments);
-                applicableMerge.info = origInfo;
-                long segmentCounter = LongUtils.ToInt64(origInfo.info.name.Substring(1), Character.MaxRadix);
-                mergingSegmentInfos.counter = Math.Max(mergingSegmentInfos.counter, segmentCounter + 1);
-                mergingSegmentInfos.ApplyMergeChanges(applicableMerge, false);
+                foreach (SegmentCommitInfo @out in origInfos)
+                {
+                    long segmentCounter = LongUtils.ToInt64(@out.info.name.Substring(1), Character.MaxRadix);
+                    mergingSegmentInfos.counter = Math.Max(mergingSegmentInfos.counter, segmentCounter + 1);
+                }
+
+                mergingSegmentInfos.ApplyMergeChanges(applicableMerge, origInfos);
             }
             else
             {
@@ -4279,17 +4298,48 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             base.MergeFinished(committed, segmentDropped);
         }
 
+        /// <summary>
+        /// Whether the index kept every output holding documents. Deletes arriving
+        /// during the merge can drop one, and its documents are still live in this
+        /// point in time, so the inputs stay instead.
+        /// </summary>
+        private bool EveryOutputKept()
+        {
+            if (!(ThreadingUtils.HoldsLock(this.pclass)))
+                throw new InvalidOperationException("Thread.HoldsLock(this)");
+            foreach (SegmentCommitInfo @out in GetMergeInfos())
+            {
+                if (@out.info.MaxDoc() > 0 && this.pclass.segmentInfos.Contains(@out) == false)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
         internal override void OnMergeComplete()
         {
-            if (!(ThreadingUtils.HoldsLock(this)))
+            if (!(ThreadingUtils.HoldsLock(this.pclass)))
                 throw new InvalidOperationException("Thread.HoldsLock(this)");
-            if (stopCollectingMergeResults() == false && IsAborted() == false && info.info.MaxDoc() > 0)
-            /* never do this if the segment is dropped / empty */
+            if (stopCollectingMergeResults() == false && IsAborted() == false)
             {
-                mergeFinished(info);
-                // clone the target info to make sure we have the original info without
-                // the updated del and update gens
-                origInfo = info.Clone();
+                IList<SegmentCommitInfo> survivors = new List<SegmentCommitInfo>(GetOutputCount());
+                foreach (SegmentCommitInfo @out in GetMergeInfos())
+                {
+                    // never do this if the output is dropped / empty
+                    if (@out.info.MaxDoc() == 0)
+                    {
+                        continue;
+                    }
+
+                    mergeFinished(@out);
+                    // clone the target info to make sure we have the original info without
+                    // the updated del and update gens
+                    survivors.Add(@out.Clone());
+                }
+
+                origInfos = ListUtils.CopyOf(survivors);
             }
 
             toWrap.OnMergeComplete();
@@ -4307,22 +4357,16 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             }
         }
 
-        public override CodecReader WrapForMerge(CodecReader reader)
-        {
-            // must delegate
-            return toWrap.WrapForMerge(reader);
-        }
-
-        public override Lucene.Index.Sorter.DocMap Reorder(CodecReader reader, Lucene.Store.Directory dir, Executor executor)
-        {
-            // must delegate
-            return toWrap.Reorder(reader, dir, executor);
-        }
-
         public override void SetMergeInfo(SegmentCommitInfo info)
         {
             base.SetMergeInfo(info);
             toWrap.SetMergeInfo(info);
+        }
+
+        public override void SetMergeInfo(int output, SegmentCommitInfo info)
+        {
+            base.SetMergeInfo(output, info);
+            toWrap.SetMergeInfo(output, info);
         }
 
         private readonly OneMerge toWrap;
@@ -4788,14 +4832,19 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
-    /// Carefully merges deletes and updates for the segments we just merged. This is tricky because,
-    /// although merging will clear all deletes (compacts the documents) and compact all the updates,
-    /// new deletes and updates may have been flushed to the segments since the merge was started. This
-    /// method "carries over" such new deletes and updates onto the newly merged segment, and saves the
-    /// resulting deletes and updates files (incrementing the delete and DV generations for
-    /// merge.info). If no deletes were flushed, no new deletes file is saved.
+    /// Carry deletes and doc-values updates that arrived while merging into {@code target}.
+    ///
+    /// <p>This is tricky because, although merging clears all deletes and compacts the updates, new
+    /// deletes and updates may have been flushed to the source segments since the merge started. They
+    /// are carried over onto the merged segment here, incrementing its delete and doc-values
+    /// generations; if nothing was flushed, no new file is written.
+    ///
+    /// <p>For a partitioned merge this is called once per output with that output's doc maps.
+    /// Documents belonging to another output map to {@code -1}, and {@link #carryOverHardDeletes}
+    /// already skips those, so each concurrently-arriving delete lands on exactly the one output that
+    /// owns the document.
     /// </summary>
-    private ReadersAndUpdates CommitMergedDeletesAndUpdates(MergePolicy.OneMerge merge, MergeState.DocMap[] docMaps)
+    private ReadersAndUpdates CommitMergedDeletesAndUpdates(MergePolicy.OneMerge merge, SegmentCommitInfo target, MergeState.DocMap[] docMaps)
     {
         lock (this)
         {
@@ -4811,7 +4860,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             // started merging:
             long minGen = long.MaxValue;
             // Lazy init (only when we find a delete or update to carry over):
-            ReadersAndUpdates mergedDeletesAndUpdates = GetPooledInstance(merge.info, true);
+            ReadersAndUpdates mergedDeletesAndUpdates = GetPooledInstance(target, true);
             int numDeletesBefore = mergedDeletesAndUpdates.GetDelCount();
             // field -> delGen -> dv field updates
             if (!(sourceSegments.Count == docMaps.Length))
@@ -4834,7 +4883,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             // docIDs.
             // Updates still resolving concurrently are skipped; they re-resolve against the merged segment
             // once they complete.
-            Dictionary<string, LongObjectHashMap<DocValuesFieldUpdates>> mappedDVUpdates = BuildMappedDVUpdatesFromDisk(merge, docMaps, minGen);
+            Dictionary<string, LongObjectHashMap<DocValuesFieldUpdates>> mappedDVUpdates = BuildMappedDVUpdatesFromDisk(merge, target, docMaps, minGen);
 
             bool anyDVUpdates = false;
             if (mappedDVUpdates.IsEmpty() == false)
@@ -4863,7 +4912,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 infoStream.Message("IW", msg);
             }
 
-            merge.info.SetBufferedDeletesGen(minGen);
+            target.SetBufferedDeletesGen(minGen);
             return mergedDeletesAndUpdates;
         }
     }
@@ -4880,9 +4929,11 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// 1} (or {@code completedDelGen} when there is no residual), a gen below all residual and
     /// still-running ones so newest-wins ordering holds on the merged segment.
     /// </summary>
-    private Dictionary<string, LongObjectHashMap<DocValuesFieldUpdates>> BuildMappedDVUpdatesFromDisk(MergePolicy.OneMerge merge, MergeState.DocMap[] docMaps, long minGen)
+    private Dictionary<string, LongObjectHashMap<DocValuesFieldUpdates>> BuildMappedDVUpdatesFromDisk(MergePolicy.OneMerge merge, SegmentCommitInfo target, MergeState.DocMap[] docMaps, long minGen)
     {
-        int mergedMaxDoc = merge.info.info.MaxDoc();
+        // The output being committed rather than merge.info, which a partitioned merge leaves null:
+        // it has one info per output.
+        int mergedMaxDoc = target.info.MaxDoc();
         Dictionary<string, LongObjectHashMap<DocValuesFieldUpdates>> mapped = new Dictionary<string, LongObjectHashMap<DocValuesFieldUpdates>>();
         for (int i = 0; i < merge.segments.Count; i++)
         {
@@ -5230,6 +5281,23 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     {
         lock (this)
         {
+            return CommitMerge(merge, ListUtils.Of(merge.info), Collections.SingletonList(docMaps));
+        }
+    }
+
+    /// <summary>
+    /// Swaps a merge's inputs for its outputs: one segment for an ordinary merge, one per output for a
+    /// partitioned one. An output that ends up holding no live document is dropped rather than
+    /// inserted, which is why the two cases are the same code -- an ordinary merge is the case where
+    /// either every output survives or the only one does not.
+    /// </summary>
+    /// <param name = "outputs">every segment this merge produced, in the order they should appear in the index</param>
+    /// <param name = "docMapsPerOutput">each output's document maps, so a delete that arrived while merging is
+    /// carried over to the one output that owns the document</param>
+    private bool CommitMerge(MergePolicy.OneMerge merge, IList<SegmentCommitInfo> outputs, IList<MergeState.DocMap[]> docMapsPerOutput)
+    {
+        lock (this)
+        {
             merge.OnMergeComplete();
             TestPoint("startCommitMerge");
             if (tragedy.Get() != null)
@@ -5257,59 +5325,72 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                     infoStream.Message("IW", "commitMerge: skip: it was aborted");
                 }
 
-                // In case we opened and pooled a reader for this
-                // segment, drop it now.  This ensures that we close
-                // the reader before trying to delete any of its
-                // files.  This is not a very big deal, since this
-                // reader will never be used by any NRT reader, and
-                // another thread is currently running close(false)
-                // so it will be dropped shortly anyway, but not
-                // doing this  makes  MockDirWrapper angry in
-                // TestNRTThreads (LUCENE-5434):
-                readerPool.Drop(merge.info);
-                // Safe: these files must exist:
-                DeleteNewFiles(merge.info.Files());
+                foreach (SegmentCommitInfo info in outputs)
+                {
+                    // In case we opened and pooled a reader for this
+                    // segment, drop it now.  This ensures that we close
+                    // the reader before trying to delete any of its
+                    // files.  This is not a very big deal, since this
+                    // reader will never be used by any NRT reader, and
+                    // another thread is currently running close(false)
+                    // so it will be dropped shortly anyway, but not
+                    // doing this  makes  MockDirWrapper angry in
+                    // TestNRTThreads (LUCENE-5434):
+                    readerPool.Drop(info);
+                    // Safe: these files must exist:
+                    DeleteNewFiles(info.Files());
+                }
+
                 return false;
             }
 
-            ReadersAndUpdates mergedUpdates = merge.info.info.MaxDoc() == 0 ? null : CommitMergedDeletesAndUpdates(merge, docMaps);
-            if (!(!segmentInfos.Contains(merge.info)))
-                throw new InvalidOperationException("!segmentInfos.Contains(merge.info)");
-            bool allDeleted = merge.segments.Count == 0 || merge.info.info.MaxDoc() == 0 || (mergedUpdates != null && IsFullyDeleted(mergedUpdates));
-            if (infoStream.IsEnabled("IW"))
+            bool[] dropped = new bool[outputs.Count];
+            IList<SegmentCommitInfo> survivors = new List<SegmentCommitInfo>(outputs.Count);
+            int keptDocs = 0;
+            for (int output = 0; output < outputs.Count; output++)
             {
-                if (allDeleted)
-                {
-                    infoStream.Message("IW", "merged segment " + merge.info + " is 100% deleted; skipping insert");
-                }
-            }
+                SegmentCommitInfo info = outputs[output];
+                if (!(!segmentInfos.Contains(info)))
+                    throw new InvalidOperationException("!segmentInfos.Contains(info)");
+                ReadersAndUpdates mergedUpdates = info.info.MaxDoc() == 0 ? null : CommitMergedDeletesAndUpdates(merge, info, docMapsPerOutput[output]);
+                bool allDeleted = merge.segments.Count == 0 || info.info.MaxDoc() == 0 || (mergedUpdates != null && IsFullyDeleted(mergedUpdates));
 
-            bool dropSegment = allDeleted;
-            // If we merged no segments then we better be dropping
-            // the new segment:
-            if (!(merge.segments.Count > 0 || dropSegment))
-                throw new InvalidOperationException("merge.segments.Count>0||dropSegment");
-            if (!(merge.info.info.MaxDoc() != 0 || dropSegment))
-                throw new InvalidOperationException("merge.info.info.MaxDoc()!=0||dropSegment");
-            if (mergedUpdates != null)
-            {
-                try
+                if (infoStream.IsEnabled("IW") && allDeleted)
                 {
-                    if (dropSegment)
+                    infoStream.Message("IW", "merged segment " + info + " is 100% deleted; skipping insert");
+                }
+                // If we merged no segments then we better be dropping
+                // the new segment:
+                if (!(merge.segments.Count > 0 || allDeleted))
+                    throw new InvalidOperationException("merge.segments.Size()>0||allDeleted");
+                if (!(info.info.MaxDoc() != 0 || allDeleted))
+                    throw new InvalidOperationException("info.info.MaxDoc()!=0||allDeleted");
+                if (mergedUpdates != null)
+                {
+                    try
+                    {
+                        if (allDeleted)
+                        {
+                            mergedUpdates.DropChanges();
+                        }
+
+                        // Pass false for assertInfoLive because the merged
+                        // segment is not yet live (only below do we commit it
+                        // to the segmentInfos):
+                        Release(mergedUpdates, false);
+                    }
+                    catch (Exception t)
                     {
                         mergedUpdates.DropChanges();
+                        readerPool.Drop(info);
+                        throw;
                     }
-
-                    // Pass false for assertInfoLive because the merged
-                    // segment is not yet live (only below do we commit it
-                    // to the segmentInfos):
-                    Release(mergedUpdates, false);
                 }
-                catch (Exception t)
+                dropped[output] = allDeleted;
+                if (allDeleted == false)
                 {
-                    mergedUpdates.DropChanges();
-                    readerPool.Drop(merge.info);
-                    throw;
+                    survivors.Add(info);
+                    keptDocs += info.info.MaxDoc();
                 }
             }
 
@@ -5317,32 +5398,27 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             // exception is hit e.g. writing the live docs for the
             // merge segment, in which case we need to abort the
             // merge:
-            segmentInfos.ApplyMergeChanges(merge, dropSegment);
-            // Now deduct the deleted docs that we just reclaimed from this
-            // merge:
-            int delDocCount;
-            if (dropSegment)
-            {
-                // if we drop the segment we have to reduce the pendingNumDocs by merge.totalMaxDocs since we
-                // never drop
-                // the docs when we apply deletes if the segment is currently merged.
-                delDocCount = merge.totalMaxDoc;
-            }
-            else
-            {
-                delDocCount = merge.totalMaxDoc - merge.info.info.MaxDoc();
-            }
-
+            segmentInfos.ApplyMergeChanges(merge, survivors);
+            // Now deduct the deleted docs that we just reclaimed from this merge. A dropped output
+            // contributes nothing, so this is merge.totalMaxDoc when every output is dropped, which is what
+            // the single-output path spells out separately: we never drop the docs when applying deletes to
+            // a segment that is currently merging.
+            int delDocCount = merge.totalMaxDoc - keptDocs;
             if (!(delDocCount >= 0))
-                throw new InvalidOperationException("delDocCount>=0");
+                throw new InvalidOperationException("totalMaxDoc=" + merge.totalMaxDoc + " kept=" + keptDocs);
             AdjustPendingNumDocs(-delDocCount);
-            if (dropSegment)
+
+            for (int output = 0; output < outputs.Count; output++)
             {
-                if (!(!segmentInfos.Contains(merge.info)))
-                    throw new InvalidOperationException("!segmentInfos.Contains(merge.info)");
-                readerPool.Drop(merge.info);
-                // Safe: these files must exist
-                DeleteNewFiles(merge.info.Files());
+                if (dropped[output])
+                {
+                    SegmentCommitInfo info = outputs[output];
+                    if (!(!segmentInfos.Contains(info)))
+                        throw new InvalidOperationException("!segmentInfos.Contains(info)");
+                    readerPool.Drop(info);
+                    // Safe: these files must exist
+                    DeleteNewFiles(info.Files());
+                }
             }
 
             IDisposable _ = WrapperUtils.Create(this.Checkpoint);
@@ -5351,7 +5427,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 // Must close before checkpoint, otherwise IFD won't be
                 // able to delete the held-open files from the merge
                 // readers:
-                CloseMergeReaders(merge, false, dropSegment);
+                CloseMergeReaders(merge, false, survivors.IsEmpty());
             }
             catch (Exception t)
             {
@@ -5366,12 +5442,15 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 infoStream.Message("IW", "after commitMerge: " + SegString());
             }
 
-            if (merge.maxNumSegments != UNBOUNDED_MAX_MERGE_SEGMENTS && !dropSegment)
+            if (merge.maxNumSegments != UNBOUNDED_MAX_MERGE_SEGMENTS)
             {
                 // cascade the forceMerge:
-                if (!segmentsToMerge.ContainsKey(merge.info))
+                foreach (SegmentCommitInfo info in survivors)
                 {
-                    segmentsToMerge.Put(merge.info, false);
+                    if (!segmentsToMerge.ContainsKey(info))
+                    {
+                        segmentsToMerge.Put(info, false);
+                    }
                 }
             }
 
@@ -5481,12 +5560,18 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             throw;
         }
 
-        if (merge.info != null && merge.IsAborted() == false)
+        if (merge.IsAborted() == false && infoStream.IsEnabled("IW"))
         {
-            if (infoStream.IsEnabled("IW"))
+            // A partitioned merge populates getMergeInfos() rather than merge.info.
+            foreach (SegmentCommitInfo info in merge.GetMergeInfos())
             {
-                infoStream.Message("IW", "merged new segment " + merge.info.ToStringVerbose());
-                infoStream.Message("IW", "merge time " + (DummySystem.CurrentTimeMillis() - t0) + " ms for " + merge.info.info.MaxDoc() + " docs");
+                if (info == null)
+                {
+                    continue;
+                }
+
+                infoStream.Message("IW", "merged new segment " + info.ToStringVerbose());
+                infoStream.Message("IW", "merge time " + (DummySystem.CurrentTimeMillis() - t0) + " ms for " + info.info.MaxDoc() + " docs");
             }
         }
     }
@@ -5717,10 +5802,14 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             details.Put("mergeMaxNumSegments", "" + merge.maxNumSegments);
             details.Put("mergeFactor", Convert.ToString(merge.segments.Count, CultureInfo.InvariantCulture));
             SetDiagnostics(si, SOURCE_MERGE, details);
-            merge.SetMergeInfo(new SegmentCommitInfo(si, 0, 0, -1L, -1L, -1L, StringHelper.RandomId()));
+            if (merge.IsPartitioned() == false)
+            {
+                merge.SetMergeInfo(new SegmentCommitInfo(si, 0, 0, -1L, -1L, -1L, StringHelper.RandomId()));
+            }
+
             if (infoStream.IsEnabled("IW"))
             {
-                infoStream.Message("IW", "merge seg=" + merge.info.info.name + " " + SegString(merge.segments));
+                infoStream.Message("IW", "merge seg=" + (merge.info == null ? "(partitioned)" : merge.info.info.name) + " " + SegString(merge.segments));
             }
         }
     }
@@ -5858,11 +5947,472 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
+    /// Turns one finished merge output into a segment on disk: packs its files into a compound file if
+    /// the codec asks for one, writes its segment info, and warms it.
+    ///
+    /// <p>Shared by the single-output and the partitioned merge paths, which differ in how many
+    /// outputs they produce and not in what packaging one of them means. The delete-on-failure and
+    /// abort handling here is the delicate part, and is the reason this is one method rather than two
+    /// similar ones.
+    /// </summary>
+    /// <returns>false if the merge was aborted while this ran, in which case the caller must abandon it</returns>
+    private bool PackageMergedSegment(MergePolicy.OneMerge merge, MergePolicy mergePolicy, SegmentCommitInfo info, IOContext context)
+    {
+        // Very important to do this before opening the reader
+        // because codec must know if prox was written for
+        // this segment:
+        bool useCompoundFile;
+        lock (this)
+        { // Guard segmentInfos
+            useCompoundFile = info.info.GetCodec().CompoundFormat().UseCompoundFile(mergePolicy.Size(info, this), mergePolicy);
+        }
+
+        if (useCompoundFile)
+        {
+            ICollection<string> filesToRemove = info.Files();
+            // NOTE: Creation of the CFS file must be performed with the original
+            // directory rather than with the merging directory, so that it is not
+            // subject to merge throttling.
+            TrackingDirectoryWrapper trackingCFSDir = new TrackingDirectoryWrapper(directory);
+            try
+            {
+                CreateCompoundFile(infoStream, trackingCFSDir, info.info, context, this.DeleteNewFiles);
+            }
+            catch (Exception t)
+            {
+                try
+                {
+                    lock (this)
+                    {
+                        if (merge.IsAborted())
+                        {
+                            // This can happen if rollback is called while we were building
+                            // our CFS -- fall through to logic below to remove the non-CFS
+                            // merged files:
+                            if (infoStream.IsEnabled("IW"))
+                            {
+                                infoStream.Message("IW", "hit merge abort exception creating compound file during merge: " + t);
+                            }
+
+                            return false;
+                        }
+                        else
+                        {
+                            HandleMergeException(t, merge);
+                        }
+                    }
+                }
+                finally
+                {
+                    if (infoStream.IsEnabled("IW"))
+                    {
+                        infoStream.Message("IW", "hit exception creating compound file during merge: " + t);
+                    }
+                    // Safe: these files must exist
+                    DeleteNewFiles(info.Files());
+                }
+            }
+
+            lock (this)
+            {
+                // delete new non cfs files directly: they were never
+                // registered with IFD
+                DeleteNewFiles(filesToRemove);
+
+                if (merge.IsAborted())
+                {
+                    if (infoStream.IsEnabled("IW"))
+                    {
+                        infoStream.Message("IW", "abort merge after building CFS");
+                    }
+                    // Safe: these files must exist
+                    DeleteNewFiles(info.Files());
+                    return false;
+                }
+            }
+
+            info.info.SetUseCompoundFile(true);
+        }
+
+        // Have codec write SegmentInfo.  Must do this after
+        // creating CFS so that 1) .si isn't slurped into CFS,
+        // and 2) .si reflects useCompoundFile=true change
+        // above:
+        try
+        {
+            config.GetCodec().SegmentInfoFormat().Write(directory, info.info, context);
+        }
+        catch (Exception t)
+        {
+            // Safe: these files must exist
+            DeleteNewFiles(info.Files());
+            throw;
+        }
+
+        // TODO: ideally we would freeze info here!!
+        // because any changes after writing the .si will be
+        // lost...
+        Lucene.Index.IndexWriter.IndexReaderWarmer mergedSegmentWarmer = config.GetMergedSegmentWarmer();
+        if (readerPool.IsReaderPoolingEnabled() && mergedSegmentWarmer != null)
+        {
+            ReadersAndUpdates rld = GetPooledInstance(info, true);
+            SegmentReader sr = rld.GetReader(IOContext.DEFAULT);
+            try
+            {
+                mergedSegmentWarmer(sr);
+            }
+            finally
+            {
+                lock (this)
+                {
+                    rld.Release(sr);
+                    Release(rld);
+                }
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Opens a pooled reader for each of a merge's input segments, and holds their files open.
+    /// </summary>
+    private void InitMergeReaders(MergePolicy.OneMerge merge, IOContext context)
+    {
+        merge.InitMergeReaders(sci =>
+        {
+            ReadersAndUpdates rld = GetPooledInstance(sci, true);
+            lock (this)
+            {
+                return rld.GetReaderForMerge(context, mr => deleter.IncRef(mr.reader.GetSegmentInfo().Files()));
+            }
+        });
+    }
+
+    /// <summary>
+    /// Fresh {@link SegmentCommitInfo} for one output of a merge.
+    /// </summary>
+    private SegmentCommitInfo NewMergeSegmentInfo(MergePolicy.OneMerge merge)
+    {
+        bool hasBlocks = false;
+        foreach (SegmentCommitInfo info in merge.segments)
+        {
+            if (info.info.GetHasBlocks())
+            {
+                hasBlocks = true;
+                break;
+            }
+        }
+
+        Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(directoryOrig, Util.Version.LATEST, null, NewSegmentName(), -1, false, hasBlocks, config.GetCodec(), Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), config.GetIndexSort());
+        Dictionary<string, string> details = new Dictionary<string, string>();
+        details.Put("mergeMaxNumSegments", "" + merge.maxNumSegments);
+        details.Put("mergeFactor", Convert.ToString(merge.segments.Count));
+        details.Put("mergeOutputs", Convert.ToString(merge.GetOutputCount()));
+        SetDiagnostics(si, SOURCE_MERGE, details);
+        return new SegmentCommitInfo(si, 0, 0, -1L, -1L, -1L, StringHelper.RandomId());
+    }
+
+    /// <summary>
+    /// Checks a partitioning against the merge it came from. {@link DocRangePartitions} has already
+    /// checked the shape, so what is left is what needs the inputs: one entry per input segment,
+    /// ending at that input's maxDoc, and no boundary inside a document block. Given that, the two
+    /// properties the merge depends on, disjointness and full coverage, hold by construction rather
+    /// than by trusting the caller.
+    /// </summary>
+    private void ValidateDocRangePartitions(MergePolicy.OneMerge merge, DocRangePartitions partitions, IList<CodecReader> readers)
+    {
+        int outputs = partitions.OutputCount();
+        for (int i = 0; i < partitions.InputCount(); i++)
+        {
+            int maxDoc = merge.segments[i].info.MaxDoc();
+            int end = partitions.End(i, outputs - 1);
+            if (end != maxDoc)
+            {
+                throw new ArgumentException("input " + i + " of the partitioning must end at doc " + maxDoc + ", got " + end);
+            }
+
+            CheckBoundariesRespectBlocks(readers[i], partitions, i);
+        }
+    }
+
+    /// <summary>
+    /// Refuses a boundary that falls inside a document block.
+    ///
+    /// <p>A block is a run of documents ending at its parent, and queries over it find the children by
+    /// counting back from the parent. An index sort keeps a block contiguous, but says nothing about
+    /// where a partition may cut, so a boundary landing between a child and its parent would put them
+    /// in different segments and leave both halves quietly wrong.
+    ///
+    /// <p>Carrying the same partitioning value on the children is not sufficient on its own: the
+    /// boundary is a document offset, and whether the offset a caller derives from that value lands
+    /// before the children or between them and their parent depends on whether the children carry the
+    /// value at all. So the invariant is enforced here, on the offsets themselves. A policy that wants
+    /// to partition a block index has the readers when it chooses its boundaries, and can align them
+    /// by reading the same parent field this does.
+    /// </summary>
+    private static void CheckBoundariesRespectBlocks(CodecReader reader, DocRangePartitions partitions, int input)
+    {
+        string parentField = reader.GetFieldInfos().GetParentField();
+        if (parentField == null)
+        {
+            return;
+        }
+
+        NumericDocValues parents = reader.GetNumericDocValues(parentField);
+        if (parents == null)
+        {
+            return;
+        }
+
+        int maxDoc = reader.MaxDoc();
+        int previous = -1;
+        for (int o = 1; o < partitions.OutputCount(); o++)
+        {
+            int boundary = partitions.Start(input, o);
+            // The ends of the space are block boundaries by construction, and a repeated boundary is an
+            // empty output, which cannot split anything the previous one did not.
+            if (boundary == 0 || boundary == maxDoc || boundary == previous)
+            {
+                continue;
+            }
+
+            previous = boundary;
+            // A boundary is legal exactly when the document before it ends a block.
+            if (parents.AdvanceExact(boundary - 1) == false)
+            {
+                throw new ArgumentException("input " + input + " of the partitioning cuts inside a document block at " + boundary + ": document " + (boundary - 1) + " is not the last of its block, and a partitioned merge must not separate a " + "block's documents from their parent");
+            }
+        }
+    }
+
+    /// <summary>
+    /// Merge producing several output segments, each holding a contiguous doc range of every input.
+    /// Kept separate from {@link #mergeMiddle} so the single-output path stays untouched.
+    /// </summary>
+    private int MultiOutputMergeMiddle(MergePolicy.OneMerge merge, MergePolicy mergePolicy)
+    {
+        TestPoint("mergeMiddleStart");
+        merge.CheckAborted();
+        Lucene.Store.Directory mergeDirectory = mergeScheduler.WrapForMerge(merge, directory);
+        IOContext context = IOContext.Merge(merge.GetStoreMergeInfo());
+
+        bool success = false;
+        int totalDocs = 0;
+        // Outlive the loop that creates them: the inputs are finished once for the whole merge, and
+        // each output is packaged after every output has been merged.
+        IList<SegmentMerger> mergers = new List<SegmentMerger>();
+        // The outputs share one set of input readers, so a reader that hands out itself as its own
+        // merge instance must still be finished exactly once, whichever path gets there first.
+        HashSet<KnnVectorsReader> finishedVectorReaders = new HashSet<KnnVectorsReader>(ReferenceEqualityComparer.Instance);
+        try
+        {
+            InitMergeReaders(merge, context);
+
+            // Resolved only now, so the policy can place boundaries on real key values
+            // from the actual readers rather than guessing from doc counts. They are
+            // passed in rather than read back off the merge, so that a wrapping merge
+            // can delegate this method.
+            IList<CodecReader> rawReaders = new List<CodecReader>();
+            foreach (MergePolicy.MergeReader mr in merge.GetMergeReader())
+            {
+                rawReaders.Add(mr.reader);
+            }
+
+            DocRangePartitions partitions = merge.GetDocRangePartitions(rawReaders);
+            if (partitions == null)
+            {
+                throw new InvalidOperationException("OneMerge.isPartitioned() returned true but getDocRangePartitions() returned null");
+            }
+            // Before indexing into it: a policy that partitions a different set of segments should be
+            // told so, rather than reaching this with an index out of bounds.
+            if (partitions.InputCount() != merge.segments.Count)
+            {
+                throw new ArgumentException("the partitioning covers " + partitions.InputCount() + " input segments but the merge has " + merge.segments.Count);
+            }
+
+            merge.outputCount = partitions.OutputCount();
+            ValidateDocRangePartitions(merge, partitions, rawReaders);
+            int outputCount = merge.GetOutputCount();
+
+            if (infoStream.IsEnabled("IW"))
+            {
+                infoStream.Message("IW", "merging " + SegString(merge.segments) + " into " + outputCount + " outputs");
+            }
+
+            // Wrapped once and shared by every output. Wrapping is where a caller filters a reader, and
+            // every output sees the same inputs, so doing it per output would repeat that work k times.
+            // This is also where the inputs are verified: each format checksums the files it is about to
+            // read when its merge begins, which costs a full read of them, and a partitioned merge runs
+            // those merges once per output. Verifying here instead leaves one check per input per merge,
+            // and does it before any output has written anything.
+            IList<CodecReader> wrappedReaders = new List<CodecReader>(rawReaders.Count);
+            foreach (MergePolicy.MergeReader mergeReader in merge.GetMergeReader())
+            {
+                merge.CheckAborted();
+                SegmentReader reader = mergeReader.reader;
+                CodecReader wrapped = merge.WrapForMerge(reader);
+                ValidateMergeReader(wrapped);
+                Bits hardLiveDocs = mergeReader.hardLiveDocs;
+                if (softDeletesEnabled && reader != wrapped && hardLiveDocs != null)
+                {
+                    // A wrapper that keeps soft-deleted documents keeps hard-deleted ones with them, and
+                    // those must not reach any output. Excluded here rather than per output: which
+                    // documents are hard-deleted does not depend on the range.
+                    Bits wrappedLiveDocs = wrapped.GetLiveDocs();
+                    Counter hardDeleteCounter = Counter.NewCounter(false);
+                    CountSoftDeletes(wrapped, wrappedLiveDocs, hardLiveDocs, Counter.NewCounter(false), hardDeleteCounter);
+                    int hardDeleteCount = MathUtils.ToIntExact(hardDeleteCounter.Get());
+                    if (hardDeleteCount > 0)
+                    {
+                        Bits liveDocs = wrappedLiveDocs == null ? hardLiveDocs : new AnonymousBits1(hardLiveDocs, wrappedLiveDocs);
+                        wrapped = FilterCodecReader.WrapLiveDocs(wrapped, liveDocs, wrapped.NumDocs() - hardDeleteCount);
+                    }
+                }
+
+                wrapped.CheckIntegrity(merge);
+                wrappedReaders.Add(wrapped);
+            }
+            // Only now, so that the checks just above are the ones that read the files.
+            merge.MarkInputsVerified();
+            Executor intraMergeExecutor = mergeScheduler.GetIntraMergeExecutor(merge);
+            IList<MergeState.DocMap[]> docMapsPerOutput = new List<MergeState.DocMap[]>(outputCount);
+            merge.mergeStartNS = DummySystem.NanoTime();
+            IList<SegmentCommitInfo> outInfos = new List<SegmentCommitInfo>(outputCount);
+            IList<TrackingDirectoryWrapper> dirWrappers = new List<TrackingDirectoryWrapper>(outputCount);
+            // Phase A: merge each output.
+            for (int output = 0; output < outputCount; output++)
+            {
+                merge.CheckAborted();
+                TrackingDirectoryWrapper dirWrapper = new TrackingDirectoryWrapper(mergeDirectory);
+                SegmentCommitInfo outInfo = NewMergeSegmentInfo(merge);
+                merge.SetMergeInfo(output, outInfo);
+                List<CodecReader> mergeReaders = new List<CodecReader>();
+                Counter softDeleteCount = Counter.NewCounter(false);
+                int i = 0;
+                foreach (MergePolicy.MergeReader mergeReader in merge.GetMergeReader())
+                {
+                    // Everything outside this output's range looks deleted, so it maps to -1 in the
+                    // resulting DocMap -- which is what routes concurrent deletes to the right output.
+                    CodecReader wrapped = new DocRangeCodecReader(wrappedReaders[i], partitions.Start(i, output), partitions.End(i, output));
+                    if (softDeletesEnabled)
+                    {
+                        // Count soft deletes that fall INSIDE this output's range. The
+                        // single-output shortcut (softDelCount - numDeletedDocs) cannot be
+                        // used here: numDeletedDocs on a range-restricted reader also counts
+                        // every document belonging to the other outputs. hardLiveDocs may be
+                        // null and countSoftDeletes handles that.
+                        Counter hardDeleteCounter = Counter.NewCounter(false);
+                        CountSoftDeletes(wrapped, wrapped.GetLiveDocs(), mergeReader.hardLiveDocs, softDeleteCount, hardDeleteCounter);
+                        if (!(hardDeleteCounter.Get() == 0))
+                            throw new InvalidOperationException("hard-deleted documents reached an output: " + hardDeleteCounter.Get());
+                    }
+
+                    mergeReaders.Add(wrapped);
+                    i++;
+                }
+
+                SegmentMerger merger = new SegmentMerger(mergeReaders, outInfo.info, infoStream, dirWrapper, globalFieldNumberMap, context, intraMergeExecutor, merge);
+                mergers.Add(merger);
+                outInfos.Add(outInfo);
+                dirWrappers.Add(dirWrapper);
+                docMapsPerOutput.Add(merger.mergeState.docMaps);
+                outInfo.SetSoftDelCount(MathUtils.ToIntExact(softDeleteCount.Get()));
+                merge.CheckAborted();
+                if (merger.ShouldMerge())
+                {
+                    // Each output is merged in full. Formats ordered by document -- doc values, norms,
+                    // vectors, and stored fields and term vectors by random access -- narrow to the range
+                    // this output owns and cost about what an ordinary merge costs. Postings and points
+                    // cannot: a terms dictionary is ordered by term and a block k-d tree by value, so no
+                    // part of either can be skipped by document range and every output reads all of both.
+                    // That is linear in the output count. Removing it means one pass feeding every output's
+                    // writer rather than a merge per output, which both formats are shaped for -- their
+                    // write paths are sinks -- but which needs somewhere to hand back those sinks. Left to
+                    // a follow-up so that partitioning costs no new format API.
+                    merger.Merge();
+                }
+            }
+
+            // Before packaging or committing: commitMerge closes the input readers, and finishing a
+            // merge instance can still touch them -- the Lucene99 flat vectors reader reverts the read
+            // advice on the input it kept. The single-output path finishes in the finally of its merge
+            // block for the same reason.
+            foreach (SegmentMerger merger in mergers)
+            {
+                merger.CleanupMerge(finishedVectorReaders);
+            }
+
+            // Phase B: package each output.
+            for (int output = 0; output < outputCount; output++)
+            {
+                SegmentMerger merger = mergers[output];
+                SegmentCommitInfo outInfo = outInfos[output];
+                merge.CheckAborted();
+                outInfo.info.SetFiles(new HashSet<string>(dirWrappers[output].GetCreatedFiles()));
+
+                if (merger.ShouldMerge() == false)
+                {
+                    continue; // this output is empty; commit will drop it
+                }
+
+                totalDocs += outInfo.info.MaxDoc();
+
+                if (PackageMergedSegment(merge, mergePolicy, outInfo, context) == false)
+                {
+                    return 0;
+                }
+            }
+
+            if (CommitMerge(merge, merge.GetMergeInfos(), docMapsPerOutput) == false)
+            {
+                return 0;
+            }
+
+            success = true;
+        }
+        finally
+        {
+            // A net for the paths that did not reach the call above; the shared set makes it a no-op
+            // for anything already finished.
+            foreach (SegmentMerger merger in mergers)
+            {
+                merger.CleanupMerge(finishedVectorReaders);
+            }
+
+            if (success == false)
+            {
+                CloseMergeReaders(merge, true, false);
+            }
+        }
+
+        return totalDocs;
+    }
+
+    private sealed class AnonymousBits1(Bits hardLiveDocs, Bits wrappedLiveDocs) : Bits
+    {
+        public bool Get(int index)
+        {
+            return hardLiveDocs.Get(index) && wrappedLiveDocs.Get(index);
+        }
+
+        public int Length()
+        {
+            return hardLiveDocs.Length();
+        }
+    }
+
+    /// <summary>
     /// Does the actual (time-consuming) work of the merge, but without holding synchronized lock on
     /// IndexWriter instance
     /// </summary>
     private int MergeMiddle(MergePolicy.OneMerge merge, MergePolicy mergePolicy)
     {
+        if (merge.IsPartitioned())
+        {
+            return MultiOutputMergeMiddle(merge, mergePolicy);
+        }
+
         TestPoint("mergeMiddleStart");
         merge.CheckAborted();
         Lucene.Store.Directory mergeDirectory = mergeScheduler.WrapForMerge(merge, directory);
@@ -5878,14 +6428,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         bool success = false;
         try
         {
-            merge.InitMergeReaders(((sci) =>
-            {
-                ReadersAndUpdates rld = GetPooledInstance(sci, true);
-                lock (this)
-                {
-                    return rld.GetReaderForMerge(context, ((mr) => deleter.IncRef(mr.reader.GetSegmentInfo().Files())));
-                }
-            }));
+            InitMergeReaders(merge, context);
             // Let the merge wrap readers
             List<CodecReader> mergeReaders = new List<CodecReader>();
             Counter softDeleteCount = Counter.NewCounter(false);
@@ -6040,133 +6583,18 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
             if (!(merge.info.info.MaxDoc() > 0))
                 throw new InvalidOperationException("merge.info.info.MaxDoc()>0");
-            // Very important to do this before opening the reader
-            // because codec must know if prox was written for
-            // this segment:
-            bool useCompoundFile;
-            lock (this)
-            {
-                // Guard segmentInfos
-                useCompoundFile = merge.GetMergeInfo().info.GetCodec().CompoundFormat().UseCompoundFile(mergePolicy.Size(merge.GetMergeInfo(), this), mergePolicy);
-            }
-
-            if (useCompoundFile)
-            {
-                ICollection<string> filesToRemove = merge.info.Files();
-                // NOTE: Creation of the CFS file must be performed with the original
-                // directory rather than with the merging directory, so that it is not
-                // subject to merge throttling.
-                TrackingDirectoryWrapper trackingCFSDir = new TrackingDirectoryWrapper(directory);
-                try
-                {
-                    CreateCompoundFile(infoStream, trackingCFSDir, merge.info.info, context, this.DeleteNewFiles);
-                }
-                catch (Exception t)
-                {
-                    try
-                    {
-                        lock (this)
-                        {
-                            if (merge.IsAborted())
-                            {
-                                // This can happen if rollback is called while we were building
-                                // our CFS -- fall through to logic below to remove the non-CFS
-                                // merged files:
-                                if (infoStream.IsEnabled("IW"))
-                                {
-                                    infoStream.Message("IW", "hit merge abort exception creating compound file during merge: " + t);
-                                }
-
-                                return 0;
-                            }
-                            else
-                            {
-                                HandleMergeException(t, merge);
-                            }
-                        }
-                    }
-                    finally
-                    {
-                        if (infoStream.IsEnabled("IW"))
-                        {
-                            infoStream.Message("IW", "hit exception creating compound file during merge: " + t);
-                        }
-
-                        // Safe: these files must exist
-                        DeleteNewFiles(merge.info.Files());
-                    }
-                }
-
-                // So that, if we hit exc in deleteNewFiles (next)
-                // or in commitMerge (later), we close the
-                // per-segment readers in the finally clause below:
-                success = false;
-                lock (this)
-                {
-                    // delete new non cfs files directly: they were never
-                    // registered with IFD
-                    DeleteNewFiles(filesToRemove);
-                    if (merge.IsAborted())
-                    {
-                        if (infoStream.IsEnabled("IW"))
-                        {
-                            infoStream.Message("IW", "abort merge after building CFS");
-                        }
-
-                        // Safe: these files must exist
-                        DeleteNewFiles(merge.info.Files());
-                        return 0;
-                    }
-                }
-
-                merge.info.info.SetUseCompoundFile(true);
-            }
-            else
-            {
-                // So that, if we hit exc in commitMerge (later),
-                // we close the per-segment readers in the finally
-                // clause below:
-                success = false;
-            }
-
             merge.SetMergeInfo(merge.info);
-            // Have codec write SegmentInfo.  Must do this after
-            // creating CFS so that 1) .si isn't slurped into CFS,
-            // and 2) .si reflects useCompoundFile=true change
-            // above:
-            try
+            // So that, if we hit an exception below or in commitMerge (later), we close the
+            // per-segment readers in the finally clause below:
+            success = false;
+            if (PackageMergedSegment(merge, mergePolicy, merge.info, context) == false)
             {
-                codec.SegmentInfoFormat().Write(directory, merge.info.info, context);
-            }
-            catch (Exception t)
-            {
-                // Safe: these files must exist
-                DeleteNewFiles(merge.info.Files());
-                throw;
+                return 0;
             }
 
             if (infoStream.IsEnabled("IW"))
             {
                 infoStream.Message("IW", String.Format(Locale.ROOT, "merged segment size={0:F3} MB vs estimate={1:F3} MB", merge.info.SizeInBytes() / 1024.0 / 1024.0, merge.estimatedMergeBytes / 1024.0 / 1024.0));
-            }
-
-            Lucene.Index.IndexWriter.IndexReaderWarmer mergedSegmentWarmer = config.GetMergedSegmentWarmer();
-            if (readerPool.IsReaderPoolingEnabled() && mergedSegmentWarmer != null)
-            {
-                ReadersAndUpdates rld = GetPooledInstance(merge.info, true);
-                SegmentReader sr = rld.GetReader(IOContext.DEFAULT);
-                try
-                {
-                    mergedSegmentWarmer(sr);
-                }
-                finally
-                {
-                    lock (this)
-                    {
-                        rld.Release(sr);
-                        Release(rld);
-                    }
-                }
             }
 
             if (!CommitMerge(merge, docMaps))

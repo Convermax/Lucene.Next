@@ -32,7 +32,7 @@ public sealed class SoftDeletesRetentionMergePolicy : OneMergeWrappingMergePolic
     /// <param name = "field">the soft deletes field</param>
     /// <param name = "retentionQuerySupplier">a query supplier for the retention query</param>
     /// <param name = "in">the wrapped MergePolicy</param>
-    public SoftDeletesRetentionMergePolicy(string field, Func<Query> retentionQuerySupplier, MergePolicy @in) : base(@in, ((toWrap) => new AnonymousLuceneIndexMergePolicyOneMerge(toWrap.segments, field, retentionQuerySupplier, toWrap)))
+    public SoftDeletesRetentionMergePolicy(string field, Func<Query> retentionQuerySupplier, MergePolicy @in) : base(@in, ((toWrap) => new AnonymousLuceneIndexMergePolicyOneMerge(field, retentionQuerySupplier, toWrap)))
     {
         Objects.RequireNonNull(field, "field must not be null");
         Objects.RequireNonNull(retentionQuerySupplier, "retentionQuerySupplier must not be null");
@@ -40,7 +40,7 @@ public sealed class SoftDeletesRetentionMergePolicy : OneMergeWrappingMergePolic
         this.retentionQuerySupplier = retentionQuerySupplier;
     }
 
-    private sealed class AnonymousLuceneIndexMergePolicyOneMerge : MergePolicy.OneMerge
+    private sealed class AnonymousLuceneIndexMergePolicyOneMerge : MergePolicy.FilterOneMerge
     {
         public override CodecReader WrapForMerge(CodecReader reader)
         {
@@ -55,12 +55,11 @@ public sealed class SoftDeletesRetentionMergePolicy : OneMergeWrappingMergePolic
             return ApplyRetentionQuery(field, retentionQuerySupplier.Get(), wrapped);
         }
 
-        private readonly IList<SegmentCommitInfo> arg1;
         private readonly string field;
         private readonly Func<Query> retentionQuerySupplier;
         private readonly OneMerge toWrap;
 
-        public AnonymousLuceneIndexMergePolicyOneMerge(IList<SegmentCommitInfo> arg1, string field, Func<Query> retentionQuerySupplier, OneMerge toWrap) : base(arg1)
+        public AnonymousLuceneIndexMergePolicyOneMerge(string field, Func<Query> retentionQuerySupplier, OneMerge toWrap) : base(toWrap)
         {
             this.field = field;
             this.retentionQuerySupplier = retentionQuerySupplier;

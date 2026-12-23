@@ -117,7 +117,7 @@ public sealed class BPReorderingMergePolicy : FilterMergePolicy
         return newSpec;
     }
 
-    private sealed class AnonymousLuceneIndexMergePolicyOneMerge : Lucene.Index.MergePolicy.OneMerge
+    private sealed class AnonymousLuceneIndexMergePolicyOneMerge : Lucene.Index.MergePolicy.FilterOneMerge
     {
         private readonly SetOnce<bool> reordered = new SetOnce<bool>();
 
@@ -128,15 +128,13 @@ public sealed class BPReorderingMergePolicy : FilterMergePolicy
             this.minNumDocs = minNumDocs;
         }
 
-        public override CodecReader WrapForMerge(CodecReader reader)
-        {
-            return oneMerge.WrapForMerge(reader);
-        }
-
         public override Lucene.Index.Sorter.DocMap Reorder(CodecReader reader, Lucene.Store.Directory dir, Executor executor)
         {
             Lucene.Index.Sorter.DocMap docMap = null;
-            if (reader.NumDocs() >= minNumDocs)
+            // A partitioned merge decides which documents each of its outputs holds, which a
+            // reordering of them all would undo. Leave the order alone, as when there is not
+            // enough RAM.
+            if (IsPartitioned() == false && reader.NumDocs() >= minNumDocs)
             {
                 try
                 {
