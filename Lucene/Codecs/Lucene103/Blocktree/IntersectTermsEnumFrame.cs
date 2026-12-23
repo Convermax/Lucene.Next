@@ -48,7 +48,7 @@ internal sealed class IntersectTermsEnumFrame
     internal long floorDataPos;
     internal IndexInput floorDataReader;
     // Length of prefix shared by all terms in this block
-    internal int prefix;
+    internal int prefixLength;
     // Number of entries (term or sub-block) in this block
     internal int entCount;
     // Which term we will next read
@@ -69,7 +69,7 @@ internal sealed class IntersectTermsEnumFrame
     internal byte[] bytes = new byte[32];
     internal readonly ByteArrayDataInput bytesReader = new ByteArrayDataInput();
     internal int startBytePos;
-    internal int suffix;
+    internal int suffixLength;
     private readonly IntersectTermsEnum ite;
     public IntersectTermsEnumFrame(IntersectTermsEnum ite, int ord)
     {
@@ -257,9 +257,9 @@ internal sealed class IntersectTermsEnumFrame
         if (!(nextEnt != -1 && nextEnt < entCount))
             throw new InvalidOperationException("nextEnt=" + nextEnt + " entCount=" + entCount + " fp=" + fp);
         nextEnt++;
-        suffix = suffixLengthsReader.ReadVInt();
+        suffixLength = suffixLengthsReader.ReadVInt();
         startBytePos = suffixesReader.GetPosition();
-        suffixesReader.SkipBytes(suffix);
+        suffixesReader.SkipBytes(suffixLength);
     }
 
     public bool NextNonLeaf()
@@ -268,9 +268,9 @@ internal sealed class IntersectTermsEnumFrame
             throw new InvalidOperationException("nextEnt=" + nextEnt + " entCount=" + entCount + " fp=" + fp);
         nextEnt++;
         int code = suffixLengthsReader.ReadVInt();
-        suffix = code >>> 1;
+        suffixLength = code >>> 1;
         startBytePos = suffixesReader.GetPosition();
-        suffixesReader.SkipBytes(suffix);
+        suffixesReader.SkipBytes(suffixLength);
         if ((code & 1) == 0)
         {
             // A normal term

@@ -8,7 +8,7 @@ ef119c0ac2f	2026-06-19	core	8	0	ported		Add next minor version 10.6.0
 d8d6b6ac77a	2026-06-19	core	4	0	skipped	only the layout of the source and a build script	Fix output of addVersion.py
 e5742cfec54	2026-06-19	test-framework	0	10	todo		Reduce K in KNN test to avoid occasional (expected) random test fails (#16275)
 610484efbcd	2026-06-19	analysis/common	16383	3	todo		Refresh all regenerated resources. (#16274)
-f3d493be971	2026-06-24	core	61	0	todo		Rename prefix to prefixLength, suffix to suffixLength in IntersectTermsEnumFrame. (#16293)
+f3d493be971	2026-06-24	core	61	0	ported		Rename prefix to prefixLength, suffix to suffixLength in IntersectTermsEnumFrame. (#16293)
 74cb461e920	2026-06-29	core	24	0	todo		Single-pass writeString fast path for short strings in ByteBuffersDataOutput (#16280)
 955ed9e853b	2026-06-29	core	41	0	todo		Add suppressed exception details in NativeFSLockFactory lock acquisition failure (#16278)
 3a63f5e0723	2026-06-29	analysis/common,core,queries,test-framework	8	4	todo		deps(java): bump com.google.errorprone:error_prone_core from 2.49.0 to 2.50.0 (#16291)
