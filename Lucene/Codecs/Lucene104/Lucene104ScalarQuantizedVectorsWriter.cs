@@ -16,6 +16,7 @@ using Lucene.Util.Quantization;
 using static Lucene.Util.Quantization.QuantizedByteVectorValues;
 using Lucene.Util.Hnsw;
 using Lucene.Document.Column;
+using static Lucene.Codecs.KnnVectorsWriter.MergedVectorValues;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -521,7 +522,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         for (int i = 0; i < mergeState.knnVectorsReaders.Length; i++)
         {
             KnnVectorsReader knnVectorsReader = mergeState.knnVectorsReaders[i];
-            if (knnVectorsReader == null)
+            if (knnVectorsReader == null || !HasVectorValues(mergeState.fieldInfos[i], fieldInfo.name))
             {
                 continue;
             }
@@ -589,8 +590,11 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         for (int i = 0; i < mergeState.knnVectorsReaders.Length; i++)
         {
             KnnVectorsReader knnVectorsReader = mergeState.knnVectorsReaders[i];
-            if (knnVectorsReader == null)
+            if (knnVectorsReader == null || !HasVectorValues(mergeState.fieldInfos[i], fieldInfo.name))
+            {
                 continue;
+            }
+
             count += AccumulateCentroid(knnVectorsReader, fieldInfo, mergeState.liveDocs[i], centroid);
         }
 

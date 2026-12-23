@@ -291,7 +291,7 @@ ac84a915e73	2026-12-08	core	33	73	ported		SortingCodecReader: support copy() of 
 5dd9c6535c6	2026-12-08	core	0	5	todo		Remove flaky assertion from TestSynonymQuery.testBoosts (#16870)
 aae5d67189d	2026-12-09	core	7	0	ported		Add next version constant (10.6.2).
 e6672d2327c	2026-12-09	core	0	8	todo		Fix testCleanUpDoesNotRaceWithCacheInserts to populate the cache (#17143)
-7d3ebe220f7	2026-12-10	core	7	0	todo		Check for vector values before trying to access them (#17120)
+7d3ebe220f7	2026-12-10	core	7	0	ported		Check for vector values before trying to access them (#17120)
 cdd2934bf89	2026-12-10	core,test-framework	89	1046	todo		Adding DocIdStream#fork API to allow bulk collection in MultiCollector (#17075)
 524b9f9d38c	2026-12-11	core,test-framework	3	20	todo		Change SerialIOCountingDirectory to not use CloseableThreadLocal with a value type (java.lang.Boolean). Add a warning to Javadocs (#17152)
 00f2742dcf6	2026-12-14	codecs	0	24	todo		Suppress nightly DV fuzz tests for SimpleTextCodec (#17146)
