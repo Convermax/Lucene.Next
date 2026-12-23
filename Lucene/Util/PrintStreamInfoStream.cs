@@ -32,7 +32,8 @@ public class PrintStreamInfoStream : InfoStream
 
     public PrintStreamInfoStream(TextWriter stream, int messageID)
     {
-        this.stream = stream;
+        // Java's PrintStream takes messages from several threads, a StreamWriter breaks.
+        this.stream = TextWriter.Synchronized(stream);
         this.messageID = messageID;
     }
 
