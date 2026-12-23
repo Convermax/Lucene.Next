@@ -74,29 +74,16 @@ public sealed class NativeFSLockFactory : FSLockFactory
         FileTime creationTime = Files.ReadAttributes(realPath, typeof(BasicFileAttributes)).CreationTime();
         if (LOCK_HELD.Add(realPath.ToString()))
         {
-            FileChannel channel = null;
-            FileLock @lock = null;
+            NativeFSLock @lock = null;
             try
             {
-                channel = FileChannel.Open(realPath, OpenOption.CREATE, OpenOption.WRITE);
-                @lock = channel.TryLock();
-                if (@lock != null)
-                {
-                    return new NativeFSLock(@lock, channel, realPath, creationTime);
-                }
-                else
-                {
-                    throw new LockObtainFailedException("Lock held by another program: " + realPath);
-                }
+                @lock = TryLock(realPath, creationTime);
+                return @lock;
             }
             finally
             {
                 if (@lock == null)
                 {
-                    // not successful - clear up and move out
-                    // TODO: addSuppressed
-                    IOUtils.CloseWhileHandlingException(channel);
-                    // clear LOCK_HELD last
                     ClearLockHeld(realPath);
                 }
             }
@@ -104,6 +91,38 @@ public sealed class NativeFSLockFactory : FSLockFactory
         else
         {
             throw new LockObtainFailedException("Lock held by this virtual machine: " + realPath);
+        }
+    }
+
+    /// <summary>
+    /// Attempts to obtain the lock without blocking.
+    /// </summary>
+    /// <returns>a NativeFSLock if successful</returns>
+    /// <exception cref = "IOException">if not successful</exception>
+    private static NativeFSLock TryLock(System.IO.FileSystemInfo path, FileTime creationTime)
+    {
+        FileChannel channel = null;
+        FileLock @lock = null;
+        try
+        {
+            channel = FileChannel.Open(path, OpenOption.CREATE, OpenOption.WRITE);
+            @lock = channel.TryLock();
+            if (@lock != null)
+            {
+                return new NativeFSLock(@lock, channel, path, creationTime);
+            }
+            else
+            {
+                throw new LockObtainFailedException("Lock held by another program: " + path);
+            }
+        }
+        finally
+        {
+            if (@lock == null)
+            {
+                // not successful - clear up and move out
+                IOUtils.CloseWhileHandlingException(channel); // TODO: addSuppressed
+            }
         }
     }
 
