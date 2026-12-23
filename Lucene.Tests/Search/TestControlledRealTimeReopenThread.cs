@@ -386,12 +386,8 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         ThreadWrapper waiter = new AnonymousThreadWrapper1(thread, lastGen, finished);
         waiter.Start();
         manager.MaybeRefresh();
-        waiter.Join(1000);
-        if (!finished.Get())
-        {
-            waiter.Interrupt();
-            Fail("thread deadlocked on waitForGeneration");
-        }
+        waiter.Join();
+        AssertTrue("waiter thread terminated abnormally", finished.Get());
 
         thread.Dispose();
         thread.Join();

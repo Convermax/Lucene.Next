@@ -89,7 +89,7 @@ a1fcd50799f	2026-08-21	core	0	7	ported		Fix seed-dependent failure in TestTracki
 d85fc27bb36	2026-08-23	core	6	0	ported		Fix stale block size comments in Lucene104 postings reader/writer (#16491)
 972293ce92e	2026-08-24	analysis/common	29	35	ported		Pattern replace keywords (#16489)
 2822b28b5ab	2026-08-25	core	13	91	ported		Add tests for incremental doc-values updates (#16418) (#16550)
-6c73e1f4e92	2026-08-25	core	0	7	todo		Correct the code not to rely on wall clock 1 second in waiter.join. (#16558)
+6c73e1f4e92	2026-08-25	core	0	7	ported		Correct the code not to rely on wall clock 1 second in waiter.join. (#16558)
 80e3736eebd	2026-08-26	core	4	8	todo		Fix empty range collection in RangeBulkScorer (#16547)
 091a987a14d	2026-08-26	core	40	49	ported		Reconnect HNSW nodes on cumulative degree decay during merge-reuse (GITHUB#16552) (#16559)
 50c1e6acb7f	2026-08-26	core	1118	326	ported		Add scalar quantization support for Fp16 vector encoding (#16473)
