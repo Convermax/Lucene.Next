@@ -17,11 +17,11 @@ using Field = Lucene.Document.Field;
 
 // Uses an index the way a server does: many threads, operations that fail, readers reopened again and again, commits that must last.
 // Each check exists because it once failed. Takes about a minute and a half; exit code 1 when a check fails.
-// usage: dotnet run --project tools/port/writer-check -c Release -- [startup|locks|readers|documents|rejected|cache|commits|failures|refused|clock|culture|disk]...
+// usage: dotnet run --project tools/port/writer-check -c Release -- [startup|locks|readers|mapped|documents|rejected|cache|commits|failures|refused|clock|culture|disk]...
 if (args is ["first-use", string codec, string postings, string docValues]) return FirstUse(codec, postings, docValues);
 string root = Directory.CreateTempSubdirectory("writer-check-").FullName;
 int failed = 0;
-(string Name, Action Run)[] checks = [("startup", Startup), ("locks", Locks), ("readers", Readers), ("documents", Documents), ("rejected", Rejected), ("cache", Cache), ("commits", Commits), ("failures", Failures), ("refused", Refused), ("clock", Clock), ("culture", Culture), ("disk", Disk)];
+(string Name, Action Run)[] checks = [("startup", Startup), ("locks", Locks), ("readers", Readers), ("mapped", Mapped), ("documents", Documents), ("rejected", Rejected), ("cache", Cache), ("commits", Commits), ("failures", Failures), ("refused", Refused), ("clock", Clock), ("culture", Culture), ("disk", Disk)];
 Console.WriteLine($"Lucene {typeof(IndexWriter).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion} on .NET {Environment.Version}");
 foreach (string unknown in args.Except(checks.Select(c => c.Name))) { Console.WriteLine($"unknown check: {unknown}"); return 2; }
 foreach ((string name, Action run) in checks) if (args.Length == 0 || args.Contains(name)) run();
@@ -128,6 +128,53 @@ DirectoryReader Reopen(ByteBuffersDirectory directory, IndexWriter writer, List<
         reader = newer;
     }
     return reader;
+}
+
+// Mapped files that are closed while other threads read them. A read of memory that is no longer mapped cannot be caught: it ends this process.
+void Mapped()
+{
+    const int count = 100_000;
+    using MMapDirectory directory = new(new DirectoryInfo(Path.Combine(root, "mapped")));
+    using (IndexOutput output = directory.CreateOutput("numbers", IOContext.DEFAULT)) for (int i = 0; i < count; i++) output.WriteInt(i);
+    IndexInput? open = null;
+    bool done = false;
+    int closed = 0;
+    long reads = 0, wrong = 0;
+    Errors errors = new();
+    InThreads(9, t =>
+    {
+        Random random = new(t);
+        for (Stopwatch clock = Stopwatch.StartNew(); t == 0 && clock.Elapsed.TotalSeconds < 4; closed++)
+        {
+            IndexInput input = directory.OpenInput("numbers", IOContext.DEFAULT);
+            Volatile.Write(ref open, input);
+            Thread.SpinWait(random.Next(20_000));
+            input.Dispose();
+        }
+
+        if (t == 0) Volatile.Write(ref done, true);
+        int[] some = new int[256];
+        while (!Volatile.Read(ref done))
+        {
+            if (Volatile.Read(ref open) is not { } input) continue;
+            try
+            {
+                IndexInput mine = (IndexInput)input.Clone();
+                RandomAccessInput numbers = mine.RandomAccessSlice(0, mine.Length());
+                while (true)
+                {
+                    int i = random.Next(count - some.Length);
+                    mine.Seek(i * 4L);
+                    mine.ReadInts(some, 0, some.Length);
+                    if (numbers.ReadInt(i * 4L) != i || some[0] != i || some[^1] != i + some.Length - 1) Interlocked.Increment(ref wrong);
+                    Interlocked.Increment(ref reads);
+                }
+            }
+            catch (ObjectDisposedException) { }
+            catch (Exception e) { errors.Catch(() => throw e); }
+        }
+    });
+    Report("mapped", wrong == 0 && errors.Total == 0 && reads > 0, $"{wrong} of {reads} reads wrong, {errors.Total} errors while {closed} mapped files were closed", errors);
 }
 
 // Threads that add documents while another one commits, with a buffer small enough to flush all the time.

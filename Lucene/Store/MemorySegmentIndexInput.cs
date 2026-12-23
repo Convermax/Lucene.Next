@@ -696,7 +696,8 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
         MemorySegmentIndexInput clone;
         if (segments.Length == 1)
         {
-            clone = new SingleSegmentImpl(ToString(), null, segments[0], length, chunkSizePower, confined, toReadAdvice, readAdvice, backoff);
+            // a segment of its own, which remembers the thread that reads it
+            clone = new SingleSegmentImpl(ToString(), null, segments[0]?.AsSlice(0, length), length, chunkSizePower, confined, toReadAdvice, readAdvice, backoff);
         }
         else
         {
@@ -793,7 +794,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
         string newResourceDescription = GetFullSliceDescription(sliceDescription);
         if (slices.Length == 1)
         {
-            return new SingleSegmentImpl(newResourceDescription, null, isClone ? slices[0] : slices[0].AsSlice(offset, length), length, chunkSizePower, confined, toReadAdvice, readAdvice, backoff);
+            return new SingleSegmentImpl(newResourceDescription, null, slices[0]?.AsSlice(offset, length), length, chunkSizePower, confined, toReadAdvice, readAdvice, backoff);
         }
         else
         {

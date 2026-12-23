@@ -2,10 +2,18 @@
 namespace J2N;
 public class Arena
 {
-    private MemorySegment.SegmentScope scope;
+    private static long lastId;
+
+    internal readonly long Id = Interlocked.Increment(ref lastId);
+    private readonly MemorySegment.SegmentScope scope;
     // Only set for a confined arena. Reads are not checked, only what asks IsAccessibleBy.
     private Thread? owner;
-    internal bool IsDisposed;
+    internal volatile bool IsDisposed;
+
+    public Arena()
+    {
+        scope = new MemorySegment.SegmentScope(this);
+    }
 
     public static Arena OfConfined()
     {
@@ -26,17 +34,14 @@ public class Arena
     public virtual void Dispose()
     {
         IsDisposed = true;
-        this.OnDispose?.Invoke(this, null);
+        MappedReads.Await(this);
+        Interlocked.Exchange(ref OnDispose, null)?.Invoke(this, EventArgs.Empty);
     }
 
     public MemorySegment.SegmentScope Scope()
     {
-        if(scope is null)
-        {
-            scope = new MemorySegment.SegmentScope(this);
-        }
         return scope;
     }
-    public event EventHandler OnDispose;
+    public event EventHandler? OnDispose;
 
 }

@@ -219,18 +219,23 @@ internal class FileChannelImpl : FileChannel
         stream.Dispose();
     }
 
-    public override MemorySegment Map(MapMode mode, long startOffset, long segSize, Arena arena)
+    public override unsafe MemorySegment Map(MapMode mode, long startOffset, long segSize, Arena arena)
     {
         var accMode = mode == MapMode.READ_ONLY ? MemoryMappedFileAccess.Read : throw new NotImplementedException();
 
         if (segSize == 0)
-            return new NullMemorySegment(arena);
+            return new MemorySegment(null, 0, arena);
         var file = MemoryMappedFile.CreateFromFile(stream, null, stream.Length, accMode, HandleInheritability.None, true);
-        var vStream = file.CreateViewAccessor(startOffset, segSize, accMode);
-        var segment = new MemorySegmentImpl(vStream, arena, 0, segSize);
-        // Closing the arena unmaps the view first; the mapping itself must go too, or Windows keeps
-        // the file locked until a finalizer runs.
-        arena.OnDispose += (_, _) => file.Dispose();
-        return segment;
+        var view = file.CreateViewAccessor(startOffset, segSize, accMode);
+        byte* address = null;
+        view.SafeMemoryMappedViewHandle.AcquirePointer(ref address);
+        arena.OnDispose += (_, _) =>
+        {
+            view.SafeMemoryMappedViewHandle.ReleasePointer();
+            view.Dispose();
+            // The mapping itself must go too, or Windows keeps the file locked until a finalizer runs.
+            file.Dispose();
+        };
+        return new MemorySegment(address + view.PointerOffset, segSize, arena);
     }
 }
