@@ -1,6 +1,7 @@
 using static Lucene.Document.StoredValue.Type;
 using Lucene.Document;
 using Lucene.Index;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -331,5 +332,68 @@ public sealed class ColumnValidation
         {
             throw new ArgumentException("VectorColumn \"" + column.Name() + "\" expected dimension " + expected + " but got vector of length " + actual + " at batch doc " + batchDocID);
         }
+    }
+
+    /// <summary>
+    /// Throws if a float vector has a non-finite component, or is a zero vector while {@code
+    /// similarityFunction} is {@link VectorSimilarityFunction#COSINE COSINE}. Mirrors the checks done
+    /// by {@link org.apache.lucene.document.KnnFloatVectorField}.
+    /// </summary>
+    public static void CheckFloatVectorValue(VectorColumn column, float[] vector, VectorSimilarityFunction similarityFunction, int batchDocID)
+    {
+        bool isZero = true;
+        for (int i = 0; i < vector.Length; i++)
+        {
+            if (float.IsFinite(vector[i]) == false)
+            {
+                throw new ArgumentException("VectorColumn \"" + column.Name() + "\" has non-finite value at vector[" + i + "]=" + vector[i] + " at batch doc " + batchDocID);
+            }
+
+            isZero = isZero & (vector[i] == 0);
+        }
+
+        if (isZero && similarityFunction == VectorSimilarityFunction.COSINE)
+        {
+            throw ZeroCosineVector(column, batchDocID);
+        }
+    }
+
+    /// <summary>
+    /// Throws if a byte vector is a zero vector while {@code similarityFunction} is {@link
+    /// VectorSimilarityFunction#COSINE COSINE}. Mirrors the checks done by {@link
+    /// org.apache.lucene.document.KnnByteVectorField}.
+    /// </summary>
+    public static void CheckByteVectorValue(VectorColumn column, byte[] vector, VectorSimilarityFunction similarityFunction, int batchDocID)
+    {
+        if (similarityFunction == VectorSimilarityFunction.COSINE && VectorUtil.IsZeroVector(vector))
+        {
+            throw ZeroCosineVector(column, batchDocID);
+        }
+    }
+
+    /// <summary>
+    /// Throws if a float16 vector, encoded as {@code short[]}, has a non-finite component, or is a
+    /// zero vector while {@code similarityFunction} is {@link VectorSimilarityFunction#COSINE COSINE}.
+    /// Mirrors the checks done by {@link org.apache.lucene.document.KnnFloat16VectorField}.
+    /// </summary>
+    public static void CheckFloat16VectorValue(VectorColumn column, short[] vector, VectorSimilarityFunction similarityFunction, int batchDocID)
+    {
+        for (int i = 0; i < vector.Length; i++)
+        {
+            if ((vector[i] & 0x7C00) == 0x7C00)
+            {
+                throw new ArgumentException("VectorColumn \"" + column.Name() + "\" has non-finite float16 value at vector[" + i + "]=" + FloatUtils.Float16ToFloat(vector[i]) + " at batch doc " + batchDocID);
+            }
+        }
+
+        if (similarityFunction == VectorSimilarityFunction.COSINE && VectorUtil.IsZeroVectorFloat16(vector))
+        {
+            throw ZeroCosineVector(column, batchDocID);
+        }
+    }
+
+    private static ArgumentException ZeroCosineVector(VectorColumn column, int batchDocID)
+    {
+        return new ArgumentException("VectorColumn \"" + column.Name() + "\" has a zero vector at batch doc " + batchDocID + ", which is not allowed with cosine similarity function");
     }
 }

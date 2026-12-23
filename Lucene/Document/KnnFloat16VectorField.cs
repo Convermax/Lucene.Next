@@ -57,6 +57,11 @@ public class KnnFloat16VectorField : Lucene.Document.Field
             throw new ArgumentException("similarity function must not be null");
         }
 
+        if (similarityFunction == VectorSimilarityFunction.COSINE && VectorUtil.IsZeroVectorFloat16(v))
+        {
+            throw new ArgumentException("zero vector not allowed with cosine similarity function");
+        }
+
         FieldType type = new FieldType();
         type.SetVectorAttributes(dimension, VectorEncoding.FLOAT16, similarityFunction);
         type.Freeze();
@@ -98,6 +103,11 @@ public class KnnFloat16VectorField : Lucene.Document.Field
         if (value.Length != type.VectorDimension())
         {
             throw new ArgumentException("value length " + value.Length + " must match field dimension " + type.VectorDimension());
+        }
+
+        if (type.VectorSimilarityFunction() == VectorSimilarityFunction.COSINE && VectorUtil.IsZeroVectorFloat16(value))
+        {
+            throw new ArgumentException("zero vector not allowed with cosine similarity function");
         }
 
         fieldsData = VectorUtil.CheckFiniteFloat16(value);

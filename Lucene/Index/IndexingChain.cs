@@ -1424,6 +1424,7 @@ internal sealed class IndexingChain : Accountable
     {
         VectorEncoding encoding = fieldType.VectorEncoding();
         int dimension = fieldType.VectorDimension();
+        VectorSimilarityFunction similarityFunction = fieldType.VectorSimilarityFunction();
         int prevBatchDocID = -1;
         int consumed = 0;
         int batchDocID;
@@ -1439,6 +1440,7 @@ internal sealed class IndexingChain : Accountable
                     ColumnValidation.CheckVectorDocIDStrictlyIncreasing(column, batchDocID, prevBatchDocID);
                     byte[] vec = cursor.Value();
                     ColumnValidation.CheckVectorDimension(column, vec.Length, dimension, batchDocID);
+                    ColumnValidation.CheckByteVectorValue(column, vec, similarityFunction, batchDocID);
                     writer.AddValue(baseDocID + batchDocID, vec);
                     prevBatchDocID = batchDocID;
                     consumed++;
@@ -1456,6 +1458,7 @@ internal sealed class IndexingChain : Accountable
                     ColumnValidation.CheckVectorDocIDStrictlyIncreasing(column, batchDocID, prevBatchDocID);
                     short[] vec = cursor.Value();
                     ColumnValidation.CheckVectorDimension(column, vec.Length, dimension, batchDocID);
+                    ColumnValidation.CheckFloat16VectorValue(column, vec, similarityFunction, batchDocID);
                     writer.AddValue(baseDocID + batchDocID, vec);
                     prevBatchDocID = batchDocID;
                     consumed++;
@@ -1473,6 +1476,7 @@ internal sealed class IndexingChain : Accountable
                     ColumnValidation.CheckVectorDocIDStrictlyIncreasing(column, batchDocID, prevBatchDocID);
                     float[] vec = cursor.Value();
                     ColumnValidation.CheckVectorDimension(column, vec.Length, dimension, batchDocID);
+                    ColumnValidation.CheckFloatVectorValue(column, vec, similarityFunction, batchDocID);
                     writer.AddValue(baseDocID + batchDocID, vec);
                     prevBatchDocID = batchDocID;
                     consumed++;

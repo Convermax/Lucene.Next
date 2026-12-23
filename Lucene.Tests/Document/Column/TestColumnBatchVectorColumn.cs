@@ -284,6 +284,73 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
         dir.Dispose();
     }
 
+    public virtual void TestFloatVectorValueValidation()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        FieldType euclidean = FloatVectorType(2, VectorSimilarityFunction.EUCLIDEAN);
+        FieldType cosine = FloatVectorType(2, VectorSimilarityFunction.COSINE);
+
+        // non-finite, dense
+        float bad = Random().NextBoolean() ? float.NaN : float.PositiveInfinity;
+        float[][] denseVectors = new float[][] { new float[] { 1F, 2F }, new float[] { 3F, bad } };
+        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(2, new ArrayDenseFloatVectorColumn("euc", euclidean, denseVectors))));
+        AssertTrue(e.GetMessage(), e.GetMessage().Contains("non-finite value at vector[1]"));
+        AssertTrue(e.GetMessage(), e.GetMessage().Contains("at batch doc 1"));
+
+        // non-finite, sparse
+        int[] docIds = new int[] { 0, 2 };
+        float[][] sparseVectors = new float[][] { new float[] { 1F, 2F }, new float[] { float.NegativeInfinity, 4F } };
+        e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(3, new ArrayFloatVectorColumn("euc", euclidean, docIds, sparseVectors))));
+        AssertTrue(e.GetMessage(), e.GetMessage().Contains("non-finite value at vector[0]"));
+        AssertTrue(e.GetMessage(), e.GetMessage().Contains("at batch doc 2"));
+
+        // zero vector with COSINE
+        float[][] zeroVectors = new float[][] { new float[] { 1F, 2F }, new float[] { 0F, 0F } };
+        e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(2, new ArrayDenseFloatVectorColumn("cos", cosine, zeroVectors))));
+        AssertTrue(e.GetMessage(), e.GetMessage().Contains("zero vector at batch doc 1"));
+
+        w.Rollback();
+        dir.Dispose();
+    }
+
+    public virtual void TestFloat16VectorValueValidation()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        FieldType euclidean = Float16VectorType(2, VectorSimilarityFunction.EUCLIDEAN);
+        FieldType cosine = Float16VectorType(2, VectorSimilarityFunction.COSINE);
+
+        // non-finite
+        short bad = FloatUtils.FloatToFloat16(Random().NextBoolean() ? float.NaN : float.NegativeInfinity);
+        short[][] nonFiniteVectors = new short[][] { new short[] { FloatUtils.FloatToFloat16(1F), bad } };
+        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(1, new ArrayDenseFloat16VectorColumn("euc", euclidean, nonFiniteVectors))));
+        AssertTrue(e.GetMessage(), e.GetMessage().Contains("non-finite float16 value at vector[1]"));
+
+        // zero vector with COSINE
+        short[][] zeroVectors = new short[][] { new short[] { FloatUtils.FloatToFloat16(1F), FloatUtils.FloatToFloat16(2F) }, new short[] { FloatUtils.FloatToFloat16(0F), FloatUtils.FloatToFloat16(-0F) } };
+        e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(2, new ArrayDenseFloat16VectorColumn("cos", cosine, zeroVectors))));
+        AssertTrue(e.GetMessage(), e.GetMessage().Contains("zero vector at batch doc 1"));
+
+        w.Rollback();
+        dir.Dispose();
+    }
+
+    public virtual void TestByteVectorValueValidation()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        FieldType cosine = ByteVectorType(2, VectorSimilarityFunction.COSINE);
+
+        // zero vector with COSINE
+        byte[][] zeroVectors = new byte[][] { new byte[] { 0, 0 }, new byte[] { 1, 2 } };
+        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(2, new ArrayDenseByteVectorColumn("cos", cosine, zeroVectors))));
+        AssertTrue(e.GetMessage(), e.GetMessage().Contains("zero vector at batch doc 0"));
+
+        w.Rollback();
+        dir.Dispose();
+    }
+
     public virtual void TestZeroDimensionFieldTypeFails()
     {
         FieldType bad = new FieldType();

@@ -790,6 +790,24 @@ public class TestField : LuceneTestCase
         field.SetVectorValue(new short[] { two, one, FloatUtils.FloatToFloat16(4F) });
     }
 
+    public virtual void TestKnnFloat16FieldZeroVectors()
+    {
+        short zero = FloatUtils.FloatToFloat16(0F);
+        short negZero = FloatUtils.FloatToFloat16(-0F);
+        short[] zeroVector = new short[] { zero, negZero, zero };
+
+        ArgumentException zeroError = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new KnnFloat16VectorField("knnF16", zeroVector, VectorSimilarityFunction.COSINE));
+        AssertTrue(zeroError.GetMessage(), zeroError.GetMessage().Contains("zero vector not allowed"));
+
+        KnnFloat16VectorField cosineField = new KnnFloat16VectorField("knnF16", new short[] { FloatUtils.FloatToFloat16(1F), zero, FloatUtils.FloatToFloat16(2F) }, VectorSimilarityFunction.COSINE);
+        zeroError = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => cosineField.SetVectorValue(zeroVector));
+        AssertTrue(zeroError.GetMessage(), zeroError.GetMessage().Contains("zero vector not allowed"));
+
+        // non-COSINE fields allow zero vectors
+        KnnFloat16VectorField euclideanField = new KnnFloat16VectorField("knnF16Euc", zeroVector, VectorSimilarityFunction.EUCLIDEAN);
+        euclideanField.SetVectorValue(zeroVector);
+    }
+
     public virtual void TestKnnFloat16QueryNonFinite()
     {
         short one = FloatUtils.FloatToFloat16(1F);

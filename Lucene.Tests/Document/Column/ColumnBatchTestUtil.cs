@@ -47,6 +47,14 @@ public class ColumnBatchTestUtil
         return type;
     }
 
+    public static FieldType Float16VectorType(int dimension, VectorSimilarityFunction sim)
+    {
+        FieldType type = new FieldType();
+        type.SetVectorAttributes(dimension, VectorEncoding.FLOAT16, sim);
+        type.Freeze();
+        return type;
+    }
+
     public static ColumnBatch SimpleBatch(int numDocs, params Column[] columns)
     {
         return new AnonymousColumnBatch(numDocs, columns);
@@ -603,6 +611,37 @@ public class ColumnBatchTestUtil
             public AnonymousObjectTupleCursor7(ArrayDenseByteVectorColumn pclass)
             {
                 this.pclass = pclass;
+            }
+        }
+    }
+
+    public class ArrayDenseFloat16VectorColumn : VectorColumn<short[]>
+    {
+        private readonly short[][] values;
+
+        public ArrayDenseFloat16VectorColumn(string name, IndexableFieldType fieldType, short[][] values) : base(name, fieldType, Column.DensityEnum.DENSE)
+        {
+            this.values = values;
+        }
+
+        public override ObjectTupleCursor<short[]> Tuples()
+        {
+            return new AnonymousObjectTupleCursor10(this);
+        }
+
+        private sealed class AnonymousObjectTupleCursor10(ArrayDenseFloat16VectorColumn pclass) : ObjectTupleCursor<short[]>
+        {
+            internal int pos = -1;
+
+            public override int NextDoc()
+            {
+                pos++;
+                return pos < pclass.values.Length ? pos : DocIdSetIterator.NO_MORE_DOCS;
+            }
+
+            public override short[] Value()
+            {
+                return pclass.values[pos];
             }
         }
     }

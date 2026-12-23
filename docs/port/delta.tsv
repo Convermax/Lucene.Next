@@ -140,7 +140,7 @@ dda6bd36b81	2026-09-27	analysis/common	75	67	ported		Allow configurable buffer s
 79674f38df7	2026-09-28	codecs,core	229	338	ported		Let the structure reading vectors say how they are read (#16682)
 e082cde759c	2026-09-28	analysis/common	8	24	ported		Add type to compound word (#16680)
 c73e2e4aad1	2026-09-28	analysis/common	8	0	ported		docs: change since tags to 10.6 for thai improvements
-8d999e9487d	2026-09-28	core	110	163	todo		Validate vector values in columnar addBatch (#16708)
+8d999e9487d	2026-09-28	core	110	163	ported		Validate vector values in columnar addBatch (#16708)
 55fd2e75fb2	2026-09-28	core	468	337	todo		Fp16 re ranking and prefetch support (#16628)
 b304eeae024	2026-09-28	analysis/common	3	9	ported		fix: don't process empty strings in thai user dictionary
 020802ff070	2026-09-29	core	171	91	todo		Add `Float16VectorSimilarityQuery` for similarity threshold search over fp16 vectors (#16735) (part of #16725)
