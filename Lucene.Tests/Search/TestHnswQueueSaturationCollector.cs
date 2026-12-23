@@ -84,12 +84,12 @@ public class TestHnswQueueSaturationCollector : LuceneTestCase
         }
     }
 
-    public virtual void TestEarlyExitRelation()
+    public virtual void TestEarlyExitRelationOnSaturation()
     {
         Random random = Random();
         int numDocs = 10000;
         int k = random.NextInt(1, 100);
-        KnnCollector @delegate = new TopKnnCollector(k, random.NextInt(numDocs));
+        KnnCollector @delegate = new TopKnnCollector(k, random.NextInt(1, numDocs));
         HnswQueueSaturationCollector queueSaturationCollector = new HnswQueueSaturationCollector(@delegate, 0.5, 1);
         for (int i = 0; i < random.NextInt(numDocs); i++)
         {
@@ -99,12 +99,6 @@ public class TestHnswQueueSaturationCollector : LuceneTestCase
                 queueSaturationCollector.NextCandidate();
             }
 
-            if (@delegate.EarlyTerminated())
-            {
-                TopDocs topDocs = queueSaturationCollector.TopDocs();
-                AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.relation);
-            }
-
             if (queueSaturationCollector.EarlyTerminated())
             {
                 TopDocs topDocs = queueSaturationCollector.TopDocs();
@@ -112,5 +106,28 @@ public class TestHnswQueueSaturationCollector : LuceneTestCase
                 break;
             }
         }
+    }
+
+    public virtual void TestEarlyExitRelationOnExhaustedVisitLimit()
+    {
+        Random random = Random();
+        int k = random.NextInt(1, 100);
+        int visitLimit = random.NextInt(1, 100);
+        KnnCollector @delegate = new TopKnnCollector(k, visitLimit);
+        HnswQueueSaturationCollector queueSaturationCollector = new HnswQueueSaturationCollector(@delegate, 0.5, 1);
+        for (int i = 0; i < k; i++)
+        {
+            queueSaturationCollector.Collect(i, random.NextFloat(1.0F));
+        }
+
+        queueSaturationCollector.NextCandidate();
+        queueSaturationCollector.NextCandidate();
+        queueSaturationCollector.NextCandidate();
+        queueSaturationCollector.IncVisitedCount(visitLimit);
+
+        AssertTrue(@delegate.EarlyTerminated());
+        AssertTrue(queueSaturationCollector.EarlyTerminated());
+        TopDocs topDocs = queueSaturationCollector.TopDocs();
+        AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.relation);
     }
 }
