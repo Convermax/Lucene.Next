@@ -49,7 +49,7 @@ public class DistanceQuery : ComposedQuery, DistanceSubQuery
         IEnumerator<object> sqi = GetSubQueriesIterator();
         while (sqi.MoveNext())
         {
-            object leq = sqi.Next();
+            object leq = sqi.Current;
             if (leq is DistanceSubQuery dsq)
             {
                 string m = dsq.DistanceSubQueryNotAllowed();

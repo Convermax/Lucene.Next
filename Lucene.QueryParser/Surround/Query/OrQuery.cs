@@ -37,7 +37,7 @@ public class OrQuery : ComposedQuery, DistanceSubQuery
         IEnumerator<SrndQuery> sqi = GetSubQueriesIterator();
         while (sqi.MoveNext())
         {
-            SrndQuery leq = sqi.Next();
+            SrndQuery leq = sqi.Current;
             if (leq is DistanceSubQuery dsq)
             {
                 string m = dsq.DistanceSubQueryNotAllowed();
