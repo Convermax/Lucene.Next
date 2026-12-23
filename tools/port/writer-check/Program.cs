@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using Lucene.Analysis.Standard;
@@ -12,10 +13,10 @@ using Field = Lucene.Document.Field;
 
 // Uses an index the way a server does: many threads, operations that fail, readers reopened again and again, commits that must last.
 // Each check exists because it once failed. Takes about a minute and a half; exit code 1 when a check fails.
-// usage: dotnet run --project tools/port/writer-check -c Release -- [locks|readers|documents|rejected|cache|commits|failures|refused|disk]...
+// usage: dotnet run --project tools/port/writer-check -c Release -- [locks|readers|documents|rejected|cache|commits|failures|refused|clock|disk]...
 string root = Directory.CreateTempSubdirectory("writer-check-").FullName;
 int failed = 0;
-(string Name, Action Run)[] checks = [("locks", Locks), ("readers", Readers), ("documents", Documents), ("rejected", Rejected), ("cache", Cache), ("commits", Commits), ("failures", Failures), ("refused", Refused), ("disk", Disk)];
+(string Name, Action Run)[] checks = [("locks", Locks), ("readers", Readers), ("documents", Documents), ("rejected", Rejected), ("cache", Cache), ("commits", Commits), ("failures", Failures), ("refused", Refused), ("clock", Clock), ("disk", Disk)];
 Console.WriteLine($"Lucene {typeof(IndexWriter).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion} on .NET {Environment.Version}");
 foreach (string unknown in args.Except(checks.Select(c => c.Name))) { Console.WriteLine($"unknown check: {unknown}"); return 2; }
 foreach ((string name, Action run) in checks) if (args.Length == 0 || args.Contains(name)) run();
@@ -248,6 +249,16 @@ void Refused()
     });
     foreach (FileInfo file in folder.GetFiles()) file.IsReadOnly = false;
     Report("refused", found == 5 && left == 0, $"{found} of 5 documents, {left} old files left after their deletion was refused", errors);
+}
+
+// At ten megabytes a second, two of them take 0.2 seconds. That is how merges are throttled; the time is measured with the stand-in for System.nanoTime().
+void Clock()
+{
+    RateLimiter limiter = new RateLimiter.SimpleRateLimiter(10);
+    Stopwatch watch = Stopwatch.StartNew();
+    bool ended = Task.Run(() => limiter.Pause(2 << 20)).Wait(5000);
+    double seconds = watch.Elapsed.TotalSeconds;
+    Report("clock", ended && seconds is > 0.15 and < 2, $"a pause of 0.2 seconds {(ended ? $"took {seconds:F2}" : "did not end in 5")}");
 }
 
 // The kernel counts the flushes of every disk. None means that a power failure loses what was committed.
