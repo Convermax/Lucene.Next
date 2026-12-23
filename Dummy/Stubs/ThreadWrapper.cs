@@ -10,8 +10,8 @@ public class ThreadWrapper:IComparable<Thread>, IDisposable
     private Action? action;
     private Thread thread;
     static ConditionalWeakTable<Thread, ThreadWrapper> threads = new ConditionalWeakTable<Thread, ThreadWrapper>();
-    private Exception catched;
     private Action<ThreadWrapper, Exception>? uncaughtExceptionHandler;
+    private static Action<ThreadWrapper, Exception>? defaultUncaughtExceptionHandler;
     private bool finished;
     private Task WaitTask;
     private static int? interruptAfter = null;
@@ -81,8 +81,10 @@ public class ThreadWrapper:IComparable<Thread>, IDisposable
         }
         catch (Exception ex) when(!System.Diagnostics.Debugger.IsAttached)
         {
-            this.catched = ex;
-            uncaughtExceptionHandler?.Invoke(this, ex);
+            if ((uncaughtExceptionHandler ?? defaultUncaughtExceptionHandler) is { } handler)
+                handler(this, ex);
+            else
+                Console.Error.WriteLine($"Exception in thread \"{GetName()}\" {ex}");
         }
         finally
         {
@@ -98,6 +100,11 @@ public class ThreadWrapper:IComparable<Thread>, IDisposable
     public void SetUncaughtExceptionHandler(Action<ThreadWrapper, Exception> handler)
     {
         uncaughtExceptionHandler = handler;
+    }
+
+    public static void SetDefaultUncaughtExceptionHandler(Action<ThreadWrapper, Exception>? handler)
+    {
+        defaultUncaughtExceptionHandler = handler;
     }
 
     public string GetName()
@@ -128,15 +135,11 @@ public class ThreadWrapper:IComparable<Thread>, IDisposable
     public void Join()
     {
         thread.Join();
-        if (this.catched is not null)
-            throw new Exception(catched.Message, catched);
     }
     /// <summary>As in Java, a time of zero waits for ever.</summary>
     public void Join(long millis)
     {
         thread.Join(millis == 0 ? System.Threading.Timeout.InfiniteTimeSpan : TimeSpan.FromMilliseconds(millis));
-        if (this.catched is not null)
-            throw new Exception(catched.Message, catched);
     }
 
     public void SetPriority(ThreadPriority priority)

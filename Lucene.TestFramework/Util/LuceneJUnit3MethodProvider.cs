@@ -131,6 +131,8 @@ internal sealed class LuceneXunitTestCollectionRunner : XunitTestCollectionRunne
 internal sealed class LuceneXunitTestClassRunner : XunitTestClassRunner
 {
     private readonly TestRuleMarkFailure failureMarker;
+    private readonly ConcurrentQueue<(string Thread, Exception Exception)> uncaughtExceptions = new();
+    private readonly List<Exception> deadThreads = new();
     private IDisposable? classScope;
     private SetupAndRestoreStaticEnv? classEnv;
     private TemporaryFilesSupplier? tempFiles;
@@ -176,6 +178,7 @@ internal sealed class LuceneXunitTestClassRunner : XunitTestClassRunner
     {
         Type testClass = ctxt.TestClass.Class;
         RandomizedContext.Current().BeginSuite(testClass);
+        ThreadWrapper.SetDefaultUncaughtExceptionHandler((thread, e) => uncaughtExceptions.Enqueue((thread.GetName(), e)));
         if (typeof(LuceneTestCaseParent).IsAssignableFrom(testClass))
         {
             classEnv = new SetupAndRestoreStaticEnv(() => RandomizedContext.Current().GetRandom(), () => testClass);
@@ -239,7 +242,9 @@ internal sealed class LuceneXunitTestClassRunner : XunitTestClassRunner
         }
         try
         {
-            return await base.RunTestMethod(ctxt, testMethod, testCases, constructorArguments);
+            RunSummary summary = await base.RunTestMethod(ctxt, testMethod, testCases, constructorArguments);
+            NoteDeadThreads(summary, "during " + testMethod.MethodName);
+            return summary;
         }
         finally
         {
@@ -249,8 +254,25 @@ internal sealed class LuceneXunitTestClassRunner : XunitTestClassRunner
         }
     }
 
+    /// <summary>
+    /// A thread that dies fails the test, unless the test has failed already. It is reported when the class has finished:
+    /// what the aggregator holds before that fails every test still to come.
+    /// </summary>
+    private void NoteDeadThreads(RunSummary summary, string when)
+    {
+        while (uncaughtExceptions.TryDequeue(out var uncaught))
+        {
+            if (summary.Failed == 0)
+                deadThreads.Add(new Exception($"Captured an uncaught exception in thread {uncaught.Thread} {when}", uncaught.Exception));
+        }
+    }
+
     protected override async ValueTask<bool> OnTestClassFinished(XunitTestClassRunnerContext ctxt, RunSummary summary)
     {
+        NoteDeadThreads(summary, "after the tests");
+        ThreadWrapper.SetDefaultUncaughtExceptionHandler(null);
+        foreach (Exception e in deadThreads)
+            ctxt.Aggregator.Add(e);
         if (summary.Failed > 0)
             failureMarker.MarkFailed();
 
