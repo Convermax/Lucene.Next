@@ -1968,6 +1968,12 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         {
             throw new ArgumentException("cannot update a field to a null value: " + field);
         }
+        // Checked before the doc-values-type check below: an index sort field is never binary, so this
+        // would otherwise surface as a less clear doc-values-type mismatch.
+        if (config.GetIndexSortFields().Contains(field))
+        {
+            throw new ArgumentException("cannot update docvalues field involved in the index sort, field=" + field + ", sort=" + config.GetIndexSort());
+        }
 
         globalFieldNumberMap.VerifyOrCreateDvOnlyField(field, DocValuesType.BINARY, true);
         try
