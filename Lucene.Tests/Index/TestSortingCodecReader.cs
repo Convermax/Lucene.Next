@@ -115,6 +115,83 @@ public class TestSortingCodecReader : LuceneTestCase
         IOUtils.Dispose(r, w, dir, tmpDir);
     }
 
+    // merge workers read a sorted segment's vectors in parallel, each through its own copy, while the
+    // merging thread reads the original
+    public virtual void TestVectorValuesCopiesReadInParallel()
+    {
+        int numDocs = AtLeast(1000);
+        using (Lucene.Store.Directory dir = NewDirectory())
+        {
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec())))
+            {
+                for (int i = 0; i < numDocs; i++)
+                {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    doc.Add(new NumericDocValuesField("foo", Random().NextInt()));
+                    doc.Add(new KnnFloatVectorField("float", new float[] { i, 1 }));
+                    doc.Add(new KnnByteVectorField("byte", new byte[] { (byte)i, (byte)(i >> 8) }));
+                    short[] float16 = new short[] { FloatUtils.FloatToFloat16(i), FloatUtils.FloatToFloat16(1) };
+                    doc.Add(new KnnFloat16VectorField("float16", float16, VectorSimilarityFunction.EUCLIDEAN));
+                    w.AddDocument(doc);
+                }
+
+                w.ForceMerge(1);
+            }
+
+            ExecutorService executor = Executors.NewFixedThreadPool(4, new NamedThreadFactory("copy"));
+            try
+            {
+                using (DirectoryReader reader = DirectoryReader.Open(dir))
+                {
+                    CodecReader sorted = SortingCodecReader.Wrap(SlowCodecReaderWrapper.Wrap(GetOnlyLeafReader(reader)), new Sort(new SortField("foo", SortField.Type.INT)));
+                    KnnVectorsReader vectors = sorted.GetVectorReader();
+                    foreach (KnnVectorValues values in ListUtils.Of<KnnVectorValues>(vectors.GetFloatVectorValues("float"), vectors.GetByteVectorValues("byte"), vectors.GetFloat16VectorValues("float16")))
+                    {
+                        object[] expected = ReadAll(values);
+                        IList<Future<object[]>> workers = new List<Future<object[]>>();
+                        for (int t = 0; t < 4; t++)
+                        {
+                            KnnVectorValues copy = values.Copy();
+                            workers.Add(executor.Submit(() => ReadAll(copy)));
+                        }
+
+                        AssertArrayEquals(expected, ReadAll(values));
+                        foreach (Future<object[]> worker in workers)
+                        {
+                            AssertArrayEquals(expected, worker.Get());
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                executor.Shutdown();
+                AssertTrue(executor.AwaitTermination(1, TimeUnit.MINUTES));
+            }
+        }
+    }
+
+    /// <summary>
+    /// The vectors in doc order.
+    /// </summary>
+    private static object[] ReadAll(KnnVectorValues values)
+    {
+        object[] vectors = new object[values.Size()];
+        KnnVectorValues.DocIndexIterator it = values.GetEnumerator();
+        for (int doc = it.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = it.NextDoc())
+        {
+            vectors[doc] = values switch
+            {
+                FloatVectorValues f => f.VectorValue(it.Index()).Clone(),
+                ByteVectorValues b => b.VectorValue(it.Index()).Clone(),
+                Float16VectorValues h => h.VectorValue(it.Index()).Clone(),
+                _ => throw new InvalidOperationException("" + values)
+            };
+        }
+
+        return vectors;
+    }
+
     public virtual void TestSortOnAddIndicesRandom()
     {
         using (Lucene.Store.Directory dir = NewDirectory())

@@ -312,6 +312,12 @@ public sealed class SortingCodecReader : FilterCodecReader
             iteratorSupplier = IteratorSupplier(@delegate, sortMap);
         }
 
+        internal SortingFloatVectorValues(FloatVectorValues @delegate, SortingIteratorSupplier iteratorSupplier)
+        {
+            this.@delegate = @delegate;
+            this.iteratorSupplier = iteratorSupplier;
+        }
+
         public override float[] VectorValue(int ord)
         {
             // ords are interpreted in the delegate's ord-space.
@@ -336,7 +342,8 @@ public sealed class SortingCodecReader : FilterCodecReader
 
         public override FloatVectorValues Copy()
         {
-            throw new NotSupportedException();
+            // the mapping is immutable, so the copy shares it
+            return new SortingFloatVectorValues(@delegate.Copy(), iteratorSupplier);
         }
 
         public override DocIndexIterator GetEnumerator()
@@ -354,6 +361,12 @@ public sealed class SortingCodecReader : FilterCodecReader
             this.@delegate = @delegate;
             // SortingValuesIterator consumes the iterator and records the docs and ord mapping
             iteratorSupplier = IteratorSupplier(@delegate, sortMap);
+        }
+
+        internal SortingByteVectorValues(ByteVectorValues @delegate, SortingIteratorSupplier iteratorSupplier)
+        {
+            this.@delegate = @delegate;
+            this.iteratorSupplier = iteratorSupplier;
         }
 
         public override byte[] VectorValue(int ord)
@@ -384,7 +397,8 @@ public sealed class SortingCodecReader : FilterCodecReader
 
         public override ByteVectorValues Copy()
         {
-            throw new NotSupportedException();
+            // the mapping is immutable, so the copy shares it
+            return new SortingByteVectorValues(@delegate.Copy(), iteratorSupplier);
         }
     }
 
@@ -398,6 +412,12 @@ public sealed class SortingCodecReader : FilterCodecReader
             this.@delegate = @delegate;
             // SortingValuesIterator consumes the iterator and records the docs and ord mapping
             iteratorSupplier = IteratorSupplier(@delegate, sortMap);
+        }
+
+        internal SortingFloat16VectorValues(Float16VectorValues @delegate, SortingIteratorSupplier iteratorSupplier)
+        {
+            this.@delegate = @delegate;
+            this.iteratorSupplier = iteratorSupplier;
         }
 
         public override short[] VectorValue(int ord)
@@ -428,7 +448,8 @@ public sealed class SortingCodecReader : FilterCodecReader
 
         public override Float16VectorValues Copy()
         {
-            throw new NotSupportedException();
+            // the mapping is immutable, so the copy shares it
+            return new SortingFloat16VectorValues(@delegate.Copy(), iteratorSupplier);
         }
     }
 

@@ -286,7 +286,7 @@ b41bd6734c9	2026-12-07	core	3	22	todo		Fix tessellator failure when a hole's lef
 3d86b54a222	2026-12-08	core	4	0	ported		Avoid O(n²) field lookups in PerFieldMergeState.FilterFieldsProducer (#16890)
 4df4c5fbbd0	2026-12-08	core	0	4	todo		Allow float rounding in TestColumnBatchVectorColumn.testDenseBatchesMatchAddDocument score comparison (#17040)
 28d9233c3e5	2026-12-08	core	0	1	todo		Re-enable TestScorerUtil#testLikelyImpactsEnum (#17043)
-ac84a915e73	2026-12-08	core	33	73	todo		SortingCodecReader: support copy() of its vector values (#16986)
+ac84a915e73	2026-12-08	core	33	73	ported		SortingCodecReader: support copy() of its vector values (#16986)
 9f23857b438	2026-12-08	core	221	452	todo		Restore per-query LRUQueryCache callbacks (#17056) (#17138)
 5dd9c6535c6	2026-12-08	core	0	5	todo		Remove flaky assertion from TestSynonymQuery.testBoosts (#16870)
 aae5d67189d	2026-12-09	core	7	0	todo		Add next version constant (10.6.2).
