@@ -177,7 +177,7 @@ e8a04e4ab19	2026-10-09	core	0	12	todo		Tests: Use AtomicInteger to prevent races
 f94888d85c1	2026-10-11	core,test-framework	39	287	todo		Merges read compound files through a mapping of their own (#16796)
 54c6dc8becd	2026-10-12	core,misc	123	0	todo		Fix the native function contract of NativeVectorUtilSupport: float lengths, byte cosine, l2normalize, symbol lookup (#16812)
 94557355c65	2026-10-12	core	260	0	todo		Fix up to 150x slowdown of byte vector distances once both signed and uint8 variants have run (#16807)
-d8d5f31ae76	2026-10-13	queries	250	0	todo		Remove VectorValueSource and MultiValueSource (#16814)
+d8d5f31ae76	2026-10-13	queries	250	0	ported		Remove VectorValueSource and MultiValueSource (#16814)
 2eb462541b1	2026-10-13	analysis/common,core	79	87	todo		Remove deprecated CharsRef UTF16-UTF8 Comparator (#16834)
 1169cd2007d	2026-10-14	core	19	17	todo		Upgrade DocIdSetBuilder to use FixedBitSet eagerly once exceeding the threshold (#16089)
 17c80dc1c32	2026-10-14	core	57	0	todo		Remove supportsConcurrency constructors (#16833)
