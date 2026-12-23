@@ -83,14 +83,17 @@ internal class MultiTermIntervalsSource : IntervalsSource
         int count = 0;
         while (te.Next() != null)
         {
+            // count every expanded term, not just those present in the document, so that
+            // the limit (and the work done here) is consistent with intervals()
+            if (++count > maxExpansions)
+            {
+                throw TooManyTerms();
+            }
+
             MatchesIterator submi = TermIntervalsSource.Matches(te, doc, field);
             if (submi != null)
             {
                 subMatches.Add(submi);
-                if (count++ > maxExpansions)
-                {
-                    throw TooManyTerms();
-                }
             }
         }
 
