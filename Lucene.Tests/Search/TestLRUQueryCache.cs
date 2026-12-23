@@ -254,6 +254,97 @@ public class TestLRUQueryCache : LuceneTestCase
         }
     }
 
+    public virtual void TestCleanUpDoesNotRaceWithCacheInserts()
+    {
+        using Lucene.Store.Directory dir = NewDirectory();
+        using RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
+        // Add a document so that queries actually match and get cached.
+        Lucene.Document.Document doc = new Lucene.Document.Document();
+        doc.Add(new StringField("color", "red", Field.Store.NO));
+        w.AddDocument(doc);
+        using Lucene.Index.DirectoryReader reader = w.GetReader();
+        using LRUQueryCache queryCache = new LRUQueryCache(int.MaxValue, long.MaxValue, ((_) => true), Float.POSITIVE_INFINITY, 4, null);
+        IndexSearcher searcher = NewSearcher(reader);
+        searcher.SetQueryCache(queryCache);
+        searcher.SetQueryCachingPolicy(ALWAYS_CACHE);
+        int numIterations = 200;
+        int numQueryThreads = 4;
+        CountDownLatch startLatch = new CountDownLatch(1);
+        CountDownLatch queryDoneLatch = new CountDownLatch(numQueryThreads);
+        AtomicReference<Exception> error = new AtomicReference<Exception>();
+        AtomicBoolean running = new AtomicBoolean(true);
+        // Query threads: repeatedly cache queries and mark some for cleanup.
+        // clearQuery() populates queriesToClean so that cleanUp() actually
+        // scans cache entries instead of taking the early-return path.
+        ThreadWrapper[] queryThreads = new ThreadWrapper[numQueryThreads];
+        for (int t = 0; t < numQueryThreads; t++)
+        {
+            int threadId = t;
+            queryThreads[t] = new ThreadWrapper((() =>
+            {
+                try
+                {
+                    startLatch.Await();
+                    for (int i = 0; i < numIterations; i++)
+                    {
+                        int queryId = threadId * numIterations + i;
+                        Query q = new TermQuery(new Term("color", "q" + queryId));
+                        searcher.Count(q);
+                        if ((i & 3) == 0 && i > 0)
+                        {
+                            Query toClear = new TermQuery(new Term("color", "q" + (queryId - numQueryThreads)));
+                            queryCache.ClearQuery(toClear);
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    error.CompareAndSet(null, ex);
+                }
+                finally
+                {
+                    queryDoneLatch.CountDown();
+                }
+            }), "query-thread-" + threadId);
+            queryThreads[t].Start();
+        }
+
+        // Cleanup thread: hammer cleanUp() in a tight loop while query threads run.
+        ThreadWrapper cleanupThread = new ThreadWrapper((() =>
+        {
+            try
+            {
+                startLatch.Await();
+                while (running.Get())
+                {
+                    queryCache.CleanUp();
+                }
+            }
+            catch (Exception ex)
+            {
+                error.CompareAndSet(null, ex);
+            }
+        }), "cleanup-thread");
+        cleanupThread.Start();
+        startLatch.CountDown();
+        AssertTrue(queryDoneLatch.Await(60, TimeUnit.SECONDS));
+        running.Set(false);
+        cleanupThread.Join(5000);
+        AssertFalse("cleanup thread should have stopped", cleanupThread.IsAlive());
+        foreach (ThreadWrapper thread in queryThreads)
+        {
+            thread.Join(5000);
+            AssertFalse("query thread should have stopped", thread.IsAlive());
+        }
+
+        if (error.Get() != null)
+        {
+            throw error.Get();
+        }
+
+        queryCache.AssertConsistent();
+    }
+
     [SuppressForbidden(reason: "Thread sleep")]
     public virtual void TestLRUEviction()
     {

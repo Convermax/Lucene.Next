@@ -995,9 +995,17 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
         }
 
         // Package private for testing
-        internal virtual IEnumerable<QueryCacheKey> Keys()
+        internal virtual ISet<QueryCacheKey> Keys()
         {
-            return cache.KeySet();
+            readLock.Lock();
+            try
+            {
+                return new HashSet<QueryCacheKey>(cache.KeySet());
+            }
+            finally
+            {
+                readLock.Unlock();
+            }
         }
 
         internal virtual IDictionary<QueryCacheKey, QueryMetadata> GetUniqueCacheKeys()
