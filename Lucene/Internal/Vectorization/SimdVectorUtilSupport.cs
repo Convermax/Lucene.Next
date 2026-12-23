@@ -190,7 +190,28 @@ internal sealed class SimdVectorUtilSupport : VectorUtilSupport
 
     public int FindNextGEQ(int[] buffer, int target, int from, int to)
     {
-        return scalar.FindNextGEQ(buffer, target, from, to);
+        // This effectively implements the V1 intersection algorithm from
+        // D. Lemire, L. Boytsov, N. Kurz SIMD Compression and the Intersection of Sorted Integers
+        // with T = Vector<int>.Count, ie. T=8 with AVX2
+        // https://arxiv.org/pdf/1401.6399
+        for (; from + Vector<int>.Count < to; from += Vector<int>.Count + 1)
+        {
+            if (buffer[from + Vector<int>.Count] >= target)
+            {
+                // each lane that is less counts as -1
+                return from - Vector.Sum(Vector.LessThan(new Vector<int>(buffer, from), new Vector<int>(target)));
+            }
+        }
+
+        for (int i = from; i < to; ++i)
+        {
+            if (buffer[i] >= target)
+            {
+                return i;
+            }
+        }
+
+        return to;
     }
 
     public long Int4BitDotProduct(byte[] int4Quantized, byte[] binaryQuantized)
@@ -257,7 +278,20 @@ internal sealed class SimdVectorUtilSupport : VectorUtilSupport
 
     public void Expand8(int[] arr)
     {
-        scalar.Expand8(arr);
+        // BLOCK_SIZE is 256
+        var parts1 = MemoryMarshal.Cast<int, Vector<uint>>(arr.AsSpan(0, 64));
+        var parts2 = MemoryMarshal.Cast<int, Vector<uint>>(arr.AsSpan(64, 64))[..parts1.Length];
+        var parts3 = MemoryMarshal.Cast<int, Vector<uint>>(arr.AsSpan(128, 64))[..parts1.Length];
+        var parts4 = MemoryMarshal.Cast<int, Vector<uint>>(arr.AsSpan(192, 64))[..parts1.Length];
+        var mask = new Vector<uint>(0xFF);
+        for (int i = 0; i < parts1.Length; i++)
+        {
+            Vector<uint> v = parts1[i];
+            parts1[i] = v >>> 24;
+            parts2[i] = (v >>> 16) & mask;
+            parts3[i] = (v >>> 8) & mask;
+            parts4[i] = v & mask;
+        }
     }
 
     public float Cosine(byte[] a, byte[] b)

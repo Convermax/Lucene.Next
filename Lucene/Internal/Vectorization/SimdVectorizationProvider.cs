@@ -25,7 +25,7 @@ internal sealed class SimdVectorizationProvider : VectorizationProvider
 
     public override PostingDecodingUtil NewPostingDecodingUtil(IndexInput input)
     {
-        return new PostingDecodingUtil(input);
+        return new SimdPostingDecodingUtil(input);
     }
 
     public override DocValuesRangeSupport GetDocValuesRangeSupport()
