@@ -45,7 +45,16 @@ public static class StreamUtils
     }
     public static long Skip(this Stream stream, long toSkip)
     {
-        return stream.Position += toSkip;
+        var buffer = new byte[Math.Min(8192, Math.Max(0, toSkip))];
+        long skipped = 0;
+        while (skipped < toSkip)
+        {
+            int read = stream.Read(buffer, 0, (int)Math.Min(buffer.Length, toSkip - skipped));
+            if (read == 0)
+                break;
+            skipped += read;
+        }
+        return skipped;
     }
     public static void Printf(this Stream stream, string val, params object[] args)
     {
