@@ -26,7 +26,9 @@ public sealed class PatternReplaceFilter : TokenFilter
 {
     private readonly string replacement;
     private readonly bool all;
+    private readonly bool ignoreKeywords;
     private readonly CharTermAttribute termAtt;
+    private readonly KeywordAttribute keywordAtt;
     private readonly Matcher m;
     /// <summary>
     /// Constructs an instance to replace either the first, or all occurrences
@@ -38,11 +40,28 @@ public sealed class PatternReplaceFilter : TokenFilter
     ///     meaning.</param>
     /// <param name = "all">if true, all matches will be replaced otherwise just the first match.</param>
     /// <remarks>@seeMatcher#quoteReplacement</remarks>
-    public PatternReplaceFilter(TokenStream @in, Regex p, string replacement, bool all) : base(@in)
+    public PatternReplaceFilter(TokenStream @in, Regex p, string replacement, bool all) : this(@in, p, replacement, all, false)
+    {
+    }
+
+    /// <summary>
+    /// Constructs an instance to replace either the first, or all occurrences
+    /// </summary>
+    /// <param name = "in">the TokenStream to process</param>
+    /// <param name = "p">the patterm to apply to each Token</param>
+    /// <param name = "replacement">the "replacement string" to substitute, if null a blank string will be used.
+    ///     Note that this is not the literal string that will be used, '$' and '\' have special
+    ///     meaning.</param>
+    /// <param name = "all">if true, all matches will be replaced otherwise just the first match.</param>
+    /// <param name = "ignoreKeywords">if true, tokens with KeywordAttribute set to true will not be processed</param>
+    /// <remarks>@seeMatcher#quoteReplacement</remarks>
+    public PatternReplaceFilter(TokenStream @in, Regex p, string replacement, bool all, bool ignoreKeywords) : base(@in)
     {
         termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        keywordAtt = AddAttribute<KeywordAttribute>(typeof(KeywordAttribute));
         this.replacement = (null == replacement) ? "" : replacement;
         this.all = all;
+        this.ignoreKeywords = ignoreKeywords;
         this.m = p.Matcher(termAtt);
     }
 
@@ -50,6 +69,11 @@ public sealed class PatternReplaceFilter : TokenFilter
     {
         if (!input.IncrementToken())
             return false;
+        if (ignoreKeywords && keywordAtt.IsKeyword())
+        {
+            return true;
+        }
+
         m.Reset();
         if (m.Find())
         {

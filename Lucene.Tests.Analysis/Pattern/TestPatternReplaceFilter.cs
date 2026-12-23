@@ -1,5 +1,7 @@
 using Lucene.Analysis;
 using Lucene.Analysis.Core;
+using Lucene.Analysis.Miscellaneous;
+using Lucene.Analysis.Tokenattributes;
 using Lucene.Tests.Analysis;
 using J2N;
 using J2N.IO;
@@ -106,6 +108,50 @@ public class TestPatternReplaceFilter : BaseTokenStreamTestCase
         {
             Tokenizer tokenizer = new KeywordTokenizer();
             return new TokenStreamComponents(tokenizer, new PatternReplaceFilter(tokenizer, new Regex("a", RegexOptions.Compiled), "b", true));
+        }
+    }
+
+    public virtual void TestKeywordFilter()
+    {
+        using Analyzer a1 = KeywordTestAnalyzer(true);
+        AssertAnalyzesTo(a1, "banana kappa alpha", new string[] { "bXnXnX", "kappa", "XlphX" });
+        using Analyzer a2 = KeywordTestAnalyzer(false);
+        AssertAnalyzesTo(a2, "banana kappa alpha", new string[] { "bXnXnX", "kXppX", "XlphX" });
+    }
+
+    private Analyzer KeywordTestAnalyzer(bool ignoreKeywords)
+    {
+        return new AnonymousAnalyzer3(ignoreKeywords);
+    }
+
+    private sealed class AnonymousAnalyzer3 : Analyzer
+    {
+        private readonly bool ignoreKeywords;
+        public AnonymousAnalyzer3(bool ignoreKeywords)
+        {
+            this.ignoreKeywords = ignoreKeywords;
+        }
+
+        public override TokenStreamComponents CreateComponents(string fieldName)
+        {
+            Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+            KeywordMarkerFilter keywordFilter = new AnonymousKeywordMarkerFilter(tokenizer);
+            return new TokenStreamComponents(tokenizer, new PatternReplaceFilter(keywordFilter, new Regex("a", RegexOptions.Compiled), "X", true, ignoreKeywords));
+        }
+    }
+
+    private sealed class AnonymousKeywordMarkerFilter : KeywordMarkerFilter
+    {
+        private readonly CharTermAttribute term;
+        public AnonymousKeywordMarkerFilter(TokenStream @in) : base(@in)
+        {
+            term = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        }
+
+        protected override bool IsKeyword()
+        {
+            // Mark terms starting with 'k' as keywords
+            return term.ToString().StartsWith("k", StringComparison.Ordinal);
         }
     }
 }

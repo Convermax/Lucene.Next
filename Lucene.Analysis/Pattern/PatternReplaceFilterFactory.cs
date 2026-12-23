@@ -30,6 +30,7 @@ public class PatternReplaceFilterFactory : TokenFilterFactory
     internal readonly Regex pattern;
     internal readonly string replacement;
     internal readonly bool replaceAll;
+    internal readonly bool ignoreKeywords;
     /// <summary>
     /// Creates a new PatternReplaceFilterFactory
     /// </summary>
@@ -38,6 +39,7 @@ public class PatternReplaceFilterFactory : TokenFilterFactory
         pattern = GetPattern(args, "pattern");
         replacement = Get(args, "replacement");
         replaceAll = "all".Equals(Get(args, "replace", DummyArrays.AsList("all", "first"), "all"));
+        ignoreKeywords = GetBoolean(args, "ignoreKeywords", false);
         if (!args.IsEmpty())
         {
             throw new ArgumentException("Unknown parameters: " + args);
@@ -54,6 +56,6 @@ public class PatternReplaceFilterFactory : TokenFilterFactory
 
     public override PatternReplaceFilter Create(TokenStream input)
     {
-        return new PatternReplaceFilter(input, pattern, replacement, replaceAll);
+        return new PatternReplaceFilter(input, pattern, replacement, replaceAll, ignoreKeywords);
     }
 }
