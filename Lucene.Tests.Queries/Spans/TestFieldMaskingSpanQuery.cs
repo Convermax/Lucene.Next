@@ -170,6 +170,72 @@ public class TestFieldMaskingSpanQuery : LuceneTestCase
         Check(q, new int[] { 0, 2 });
     }
 
+    public virtual void TestMaskingFieldNotIndexed()
+    {
+        AssertNull(searcher.FieldStats("missing"));
+        SpanQuery q1 = new FieldMaskingSpanQuery(new SpanTermQuery(new Term("first", "james")), "missing");
+        SpanQuery q2 = new FieldMaskingSpanQuery(new SpanTermQuery(new Term("last", "jones")), "missing");
+        // SpanNearQuery only matches in segments that index its field
+        Check(new SpanNearQuery(new SpanQuery[] { q1, q2 }, -1, false), new int[0]);
+        SpanQuery q3 = new FieldMaskingSpanQuery(new SpanTermQuery(new Term("first", "bob")), "missing");
+        SpanQuery or = new SpanOrQuery(q1, q3);
+        Check(or, new int[] { 0, 1, 2, 3 });
+        TopDocs topDocs = searcher.Search(or, 10);
+        AssertEquals(4, topDocs.totalHits.value);
+        foreach (ScoreDoc scoreDoc in topDocs.scoreDocs)
+        {
+            AssertTrue(scoreDoc.score > 0F);
+        }
+    }
+
+    public virtual void TestMaskingFieldNotIndexedUsesTermFieldStats()
+    {
+        RecordingSimilarity similarity = new RecordingSimilarity();
+        IndexSearcher s = new IndexSearcher(searcher.GetIndexReader());
+        s.SetSimilarity(similarity);
+        s.CreateWeight(s.Rewrite(MaskedJamesOrBob()), ScoreMode.COMPLETE, 1F);
+        FieldStats first = s.FieldStats("first");
+        AssertEquals(new FieldStats("missing", first.maxDoc, first.docCount, first.sumTotalTermFreq, first.sumDocFreq), similarity.fieldStats);
+    }
+
+    public virtual void TestMaskingFieldNotIndexedNoFieldStats()
+    {
+        RecordingSimilarity similarity = new RecordingSimilarity();
+        IndexSearcher s = new AnonymousIndexSearcher(searcher.GetIndexReader());
+        s.SetSimilarity(similarity);
+        s.CreateWeight(s.Rewrite(MaskedJamesOrBob()), ScoreMode.COMPLETE, 1F);
+        // james: docFreq=3, totalTermFreq=3; bob: docFreq=1, totalTermFreq=1
+        AssertEquals(new FieldStats("missing", s.GetIndexReader().MaxDoc(), 3, 4, 4), similarity.fieldStats);
+    }
+
+    private sealed class AnonymousIndexSearcher : IndexSearcher
+    {
+        public AnonymousIndexSearcher(IndexReader r) : base(r)
+        {
+        }
+
+        public override FieldStats FieldStats(string field)
+        {
+            return null;
+        }
+    }
+
+    private static SpanQuery MaskedJamesOrBob()
+    {
+        return new SpanOrQuery(new FieldMaskingSpanQuery(new SpanTermQuery(new Term("first", "james")), "missing"), new FieldMaskingSpanQuery(new SpanTermQuery(new Term("first", "bob")), "missing"));
+    }
+
+    private sealed class RecordingSimilarity : Similarity
+    {
+        private readonly Similarity @delegate = new BM25Similarity();
+        internal FieldStats fieldStats;
+        public override SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
+        {
+            this.fieldStats = fieldStats;
+            return @delegate.Scorer(boost, fieldStats, termStats);
+        }
+    }
+
     public virtual void TestSimple2()
     {
         AssumeTrue("Broken scoring: LUCENE-3723", searcher.GetSimilarity() is TFIDFSimilarity);

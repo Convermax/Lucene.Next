@@ -254,7 +254,7 @@ d3bdfddf35d	2026-11-22	core	4	0	todo		Use PriorityQueue#addAll instead of Priori
 f4fd551ca6d	2026-11-24	analysis/common,core,misc,queryparser,test-framework	64	12	todo		Fix stale names and examples in javadocs (#16949)
 c83d24b7b44	2026-11-25	codecs	34	123	ported		Fix int overflow bugs in FuzzySet sizing. (#17019)
 691f4adb27f	2026-11-25	core	2	31	todo		Fix PrefetchableUpdatableRandomVectorScorer to delegate bulkScore (#17067)
-55ef56a6934	2026-11-25	queries	59	83	todo		Handle cases where the span query field doesn't have any indexed docs, but the underlying terms do. (#17018)
+55ef56a6934	2026-11-25	queries	59	83	ported		Handle cases where the span query field doesn't have any indexed docs, but the underlying terms do. (#17018)
 4e8fd3dc3bc	2026-11-25	core	6	62	todo		Avoid flushing pending DocValues updates to disk for merging segments (#17053)
 0d032ac86c3	2026-11-26	core,test-framework	8	22	todo		Clarify and assert doc ID bounds for rangeIntoBitSet (#17082)
 c8bc635de1d	2026-11-26	core	0	151	todo		Add duelling tests for DV range paths (#17079)

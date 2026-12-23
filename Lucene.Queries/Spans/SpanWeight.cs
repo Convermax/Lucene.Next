@@ -80,16 +80,78 @@ public abstract class SpanWeight : Weight
             }
         }
 
-        FieldStats fieldStats = searcher.FieldStats(query.GetField());
         if (termUpTo > 0)
         {
-            return similarity.Scorer(boost, fieldStats, ArrayUtil.CopyOfSubArray(termStats, 0, termUpTo));
+            termStats = ArrayUtil.CopyOfSubArray(termStats, 0, termUpTo);
+            FieldStats fieldStats = searcher.FieldStats(query.GetField());
+            if (fieldStats == null)
+            {
+                // the query field and term fields can be different (see FieldMaskingSpanQuery);
+                // if the query field has no indexed documents then the stats will be missing.
+                // Use the stats of the fields the terms come from, as the query field stands in for those.
+                fieldStats = FieldStatsFromTermFields(query.GetField(), searcher, termStates);
+            }
+
+            if (fieldStats == null)
+            {
+                // an IndexSearcher subclass can return null stats for the term fields too,
+                // so calculate some stats that are roughly right from the term stats
+                fieldStats = FieldStatsFromTerms(query.GetField(), searcher, termStats);
+            }
+
+            return similarity.Scorer(boost, fieldStats, termStats);
         }
         else
         {
             // no terms at all exist, we won't use similarity
             return null;
         }
+    }
+
+    private static FieldStats FieldStatsFromTermFields(string field, IndexSearcher searcher, IDictionary<Term, TermStates> termStates)
+    {
+        long maxDoc = 0;
+        long docCount = 0;
+        long sumTotalTermFreq = 0;
+        long sumDocFreq = 0;
+        ISet<string> termFields = new HashSet<string>();
+        foreach (KeyValuePair<Term, TermStates> entry in termStates.EntrySet())
+        {
+            // process each field once, if it actually has docs
+            FieldStats fs;
+            if (entry.GetValue().DocFreq() > 0 && termFields.Add(entry.GetKey().Field()) && (fs = searcher.FieldStats(entry.GetKey().Field())) != null)
+            {
+                maxDoc = Math.Max(maxDoc, fs.maxDoc);
+                docCount = Math.Max(docCount, fs.docCount);
+                sumTotalTermFreq = Math.Max(sumTotalTermFreq, fs.sumTotalTermFreq);
+                sumDocFreq = Math.Max(sumDocFreq, fs.sumDocFreq);
+            }
+        }
+
+        if (docCount == 0)
+        {
+            return null;
+        }
+
+        return new FieldStats(field, maxDoc, docCount, sumTotalTermFreq, sumDocFreq);
+    }
+
+    private static FieldStats FieldStatsFromTerms(string field, IndexSearcher searcher, TermStats[] termStats)
+    {
+        long docCount = 0;
+        long sumDocFreq = 0;
+        long sumTotalTermFreq = 0;
+        foreach (TermStats ts in termStats)
+        {
+            docCount = Math.Max(docCount, ts.docFreq);
+            sumDocFreq += ts.docFreq;
+            sumTotalTermFreq += ts.totalTermFreq;
+        }
+
+        // term stats might be overridden, so need to make sure the doc count is within the index reader
+        // docs
+        long maxDoc = Math.Max(searcher.GetIndexReader().MaxDoc(), docCount);
+        return new FieldStats(field, maxDoc, docCount, sumTotalTermFreq, sumDocFreq);
     }
 
     /// <summary>
