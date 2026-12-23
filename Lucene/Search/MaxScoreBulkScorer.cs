@@ -47,7 +47,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
     private readonly double[] windowScores = new double[INNER_WINDOW_SIZE];
     private FixedBitSet filterMatches = null;
     private readonly DocAndFloatFeatureBuffer docAndScoreBuffer = new DocAndFloatFeatureBuffer();
-    private readonly DocAndScoreAccBuffer docAndScoreAccBuffer;
+    private readonly DocAndScoreAccBuffer docAndScoreAccBuffer = new DocAndScoreAccBuffer();
     internal MaxScoreBulkScorer(int maxDoc, IList<Scorer> scorers, Scorer filter)
     {
         this.maxDoc = maxDoc;
@@ -66,8 +66,6 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
         this.cost = cost;
         essentialQueue = DisiPriorityQueue.OfMaxSize(allScorers.Length);
         maxScoreSums = new double[allScorers.Length];
-        docAndScoreAccBuffer = new DocAndScoreAccBuffer();
-        docAndScoreAccBuffer.GrowNoCopy(INNER_WINDOW_SIZE);
         if (this.filter != null && this.filter.twoPhaseView == null && maxDoc >= INNER_WINDOW_SIZE)
         {
             long minScorerCost = allScorers[0].cost;
@@ -334,6 +332,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
     /// </summary>
     private void FlushWindowToDocAndScoreAccBuffer(int innerWindowMin, int innerWindowSize)
     {
+        docAndScoreAccBuffer.GrowNoCopy(innerWindowSize);
         docAndScoreAccBuffer.size = 0;
         windowMatches.ForEach(0, innerWindowSize, 0, ((index) =>
         {

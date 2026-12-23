@@ -17,7 +17,7 @@ cf72e8dfd67	2026-06-30	test-framework	0	186	ported		Replace SimpleCollector driv
 b6ca26f1212	2026-06-30	codecs,core,test-framework	394	165	ported		Check if merge is aborted during file integrity checksums (#16281)
 b843b4c6c39	2026-06-30	core,test-framework	177	172	ported		 Add bulk BinaryDocValues#binaryValues API (#16286)
 88f79193b18	2026-07-01	core	0	1	ported		Fix flaky test TestIndexOptions > testMultiValueForcesDeoptimization (#16315)
-d87b4f38815	2026-07-01	core	5	0	todo		Lazily allocate DocAndScoreAccBuffer in MaxScoreBulkScorer (#16316)
+d87b4f38815	2026-07-01	core	5	0	ported		Lazily allocate DocAndScoreAccBuffer in MaxScoreBulkScorer (#16316)
 e3a7a733c8a	2026-07-01	core	370	337	todo		StableTfl Similarity (#16243)
 107884a30e1	2026-07-01	core	10	53	ported		Add suppressed exception details in NativeFSLockFactory lock acquisit… (#16303)
 0688940e770	2026-07-01	core	4	0	todo		Avoid redundant work in AbstractKnnVectorQuery.rewrite's optimistic path (#16324)
