@@ -187,6 +187,9 @@ public class TestTermOrdValComparatorAdaptiveSkipping : LuceneTestCase
         // layout. Random merge policies like MockRandomMergePolicy can reorder segments during
         // forceMerge, which would interleave clustered values and break test assertions.
         config.SetMergePolicy(NewLogMergePolicy());
+        // A random tiny maxBufferedDocs creates tens of thousands of segments to merge
+        config.SetMaxBufferedDocs(Lucene.Index.IndexWriterConfig.DISABLE_AUTO_FLUSH);
+        config.SetRAMBufferSizeMB(256);
         using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, config))
         {
             for (int i = 0; i < NUM_DOCS; i++)
