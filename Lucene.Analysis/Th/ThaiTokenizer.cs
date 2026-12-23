@@ -130,7 +130,7 @@ public class ThaiTokenizer : SegmentingTokenizerBase
                 minLen = Math.Min(minLen, length);
                 maxLen = Math.Max(maxLen, length);
             }
-            this.minDictWordLen = minLen;
+            this.minDictWordLen = Math.Max(1, minLen); // ignore empty string
             this.maxDictWordLen = maxLen;
         }
         else
@@ -181,6 +181,8 @@ public class ThaiTokenizer : SegmentingTokenizerBase
         {
             int remaining = sentenceEnd - (sentenceStart + start);
             int maxLen = Math.Min(maxDictWordLen, remaining);
+            if (!(minDictWordLen > 0))
+                throw new InvalidOperationException("minDictWordLen>0");
             for (int l = maxLen; l >= minDictWordLen; l--)
             {
                 if (userDictionary.Contains(buffer, sentenceStart + start, l))

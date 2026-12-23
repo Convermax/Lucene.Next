@@ -29,6 +29,16 @@ public class TestThaiTokenizer : BaseTokenStreamTestCase
         AssertTokenStreamContents(tokenizer, new string[] { "ไป", "พารากอน", "กัน" });
     }
 
+    // empty string in a segmentation dictionary REALLY does not make sense...
+    // but don't crash on it
+    public virtual void TestUserDictionaryEmptyString()
+    {
+        CharArraySet userDict = new CharArraySet(new[] { "", "พารากอน" }, false);
+        Tokenizer tokenizer = new ThaiTokenizer(userDict);
+        tokenizer.SetReader(new System.IO.StringReader("ไปพารากอนกัน"));
+        AssertTokenStreamContents(tokenizer, new string[] { "ไป", "พารากอน", "กัน" });
+    }
+
     public virtual void TestMultipleUserDictionaryTermsAndOffsets()
     {
         CharArraySet userDict = new CharArraySet(new[] { "พารากอน", "คนขับรถ" }, false);
