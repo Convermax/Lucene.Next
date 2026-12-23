@@ -264,7 +264,7 @@ cd97de3d367	2026-11-26	test-framework	0	154	ported		Add delegate constructors to
 278b0d20d3f	2026-11-27	core	0	4	ported		Avoid small index buffers in TestCompressingXXXFormat (#17086)
 bc20ad4e796	2026-11-27	queries	150	285	ported		Avoid over-expanding unordered intervals over fixed-width disjunctions (#17084)
 3d3919765f8	2026-11-30	core	6	150	ported		Clamp carried-over doc-values update delGen on merge (#16988)
-e4e1acc125d	2026-11-30	codecs	0	6	todo		Suppress nightly RandomBinaryBulkFuzz test in SimpleTextCodec (#17089)
+e4e1acc125d	2026-11-30	codecs	0	6	ported		Suppress nightly RandomBinaryBulkFuzz test in SimpleTextCodec (#17089)
 f3fe8d38625	2026-11-30	analysis/common	40	12	ported		perf(Hunspell): Speed up dictionary unescaping / cleaning input (#17090) (#17091)
 cef0e22733b	2026-11-30	core	5	0	todo		Document the contract for consecutive BulkScorer#score calls (#16982)
 83c02b26722	2026-12-01	core,test-framework	149	76	ported		Copy raw vector bytes when merging flat vectors (#17047) (#17100)

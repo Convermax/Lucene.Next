@@ -36,6 +36,12 @@ public class TestSimpleTextDocValuesFormat : BaseDocValuesFormatTestCase
         return codec;
     }
 
+    public override void TestRandomBinaryBulkFuzz()
+    {
+        AssumeFalse("SimpleText runs out of heap at nightly sizes", TEST_NIGHTLY);
+        base.TestRandomBinaryBulkFuzz();
+    }
+
     public virtual void TestFileIsUTF8()
     {
         using (Lucene.Store.Directory dir = NewDirectory())
