@@ -5,6 +5,7 @@ using Lucene.Internal.Hppc;
 using Lucene.Search;
 using Lucene.Util;
 using Lucene.Util.Hnsw;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -273,6 +274,18 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
             }
 
             return reader.GetFloatVectorValues(field);
+        }
+
+        public override FloatVectorValues GetFloatVectorValues(string field, DataAccessHint access)
+        {
+            FieldInfo info = fieldInfos.FieldInfo(field);
+            KnnVectorsReader reader;
+            if (info == null || (reader = fields.Get(info.number)) == null)
+            {
+                return null;
+            }
+
+            return reader.GetFloatVectorValues(field, access);
         }
 
         public override ByteVectorValues GetByteVectorValues(string field)

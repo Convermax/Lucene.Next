@@ -193,7 +193,7 @@ bc9598bdfb8	2026-10-15	core	1	0	skipped	only the layout of the source	Tidy. (#16
 330ee57b167	2026-10-21	core	12	66	ported		SegmentInfos: Ensure IOExceptions are not hidden behind CorruptSegmentInfoException (#16788)
 c71ef11c549	2026-10-22	queryparser	82	237	ported		MultiFieldQueryParser: default operator is not honored between term positions  (#16446)
 b4383f066b8	2026-10-22	core	18	29	ported		Throw proper CorruptIndexException in stored fields reader (#16891)
-ea57360912e	2026-10-24	core,test-framework	510	1422	todo		Open files twice for sequential reads only when it helps (#16883)
+ea57360912e	2026-10-24	core,test-framework	510	1422	ported		Open files twice for sequential reads only when it helps (#16883)
 cb19aecba8f	2026-10-26	core	1	0	todo		Bring back assertion that was removed as part of #16891. (#16895)
 e1c4184cb98	2026-10-26	core	5	23	todo		Add an IOContext method to remove a hint type (#16898)
 cf398bfb142	2026-10-26	core	1	183	todo		Clamp BlockMaxConjunctionBulkScorer scoring bound to maxDoc (#16855)

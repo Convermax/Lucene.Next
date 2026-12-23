@@ -40,10 +40,18 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
     private readonly string dataFileName;
     private readonly IDictionary<string, FileEntry> entries;
     private readonly IndexInput handle;
-    // the mapping merges read through, opened by the first merge open and closed with this reader
-    private IndexInput mergeHandle;
+    // copies of the data file, starting with handle, guarded by this
+    private readonly IList<Copy> copies = new List<Copy>();
     private bool closed;
     private int version;
+
+    /// <summary>
+    /// A copy of the data file and the context each inner file was first opened with on it.
+    /// </summary>
+    private record Copy(IndexInput data, Dictionary<string, IOContext> contexts)
+    {
+    }
+
     /// <summary>
     /// Create a new CompoundFileDirectory.
     /// </summary>
@@ -59,6 +67,7 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
         // find the last FileEntry in the map (largest offset+length) and add length of codec footer:
         long expectedLength = entries.Values().Stream().MapToLong(((e) => e.offset + e.length)).Max().OrElseGet((() => CodecUtil.IndexHeaderLength(Lucene90CompoundFormat.DATA_CODEC, ""))) + CodecUtil.FooterLength();
         handle = directory.OpenInput(dataFileName, IOContext.DEFAULT);
+        copies.Add(new Copy(handle, new Dictionary<string, IOContext>()));
         try
         {
             CodecUtil.CheckIndexHeader(handle, Lucene90CompoundFormat.DATA_CODEC, version, version, si.GetId(), "");
@@ -131,15 +140,19 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
 
     public override void Dispose()
     {
-        IndexInput merge;
+        IList<IndexInput> toClose = new List<IndexInput>();
         lock (this)
         {
             closed = true;
-            merge = mergeHandle == handle ? null : mergeHandle;
-            mergeHandle = null;
+            foreach (Copy copy in copies)
+            {
+                toClose.Add(copy.data);
+            }
+
+            copies.Clear();
         }
 
-        IOUtils.Dispose(handle, merge);
+        IOUtils.Dispose(toClose);
     }
 
     public override IndexInput OpenInput(string name, Lucene.Store.IOContext context)
@@ -153,18 +166,6 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
             throw new FileNotFoundException("No sub-file with id " + id + " found in compound file \"" + datFileName + "\" (fileName=" + name + " files: " + string.Join(',', entries.KeySet()) + ")");
         }
 
-        IndexInput data = context.DoContext() == IOContext.Context.MERGE ? MergeHandle() : handle;
-
-        return data.Slice(name, entry.offset, entry.length, context);
-    }
-
-    /// <summary>
-    /// A merge reads through a mapping of its own, so the access it advises does not replace the
-    /// advice of searches reading the same inner files. Merges of this segment share it. Like the
-    /// search mapping, it is opened without advice: each inner file is advised on its own region.
-    /// </summary>
-    private IndexInput MergeHandle()
-    {
         lock (this)
         {
             if (closed)
@@ -172,20 +173,32 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
                 throw new ObjectDisposedException("this Directory is closed");
             }
 
-            if (mergeHandle == null)
+            foreach (Copy copy in copies)
             {
-                try
+                // an inner file keeps the advice it was first opened with on a copy
+                IOContext first = copy.contexts.PutIfAbsent(id, context);
+                IndexInput slice = copy.data.Slice(name, entry.offset, entry.length, first == null ? context : first);
+                if (first == null || slice.IsEfficientFor(context))
                 {
-                    mergeHandle = directory.OpenInput(dataFileName, IOContext.DEFAULT);
-                }
-                catch (FileNotFoundException e)
-                {
-                    // an open reader outlives its files, so fall back to the mapping it already holds
-                    mergeHandle = handle;
+                    return slice;
                 }
             }
 
-            return mergeHandle;
+            IndexInput data;
+            try
+            {
+                // without advice, like handle, so inner files advise their own pages
+                data = directory.OpenInput(dataFileName, IOContext.DEFAULT);
+            }
+            catch (FileNotFoundException e)
+            {
+                // an open reader outlives its files, so read through the copy it already holds
+                IOContext first = copies[0].contexts.GetValueOrDefault(id);
+                return handle.Slice(name, entry.offset, entry.length, first);
+            }
+
+            copies.Add(new Copy(data, new Dictionary<string, IOContext> { [id] = context }));
+            return data.Slice(name, entry.offset, entry.length, context);
         }
     }
 

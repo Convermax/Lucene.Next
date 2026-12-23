@@ -260,14 +260,20 @@ public class MMapDirectory : FSDirectory
         System.IO.FileSystemInfo path = directory.Resolve(name);
         string resourceDescription = "MemorySegmentIndexInput(path=\"" + path.ToString() + "\")";
         bool confined = context.Hints().Contains(ReadOnceHint.INSTANCE);
-        Func<Lucene.Store.IOContext, ReadAdvice> toReadAdvice = ((c) => readAdvice.Apply(name, c).OrElse(Constants.DEFAULT_READADVICE));
+        // the function this input is opened with, even if setReadAdvice is called later
+        var readAdviceFunction = readAdvice;
+        Func<Lucene.Store.IOContext, ReadAdvice> toReadAdvice = ((c) => readAdviceFunction(name, c).OrElse(Constants.DEFAULT_READADVICE));
         Arena arena = confined ? Arena.OfConfined() : GetSharedArena(name, arenas);
         try
         {
             using (var fc = FileChannel.Open(path, OpenOption.READ))
             {
                 long fileSize = fc.Count();
-                return MemorySegmentIndexInput.NewInstance(resourceDescription, arena, Map(arena, resourceDescription, fc, toReadAdvice.Apply(context), chunkSizePower, preload(name, context), fileSize), fileSize, chunkSizePower, confined, toReadAdvice);
+                ReadAdvice advice = toReadAdvice(context);
+                bool preloaded = preload(name, context);
+                // preloaded or within a page, any advice reads the same
+                bool withinAPage = NATIVE_ACCESS.Filter(na => fileSize < na.GetPageSize()).IsPresent();
+                return MemorySegmentIndexInput.NewInstance(resourceDescription, arena, Map(arena, resourceDescription, fc, advice, chunkSizePower, preloaded, fileSize), fileSize, chunkSizePower, confined, toReadAdvice, preloaded || withinAPage ? null : advice);
             }
         }
         catch (Exception t)

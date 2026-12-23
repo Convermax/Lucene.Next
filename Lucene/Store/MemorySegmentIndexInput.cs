@@ -37,26 +37,29 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
     internal readonly MemorySegment[] segments;
     internal readonly Func<Lucene.Store.IOContext, ReadAdvice> toReadAdvice;
     internal readonly AtomicInt32 sharedPrefetchCounter;
+    // the advice applied when this input was opened or sliced, or null if any advice reads the same
+    internal readonly ReadAdvice? readAdvice;
+
     internal int curSegmentIndex = -1;
     internal MemorySegment curSegment; // redundant for speed: segments[curSegmentIndex], also marker if closed!
     // relative to curSegment, not globally
     internal long curPosition;
-    public static MemorySegmentIndexInput NewInstance(string resourceDescription, Arena arena, MemorySegment[] segments, long length, int chunkSizePower, bool confined, Func<Lucene.Store.IOContext, ReadAdvice> toReadAdvice)
+    public static MemorySegmentIndexInput NewInstance(string resourceDescription, Arena arena, MemorySegment[] segments, long length, int chunkSizePower, bool confined, Func<Lucene.Store.IOContext, ReadAdvice> toReadAdvice, ReadAdvice? readAdvice)
     {
         if (!(DummyArrays.Stream(segments).Map(v=>v.GetScope()).AllMatch(arena.Scope().Equals)))
             throw new InvalidOperationException("Arrays.Stream(segments).Map(MemorySegment.Scope()).AllMatch(arena.Scope().Equals())");
         AtomicInt32 sharedPrefetchCounter = new AtomicInt32();
         if (segments.Length == 1)
         {
-            return new SingleSegmentImpl(resourceDescription, arena, segments[0], length, chunkSizePower, confined, toReadAdvice, sharedPrefetchCounter);
+            return new SingleSegmentImpl(resourceDescription, arena, segments[0], length, chunkSizePower, confined, toReadAdvice, readAdvice, sharedPrefetchCounter);
         }
         else
         {
-            return new MultiSegmentImpl(resourceDescription, arena, segments, 0, length, chunkSizePower, confined, toReadAdvice, sharedPrefetchCounter);
+            return new MultiSegmentImpl(resourceDescription, arena, segments, 0, length, chunkSizePower, confined, toReadAdvice, readAdvice, sharedPrefetchCounter);
         }
     }
 
-    private MemorySegmentIndexInput(string resourceDescription, Arena arena, MemorySegment[] segments, long length, int chunkSizePower, bool confined, Func<Lucene.Store.IOContext, ReadAdvice> toReadAdvice, AtomicInt32 sharedPrefetchCounter) : base(resourceDescription)
+    private MemorySegmentIndexInput(string resourceDescription, Arena arena, MemorySegment[] segments, long length, int chunkSizePower, bool confined, Func<Lucene.Store.IOContext, ReadAdvice> toReadAdvice, ReadAdvice? readAdvice, AtomicInt32 sharedPrefetchCounter) : base(resourceDescription)
     {
         this.arena = arena;
         this.segments = segments;
@@ -66,6 +69,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
         this.chunkSizeMask = (1L << chunkSizePower) - 1L;
         this.curSegment = segments[0];
         this.toReadAdvice = toReadAdvice;
+        this.readAdvice = readAdvice;
         this.sharedPrefetchCounter = sharedPrefetchCounter;
     }
 
@@ -434,29 +438,21 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
         }));
     }
 
-    public override void UpdateIOContext(Lucene.Store.IOContext context)
+    public override bool IsEfficientFor(Lucene.Store.IOContext context)
     {
-        UpdateReadAdvice(toReadAdvice.Apply(context));
-    }
-
-    private void UpdateReadAdvice(ReadAdvice readAdvice)
-    {
-        if (NATIVE_ACCESS.IsEmpty())
+        if (NATIVE_ACCESS.IsEmpty() || readAdvice == null)
         {
-            return;
+            return true;
         }
 
-        NativeAccess nativeAccess = NATIVE_ACCESS.Get();
-        long offset = 0;
-        foreach (MemorySegment seg in segments)
+        // only random and sequential reads get inputs of their own
+        ReadAdvice advice = toReadAdvice(context);
+        return readAdvice switch
         {
-            Advise(offset, seg.ByteSize(), ((segment) =>
-            {
-                nativeAccess.Madvise(segment, readAdvice);
-                return true;
-            }));
-            offset += seg.ByteSize();
-        }
+            ReadAdvice.RANDOM => advice != ReadAdvice.SEQUENTIAL,
+            ReadAdvice.SEQUENTIAL => advice != ReadAdvice.RANDOM,
+            ReadAdvice.NORMAL => true
+        };
     }
 
     internal virtual bool Advise(long offset, long length, IOFunction<MemorySegment, bool> advice)
@@ -701,11 +697,11 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
         MemorySegmentIndexInput clone;
         if (segments.Length == 1)
         {
-            clone = new SingleSegmentImpl(ToString(), null, segments[0], length, chunkSizePower, confined, toReadAdvice, sharedPrefetchCounter);
+            clone = new SingleSegmentImpl(ToString(), null, segments[0], length, chunkSizePower, confined, toReadAdvice, readAdvice, sharedPrefetchCounter);
         }
         else
         {
-            clone = new MultiSegmentImpl(ToString(), null, segments, ((MultiSegmentImpl)(this)).offset, length, chunkSizePower, confined, toReadAdvice, sharedPrefetchCounter);
+            clone = new MultiSegmentImpl(ToString(), null, segments, ((MultiSegmentImpl)(this)).offset, length, chunkSizePower, confined, toReadAdvice, readAdvice, sharedPrefetchCounter);
         }
 
         try
@@ -726,45 +722,53 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
     /// </summary>
     public override MemorySegmentIndexInput Slice(string sliceDescription, long offset, long length)
     {
+        return SliceWithAdvice(sliceDescription, offset, length, readAdvice);
+    }
+
+    private MemorySegmentIndexInput SliceWithAdvice(string sliceDescription, long offset, long length, ReadAdvice? readAdvice)
+    {
         if ((length | offset) < 0 || length > this.length - offset)
         {
             throw new ArgumentException("slice() " + sliceDescription + " out of bounds: offset=" + offset + ",length=" + length + ",fileLength=" + this.length + ": " + this);
         }
 
-        return BuildSlice(sliceDescription, offset, length);
+        return BuildSlice(sliceDescription, offset, length, readAdvice);
     }
 
     public override MemorySegmentIndexInput Slice(string sliceDescription, long offset, long length, Lucene.Store.IOContext context)
     {
-        MemorySegmentIndexInput slice = Slice(sliceDescription, offset, length);
         ReadAdvice advice = toReadAdvice.Apply(context);
-        if (NATIVE_ACCESS.IsPresent() && advice != ReadAdvice.NORMAL)
+        if (NATIVE_ACCESS.IsEmpty() || advice == ReadAdvice.NORMAL)
         {
             // No need to madvise with a normal advice, since it's the OS' default.
-            NativeAccess nativeAccess = NATIVE_ACCESS.Get();
-            if (length >= nativeAccess.GetPageSize())
-            {
-                // Only set the read advice if the inner file is large enough. Otherwise the cons are likely
-                // outweighing the pros as we're:
-                //  - potentially overriding the advice of other files that share the same pages,
-                //  - paying the cost of a madvise system call for little value.
-                // We could align inner files with the page size to avoid the first issue, but again the
-                // pros don't clearly overweigh the cons.
-                slice.Advise(0, slice.length, ((segment) =>
-                {
-                    nativeAccess.Madvise(segment, advice);
-                    return true;
-                }));
-            }
+            return Slice(sliceDescription, offset, length);
         }
 
+        NativeAccess nativeAccess = NATIVE_ACCESS.Get();
+        if (length < nativeAccess.GetPageSize())
+        {
+            // Only set the read advice if the inner file is large enough. Otherwise the cons are likely
+            // outweighing the pros as we're:
+            //  - potentially overriding the advice of other files that share the same pages,
+            //  - paying the cost of a madvise system call for little value.
+            // We could align inner files with the page size to avoid the first issue, but again the
+            // pros don't clearly overweigh the cons.
+            return SliceWithAdvice(sliceDescription, offset, length, null);
+        }
+
+        MemorySegmentIndexInput slice = SliceWithAdvice(sliceDescription, offset, length, advice);
+        slice.Advise(0, slice.length, ((segment) =>
+        {
+            nativeAccess.Madvise(segment, advice);
+            return true;
+        }));
         return slice;
     }
 
     /// <summary>
     /// Builds the actual sliced IndexInput (may apply extra offset in subclasses). *
     /// </summary>
-    internal virtual MemorySegmentIndexInput BuildSlice(string sliceDescription, long offset, long length)
+    internal virtual MemorySegmentIndexInput BuildSlice(string sliceDescription, long offset, long length, ReadAdvice? readAdvice)
     {
         EnsureOpen();
         EnsureAccessible();
@@ -790,11 +794,11 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
         string newResourceDescription = GetFullSliceDescription(sliceDescription);
         if (slices.Length == 1)
         {
-            return new SingleSegmentImpl(newResourceDescription, null, isClone ? slices[0] : slices[0].AsSlice(offset, length), length, chunkSizePower, confined, toReadAdvice, sharedPrefetchCounter);
+            return new SingleSegmentImpl(newResourceDescription, null, isClone ? slices[0] : slices[0].AsSlice(offset, length), length, chunkSizePower, confined, toReadAdvice, readAdvice, sharedPrefetchCounter);
         }
         else
         {
-            return new MultiSegmentImpl(newResourceDescription, null, slices, offset, length, chunkSizePower, confined, toReadAdvice, sharedPrefetchCounter);
+            return new MultiSegmentImpl(newResourceDescription, null, slices, offset, length, chunkSizePower, confined, toReadAdvice, readAdvice, sharedPrefetchCounter);
         }
     }
 
@@ -840,7 +844,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
     /// </summary>
     internal sealed class SingleSegmentImpl : MemorySegmentIndexInput
     {
-        internal SingleSegmentImpl(string resourceDescription, Arena arena, MemorySegment segment, long length, int chunkSizePower, bool confined, Func<Lucene.Store.IOContext, ReadAdvice> toReadAdvice, AtomicInt32 sharedPrefetchCounter) : base(resourceDescription, arena, new MemorySegment[] { segment }, length, chunkSizePower, confined, toReadAdvice, sharedPrefetchCounter)
+        internal SingleSegmentImpl(string resourceDescription, Arena arena, MemorySegment segment, long length, int chunkSizePower, bool confined, Func<Lucene.Store.IOContext, ReadAdvice> toReadAdvice, ReadAdvice? readAdvice, AtomicInt32 sharedPrefetchCounter) : base(resourceDescription, arena, new MemorySegment[] { segment }, length, chunkSizePower, confined, toReadAdvice, readAdvice, sharedPrefetchCounter)
         {
             this.curSegmentIndex = 0;
         }
@@ -990,7 +994,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
     internal sealed class MultiSegmentImpl : MemorySegmentIndexInput
     {
         internal readonly long offset;
-        internal MultiSegmentImpl(string resourceDescription, Arena arena, MemorySegment[] segments, long offset, long length, int chunkSizePower, bool confined, Func<Lucene.Store.IOContext, ReadAdvice> toReadAdvice, AtomicInt32 sharedPrefetchCounter) : base(resourceDescription, arena, segments, length, chunkSizePower, confined, toReadAdvice, sharedPrefetchCounter)
+        internal MultiSegmentImpl(string resourceDescription, Arena arena, MemorySegment[] segments, long offset, long length, int chunkSizePower, bool confined, Func<Lucene.Store.IOContext, ReadAdvice> toReadAdvice, ReadAdvice? readAdvice, AtomicInt32 sharedPrefetchCounter) : base(resourceDescription, arena, segments, length, chunkSizePower, confined, toReadAdvice, readAdvice, sharedPrefetchCounter)
         {
             this.offset = offset;
             try
@@ -1067,9 +1071,9 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
             return null;
         }
 
-        internal override MemorySegmentIndexInput BuildSlice(string sliceDescription, long ofs, long length)
+        internal override MemorySegmentIndexInput BuildSlice(string sliceDescription, long ofs, long length, ReadAdvice? readAdvice)
         {
-            return base.BuildSlice(sliceDescription, this.offset + ofs, length);
+            return base.BuildSlice(sliceDescription, this.offset + ofs, length, readAdvice);
         }
 
         public override bool Prefetch(long offset, long length)

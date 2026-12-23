@@ -1,6 +1,7 @@
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Util;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -56,6 +57,18 @@ public abstract class KnnVectorsReader : IDisposable
     /// never {@code null}.
     /// </summary>
     public abstract FloatVectorValues GetFloatVectorValues(string field);
+
+    /// <summary>
+    /// Returns the {@link FloatVectorValues} for the given {@code field}, to be read with the given
+    /// access pattern, such as {@link DataAccessHint#SEQUENTIAL} to read all vectors in order.
+    ///
+    /// <p>The default implementation ignores {@code access}.
+    /// </summary>
+    public virtual FloatVectorValues GetFloatVectorValues(string field, DataAccessHint access)
+    {
+        return GetFloatVectorValues(field);
+    }
+
     /// <summary>
     /// Returns the {@link ByteVectorValues} for the given {@code field}. The behavior is undefined if
     /// the given field doesn't have KNN vectors enabled on its {@link FieldInfo}. The return value is

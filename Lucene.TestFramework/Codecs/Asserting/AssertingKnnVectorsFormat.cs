@@ -6,6 +6,7 @@ using Lucene.Tests.Search;
 using Lucene.Tests.Util;
 using Lucene.Util;
 using Lucene.Util.Hnsw;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -129,10 +130,20 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
 
         public override FloatVectorValues GetFloatVectorValues(string field)
         {
+            return CheckFloatVectorValues(field, () => @delegate.GetFloatVectorValues(field));
+        }
+
+        public override FloatVectorValues GetFloatVectorValues(string field, DataAccessHint access)
+        {
+            return CheckFloatVectorValues(field, () => @delegate.GetFloatVectorValues(field, access));
+        }
+
+        private FloatVectorValues CheckFloatVectorValues(string field, IOSupplier<FloatVectorValues> values)
+        {
             FieldInfo fi = fis.FieldInfo(field);
             if (!(fi != null && fi.GetVectorDimension() > 0 && fi.GetVectorEncoding() == VectorEncoding.FLOAT32))
                 throw new InvalidOperationException("fi!=null&&fi.GetVectorDimension()>0&&fi.GetVectorEncoding()==VectorEncoding.FLOAT32");
-            FloatVectorValues floatValues = @delegate.GetFloatVectorValues(field);
+            FloatVectorValues floatValues = values();
             if (!(floatValues != null))
                 throw new InvalidOperationException("floatValues!=null");
             if (!(floatValues.GetEnumerator().DocID() == -1))

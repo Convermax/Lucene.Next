@@ -54,17 +54,14 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
     private readonly long[] prefetchedBlockIDCache;
     private int prefetchedBlockIDCacheIndex;
     private volatile bool closed;
-    // what a merge needs to map the data file for itself
+    // to open the data file again for sequential reads
     private readonly Lucene.Store.Directory directory;
     private readonly string fieldsStreamFN;
-    private readonly Lucene.Store.IOContext context;
-    // the reader this one was cloned from, which owns the mapping merges read
+    private readonly Lucene.Store.IOContext dataContext;
+    // the reader this one was cloned from
     private readonly Lucene90CompressingStoredFieldsReader original;
-    private IndexInput mergeFieldsStream;
-    // merge instances handed out and not yet finished
-    private int mergeInstances;
-    // set once this merge instance has released the mapping
-    private bool mergeFinished;
+    // the input for sequential reads, opened lazily and closed with this reader
+    private IndexInput sequentialFieldsStream;
 
     // used by clone
     private Lucene90CompressingStoredFieldsReader(Lucene90CompressingStoredFieldsReader reader, bool merging, IndexInput fieldsStream)
@@ -74,7 +71,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
         this.fieldsStream = fieldsStream;
         this.directory = reader.directory;
         this.fieldsStreamFN = reader.fieldsStreamFN;
-        this.context = reader.context;
+        this.dataContext = reader.dataContext;
         this.original = reader.original;
         this.indexReader = reader.indexReader.Clone();
         this.maxPointer = reader.maxPointer;
@@ -102,7 +99,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
         fieldInfos = fn;
         numDocs = si.MaxDoc();
         this.directory = d;
-        this.context = context;
+        this.dataContext = context.WithHints(FileTypeHint.DATA, DataAccessHint.RANDOM, NoReuseHint.INSTANCE);
         this.original = this;
 
         this.fieldsStreamFN = IndexFileNames.SegmentFileName(segment, segmentSuffix, FIELDS_EXTENSION);
@@ -110,7 +107,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
         try
         {
             // Open the data file
-            fieldsStream = d.OpenInput(fieldsStreamFN, context.WithHints(FileTypeHint.DATA, DataAccessHint.RANDOM, NoReuseHint.INSTANCE));
+            fieldsStream = d.OpenInput(fieldsStreamFN, dataContext);
             version = CodecUtil.CheckIndexHeader(fieldsStream, formatName, VERSION_START, VERSION_CURRENT, si.GetId(), segmentSuffix);
             if (!(CodecUtil.IndexHeaderLength(formatName, segmentSuffix) == fieldsStream.GetFilePointer()))
                 throw new InvalidOperationException("CodecUtil.IndexHeaderLength(formatName,segmentSuffix)==fieldsStream.GetFilePointer()");
@@ -193,22 +190,20 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
     /// </summary>
     public override void Dispose()
     {
-        if (!closed)
-        {
-            IOUtils.Dispose(indexReader, fieldsStream, MergeFieldsStreamToClose());
-            closed = true;
-        }
-    }
-
-    /// <summary>
-    /// The mapping a merge opened, read under the lock that guards it, closed outside it.
-    /// </summary>
-    private IndexInput MergeFieldsStreamToClose()
-    {
+        IndexInput sequential;
         lock (this)
         {
-            return original == this && mergeFieldsStream != fieldsStream ? mergeFieldsStream : null;
+            if (closed)
+            {
+                return;
+            }
+
+            closed = true;
+            sequential = original == this && sequentialFieldsStream != fieldsStream ? sequentialFieldsStream : null;
+            sequentialFieldsStream = null;
         }
+
+        IOUtils.Dispose(indexReader, fieldsStream, sequential);
     }
 
     internal static void ReadField(Lucene.Store.DataInput @in, StoredFieldVisitor visitor, FieldInfo info, int bits, Lucene.Store.DataInput source)
@@ -726,92 +721,50 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
     public override StoredFieldsReader GetMergeInstance()
     {
         EnsureOpen();
-        IndexInput stream = original.MergeFieldsStream();
-        bool success = false;
-        try
-        {
-            StoredFieldsReader mergeInstance = new Lucene90CompressingStoredFieldsReader(this, true, stream.Clone());
-            success = true;
-            return mergeInstance;
-        }
-        finally
-        {
-            if (success == false)
-            {
-                original.ReleaseMergeFieldsStream();
-            }
-        }
+        return new Lucene90CompressingStoredFieldsReader(this, true, original.SequentialFieldsStream().Clone());
     }
 
     /// <summary>
-    /// The data file as a merge reads it, front to back. Advice applies to a whole mapping, so a merge
-    /// maps the file again. Mapped on the first merge, released by {@link #finishMerge()}.
+    /// Returns the input for sequential reads, opening the data file again if needed.
     /// </summary>
-    private IndexInput MergeFieldsStream()
+    private IndexInput SequentialFieldsStream()
     {
         lock (this)
         {
             if (!(original == this))
                 throw new InvalidOperationException("original==this");
             EnsureOpen();
-            if (mergeFieldsStream == null)
+            if (sequentialFieldsStream == null)
             {
-                if (context.DoContext() == Lucene.Store.IOContext.Context.MERGE)
+                Lucene.Store.IOContext sequential = SequentialContext();
+                if (fieldsStream.IsEfficientFor(sequential))
                 {
-                    // opened by a merge to begin with, so it already advises sequential reads
-                    mergeFieldsStream = fieldsStream;
+                    sequentialFieldsStream = fieldsStream;
                 }
                 else
                 {
                     try
                     {
-                        mergeFieldsStream = directory.OpenInput(fieldsStreamFN, Lucene.Store.IOContext.Merge().WithHints(FileTypeHint.DATA, DataAccessHint.SEQUENTIAL, NoReuseHint.INSTANCE));
+                        sequentialFieldsStream = directory.OpenInput(fieldsStreamFN, sequential);
                     }
                     catch (FileNotFoundException _)
                     {
-                        // an open reader outlives its files, so fall back to the mapping it already holds
-                        mergeFieldsStream = fieldsStream;
+                        // an open reader outlives its files, so read through the input it already holds
+                        sequentialFieldsStream = fieldsStream;
                     }
                 }
             }
 
-            mergeInstances++;
-            return mergeFieldsStream;
+            return sequentialFieldsStream;
         }
     }
 
     /// <summary>
-    /// Releases the mapping once no other merge instance holds it. A later merge maps it again.
+    /// Returns the context of the data file with sequential access.
     /// </summary>
-    public override void FinishMerge()
+    private Lucene.Store.IOContext SequentialContext()
     {
-        if (merging == false || mergeFinished)
-        {
-            return;
-        }
-
-        mergeFinished = true;
-        original.ReleaseMergeFieldsStream();
-    }
-
-    private void ReleaseMergeFieldsStream()
-    {
-        lock (this)
-        {
-            if (!(original == this))
-                throw new InvalidOperationException("original==this");
-            if (closed || mergeInstances == 0 || --mergeInstances > 0)
-            {
-                return;
-            }
-
-            if (mergeFieldsStream != null && mergeFieldsStream != fieldsStream)
-            {
-                mergeFieldsStream.Dispose();
-            }
-
-            mergeFieldsStream = null;
-        }
+        return dataContext.WithHints([.. dataContext.Hints().Where(hint => hint is DataAccessHint == false), DataAccessHint.SEQUENTIAL]);
     }
 
     internal int GetVersion()

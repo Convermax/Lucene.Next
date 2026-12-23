@@ -191,6 +191,13 @@ public class MockIndexInputWrapper : FilterIndexInput
         @in.UpdateIOContext(context);
     }
 
+    public override bool IsEfficientFor(Lucene.Store.IOContext context)
+    {
+        EnsureOpen();
+        EnsureAccessible();
+        return @in.IsEfficientFor(context);
+    }
+
     public override long Length()
     {
         EnsureOpen();

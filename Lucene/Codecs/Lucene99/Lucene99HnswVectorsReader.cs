@@ -206,6 +206,11 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, QuantizedVecto
         return flatVectorsReader.GetFloatVectorValues(field);
     }
 
+    public override FloatVectorValues GetFloatVectorValues(string field, DataAccessHint access)
+    {
+        return flatVectorsReader.GetFloatVectorValues(field, access);
+    }
+
     public override ByteVectorValues GetByteVectorValues(string field)
     {
         return flatVectorsReader.GetByteVectorValues(field);

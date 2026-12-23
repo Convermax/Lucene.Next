@@ -29,78 +29,46 @@ using Xunit.Abstractions;
 
 namespace Lucene.Index;
 /// <summary>
-/// A merge reads stored fields front to back, while searches read them at random, and read advice
-/// applies to a whole mapping. So a merge opens the data file for itself instead of re-advising the
-/// one searches are reading.
+/// Stored fields read at random get a second input for sequential reads, shared by merges and closed
+/// with the reader.
 /// </summary>
 public class TestStoredFieldsMergeReadAdvice : LuceneTestCase
 {
-    public virtual void TestMergeOpensItsOwnStoredFields()
+    public virtual void TestMergeOpensTheStoredFieldsAgain()
     {
-        Opens opens = new Opens();
+        IList<Open> opens = new CopyOnWriteArrayList<Open>();
+        IList<Open> sequential;
         using (Lucene.Store.Directory dir = new RecordingDirectory(NewDirectory(), opens))
+        using (Lucene.Index.IndexWriter w = Writer(dir))
         {
-            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig();
-            iwc.SetCodec(TestUtil.GetDefaultCodec()); // the merge advice is the default format's
-            iwc.SetUseCompoundFile(false); // so the directory sees the data file by name
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+            AddSegments(w, 2);
+            // open the segments first, so the merge reuses readers that read at random
+            using (DirectoryReader reader = DirectoryReader.Open(w))
             {
-                for (int segment = 0; segment < 2; segment++)
-                {
-                    for (int i = 0; i < 64; i++)
-                    {
-                        Lucene.Document.Document doc = new Lucene.Document.Document();
-                        doc.Add(new StoredField("field", "value " + i));
-                        w.AddDocument(doc);
-                    }
+                AssertEquals(2, reader.Leaves().Count);
+                opens.Clear();
+                w.ForceMerge(1);
 
-                    w.Commit();
-                }
-
-                // searches open the segments first, so the merge finds readers advised for random access
-                using (DirectoryReader reader = DirectoryReader.Open(w))
-                {
-                    AssertEquals(2, reader.Leaves().Count);
-                    opens.Clear();
-                    w.ForceMerge(1);
-
-                    // the merge is over, so what it opened is gone even though the segments are still open
-                    IList<Open> sequential = SequentialOpens(opens);
-                    AssertFalse("the merge never opened stored fields for itself: " + opens, sequential.IsEmpty());
-                    foreach (Open open in sequential)
-                    {
-                        AssertTrue("the merge kept its stored fields open: " + open, open.Closed());
-                    }
-                }
+                sequential = SequentialOpens(opens);
+                AssertEquals(opens.ToString(), 2, sequential.Count);
             }
+        }
+        foreach (Open open in sequential)
+        {
 
-            AssertEquals("the merge re-advised the stored fields searches are reading: " + opens, ListUtils.Of(), opens.Advised());
+            AssertTrue("closed with the reader: " + open, open.closed);
         }
     }
 
-    /// <summary>
-    /// The data file is written front to back and, as it is read, not reused.
-    /// </summary>
     public virtual void TestDataIsWrittenSequentiallyAndNotReused()
     {
         IList<IOContext> dataWrites = new List<IOContext>();
         using (Lucene.Store.Directory dir = new AnonymousFilterDirectory(dataWrites))
+        using (Lucene.Index.IndexWriter w = Writer(dir))
         {
-            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig();
-            iwc.SetCodec(TestUtil.GetDefaultCodec());
-            iwc.SetUseCompoundFile(false);
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
-            {
-                for (int segment = 0; segment < 2; segment++)
-                {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
-                    doc.Add(new StoredField("field", "value " + segment));
-                    w.AddDocument(doc);
-                    w.Commit();
-                }
+            AddSegments(w, 2);
 
-                w.ForceMerge(1);
-            }
+            w.ForceMerge(1);
         }
 
         AssertEquals("two flushes and a merge: " + dataWrites, 3, dataWrites.Count);
@@ -125,97 +93,72 @@ public class TestStoredFieldsMergeReadAdvice : LuceneTestCase
     }
 
     /// <summary>
-    /// Nothing depends on the hook: finishing twice, or never, still leaves the mapping sound.
+    /// Merges share one input, kept until the reader closes.
     /// </summary>
-    public virtual void TestTheHookIsAHint()
+    public virtual void TestOneSequentialInputUntilTheReaderCloses()
     {
-        Opens opens = new Opens();
+        IList<Open> opens = new CopyOnWriteArrayList<Open>();
+        IList<Open> sequential;
         using (Lucene.Store.Directory dir = new RecordingDirectory(NewDirectory(), opens))
+        using (DirectoryReader reader = OpenReader(dir))
         {
-            WriteDocuments(dir);
-            IList<Open> mapped;
-            using (DirectoryReader reader = DirectoryReader.Open(dir))
-            {
-                StoredFieldsReader fields = ((CodecReader)GetOnlyLeafReader(reader)).GetFieldsReader();
-                opens.Clear();
+            StoredFieldsReader fields = ((CodecReader)GetOnlyLeafReader(reader)).GetFieldsReader();
+            opens.Clear();
 
-                StoredFieldsReader first = fields.GetMergeInstance();
-                StoredFieldsReader second = fields.GetMergeInstance();
-                mapped = SequentialOpens(opens);
-                AssertEquals("one mapping for both merge instances: " + opens, 1, mapped.Count);
+            fields.GetMergeInstance().FinishMerge();
+            fields.GetMergeInstance();
+            sequential = SequentialOpens(opens);
+            AssertEquals(opens.ToString(), 1, sequential.Count);
+            AssertFalse("kept while the reader is open", sequential[0].closed);
 
-                // twice from one instance, and once from a reader that is not a merge instance
-                first.FinishMerge();
-                first.FinishMerge();
-                fields.FinishMerge();
-                AssertFalse("still held by the second instance: " + opens, mapped[0].Closed());
-
-                second.FinishMerge();
-                AssertTrue("released by the last instance: " + opens, mapped[0].Closed());
-            }
         }
+
+        AssertTrue("closed with the reader", sequential[0].closed);
     }
 
     /// <summary>
-    /// A merge instance nobody finishes, the way an abandoned merge leaves one behind.
+    /// Nothing is opened again when the input already serves sequential reads.
     /// </summary>
-    public virtual void TestTheMappingIsClosedWithTheReader()
+    public virtual void TestNoSecondInputWhenNotNeeded()
     {
-        Opens opens = new Opens();
-        using (Lucene.Store.Directory dir = new RecordingDirectory(NewDirectory(), opens))
+        IList<Open> opens = new CopyOnWriteArrayList<Open>();
+        using (Lucene.Store.Directory dir = new RecordingDirectory(NewDirectory(), opens, false))
+        using (DirectoryReader reader = OpenReader(dir))
         {
-            WriteDocuments(dir);
-            IList<Open> mapped;
-            using (DirectoryReader reader = DirectoryReader.Open(dir))
-            {
-                StoredFieldsReader fields = ((CodecReader)GetOnlyLeafReader(reader)).GetFieldsReader();
-                opens.Clear();
-
-                AssertNotNull(fields.GetMergeInstance());
-                mapped = SequentialOpens(opens);
-                AssertEquals("one mapping for the merge instance: " + opens, 1, mapped.Count);
-                AssertFalse("still held by the merge instance: " + opens, mapped[0].Closed());
-            }
-
-            AssertTrue("closed with the reader: " + mapped[0], mapped[0].Closed());
+            StoredFieldsReader fields = ((CodecReader)GetOnlyLeafReader(reader)).GetFieldsReader();
+            opens.Clear();
+            fields.GetMergeInstance();
+            AssertEquals(opens.ToString(), ListUtils.Of(), opens);
         }
     }
 
-    /// <summary>
-    /// A merge open that fails leaves nothing behind, so a later merge still releases the mapping.
-    /// </summary>
-    public virtual void TestAFailedMergeOpenIsNotCountedAsAMergeInstance()
+    public virtual void TestFailedOpenIsRetried()
     {
-        Opens opens = new Opens();
-        AtomicBoolean failMergeOpens = new AtomicBoolean();
-        using (Lucene.Store.Directory dir = new AnonymousRecordingDirectory(failMergeOpens, opens))
+        IList<Open> opens = new CopyOnWriteArrayList<Open>();
+        AtomicBoolean fail = new AtomicBoolean();
+        Lucene.Store.Directory dir = new AnonymousRecordingDirectory(fail, opens);
+        using (dir)
+        using (DirectoryReader reader = OpenReader(dir))
         {
-            WriteDocuments(dir);
-            using (DirectoryReader reader = DirectoryReader.Open(dir))
-            {
-                StoredFieldsReader fields = ((CodecReader)GetOnlyLeafReader(reader)).GetFieldsReader();
-                opens.Clear();
+            StoredFieldsReader fields = ((CodecReader)GetOnlyLeafReader(reader)).GetFieldsReader();
+            opens.Clear();
 
-                failMergeOpens.Set(true);
-                ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), () => fields.GetMergeInstance());
-                AssertEquals("a failed open maps nothing: " + opens, ListUtils.Of(), SequentialOpens(opens));
-
-                failMergeOpens.Set(false);
-                StoredFieldsReader merging = fields.GetMergeInstance();
-                IList<Open> mapped = SequentialOpens(opens);
-                AssertEquals("one mapping for the one merge instance: " + opens, 1, mapped.Count);
-
-                merging.FinishMerge();
-                AssertTrue("released by the only merge instance: " + opens, mapped[0].Closed());
-            }
+            fail.Set(true);
+            ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), () => fields.GetMergeInstance());
+            AssertEquals(opens.ToString(), ListUtils.Of(), SequentialOpens(opens));
+            fail.Set(false);
+            fields.GetMergeInstance();
+            AssertEquals(opens.ToString(), 1, SequentialOpens(opens).Count);
         }
+
+        AssertTrue("closed with the reader", opens.GetLast().closed);
     }
 
-    private sealed class AnonymousRecordingDirectory(AtomicBoolean failMergeOpens, Opens opens) : RecordingDirectory(NewDirectory(), opens)
+    private sealed class AnonymousRecordingDirectory(AtomicBoolean fail, IList<Open> opens) : RecordingDirectory(NewDirectory(), opens)
     {
         public override IndexInput OpenInput(string name, IOContext context)
         {
-            if (failMergeOpens.Get() && name.EndsWith(".fdt") && context.DoContext() == IOContext.Context.MERGE)
+            if (fail.Get() && name.EndsWith(".fdt") && context.Hints().Contains(DataAccessHint.SEQUENTIAL))
             {
                 throw new System.IO.IOException("injected");
             }
@@ -224,12 +167,17 @@ public class TestStoredFieldsMergeReadAdvice : LuceneTestCase
         }
     }
 
-    private static void WriteDocuments(Lucene.Store.Directory dir)
+    private static Lucene.Index.IndexWriter Writer(Lucene.Store.Directory dir)
     {
         Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig();
-        iwc.SetCodec(TestUtil.GetDefaultCodec()); // the merge advice is the default format's
-        iwc.SetUseCompoundFile(false); // so the directory sees the data file by name
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+        iwc.SetCodec(TestUtil.GetDefaultCodec());
+        iwc.SetUseCompoundFile(false);
+        return new Lucene.Index.IndexWriter(dir, iwc);
+    }
+
+    private static void AddSegments(Lucene.Index.IndexWriter w, int segments)
+    {
+        for (int segment = 0; segment < segments; segment++)
         {
             for (int i = 0; i < 64; i++)
             {
@@ -243,20 +191,27 @@ public class TestStoredFieldsMergeReadAdvice : LuceneTestCase
     }
 
     /// <summary>
-    /// The opens a merge made for itself: the data file, asked for front to back.
+    /// Opens a reader over a single segment of stored fields.
     /// </summary>
-    private static IList<Open> SequentialOpens(Opens opens)
+    private static DirectoryReader OpenReader(Lucene.Store.Directory dir)
     {
-        IList<Open> sequential = new List<Open>();
-        foreach (Open open in opens.All())
+        using (Lucene.Index.IndexWriter w = Writer(dir))
         {
-            // integrity checks read a file once, front to back, and say so with READONCE
-            if (open.Name().EndsWith(".fdt") && open.Hint() == DataAccessHint.SEQUENTIAL && open.Hints().Contains(ReadOnceHint.INSTANCE) == false)
-            {
-                AssertTrue("a merge reads the data file once and does not come back: " + open, open.Hints().Contains(NoReuseHint.INSTANCE));
-                AssertEquals("the open says a merge is reading, so a directory can route it: " + open, IOContext.Context.MERGE, open.Context());
-                sequential.Add(open);
-            }
+            AddSegments(w, 1);
+        }
+
+        return DirectoryReader.Open(dir);
+    }
+
+    /// <summary>
+    /// The opens of the data file for sequential reads, other than integrity checks.
+    /// </summary>
+    private static IList<Open> SequentialOpens(IList<Open> opens)
+    {
+        IList<Open> sequential = opens.Stream().Filter(o => o.name.EndsWith(".fdt")).Filter(o => o.context.Hints().Contains(DataAccessHint.SEQUENTIAL)).Filter(o => o.context.Hints().Contains(ReadOnceHint.INSTANCE) == false).ToList();
+        foreach (Open open in sequential)
+        {
+            AssertTrue(open.ToString(), open.context.Hints().Contains(NoReuseHint.INSTANCE));
         }
 
         return sequential;
@@ -267,8 +222,8 @@ public class TestStoredFieldsMergeReadAdvice : LuceneTestCase
     /// </summary>
     private sealed class Open
     {
-        private readonly string name;
-        private readonly IOContext context;
+        internal readonly string name;
+        internal readonly IOContext context;
         internal volatile bool closed;
 
         internal Open(string name, IOContext context)
@@ -277,130 +232,63 @@ public class TestStoredFieldsMergeReadAdvice : LuceneTestCase
             this.context = context;
         }
 
-        internal string Name()
-        {
-            return name;
-        }
-
-        internal ISet<object> Hints()
-        {
-            return context.Hints();
-        }
-
-        internal DataAccessHint? Hint()
-        {
-            return context.Hints().OfType<DataAccessHint>().Select(hint => (DataAccessHint?)hint).FirstOrDefault();
-        }
-
-        internal IOContext.Context Context()
-        {
-            return context.DoContext();
-        }
-
-        internal bool Closed()
-        {
-            return closed;
-        }
-
         public override string ToString()
         {
-            return name + " [hint=" + Hint() + " closed=" + JavaText.Format(closed) + "]";
+            return name + context.Hints() + (closed ? " closed" : "");
         }
     }
 
-    private sealed class Opens
-    {
-        private readonly IList<Open> opens = new List<Open>();
-        private readonly IList<string> advised = new List<string>();
-
-        internal Open Record(string name, IOContext context)
-        {
-            lock (this)
-            {
-                Open open = new Open(name, context);
-                opens.Add(open);
-                return open;
-            }
-        }
-
-        /// <summary>
-        /// Files whose advice was changed after they were opened.
-        /// </summary>
-        internal void RecordAdvice(string name)
-        {
-            lock (this)
-            {
-                advised.Add(name);
-            }
-        }
-
-        internal IList<Open> All()
-        {
-            lock (this)
-            {
-                return ListUtils.CopyOf(opens);
-            }
-        }
-
-        internal IList<string> Advised()
-        {
-            lock (this)
-            {
-                return ListUtils.CopyOf(advised);
-            }
-        }
-
-        internal void Clear()
-        {
-            lock (this)
-            {
-                opens.Clear();
-                advised.Clear();
-            }
-        }
-
-        public override string ToString()
-        {
-            lock (this)
-            {
-                return "opens: " + opens + ", advised: " + advised;
-            }
-        }
-    }
-
+    /// <summary>
+    /// Records opens. Its inputs are efficient for a context like memory-mapped inputs using {@link
+    /// MMapDirectory#ADVISE_BY_CONTEXT}, or for every context.
+    /// </summary>
     private class RecordingDirectory : FilterDirectory
     {
-        private readonly Opens opens;
+        private readonly IList<Open> opens;
+        private readonly bool advises;
 
-        internal RecordingDirectory(Lucene.Store.Directory @in, Opens opens) : base(@in)
+        internal RecordingDirectory(Lucene.Store.Directory @in, IList<Open> opens) : this(@in, opens, true)
+        {
+        }
+
+        internal RecordingDirectory(Lucene.Store.Directory @in, IList<Open> opens, bool advises) : base(@in)
         {
             this.opens = opens;
+            this.advises = advises;
         }
 
         public override IndexInput OpenInput(string name, IOContext context)
         {
-            Open open = opens.Record(name, context);
-            return new RecordingIndexInput(base.OpenInput(name, context), name, open, opens);
+            Open open = new Open(name, context);
+            opens.Add(open);
+            return new RecordingIndexInput(base.OpenInput(name, context), open, context, advises);
         }
     }
 
     private sealed class RecordingIndexInput : FilterIndexInput
     {
-        private readonly string name;
         private readonly Open open;
-        private readonly Opens opens;
+        // the context the pages of this input were advised with
+        private readonly IOContext context;
+        private readonly bool advises;
 
-        internal RecordingIndexInput(IndexInput @in, string name, Open open, Opens opens) : base("Recording(" + name + ")", @in)
+        internal RecordingIndexInput(IndexInput @in, Open open, IOContext context, bool advises) : base("Recording(" + open.name + ")", @in)
         {
-            this.name = name;
             this.open = open;
-            this.opens = opens;
+            this.context = context;
+            this.advises = advises;
         }
 
-        public override void UpdateIOContext(IOContext context)
+        public override bool IsEfficientFor(IOContext other)
         {
-            opens.RecordAdvice(name);
-            @in.UpdateIOContext(context);
+            if (advises == false)
+            {
+                return true;
+            }
+
+            ReadAdvice advice = MMapDirectory.ADVISE_BY_CONTEXT.Apply(open.name, context).OrElseThrow();
+            ReadAdvice otherAdvice = MMapDirectory.ADVISE_BY_CONTEXT.Apply(open.name, other).OrElseThrow();
+            return advice == ReadAdvice.NORMAL || otherAdvice == ReadAdvice.NORMAL || advice == otherAdvice;
         }
 
         public override void Dispose()
@@ -411,12 +299,12 @@ public class TestStoredFieldsMergeReadAdvice : LuceneTestCase
 
         public override IndexInput Clone()
         {
-            return new RecordingIndexInput(@in.Clone(), name, open, opens);
+            return new RecordingIndexInput(@in.Clone(), open, context, advises);
         }
 
         public override IndexInput Slice(string sliceDescription, long offset, long length)
         {
-            return new RecordingIndexInput(@in.Slice(sliceDescription, offset, length), name, open, opens);
+            return new RecordingIndexInput(@in.Slice(sliceDescription, offset, length), open, context, advises);
         }
     }
 }

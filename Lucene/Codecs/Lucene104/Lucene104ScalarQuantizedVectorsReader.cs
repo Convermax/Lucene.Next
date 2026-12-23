@@ -180,6 +180,19 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
 
     public override FloatVectorValues GetFloatVectorValues(string field)
     {
+        return WithQuantized(field, () => rawVectorsReader.GetFloatVectorValues(field));
+    }
+
+    public override FloatVectorValues GetFloatVectorValues(string field, DataAccessHint access)
+    {
+        return WithQuantized(field, () => rawVectorsReader.GetFloatVectorValues(field, access));
+    }
+
+    /// <summary>
+    /// The raw vectors of {@code field} paired with its quantized vectors.
+    /// </summary>
+    private FloatVectorValues WithQuantized(string field, IOSupplier<FloatVectorValues> rawValues)
+    {
         FieldEntry fi = fields.GetValueOrDefault(field);
         if (fi == null)
         {
@@ -191,7 +204,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
             throw new ArgumentException("field=\"" + field + "\" is encoded as: " + fi.vectorEncoding + " expected: " + VectorEncoding.FLOAT32);
         }
 
-        FloatVectorValues rawFloatVectorValues = rawVectorsReader.GetFloatVectorValues(field);
+        FloatVectorValues rawFloatVectorValues = rawValues();
 
         OffHeapScalarQuantizedVectorValues sqvv = LoadQuantizedVectorValues(fi);
 

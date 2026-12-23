@@ -185,6 +185,64 @@ public class TestMMapDirectory : BaseDirectoryTestCase
         }
     }
 
+    /// <summary>
+    /// Only random and sequential reads get inputs of their own.
+    /// </summary>
+    public virtual void TestIsEfficientFor()
+    {
+        var random = new DefaultIOContext(DataAccessHint.RANDOM);
+        var sequential = new DefaultIOContext(DataAccessHint.SEQUENTIAL);
+        // larger than a page, so that slices get advised
+        int size = 1 << 17;
+        using (MMapDirectory dir = new MMapDirectory(CreateTempDir("testIsEfficientFor")))
+        {
+            using (Lucene.Store.IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
+            {
+                @out.WriteBytes(new byte[size], 0, size);
+            }
+
+            using (IndexInput @in = dir.OpenInput("test", random))
+            {
+                AssertTrue("one advice for every context", @in.IsEfficientFor(sequential));
+            }
+
+            dir.SetReadAdvice(MMapDirectory.ADVISE_BY_CONTEXT);
+            bool advises = MMapDirectory.SupportsMadvise();
+            using (IndexInput @in = dir.OpenInput("test", random))
+            {
+                AssertTrue(@in.IsEfficientFor(random));
+                AssertTrue("normal reads share a random input", @in.IsEfficientFor(IOContext.DEFAULT));
+                AssertEquals(advises == false, @in.IsEfficientFor(sequential));
+                AssertEquals("a clone reads the same pages", advises == false, @in.Clone().IsEfficientFor(sequential));
+                AssertEquals("a slice reads the same pages", advises == false, @in.Slice("slice", 0, size).IsEfficientFor(sequential));
+                dir.SetReadAdvice((_, _) => Optional<ReadAdvice>.Of(ReadAdvice.NORMAL));
+                AssertEquals("an input keeps the function it was opened with", advises == false, @in.IsEfficientFor(sequential));
+                dir.SetReadAdvice(MMapDirectory.ADVISE_BY_CONTEXT);
+
+                IndexInput advised = @in.Slice("advised", 0, size, sequential);
+                AssertTrue(advised.IsEfficientFor(sequential));
+                AssertEquals(advises == false, advised.IsEfficientFor(random));
+                AssertTrue("too small to be advised", @in.Slice("small", 0, 1, sequential).IsEfficientFor(random));
+            }
+
+            using (Lucene.Store.IndexOutput @out = dir.CreateOutput("small", IOContext.DEFAULT))
+            {
+                @out.WriteByte((byte)0);
+            }
+
+            using (IndexInput @in = dir.OpenInput("small", random))
+            {
+                AssertTrue("a file within a page is not opened again", @in.IsEfficientFor(sequential));
+            }
+
+            dir.SetPreload((_, _) => true);
+            using (IndexInput @in = dir.OpenInput("test", random))
+            {
+                AssertTrue("preloaded pages are resident", @in.IsEfficientFor(sequential));
+            }
+        }
+    }
+
     public virtual void TestPreload()
     {
         AssumeTrue("madvise for preloading only works on linux/mac", MMapDirectory.SupportsMadvise());
