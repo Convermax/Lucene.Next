@@ -116,7 +116,7 @@ d2d369b6fba	2026-09-03	core	48	0	ported		Use LongHashSet for sparse ordinal sets
 25c489a9bab	2026-09-10	core	167	304	ported		Implement Bits#applyMask in bulk for DenseLiveDocs and SparseLiveDocs (#16593)
 1a65ceae18e	2026-09-10	core	5	178	ported		Build the AcceptDocs bit set from the raw filter iterator (#16588)
 372b1db88a5	2026-09-10	core	9	99	ported		Fix concurrent modification in LRUQueryCache.cleanUp() (#16212)
-81b810d73f3	2026-09-10	core	10	39	todo		Fix IBSimilarity with DistributionSPL producing negative scores (#16139)
+81b810d73f3	2026-09-10	core	10	39	ported		Fix IBSimilarity with DistributionSPL producing negative scores (#16139)
 1160d3c8a25	2026-09-11	core	156	62	ported		Store doc values disi data into a separate file (#16540)
 bc9adc96cc5	2026-09-13	core	614	918	todo		Backwards-compatibility changes for [Byte|Float]VectorSimilarityQuery (#16654)
 a4d32c044e0	2026-09-15	core	43	109	todo		Rewrite full-coverage doc-values range queries to FieldExistsQuery (#16582)

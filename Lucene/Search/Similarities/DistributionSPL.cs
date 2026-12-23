@@ -58,7 +58,9 @@ public class DistributionSPL : Distribution
             }
         }
 
-        return -Math.Log((pow - lambda) / (1 - lambda));
+        double fraction = (pow - lambda) / (1 - lambda);
+        // Clamp to avoid negative scores due to floating-point rounding errors
+        return Math.Max(0.0, -Math.Log(fraction));
     }
 
     public override string ToString()
