@@ -30,20 +30,20 @@ public class DoubleStream
 
     public DoubleSummaryStatistics SummaryStatistics()
     {
-        double min = double.MaxValue, max = double.MinValue, sum = 0;
+        double min = double.PositiveInfinity, max = double.NegativeInfinity, sum = 0;
         long count = 0;
-        foreach (long i in enumerable)
+        foreach (double d in enumerable)
         {
             count++;
-            max = Math.Max(i, max);
-            min = Math.Min(i, min);
+            max = Math.Max(d, max);
+            min = Math.Min(d, min);
 
-            sum += i;
+            sum += d;
         }
 
         return new DoubleSummaryStatistics
         {
-            Average = ((double)sum) / count,
+            Average = count > 0 ? sum / count : 0.0,
             Max = max,
             Min = min,
             Count = count,
