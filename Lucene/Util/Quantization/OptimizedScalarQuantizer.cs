@@ -283,6 +283,32 @@ public class OptimizedScalarQuantizer
     }
 
     /// <summary>
+    /// Dequantizes a quantized byte vector back to float16 values.
+    ///
+    /// <p>Behaves as {@link #deQuantize(byte[], float[], byte, float, float, float[])}, narrowing each
+    /// reconstructed value to float16.
+    /// </summary>
+    /// <param name = "quantized">the quantized byte vector to dequantize</param>
+    /// <param name = "dequantized">the output array to store dequantized float16 bit patterns</param>
+    /// <param name = "bits">the number of bits used for quantization</param>
+    /// <param name = "lowerInterval">lower value of quantization range</param>
+    /// <param name = "upperInterval">upper value of quantization range</param>
+    /// <param name = "centroid">the centroid vector that was subtracted during quantization</param>
+    /// <returns>the dequantized float16 array (same as dequantized parameter)</returns>
+    public static short[] DeQuantize(byte[] quantized, short[] dequantized, byte bits, float lowerInterval, float upperInterval, float[] centroid)
+    {
+        int nSteps = (1 << bits) - 1;
+        double step = (upperInterval - lowerInterval) / nSteps;
+        for (int h = 0; h < quantized.Length; h++)
+        {
+            double xi = (double)(quantized[h] & 0xFF) * step + lowerInterval;
+            dequantized[h] = FloatUtils.FloatToFloat16((float)(xi + centroid[h]));
+        }
+
+        return dequantized;
+    }
+
+    /// <summary>
     /// Compute the loss of the vector given the interval. Effectively, we are computing the MSE of a
     /// dequantized vector with the raw vector.
     /// </summary>

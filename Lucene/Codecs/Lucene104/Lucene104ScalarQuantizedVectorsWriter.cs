@@ -72,9 +72,9 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
     public override FlatFieldVectorsWriter AddField(FieldInfo fieldInfo)
     {
         FlatFieldVectorsWriter rawVectorDelegate = this.rawVectorDelegate.AddField(fieldInfo);
-        if (fieldInfo.GetVectorEncoding().Equals(VectorEncoding.FLOAT32))
+        if (fieldInfo.GetVectorEncoding().IsFloatingPoint())
         {
-            FieldWriter fieldWriter = new FieldWriter(fieldInfo, (FlatFieldVectorsWriter<float[]>)(rawVectorDelegate));
+            FieldWriter fieldWriter = FieldWriter.Create(fieldInfo, rawVectorDelegate);
             fields.Add(fieldWriter);
             return fieldWriter;
         }
@@ -87,31 +87,10 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         rawVectorDelegate.Flush(maxDoc, sortMap);
         foreach (FieldWriter field in fields)
         {
-            // after raw vectors are written, normalize vectors for clustering and quantization
-            if (VectorSimilarityFunction.COSINE == field.fieldInfo.GetVectorSimilarityFunction())
-            {
-                field.NormalizeVectors();
-            }
-
-            float[] clusterCenter;
-            int vectorCount = field.flatFieldVectorsWriter.GetVectors().Count;
-            clusterCenter = new float[field.dimensionSums.Length];
-            if (vectorCount > 0)
-            {
-                for (int i = 0; i < field.dimensionSums.Length; i++)
-                {
-                    clusterCenter[i] = field.dimensionSums[i] / vectorCount;
-                }
-
-                if (VectorSimilarityFunction.COSINE == field.fieldInfo.GetVectorSimilarityFunction())
-                {
-                    VectorUtil.L2normalize(clusterCenter);
-                }
-            }
-
+            float[] clusterCenter = field.ComputeCentroid();
             if (segmentWriteState.infoStream.IsEnabled(QUANTIZED_VECTOR_COMPONENT))
             {
-                segmentWriteState.infoStream.Message(QUANTIZED_VECTOR_COMPONENT, "Vectors' count:" + vectorCount);
+                segmentWriteState.infoStream.Message(QUANTIZED_VECTOR_COMPONENT, "Vectors' count:" + field.GetVectors().Count);
             }
 
             OptimizedScalarQuantizer quantizer = new OptimizedScalarQuantizer(field.fieldInfo.GetVectorSimilarityFunction());
@@ -148,8 +127,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         };
         for (int i = 0; i < fieldData.GetVectors().Count; i++)
         {
-            float[] v = fieldData.GetVectors()[i];
-            OptimizedScalarQuantizer.QuantizationResult corrections = scalarQuantizer.ScalarQuantize(v, scratch, encoding.GetBits(), clusterCenter);
+            OptimizedScalarQuantizer.QuantizationResult corrections = scalarQuantizer.ScalarQuantize(fieldData.FloatVectorValue(i), scratch, encoding.GetBits(), clusterCenter);
             switch (encoding)
             {
                 case PACKED_NIBBLE:
@@ -199,8 +177,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         };
         foreach (int ordinal in ordMap)
         {
-            float[] v = fieldData.GetVectors()[ordinal];
-            OptimizedScalarQuantizer.QuantizationResult corrections = scalarQuantizer.ScalarQuantize(v, scratch, encoding.GetBits(), clusterCenter);
+            OptimizedScalarQuantizer.QuantizationResult corrections = scalarQuantizer.ScalarQuantize(fieldData.FloatVectorValue(ordinal), scratch, encoding.GetBits(), clusterCenter);
             switch (encoding)
             {
                 case PACKED_NIBBLE:
@@ -271,11 +248,23 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         }
     }
 
+    private QuantizedByteVectorValues MergedQuantizedVectorValues(FieldInfo fieldInfo, MergeState mergeState, float[] centroid)
+    {
+        OptimizedScalarQuantizer quantizer = new OptimizedScalarQuantizer(fieldInfo.GetVectorSimilarityFunction());
+        FloatVectorValues vectorValues = fieldInfo.GetVectorEncoding() == VectorEncoding.FLOAT16 ? new Float16AsFloatVectorValues(MergedVectorValues.MergeFloat16VectorValues(fieldInfo, mergeState)) : MergedVectorValues.MergeFloatVectorValues(fieldInfo, mergeState);
+        if (fieldInfo.GetVectorSimilarityFunction() == COSINE)
+        {
+            vectorValues = new NormalizedFloatVectorValues(vectorValues);
+        }
+
+        return new QuantizedFloatVectorValues(vectorValues, quantizer, encoding, centroid);
+    }
+
     public override void MergeOneFlatVectorField(FieldInfo fieldInfo, MergeState mergeState)
     {
         // Don't need access to the random vectors, we can just use the merged
         rawVectorDelegate.MergeOneFlatVectorField(fieldInfo, mergeState);
-        if (!fieldInfo.GetVectorEncoding().Equals(VectorEncoding.FLOAT32))
+        if (fieldInfo.GetVectorEncoding().IsFloatingPoint() == false)
         {
             return;
         }
@@ -289,13 +278,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
             segmentWriteState.infoStream.Message(QUANTIZED_VECTOR_COMPONENT, "Vectors' count:" + vectorCount);
         }
 
-        FloatVectorValues floatVectorValues = MergedVectorValues.MergeFloatVectorValues(fieldInfo, mergeState);
-        if (fieldInfo.GetVectorSimilarityFunction() == COSINE)
-        {
-            floatVectorValues = new NormalizedFloatVectorValues(floatVectorValues);
-        }
-
-        QuantizedFloatVectorValues quantizedVectorValues = new QuantizedFloatVectorValues(floatVectorValues, new OptimizedScalarQuantizer(fieldInfo.GetVectorSimilarityFunction()), encoding, centroid);
+        QuantizedByteVectorValues quantizedVectorValues = MergedQuantizedVectorValues(fieldInfo, mergeState, centroid);
         long vectorDataOffset = vectorData.AlignFilePointer(sizeof(float));
         DocsWithFieldSet docsWithField = WriteVectorData(vectorData, quantizedVectorValues);
         long vectorDataLength = vectorData.GetFilePointer() - vectorDataOffset;
@@ -368,6 +351,24 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         return null;
     }
 
+    /// <summary>
+    /// Returns the reader's floating-point vectors viewed as fp32, inflating fp16 on read, or null
+    /// when the field is absent from this reader or is byte-encoded.
+    /// </summary>
+    private static FloatVectorValues FloatingPointVectorValues(KnnVectorsReader reader, FieldInfo fieldInfo)
+    {
+        switch (fieldInfo.GetVectorEncoding())
+        {
+            case VectorEncoding.FLOAT32:
+                return reader.GetFloatVectorValues(fieldInfo.name);
+            case VectorEncoding.FLOAT16:
+                Float16VectorValues f16 = reader.GetFloat16VectorValues(fieldInfo.name);
+                return f16 == null ? null : new Float16AsFloatVectorValues(f16);
+            default:
+                return null;
+        }
+    }
+
     internal static int MergeAndRecalculateCentroids(MergeState mergeState, FieldInfo fieldInfo, float[] mergedCentroid)
     {
         bool recalculate = false;
@@ -375,17 +376,24 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         for (int i = 0; i < mergeState.knnVectorsReaders.Length; i++)
         {
             KnnVectorsReader knnVectorsReader = mergeState.knnVectorsReaders[i];
-            if (knnVectorsReader == null || knnVectorsReader.GetFloatVectorValues(fieldInfo.name) == null)
+            if (knnVectorsReader == null)
+            {
+                continue;
+            }
+
+            KnnVectorValues values = FloatingPointVectorValues(knnVectorsReader, fieldInfo);
+            if (values == null)
+            {
+                continue;
+            }
+
+            int vectorCount = values.Size();
+            if (vectorCount == 0)
             {
                 continue;
             }
 
             float[] centroid = GetCentroid(knnVectorsReader, fieldInfo.name);
-            int vectorCount = knnVectorsReader.GetFloatVectorValues(fieldInfo.name).Size();
-            if (vectorCount == 0)
-            {
-                continue;
-            }
 
             totalVectorCount += vectorCount;
             // If there aren't centroids, or previously clustered with more than one cluster
@@ -428,8 +436,8 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
 
     internal static int CalculateCentroid(MergeState mergeState, FieldInfo fieldInfo, float[] centroid)
     {
-        if (!(fieldInfo.GetVectorEncoding().Equals(VectorEncoding.FLOAT32)))
-            throw new InvalidOperationException("fieldInfo.GetVectorEncoding().Equals(VectorEncoding.FLOAT32)");
+        if (!(fieldInfo.GetVectorEncoding().IsFloatingPoint()))
+            throw new InvalidOperationException("fieldInfo.GetVectorEncoding().IsFloatingPoint()");
         // clear out the centroid
         DummyArrays.Fill(centroid, 0);
         int count = 0;
@@ -438,22 +446,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
             KnnVectorsReader knnVectorsReader = mergeState.knnVectorsReaders[i];
             if (knnVectorsReader == null)
                 continue;
-            FloatVectorValues vectorValues = mergeState.knnVectorsReaders[i].GetFloatVectorValues(fieldInfo.name);
-            if (vectorValues == null)
-            {
-                continue;
-            }
-
-            KnnVectorValues.DocIndexIterator iterator = vectorValues.GetEnumerator();
-            for (int doc = iterator.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = iterator.NextDoc())
-            {
-                ++count;
-                float[] vector = vectorValues.VectorValue(iterator.Index());
-                for (int j = 0; j < vector.Length; j++)
-                {
-                    centroid[j] += vector[j];
-                }
-            }
+            count += AccumulateCentroid(knnVectorsReader, fieldInfo, centroid);
         }
 
         if (count == 0)
@@ -469,6 +462,29 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         if (fieldInfo.GetVectorSimilarityFunction() == COSINE)
         {
             VectorUtil.L2normalize(centroid);
+        }
+
+        return count;
+    }
+
+    private static int AccumulateCentroid(KnnVectorsReader reader, FieldInfo fieldInfo, float[] centroid)
+    {
+        FloatVectorValues vectorValues = FloatingPointVectorValues(reader, fieldInfo);
+        if (vectorValues == null)
+        {
+            return 0;
+        }
+
+        int count = 0;
+        KnnVectorValues.DocIndexIterator iterator = vectorValues.GetEnumerator();
+        for (int doc = iterator.NextDoc(); doc != NO_MORE_DOCS; doc = iterator.NextDoc())
+        {
+            count++;
+            float[] vector = vectorValues.VectorValue(iterator.Index());
+            for (int j = 0; j < vector.Length; j++)
+            {
+                centroid[j] += vector[j];
+            }
         }
 
         return count;
@@ -493,37 +509,53 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         return total;
     }
 
-    internal class FieldWriter : FlatFieldVectorsWriter<float[]>
+    // Java's FieldWriter<?>
+    internal interface FieldWriter : FlatFieldVectorsWriter
     {
-        private static readonly long SHALLOW_SIZE = ShallowSizeOfInstance(typeof(FieldWriter));
-        internal readonly FieldInfo fieldInfo;
+        FieldInfo fieldInfo { get; }
+        float[] FloatVectorValue(int ord);
+        float[] ComputeCentroid();
+        long QuantizationOverheadBytesUsed();
+
+        static FieldWriter Create(FieldInfo fieldInfo, FlatFieldVectorsWriter flatFieldVectorsWriter)
+        {
+            return fieldInfo.GetVectorEncoding() switch
+            {
+                VectorEncoding.BYTE => throw new NotSupportedException("Byte Vectors aren't supported"),
+                VectorEncoding.FLOAT32 => new Float32FieldWriter(fieldInfo, (FlatFieldVectorsWriter<float[]>)flatFieldVectorsWriter),
+                VectorEncoding.FLOAT16 => new Float16FieldWriter(fieldInfo, (FlatFieldVectorsWriter<short[]>)flatFieldVectorsWriter)
+            };
+        }
+    }
+
+    internal abstract class FieldWriter<T> : FlatFieldVectorsWriter<T>, FieldWriter
+        where T : class
+    {
+        private static readonly long SHALLOW_SIZE = ShallowSizeOfInstance(typeof(FieldWriter<T>));
+        protected readonly FieldInfo fieldInfo;
+        FieldInfo FieldWriter.fieldInfo => fieldInfo;
         internal bool finished;
-        internal readonly FlatFieldVectorsWriter<float[]> flatFieldVectorsWriter;
+        protected readonly FlatFieldVectorsWriter<T> flatFieldVectorsWriter;
         internal readonly float[] dimensionSums;
         private readonly FloatArrayList magnitudes = new FloatArrayList();
-        internal FieldWriter(FieldInfo fieldInfo, FlatFieldVectorsWriter<float[]> flatFieldVectorsWriter)
+        protected readonly int dim;
+
+        internal FieldWriter(FieldInfo fieldInfo, FlatFieldVectorsWriter<T> flatFieldVectorsWriter)
         {
             this.fieldInfo = fieldInfo;
             this.flatFieldVectorsWriter = flatFieldVectorsWriter;
-            this.dimensionSums = new float[fieldInfo.GetVectorDimension()];
+            this.dim = fieldInfo.GetVectorDimension();
+            this.dimensionSums = new float[dim];
         }
 
-        public override IList<float[]> GetVectors()
+        public override IList<T> GetVectors()
         {
             return flatFieldVectorsWriter.GetVectors();
         }
 
-        public virtual void NormalizeVectors()
+        public override T CopyValue(T vectorValue)
         {
-            for (int i = 0; i < flatFieldVectorsWriter.GetVectors().Count; i++)
-            {
-                float[] vector = flatFieldVectorsWriter.GetVectors()[i];
-                float magnitude = magnitudes[i];
-                for (int j = 0; j < vector.Length; j++)
-                {
-                    vector[j] /= magnitude;
-                }
-            }
+            throw new NotSupportedException();
         }
 
         public override DocsWithFieldSet GetDocsWithFieldSet()
@@ -548,31 +580,72 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
             return finished && flatFieldVectorsWriter.IsFinished();
         }
 
-        public override void AddValue(int docID, float[] vectorValue)
+        /// <summary>
+        /// The ordinal's stored vector as fp32, ready for quantization. Scaled to unit length for
+        /// COSINE. DOT_PRODUCT vectors are expected to already be unit length.
+        /// </summary>
+        public abstract float[] FloatVectorValue(int ord);
+
+        /// <summary>
+        /// Adds {@code vector} to the centroid sums, unit-scaled when COSINE, and caches its magnitude
+        /// for {@link #scaleToUnitLength}.
+        /// </summary>
+        protected void Accumulate(float[] vector)
         {
-            flatFieldVectorsWriter.AddValue(docID, vectorValue);
             if (fieldInfo.GetVectorSimilarityFunction() == COSINE)
             {
-                float dp = VectorUtil.DotProduct(vectorValue, vectorValue);
+                float dp = VectorUtil.DotProduct(vector, vector);
                 float divisor = (float)(Math.Sqrt(dp));
                 magnitudes.Add(divisor);
-                for (int i = 0; i < vectorValue.Length; i++)
+                for (int i = 0; i < vector.Length; i++)
                 {
-                    dimensionSums[i] += (vectorValue[i] / divisor);
+                    dimensionSums[i] += (vector[i] / divisor);
                 }
             }
             else
             {
-                for (int i = 0; i < vectorValue.Length; i++)
+                for (int i = 0; i < vector.Length; i++)
                 {
-                    dimensionSums[i] += vectorValue[i];
+                    dimensionSums[i] += vector[i];
                 }
             }
         }
 
-        public override float[] CopyValue(float[] vectorValue)
+        /// <summary>
+        /// Returns the mean of the accumulated vectors, unit-length for COSINE, used as the quantization
+        /// centroid. All zeroes when no vectors were added.
+        /// </summary>
+        public float[] ComputeCentroid()
         {
-            throw new NotSupportedException();
+            float[] centroid = new float[dim];
+            int vectorCount = GetVectors().Count;
+            if (vectorCount > 0)
+            {
+                for (int i = 0; i < dim; i++)
+                {
+                    centroid[i] = dimensionSums[i] / vectorCount;
+                }
+
+                if (fieldInfo.GetVectorSimilarityFunction() == COSINE)
+                {
+                    VectorUtil.L2normalize(centroid);
+                }
+            }
+
+            return centroid;
+        }
+
+        /// <summary>
+        /// Writes {@code src} into {@code dst} scaled to unit length, using the magnitude cached for
+        /// {@code ord}. The two arrays may be the same.
+        /// </summary>
+        protected void ScaleToUnitLength(float[] src, float[] dst, int ord)
+        {
+            float magnitude = magnitudes.Get(ord);
+            for (int i = 0; i < src.Length; i++)
+            {
+                dst[i] = src[i] / magnitude;
+            }
         }
 
         /// <summary>
@@ -580,7 +653,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         /// object overhead). The underlying flat vector data is tracked separately by the
         /// rawVectorDelegate at the writer level to avoid double-counting.
         /// </summary>
-        internal virtual long QuantizationOverheadBytesUsed()
+        public virtual long QuantizationOverheadBytesUsed()
         {
             long size = SHALLOW_SIZE;
             size += magnitudes.RamBytesUsed();
@@ -593,6 +666,83 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
             long size = QuantizationOverheadBytesUsed();
             size += flatFieldVectorsWriter.RamBytesUsed();
             return size;
+        }
+    }
+
+    private class Float32FieldWriter : FieldWriter<float[]>
+    {
+        private readonly float[] normalized;
+
+        internal Float32FieldWriter(FieldInfo fieldInfo, FlatFieldVectorsWriter<float[]> flatFieldVectorsWriter) : base(fieldInfo, flatFieldVectorsWriter)
+        {
+            this.normalized = new float[dim];
+        }
+
+        public override void AddValue(int docID, float[] vectorValue)
+        {
+            flatFieldVectorsWriter.AddValue(docID, vectorValue);
+            Accumulate(vectorValue);
+        }
+
+        public override float[] FloatVectorValue(int ord)
+        {
+            float[] vector = flatFieldVectorsWriter.GetVectors()[ord];
+            if (fieldInfo.GetVectorSimilarityFunction() == COSINE)
+            {
+                ScaleToUnitLength(vector, normalized, ord);
+                return normalized;
+            }
+
+            return vector;
+        }
+
+        public override long QuantizationOverheadBytesUsed()
+        {
+            return base.QuantizationOverheadBytesUsed() + RamUsageEstimator.SizeOf(normalized);
+        }
+    }
+
+    private class Float16FieldWriter : FieldWriter<short[]>
+    {
+        private readonly float[] inflated;
+
+        internal Float16FieldWriter(FieldInfo fieldInfo, FlatFieldVectorsWriter<short[]> flatFieldVectorsWriter) : base(fieldInfo, flatFieldVectorsWriter)
+        {
+            this.inflated = new float[dim];
+        }
+
+        public override void AddValue(int docID, short[] vectorValue)
+        {
+            flatFieldVectorsWriter.AddValue(docID, vectorValue);
+            Inflate(vectorValue);
+            Accumulate(inflated);
+        }
+
+        public override float[] FloatVectorValue(int ord)
+        {
+            Inflate(flatFieldVectorsWriter.GetVectors()[ord]);
+            if (fieldInfo.GetVectorSimilarityFunction() == COSINE)
+            {
+                ScaleToUnitLength(inflated, inflated, ord);
+            }
+
+            return inflated;
+        }
+
+        /// <summary>
+        /// Inflates an fp16 vector into {@link #inflated}.
+        /// </summary>
+        private void Inflate(short[] vectorValue)
+        {
+            for (int i = 0; i < vectorValue.Length; i++)
+            {
+                inflated[i] = FloatUtils.Float16ToFloat(vectorValue[i]);
+            }
+        }
+
+        public override long QuantizationOverheadBytesUsed()
+        {
+            return base.QuantizationOverheadBytesUsed() + RamUsageEstimator.SizeOf(inflated);
         }
     }
 
@@ -678,6 +828,11 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
             throw new NotSupportedException();
         }
 
+        public override VectorScorer Scorer(short[] target)
+        {
+            throw new NotSupportedException();
+        }
+
         public override QuantizedByteVectorValues Copy()
         {
             return new QuantizedFloatVectorValues(values.Copy(), quantizer, encoding, centroid);
@@ -713,6 +868,58 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         public override int OrdToDoc(int ord)
         {
             return values.OrdToDoc(ord);
+        }
+    }
+
+    /// <summary>
+    /// Exposes a {@link Float16VectorValues} as {@link FloatVectorValues}, inflating fp16 to fp32 on
+    /// read, so the merge path can reuse the fp32 quantization classes.
+    /// </summary>
+    internal sealed class Float16AsFloatVectorValues : FloatVectorValues
+    {
+        private readonly Float16VectorValues values;
+        private readonly float[] floatVector;
+
+        internal Float16AsFloatVectorValues(Float16VectorValues values)
+        {
+            this.values = values;
+            this.floatVector = new float[values.Dimension()];
+        }
+
+        public override int Dimension()
+        {
+            return values.Dimension();
+        }
+
+        public override int Size()
+        {
+            return values.Size();
+        }
+
+        public override int OrdToDoc(int ord)
+        {
+            return values.OrdToDoc(ord);
+        }
+
+        public override float[] VectorValue(int ord)
+        {
+            short[] v = values.VectorValue(ord);
+            for (int i = 0; i < v.Length; i++)
+            {
+                floatVector[i] = FloatUtils.Float16ToFloat(v[i]);
+            }
+
+            return floatVector;
+        }
+
+        public override DocIndexIterator GetEnumerator()
+        {
+            return values.GetEnumerator();
+        }
+
+        public override Float16AsFloatVectorValues Copy()
+        {
+            return new Float16AsFloatVectorValues(values.Copy());
         }
     }
 

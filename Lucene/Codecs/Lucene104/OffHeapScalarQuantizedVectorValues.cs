@@ -242,6 +242,34 @@ public abstract class OffHeapScalarQuantizedVectorValues : QuantizedByteVectorVa
             }
         }
 
+        public override VectorScorer Scorer(short[] target)
+        {
+            if (!(isQuerySide == false))
+                throw new InvalidOperationException("isQuerySide==false");
+            OffHeapScalarQuantizedVectorValues.DenseOffHeapVectorValues copy = Copy();
+            DocIndexIterator iterator = copy.GetEnumerator();
+            RandomVectorScorer scorer = vectorsScorer.GetRandomVectorScorer(similarityFunction, copy, target);
+            return new AnonymousVectorScorer2(scorer, iterator);
+        }
+
+        private sealed class AnonymousVectorScorer2(RandomVectorScorer scorer, DocIndexIterator iterator) : VectorScorer
+        {
+            public float Score()
+            {
+                return scorer.Score(iterator.Index());
+            }
+
+            public DocIdSetIterator GetEnumerator()
+            {
+                return iterator;
+            }
+
+            public VectorScorer.BulkClass Bulk(DocIdSetIterator matchingDocs)
+            {
+                return VectorScorer.BulkClass.FromRandomScorerDense(scorer, iterator, matchingDocs);
+            }
+        }
+
         public override DocIndexIterator GetEnumerator()
         {
             return CreateDenseIterator();
@@ -352,6 +380,34 @@ public abstract class OffHeapScalarQuantizedVectorValues : QuantizedByteVectorVa
             }
         }
 
+        public override VectorScorer Scorer(short[] target)
+        {
+            if (!(isQuerySide == false))
+                throw new InvalidOperationException("isQuerySide==false");
+            SparseOffHeapVectorValues copy = Copy();
+            DocIndexIterator iterator = copy.GetEnumerator();
+            RandomVectorScorer scorer = vectorsScorer.GetRandomVectorScorer(similarityFunction, copy, target);
+            return new AnonymousVectorScorer3(scorer, iterator);
+        }
+
+        private sealed class AnonymousVectorScorer3(RandomVectorScorer scorer, DocIndexIterator iterator) : VectorScorer
+        {
+            public float Score()
+            {
+                return scorer.Score(iterator.Index());
+            }
+
+            public DocIdSetIterator GetEnumerator()
+            {
+                return iterator;
+            }
+
+            public VectorScorer.BulkClass Bulk(DocIdSetIterator matchingDocs)
+            {
+                return VectorScorer.BulkClass.FromRandomScorerSparse(scorer, iterator, matchingDocs);
+            }
+        }
+
     }
 
     private class EmptyOffHeapVectorValues : OffHeapScalarQuantizedVectorValues
@@ -378,6 +434,11 @@ public abstract class OffHeapScalarQuantizedVectorValues : QuantizedByteVectorVa
         }
 
         public override VectorScorer Scorer(float[] target)
+        {
+            return null;
+        }
+
+        public override VectorScorer Scorer(short[] target)
         {
             return null;
         }

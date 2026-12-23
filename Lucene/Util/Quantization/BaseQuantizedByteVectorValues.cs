@@ -36,6 +36,16 @@ public abstract class BaseQuantizedByteVectorValues : ByteVectorValues, HasIndex
         throw new NotSupportedException();
     }
 
+    /// <summary>
+    /// Return a {@link VectorScorer} for the given fp16 query vector.
+    /// </summary>
+    /// <param name = "query">the query vector</param>
+    /// <returns>a {@link VectorScorer} instance or null</returns>
+    public virtual VectorScorer Scorer(short[] query)
+    {
+        throw new NotSupportedException();
+    }
+
     public virtual IndexInput GetSlice()
     {
         return null;

@@ -1,3 +1,4 @@
+using static Lucene.Util.Quantization.QuantizedByteVectorValues.ScalarEncoding;
 using static Lucene.Codecs.Lucene104.Lucene104ScalarQuantizedVectorsFormat;
 using static Lucene.Search.DocIdSetIterator;
 using Lucene.Codecs;
@@ -9,6 +10,8 @@ using Lucene.Store;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 using Lucene.Util.Quantization;
+using Lucene.Tests.Store;
+using Lucene.Util;
 using static Lucene.Util.Quantization.QuantizedByteVectorValues;
 using J2N;
 using J2N.IO;
@@ -79,6 +82,43 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
                     int k = Random().NextInt(5, 50);
                     float[] queryVector = RandomVector(dims);
                     Query q = new KnnFloatVectorQuery(fieldName, queryVector, k);
+                    TopDocs collectedDocs = searcher.Search(q, k);
+                    AssertEquals(k, collectedDocs.totalHits.value);
+                    AssertEquals(TotalHits.Relation.EQUAL_TO, collectedDocs.totalHits.relation);
+                }
+            }
+        }
+    }
+
+    public virtual void TestFloat16Search()
+    {
+        string fieldName = "field";
+        int numVectors = Random().NextInt(99, 500);
+        int dims = 2 * Random().NextInt(2, 33);
+        VectorSimilarityFunction similarityFunction = RandomSimilarity();
+        KnnFloat16VectorField knnField = new KnnFloat16VectorField(fieldName, RandomNormalizedFloat16Vector(dims), similarityFunction);
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        using (Lucene.Store.Directory dir = NewDirectory())
+        {
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+            {
+                for (int i = 0; i < numVectors; i++)
+                {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    knnField.SetVectorValue(RandomNormalizedFloat16Vector(dims));
+                    doc.Add(knnField);
+                    w.AddDocument(doc);
+                }
+
+                w.Commit();
+
+                using (IndexReader reader = DirectoryReader.Open(w))
+                {
+                    IndexSearcher searcher = new IndexSearcher(reader);
+                    int k = Random().NextInt(5, 50);
+                    short[] queryVector = RandomNormalizedFloat16Vector(dims);
+                    // Routes scoring through Lucene104ScalarQuantizedVectorScorer's short[] (fp16) branch.
+                    Query q = new KnnFloat16VectorQuery(fieldName, queryVector, k);
                     TopDocs collectedDocs = searcher.Search(q, k);
                     AssertEquals(k, collectedDocs.totalHits.value);
                     AssertEquals(TotalHits.Relation.EQUAL_TO, collectedDocs.totalHits.relation);
@@ -189,6 +229,254 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
                 }
             }
         }
+    }
+
+    /// <summary>
+    /// fp16 counterpart of {@link #testQuantizedVectorsWriteAndRead()}: indexes float16 vectors and
+    /// verifies the persisted quantized bytes and corrective terms match a reference re-quantization.
+    /// The reference mirrors the writer's fp16 path exactly, inflating fp16 to fp32 and normalizing
+    /// for COSINE before quantizing, so the comparison is byte-exact rather than MAE-based.
+    /// </summary>
+    public virtual void TestFloat16QuantizedVectorsWriteAndRead()
+    {
+        string fieldName = "field";
+        int numVectors = Random().NextInt(99, 500);
+        int dims = 2 * Random().NextInt(2, 33);
+
+        VectorSimilarityFunction similarityFunction = RandomSimilarity();
+        KnnFloat16VectorField knnField = new KnnFloat16VectorField(fieldName, RandomNormalizedFloat16Vector(dims), similarityFunction);
+        using (Lucene.Store.Directory dir = NewDirectory())
+        {
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+            {
+                for (int i = 0; i < numVectors; i++)
+                {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    knnField.SetVectorValue(RandomNormalizedFloat16Vector(dims));
+                    doc.Add(knnField);
+                    w.AddDocument(doc);
+                    if (i % 101 == 0)
+                    {
+                        w.Commit();
+                    }
+                }
+
+                w.Commit();
+                w.ForceMerge(1);
+
+                using (IndexReader reader = DirectoryReader.Open(w))
+                {
+                    LeafReader r = GetOnlyLeafReader(reader);
+                    Float16VectorValues vectorValues = r.GetFloat16VectorValues(fieldName);
+                    AssertEquals(vectorValues.Size(), numVectors);
+                    QuantizedByteVectorValues qvectorValues = ((Lucene104ScalarQuantizedVectorsReader.ScalarQuantizedFloat16VectorValues)vectorValues).GetQuantizedVectorValues();
+                    float[] centroid = qvectorValues.GetCentroid();
+                    AssertEquals(centroid.Length, dims);
+
+                    OptimizedScalarQuantizer quantizer = new OptimizedScalarQuantizer(similarityFunction);
+                    byte[] scratch = new byte[encoding.GetDiscreteDimensions(dims)];
+                    byte[] expectedVector = new byte[encoding.GetDocPackedLength(scratch.Length)];
+                    float[] inflated = new float[dims];
+
+                    KnnVectorValues.DocIndexIterator docIndexIterator = vectorValues.GetEnumerator();
+                    while (docIndexIterator.NextDoc() != NO_MORE_DOCS)
+                    {
+                        // Reproduce the writer's fp16 reference: inflate to fp32, normalize for COSINE.
+                        short[] raw = vectorValues.VectorValue(docIndexIterator.Index());
+                        for (int i = 0; i < dims; i++)
+                        {
+                            inflated[i] = FloatUtils.Float16ToFloat(raw[i]);
+                        }
+
+                        if (similarityFunction == VectorSimilarityFunction.COSINE)
+                        {
+                            VectorUtil.L2normalize(inflated);
+                        }
+
+                        OptimizedScalarQuantizer.QuantizationResult corrections = quantizer.ScalarQuantize(inflated, scratch, encoding.GetBits(), centroid);
+                        switch (encoding)
+                        {
+                            case UNSIGNED_BYTE:
+                            case SEVEN_BIT:
+                                Array.Copy(scratch, 0, expectedVector, 0, dims);
+                                break;
+                            case PACKED_NIBBLE:
+                                OffHeapScalarQuantizedVectorValues.PackNibbles(scratch, expectedVector);
+                                break;
+                            case SINGLE_BIT_QUERY_NIBBLE:
+                                OptimizedScalarQuantizer.PackAsBinary(scratch, expectedVector);
+                                break;
+                            case DIBIT_QUERY_NIBBLE:
+                                OptimizedScalarQuantizer.TransposeDibit(scratch, expectedVector);
+                                break;
+                        }
+
+                        AssertArrayEquals(expectedVector, qvectorValues.VectorValue(docIndexIterator.Index()));
+                        var actualCorrections = qvectorValues.GetCorrectiveTerms(docIndexIterator.Index());
+                        AssertEquals(corrections.lowerInterval, actualCorrections.lowerInterval, 0.00001F);
+                        AssertEquals(corrections.upperInterval, actualCorrections.upperInterval, 0.00001F);
+                        AssertEquals(corrections.additionalCorrection, actualCorrections.additionalCorrection, 0.00001F);
+                        AssertEquals(corrections.quantizedComponentSum, actualCorrections.quantizedComponentSum);
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Reads float16 vectors back from an index whose raw {@code .vec} data has been dropped, so
+    /// values are reconstructed through {@link OffHeapScalarQuantizedFloat16VectorValues}, and asserts
+    /// they stay within the quantization error bound.
+    /// </summary>
+    public virtual void TestReadQuantizedFloat16VectorWithEmptyRawVectors()
+    {
+        string vectorFieldName = "vec1";
+        int numVectors = 1 + Random().NextInt(50);
+        int dim = 2 * Random().NextInt(1, 33);
+        // Quantization error bound, plus a small slack for the extra fp16 rounding applied on top of
+        // quantization (both the stored input and the dequantized output are fp16-rounded).
+        float eps = (1F / (float)(1 << GetQuantizationBits())) + 1e-3F;
+        VectorSimilarityFunction similarityFunction = RandomSimilarity();
+
+        // Build fp16 (short-bit) source vectors; keep them to form the MAE reference on read-back.
+        IList<short[]> vectors = new List<short[]>(numVectors);
+        for (int i = 0; i < numVectors; i++)
+        {
+            vectors.Add(RandomNormalizedFloat16Vector(dim));
+        }
+
+        using (BaseDirectoryWrapper dir = NewDirectory())
+        {
+            dir.SetCheckIndexOnClose(false); // raw .vec is deliberately emptied below
+
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig().SetMaxBufferedDocs(numVectors + 1).SetRAMBufferSizeMB(Lucene.Index.IndexWriterConfig.DISABLE_AUTO_FLUSH).SetMergePolicy(NoMergePolicy.INSTANCE).SetUseCompoundFile(false).SetCodec(GetCodecForFloatVectorFallbackTest())))
+            {
+                for (int i = 0; i < numVectors; i++)
+                {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    doc.Add(new KnnFloat16VectorField(vectorFieldName, vectors[i], similarityFunction));
+                    w.AddDocument(doc);
+                }
+            }
+
+            // Drop the raw float16 vectors, leaving only the quantized data.
+            SimulateEmptyRawVectors(dir);
+
+            using (IndexReader reader = DirectoryReader.Open(dir))
+            {
+                LeafReader r = GetOnlyLeafReader(reader);
+                if (r is CodecReader codecReader)
+                {
+                    KnnVectorsReader knnVectorsReader = codecReader.GetVectorReader();
+                    knnVectorsReader = knnVectorsReader.UnwrapReaderForField(vectorFieldName);
+                    // With raw vectors dropped this routes through OffHeapScalarQuantizedFloat16VectorValues.
+                    Float16VectorValues float16VectorValues = knnVectorsReader.GetFloat16VectorValues(vectorFieldName);
+                    if (float16VectorValues.Size() > 0)
+                    {
+                        KnnVectorValues.DocIndexIterator iter = float16VectorValues.GetEnumerator();
+                        for (int docId = iter.NextDoc(); docId != NO_MORE_DOCS; docId = iter.NextDoc())
+                        {
+                            short[] dequantizedVector = float16VectorValues.VectorValue(iter.Index());
+                            short[] originalVector = vectors[docId];
+                            float mae = 0;
+                            for (int i = 0; i < dim; i++)
+                            {
+                                mae += Math.Abs(FloatUtils.Float16ToFloat(dequantizedVector[i]) - FloatUtils.Float16ToFloat(originalVector[i]));
+                            }
+
+                            mae /= dim;
+                            AssertTrue("bits: " + GetQuantizationBits() + " mae: " + JavaText.Format(mae) + " > eps: " + JavaText.Format(eps), mae <= eps);
+                        }
+                    }
+                    else
+                    {
+                        Fail("float16VectorValues size should be non zero");
+                    }
+                }
+                else
+                {
+                    Fail("reader is not CodecReader");
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Tests that dropping the raw float16 vectors does not change scoring. {@link
+    /// Float16VectorValues#scorer(short[])} is documented to score against the quantized vectors when
+    /// the underlying format quantizes, so a quantized index must produce identical scores before and
+    /// after its raw vector file is emptied.
+    /// </summary>
+    public virtual void TestFloat16ScoresUnchangedWithEmptyRawVectors()
+    {
+        string vectorFieldName = "vec1";
+        int numVectors = 1 + Random().NextInt(50);
+        int dim = 2 * Random().NextInt(1, 33);
+        VectorSimilarityFunction similarityFunction = RandomSimilarity();
+        short[] query = RandomNormalizedFloat16Vector(dim);
+
+        using (BaseDirectoryWrapper dir = NewDirectory())
+        {
+            dir.SetCheckIndexOnClose(false); // raw .vec is deliberately emptied below
+
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig().SetMaxBufferedDocs(numVectors + 1).SetRAMBufferSizeMB(Lucene.Index.IndexWriterConfig.DISABLE_AUTO_FLUSH).SetMergePolicy(NoMergePolicy.INSTANCE).SetUseCompoundFile(false).SetCodec(GetCodecForFloatVectorFallbackTest())))
+            {
+                for (int i = 0; i < numVectors; i++)
+                {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    doc.Add(new KnnFloat16VectorField(vectorFieldName, RandomNormalizedFloat16Vector(dim), similarityFunction));
+                    w.AddDocument(doc);
+                }
+            }
+
+            // Scores while the raw float16 vectors are still present.
+            Dictionary<int, float> expectedScores = ScoreAllFloat16Docs(dir, vectorFieldName, query);
+            AssertEquals("expected every document to be scored", numVectors, expectedScores.Count);
+
+            SimulateEmptyRawVectors(dir);
+
+            // Both reads are expected to score against the same quantized vectors, so the scores must
+            // match exactly rather than merely within a quantization-error tolerance.
+            Dictionary<int, float> actualScores = ScoreAllFloat16Docs(dir, vectorFieldName, query);
+            AssertEquals(expectedScores.KeySet(), actualScores.KeySet());
+            foreach (KeyValuePair<int, float> entry in expectedScores.EntrySet())
+            {
+                AssertEquals("score changed for doc " + entry.Key + " after dropping raw vectors", entry.Value, actualScores[entry.Key], 0F);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Scores every document holding a float16 vector for {@code field} against {@code query}, keyed
+    /// by doc id. Keying by doc id rather than ordinal keeps the comparison meaningful even when a
+    /// different {@link Float16VectorValues} implementation backs the iterator.
+    /// </summary>
+    private Dictionary<int, float> ScoreAllFloat16Docs(Lucene.Store.Directory dir, string field, short[] query)
+    {
+        Dictionary<int, float> scores = new Dictionary<int, float>();
+        using (IndexReader reader = DirectoryReader.Open(dir))
+        {
+            LeafReader leafReader = GetOnlyLeafReader(reader);
+            if (leafReader is CodecReader codecReader)
+            {
+                KnnVectorsReader knnVectorsReader = codecReader.GetVectorReader().UnwrapReaderForField(field);
+                Float16VectorValues float16VectorValues = knnVectorsReader.GetFloat16VectorValues(field);
+                AssertNotNull(float16VectorValues);
+                VectorScorer scorer = float16VectorValues.Scorer(query);
+                AssertNotNull(scorer);
+                DocIdSetIterator iterator = scorer.GetEnumerator();
+                for (int doc = iterator.NextDoc(); doc != NO_MORE_DOCS; doc = iterator.NextDoc())
+                {
+                    scores.Put(doc, scorer.Score());
+                }
+            }
+            else
+            {
+                Fail("reader is not CodecReader");
+            }
+        }
+
+        return scores;
     }
 
     protected override bool SupportsFloatVectorFallback()

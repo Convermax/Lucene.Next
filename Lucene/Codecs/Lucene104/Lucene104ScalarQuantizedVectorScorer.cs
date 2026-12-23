@@ -52,41 +52,73 @@ public class Lucene104ScalarQuantizedVectorScorer : FlatVectorsScorer
         if (vectorValues is QuantizedByteVectorValues qv)
         {
             FlatVectorsScorer.CheckDimensions(target.Length, qv.Dimension());
-            OptimizedScalarQuantizer quantizer = qv.GetQuantizer();
-            ScalarEncoding scalarEncoding = qv.GetScalarEncoding();
-            byte[] scratch = new byte[scalarEncoding.GetDiscreteDimensions(qv.Dimension())];
-            byte[] targetQuantized;
-            if (scalarEncoding.IsAsymmetric() == false)
-            {
-                targetQuantized = scratch;
-            }
-            else
-            {
-                // This is asymmetric quantization, we will pack the vector
-                targetQuantized = new byte[scalarEncoding.GetQueryPackedLength(scratch.Length)];
-            }
-
             // We make a copy as the quantization process mutates the input
-            float[] copy = ArrayUtil.CopyOfSubArray(target, 0, target.Length);
-            if (similarityFunction == COSINE)
-            {
-                VectorUtil.L2normalize(copy);
-            }
-
-            target = copy;
-            var targetCorrectiveTerms = quantizer.ScalarQuantize(target, scratch, scalarEncoding.GetQueryBits(), qv.GetCentroid());
-            // for asymmetric encodings with 4-bit query, we need to transpose the nibbles for fast
-            // scoring comparisons
-            if (scalarEncoding == ScalarEncoding.SINGLE_BIT_QUERY_NIBBLE || scalarEncoding == ScalarEncoding.DIBIT_QUERY_NIBBLE)
-            {
-                OptimizedScalarQuantizer.TransposeHalfByte(scratch, targetQuantized);
-            }
-
-            return new AnonymousAbstractRandomVectorScorer(qv, targetQuantized, targetCorrectiveTerms, similarityFunction);
+            return GetRandomQuantizedVectorScorer(similarityFunction, qv, ArrayUtil.CopyArray(target));
         }
 
         // It is possible to get to this branch during initial indexing and flush
         return nonQuantizedDelegate.GetRandomVectorScorer(similarityFunction, vectorValues, target);
+    }
+
+    public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, byte[] target)
+    {
+        FlatVectorsScorer.CheckDimensions(target.Length, vectorValues.Dimension());
+        return nonQuantizedDelegate.GetRandomVectorScorer(similarityFunction, vectorValues, target);
+    }
+
+    public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, short[] target)
+    {
+        if (vectorValues is QuantizedByteVectorValues qv)
+        {
+            FlatVectorsScorer.CheckDimensions(target.Length, qv.Dimension());
+            // Quantization operates on fp32, so inflate the fp16 query first
+            // TODO: quantize fp16 directly, see https://github.com/apache/lucene/issues/16533
+            float[] inflated = new float[target.Length];
+            for (int i = 0; i < target.Length; i++)
+            {
+                inflated[i] = FloatUtils.Float16ToFloat(target[i]);
+            }
+
+            return GetRandomQuantizedVectorScorer(similarityFunction, qv, inflated);
+        }
+        // It is possible to get to this branch during initial indexing and flush
+        return nonQuantizedDelegate.GetRandomVectorScorer(similarityFunction, vectorValues, target);
+    }
+
+    /// <summary>
+    /// Quantizes {@code query} against the centroid of {@code qv} and returns a scorer over the
+    /// quantized vectors. {@code query} is modified in place.
+    /// </summary>
+    private RandomVectorScorer GetRandomQuantizedVectorScorer(VectorSimilarityFunction similarityFunction, QuantizedByteVectorValues qv, float[] query)
+    {
+        OptimizedScalarQuantizer quantizer = qv.GetQuantizer();
+        ScalarEncoding scalarEncoding = qv.GetScalarEncoding();
+        byte[] scratch = new byte[scalarEncoding.GetDiscreteDimensions(qv.Dimension())];
+        byte[] targetQuantized;
+        if (scalarEncoding.IsAsymmetric() == false)
+        {
+            targetQuantized = scratch;
+        }
+        else
+        {
+            // This is asymmetric quantization, we will pack the vector
+            targetQuantized = new byte[scalarEncoding.GetQueryPackedLength(scratch.Length)];
+        }
+
+        if (similarityFunction == COSINE)
+        {
+            VectorUtil.L2normalize(query);
+        }
+
+        var targetCorrectiveTerms = quantizer.ScalarQuantize(query, scratch, scalarEncoding.GetQueryBits(), qv.GetCentroid());
+        // for asymmetric encodings with 4-bit query, we need to transpose the nibbles for fast
+        // scoring comparisons
+        if (scalarEncoding == ScalarEncoding.SINGLE_BIT_QUERY_NIBBLE || scalarEncoding == ScalarEncoding.DIBIT_QUERY_NIBBLE)
+        {
+            OptimizedScalarQuantizer.TransposeHalfByte(scratch, targetQuantized);
+        }
+
+        return new AnonymousAbstractRandomVectorScorer(qv, targetQuantized, targetCorrectiveTerms, similarityFunction);
     }
 
     private sealed class AnonymousAbstractRandomVectorScorer : RandomVectorScorer.AbstractRandomVectorScorer
@@ -107,17 +139,6 @@ public class Lucene104ScalarQuantizedVectorScorer : FlatVectorsScorer
             this.targetCorrectiveTerms = targetCorrectiveTerms;
             this.similarityFunction = similarityFunction;
         }
-    }
-
-    public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, byte[] target)
-    {
-        FlatVectorsScorer.CheckDimensions(target.Length, vectorValues.Dimension());
-        return nonQuantizedDelegate.GetRandomVectorScorer(similarityFunction, vectorValues, target);
-    }
-
-    public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, short[] target)
-    {
-        return nonQuantizedDelegate.GetRandomVectorScorer(similarityFunction, vectorValues, target);
     }
 
     public virtual RandomVectorScorerSupplier GetRandomVectorScorerSupplier(VectorSimilarityFunction similarityFunction, QuantizedByteVectorValues scoringVectors, QuantizedByteVectorValues targetVectors)

@@ -126,7 +126,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
             return null;
         }
 
-        return vectorScorer.GetRandomVectorScorer(fi.similarityFunction, OffHeapScalarQuantizedVectorValues.Load(fi.ordToDocDISIReaderConfiguration, fi.dimension, fi.size, new OptimizedScalarQuantizer(fi.similarityFunction), fi.scalarEncoding, fi.similarityFunction, vectorScorer, fi.centroid, fi.centroidDP, fi.vectorDataOffset, fi.vectorDataLength, quantizedVectorData), target);
+        return vectorScorer.GetRandomVectorScorer(fi.similarityFunction, LoadQuantizedVectorValues(fi), target);
     }
 
     public override RandomVectorScorer GetRandomVectorScorer(string field, byte[] target)
@@ -136,7 +136,13 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
 
     public override RandomVectorScorer GetRandomVectorScorer(string field, short[] target)
     {
-        return rawVectorsReader.GetRandomVectorScorer(field, target);
+        FieldEntry fi = fields.GetValueOrDefault(field);
+        if (fi == null)
+        {
+            return null;
+        }
+
+        return vectorScorer.GetRandomVectorScorer(fi.similarityFunction, LoadQuantizedVectorValues(fi), target);
     }
 
     public override void CheckIntegrity(MergePolicy.OneMerge merge)
@@ -160,7 +166,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
 
         FloatVectorValues rawFloatVectorValues = rawVectorsReader.GetFloatVectorValues(field);
 
-        OffHeapScalarQuantizedVectorValues sqvv = OffHeapScalarQuantizedVectorValues.Load(fi.ordToDocDISIReaderConfiguration, fi.dimension, fi.size, new OptimizedScalarQuantizer(fi.similarityFunction), fi.scalarEncoding, fi.similarityFunction, vectorScorer, fi.centroid, fi.centroidDP, fi.vectorDataOffset, fi.vectorDataLength, quantizedVectorData);
+        OffHeapScalarQuantizedVectorValues sqvv = LoadQuantizedVectorValues(fi);
 
         if (rawFloatVectorValues.Size() == 0)
         {
@@ -183,7 +189,31 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
 
     public override Float16VectorValues GetFloat16VectorValues(string field)
     {
-        return rawVectorsReader.GetFloat16VectorValues(field);
+        FieldEntry fi = fields.GetValueOrDefault(field);
+        if (fi == null)
+        {
+            return null;
+        }
+
+        if (fi.vectorEncoding != VectorEncoding.FLOAT16)
+        {
+            throw new ArgumentException("field=\"" + field + "\" is encoded as: " + fi.vectorEncoding + " expected: " + VectorEncoding.FLOAT16);
+        }
+
+        Float16VectorValues rawFloat16VectorValues = rawVectorsReader.GetFloat16VectorValues(field);
+
+        OffHeapScalarQuantizedVectorValues sqvv = LoadQuantizedVectorValues(fi);
+
+        if (rawFloat16VectorValues.Size() == 0)
+        {
+            // The raw float16 vectors were dropped, so reads reconstruct values by dequantizing. Pair
+            // that view with sqvv so scorer() scores in quantized space while vectorValue() and
+            // rescorer() dequantize.
+            Float16VectorValues dequantizedRawVectorValues = OffHeapScalarQuantizedFloat16VectorValues.Load(fi.ordToDocDISIReaderConfiguration, fi.dimension, fi.size, fi.scalarEncoding, fi.similarityFunction, vectorScorer, fi.centroid, fi.vectorDataOffset, fi.vectorDataLength, quantizedVectorData);
+            return new ScalarQuantizedFloat16VectorValues(dequantizedRawVectorValues, sqvv);
+        }
+
+        return new ScalarQuantizedFloat16VectorValues(rawFloat16VectorValues, sqvv);
     }
 
     public override void Search(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
@@ -195,12 +225,25 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
     {
         if (knnCollector.K() == 0)
             return;
-        RandomVectorScorer scorer = GetRandomVectorScorer(field, target);
+        ExhaustiveBulkScore(GetRandomVectorScorer(field, target), knnCollector, acceptDocs);
+    }
+
+    public override void Search(string field, short[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+    {
+        if (knnCollector.K() == 0)
+            return;
+        ExhaustiveBulkScore(GetRandomVectorScorer(field, target), knnCollector, acceptDocs);
+    }
+
+    /// <summary>
+    /// Scores every accepted vector with the given scorer, collecting into {@code knnCollector}.
+    /// Scoring happens in batches of {@link #EXHAUSTIVE_BULK_SCORE_ORDS} ordinals.
+    /// </summary>
+    private static void ExhaustiveBulkScore(RandomVectorScorer scorer, KnnCollector knnCollector, AcceptDocs acceptDocs)
+    {
         if (scorer == null)
             return;
         Bits acceptedOrds = scorer.GetAcceptOrds(acceptDocs.Bits());
-        // if k is larger than the number of vectors we expect to visit in an HNSW search,
-        // we can just iterate over all vectors and collect them.
         int[] ords = new int[EXHAUSTIVE_BULK_SCORE_ORDS];
         float[] scores = new float[EXHAUSTIVE_BULK_SCORE_ORDS];
         int numOrds = 0;
@@ -244,11 +287,6 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
         }
     }
 
-    public override void Search(string field, short[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
-    {
-        rawVectorsReader.Search(field, target, knnCollector, acceptDocs);
-    }
-
     public override void Dispose()
     {
         IOUtils.Dispose(quantizedVectorData, rawVectorsReader);
@@ -269,10 +307,8 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
         var fieldEntry = fields.GetValueOrDefault(fieldInfo.name);
         if (fieldEntry == null)
         {
-            // Only FLOAT32 fields are scalar-quantized by this format; BYTE and FLOAT16 fields are
-            // stored raw by the delegate and therefore have no quantized field entry here.
-            if (!(fieldInfo.GetVectorEncoding() == VectorEncoding.BYTE || fieldInfo.GetVectorEncoding() == VectorEncoding.FLOAT16))
-                throw new InvalidOperationException("fieldInfo.GetVectorEncoding()==VectorEncoding.BYTE||fieldInfo.GetVectorEncoding()==VectorEncoding.FLOAT16");
+            if (!(fieldInfo.GetVectorEncoding() == VectorEncoding.BYTE))
+                throw new InvalidOperationException("fieldInfo.GetVectorEncoding()==VectorEncoding.BYTE");
             return raw;
         }
 
@@ -333,10 +369,16 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
             return null;
         }
 
-        if (fi.vectorEncoding != VectorEncoding.FLOAT32)
+        if (fi.vectorEncoding.IsFloatingPoint() == false)
         {
-            throw new ArgumentException("field=\"" + field + "\" is encoded as: " + fi.vectorEncoding + " expected: " + VectorEncoding.FLOAT32);
+            throw new ArgumentException("field=\"" + field + "\" is encoded as: " + fi.vectorEncoding + " expected: " + VectorEncoding.FLOAT32 + " or " + VectorEncoding.FLOAT16);
         }
+
+        return LoadQuantizedVectorValues(fi);
+    }
+
+    private OffHeapScalarQuantizedVectorValues LoadQuantizedVectorValues(FieldEntry fi)
+    {
 
         return OffHeapScalarQuantizedVectorValues.Load(fi.ordToDocDISIReaderConfiguration, fi.dimension, fi.size, new OptimizedScalarQuantizer(fi.similarityFunction), fi.scalarEncoding, fi.similarityFunction, vectorScorer, fi.centroid, fi.centroidDP, fi.vectorDataOffset, fi.vectorDataLength, quantizedVectorData);
     }
@@ -517,6 +559,71 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
         }
 
         public override VectorScorer Rescorer(float[] target)
+        {
+            return rawVectorValues.Rescorer(target);
+        }
+
+        internal QuantizedByteVectorValues GetQuantizedVectorValues()
+        {
+            return quantizedVectorValues;
+        }
+    }
+
+    /// <summary>
+    /// Vector values holding raw and quantized vector values
+    /// </summary>
+    protected internal sealed class ScalarQuantizedFloat16VectorValues : Float16VectorValues
+    {
+        private readonly Float16VectorValues rawVectorValues;
+        private readonly QuantizedByteVectorValues quantizedVectorValues;
+
+        internal ScalarQuantizedFloat16VectorValues(Float16VectorValues rawVectorValues, QuantizedByteVectorValues quantizedVectorValues)
+        {
+            this.rawVectorValues = rawVectorValues;
+            this.quantizedVectorValues = quantizedVectorValues;
+        }
+
+        public override int Dimension()
+        {
+            return rawVectorValues.Dimension();
+        }
+
+        public override int Size()
+        {
+            return rawVectorValues.Size();
+        }
+
+        public override short[] VectorValue(int ord)
+        {
+            return rawVectorValues.VectorValue(ord);
+        }
+
+        public override ScalarQuantizedFloat16VectorValues Copy()
+        {
+            return new ScalarQuantizedFloat16VectorValues(rawVectorValues.Copy(), quantizedVectorValues.Copy());
+        }
+
+        public override Bits GetAcceptOrds(Bits acceptDocs)
+        {
+            return rawVectorValues.GetAcceptOrds(acceptDocs);
+        }
+
+        public override int OrdToDoc(int ord)
+        {
+            return rawVectorValues.OrdToDoc(ord);
+        }
+
+        public override DocIndexIterator GetEnumerator()
+        {
+            return rawVectorValues.GetEnumerator();
+        }
+
+        public override VectorScorer Scorer(short[] query)
+        {
+            return quantizedVectorValues.Scorer(query);
+        }
+
+        public override VectorScorer Rescorer(short[] target)
         {
             return rawVectorValues.Rescorer(target);
         }

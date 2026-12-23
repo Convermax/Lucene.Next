@@ -85,6 +85,49 @@ public class TestOptimizedScalarQuantizer : LuceneTestCase
         }
     }
 
+    public virtual void TestDeQuantizeFloat16MatchesFloat()
+    {
+        int dims = 16;
+        int numVectors = 32;
+        float[][] vectors = new float[numVectors][];
+        float[] centroid = new float[dims];
+        for (int i = 0; i < numVectors; ++i)
+        {
+            vectors[i] = new float[dims];
+            for (int j = 0; j < dims; ++j)
+            {
+                vectors[i][j] = RandomFloat();
+                centroid[j] += vectors[i][j];
+            }
+        }
+
+        for (int j = 0; j < dims; ++j)
+        {
+            centroid[j] /= numVectors;
+        }
+
+        OptimizedScalarQuantizer osq = new OptimizedScalarQuantizer(VectorSimilarityFunction.DOT_PRODUCT);
+        float[] scratch = new float[dims];
+        foreach (byte bit in ALL_BITS)
+        {
+            byte[] destination = new byte[dims];
+            for (int i = 0; i < numVectors; ++i)
+            {
+                Array.Copy(vectors[i], 0, scratch, 0, dims);
+                OptimizedScalarQuantizer.QuantizationResult result = osq.ScalarQuantize(scratch, destination, bit, centroid);
+                float[] floatDeq = new float[dims];
+                DeQuantize(destination, floatDeq, bit, result.lowerInterval, result.upperInterval, centroid);
+                short[] shortDeq = new short[dims];
+                DeQuantize(destination, shortDeq, bit, result.lowerInterval, result.upperInterval, centroid);
+                // The short (fp16) overload must equal the float overload rounded to fp16, component-wise.
+                for (int k = 0; k < dims; ++k)
+                {
+                    AssertEquals(FloatUtils.FloatToFloat16(floatDeq[k]), shortDeq[k]);
+                }
+            }
+        }
+    }
+
     public virtual void TestAbusiveEdgeCases()
     {
         // large zero array

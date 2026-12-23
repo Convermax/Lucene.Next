@@ -61,4 +61,12 @@ public static class VectorEncodingUtils
             VectorEncoding.FLOAT16 => 2,
         };
     }
+
+    /// <summary>
+    /// Returns true if this is a floating-point encoding ({@link #FLOAT32} or {@link #FLOAT16}).
+    /// </summary>
+    public static bool IsFloatingPoint(this VectorEncoding encoding)
+    {
+        return encoding == VectorEncoding.FLOAT32 || encoding == VectorEncoding.FLOAT16;
+    }
 }

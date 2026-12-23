@@ -92,7 +92,7 @@ d85fc27bb36	2026-08-23	core	6	0	ported		Fix stale block size comments in Lucene1
 6c73e1f4e92	2026-08-25	core	0	7	todo		Correct the code not to rely on wall clock 1 second in waiter.join. (#16558)
 80e3736eebd	2026-08-26	core	4	8	todo		Fix empty range collection in RangeBulkScorer (#16547)
 091a987a14d	2026-08-26	core	40	49	ported		Reconnect HNSW nodes on cumulative degree decay during merge-reuse (GITHUB#16552) (#16559)
-50c1e6acb7f	2026-08-26	core	1118	326	todo		Add scalar quantization support for Fp16 vector encoding (#16473)
+50c1e6acb7f	2026-08-26	core	1118	326	ported		Add scalar quantization support for Fp16 vector encoding (#16473)
 0cc09c8e0c1	2026-08-26	core	0	1	todo		Omit SimpleText codec in TestTermOrdValComparatorAdaptiveSkipping (#16557)
 850c45b264c	2026-08-27	core	9	7	todo		Reject binary doc-values update on an index sort field (#16565)
 411013eebd5	2026-08-27	core	19	0	todo		Don't rely on .cost() to provide the number of docs with a value (SimpleText uses a heuristic). (#16566)
