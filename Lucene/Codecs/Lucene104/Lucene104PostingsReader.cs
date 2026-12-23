@@ -1170,9 +1170,18 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
 
             if (Asserts.Enabled && !(buffer.size > 0))
                 throw new InvalidOperationException("buffer.size>0");
-            for (int i = 0; i < buffer.size; ++i)
+            // Java's compiler vectorizes this loop.
+            int size = buffer.size;
+            float[] features = buffer.features;
+            int upToVector = 0;
+            for (; upToVector <= size - Vector<int>.Count; upToVector += Vector<int>.Count)
             {
-                buffer.features[i] = freqBuffer[start + i];
+                Vector.ConvertToSingle(new Vector<int>(freqBuffer, start + upToVector)).CopyTo(features, upToVector);
+            }
+
+            for (int i = upToVector; i < size; ++i)
+            {
+                features[i] = freqBuffer[start + i];
             }
 
             Advance(upTo);

@@ -296,18 +296,27 @@ public class BM25Similarity : Similarity
             private float[] normInverses = new float[0];
             public void Score(int size, float[] freqs, long[] norms, float[] scores)
             {
-                if (normInverses.Length < size)
+                if (this.normInverses.Length < size)
                 {
-                    normInverses = new float[ArrayUtil.Oversize(size, sizeof(float))];
+                    this.normInverses = new float[ArrayUtil.Oversize(size, sizeof(float))];
                 }
 
+                float[] normInverses = this.normInverses;
+                float[] cache = this.pclass.cache;
                 for (int i = 0; i < size; ++i)
                 {
-                    normInverses[i] = this.pclass.cache[((byte)(norms[i])) & 0xFF];
+                    normInverses[i] = cache[((byte)(norms[i])) & 0xFF];
                 }
 
-                // This loop auto-vectorizes.
-                for (int i = 0; i < size; ++i)
+                // Java's compiler vectorizes the loop over doScore.
+                int upTo = 0;
+                Vector<float> weights = new Vector<float>(this.pclass.weight);
+                for (; upTo <= size - Vector<float>.Count; upTo += Vector<float>.Count)
+                {
+                    (weights - weights / (Vector<float>.One + new Vector<float>(freqs, upTo) * new Vector<float>(normInverses, upTo))).CopyTo(scores, upTo);
+                }
+
+                for (int i = upTo; i < size; ++i)
                 {
                     scores[i] = this.pclass.DoScore(freqs[i], normInverses[i]);
                 }

@@ -451,16 +451,32 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
 
     private sealed class AnonymousDenseNormsIterator1 : DenseNormsIterator
     {
+        // HotSpot inlines the read of a single byte, .NET does not: fetch the ones that follow too.
+        private readonly byte[] ahead = new byte[128];
+        private int aheadStart;
+        private int aheadLength;
+
         public override long LongValue()
         {
-            return slice.ReadByte(doc);
+            int i = doc - aheadStart;
+            if ((uint)i >= (uint)aheadLength)
+            {
+                aheadStart = doc;
+                aheadLength = Math.Min(ahead.Length, maxDoc - doc);
+                slice.ReadBytes(doc, ahead, 0, aheadLength);
+                i = 0;
+            }
+
+            return ahead[i];
         }
 
         public override void LongValues(int size, int[] docs, long[] values, long defaultValue)
         {
-            // Delegate to help performance: when the super call inlines, calls to
-            // #advanceExact/#longValue become monomorphic.
-            base.LongValues(size, docs, values, defaultValue);
+            for (int i = 0; i < size; i++)
+            {
+                doc = docs[i];
+                values[i] = LongValue();
+            }
         }
 
         private readonly int maxDoc;
