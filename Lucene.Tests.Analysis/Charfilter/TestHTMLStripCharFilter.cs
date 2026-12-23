@@ -647,7 +647,7 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
         StringBuilder sb = new StringBuilder();
         char[] buffer = new char[1024];
         int len;
-        while ((len = reader.Read(buffer)) != -1)
+        while ((len = reader.Read(buffer)) > 0)
         {
             sb.Append(buffer, 0, len);
         }
@@ -665,7 +665,7 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
         StringBuilder sb = new StringBuilder();
         char[] buffer = new char[1024];
         int len;
-        while ((len = reader.Read(buffer)) != -1)
+        while ((len = reader.Read(buffer)) > 0)
         {
             sb.Append(buffer, 0, len);
         }
@@ -681,7 +681,7 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
         StringBuilder sb = new StringBuilder();
         char[] buffer = new char[1024];
         int len;
-        while ((len = reader.Read(buffer)) != -1)
+        while ((len = reader.Read(buffer)) > 0)
         {
             sb.Append(buffer, 0, len);
         }

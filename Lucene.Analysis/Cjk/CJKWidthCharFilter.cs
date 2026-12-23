@@ -370,6 +370,6 @@ public class CJKWidthCharFilter : BaseCharFilter
             numRead++;
         }
 
-        return numRead == 0 ? -1 : numRead;
+        return numRead;
     }
 }

@@ -470,7 +470,7 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
                         char[] buffer = new char[TestUtil.NextInt(random, 1, 100)];
                         int off = buffer.Length == 1 ? 0 : random.NextInt(buffer.Length - 1);
                         int count = mapFilter.Read(buffer, off, buffer.Length - off);
-                        if (count == -1)
+                        if (count == 0)
                         {
                             break;
                         }

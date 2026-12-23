@@ -184,6 +184,6 @@ public class MappingCharFilter : BaseCharFilter
             numRead++;
         }
 
-        return numRead == 0 ? -1 : numRead;
+        return numRead;
     }
 }

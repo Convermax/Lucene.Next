@@ -332,7 +332,7 @@ public class TestUAX29URLEmailTokenizer : BaseTokenStreamTestCase
             StringBuilder builder = new StringBuilder();
             char[] buffer = new char[1024];
             int numCharsRead;
-            while (-1 != (numCharsRead = reader.Read(buffer)))
+            while ((numCharsRead = reader.Read(buffer)) > 0)
             {
                 builder.Append(buffer, 0, numCharsRead);
             }
@@ -388,7 +388,7 @@ public class TestUAX29URLEmailTokenizer : BaseTokenStreamTestCase
             StringBuilder builder = new StringBuilder();
             char[] buffer = new char[1024];
             int numCharsRead;
-            while (-1 != (numCharsRead = reader.Read(buffer)))
+            while ((numCharsRead = reader.Read(buffer)) > 0)
             {
                 builder.Append(buffer, 0, numCharsRead);
             }
@@ -452,7 +452,7 @@ public class TestUAX29URLEmailTokenizer : BaseTokenStreamTestCase
             StringBuilder builder = new StringBuilder();
             char[] buffer = new char[1024];
             int numCharsRead;
-            while (-1 != (numCharsRead = reader.Read(buffer)))
+            while ((numCharsRead = reader.Read(buffer)) > 0)
             {
                 builder.Append(buffer, 0, numCharsRead);
             }

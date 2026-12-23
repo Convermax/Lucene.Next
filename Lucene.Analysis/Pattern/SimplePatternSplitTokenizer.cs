@@ -267,8 +267,9 @@ public sealed class SimplePatternSplitTokenizer : Tokenizer
             if (bufferNextRead == bufferLimit)
             {
                 bufferLimit = input.Read(buffer, 0, buffer.Length);
-                if (bufferLimit == -1)
+                if (bufferLimit <= 0)
                 {
+                    bufferLimit = -1;
                     return -1;
                 }
 
