@@ -113,7 +113,7 @@ public sealed class TestSecrets
     /// </summary>
     public static void SetIndexWriterAccess(IndexWriterAccess indexWriterAccess)
     {
-        EnsureCallerForSetter(typeof(Lucene.Index.IndexWriter), TestSecrets.indexWriterAccess);
+        EnsureCallerForSetter(typeof(Lucene.Index.IndexWriter), () => TestSecrets.indexWriterAccess);
         TestSecrets.indexWriterAccess = indexWriterAccess;
     }
 
@@ -122,7 +122,7 @@ public sealed class TestSecrets
     /// </summary>
     public static void SetIndexPackageAccess(IndexPackageAccess indexPackageAccess)
     {
-        EnsureCallerForSetter(typeof(Lucene.Index.IndexWriter), TestSecrets.indexPackageAccess);
+        EnsureCallerForSetter(typeof(Lucene.Index.IndexWriter), () => TestSecrets.indexPackageAccess);
         TestSecrets.indexPackageAccess = indexPackageAccess;
     }
 
@@ -131,7 +131,7 @@ public sealed class TestSecrets
     /// </summary>
     public static void SetConcurrentMergeSchedulerAccess(ConcurrentMergeSchedulerAccess cmsAccess)
     {
-        EnsureCallerForSetter(typeof(ConcurrentMergeScheduler), TestSecrets.cmsAccess);
+        EnsureCallerForSetter(typeof(ConcurrentMergeScheduler), () => TestSecrets.cmsAccess);
         TestSecrets.cmsAccess = cmsAccess;
     }
 
@@ -140,7 +140,7 @@ public sealed class TestSecrets
     /// </summary>
     public static void SetSegmentReaderAccess(SegmentReaderAccess segmentReaderAccess)
     {
-        EnsureCallerForSetter(typeof(SegmentReader), TestSecrets.segmentReaderAccess);
+        EnsureCallerForSetter(typeof(SegmentReader), () => TestSecrets.segmentReaderAccess);
         TestSecrets.segmentReaderAccess = segmentReaderAccess;
     }
 
@@ -149,15 +149,17 @@ public sealed class TestSecrets
     /// </summary>
     public static void SetFilterInputIndexAccess(FilterIndexInputAccess filterIndexInputAccess)
     {
-        EnsureCallerForSetter(typeof(FilterIndexInput), TestSecrets.filterIndexInputAccess);
+        EnsureCallerForSetter(typeof(FilterIndexInput), () => TestSecrets.filterIndexInputAccess);
         TestSecrets.filterIndexInputAccess = filterIndexInputAccess;
     }
 
-    private static void EnsureCallerForSetter(Type allowedCaller, object needsNull)
+    // Java looks for the caller on the stack, but .NET leaves frames out when it optimises. Here the
+    // allowed caller is the class whose static constructor is running: for anyone else that constructor
+    // runs first and has set the accessor by then.
+    private static void EnsureCallerForSetter(Type allowedCaller, Func<object> needsNull)
     {
-        var trace = new System.Diagnostics.StackTrace();
-        bool validCaller = trace.GetFrames().Skip(2).Take(1).Select(v=> v.GetMethod().DeclaringType).Any(allowedCaller.Equals);
-        if (!validCaller || needsNull != null)
+        EnsureInitialized(allowedCaller);
+        if (needsNull() != null)
         {
             throw new IllegalCallerException("The accessor can only be set once by " + allowedCaller.GetName() + ".");
         }
