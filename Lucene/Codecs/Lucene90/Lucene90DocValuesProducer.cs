@@ -2412,14 +2412,17 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                 return;
             }
 
+            long startOffset = addresses.Get(fromDoc);
+
             for (int currentDoc = fromDoc; currentDoc < endDoc; currentDoc++)
             {
-                long startOffset = addresses[currentDoc];
                 long endOffset = addresses[currentDoc + 1L];
                 if (SortedNumericMatchesRange(v, startOffset, endOffset, lo, hi))
                 {
                     bitSet.Set(currentDoc - offset);
                 }
+
+                startOffset = endOffset;
             }
         }
 
