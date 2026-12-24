@@ -272,7 +272,7 @@ public class MathUtils
     }
     static double PowerOfTwoD(int n)
     {
-        return DoubleUtils.LongBitsToDouble((long)(n + D_EXP_BIAS) << 24 - 1);
+        return DoubleUtils.LongBitsToDouble(((long)(n + D_EXP_BIAS) << (D_SIGNIFICAND_WIDTH - 1)) & D_EXP_BIT_MASK);
     }
 
     public static float Scalb(float f, int scaleFactor) => MathF.ScaleB(f, scaleFactor);
