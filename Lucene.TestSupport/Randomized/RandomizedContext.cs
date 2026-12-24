@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using System.Runtime.ExceptionServices;
 
 namespace Lucene.Support;
@@ -20,6 +21,12 @@ public class RandomizedContext
     public RandomizedContext()
     {
     }
+
+    /// <summary>
+    /// The library takes the seed of its hashes, the ids of the segments and, in tests, the byte order from this property. Java's runner sets it too
+    /// </summary>
+    [ModuleInitializer]
+    internal static void PassSeedToLibrary() => Environment.SetEnvironmentVariable("tests.seed", Current().GetRunnerSeedAsString());
 
     private static long ReadRootSeed()
     {
