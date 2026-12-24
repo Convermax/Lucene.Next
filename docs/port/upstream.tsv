@@ -2764,6 +2764,7 @@ id	kind	what	verdict	reviewed	version	note	title
 17211	pull	bug	no	2026-12-24	880164e5	ICU analysis is not ported; in analysis/common only the collation javadoc changes	Fix ICUCollationKeyAnalyzer#normalize and update ICU overview examples
 17212	issue	speed	no	2026-12-24	0 comments	Lucene Monitor is not ported	Improve QueryTermFilter Rebuild Performance in Lucene Monitor
 17213	pull	other	no	2026-12-24	528a2ae5	touches nothing we have, only monitor	GITHUB#17005 Range Query CustomQueryHandler for Lucene Monitor
+17214	pull	speed	have	2026-12-24	c1f832c9	For 10.6 only: brings there what #15627 gave to our line (TermStates.cs:228), through an interface that 11 does not need	[10.6] Restore early segment skipping for missing required terms on warm mmap indexes
 07b71af92ba	commit	cleanup	no	2026-12-24	07b71af92ba	only the layout of the source	Reformat sources with google-java-format 2.0.0
 9783e753fc5	commit	other	no	2026-12-24	9783e753fc5	the version number of 10.6.1	Add bugfix version 10.6.1
 net-263	issue	build	no	2026-12-24	3 comments	build, tests, analyzers or project work of Lucene.NET, nothing in the library	Complete ICU4N to production release
