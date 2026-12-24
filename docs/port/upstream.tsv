@@ -1109,7 +1109,7 @@ id	kind	what	verdict	reviewed	version	note	title
 16966	pull	api	no	2026-12-24	da3e6d4e	Removes SynonymFilter; msokolov: SynonymGraphFilter is no adequate replacement	Remove deprecated SynonymFilter and SynonymFilterFactory
 16967	pull	feature	no	2026-12-24	618dc106	New partial hit count collector in misc; we do not need it, unreviewed	Add PartialHitCountCollector to count hits up to a threshold
 16973	pull	speed	no	2026-12-24	31538a76	Stops other slices after one fails; uses JDK 25 ScopedValue, targets main	Cancel running slices of a concurrent search on a failure
-16974	commit	bug	take	2026-12-24	c456c8f5c3a	two vector similarity sources with different functions count as equal; one line, has a test	LFV-1079: Include similarityFunction in VectorSimilarityFunction value source equals check (#16974)
+16974	commit	bug	taken	2026-12-24	c456c8f5c3a	on main already; two sources with different functions counted as equal	LFV-1079: Include similarityFunction in VectorSimilarityFunction value source equals check (#16974)
 16976	pull	speed	wait	2026-12-24	c2a70bc9	reuses per-level candidate arrays in HnswGraphBuilder; 2-5% faster indexing claimed by the author; small, but we have not measured it	Reuse per-level candidate arrays across insertions
 16977	pull	speed	no	2026-12-24	ddfa3e57	larger FixedBitSet share for query visited sets in large graphs; small graphs already get FixedBitSet. Changes VisitedSet, not in 11.x	Use FixedBitSet more aggressively only on the query side for visited nodes
 16979	pull	speed	no	2026-12-24	2f1f174c	touches cache lines before scoring quantized vectors; draft, quantized only	Overlap cache misses when bulk scoring quantized vectors
