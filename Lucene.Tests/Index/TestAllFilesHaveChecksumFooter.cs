@@ -6,6 +6,7 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Index;
+
 public class TestAllFilesHaveChecksumFooter : LuceneTestCase
 {
     public virtual void Test()

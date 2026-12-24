@@ -6,7 +6,9 @@ using Lucene.Tests.Util;
 using static Lucene.Search.BooleanClause;
 
 using static System.MatcherAssert.Matchers;
+
 namespace Lucene.Search;
+
 public class TestWANDScorer : LuceneTestCase
 {
     public virtual void TestScalingFactor()
@@ -514,7 +516,7 @@ public class TestWANDScorer : LuceneTestCase
 
     /// <summary>
     /// Test the case when some clauses produce infinite max scores.
-    /// 
+    ///
     /// <p>TODO: incredibly slow
     /// </summary>
     [Nightly]
@@ -525,7 +527,7 @@ public class TestWANDScorer : LuceneTestCase
 
     /// <summary>
     /// Test the case when some clauses produce finite max scores, but their sum overflows.
-    /// 
+    ///
     /// <p>TODO: incredibly slow
     /// </summary>
     [Nightly]

@@ -1,4 +1,5 @@
 namespace Lucene.Util.Automaton;
+
 public class Transition : Accountable
 {
     /// <summary>

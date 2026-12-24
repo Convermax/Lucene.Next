@@ -1,4 +1,5 @@
 namespace Lucene.Index;
+
 public class LogByteSizeMergePolicy : LogMergePolicy
 {
     /// <summary>
@@ -37,7 +38,7 @@ public class LogByteSizeMergePolicy : LogMergePolicy
     /// may be merged with other segments. Small values (e.g., less than 50 MB) are best for
     /// interactive indexing, as this limits the length of pauses while indexing to a few seconds.
     /// Larger values are best for batched indexing and speedier searches.
-    /// 
+    ///
     /// <p>Note that {@link #setMaxMergeDocs} is also used to check whether a segment is too large for
     /// merging (it's either or).
     /// </summary>

@@ -1,7 +1,8 @@
 using System.Collections;
 
 namespace J2N;
-public abstract class AbstractCollection<T>: ICollection<T>, IDisposable
+
+public abstract class AbstractCollection<T> : ICollection<T>, IDisposable
 {
     public int Count => Size();
 
@@ -34,10 +35,12 @@ public abstract class AbstractCollection<T>: ICollection<T>, IDisposable
         CopyTo(array, 0);
         return array;
     }
+
     public bool IsEmpty()
     {
         return Size() == 0;
     }
+
     public bool AddAll(ICollection<T> coll)
     {
         var modified = false;

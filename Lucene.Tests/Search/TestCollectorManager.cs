@@ -5,6 +5,7 @@ using Lucene.Tests.Util;
 using static System.MatcherAssert.Matchers;
 
 namespace Lucene.Search;
+
 public class TestCollectorManager : LuceneTestCase
 {
     public virtual void TestCollection()
@@ -94,7 +95,7 @@ public class TestCollectorManager : LuceneTestCase
     {
         public virtual Collector NewCollector()
         {
-            return MultiCollector.Wrap(predicates.Stream().Map(v=>new SimpleListCollector(v)).ToArray());
+            return MultiCollector.Wrap(predicates.Stream().Map(v => new SimpleListCollector(v)).ToArray());
         }
 
         public virtual IList<int> Reduce(ICollection<Collector> collectors)

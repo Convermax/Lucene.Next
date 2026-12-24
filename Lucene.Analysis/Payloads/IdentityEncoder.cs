@@ -2,6 +2,7 @@ using System.Text;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Payloads;
+
 public class IdentityEncoder : AbstractEncoder
 {
     protected Encoding charset = Encoding.UTF8;

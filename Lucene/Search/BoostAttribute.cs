@@ -1,4 +1,5 @@
 namespace Lucene.Search;
+
 public interface BoostAttribute : Lucene.Util.Attribute
 {
     public static float DEFAULT_BOOST = 1.0F;

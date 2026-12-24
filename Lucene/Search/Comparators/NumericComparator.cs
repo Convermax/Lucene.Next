@@ -2,6 +2,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Search.Comparators;
+
 public abstract class NumericComparator<T> : FieldComparator<T>
 {
     // MIN_SKIP_INTERVAL and MAX_SKIP_INTERVAL both should be powers of 2
@@ -53,9 +54,9 @@ public abstract class NumericComparator<T> : FieldComparator<T>
             if (delayedInit)
             {
                 this.workaroundInit = () => DelayedInit(context, pclass);
-            } else
+            }
+            else
             {
-
                 DelayedInit(context, pclass);
             }
         }
@@ -94,7 +95,7 @@ public abstract class NumericComparator<T> : FieldComparator<T>
 
         /// <summary>
         /// Retrieves the NumericDocValues for the field in this segment
-        /// 
+        ///
         /// <p>If you override this method, you should probably always disable skipping as the comparator
         /// uses values from the points index to build its competitive iterators, and assumes that the
         /// values in doc values and points are the same.

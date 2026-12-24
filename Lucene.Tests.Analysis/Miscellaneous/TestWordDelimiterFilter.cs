@@ -7,6 +7,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 [Obsolete("Obsolete")]
 public class TestWordDelimiterFilter : BaseTokenStreamTestCase
 {
@@ -231,7 +232,7 @@ public class TestWordDelimiterFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousKeywordMarkerFilter : KeywordMarkerFilter
     {
-        private readonly CharTermAttribute term ;
+        private readonly CharTermAttribute term;
 
         public AnonymousKeywordMarkerFilter(TokenStream @in) : base(@in)
         {

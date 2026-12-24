@@ -3,10 +3,10 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Search;
-public abstract class FieldComparator<T>: FieldComparator
-    where T: notnull
-{
 
+public abstract class FieldComparator<T> : FieldComparator
+    where T : notnull
+{
     /// <summary>
     /// Record the top value, for future calls to {@link LeafFieldComparator#compareTop}. This is only
     /// called for searches that use searchAfter (deep paging), and is called before any calls to
@@ -63,15 +63,16 @@ public abstract class FieldComparator<T>: FieldComparator
     {
         SetTopValue((T)value);
     }
+
     public override object ObjValue(int slot)
     {
         T value = Value(slot);
         return (object)value;
     }
 }
+
 public abstract class FieldComparator
 {
-
     public abstract void SetTopValue(object value);
     public abstract object ObjValue(int slot);
     public abstract int CompareValues(object first, object second);

@@ -10,7 +10,9 @@ using static System.RandomizedTest;
 using static Lucene.Index.ExitableDirectoryReader;
 
 using static System.MatcherAssert;
+
 namespace Lucene.Index;
+
 public class TestExitableDirectoryReader : LuceneTestCase
 {
     private class TestReader : FilterLeafReader
@@ -133,7 +135,7 @@ public class TestExitableDirectoryReader : LuceneTestCase
 
     /// <summary>
     /// Tests time out check sampling of TermsEnum iterations
-    /// 
+    ///
     /// <p>TODO: incredibly slow
     /// </summary>
     /// <exception cref = "Exception">on error</exception>

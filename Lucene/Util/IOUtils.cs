@@ -3,11 +3,12 @@ using System.Text;
 using J2N;
 
 namespace Lucene.Util;
+
 public sealed class IOUtils
 {
     /// <summary>
     /// UTF-8 charset string.
-    /// 
+    ///
     /// <p>Where possible, use {@link StandardCharsets#UTF_8} instead, as using the String constant may
     /// slow things down.
     /// </summary>
@@ -163,7 +164,7 @@ public sealed class IOUtils
     /// Wrapping the given {@link InputStream} in a reader using a {@link CharsetDecoder}. Unlike
     /// Java's defaults this reader will throw an exception if your it detects the read charset doesn't
     /// match the expected {@link Charset}.
-    /// 
+    ///
     /// <p>Decoding readers are useful to load configuration files, stopword lists or synonym files to
     /// detect character set problems. However, it's not recommended to use as a common purpose reader.
     /// </summary>
@@ -198,7 +199,7 @@ public sealed class IOUtils
 
     /// <summary>
     /// Deletes all given files, ignoring all thrown Throwables.
-    /// 
+    ///
     /// <p>Note that the files should not be null.
     /// </summary>
     public static void DeleteFilesIgnoringExceptions(Lucene.Store.Directory dir, ICollection<string> files)
@@ -217,7 +218,7 @@ public sealed class IOUtils
 
     /// <summary>
     /// Deletes all given files, ignoring all thrown Throwables.
-    /// 
+    ///
     /// <p>Note that the files should not be null.
     /// </summary>
     public static void DeleteFilesIgnoringExceptions(Lucene.Store.Directory dir, params string[] files)
@@ -227,7 +228,7 @@ public sealed class IOUtils
 
     /// <summary>
     /// Deletes all given files, suppressing all thrown Throwables in {@code ex}.
-    /// 
+    ///
     /// <p>Note that the files should not be null.
     /// </summary>
     public static void DeleteFilesSuppressingExceptions(Exception ex, Lucene.Store.Directory dir, ICollection<string> files)
@@ -262,7 +263,7 @@ public sealed class IOUtils
 
     /// <summary>
     /// Deletes all given files, suppressing all thrown Throwables in {@code ex}.
-    /// 
+    ///
     /// <p>Note that the files should not be null.
     /// </summary>
     public static void DeleteFilesSuppressingExceptions(Exception ex, Lucene.Store.Directory dir, params string[] files)
@@ -303,7 +304,7 @@ public sealed class IOUtils
 
     /// <summary>
     /// Deletes all given files, ignoring all thrown Throwables.
-    /// 
+    ///
     /// <p>Some of the files may be null, if so they are ignored.
     /// </summary>
     public static void DeleteFilesIgnoringExceptions(params System.IO.FileSystemInfo[] files)
@@ -313,7 +314,7 @@ public sealed class IOUtils
 
     /// <summary>
     /// Deletes all given files, ignoring all thrown Throwables.
-    /// 
+    ///
     /// <p>Some of the files may be null, if so they are ignored.
     /// </summary>
     public static void DeleteFilesIgnoringExceptions(ICollection<System.IO.FileSystemInfo> files)
@@ -335,7 +336,7 @@ public sealed class IOUtils
 
     /// <summary>
     /// Deletes all given files, suppressing all thrown Throwables in {@code ex}.
-    /// 
+    ///
     /// <p>Some of the files may be null, if so they are ignored.
     /// </summary>
     public static void DeleteFilesSuppressingExceptions(Exception ex, params System.IO.DirectoryInfo[] files)
@@ -345,7 +346,7 @@ public sealed class IOUtils
 
     /// <summary>
     /// Deletes all given files, suppressing all thrown Throwables in {@code ex}.
-    /// 
+    ///
     /// <p>Some of the files may be null, if so they are ignored.
     /// </summary>
     public static void DeleteFilesSuppressingExceptions(Exception ex, ICollection<System.IO.DirectoryInfo> files)
@@ -510,13 +511,13 @@ public sealed class IOUtils
     /// This utility method takes a previously caught (non-null) {@code Throwable} and rethrows either
     /// the original argument if it was a subclass of the {@code IOException} or an {@code
     /// RuntimeException} with the cause set to the argument.
-    /// 
+    ///
     /// <p>This method <strong>never returns any value</strong>, even though it declares a return value
     /// of type {@link Error}. The return value declaration is very useful to let the compiler know
     /// that the code path following the invocation of this method is unreachable. So in most cases the
     /// invocation of this method will be guarded by an {@code if} and used together with a {@code
     /// throw} statement, as in:
-    /// 
+    ///
     /// <pre>{@code
     /// if (t != null) throw IOUtils.rethrowAlways(t)
     /// }</pre>

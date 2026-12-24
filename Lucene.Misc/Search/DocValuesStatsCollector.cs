@@ -2,6 +2,7 @@ using Lucene.Index;
 using Lucene.Search;
 
 namespace Lucene.Misc.Search;
+
 public class DocValuesStatsCollector : Collector
 {
     private readonly IDocValuesStats stats;

@@ -10,6 +10,7 @@ using Lucene.Util;
 using static Lucene.Codecs.Simpletext.SimpleTextDocValuesWriter;
 
 namespace Lucene.Codecs.Simpletext;
+
 internal class SimpleTextDocValuesReader : DocValuesProducer
 {
     internal class OneField

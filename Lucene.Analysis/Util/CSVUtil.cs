@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using J2N;
 
 namespace Lucene.Analysis.Util;
+
 public sealed class CSVUtil
 {
     private static readonly char QUOTE = '"';

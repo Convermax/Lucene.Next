@@ -2,8 +2,9 @@ using J2N;
 using J2N.Threading.Atomic;
 
 namespace Lucene.Tests.Util;
+
 internal sealed class TestRuleDelegate<T> : TestRule
-    where T: TestRule
+    where T : TestRule
 {
     private AtomicReference<T> @delegate;
     private TestRuleDelegate(AtomicReference<T> @delegate)

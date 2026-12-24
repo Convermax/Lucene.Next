@@ -4,6 +4,7 @@ using Lucene.Search;
 using Lucene.Store;
 
 namespace Lucene.Util.Quantization;
+
 public abstract class BaseQuantizedByteVectorValues : ByteVectorValues, HasIndexSlice
 {
     /// <summary>

@@ -8,6 +8,7 @@ using static Lucene.Codecs.Lucene90.Compressing.Lucene90CompressingStoredFieldsR
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Codecs.Lucene90.Compressing;
+
 public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
 {
     /// <summary>
@@ -285,9 +286,9 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     /// <summary>
     /// Writes a float in a variable-length format. Writes between one and five bytes. Small integral
     /// values typically take fewer bytes.
-    /// 
+    ///
     /// <p>ZFloat --&gt; Header, Bytes*?
-    /// 
+    ///
     /// <ul>
     ///   <li>Header --&gt; {@link DataOutput#writeByte Uint8}. When it is equal to 0xFF then the value
     ///       is negative and stored in the next 4 bytes. Otherwise if the first bit is set then the
@@ -324,9 +325,9 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     /// <summary>
     /// Writes a float in a variable-length format. Writes between one and five bytes. Small integral
     /// values typically take fewer bytes.
-    /// 
+    ///
     /// <p>ZFloat --&gt; Header, Bytes*?
-    /// 
+    ///
     /// <ul>
     ///   <li>Header --&gt; {@link DataOutput#writeByte Uint8}. When it is equal to 0xFF then the value
     ///       is negative and stored in the next 8 bytes. When it is equal to 0xFE then the value is
@@ -373,9 +374,9 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     /// Writes a long in a variable-length format. Writes between one and ten bytes. Small values or
     /// values representing timestamps with day, hour or second precision typically require fewer
     /// bytes.
-    /// 
+    ///
     /// <p>ZLong --&gt; Header, Bytes*?
-    /// 
+    ///
     /// <ul>
     ///   <li>Header --&gt; The first two bits indicate the compression scheme:
     ///       <ul>
@@ -664,7 +665,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     /// <summary>
     /// Returns true if we should recompress this reader, even though we could bulk merge compressed
     /// data
-    /// 
+    ///
     /// <p>The last chunk written for a segment is typically incomplete, so without recompressing, in
     /// some worst-case situations (e.g. frequent reopen with tiny flushes), over time the compression
     /// ratio can degrade. This is a safety switch.

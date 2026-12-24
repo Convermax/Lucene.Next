@@ -4,6 +4,7 @@ using J2N.Text;
 using Lucene.Internal.Hppc;
 
 namespace Lucene.Util.Fst;
+
 public sealed class Util
 {
     private Util()
@@ -472,19 +473,19 @@ public sealed class Util
     /// <summary>
     /// Dumps an {@link FST} to a GraphViz's <code>dot</code> language description for visualization.
     /// Example of use:
-    /// 
+    ///
     /// <pre><code class="language-java">
     /// PrintWriter pw = new PrintWriter(&quot;out.dot&quot;);
     /// Util.toDot(fst, pw, true, true);
     /// pw.close();
     /// </code></pre>
-    /// 
+    ///
     /// and then, from command line:
-    /// 
+    ///
     /// <pre>
     /// dot -Tpng -o out.png out.dot
     /// </pre>
-    /// 
+    ///
     /// <p>Note: larger FSTs (a few thousand nodes) won't even render, don't bother.
     /// </summary>
     /// <param name = "sameRank">If <code>true</code>, the resulting <code>dot</code> file will try to order

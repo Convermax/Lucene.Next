@@ -7,6 +7,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 /// <summary>
 /// Differential oracle: the optimised bulk-scoring path must produce the same document set as the
 /// doc-by-doc {@link Scorer} path ({@link ScorerIndexSearcher}) for random queries over random

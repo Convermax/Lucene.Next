@@ -3,8 +3,9 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Tests.Util;
+
 public abstract class BaseDocIdSetTestCase<T> : LuceneTestCase
-    where T: DocIdSet
+    where T : DocIdSet
 {
     /// <summary>
     /// Create a copy of the given {@link BitSet} which has <code>length</code> bits.

@@ -3,6 +3,7 @@ using Lucene.Util;
 using Lucene.Util.Automaton;
 
 namespace Lucene.Index;
+
 public class FilterSortedSetDocValues : SortedSetDocValues
 {
     /// <summary>

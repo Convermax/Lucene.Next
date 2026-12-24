@@ -4,6 +4,7 @@ using Lucene.Search;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Util.Quantization;
+
 public class ScalarQuantizer
 {
     public static readonly int SCALAR_QUANTIZATION_SAMPLE_SIZE = 25000;

@@ -22,6 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Misc.Store;
+
 public class TestRAFDirectory : BaseDirectoryTestCase
 {
     protected override Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path)

@@ -20,6 +20,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Util;
+
 public sealed class VirtualMethod<C>
 {
     private static readonly HashSet<Method> singletonSet = Collections.SynchronizedSet(new HashSet<Method>());
@@ -77,7 +78,7 @@ public sealed class VirtualMethod<C>
     /// <summary>
     /// Returns, if this method is overridden/implemented in the inheritance path between {@code
     /// baseClass} and the given subclass {@code subclazz}.
-    /// 
+    ///
     /// <p>You can use this method to detect if a method that should normally be final was overridden
     /// by the given instance's class.
     /// </summary>

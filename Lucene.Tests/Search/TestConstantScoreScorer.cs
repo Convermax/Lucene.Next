@@ -11,6 +11,7 @@ using static Lucene.Search.BooleanClause;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Search;
+
 public class TestConstantScoreScorer : LuceneTestCase
 {
     private static readonly string FIELD = "f";

@@ -6,6 +6,7 @@ using Lucene.Util.Packed;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Index;
+
 public sealed class SortingCodecReader : FilterCodecReader
 {
     private record SortingBits(Bits @in, Lucene.Index.Sorter.DocMap docMap) : Bits

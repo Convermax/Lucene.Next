@@ -1,5 +1,6 @@
 namespace J2N;
-public class ExecutionException:Exception
+
+public class ExecutionException : Exception
 {
     public ExecutionException()
     {

@@ -1,6 +1,5 @@
-
-
 namespace J2N;
+
 public abstract class ExecutorService : Executor, IDisposable
 {
     private bool shut;
@@ -29,6 +28,7 @@ public abstract class ExecutorService : Executor, IDisposable
         Execute(future.Run);
         return future;
     }
+
     public Future<DummyVoid> Submit(Action call)
     {
         return Submit(() =>

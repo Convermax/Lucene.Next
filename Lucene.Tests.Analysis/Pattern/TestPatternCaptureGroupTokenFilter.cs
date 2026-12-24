@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Pattern;
+
 public class TestPatternCaptureGroupTokenFilter : BaseTokenStreamTestCase
 {
     public virtual void TestNoPattern()

@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public sealed class DocAndScoreAccBuffer
 {
     private static readonly double[] EMPTY_DOUBLES = new double[0];

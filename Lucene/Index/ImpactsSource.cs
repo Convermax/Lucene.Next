@@ -1,4 +1,5 @@
 namespace Lucene.Index;
+
 public interface ImpactsSource
 {
     /// <summary>

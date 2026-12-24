@@ -3,6 +3,7 @@ using Lucene.Codecs;
 using Lucene.Index;
 
 namespace Lucene.Tests.Codecs.Cranky;
+
 internal class CrankyPointsFormat : PointsFormat
 {
     internal PointsFormat @delegate;
@@ -257,6 +258,7 @@ internal class CrankyPointsFormat : PointsFormat
                 throw new System.IO.IOException("Fake IOException");
             }
         }
+
         private readonly CrankyPointsFormat pclass;
     }
 }

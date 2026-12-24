@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Store;
+
 public sealed class ByteArrayDataInput : Lucene.Store.DataInput
 {
     private byte[] bytes;
@@ -97,7 +98,7 @@ public sealed class ByteArrayDataInput : Lucene.Store.DataInput
         }
         finally
         {
-            pos += sizeof(long) ;
+            pos += sizeof(long);
         }
     }
 

@@ -5,6 +5,7 @@ using Lucene.Util.Bkd;
 using static Lucene.Index.PointValues;
 
 namespace Lucene.Codecs.Lucene90;
+
 public class Lucene90PointsWriter : PointsWriter
 {
     /// <summary>

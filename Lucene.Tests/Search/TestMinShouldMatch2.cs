@@ -8,6 +8,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public class TestMinShouldMatch2 : LuceneTestCase
 {
     internal static Lucene.Store.Directory dir;

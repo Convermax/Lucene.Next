@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.Ngram;
+
 public sealed class EdgeNGramTokenFilter : TokenFilter
 {
     public static readonly bool DEFAULT_PRESERVE_ORIGINAL = false;

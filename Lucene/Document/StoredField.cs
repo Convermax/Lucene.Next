@@ -4,6 +4,7 @@ using Lucene.Util;
 using J2N.Text;
 
 namespace Lucene.Document;
+
 public class StoredField : Lucene.Document.Field
 {
     /// <summary>
@@ -29,7 +30,7 @@ public class StoredField : Lucene.Document.Field
 
     /// <summary>
     /// Expert: allows you to customize the {@link FieldType}.
-    /// 
+    ///
     /// <p>NOTE: the provided byte[] is not copied so be sure not to change it until you're done with
     /// this field.
     /// </summary>
@@ -43,7 +44,7 @@ public class StoredField : Lucene.Document.Field
 
     /// <summary>
     /// Create a stored-only field with the given binary value.
-    /// 
+    ///
     /// <p>NOTE: the provided byte[] is not copied so be sure not to change it until you're done with
     /// this field.
     /// </summary>
@@ -56,7 +57,7 @@ public class StoredField : Lucene.Document.Field
 
     /// <summary>
     /// Create a stored-only field with the given binary value.
-    /// 
+    ///
     /// <p>NOTE: the provided byte[] is not copied so be sure not to change it until you're done with
     /// this field.
     /// </summary>
@@ -71,7 +72,7 @@ public class StoredField : Lucene.Document.Field
 
     /// <summary>
     /// Create a stored-only field with the given binary value.
-    /// 
+    ///
     /// <p>NOTE: the provided BytesRef is not copied so be sure not to change it until you're done with
     /// this field.
     /// </summary>

@@ -6,6 +6,7 @@ using static Lucene.Document.ShapeField;
 using static Lucene.Index.PointValues;
 
 namespace Lucene.Document;
+
 internal abstract class BaseShapeDocValuesQuery : SpatialQuery
 {
     internal BaseShapeDocValuesQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, params Geometry[] geometries) : base(field, ValidateRelation(queryRelation), geometries)

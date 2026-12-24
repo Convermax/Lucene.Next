@@ -4,6 +4,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Lucene90;
+
 public sealed class DeflateWithPresetDictCompressionMode : CompressionMode
 {
     // Shoot for 10 sub blocks
@@ -166,7 +167,7 @@ public sealed class DeflateWithPresetDictCompressionMode : CompressionMode
             }
 
             int totalCount = 0;
-            for (;;)
+            for (; ; )
             {
                 int count = compressor.Deflate(compressed, totalCount, compressed.Length - totalCount);
                 totalCount += count;

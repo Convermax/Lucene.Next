@@ -26,6 +26,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Xml.Builders;
+
 public class TermsQueryBuilder : QueryBuilder
 {
     private readonly Analyzer analyzer;

@@ -6,6 +6,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Document;
+
 public class XYShape
 {
     // no instance:

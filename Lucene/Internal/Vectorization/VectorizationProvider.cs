@@ -5,6 +5,7 @@ using Lucene.Codecs.Hnsw;
 using Lucene.Store;
 
 namespace Lucene.Internal.Vectorization;
+
 public abstract class VectorizationProvider
 {
     internal static readonly Optional<int> TESTS_VECTOR_SIZE;
@@ -14,7 +15,7 @@ public abstract class VectorizationProvider
         var vs = Optional<int>.Empty();
         try
         {
-            vs = Stream<string>.OfNullable(DummySystem.GetProperty("tests.vectorsize")).Filter(v=>!Set.Of("", "default").Contains(v)).MapToInt(int.Parse).FindAny();
+            vs = Stream<string>.OfNullable(DummySystem.GetProperty("tests.vectorsize")).Filter(v => !Set.Of("", "default").Contains(v)).MapToInt(int.Parse).FindAny();
         }
         catch (SecurityException _)
         {
@@ -98,58 +99,58 @@ public abstract class VectorizationProvider
     internal static VectorizationProvider Lookup(bool testMode)
     {
         return Vector.IsHardwareAccelerated ? new SimdVectorizationProvider() : new DefaultVectorizationProvider();
-/*
-        int runtimeVersion = System.Environment.Version.Major;
-        if (Asserts.Enabled && !(runtimeVersion >= 25))
-            throw new InvalidOperationException("runtimeVersion>=25");
-        if (runtimeVersion <= UPPER_JAVA_FEATURE_VERSION)
-        {
-            // only use vector module with Hotspot VM
-            if (!Constants.IS_HOTSPOT_VM)
-            {
-                LOG.Warning("Java runtime is not using Hotspot VM; Java vector incubator API can't be enabled.");
-                return new DefaultVectorizationProvider();
-            }
-
-            // is the incubator module present and readable (JVM providers may to exclude them or it is
-            // build with jlink)
-            var vectorMod = LookupVectorModule();
-            if (vectorMod.IsEmpty())
-            {
-                LOG.Warning("Java vector incubator module is not readable. For optimal vector performance, pass '--add-modules jdk.incubator.vector' to enable Vector API.");
-                return new DefaultVectorizationProvider();
-            }
-
-            vectorMod.IfPresent(typeof(VectorizationProvider).GetModule().AddReads());
-            // check for testMode and otherwise fallback to default if slowness could happen
-            if (!testMode)
-            {
-                if (TESTS_VECTOR_SIZE.IsPresent())
+        /*
+                int runtimeVersion = System.Environment.Version.Major;
+                if (Asserts.Enabled && !(runtimeVersion >= 25))
+                    throw new InvalidOperationException("runtimeVersion>=25");
+                if (runtimeVersion <= UPPER_JAVA_FEATURE_VERSION)
                 {
-                    LOG.Warning("Vector bitsize enforcement; using default vectorization provider outside of testMode");
-                    return new DefaultVectorizationProvider();
+                    // only use vector module with Hotspot VM
+                    if (!Constants.IS_HOTSPOT_VM)
+                    {
+                        LOG.Warning("Java runtime is not using Hotspot VM; Java vector incubator API can't be enabled.");
+                        return new DefaultVectorizationProvider();
+                    }
+
+                    // is the incubator module present and readable (JVM providers may to exclude them or it is
+                    // build with jlink)
+                    var vectorMod = LookupVectorModule();
+                    if (vectorMod.IsEmpty())
+                    {
+                        LOG.Warning("Java vector incubator module is not readable. For optimal vector performance, pass '--add-modules jdk.incubator.vector' to enable Vector API.");
+                        return new DefaultVectorizationProvider();
+                    }
+
+                    vectorMod.IfPresent(typeof(VectorizationProvider).GetModule().AddReads());
+                    // check for testMode and otherwise fallback to default if slowness could happen
+                    if (!testMode)
+                    {
+                        if (TESTS_VECTOR_SIZE.IsPresent())
+                        {
+                            LOG.Warning("Vector bitsize enforcement; using default vectorization provider outside of testMode");
+                            return new DefaultVectorizationProvider();
+                        }
+
+                        if (Constants.IS_CLIENT_VM)
+                        {
+                            LOG.Warning("C2 compiler is disabled; Java vector incubator API can't be enabled");
+                            return new DefaultVectorizationProvider();
+                        }
+                    }
+
+                    if (Constants.NATIVE_DOT_PRODUCT_ENABLED)
+                    {
+                        return Lookup("NativeVectorizationProvider");
+                    }
+
+                    return Lookup("PanamaVectorizationProvider");
+                }
+                else
+                {
+                    LOG.Warning("You are running with unsupported Java " + runtimeVersion + ". To make full use of the Vector API, please update Apache Lucene.");
                 }
 
-                if (Constants.IS_CLIENT_VM)
-                {
-                    LOG.Warning("C2 compiler is disabled; Java vector incubator API can't be enabled");
-                    return new DefaultVectorizationProvider();
-                }
-            }
-
-            if (Constants.NATIVE_DOT_PRODUCT_ENABLED)
-            {
-                return Lookup("NativeVectorizationProvider");
-            }
-
-            return Lookup("PanamaVectorizationProvider");
-        }
-        else
-        {
-            LOG.Warning("You are running with unsupported Java " + runtimeVersion + ". To make full use of the Vector API, please update Apache Lucene.");
-        }
-
-        return new DefaultVectorizationProvider();*/
+                return new DefaultVectorizationProvider();*/
     }
 
     private static VectorizationProvider Lookup(string className)
@@ -167,9 +168,9 @@ public abstract class VectorizationProvider
             //}
             //catch (NotSupportedException uoe)
             //{
-                // not supported because preferred vector size too small or similar
-                //LOG.Warning("Java vector incubator API was not enabled. " + uoe.GetMessage());
-                return new DefaultVectorizationProvider();
+            // not supported because preferred vector size too small or similar
+            //LOG.Warning("Java vector incubator API was not enabled. " + uoe.GetMessage());
+            return new DefaultVectorizationProvider();
             //}
             //catch (Exception e)
             //{

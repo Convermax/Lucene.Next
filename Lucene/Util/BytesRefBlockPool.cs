@@ -2,6 +2,7 @@ using J2N;
 using static Lucene.Util.ByteBlockPool;
 
 namespace Lucene.Util;
+
 public class BytesRefBlockPool : Accountable
 {
     private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(BytesRefBlockPool));
@@ -98,13 +99,13 @@ public class BytesRefBlockPool : Accountable
 
     /// <summary>
     /// Computes the hash of the BytesRef at the given start. This is equivalent of doing:
-    /// 
+    ///
     /// <pre>
     ///     BytesRef bytes = new BytesRef();
     ///     fillTerm(bytes, start);
     ///     BytesRefHash.doHash(bytes.bytes, bytes.pos, bytes.len);
     ///  </pre>
-    /// 
+    ///
     /// It just saves the work of filling the BytesRef.
     /// </summary>
     internal virtual int Hash(int start)
@@ -131,13 +132,13 @@ public class BytesRefBlockPool : Accountable
     /// <summary>
     /// Computes the equality between the BytesRef at the start position with the provided BytesRef.
     /// This is equivalent of doing:
-    /// 
+    ///
     /// <pre>
     ///     BytesRef bytes = new BytesRef();
     ///     fillTerm(bytes, start);
     ///     DummyArrays.equals(bytes.bytes, bytes.offset, bytes.offset + length, b.bytes, b.offset, b.offset + b.length);
     ///  </pre>
-    /// 
+    ///
     /// It just saves the work of filling the BytesRef.
     /// </summary>
     internal virtual bool Equals(int start, BytesRef b)

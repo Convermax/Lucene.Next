@@ -1,4 +1,5 @@
 namespace Lucene.Geo;
+
 public abstract class XYGeometry : Geometry
 {
     /// <summary>

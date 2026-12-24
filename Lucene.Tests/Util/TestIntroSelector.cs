@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util;
+
 public class TestIntroSelector : LuceneTestCase
 {
     public virtual void TestSelect()

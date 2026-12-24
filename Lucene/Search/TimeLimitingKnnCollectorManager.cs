@@ -2,6 +2,7 @@ using Lucene.Index;
 using Lucene.Search.Knn;
 
 namespace Lucene.Search;
+
 public class TimeLimitingKnnCollectorManager : KnnCollectorManager
 {
     private readonly KnnCollectorManager @delegate;

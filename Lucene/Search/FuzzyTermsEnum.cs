@@ -4,6 +4,7 @@ using Lucene.Util;
 using Lucene.Util.Automaton;
 
 namespace Lucene.Search;
+
 public sealed class FuzzyTermsEnum : BaseTermsEnum
 {
     // NOTE: we can't subclass FilteredTermsEnum here because we need to sometimes change actualEnum:
@@ -35,7 +36,7 @@ public sealed class FuzzyTermsEnum : BaseTermsEnum
     /// Constructor for enumeration of all terms from specified <code>reader</code> which share a
     /// prefix of length <code>prefixLength</code> with <code>term</code> and which have at most {@code
     /// maxEdits} edits.
-    /// 
+    ///
     /// <p>After calling the constructor the enumeration is already pointing to the first valid term if
     /// such a term exists.
     /// </summary>
@@ -53,7 +54,7 @@ public sealed class FuzzyTermsEnum : BaseTermsEnum
     /// Constructor for enumeration of all terms from specified <code>reader</code> which share a
     /// prefix of length <code>prefixLength</code> with <code>term</code> and which have at most {@code
     /// maxEdits} edits.
-    /// 
+    ///
     /// <p>After calling the constructor the enumeration is already pointing to the first valid term if
     /// such a term exists.
     /// </summary>
@@ -225,7 +226,7 @@ public sealed class FuzzyTermsEnum : BaseTermsEnum
     /// </summary>
     private bool Matches(BytesRef termIn, int k)
     {
-        return k == 0 ? termIn.Equals(term.Bytes()) : ( (ByteRunnable)automata[k].runAutomaton).Run(termIn.bytes, termIn.offset, termIn.length);
+        return k == 0 ? termIn.Equals(term.Bytes()) : ((ByteRunnable)automata[k].runAutomaton).Run(termIn.bytes, termIn.offset, termIn.length);
     }
 
     // proxy all other enum calls to the actual enum
@@ -308,7 +309,7 @@ public sealed class FuzzyTermsEnum : BaseTermsEnum
 
     /// <summary>
     /// Used for sharing automata between segments
-    /// 
+    ///
     /// <p>Levenshtein automata are large and expensive to build; we don't want to build them directly
     /// on the query because this can blow up caches that use queries as keys; we also don't want to
     /// rebuild them for every segment. This attribute allows the FuzzyTermsEnum to build the automata

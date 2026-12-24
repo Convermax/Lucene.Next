@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Codecs.Bloom;
+
 public class DefaultBloomFilterFactory : BloomFilterFactory
 {
     public override FuzzySet GetSetForField(SegmentWriteState state, FieldInfo info)

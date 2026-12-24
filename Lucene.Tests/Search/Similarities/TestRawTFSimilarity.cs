@@ -5,6 +5,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Search.Similarities;
+
 public class TestRawTFSimilarity : BaseSimilarityTestCase
 {
     private Lucene.Store.Directory directory;

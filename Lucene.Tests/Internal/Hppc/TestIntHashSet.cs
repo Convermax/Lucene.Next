@@ -4,6 +4,7 @@ using Lucene.Tests.Util;
 using static System.MatcherAssert.Matchers;
 
 namespace Lucene.Internal.Hppc;
+
 public class TestIntHashSet : LuceneTestCase
 {
     private static readonly int EMPTY_KEY = 0;

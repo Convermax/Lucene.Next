@@ -5,6 +5,7 @@ using Lucene.Util;
 using Lucene.Util.Packed;
 
 namespace Lucene.Codecs.Blockterms;
+
 public class FixedGapTermsIndexWriter : TermsIndexWriterBase
 {
     protected Lucene.Store.IndexOutput @out;

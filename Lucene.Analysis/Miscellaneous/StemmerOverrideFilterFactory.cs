@@ -4,6 +4,7 @@ using Lucene.Util;
 using static Lucene.Analysis.Miscellaneous.StemmerOverrideFilter;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public class StemmerOverrideFilterFactory : TokenFilterFactory, ResourceLoaderAware
 {
     /// <summary>

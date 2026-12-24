@@ -4,6 +4,7 @@ using Lucene.Search;
 using static Lucene.Queries.Spans.FilterSpans;
 
 namespace Lucene.Queries.Spans;
+
 public class SpanPositionRangeQuery : SpanPositionCheckQuery
 {
     protected int start;

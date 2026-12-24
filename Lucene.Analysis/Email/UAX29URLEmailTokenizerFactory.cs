@@ -3,6 +3,7 @@ using Lucene.Analysis.Standard;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Email;
+
 public class UAX29URLEmailTokenizerFactory : TokenizerFactory
 {
     /// <summary>

@@ -1,6 +1,7 @@
 using Lucene.Tests.Util;
 
 namespace Lucene.Queryparser.Surround.Query;
+
 public class Test02Boolean : LuceneTestCase
 {
     internal readonly string fieldName = "bi";

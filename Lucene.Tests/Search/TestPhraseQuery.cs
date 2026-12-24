@@ -14,6 +14,7 @@ using static Lucene.Index.IndexWriterConfig;
 using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Search;
+
 public class TestPhraseQuery : LuceneTestCase, IDisposable
 {
     /// <summary>
@@ -379,8 +380,8 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
         // float score3 = hits[0].score;
         // System.out.println("palindrome: three two: "+score3);
         QueryUtils.Check(Random(), query, searcher); // commented out for sloppy-phrase efficiency (issue 736) - see SloppyPhraseScorer.phraseFreq().
-    // assertTrue("reversed scores higher in palindrome",score1+SCORE_COMP_THRESH<score3);
-    // assertEquals("ordered or reversed does not matter",score2, score3, SCORE_COMP_THRESH);
+                                                     // assertTrue("reversed scores higher in palindrome",score1+SCORE_COMP_THRESH<score3);
+                                                     // assertEquals("ordered or reversed does not matter",score2, score3, SCORE_COMP_THRESH);
     }
 
     /// <summary>
@@ -431,8 +432,8 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
         // float score3 = hits[0].score;
         // System.out.println("palindrome: three two one: "+score3);
         QueryUtils.Check(Random(), query, searcher); // commented out for sloppy-phrase efficiency (issue 736) - see SloppyPhraseScorer.phraseFreq().
-    // assertTrue("reversed scores higher in palindrome",score1+SCORE_COMP_THRESH<score3);
-    // assertEquals("ordered or reversed does not matter",score2, score3, SCORE_COMP_THRESH);
+                                                     // assertTrue("reversed scores higher in palindrome",score1+SCORE_COMP_THRESH<score3);
+                                                     // assertEquals("ordered or reversed does not matter",score2, score3, SCORE_COMP_THRESH);
     }
 
     // LUCENE-1280

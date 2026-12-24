@@ -2,24 +2,25 @@ using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Store;
+
 public class TestIndexOutputAlignment : LuceneTestCase
 {
     public virtual void TestAlignmentCalculation()
     {
-        AssertEquals(0L, IndexOutput.AlignOffset(0L, sizeof(long) ));
+        AssertEquals(0L, IndexOutput.AlignOffset(0L, sizeof(long)));
         AssertEquals(0L, IndexOutput.AlignOffset(0L, sizeof(int)));
         AssertEquals(0L, IndexOutput.AlignOffset(0L, sizeof(short)));
         AssertEquals(0L, IndexOutput.AlignOffset(0L, sizeof(byte)));
-        AssertEquals(8L, IndexOutput.AlignOffset(1L, sizeof(long) ));
+        AssertEquals(8L, IndexOutput.AlignOffset(1L, sizeof(long)));
         AssertEquals(4L, IndexOutput.AlignOffset(1L, sizeof(int)));
         AssertEquals(2L, IndexOutput.AlignOffset(1L, sizeof(short)));
         AssertEquals(1L, IndexOutput.AlignOffset(1L, sizeof(byte)));
-        AssertEquals(32L, IndexOutput.AlignOffset(25L, sizeof(long) ));
+        AssertEquals(32L, IndexOutput.AlignOffset(25L, sizeof(long)));
         AssertEquals(28L, IndexOutput.AlignOffset(25L, sizeof(int)));
         AssertEquals(26L, IndexOutput.AlignOffset(25L, sizeof(short)));
         AssertEquals(25L, IndexOutput.AlignOffset(25L, sizeof(byte)));
         long val = 1L << 48;
-        AssertEquals(val, IndexOutput.AlignOffset(val - 1, sizeof(long) ));
+        AssertEquals(val, IndexOutput.AlignOffset(val - 1, sizeof(long)));
         AssertEquals(val, IndexOutput.AlignOffset(val - 1, sizeof(int)));
         AssertEquals(val, IndexOutput.AlignOffset(val - 1, sizeof(short)));
         // byte alignment never changes anything:
@@ -46,7 +47,7 @@ public class TestIndexOutputAlignment : LuceneTestCase
 
     public virtual void TestOutputAlignment()
     {
-        IntStream.Of(sizeof(long) , sizeof(int), sizeof(short), sizeof(byte)).ForEach(RunTestOutputAlignment);
+        IntStream.Of(sizeof(long), sizeof(int), sizeof(short), sizeof(byte)).ForEach(RunTestOutputAlignment);
     }
 
     private static void RunTestOutputAlignment(int alignment)

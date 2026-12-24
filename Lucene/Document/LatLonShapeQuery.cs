@@ -3,6 +3,7 @@ using Lucene.Util;
 using static Lucene.Document.ShapeField;
 
 namespace Lucene.Document;
+
 internal sealed class LatLonShapeQuery : SpatialQuery
 {
     /// <summary>
@@ -60,31 +61,31 @@ internal sealed class LatLonShapeQuery : SpatialQuery
                 switch (scratchTriangle.type)
                 {
                     case DecodedTriangle.TYPE.POINT:
-                    {
-                        double alat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.aY);
-                        double alon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.aX);
-                        return component2D.Contains(alon, alat);
-                    }
+                        {
+                            double alat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.aY);
+                            double alon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.aX);
+                            return component2D.Contains(alon, alat);
+                        }
 
                     case DecodedTriangle.TYPE.LINE:
-                    {
-                        double alat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.aY);
-                        double alon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.aX);
-                        double blat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.bY);
-                        double blon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.bX);
-                        return component2D.IntersectsLine(alon, alat, blon, blat);
-                    }
+                        {
+                            double alat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.aY);
+                            double alon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.aX);
+                            double blat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.bY);
+                            double blon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.bX);
+                            return component2D.IntersectsLine(alon, alat, blon, blat);
+                        }
 
                     case DecodedTriangle.TYPE.TRIANGLE:
-                    {
-                        double alat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.aY);
-                        double alon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.aX);
-                        double blat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.bY);
-                        double blon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.bX);
-                        double clat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.cY);
-                        double clon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.cX);
-                        return component2D.IntersectsTriangle(alon, alat, blon, blat, clon, clat);
-                    }
+                        {
+                            double alat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.aY);
+                            double alon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.aX);
+                            double blat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.bY);
+                            double blon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.bX);
+                            double clat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.cY);
+                            double clon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.cX);
+                            return component2D.IntersectsTriangle(alon, alat, blon, blat, clon, clat);
+                        }
 
                     default:
                         throw new ArgumentException("Unsupported triangle type :[" + scratchTriangle.type + "]");
@@ -102,31 +103,31 @@ internal sealed class LatLonShapeQuery : SpatialQuery
                 switch (scratchTriangle.type)
                 {
                     case DecodedTriangle.TYPE.POINT:
-                    {
-                        double alat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.aY);
-                        double alon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.aX);
-                        return component2D.Contains(alon, alat);
-                    }
+                        {
+                            double alat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.aY);
+                            double alon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.aX);
+                            return component2D.Contains(alon, alat);
+                        }
 
                     case DecodedTriangle.TYPE.LINE:
-                    {
-                        double alat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.aY);
-                        double alon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.aX);
-                        double blat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.bY);
-                        double blon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.bX);
-                        return component2D.ContainsLine(alon, alat, blon, blat);
-                    }
+                        {
+                            double alat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.aY);
+                            double alon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.aX);
+                            double blat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.bY);
+                            double blon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.bX);
+                            return component2D.ContainsLine(alon, alat, blon, blat);
+                        }
 
                     case DecodedTriangle.TYPE.TRIANGLE:
-                    {
-                        double alat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.aY);
-                        double alon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.aX);
-                        double blat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.bY);
-                        double blon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.bX);
-                        double clat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.cY);
-                        double clon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.cX);
-                        return component2D.ContainsTriangle(alon, alat, blon, blat, clon, clat);
-                    }
+                        {
+                            double alat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.aY);
+                            double alon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.aX);
+                            double blat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.bY);
+                            double blon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.bX);
+                            double clat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.cY);
+                            double clon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.cX);
+                            return component2D.ContainsTriangle(alon, alat, blon, blat, clon, clat);
+                        }
 
                     default:
                         throw new ArgumentException("Unsupported triangle type :[" + scratchTriangle.type + "]");
@@ -144,31 +145,31 @@ internal sealed class LatLonShapeQuery : SpatialQuery
                 switch (scratchTriangle.type)
                 {
                     case DecodedTriangle.TYPE.POINT:
-                    {
-                        double alat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.aY);
-                        double alon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.aX);
-                        return component2D.WithinPoint(alon, alat);
-                    }
+                        {
+                            double alat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.aY);
+                            double alon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.aX);
+                            return component2D.WithinPoint(alon, alat);
+                        }
 
                     case DecodedTriangle.TYPE.LINE:
-                    {
-                        double alat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.aY);
-                        double alon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.aX);
-                        double blat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.bY);
-                        double blon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.bX);
-                        return component2D.WithinLine(alon, alat, scratchTriangle.ab, blon, blat);
-                    }
+                        {
+                            double alat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.aY);
+                            double alon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.aX);
+                            double blat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.bY);
+                            double blon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.bX);
+                            return component2D.WithinLine(alon, alat, scratchTriangle.ab, blon, blat);
+                        }
 
                     case DecodedTriangle.TYPE.TRIANGLE:
-                    {
-                        double alat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.aY);
-                        double alon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.aX);
-                        double blat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.bY);
-                        double blon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.bX);
-                        double clat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.cY);
-                        double clon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.cX);
-                        return component2D.WithinTriangle(alon, alat, scratchTriangle.ab, blon, blat, scratchTriangle.bc, clon, clat, scratchTriangle.ca);
-                    }
+                        {
+                            double alat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.aY);
+                            double alon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.aX);
+                            double blat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.bY);
+                            double blon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.bX);
+                            double clat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.cY);
+                            double clon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.cX);
+                            return component2D.WithinTriangle(alon, alat, scratchTriangle.ab, blon, blat, scratchTriangle.bc, clon, clat, scratchTriangle.ca);
+                        }
 
                     default:
                         throw new ArgumentException("Unsupported triangle type :[" + scratchTriangle.type + "]");

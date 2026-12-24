@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Index;
 
 namespace Lucene.Search;
+
 /// <summary>
 /// A {@link SortField} that wraps another one and disables document skipping based on indexed data
 /// by always requesting a comparator with {@link Pruning#NONE}.

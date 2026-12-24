@@ -7,6 +7,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public class TestMultiSliceMerge : LuceneTestCase
 {
     internal Lucene.Store.Directory dir1;

@@ -6,6 +6,7 @@ using static Lucene.Index.MergePolicy;
 using Version = Lucene.Util.Version;
 
 namespace Lucene.Index;
+
 public class TestLogMergePolicy : BaseMergePolicyTestCase
 {
     protected override LogMergePolicy MergePolicy()

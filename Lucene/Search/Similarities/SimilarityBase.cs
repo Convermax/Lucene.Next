@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Search.Similarities;
+
 public abstract class SimilarityBase : Similarity
 {
     /// <summary>
@@ -71,7 +72,7 @@ public abstract class SimilarityBase : Similarity
 
     /// <summary>
     /// Scores the document {@code doc}.
-    /// 
+    ///
     /// <p>Subclasses must apply their scoring formula in this class.
     /// </summary>
     /// <param name = "stats">the corpus level statistics.</param>
@@ -83,11 +84,12 @@ public abstract class SimilarityBase : Similarity
     {
         return Score(stats, freq, docLen);
     }
+
     /// <summary>
     /// Subclasses should implement this method to explain the score. {@code expl} already contains the
     /// score, the name of the class and the doc id, as well as the term frequency and its explanation;
     /// subclasses can add additional clauses to explain details of their scoring formulae.
-    /// 
+    ///
     /// <p>The default implementation does nothing.
     /// </summary>
     /// <param name = "subExpls">the list of details of the explanation to extend</param>
@@ -118,7 +120,7 @@ public abstract class SimilarityBase : Similarity
 
     internal Explanation TestExplain(BasicStats stats, Explanation freq, double docLen)
     {
-        return Explain(stats, freq, docLen);   
+        return Explain(stats, freq, docLen);
     }
 
     /// <summary>

@@ -11,6 +11,7 @@ using Lucene.Util.Hnsw;
 using static Lucene.Index.VectorSimilarityFunction;
 
 namespace Lucene.Internal.Vectorization;
+
 public class TestVectorScorer : LuceneTestCase
 {
     private static readonly double DELTA = 1E-5;
@@ -260,7 +261,7 @@ public class TestVectorScorer : LuceneTestCase
                     var results = executor.InvokeAll(tasks);
                     executor.Shutdown();
                     AssertTrue(executor.AwaitTermination(30, TimeUnit.SECONDS));
-                    AssertEquals(results.Stream().Filter(v=>v.IsDone()).Count(), 0L);
+                    AssertEquals(results.Stream().Filter(v => v.IsDone()).Count(), 0L);
                     foreach (var res in results)
                     {
                         AssertTrue("Unexpected exception" + res.Get(), res.Get().IsEmpty());

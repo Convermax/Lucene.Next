@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Util.Bkd;
 
 namespace Lucene.Codecs.Lucene90;
+
 public sealed class Lucene90PointsFormat : PointsFormat
 {
     internal static readonly string DATA_CODEC_NAME = "Lucene90PointsFormatData";

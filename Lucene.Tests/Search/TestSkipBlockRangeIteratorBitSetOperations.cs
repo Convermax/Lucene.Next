@@ -6,6 +6,7 @@ using Lucene.Util;
 using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Search;
+
 public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTests
 {
     // Use enough docs to span at least 4 skip blocks (default skip block size = 4096 docs).
@@ -1374,7 +1375,7 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
         long queryMin = 10;
         long queryMax = 20;
 
-        int[] callCount =new[] { 0 };
+        int[] callCount = new[] { 0 };
         NumericDocValues @delegate = DocValues(queryMin, queryMax);
         NumericDocValues counting = new AnonymousNumericDocValues1(callCount, @delegate);
 
@@ -1486,7 +1487,7 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
         long queryMin = 10;
         long queryMax = 20;
 
-        int[] rangeIntoBitSetCalls =new[] { 0 };
+        int[] rangeIntoBitSetCalls = new[] { 0 };
         NumericDocValues @delegate = DocValues(queryMin, queryMax);
         NumericDocValues counting = new AnonymousNumericDocValues2(@delegate, rangeIntoBitSetCalls);
 

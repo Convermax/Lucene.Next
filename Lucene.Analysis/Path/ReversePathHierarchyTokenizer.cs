@@ -5,6 +5,7 @@ using Lucene.Internal.Hppc;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Path;
+
 [IgnoreRandomChains(reason: "broken offsets")]
 public class ReversePathHierarchyTokenizer : Tokenizer
 {

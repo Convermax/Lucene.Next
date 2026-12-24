@@ -6,6 +6,7 @@ using Lucene.Tests.Codecs.Asserting;
 using Xunit;
 
 namespace Lucene.Tests.Util;
+
 //[RunWith(typeof(RandomizedRunner))]
 //[TestMethodProviders(typeof(LuceneJUnit3MethodProvider), typeof(JUnit4MethodProvider))]
 //[Listeners(typeof(RunListenerPrintReproduceInfo), typeof(FailureMarker))]
@@ -114,7 +115,7 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
     /// <summary>
     /// Annotation for test classes that should avoid mock filesystem types (because they test a bug
     /// that only happens on linux, for example).
-    /// 
+    ///
     /// <p>You can avoid specific names {@link Class#getSimpleName()} or use the special value <code>*
     /// </code> to disable all mock filesystems.
     /// </summary>
@@ -148,7 +149,7 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
     /// <summary>
     /// Annotation for test classes that should avoid always omit actual fsync calls from reaching the
     /// filesystem.
-    /// 
+    ///
     /// <p>This can be useful, e.g. if they make many lucene commits.
     /// </summary>
     [AttributeUsage(AttributeTargets.Class)]
@@ -214,7 +215,7 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
     /// Ignore tests after hitting a designated number of initial failures. This is truly a "static"
     /// global singleton since it needs to span the lifetime of all test classes running inside this
     /// JVM (it cannot be part of a class rule).
-    /// 
+    ///
     /// <p>This poses some problems for the test framework's tests because these sometimes trigger
     /// intentional failures which add up to the global count. This field contains a (possibly)
     /// changing reference to {@link TestRuleIgnoreAfterMaxFailures} and we dispatch to its current

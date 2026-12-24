@@ -2,6 +2,7 @@ using Lucene.Geo;
 using static Lucene.Document.ShapeField;
 
 namespace Lucene.Document;
+
 public class TestLatLonDocValuesPointPointQueries : BaseLatLonDocValueTestCase
 {
     protected override ShapeType GetShapeType()

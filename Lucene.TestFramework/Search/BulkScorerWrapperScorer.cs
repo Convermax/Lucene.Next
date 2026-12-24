@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Search;
 
 namespace Lucene.Tests.Search;
+
 public class BulkScorerWrapperScorer : Scorer
 {
     private readonly BulkScorer scorer;

@@ -7,6 +7,7 @@ using J2N;
 using Lucene.Internal.Vectorization;
 
 namespace Lucene.Util;
+
 public sealed class VectorUtil
 {
     public static readonly float EPSILON = 1E-4F;
@@ -287,7 +288,7 @@ public sealed class VectorUtil
     /// <summary>
     /// Dot product computed over uint4 (values between [0,15]) bytes. The second vector is considered
     /// "packed" (i.e. every byte representing two values). The following packing is assumed:
-    /// 
+    ///
     /// <pre><code class="language-java">
     ///   packed[0] = (raw[0] * 16) | raw[packed.length];
     ///   packed[1] = (raw[1] * 16) | raw[packed.length + 1];
@@ -357,7 +358,7 @@ public sealed class VectorUtil
 
     /// <summary>
     /// Dot product computed over int4 (values between [0,15]) bytes and a dibit (2-bit) vector.
-    /// 
+    ///
     /// <p>The int4 query vector is expected to be transposed (4 stripes, each containing one bit plane
     /// of all dimensions). The dibit document vector is expected to be transposed (2 stripes: lower
     /// bits first, then upper bits).
@@ -557,7 +558,7 @@ public sealed class VectorUtil
 
     /// <summary>
     /// Converts a dot product or cosine similarity value to a normalized score in the [0, 1] range.
-    /// 
+    ///
     /// <p>This transformation is necessary when consistent non-negative scores are required. It maps
     /// input values from [-1, 1] to [0, 1] using the formula: (1 + value) / 2. Any result below 0 is
     /// clamped to 0 for numerical safety.
@@ -571,7 +572,7 @@ public sealed class VectorUtil
 
     /// <summary>
     /// Maps a non-negative squared distance to a similarity score in the range (0, 1].
-    /// 
+    ///
     /// <p>Uses the transformation: {@code similarity = 1 / (1 + squaredDistance)}. Smaller distances
     /// yield scores closer to 1; larger distances approach 0.
     /// </summary>

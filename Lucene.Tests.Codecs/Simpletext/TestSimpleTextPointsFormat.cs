@@ -1,6 +1,7 @@
 using Lucene.Tests.Index;
 
 namespace Lucene.Codecs.Simpletext;
+
 public class TestSimpleTextPointsFormat : BasePointsFormatTestCase
 {
     private readonly Codec codec = new SimpleTextCodec();

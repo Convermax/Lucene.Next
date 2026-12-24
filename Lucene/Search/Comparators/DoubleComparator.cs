@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Search.Comparators;
+
 public class DoubleComparator : NumericComparator<double>
 {
     private readonly double[] values;
@@ -52,7 +53,7 @@ public class DoubleComparator : NumericComparator<double>
         public DoubleLeafComparator(LeafReaderContext context, DoubleComparator pclass, bool delayInit) : base(context, pclass, true)
         {
             this.pclass = pclass;
-            if(!delayInit)
+            if (!delayInit)
                 workaroundInit();
         }
 

@@ -2,6 +2,7 @@ using static Lucene.Analysis.No.NorwegianLightStemmer;
 using static Lucene.Analysis.Util.StemmerUtil;
 
 namespace Lucene.Analysis.No;
+
 internal class NorwegianMinimalStemmer
 {
     internal readonly bool useBokmaal;

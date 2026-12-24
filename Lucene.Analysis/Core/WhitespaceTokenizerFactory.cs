@@ -4,6 +4,7 @@ using Lucene.Util;
 using static Lucene.Analysis.Standard.StandardTokenizer;
 
 namespace Lucene.Analysis.Core;
+
 public class WhitespaceTokenizerFactory : TokenizerFactory
 {
     /// <summary>

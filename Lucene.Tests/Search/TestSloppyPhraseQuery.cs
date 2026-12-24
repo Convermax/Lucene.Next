@@ -9,6 +9,7 @@ using Lucene.Tests.Store;
 using Lucene.Tests.Util;
 
 namespace Lucene.Search;
+
 public class TestSloppyPhraseQuery : LuceneTestCase
 {
     private static readonly string S_1 = "A A A";

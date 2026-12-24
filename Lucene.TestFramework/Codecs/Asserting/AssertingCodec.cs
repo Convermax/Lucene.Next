@@ -4,6 +4,7 @@ using Lucene.Codecs.Perfield;
 using Lucene.Tests.Util;
 
 namespace Lucene.Tests.Codecs.Asserting;
+
 public class AssertingCodec : FilterCodec
 {
     /// <summary>
@@ -35,31 +36,35 @@ public class AssertingCodec : FilterCodec
         }
     }
 
-    private readonly PostingsFormat postings ;
+    private readonly PostingsFormat postings;
     private sealed class AnonymousPerFieldPostingsFormat : PerFieldPostingsFormat
     {
         public AnonymousPerFieldPostingsFormat(AssertingCodec pclass)
         {
             this.pclass = pclass;
         }
+
         public override PostingsFormat GetPostingsFormatForField(string field)
         {
             return this.pclass.GetPostingsFormatForField(field);
         }
+
         private readonly AssertingCodec pclass;
     }
 
-    private readonly DocValuesFormat docValues ;
+    private readonly DocValuesFormat docValues;
     private sealed class AnonymousPerFieldDocValuesFormat : PerFieldDocValuesFormat
     {
         public AnonymousPerFieldDocValuesFormat(AssertingCodec pclass)
         {
             this.pclass = pclass;
         }
+
         public override DocValuesFormat GetDocValuesFormatForField(string field)
         {
             return this.pclass.GetDocValuesFormatForField(field);
         }
+
         private readonly AssertingCodec pclass;
     }
 
@@ -70,10 +75,12 @@ public class AssertingCodec : FilterCodec
         {
             this.pclass = pclass;
         }
+
         public override KnnVectorsFormat GetKnnVectorsFormatForField(string field)
         {
             return this.pclass.GetKnnVectorsFormatForField(field);
         }
+
         private readonly AssertingCodec pclass;
     }
 
@@ -158,7 +165,7 @@ public class AssertingCodec : FilterCodec
 
     /// <summary>
     /// Returns the postings format that should be used for writing new segments of <code>field</code>.
-    /// 
+    ///
     /// <p>The default implementation always returns "Asserting"
     /// </summary>
     public virtual PostingsFormat GetPostingsFormatForField(string field)
@@ -169,7 +176,7 @@ public class AssertingCodec : FilterCodec
     /// <summary>
     /// Returns the docvalues format that should be used for writing new segments of <code>field</code>
     /// .
-    /// 
+    ///
     /// <p>The default implementation always returns "Asserting"
     /// </summary>
     public virtual DocValuesFormat GetDocValuesFormatForField(string field)
@@ -179,7 +186,7 @@ public class AssertingCodec : FilterCodec
 
     /// <summary>
     /// Returns the vectors format that should be used for writing new segments of <code>field</code>.
-    /// 
+    ///
     /// <p>The default implementation always returns "Asserting"
     /// </summary>
     public virtual KnnVectorsFormat GetKnnVectorsFormatForField(string field)

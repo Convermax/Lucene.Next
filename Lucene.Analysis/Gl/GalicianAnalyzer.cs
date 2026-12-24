@@ -4,6 +4,7 @@ using Lucene.Analysis.Standard;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Gl;
+
 public sealed class GalicianAnalyzer : StopwordAnalyzerBase
 {
     private readonly CharArraySet stemExclusionSet;

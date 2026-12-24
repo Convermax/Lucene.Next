@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Util;
+
 public class SentinelIntSet
 {
     /// <summary>
@@ -92,7 +93,7 @@ public class SentinelIntSet
         if (keys[s] == emptyVal)
             return -s - 1;
         int increment = (h >> 7) | 1;
-        for (;;)
+        for (; ; )
         {
             s = (s + increment) & (keys.Length - 1);
             if (keys[s] == key)

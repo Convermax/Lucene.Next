@@ -8,6 +8,7 @@ using Lucene.Util;
 using Version = Lucene.Util.Version;
 
 namespace Lucene.Index;
+
 public class TestCodecs : LuceneTestCase
 {
     private static readonly string[] fieldNames = new string[]
@@ -562,6 +563,7 @@ public class TestCodecs : LuceneTestCase
                 }
                 return false;
             }
+
             public void Reset() => upto = -1;
             public void Dispose() { }
 

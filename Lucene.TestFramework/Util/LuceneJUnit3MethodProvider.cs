@@ -16,7 +16,7 @@ public class LuceneXunitFramework : XunitTestFramework
 {
     private readonly string? configFileName;
 
-    public LuceneXunitFramework():base()
+    public LuceneXunitFramework() : base()
     {
         Trace.Listeners.Clear();
         Trace.Listeners.Add(new XunitFailListener());
@@ -27,7 +27,6 @@ public class LuceneXunitFramework : XunitTestFramework
         this.configFileName = configFileName;
         Trace.Listeners.Clear();
         Trace.Listeners.Add(new XunitFailListener());
-
     }
 
     protected override ITestFrameworkDiscoverer CreateDiscoverer(Assembly assembly)
@@ -363,10 +362,9 @@ internal class CustomTraceListener
 
 internal class LuceneXunitMethodProvider : XunitTestFrameworkDiscoverer
 {
-
     internal static readonly int TestTimeoutMs = DummySystem.SystemPropertyAsBoolean(LuceneTestCaseParent.SYSPROP_NIGHTLY, false) ? 300_000 : 60_000;
     static readonly FactAttribute defaultFactAttribute = new FactAttribute() { Timeout = TestTimeoutMs };
-    public LuceneXunitMethodProvider(XunitTestAssembly xunitTestAssembly):base(xunitTestAssembly)
+    public LuceneXunitMethodProvider(XunitTestAssembly xunitTestAssembly) : base(xunitTestAssembly)
     {
     }
 

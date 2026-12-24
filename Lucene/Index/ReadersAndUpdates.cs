@@ -8,6 +8,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 internal sealed class ReadersAndUpdates
 {
     private static readonly long[] EMPTY_GENS = new long[0];
@@ -47,7 +48,7 @@ internal sealed class ReadersAndUpdates
 
     /// <summary>
     /// Init from a previously opened SegmentReader.
-    /// 
+    ///
     /// <p>NOTE: steals incoming ref from reader.
     /// </summary>
     internal ReadersAndUpdates(int indexCreatedVersionMajor, SegmentReader reader, PendingDeletes pendingDeletes, LiveIndexWriterConfig config) : this(indexCreatedVersionMajor, reader.GetOriginalSegmentInfo(), pendingDeletes, config)
@@ -1176,7 +1177,7 @@ internal sealed class ReadersAndUpdates
                 }
             }
 
-            foreach(var item in toRemove)
+            foreach (var item in toRemove)
             {
                 pendingDVUpdates.Remove(item);
             }
@@ -1335,7 +1336,6 @@ internal sealed class ReadersAndUpdates
     {
         lock (this)
         {
-
             SegmentReader reader = GetReader(context);
             if (pendingDeletes.NeedsRefresh(reader) || reader.GetSegmentInfo().GetDelGen() != pendingDeletes.info.GetDelGen())
             {

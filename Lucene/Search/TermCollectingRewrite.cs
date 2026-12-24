@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public abstract class TermCollectingRewrite<B> : MultiTermQuery.RewriteMethod
 {
     /// <summary>

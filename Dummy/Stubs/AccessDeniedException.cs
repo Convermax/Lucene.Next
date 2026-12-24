@@ -1,4 +1,5 @@
 namespace J2N;
+
 public class AccessDeniedException : FileSystemException
 {
     public AccessDeniedException(string? file, string? other = null, string? reason = null) : base(file, other, reason)

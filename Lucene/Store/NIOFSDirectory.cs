@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Store;
+
 public class NIOFSDirectory : FSDirectory
 {
     /// <summary>

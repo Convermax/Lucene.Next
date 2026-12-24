@@ -6,6 +6,7 @@ using Lucene.Util.Hnsw;
 using static Lucene.Util.Hnsw.HnswGraphBuilder;
 
 namespace Lucene.Analysis.Synonym.Word2vec;
+
 public class Word2VecSynonymProvider
 {
     private static readonly VectorSimilarityFunction SIMILARITY_FUNCTION = VectorSimilarityFunction.DOT_PRODUCT;

@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util;
+
 public class TestStableMSBRadixSorter : LuceneTestCase
 {
     private void Test(BytesRef[] refs, int len)

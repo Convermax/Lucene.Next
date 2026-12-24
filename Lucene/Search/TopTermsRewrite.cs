@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 /// <summary>
 /// Java's {@code TopTermsRewrite<?>}: a rewrite with any kind of builder.
 /// </summary>
@@ -16,7 +17,7 @@ public abstract class TopTermsRewrite<B> : TermCollectingRewrite<B>, TopTermsRew
     private readonly int size;
     /// <summary>
     /// Create a TopTermsBooleanQueryRewrite for at most <code>size</code> terms.
-    /// 
+    ///
     /// <p>NOTE: if {@link IndexSearcher#getMaxClauseCount} is smaller than <code>size</code>, then it
     /// will be used instead.
     /// </summary>
@@ -46,7 +47,7 @@ public abstract class TopTermsRewrite<B> : TermCollectingRewrite<B>, TopTermsRew
         CollectTerms(indexSearcher.GetIndexReader(), query, new AnonymousTermCollector(stQueue, maxSize));
         B b = GetTopLevelBuilder();
         ScoreTerm[] scoreTerms = stQueue.ToArray();
-        ArrayUtil.TimSort(scoreTerms,WrapperUtils.Create <ScoreTerm>((st1, st2) => st1.bytes.Get().CompareTo(st2.bytes.Get())));
+        ArrayUtil.TimSort(scoreTerms, WrapperUtils.Create<ScoreTerm>((st1, st2) => st1.bytes.Get().CompareTo(st2.bytes.Get())));
         foreach (ScoreTerm st in scoreTerms)
         {
             Term term = new Term(query.field, st.bytes.ToBytesRef());

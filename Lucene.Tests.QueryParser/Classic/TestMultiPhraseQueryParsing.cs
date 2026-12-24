@@ -5,6 +5,7 @@ using Lucene.Search;
 using Lucene.Tests.Util;
 
 namespace Lucene.Queryparser.Classic;
+
 public class TestMultiPhraseQueryParsing : LuceneTestCase
 {
     private record TokenAndPos(string token, int pos)

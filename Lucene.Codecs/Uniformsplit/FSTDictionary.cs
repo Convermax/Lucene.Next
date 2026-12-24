@@ -4,6 +4,7 @@ using Lucene.Util.Fst;
 using Int64 = J2N.Numerics.Int64;
 
 namespace Lucene.Codecs.Uniformsplit;
+
 public class FSTDictionary : IndexDictionary
 {
     protected readonly FST<Int64> fst;

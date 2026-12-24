@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Search;
+
 internal sealed class BlockMaxConjunctionScorer : Scorer
 {
     internal readonly Scorer[] scorers;
@@ -38,7 +39,7 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
         }
 
         this.twoPhases = twoPhaseList.ToArray();
-        DummyArrays.Sort(this.twoPhases, Comparator.ComparingDouble<TwoPhaseIterator>(v=>v.MatchCost()));
+        DummyArrays.Sort(this.twoPhases, Comparator.ComparingDouble<TwoPhaseIterator>(v => v.MatchCost()));
     }
 
     public override TwoPhaseIterator TwoPhaseIterator()
@@ -48,7 +49,7 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
             return null;
         }
 
-        float matchCost = (float)(DummyArrays.Stream(twoPhases).MapToDouble(v=>v.MatchCost()).Sum());
+        float matchCost = (float)(DummyArrays.Stream(twoPhases).MapToDouble(v => v.MatchCost()).Sum());
         DocIdSetIterator approx = Approximation();
         return new AnonymousTwoPhaseIterator(approx, this, matchCost);
     }
@@ -153,57 +154,57 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
 
         private int DoNext(int doc)
         {
-                for (;;)
+            for (; ; )
+            {
+                if (Asserts.Enabled && !(doc == lead.DocID()))
+                    throw new InvalidOperationException("doc==lead.DocID()");
+                if (doc == NO_MORE_DOCS)
                 {
-                    if (Asserts.Enabled && !(doc == lead.DocID()))
-                        throw new InvalidOperationException("doc==lead.DocID()");
-                    if (doc == NO_MORE_DOCS)
-                    {
-                        return NO_MORE_DOCS;
-                    }
-
-                    if (doc > upTo)
-                    {
-                        // This check is useful when scorers return information about blocks
-                        // that do not actually have any matches. Otherwise `doc` will always
-                        // be in the current block already since it is always the result of
-                        // lead.advance(advanceTarget(some_doc_id))
-                        int nextTarget = AdvanceTarget(doc);
-                        if (nextTarget != doc)
-                        {
-                            doc = lead.Advance(nextTarget);
-                            continue;
-                        }
-                    }
-
-                    if (Asserts.Enabled && !(doc <= upTo))
-                        throw new InvalidOperationException("doc<=upTo");
-                    // then find agreement with other iterators
-                    for (int i = 1; i < this.pclass.approximations.Length; ++i)
-                    {
-                        DocIdSetIterator other = this.pclass.approximations[i];
-                        // other.doc may already be equal to doc if we "continued advanceHead"
-                        // on the previous iteration and the advance on the lead scorer exactly matched.
-                        if (other.DocID() < doc)
-                        {
-                            int next = other.Advance(doc);
-                            if (next > doc)
-                            {
-                                // iterator beyond the current doc - advance lead and continue to the new highest
-                                // doc.
-                                doc = lead.Advance(AdvanceTarget(next));
-                                goto continueAdvanceHead;
-                            }
-                        }
-
-                        if (Asserts.Enabled && !(other.DocID() == doc))
-                            throw new InvalidOperationException("other.DocID()==doc");
-                    }
-
-                    // success - all iterators are on the same doc and the score is competitive
-                    return doc;
-                    continueAdvanceHead:;
+                    return NO_MORE_DOCS;
                 }
+
+                if (doc > upTo)
+                {
+                    // This check is useful when scorers return information about blocks
+                    // that do not actually have any matches. Otherwise `doc` will always
+                    // be in the current block already since it is always the result of
+                    // lead.advance(advanceTarget(some_doc_id))
+                    int nextTarget = AdvanceTarget(doc);
+                    if (nextTarget != doc)
+                    {
+                        doc = lead.Advance(nextTarget);
+                        continue;
+                    }
+                }
+
+                if (Asserts.Enabled && !(doc <= upTo))
+                    throw new InvalidOperationException("doc<=upTo");
+                // then find agreement with other iterators
+                for (int i = 1; i < this.pclass.approximations.Length; ++i)
+                {
+                    DocIdSetIterator other = this.pclass.approximations[i];
+                    // other.doc may already be equal to doc if we "continued advanceHead"
+                    // on the previous iteration and the advance on the lead scorer exactly matched.
+                    if (other.DocID() < doc)
+                    {
+                        int next = other.Advance(doc);
+                        if (next > doc)
+                        {
+                            // iterator beyond the current doc - advance lead and continue to the new highest
+                            // doc.
+                            doc = lead.Advance(AdvanceTarget(next));
+                            goto continueAdvanceHead;
+                        }
+                    }
+
+                    if (Asserts.Enabled && !(other.DocID() == doc))
+                        throw new InvalidOperationException("other.DocID()==doc");
+                }
+
+                // success - all iterators are on the same doc and the score is competitive
+                return doc;
+            continueAdvanceHead:;
+            }
         }
 
         private readonly Lucene.Search.DocIdSetIterator lead;

@@ -1,4 +1,5 @@
 namespace Lucene.Index;
+
 /// <summary>
 /// Called to determine whether to stop processing a query
 /// </summary>

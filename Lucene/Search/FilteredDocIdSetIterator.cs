@@ -1,4 +1,5 @@
 namespace Lucene.Search;
+
 public abstract class FilteredDocIdSetIterator : AbstractDocIdSetIterator
 {
     protected DocIdSetIterator _innerIter;

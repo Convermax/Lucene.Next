@@ -7,6 +7,7 @@ using Lucene.Util.Packed;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Index;
+
 internal class NumericDocValuesWriter : DocValuesWriter<NumericDocValues>
 {
     private readonly PackedLongValues.Builder pending;

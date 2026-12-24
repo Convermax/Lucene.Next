@@ -3,6 +3,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
 {
     private readonly string field;
@@ -12,7 +13,7 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
     /// </summary>
     /// <param name = "in">the incoming directory reader</param>
     /// <param name = "field">the soft deletes field</param>
-    public SoftDeletesDirectoryReaderWrapper(Lucene.Index.DirectoryReader @in, string field) : this(@in, new SoftDeletesSubReaderWrapper(Collections.EmptyMap<CacheKey,LeafReader>(), field))
+    public SoftDeletesDirectoryReaderWrapper(Lucene.Index.DirectoryReader @in, string field) : this(@in, new SoftDeletesSubReaderWrapper(Collections.EmptyMap<CacheKey, LeafReader>(), field))
     {
     }
 
@@ -141,10 +142,10 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
                 if (Asserts.Enabled && !(numDocs == expectedNumDocs))
                     throw new InvalidOperationException("numDocs: " + numDocs + " expected: " + expectedNumDocs + " maxDoc: " + segmentInfo.info.MaxDoc() + " getDelCount: " + segmentInfo.GetDelCount() + " getSoftDelCount: " + segmentInfo.GetSoftDelCount() + " numSoftDeletes: " + numSoftDeletes + " reader.numDeletedDocs(): " + reader.NumDeletedDocs());
             } // in the NRT case we don't have accurate numbers for getDelCount and getSoftDelCount since
-        // they might not be
-        // flushed to disk when this reader is opened. We don't necessarily flush deleted doc on
-        // reopen but
-        // we do for docValues.
+              // they might not be
+              // flushed to disk when this reader is opened. We don't necessarily flush deleted doc on
+              // reopen but
+              // we do for docValues.
         }
 
         return true;

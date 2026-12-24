@@ -1,7 +1,7 @@
-
 using System.Globalization;
 
 namespace J2N;
+
 public class DateTimeFormatter
 {
     private IFormatProvider? rOOT;
@@ -19,7 +19,7 @@ public class DateTimeFormatter
 
     public T Parse<T>(string s, Func<DateTime, T> value)
     {
-        if(!strict)
+        if (!strict)
             throw new NotImplementedException();
         if (!caseInsensitive)
             throw new NotImplementedException();

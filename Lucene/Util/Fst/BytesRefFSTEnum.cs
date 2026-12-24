@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Util.Fst;
+
 public sealed class BytesRefFSTEnum<T> : FSTEnum<T>
     where T : class
 {

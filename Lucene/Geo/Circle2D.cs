@@ -4,6 +4,7 @@ using static Lucene.Geo.Component2D;
 using static Lucene.Index.PointValues;
 
 namespace Lucene.Geo;
+
 internal class Circle2D : Component2D
 {
     private readonly DistanceCalculator calculator;

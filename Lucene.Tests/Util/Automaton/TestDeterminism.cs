@@ -4,6 +4,7 @@ using Lucene.Tests.Util.Automaton;
 using static Lucene.Util.Automaton.Operations;
 
 namespace Lucene.Util.Automaton;
+
 public class TestDeterminism : LuceneTestCase
 {
     /// <summary>

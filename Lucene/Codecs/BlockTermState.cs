@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Index;
 
 namespace Lucene.Codecs;
+
 public class BlockTermState : OrdTermState
 {
     /// <summary>

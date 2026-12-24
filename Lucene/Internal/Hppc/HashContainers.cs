@@ -3,6 +3,7 @@ using J2N.Threading.Atomic;
 using static Lucene.Util.BitUtil;
 
 namespace Lucene.Internal.Hppc;
+
 internal class HashContainers
 {
     internal static readonly int DEFAULT_EXPECTED_ELEMENTS = 4;

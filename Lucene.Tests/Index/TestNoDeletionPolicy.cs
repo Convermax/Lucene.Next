@@ -5,6 +5,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 
 namespace Lucene.Index;
+
 public class TestNoDeletionPolicy : LuceneTestCase
 {
     public virtual void DoTestNoDeletionPolicy()

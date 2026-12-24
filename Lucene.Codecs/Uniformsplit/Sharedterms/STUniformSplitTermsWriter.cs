@@ -5,6 +5,7 @@ using Lucene.Util;
 using static Lucene.Codecs.Uniformsplit.Sharedterms.STUniformSplitPostingsFormat;
 
 namespace Lucene.Codecs.Uniformsplit.Sharedterms;
+
 public class STUniformSplitTermsWriter : UniformSplitTermsWriter
 {
     public STUniformSplitTermsWriter(PostingsWriterBase postingsWriter, SegmentWriteState state, BlockEncoder blockEncoder) : this(postingsWriter, state, DEFAULT_TARGET_NUM_BLOCK_LINES, DEFAULT_DELTA_NUM_LINES, blockEncoder)

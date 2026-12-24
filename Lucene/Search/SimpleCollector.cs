@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Search;
+
 public abstract class SimpleCollector : Collector, LeafCollector
 {
     public LeafCollector GetLeafCollector(LeafReaderContext context)

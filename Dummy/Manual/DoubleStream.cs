@@ -1,4 +1,4 @@
-﻿namespace J2N;
+namespace J2N;
 
 public class DoubleStream
 {
@@ -13,10 +13,12 @@ public class DoubleStream
     {
         return enumerable.ToArray();
     }
+
     public double Sum()
     {
         return enumerable.Sum();
     }
+
     public DoubleStream Filter(Func<double, bool> value)
     {
         return new DoubleStream(enumerable.Where(value));
@@ -55,6 +57,7 @@ public class DoubleStream
         return new DoubleStream(enumerable.Select(value));
     }
 }
+
 public class DoubleSummaryStatistics
 {
     public double Average { get; internal set; }

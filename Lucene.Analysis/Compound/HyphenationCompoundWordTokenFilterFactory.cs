@@ -4,6 +4,7 @@ using Lucene.Util;
 using Org.Xml.Sax;
 
 namespace Lucene.Analysis.Compound;
+
 public class HyphenationCompoundWordTokenFilterFactory : TokenFilterFactory, ResourceLoaderAware
 {
     /// <summary>

@@ -5,6 +5,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Ngram;
+
 public class TestNGramFilters : BaseTokenStreamFactoryTestCase
 {
     /// <summary>

@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Index;
 
 namespace Lucene.Tests.Index;
+
 public abstract class SuppressingConcurrentMergeScheduler : ConcurrentMergeScheduler
 {
     protected override void HandleMergeException(Exception exc)

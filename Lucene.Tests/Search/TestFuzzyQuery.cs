@@ -12,6 +12,7 @@ using Lucene.Util.Automaton;
 using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Search;
+
 public class TestFuzzyQuery : LuceneTestCase
 {
     public virtual void TestBasicPrefix()
@@ -330,7 +331,7 @@ public class TestFuzzyQuery : LuceneTestCase
     /// <summary>
     /// MultiTermQuery provides (via attribute) information about which values must be competitive to
     /// enter the priority queue.
-    /// 
+    ///
     /// <p>FuzzyQuery optimizes itself around this information, if the attribute is not implemented
     /// correctly, there will be problems!
     /// </summary>
@@ -493,7 +494,7 @@ public class TestFuzzyQuery : LuceneTestCase
             chars[i] = (char)(('a' + Random().NextInt(digits)));
         }
 
-        return new string (chars);
+        return new string(chars);
     }
 
     public virtual void TestRandom()

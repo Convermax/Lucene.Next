@@ -13,6 +13,7 @@ using Number = System.DummyNumber;
 using Version = Lucene.Util.Version;
 
 namespace Lucene.Index;
+
 public class TestDocumentWriter : LuceneTestCase
 {
     private Lucene.Store.Directory dir;
@@ -363,6 +364,7 @@ public class TestDocumentWriter : LuceneTestCase
         {
             return fieldType;
         }
+
         public virtual string Name()
         {
             return field;

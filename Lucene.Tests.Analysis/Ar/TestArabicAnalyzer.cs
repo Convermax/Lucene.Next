@@ -1,6 +1,7 @@
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Ar;
+
 public class TestArabicAnalyzer : BaseTokenStreamTestCase
 {
     /// <summary>

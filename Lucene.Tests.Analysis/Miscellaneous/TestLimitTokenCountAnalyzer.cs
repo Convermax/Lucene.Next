@@ -5,6 +5,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public class TestLimitTokenCountAnalyzer : BaseTokenStreamTestCase
 {
     public virtual void DoTestLimitTokenCountAnalyzer()

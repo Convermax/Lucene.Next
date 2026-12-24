@@ -2,6 +2,7 @@ using Lucene.Index;
 using Lucene.Search;
 
 namespace Lucene.Queries.Function.Valuesource;
+
 public class MaxDocValueSource : ValueSource
 {
     public virtual string Name()

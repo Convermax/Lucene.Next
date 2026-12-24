@@ -5,6 +5,7 @@ using Lucene.Util.Packed;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Index;
+
 internal abstract class DocValuesFieldUpdates : Accountable
 {
     protected static readonly int PAGE_SIZE = 1024;
@@ -157,7 +158,7 @@ internal abstract class DocValuesFieldUpdates : Accountable
         }
 
         // sort by smaller docID, then larger delGen
-        PriorityQueue<Iterator> queue = PriorityQueue<Iterator>.UsingComparator(subs.Length, Comparator.ComparingInt< Iterator>(v=>v.DocID()).ThenComparing(Comparator.ComparingLong<Iterator>(v=>v.DelGen()).Reversed()));
+        PriorityQueue<Iterator> queue = PriorityQueue<Iterator>.UsingComparator(subs.Length, Comparator.ComparingInt<Iterator>(v => v.DocID()).ThenComparing(Comparator.ComparingLong<Iterator>(v => v.DelGen()).Reversed()));
         foreach (Iterator sub in subs)
         {
             if (sub.NextDoc() != NO_MORE_DOCS)
@@ -343,7 +344,7 @@ internal abstract class DocValuesFieldUpdates : Accountable
             // NOTE: we can have ties here, when the same docID was updated in the same segment, in
             // which case we rely on sort being
             // stable and preserving original order so the last update to that docID wins
-            int cmp =(this.pclass.docs[i] >>> 1).CompareTo(this.pclass.docs[j] >>> 1);
+            int cmp = (this.pclass.docs[i] >>> 1).CompareTo(this.pclass.docs[j] >>> 1);
             if (cmp == 0)
             {
                 cmp = (int)((ords[i] - ords[j]));

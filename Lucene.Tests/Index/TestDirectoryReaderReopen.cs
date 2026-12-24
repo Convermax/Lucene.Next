@@ -11,6 +11,7 @@ using static Lucene.Index.IndexWriterConfig;
 using static Lucene.Tests.Store.MockDirectoryWrapper;
 
 namespace Lucene.Index;
+
 public class TestDirectoryReaderReopen : LuceneTestCase
 {
     public virtual void DoTestReopen()
@@ -359,6 +360,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
             this.readersToClose = readersToClose;
             this.readers = readers;
         }
+
         private readonly TestDirectoryReaderReopen pclass;
     }
 
@@ -441,7 +443,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         }
     }
 
-    private object createReaderMutex = new object ();
+    private object createReaderMutex = new object();
     private ReaderCouple RefreshReader(Lucene.Index.DirectoryReader reader, bool hasChanges)
     {
         return RefreshReader(reader, null, -1, hasChanges);
@@ -565,45 +567,45 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         switch (i)
         {
             case 0:
-            {
-                if (VERBOSE)
                 {
-                    DummySystem.@out.Println("TEST: modify index");
+                    if (VERBOSE)
+                    {
+                        DummySystem.@out.Println("TEST: modify index");
+                    }
+
+                    Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
+                    w.DeleteDocuments(new Term("field2", "a11"));
+                    w.DeleteDocuments(new Term("field2", "b30"));
+                    w.Dispose();
+                    break;
                 }
 
-                Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
-                w.DeleteDocuments(new Term("field2", "a11"));
-                w.DeleteDocuments(new Term("field2", "b30"));
-                w.Dispose();
-                break;
-            }
-
             case 1:
-            {
-                Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
-                w.ForceMerge(1);
-                w.Dispose();
-                break;
-            }
+                {
+                    Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
+                    w.ForceMerge(1);
+                    w.Dispose();
+                    break;
+                }
 
             case 2:
-            {
-                Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
-                w.AddDocument(CreateDocument(101, 4));
-                w.ForceMerge(1);
-                w.AddDocument(CreateDocument(102, 4));
-                w.AddDocument(CreateDocument(103, 4));
-                w.Dispose();
-                break;
-            }
+                {
+                    Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
+                    w.AddDocument(CreateDocument(101, 4));
+                    w.ForceMerge(1);
+                    w.AddDocument(CreateDocument(102, 4));
+                    w.AddDocument(CreateDocument(103, 4));
+                    w.Dispose();
+                    break;
+                }
 
             case 3:
-            {
-                Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
-                w.AddDocument(CreateDocument(101, 4));
-                w.Dispose();
-                break;
-            }
+                {
+                    Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
+                    w.AddDocument(CreateDocument(101, 4));
+                    w.Dispose();
+                    break;
+                }
         }
     }
 

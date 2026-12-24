@@ -6,6 +6,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Snowball;
+
 public class TestSnowball : BaseTokenStreamTestCase
 {
     public virtual void TestEnglish()

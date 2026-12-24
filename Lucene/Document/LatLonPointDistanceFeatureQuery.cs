@@ -6,6 +6,7 @@ using Lucene.Util;
 using static Lucene.Index.PointValues;
 
 namespace Lucene.Document;
+
 internal sealed class LatLonPointDistanceFeatureQuery : Query
 {
     private readonly string field;
@@ -117,7 +118,6 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
 
     private sealed class AnonymousScorerSupplier : ScorerSupplier
     {
-
         public override Scorer Get(long leadCost)
         {
             return new DistanceScorer(pclass, context.Reader().MaxDoc(), leadCost, boost, pointValues, docValues);
@@ -202,7 +202,7 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
                 return singleton;
             }
 
-            return new AnonymousNumericDocValues(this,multiDocValues);
+            return new AnonymousNumericDocValues(this, multiDocValues);
         }
 
         public override ScorerSupplier ScorerSupplier(LeafReaderContext context)

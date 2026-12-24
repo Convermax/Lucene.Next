@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public sealed class ByteSliceReader : Lucene.Store.DataInput
 {
     internal ByteBlockPool pool;
@@ -144,7 +145,7 @@ public sealed class ByteSliceReader : Lucene.Store.DataInput
             }
             else
             {
-                upto +=(int) numBytes;
+                upto += (int)numBytes;
                 break;
             }
         }

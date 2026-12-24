@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 internal sealed class ConjunctionDISI : FilterDocIdSetIterator
 {
     /// <summary>
@@ -114,7 +115,7 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
         else
         {
             // Sort the list first to allow the sparser iterator to lead the matching.
-            CollectionUtil.TimSort(iterators,WrapperUtils.Create<DocIdSetIterator> ((o1, o2) => o1.Cost().CompareTo(o2.Cost())));
+            CollectionUtil.TimSort(iterators, WrapperUtils.Create<DocIdSetIterator>((o1, o2) => o1.Cost().CompareTo(o2.Cost())));
             disi = new ConjunctionDISI(iterators);
         }
 
@@ -149,44 +150,44 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
 
     private int DoNext(int doc)
     {
-        advanceHead:
-            for (;;)
+    advanceHead:
+        for (; ; )
+        {
+            if (Asserts.Enabled && !(doc == lead1.DocID()))
+                throw new InvalidOperationException("doc==lead1.DocID()");
+            // find agreement between the two iterators with the lower costs
+            // we special case them because they do not need the
+            // 'other.docID() < doc' check that the 'others' iterators need
+            int next2 = lead2.Advance(doc);
+            if (next2 != doc)
             {
-                if (Asserts.Enabled && !(doc == lead1.DocID()))
-                    throw new InvalidOperationException("doc==lead1.DocID()");
-                // find agreement between the two iterators with the lower costs
-                // we special case them because they do not need the
-                // 'other.docID() < doc' check that the 'others' iterators need
-                int next2 = lead2.Advance(doc);
+                doc = lead1.Advance(next2);
                 if (next2 != doc)
                 {
-                    doc = lead1.Advance(next2);
-                    if (next2 != doc)
-                    {
-                        continue;
-                    }
+                    continue;
                 }
-
-                // then find agreement with other iterators
-                foreach (DocIdSetIterator other in others)
-                {
-                    // other.doc may already be equal to doc if we "continued advanceHead"
-                    // on the previous iteration and the advance on the lead scorer exactly matched.
-                    if (other.DocID() < doc)
-                    {
-                        int next = other.Advance(doc);
-                        if (next > doc)
-                        {
-                            // iterator beyond the current doc - advance lead and continue to the new highest doc.
-                            doc = lead1.Advance(next);
-                            goto advanceHead;
-                        }
-                    }
-                }
-
-                // success - all iterators are on the same doc
-                return doc;
             }
+
+            // then find agreement with other iterators
+            foreach (DocIdSetIterator other in others)
+            {
+                // other.doc may already be equal to doc if we "continued advanceHead"
+                // on the previous iteration and the advance on the lead scorer exactly matched.
+                if (other.DocID() < doc)
+                {
+                    int next = other.Advance(doc);
+                    if (next > doc)
+                    {
+                        // iterator beyond the current doc - advance lead and continue to the new highest doc.
+                        doc = lead1.Advance(next);
+                        goto advanceHead;
+                    }
+                }
+            }
+
+            // success - all iterators are on the same doc
+            return doc;
+        }
     }
 
     public override int Advance(int target)
@@ -233,7 +234,7 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
                 throw new InvalidOperationException("bitSetIterators.Count>0");
             this.bitSetIterators = bitSetIterators.ToArray();
             // Put the least costly iterators first so that we exit as soon as possible
-            ArrayUtil.TimSort(this.bitSetIterators,WrapperUtils.Create<BitSetIterator>((a, b) => a.Cost().CompareTo(b.Cost())));
+            ArrayUtil.TimSort(this.bitSetIterators, WrapperUtils.Create<BitSetIterator>((a, b) => a.Cost().CompareTo(b.Cost())));
             this.bitSets = new Lucene.Util.BitSet[this.bitSetIterators.Length];
             int minLen = int.MaxValue;
             for (int i = 0; i < this.bitSetIterators.Length; ++i)
@@ -313,39 +314,39 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
 
         private int DoNext(int doc)
         {
-                for (;; doc = lead.NextDoc())
+            for (; ; doc = lead.NextDoc())
+            {
+                if (doc >= minLength)
                 {
-                    if (doc >= minLength)
+                    if (doc != NO_MORE_DOCS)
                     {
-                        if (doc != NO_MORE_DOCS)
-                        {
-                            lead.Advance(NO_MORE_DOCS);
-                        }
-
-                        foreach (BitSetIterator iterator in bitSetIterators)
-                        {
-                            iterator.SetDocId(NO_MORE_DOCS);
-                        }
-
-                        return NO_MORE_DOCS;
-                    }
-
-                    foreach (Lucene.Util.BitSet bitSet in bitSets)
-                    {
-                        if (bitSet[doc] == false)
-                        {
-                            goto continueAdvanceLead;
-                        }
+                        lead.Advance(NO_MORE_DOCS);
                     }
 
                     foreach (BitSetIterator iterator in bitSetIterators)
                     {
-                        iterator.SetDocId(doc);
+                        iterator.SetDocId(NO_MORE_DOCS);
                     }
 
-                    return doc;
-                    continueAdvanceLead:;
+                    return NO_MORE_DOCS;
                 }
+
+                foreach (Lucene.Util.BitSet bitSet in bitSets)
+                {
+                    if (bitSet[doc] == false)
+                    {
+                        goto continueAdvanceLead;
+                    }
+                }
+
+                foreach (BitSetIterator iterator in bitSetIterators)
+                {
+                    iterator.SetDocId(doc);
+                }
+
+                return doc;
+            continueAdvanceLead:;
+            }
         }
 
         // Returns {@code true} if all sub-iterators are on the same doc ID, {@code false} otherwise
@@ -373,7 +374,7 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
         {
             if (Asserts.Enabled && !(twoPhaseIterators.Count > 0))
                 throw new InvalidOperationException("twoPhaseIterators.Count>0");
-            CollectionUtil.TimSort(twoPhaseIterators,WrapperUtils.Create<TwoPhaseIterator>((o1, o2) => FloatUtils.Compare(o1.MatchCost(), o2.MatchCost())));
+            CollectionUtil.TimSort(twoPhaseIterators, WrapperUtils.Create<TwoPhaseIterator>((o1, o2) => FloatUtils.Compare(o1.MatchCost(), o2.MatchCost())));
             this.twoPhaseIterators = twoPhaseIterators.ToArray();
             // Compute the matchCost as the total matchCost of the sub iterators.
             // TODO: This could be too high because the matching is done cheapest first: give the lower

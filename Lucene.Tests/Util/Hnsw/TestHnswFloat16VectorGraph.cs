@@ -4,6 +4,7 @@ using Lucene.Index;
 using Lucene.Search;
 
 namespace Lucene.Util.Hnsw;
+
 /// <summary>
 /// Tests HNSW KNN graphs
 /// </summary>

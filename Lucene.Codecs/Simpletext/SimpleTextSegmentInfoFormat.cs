@@ -8,6 +8,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Simpletext;
+
 public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
 {
     internal static readonly BytesRef SI_VERSION = new BytesRef("    version ");
@@ -183,7 +184,7 @@ public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
 
     private string ReadString(int offset, BytesRefBuilder scratch)
     {
-        return Encoding.UTF8.GetString (scratch.Bytes(), offset, scratch.Length() - offset);
+        return Encoding.UTF8.GetString(scratch.Bytes(), offset, scratch.Length() - offset);
     }
 
     public override void Write(Lucene.Store.Directory dir, Lucene.Index.SegmentInfo si, Lucene.Store.IOContext ioContext)

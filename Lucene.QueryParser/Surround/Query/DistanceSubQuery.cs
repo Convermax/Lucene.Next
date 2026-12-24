@@ -1,4 +1,5 @@
 namespace Lucene.Queryparser.Surround.Query;
+
 public interface DistanceSubQuery
 {
     /// <summary>

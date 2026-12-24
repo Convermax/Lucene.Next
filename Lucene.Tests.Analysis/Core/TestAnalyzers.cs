@@ -6,6 +6,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Core;
+
 public class TestAnalyzers : BaseTokenStreamTestCase
 {
     public virtual void TestSimple()
@@ -52,7 +53,7 @@ public class TestAnalyzers : BaseTokenStreamTestCase
     {
         PayloadAttribute payloadAtt = ts.GetAttribute<PayloadAttribute>(typeof(PayloadAttribute));
         ts.Reset();
-        for (byte b = 1;; b++)
+        for (byte b = 1; ; b++)
         {
             bool hasNext = ts.IncrementToken();
             if (!hasNext)

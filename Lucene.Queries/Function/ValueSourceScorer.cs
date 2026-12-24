@@ -2,6 +2,7 @@ using Lucene.Index;
 using Lucene.Search;
 
 namespace Lucene.Queries.Function;
+
 public abstract class ValueSourceScorer : Scorer
 {
     // Fixed cost for a single iteration of the TwoPhaseIterator instance
@@ -33,6 +34,7 @@ public abstract class ValueSourceScorer : Scorer
         {
             return pclass.MatchCost();
         }
+
         private readonly ValueSourceScorer pclass;
     }
 

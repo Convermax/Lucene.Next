@@ -4,6 +4,7 @@ using Lucene.Util;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Search;
+
 public class TestConjunctionDISI : LuceneTestCase
 {
     private static TwoPhaseIterator Approximation(DocIdSetIterator iterator, FixedBitSet confirmed)

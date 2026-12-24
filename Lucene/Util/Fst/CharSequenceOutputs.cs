@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Util.Fst;
+
 public sealed class CharSequenceOutputs : Outputs<CharsRef>
 {
     private static readonly CharsRef NO_OUTPUT = new CharsRef();

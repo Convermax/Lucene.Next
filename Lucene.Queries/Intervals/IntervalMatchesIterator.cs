@@ -1,6 +1,7 @@
 using Lucene.Search;
 
 namespace Lucene.Queries.Intervals;
+
 public interface IntervalMatchesIterator : MatchesIterator
 {
     /// <summary>

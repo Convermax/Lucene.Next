@@ -5,6 +5,7 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Tests.Codecs.Asserting;
+
 public class AssertingPointsFormat : PointsFormat
 {
     private readonly PointsFormat @delegate;

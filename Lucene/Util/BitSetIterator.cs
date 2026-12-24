@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Search;
 
 namespace Lucene.Util;
+
 public class BitSetIterator : AbstractDocIdSetIterator
 {
     private static T GetBitSet<T>(DocIdSetIterator iterator, Type clazz)
@@ -112,7 +113,6 @@ public class BitSetIterator : AbstractDocIdSetIterator
         int upTo = doc + Math.Min(length - doc, MAX_RUN_END_SCAN);
         if (runEnd < upTo)
         {
-
             int end = bits.NextClearBit(runEnd, upTo);
             runEnd = end == NO_MORE_DOCS ? upTo : end;
         }

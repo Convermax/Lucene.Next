@@ -6,6 +6,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Misc.Index;
+
 public class TestBPReorderingMergePolicy : LuceneTestCase
 {
     internal AbstractBPReorderer reorderer;
@@ -149,7 +150,7 @@ public class TestBPReorderingMergePolicy : LuceneTestCase
         mp.SetMinNaturalMergeNumDocs(2);
         Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig().SetMergePolicy(mp));
         IndexReader reader1 = DirectoryReader.Open(w1);
-        CodecReader[] codecReaders = reader1.Leaves().Stream().Map(v=>v.Reader()).Map(((t) =>
+        CodecReader[] codecReaders = reader1.Leaves().Stream().Map(v => v.Reader()).Map(((t) =>
         {
             try
             {

@@ -1,4 +1,5 @@
 namespace Lucene.Util;
+
 public delegate
     /// <summary>
     /// Performs this operation on the given argument.

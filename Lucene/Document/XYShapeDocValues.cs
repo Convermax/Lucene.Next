@@ -2,6 +2,7 @@ using Lucene.Geo;
 using Lucene.Util;
 
 namespace Lucene.Document;
+
 public sealed class XYShapeDocValues : ShapeDocValues
 {
     /// <summary>

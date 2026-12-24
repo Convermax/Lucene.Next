@@ -10,6 +10,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public class TestForTooMuchCloning : LuceneTestCase
 {
     // Make sure we don't clone IndexInputs too frequently

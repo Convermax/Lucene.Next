@@ -1,6 +1,7 @@
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.Te;
+
 public sealed class TeluguStemFilter : TokenFilter
 {
     private readonly CharTermAttribute termAttribute;

@@ -5,6 +5,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 internal sealed class BufferedUpdatesStream : Accountable
 {
     private readonly HashSet<FrozenBufferedUpdates> updates = new HashSet<FrozenBufferedUpdates>();

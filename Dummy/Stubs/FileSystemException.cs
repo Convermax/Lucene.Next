@@ -1,4 +1,5 @@
 namespace J2N;
+
 public class FileSystemException : IOException
 {
     private readonly string? file;

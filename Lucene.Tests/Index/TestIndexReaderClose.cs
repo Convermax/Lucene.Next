@@ -5,6 +5,7 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Index;
+
 public class TestIndexReaderClose : LuceneTestCase
 {
     public virtual void TestCloseUnderException()

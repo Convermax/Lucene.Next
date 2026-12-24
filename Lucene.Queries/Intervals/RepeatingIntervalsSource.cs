@@ -4,6 +4,7 @@ using Lucene.Index;
 using Lucene.Search;
 
 namespace Lucene.Queries.Intervals;
+
 internal class RepeatingIntervalsSource : IntervalsSource
 {
     internal static IntervalsSource Build(IntervalsSource @in, int childCount)

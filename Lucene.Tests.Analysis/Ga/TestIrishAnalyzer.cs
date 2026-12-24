@@ -1,6 +1,7 @@
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Ga;
+
 public class TestIrishAnalyzer : BaseTokenStreamTestCase
 {
     /// <summary>

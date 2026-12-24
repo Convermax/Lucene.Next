@@ -2,6 +2,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public class TestTermsEnumIndex : LuceneTestCase
 {
     public virtual void TestPrefix8ToComparableUnsignedLong()

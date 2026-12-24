@@ -3,6 +3,7 @@ using J2N.IO;
 using Lucene.Util;
 
 namespace Lucene.Store;
+
 public class BufferedChecksum : Checksum
 {
     private readonly Checksum @in;
@@ -75,17 +76,17 @@ public class BufferedChecksum : Checksum
 
     internal virtual void UpdateLong(long val)
     {
-        if (upto + sizeof(long)  > buffer.Length)
+        if (upto + sizeof(long) > buffer.Length)
             Flush();
         BitUtil.VH_LE_LONG.Set(buffer, upto, val);
-        upto += sizeof(long) ;
+        upto += sizeof(long);
     }
 
     internal virtual void UpdateLongs(long[] vals, int offset, int len)
     {
         if (upto > 0)
         {
-            int remainingCapacityInLong = Math.Min((buffer.Length - upto) / sizeof(long) , len);
+            int remainingCapacityInLong = Math.Min((buffer.Length - upto) / sizeof(long), len);
             for (int i = 0; i < remainingCapacityInLong; i++, offset++, len--)
             {
                 UpdateLong(vals[offset]);
@@ -96,13 +97,13 @@ public class BufferedChecksum : Checksum
         }
 
         Special.LongBuffer b = Special.ByteBuffer.Wrap(buffer).Order(ByteOrder.LittleEndian).AsLongBuffer();
-        int capacityInLong = buffer.Length / sizeof(long) ;
+        int capacityInLong = buffer.Length / sizeof(long);
         while (len > 0)
         {
             Flush();
             int l = Math.Min(capacityInLong, len);
             b.Put(0, vals, offset, l);
-            upto += l * sizeof(long) ;
+            upto += l * sizeof(long);
             offset += l;
             len -= l;
         }

@@ -4,6 +4,7 @@ using Lucene.Tests.Analysis;
 using static Lucene.Tests.Analysis.VocabularyAssert;
 
 namespace Lucene.Analysis.En;
+
 public class TestKStemmer : BaseTokenStreamTestCase
 {
     private Analyzer a;
@@ -63,13 +64,13 @@ public class TestKStemmer : BaseTokenStreamTestCase
 
     /// <summary>
     /// Requires original java kstem source code to create map.
-    /// 
+    ///
     /// <pre>{@code
     /// String input = getBigDoc();
     /// Reader r = new StringReader(input);
     /// TokenFilter tf = new LowerCaseFilter(new LetterTokenizer(r));
     /// // tf = new KStemFilter(tf);
-    /// 
+    ///
     /// KStemmer kstem = new KStemmer();
     /// Map<String , String> map = new TreeMap<>();
     /// for(;;) {
@@ -79,7 +80,7 @@ public class TestKStemmer : BaseTokenStreamTestCase
     ///     if (map.containsKey(s)) continue;
     ///     map.put(s, kstem.stem(s));
     /// }
-    /// 
+    ///
     /// Writer out = new BufferedWriter(new FileWriter("kstem_examples.txt"));
     /// for (String key : map.keySet()) {
     ///     out.write(key);

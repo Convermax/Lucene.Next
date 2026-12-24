@@ -4,6 +4,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Synonym;
+
 public abstract class BaseSynonymParserTestCase : BaseTokenStreamTestCase
 {
     /// <summary>

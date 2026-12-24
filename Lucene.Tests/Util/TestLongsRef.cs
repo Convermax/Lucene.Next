@@ -1,6 +1,7 @@
 using Lucene.Tests.Util;
 
 namespace Lucene.Util;
+
 public class TestLongsRef : LuceneTestCase
 {
     public virtual void TestEmpty()

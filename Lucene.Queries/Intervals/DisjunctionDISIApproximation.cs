@@ -1,6 +1,7 @@
 using Lucene.Search;
 
 namespace Lucene.Queries.Intervals;
+
 internal class DisjunctionDISIApproximation : DocIdSetIterator
 {
     internal readonly DisiPriorityQueue subIterators;

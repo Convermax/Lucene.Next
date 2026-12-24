@@ -1,4 +1,5 @@
 namespace Lucene.Search;
+
 public class IndriAndScorer : IndriDisjunctionScorer
 {
     internal IndriAndScorer(IList<Scorer> subScorers, ScoreMode scoreMode, float boost) : base(subScorers, scoreMode, boost)

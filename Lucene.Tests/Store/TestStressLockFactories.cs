@@ -23,6 +23,7 @@ using Xunit.Abstractions;
 using System.Diagnostics;
 
 namespace Lucene.Store;
+
 [LuceneTestCase.SuppressFileSystems("*")]
 public class TestStressLockFactories : LuceneTestCase
 {

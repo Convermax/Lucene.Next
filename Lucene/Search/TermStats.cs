@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public record TermStats
 {
     public BytesRef term;

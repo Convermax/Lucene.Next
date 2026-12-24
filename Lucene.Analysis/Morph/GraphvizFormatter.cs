@@ -2,6 +2,7 @@ using System.Text;
 using J2N;
 
 namespace Lucene.Analysis.Morph;
+
 public class GraphvizFormatter<T>
     where T : MorphData
 {
@@ -109,7 +110,7 @@ public class GraphvizFormatter<T>
                 Dictionary<T> dict = dictProvider[posData.GetBackType(idx)];
                 int wordCost = dict.GetWordCost(posData.GetBackID(idx));
                 int bgCost = costs.Get(backPosData.GetLastRightID(posData.GetBackIndex(idx)), dict.GetLeftId(posData.GetBackID(idx)));
-                string surfaceForm = new string (fragment, posData.GetBackPos(idx) - startPos, pos - posData.GetBackPos(idx));
+                string surfaceForm = new string(fragment, posData.GetBackPos(idx) - startPos, pos - posData.GetBackPos(idx));
                 sb.Append(" [label=\"");
                 sb.Append(surfaceForm);
                 sb.Append(' ');
@@ -151,6 +152,6 @@ public class GraphvizFormatter<T>
         where T : MorphData
     {
         Dictionary<T> Get(TokenType type);
-        Dictionary<T> this[TokenType type] { get;}
+        Dictionary<T> this[TokenType type] { get; }
     }
 }

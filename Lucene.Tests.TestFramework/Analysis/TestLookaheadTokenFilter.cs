@@ -3,6 +3,7 @@ using Lucene.Analysis;
 using Lucene.Index;
 
 namespace Lucene.Tests.Analysis;
+
 public class TestLookaheadTokenFilter : BaseTokenStreamTestCase
 {
     public virtual void TestRandomStrings()
@@ -39,6 +40,7 @@ public class TestLookaheadTokenFilter : BaseTokenStreamTestCase
             return NextToken();
         }
     }
+
     public virtual void TestNeverCallingPeek()
     {
         Analyzer a = new AnonymousAnalyzer1();

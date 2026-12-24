@@ -9,6 +9,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 /// <summary>
 /// The float16 counterpart of {@link TestRescoreTopNQueryPrefetch}: verifies that full-precision
 /// rescoring of a float16 field also reaches {@link IndexInput#prefetch} on the raw vector file.

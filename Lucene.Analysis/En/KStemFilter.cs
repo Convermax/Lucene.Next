@@ -1,6 +1,7 @@
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.En;
+
 public sealed class KStemFilter : TokenFilter
 {
     private readonly KStemmer stemmer = new KStemmer();

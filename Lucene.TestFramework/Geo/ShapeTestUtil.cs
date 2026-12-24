@@ -3,6 +3,7 @@ using Lucene.Geo;
 using Lucene.Tests.Util;
 
 namespace Lucene.Tests.Geo;
+
 public class ShapeTestUtil
 {
     /// <summary>
@@ -198,7 +199,7 @@ public class ShapeTestUtil
     /// <summary>
     /// Makes an n-gon, centered at the provided x/y, and each vertex approximately distanceMeters away
     /// from the center.
-    /// 
+    ///
     /// <p>Do not invoke me across the dateline or a pole!!
     /// </summary>
     public static XYPolygon CreateRegularPolygon(double centerX, double centerY, double radius, int gons)

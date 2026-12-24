@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Store;
+
 internal abstract class NativeAccess
 {
     /// <summary>

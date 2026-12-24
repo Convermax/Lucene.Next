@@ -2,6 +2,7 @@ using Lucene.Analysis.Standard;
 using Lucene.Tests.Util;
 
 namespace Lucene.Analysis;
+
 public class TestAbstractAnalysisFactory : LuceneTestCase
 {
     public virtual void TestLookupTokenizerSPIName()

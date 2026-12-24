@@ -4,6 +4,7 @@ using Lucene.Util;
 using Nito.Collections;
 
 namespace Lucene.Analysis;
+
 public abstract class GraphTokenFilter : TokenFilter
 {
     private readonly Deque<Token> tokenPool = new Deque<Token>();
@@ -30,8 +31,8 @@ public abstract class GraphTokenFilter : TokenFilter
     /// </summary>
     public GraphTokenFilter(TokenStream input) : base(input)
     {
-        this.posIncAtt = input.AddAttribute< PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-        this.offsetAtt = input.AddAttribute< OffsetAttribute>(typeof(OffsetAttribute));
+        this.posIncAtt = input.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        this.offsetAtt = input.AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
     }
 
     /// <summary>
@@ -121,7 +122,7 @@ public abstract class GraphTokenFilter : TokenFilter
 
     /// <summary>
     /// Return the number of trailing positions at the end of the graph
-    /// 
+    ///
     /// <p>NB this should only be called after {@link #incrementGraphToken()} has returned {@code
     /// false}
     /// </summary>

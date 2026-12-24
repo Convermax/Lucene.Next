@@ -6,6 +6,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Queries.Payloads;
+
 public class PayloadScoreQuery : SpanQuery
 {
     private readonly SpanQuery wrappedQuery;

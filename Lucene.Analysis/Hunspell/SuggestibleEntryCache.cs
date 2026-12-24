@@ -5,6 +5,7 @@ using Lucene.Internal.Hppc;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Hunspell;
+
 public class SuggestibleEntryCache
 {
     private static readonly short LOWER_CASE = (short)(WordCase.LOWER.Ordinal());

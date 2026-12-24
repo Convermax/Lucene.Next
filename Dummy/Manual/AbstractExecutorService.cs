@@ -1,5 +1,6 @@
 namespace J2N;
-public abstract class AbstractExecutorService:ExecutorService
+
+public abstract class AbstractExecutorService : ExecutorService
 {
     public override void Dispose()
     {
@@ -9,5 +10,4 @@ public abstract class AbstractExecutorService:ExecutorService
     public abstract bool IsTerminated();
 
     public abstract bool IsShutdown();
-
 }

@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Search.Similarities;
+
 public abstract class LMSimilarity : SimilarityBase
 {
     /// <summary>
@@ -51,7 +52,7 @@ public abstract class LMSimilarity : SimilarityBase
 
     /// <summary>
     /// Returns the name of the LM method. The values of the parameters should be included as well.
-    /// 
+    ///
     /// <p>Used in {@link #toString()}.
     /// </summary>
     public abstract string GetName();

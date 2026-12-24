@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Store;
 
 namespace Lucene.Tests.Util;
+
 internal sealed class AssertDirectoryClosed : IDisposable
 {
     internal static readonly string MSG_PREFIX = "Directory not closed: ";

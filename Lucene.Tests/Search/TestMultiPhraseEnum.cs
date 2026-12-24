@@ -4,6 +4,7 @@ using Lucene.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Search;
+
 public class TestMultiPhraseEnum : LuceneTestCase
 {
     /// <summary>

@@ -1,6 +1,7 @@
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Ta;
+
 public class TestTamilAnalyzer : BaseTokenStreamTestCase
 {
     /// <summary>

@@ -3,6 +3,7 @@ using Lucene.Tests.Analysis;
 using Snowball;
 
 namespace Lucene.Analysis.Lt;
+
 public class TestLithuanianStemming : BaseTokenStreamTestCase
 {
     private Analyzer a;

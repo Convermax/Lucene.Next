@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Store;
 
 namespace Lucene.Util.Packed;
+
 public sealed class DirectMonotonicReader : Lucene.Util.LongValues
 {
     /// <summary>
@@ -123,7 +124,7 @@ public sealed class DirectMonotonicReader : Lucene.Util.LongValues
     /// <summary>
     /// Get lower/upper bounds for the value at a given index without hitting the direct reader.
     /// </summary>
-    private (long,long) GetBounds(long index)
+    private (long, long) GetBounds(long index)
     {
         int block = checked((int)(index >>> blockShift));
         long blockIndex = index & blockMask;
@@ -132,7 +133,7 @@ public sealed class DirectMonotonicReader : Lucene.Util.LongValues
         if (bpvs[block] == 64 || upperBound < lowerBound)
         {
             // overflow
-            return 
+            return
             (
                 long.MinValue,
                 long.MaxValue

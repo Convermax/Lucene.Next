@@ -3,6 +3,7 @@ using J2N;
 using Lucene.Internal.Hppc;
 
 namespace Lucene.Util.Automaton;
+
 public sealed class UTF32ToUTF8
 {
     // Unicode boundaries for UTF8 bytes 1,2,3,4

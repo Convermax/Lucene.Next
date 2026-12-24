@@ -3,6 +3,7 @@ using Lucene.Tests.Analysis;
 using static Lucene.Analysis.Path.PathHierarchyTokenizer;
 
 namespace Lucene.Analysis.Path;
+
 public class TestPathHierarchyTokenizer : BaseTokenStreamTestCase
 {
     public virtual void TestBasic()

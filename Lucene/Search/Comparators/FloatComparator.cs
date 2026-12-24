@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Search.Comparators;
+
 public class FloatComparator : NumericComparator<float>
 {
     private readonly float[] values;
@@ -52,7 +53,7 @@ public class FloatComparator : NumericComparator<float>
         public FloatLeafComparator(LeafReaderContext context, FloatComparator pclass, bool delayInit) : base(context, pclass, true)
         {
             this.pclass = pclass;
-            if(!delayInit)
+            if (!delayInit)
                 workaroundInit();
         }
 

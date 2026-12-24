@@ -5,8 +5,9 @@ using Lucene.Util.Fst;
 using static Lucene.Analysis.Morph.Viterbi;
 
 namespace Lucene.Analysis.Morph;
+
 public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.PositionNBest>
-    where T: Token
+    where T : Token
     where U : MorphData
 {
     protected readonly EnumMap<TokenType, Dictionary<U>> dictionaryMap = new EnumMap<TokenType, Dictionary<U>>(typeof(TokenType));
@@ -41,7 +42,7 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.Positio
             RegisterNode(node.value, fragment);
         }
 
-        for (int n = 2;; ++n)
+        for (int n = 2; ; ++n)
         {
             IntArrayList nbest = lattice.NBestNodeList(n);
             if (nbest.IsEmpty())
@@ -234,7 +235,6 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.Positio
         {
             return forwardPos[index];
         }
-
     }
 
     /// <summary>
@@ -356,7 +356,7 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.Positio
         {
             if (VERBOSE)
             {
-                DummySystem.@out.Printf("DEBUG: addNode: dicType=%s, wordID=%d, left=%d, right=%d, str=%s\n", dicType.ToString(), wordID, left, right, left == -1 ? "BOS" : right == -1 ? "EOS" : new string (fragment, left, right - left));
+                DummySystem.@out.Printf("DEBUG: addNode: dicType=%s, wordID=%d, left=%d, right=%d, str=%s\n", dicType.ToString(), wordID, left, right, left == -1 ? "BOS" : right == -1 ? "EOS" : new string(fragment, left, right - left));
             }
 
             if (Asserts.Enabled && !(nodeCount < capacity))

@@ -5,6 +5,7 @@ using Lucene.Search;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Shingle;
+
 public class TestShingleAnalyzerWrapper : BaseTokenStreamTestCase
 {
     private Analyzer analyzer;

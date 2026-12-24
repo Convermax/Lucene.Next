@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Util;
+
 public abstract class TimSorter : Lucene.Util.Sorter
 {
     internal static readonly int MINRUN = 32;
@@ -272,35 +273,35 @@ public abstract class TimSorter : Lucene.Util.Sorter
         Save(lo, len1);
         Copy(mid, lo);
         int i = 0, j = mid + 1, dest = lo + 1;
-            for (;;)
+        for (; ; )
+        {
+            for (int count = 0; count < MIN_GALLOP;)
             {
-                for (int count = 0; count < MIN_GALLOP;)
+                if (i >= len1 || j >= hi)
                 {
-                    if (i >= len1 || j >= hi)
-                    {
-                        goto outer;
-                    }
-                    else if (CompareSaved(i, j) <= 0)
-                    {
-                        Restore(i++, dest++);
-                        count = 0;
-                    }
-                    else
-                    {
-                        Copy(j++, dest++);
-                        ++count;
-                    }
+                    goto outer;
                 }
-
-                // galloping...
-                int next = LowerSaved3(j, hi, i);
-                for (; j < next; ++dest)
+                else if (CompareSaved(i, j) <= 0)
                 {
-                    Copy(j++, dest);
+                    Restore(i++, dest++);
+                    count = 0;
                 }
-
-                Restore(i++, dest++);
+                else
+                {
+                    Copy(j++, dest++);
+                    ++count;
+                }
             }
+
+            // galloping...
+            int next = LowerSaved3(j, hi, i);
+            for (; j < next; ++dest)
+            {
+                Copy(j++, dest);
+            }
+
+            Restore(i++, dest++);
+        }
     outer:
 
         for (; i < len1; ++dest)
@@ -320,36 +321,36 @@ public abstract class TimSorter : Lucene.Util.Sorter
         Save(mid, len2);
         Copy(mid - 1, hi - 1);
         int i = mid - 2, j = len2 - 1, dest = hi - 2;
-        
-            for (;;)
-            {
-                for (int count = 0; count < MIN_GALLOP;)
-                {
-                    if (i < lo || j < 0)
-                    {
-                        goto outer;
-                    }
-                    else if (CompareSaved(j, i) >= 0)
-                    {
-                        Restore(j--, dest--);
-                        count = 0;
-                    }
-                    else
-                    {
-                        Copy(i--, dest--);
-                        ++count;
-                    }
-                }
 
-                // galloping
-                int next = UpperSaved3(lo, i + 1, j);
-                while (i >= next)
+        for (; ; )
+        {
+            for (int count = 0; count < MIN_GALLOP;)
+            {
+                if (i < lo || j < 0)
+                {
+                    goto outer;
+                }
+                else if (CompareSaved(j, i) >= 0)
+                {
+                    Restore(j--, dest--);
+                    count = 0;
+                }
+                else
                 {
                     Copy(i--, dest--);
+                    ++count;
                 }
-
-                Restore(j--, dest--);
             }
+
+            // galloping
+            int next = UpperSaved3(lo, i + 1, j);
+            while (i >= next)
+            {
+                Copy(i--, dest--);
+            }
+
+            Restore(j--, dest--);
+        }
     outer:
         for (; j >= 0; --dest)
         {

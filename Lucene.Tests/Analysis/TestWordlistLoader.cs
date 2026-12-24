@@ -3,6 +3,7 @@ using J2N.Text;
 using Lucene.Tests.Util;
 
 namespace Lucene.Analysis;
+
 public class TestWordlistLoader : LuceneTestCase
 {
     public virtual void TestWordlistLoading()

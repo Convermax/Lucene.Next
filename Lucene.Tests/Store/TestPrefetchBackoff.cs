@@ -4,6 +4,7 @@ using Lucene.Util;
 using static Lucene.Store.PrefetchBackoff;
 
 namespace Lucene.Store;
+
 public class TestPrefetchBackoff : LuceneTestCase
 {
     private static void Hit(PrefetchBackoff backoff, int times)

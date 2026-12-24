@@ -4,6 +4,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Tests.Index;
+
 public sealed class FieldFilterLeafReader : FilterLeafReader
 {
     private readonly HashSet<string> fields;

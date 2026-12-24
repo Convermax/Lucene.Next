@@ -4,6 +4,7 @@ using Lucene.Analysis.Tokenattributes;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 [IgnoreRandomChains(reason: "TODO: doesn't handle graph inputs (or even look at positionIncrement)")]
 public sealed class HyphenatedWordsFilter : TokenFilter
 {

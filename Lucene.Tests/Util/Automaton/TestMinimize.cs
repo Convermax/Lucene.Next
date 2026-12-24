@@ -2,6 +2,7 @@ using Lucene.Tests.Util;
 using Lucene.Tests.Util.Automaton;
 
 namespace Lucene.Util.Automaton;
+
 public class TestMinimize : LuceneTestCase
 {
     /// <summary>

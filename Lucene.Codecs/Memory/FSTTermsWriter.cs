@@ -4,6 +4,7 @@ using Lucene.Util;
 using Lucene.Util.Fst;
 
 namespace Lucene.Codecs.Memory;
+
 public class FSTTermsWriter : FieldsConsumer
 {
     internal static readonly string TERMS_EXTENSION = "tfp";
@@ -178,6 +179,7 @@ public class FSTTermsWriter : FieldsConsumer
                 this.pclass.fields.Add(new FieldMetaData(fieldInfo, numTerms, sumTotalTermFreq, sumDocFreq, docCount, fst));
             }
         }
+
         private readonly FSTTermsWriter pclass;
     }
 }

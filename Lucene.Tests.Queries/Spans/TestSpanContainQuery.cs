@@ -7,6 +7,7 @@ using Lucene.Tests.Util;
 using static Lucene.Queries.Spans.SpanTestUtil;
 
 namespace Lucene.Queries.Spans;
+
 public class TestSpanContainQuery : LuceneTestCase
 {
     internal IndexSearcher searcher;
@@ -30,6 +31,7 @@ public class TestSpanContainQuery : LuceneTestCase
         writer.Dispose();
         searcher = NewSearcher(GetOnlyLeafReader(reader));
     }
+
     public override void Dispose()
     {
         reader.Dispose();

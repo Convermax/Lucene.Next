@@ -4,6 +4,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Document;
+
 internal sealed class FeatureQuery : Query
 {
     private readonly string fieldName;
@@ -86,7 +87,7 @@ internal sealed class FeatureQuery : Query
         private readonly int docFreq;
         private readonly float boost;
 
-        public AnonymousScorerSupplier(AnonymousWeight aclass,Lucene.Index.TermsEnum termsEnum, int docFreq, FeatureQuery pclass, float boost)
+        public AnonymousScorerSupplier(AnonymousWeight aclass, Lucene.Index.TermsEnum termsEnum, int docFreq, FeatureQuery pclass, float boost)
         {
             this.pclass = pclass;
             this.aclass = aclass;

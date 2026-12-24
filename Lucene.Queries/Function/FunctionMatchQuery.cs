@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Search;
 
 namespace Lucene.Queries.Function;
+
 public sealed class FunctionMatchQuery : Query
 {
     internal static readonly float DEFAULT_MATCH_COST = 100;
@@ -71,7 +72,6 @@ public sealed class FunctionMatchQuery : Query
             this.pclass = pclass;
             this.values = values;
         }
-
     }
 
     private sealed class AnonymousConstantScoreWeight : ConstantScoreWeight

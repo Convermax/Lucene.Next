@@ -7,6 +7,7 @@ using Lucene.Util.Graph;
 using static Lucene.Search.BoostAttribute;
 
 namespace Lucene.Util;
+
 public class QueryBuilder
 {
     protected Analyzer analyzer;
@@ -42,7 +43,7 @@ public class QueryBuilder
 
     /// <summary>
     /// Creates a boolean query from the query text.
-    /// 
+    ///
     /// <p>This is equivalent to {@code createBooleanQuery(field, queryText, Occur.SHOULD)}
     /// </summary>
     /// <param name = "field">field name</param>
@@ -72,7 +73,7 @@ public class QueryBuilder
 
     /// <summary>
     /// Creates a phrase query from the query text.
-    /// 
+    ///
     /// <p>This is equivalent to {@code createPhraseQuery(field, queryText, 0)}
     /// </summary>
     /// <param name = "field">field name</param>
@@ -169,11 +170,11 @@ public class QueryBuilder
 
     /// <summary>
     /// Set to <code>true</code> to enable position increments in result query.
-    /// 
+    ///
     /// <p>When set, result phrase and multi-phrase queries will be aware of position increments.
     /// Useful when e.g. a StopFilter increases the position increment of the token that follows an
     /// omitted token.
-    /// 
+    ///
     /// <p>Default: true.
     /// </summary>
     public virtual void SetEnablePositionIncrements(bool enable)
@@ -201,7 +202,7 @@ public class QueryBuilder
 
     /// <summary>
     /// Creates a query from the analysis chain.
-    /// 
+    ///
     /// <p>Expert: this is more useful for subclasses such as queryparsers. If using this class
     /// directly, just use {@link #createBooleanQuery(String, String)} and {@link
     /// #createPhraseQuery(String, String)}. This is a complex method and it is usually not necessary
@@ -651,7 +652,7 @@ public class QueryBuilder
 
     /// <summary>
     /// Builds a new BooleanQuery instance.
-    /// 
+    ///
     /// <p>This is intended for subclasses that wish to customize the generated queries.
     /// </summary>
     /// <returns>new BooleanQuery instance</returns>
@@ -662,7 +663,7 @@ public class QueryBuilder
 
     /// <summary>
     /// Builds a new SynonymQuery instance.
-    /// 
+    ///
     /// <p>This is intended for subclasses that wish to customize the generated queries.
     /// </summary>
     /// <returns>new Query instance</returns>
@@ -679,7 +680,7 @@ public class QueryBuilder
 
     /// <summary>
     /// Builds a new GraphQuery for multi-terms synonyms.
-    /// 
+    ///
     /// <p>This is intended for subclasses that wish to customize the generated queries.
     /// </summary>
     /// <returns>new Query instance</returns>
@@ -702,7 +703,7 @@ public class QueryBuilder
 
     /// <summary>
     /// Builds a new TermQuery instance.
-    /// 
+    ///
     /// <p>This is intended for subclasses that wish to customize the generated queries.
     /// </summary>
     /// <param name = "term">term</param>
@@ -720,7 +721,7 @@ public class QueryBuilder
 
     /// <summary>
     /// Builds a new MultiPhraseQuery instance.
-    /// 
+    ///
     /// <p>This is intended for subclasses that wish to customize the generated queries.
     /// </summary>
     /// <returns>new MultiPhraseQuery instance</returns>

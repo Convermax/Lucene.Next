@@ -4,11 +4,12 @@ using Lucene.Analysis.Standard;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Bg;
+
 public sealed class BulgarianAnalyzer : StopwordAnalyzerBase
 {
     /// <summary>
     /// File containing default Bulgarian stopwords.
-    /// 
+    ///
     /// <p>Default stopword list is from http://members.unine.ch/jacques.savoy/clef/index.html The
     /// stopword list is BSD-Licensed.
     /// </summary>

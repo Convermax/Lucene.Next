@@ -1,6 +1,7 @@
 using Lucene.Store;
 
 namespace Lucene.Tests.Store;
+
 public class CorruptingIndexOutput : FilterIndexOutput
 {
     internal readonly Lucene.Store.Directory dir;

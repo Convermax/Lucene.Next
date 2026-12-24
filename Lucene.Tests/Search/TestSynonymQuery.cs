@@ -8,6 +8,7 @@ using Lucene.Util;
 using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Search;
+
 public class TestSynonymQuery : LuceneTestCase
 {
     public virtual void TestEquals()

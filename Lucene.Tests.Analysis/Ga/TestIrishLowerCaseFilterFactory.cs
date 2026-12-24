@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Ga;
+
 public class TestIrishLowerCaseFilterFactory : BaseTokenStreamFactoryTestCase
 {
     public virtual void TestCasing()

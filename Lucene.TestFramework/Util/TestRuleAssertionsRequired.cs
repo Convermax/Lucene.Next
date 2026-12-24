@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Tests.Util;
+
 public class TestRuleAssertionsRequired : TestRule
 {
     public override Statement Apply(Statement @base, Description description)

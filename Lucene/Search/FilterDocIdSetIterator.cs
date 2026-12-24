@@ -1,4 +1,5 @@
 namespace Lucene.Search;
+
 public class FilterDocIdSetIterator : DocIdSetIterator
 {
     /// <summary>

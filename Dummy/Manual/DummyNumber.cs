@@ -1,8 +1,8 @@
-﻿using System.Numerics;
+using System.Numerics;
 
 namespace System;
 
-public class DummyNumber: IComparable<DummyNumber>
+public class DummyNumber : IComparable<DummyNumber>
 {
     private readonly object b;
     internal object Value => b;
@@ -17,11 +17,11 @@ public class DummyNumber: IComparable<DummyNumber>
         {
             return f;
         }
-        if(b is long l)
+        if (b is long l)
         {
             return l;
         }
-        if(b is double d)
+        if (b is double d)
         {
             return (float)d;
         }
@@ -39,6 +39,7 @@ public class DummyNumber: IComparable<DummyNumber>
         }
         throw new NotImplementedException(b.GetType().Name);
     }
+
     public double DoubleValue()
     {
         if (b is double d)
@@ -67,13 +68,14 @@ public class DummyNumber: IComparable<DummyNumber>
         }
         throw new NotImplementedException(b.GetType().Name);
     }
+
     public long LongValue()
     {
         if (b is long l)
         {
             return l;
         }
-        if(b is int i)
+        if (b is int i)
         {
             return i;
         }
@@ -95,6 +97,7 @@ public class DummyNumber: IComparable<DummyNumber>
         }
         throw new NotImplementedException(b.GetType().Name);
     }
+
     public int IntValue()
     {
         if (b is int i)
@@ -124,7 +127,6 @@ public class DummyNumber: IComparable<DummyNumber>
         throw new NotImplementedException();
     }
 
-
     public static implicit operator int(DummyNumber f) => f.IntValue();
     public static explicit operator float(DummyNumber f) => f.FloatValue();
     public static implicit operator DummyNumber(int f) => new DummyNumber(f);
@@ -133,7 +135,7 @@ public class DummyNumber: IComparable<DummyNumber>
     public static implicit operator DummyNumber(double f) => new DummyNumber(f);
     public static implicit operator DummyNumber(BigInteger b) => new DummyNumber(b);
     public static implicit operator DummyNumber(decimal m) => new DummyNumber(m);
-   
+
     public int CompareTo(DummyNumber? other)
     {
         return ((IComparable)b).CompareTo(other.b);

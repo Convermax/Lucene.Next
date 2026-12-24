@@ -4,6 +4,7 @@ using Lucene.Search;
 using static Lucene.Misc.Search.DiversifiedTopDocsCollector;
 
 namespace Lucene.Misc.Search;
+
 public abstract class DiversifiedTopDocsCollectorManager<C> : CollectorManager<C, TopDocs>
     where C : DiversifiedTopDocsCollector
 {

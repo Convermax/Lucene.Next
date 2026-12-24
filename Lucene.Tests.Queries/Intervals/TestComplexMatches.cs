@@ -3,6 +3,7 @@ using Lucene.Tests.Search;
 using Lucene.Util;
 
 namespace Lucene.Queries.Intervals;
+
 public class TestComplexMatches : MatchesTestBase
 {
     protected override string[] GetDocuments()

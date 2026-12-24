@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public abstract class MergeScheduler : IDisposable
 {
     private readonly ExecutorService executor = new SameThreadExecutorService();
@@ -61,7 +62,7 @@ public abstract class MergeScheduler : IDisposable
     /// <summary>
     /// Returns true if infoStream messages are enabled. This method is usually used in conjunction
     /// with {@link #message(String)}:
-    /// 
+    ///
     /// <pre><code class="language-java">
     /// if (verbose()) {
     ///   message(&quot;your message&quot;);

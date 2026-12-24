@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Analysis.Payloads;
+
 public class NumericPayloadTokenFilterFactory : TokenFilterFactory
 {
     /// <summary>

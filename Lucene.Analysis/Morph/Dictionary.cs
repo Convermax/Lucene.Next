@@ -1,6 +1,7 @@
 namespace Lucene.Analysis.Morph;
+
 public interface Dictionary<T>
-    where T: MorphData
+    where T : MorphData
 {
     /// <summary>
     /// Get left id of specified word

@@ -1,9 +1,9 @@
-﻿using J2N;
+using J2N;
 
 namespace System;
 
-public class Stream<T>:IDisposable
-    where T: notnull
+public class Stream<T> : IDisposable
+    where T : notnull
 {
     private IEnumerable<T> enumerable;
 
@@ -14,7 +14,7 @@ public class Stream<T>:IDisposable
 
     public TOut Collect<TOut>(Collector<TOut, T, TOut> collector)
     {
-        foreach(var item in enumerable)
+        foreach (var item in enumerable)
         {
             collector.Add(item);
         }
@@ -25,6 +25,7 @@ public class Stream<T>:IDisposable
     {
         return new Optional<T>(enumerable.FirstOrDefault());
     }
+
     public Stream<T> Distinct()
     {
         return new Stream<T>(enumerable.Distinct());
@@ -43,10 +44,11 @@ public class Stream<T>:IDisposable
         }
     }
 
-    public Stream<TOut> Map<TOut>(Func<T,TOut> value)
+    public Stream<TOut> Map<TOut>(Func<T, TOut> value)
     {
         return new Stream<TOut>(enumerable.Select(value));
     }
+
     public Optional<T> Min(IComparer<T> comparer)
     {
         var en = enumerable.GetEnumerator();
@@ -65,17 +67,16 @@ public class Stream<T>:IDisposable
     {
         return enumerable.ToList();
     }
+
     public bool AnyMatch(Func<T, bool> value)
     {
         return enumerable.Any(value);
     }
+
     public bool AllMatch(Func<T, bool> value)
     {
         return enumerable.All(value);
     }
-
-
-
 
     public DoubleStream MapToDouble(Func<T, double> value)
     {
@@ -91,6 +92,7 @@ public class Stream<T>:IDisposable
     {
         throw new NotImplementedException();
     }
+
     public IntStream MapToInt(Func<T, int> value)
     {
         return new IntStream(enumerable.Select(v => value(v)));
@@ -103,7 +105,7 @@ public class Stream<T>:IDisposable
 
     public static Stream<T> Concat(params Stream<T>[] streams)
     {
-        return new Stream<T>(streams.SelectMany(v=>v.enumerable));
+        return new Stream<T>(streams.SelectMany(v => v.enumerable));
     }
 
     public IEnumerator<T> GetEnumerator()
@@ -140,12 +142,11 @@ public class Stream<T>:IDisposable
         if (!result.MoveNext())
             return Optional<T>.Empty();
         T res = result.Current;
-        while(result.MoveNext())
+        while (result.MoveNext())
         {
             res = sum(res, result.Current);
         }
         return new Optional<T>(res);
-        
     }
 
     public Optional<T> Max(IComparer<T> comparer)
@@ -169,7 +170,7 @@ public class Stream<T>:IDisposable
 
     public void ForEach(Action<T> action)
     {
-        foreach(var item in enumerable)
+        foreach (var item in enumerable)
         {
             action(item);
         }
@@ -182,12 +183,14 @@ public class Stream<T>:IDisposable
 
     public Stream<T> Filter(Predicate<T> evenPredicate)
     {
-        return new Stream<T>(enumerable.Where(v=>evenPredicate(v)));
+        return new Stream<T>(enumerable.Where(v => evenPredicate(v)));
     }
+
     public Stream<T> Skip(int num)
     {
         return new Stream<T>(enumerable.Skip(num));
     }
+
     public int Count()
     {
         return enumerable.Count();
@@ -217,7 +220,7 @@ public class Stream<T>:IDisposable
 
     public void Dispose()
     {
-        if(enumerable is IDisposable di)
+        if (enumerable is IDisposable di)
         {
             di.Dispose();
         }

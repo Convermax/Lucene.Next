@@ -5,6 +5,7 @@ using Lucene.Util;
 using Lucene.Util.Bkd;
 
 namespace Lucene.Codecs.Lucene90;
+
 public class Lucene90PointsReader : PointsReader
 {
     internal readonly IndexInput indexIn, dataIn;

@@ -3,6 +3,7 @@ using Lucene.Analysis.Tokenattributes;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Ngram;
+
 public class NGramTokenizer : Tokenizer
 {
     public static readonly int DEFAULT_MIN_NGRAM_SIZE = 1;
@@ -23,7 +24,7 @@ public class NGramTokenizer : Tokenizer
     // leading edges n-grams only
     private bool edgesOnly;
     private readonly CharTermAttribute termAtt;
-    private readonly PositionIncrementAttribute posIncAtt ;
+    private readonly PositionIncrementAttribute posIncAtt;
     private readonly PositionLengthAttribute posLenAtt;
     private readonly OffsetAttribute offsetAtt;
     internal NGramTokenizer(int minGram, int maxGram, bool edgesOnly)

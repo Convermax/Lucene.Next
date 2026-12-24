@@ -7,6 +7,7 @@ using Lucene.Tests.Search;
 using Lucene.Tests.Util;
 
 namespace Lucene.Misc.Search;
+
 public class TestHumanReadableQuery : LuceneTestCase
 {
     private static IndexSearcher searcher;

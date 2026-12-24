@@ -9,7 +9,9 @@ using Lucene.Tests.Util;
 using J2N;
 
 using static System.MatcherAssert.Matchers;
+
 namespace Lucene.Search;
+
 public class TestTopFieldCollector : LuceneTestCase
 {
     private IndexSearcher @is;

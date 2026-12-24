@@ -3,6 +3,7 @@ using Lucene.Util;
 using static J2N.RandomBytes;
 
 namespace Lucene.Store;
+
 public sealed class TestByteBuffersDataInput : LuceneTestCase
 {
     public void TestSanity()

@@ -1,6 +1,7 @@
 using static Lucene.Search.Weight;
 
 namespace Lucene.Search;
+
 public abstract class ScorerSupplier
 {
     /// <summary>

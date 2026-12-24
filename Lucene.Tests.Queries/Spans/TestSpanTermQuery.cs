@@ -7,6 +7,7 @@ using Lucene.Tests.Search;
 using Lucene.Tests.Util;
 
 namespace Lucene.Queries.Spans;
+
 public class TestSpanTermQuery : LuceneTestCase
 {
     public virtual void TestHashcodeEquals()

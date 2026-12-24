@@ -1,7 +1,7 @@
-
 using System.Text;
 
 namespace J2N;
+
 public class Charset
 {
     private Encoding uTF8;

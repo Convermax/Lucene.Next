@@ -6,6 +6,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public sealed class SegmentReader : CodecReader
 {
     private readonly SegmentCommitInfo si;

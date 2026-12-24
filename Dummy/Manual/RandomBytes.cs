@@ -1,4 +1,4 @@
-﻿namespace J2N;
+namespace J2N;
 
 public class RandomBytes
 {
@@ -11,5 +11,4 @@ public class RandomBytes
     {
         return Enumerable.Range(0, RandomNumbers.RandomIntBetween(random, v1, v2)).Select(v => (byte)random.Next(byte.MinValue, byte.MaxValue)).ToArray();
     }
-
 }

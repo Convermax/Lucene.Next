@@ -3,6 +3,7 @@ using J2N.IO;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util;
+
 public class TestByteBlockPool : LuceneTestCase
 {
     public virtual void TestAppendFromOtherPool()

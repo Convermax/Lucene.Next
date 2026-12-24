@@ -5,6 +5,7 @@ using Lucene.Store;
 using Lucene.Tests.Util;
 
 namespace Lucene.Codecs.Lucene95;
+
 public class TestOffHeapVectorValues : LuceneTestCase
 {
     public virtual void TestPrefetchVectorValuesWithMoreThanOneOrds()

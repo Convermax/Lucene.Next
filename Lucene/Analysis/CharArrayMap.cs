@@ -5,6 +5,7 @@ using J2N.Text;
 using Lucene.Util;
 
 namespace Lucene.Analysis;
+
 public class CharArrayMap<V> : AbstractMap<object, V>
 {
     // private only because missing generics
@@ -43,7 +44,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     ///     <code>true</code>.</param>
     public CharArrayMap(IDictionary<object, V> c, bool ignoreCase) : this(c.Count, ignoreCase)
     {
-        foreach(var kv in c)
+        foreach (var kv in c)
         {
             char[] key = kv.Key is char[] chArr ? chArr : kv.Key.ToString().ToCharArray();
             this.TryPut(key, kv.Value, out V dummy);
@@ -193,6 +194,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
         // could be more efficient
         return Put(text.ToString(), value);
     }
+
     public virtual K? Put<K>(ICharSequence text, K value)
         where K : class, V
     {
@@ -210,6 +212,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
 
         return Put<K>(o.ToString(), value);
     }
+
     public override K? Put<K>(object o, K value)
         where K : class
     {
@@ -229,6 +232,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     {
         return Put<K>(text.ToCharArray(), value);
     }
+
     public virtual K? Put<K>(string text, K value)
         where K : class, V
     {
@@ -240,15 +244,16 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     /// modified. The user should never modify this text array after calling this method.
     /// </summary>
     public virtual K? Put<K>(char[] text, K value, K? def = null)
-        where K: struct, V
+        where K : struct, V
     {
-        if(!TryPut(text, value, out V old))
+        if (!TryPut(text, value, out V old))
         {
             return null;
         }
 
         return (K)old;
     }
+
     public virtual K? Put<K>(char[] text, K value, K? def = null)
         where K : class, V
     {
@@ -259,7 +264,6 @@ public class CharArrayMap<V> : AbstractMap<object, V>
 
         return (K)old;
     }
-
 
     private bool TryPut(char[] text, V value, out V oldValye)
     {
@@ -439,7 +443,6 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     //private CharArraySet keySet = null;
     private ICollection<object> keySet = null;
 
-
     internal virtual EntrySetClass CreateEntrySet()
     {
         return new EntrySetClass(true, this);
@@ -465,7 +468,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     /// Returns an {@link CharArraySet} view on the map's keys. The set will use the same {@code
     /// matchVersion} as this map.
     /// </summary>
-    /// 
+    ///
     public virtual ICollection<object> KeySet()
     //public virtual CharArraySet KeySet()
     {
@@ -478,6 +481,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
 
         return keySet;
     }
+
     private sealed class AnonymousCharArrayList : ICollection<object>
     {
         private CharArrayMap<V> vs;
@@ -535,7 +539,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
 
         public override string ToString()
         {
-            return $"[{string.Join(", ", this.Select(v=> new string((char[])v)))}]";
+            return $"[{string.Join(", ", this.Select(v => new string((char[])v)))}]";
         }
     }
     //private sealed class AnonymousCharArraySet<T> : CharArraySet
@@ -691,7 +695,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     /// <summary>
     /// public EntrySet class so efficient methods are exposed to users
     /// </summary>
-    public sealed class EntrySetClass: IEnumerable<MapEntry> /* : AbstractSet<MapEntry>*/
+    public sealed class EntrySetClass : IEnumerable<MapEntry> /* : AbstractSet<MapEntry>*/
     {
         private readonly bool allowModify;
         internal EntrySetClass(bool allowModify, CharArrayMap<V> pclass)
@@ -712,7 +716,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
             KeyValuePair<object, V> e = (KeyValuePair<object, V>)(o);
             object key = e.GetKey();
             V val = e.GetValue();
-            bool result = this.pclass.TryGetValue(key,out V v);
+            bool result = this.pclass.TryGetValue(key, out V v);
             return !result ? val == null : v.Equals(val);
         }
 
@@ -820,11 +824,13 @@ public class CharArrayMap<V> : AbstractMap<object, V>
         {
             throw new NotSupportedException();
         }
+
         public override K? Put<K>(ICharSequence text, K value, K? def = null)
             where K : struct
         {
             throw new NotSupportedException();
         }
+
         public override K? Put<K>(ICharSequence text, K value)
             where K : class
         {
@@ -836,6 +842,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
         {
             throw new NotSupportedException();
         }
+
         public override K? Put<K>(object o, K value)
             where K : class
         {
@@ -847,11 +854,13 @@ public class CharArrayMap<V> : AbstractMap<object, V>
         {
             throw new NotSupportedException();
         }
+
         public override K? Put<K>(string text, K value)
             where K : class
         {
             throw new NotSupportedException();
         }
+
         public override K? Put<K>(char[] text, K value, K? def = null)
             where K : struct
         {
@@ -914,7 +923,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
             return false;
         }
 
-        public override bool TryGetValue(string cs,out V val)
+        public override bool TryGetValue(string cs, out V val)
         {
             if (cs == null)
                 throw new NullReferenceException();
@@ -933,13 +942,14 @@ public class CharArrayMap<V> : AbstractMap<object, V>
 
     public override IEnumerator<KeyValuePair<object, V>> GetEnumerator()
     {
-        foreach(var item in EntrySet())
+        foreach (var item in EntrySet())
         {
             yield return new KeyValuePair<object, V>(item.GetKey(), item.GetValue());
         }
     }
-    public override IEnumerable<V> Values => new DebuggableValues(this.AsEnumerable().Select(kv=>kv.Value));
-    public override IEnumerable<object> Keys => this.AsEnumerable().Select(kv=>kv.Key);
+
+    public override IEnumerable<V> Values => new DebuggableValues(this.AsEnumerable().Select(kv => kv.Value));
+    public override IEnumerable<object> Keys => this.AsEnumerable().Select(kv => kv.Key);
 
     private class DebuggableValues : IEnumerable<V>
     {
@@ -965,5 +975,4 @@ public class CharArrayMap<V> : AbstractMap<object, V>
             return $"[{string.Join(", ", this.Select(v => v.ToString()))}]";
         }
     }
-
 }

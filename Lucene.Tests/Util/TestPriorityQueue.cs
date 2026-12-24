@@ -2,9 +2,10 @@ using J2N;
 using Lucene.Tests.Util;
 using static System.MatcherAssert;
 
-
 using static System.MatcherAssert.Matchers;
+
 namespace Lucene.Util;
+
 public class TestPriorityQueue : LuceneTestCase
 {
     private class IntegerQueue : PriorityQueue<int?>

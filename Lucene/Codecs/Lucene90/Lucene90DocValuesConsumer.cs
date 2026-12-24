@@ -9,6 +9,7 @@ using Lucene.Util.Packed;
 using static Lucene.Codecs.Lucene90.Lucene90DocValuesFormat;
 
 namespace Lucene.Codecs.Lucene90;
+
 internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
 {
     internal Lucene.Store.IndexOutput data, meta, skipIndex, disiData;

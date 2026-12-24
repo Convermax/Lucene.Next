@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Codecs.Simpletext;
+
 public sealed class SimpleTextKnnVectorsFormat : KnnVectorsFormat
 {
     public SimpleTextKnnVectorsFormat() : base("SimpleTextKnnVectorsFormat")

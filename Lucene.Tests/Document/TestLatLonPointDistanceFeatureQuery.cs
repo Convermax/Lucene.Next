@@ -8,6 +8,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Document;
+
 public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
 {
     public virtual void TestEqualsAndHashcode()
@@ -151,7 +152,7 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
         AssertEquals(2, topHits.scoreDocs.Length);
         double distance1 = SloppyMath.HaversinMeters(GeoEncodingUtils.DecodeLatitude(GeoEncodingUtils.EncodeLatitude(7)), GeoEncodingUtils.DecodeLongitude(GeoEncodingUtils.EncodeLongitude(7)), 10, 10);
         double distance2 = SloppyMath.HaversinMeters(GeoEncodingUtils.DecodeLatitude(GeoEncodingUtils.EncodeLatitude(3)), GeoEncodingUtils.DecodeLongitude(GeoEncodingUtils.EncodeLongitude(3)), 10, 10);
-        CheckHits.CheckEqual(q, new ScoreDoc[] { new ScoreDoc(2, (float)((3F * (5.0/ (5.0+ distance1))))), new ScoreDoc(0, (float)((3F * (5.0 / (5.0 + distance2))))) }, topHits.scoreDocs);
+        CheckHits.CheckEqual(q, new ScoreDoc[] { new ScoreDoc(2, (float)((3F * (5.0 / (5.0 + distance1))))), new ScoreDoc(0, (float)((3F * (5.0 / (5.0 + distance2))))) }, topHits.scoreDocs);
         CheckHits.CheckExplanations(q, "", searcher);
         reader.Dispose();
         w.Dispose();
@@ -309,7 +310,7 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
         CheckHits.CheckExplanations(q, "", searcher);
         distance1 = SloppyMath.HaversinMeters(GeoEncodingUtils.DecodeLatitude(GeoEncodingUtils.EncodeLatitude(-90)), GeoEncodingUtils.DecodeLongitude(GeoEncodingUtils.EncodeLongitude(0)), -90, 0);
         distance2 = SloppyMath.HaversinMeters(GeoEncodingUtils.DecodeLatitude(GeoEncodingUtils.EncodeLatitude(-45)), GeoEncodingUtils.DecodeLongitude(GeoEncodingUtils.EncodeLongitude(-45)), -90, 0);
-        CheckHits.CheckEqual(q, new ScoreDoc[] { new ScoreDoc(1, (float)((3F * (10000.0/ (10000.0+ distance1))))), new ScoreDoc(4, (float)((3F * (10000.0/ (10000.0+ distance2))))) }, topHits.scoreDocs);
+        CheckHits.CheckEqual(q, new ScoreDoc[] { new ScoreDoc(1, (float)((3F * (10000.0 / (10000.0 + distance1))))), new ScoreDoc(4, (float)((3F * (10000.0 / (10000.0 + distance2))))) }, topHits.scoreDocs);
         reader.Dispose();
         w.Dispose();
         dir.Dispose();

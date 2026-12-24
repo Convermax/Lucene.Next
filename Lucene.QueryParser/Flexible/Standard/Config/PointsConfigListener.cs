@@ -22,6 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Standard.Config;
+
 public class PointsConfigListener : FieldConfigListener
 {
     private readonly QueryConfigHandler config;

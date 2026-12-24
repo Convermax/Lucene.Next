@@ -4,6 +4,7 @@ using Lucene.Analysis.Tokenattributes;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Cjk;
+
 [IgnoreRandomChains(reason: "LUCENE-8092: doesn't handle graph inputs")]
 public sealed class CJKBigramFilter : TokenFilter
 {
@@ -38,7 +39,7 @@ public sealed class CJKBigramFilter : TokenFilter
     private static readonly string KATAKANA_TYPE = StandardTokenizer.TOKEN_TYPES[StandardTokenizer.KATAKANA];
     private static readonly string HANGUL_TYPE = StandardTokenizer.TOKEN_TYPES[StandardTokenizer.HANGUL];
     // sentinel value for ignoring a script
-    private static readonly object NO = new object ();
+    private static readonly object NO = new object();
     // these are set to either their type or NO if we want to pass them thru
     private readonly object doHan;
     private readonly object doHiragana;
@@ -92,10 +93,10 @@ public sealed class CJKBigramFilter : TokenFilter
     public CJKBigramFilter(TokenStream @in, int flags, bool outputUnigrams) : base(@in)
     {
         termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute));   doHan = (flags & HAN) == 0 ? NO : HAN_TYPE;
-        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));   doHiragana = (flags & HIRAGANA) == 0 ? NO : HIRAGANA_TYPE;
-        posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));   doKatakana = (flags & KATAKANA) == 0 ? NO : KATAKANA_TYPE;
-        posLengthAtt = AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));   doHangul = (flags & HANGUL) == 0 ? NO : HANGUL_TYPE;
+        typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute)); doHan = (flags & HAN) == 0 ? NO : HAN_TYPE;
+        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute)); doHiragana = (flags & HIRAGANA) == 0 ? NO : HIRAGANA_TYPE;
+        posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute)); doKatakana = (flags & KATAKANA) == 0 ? NO : KATAKANA_TYPE;
+        posLengthAtt = AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute)); doHangul = (flags & HANGUL) == 0 ? NO : HANGUL_TYPE;
         this.outputUnigrams = outputUnigrams;
     }
 

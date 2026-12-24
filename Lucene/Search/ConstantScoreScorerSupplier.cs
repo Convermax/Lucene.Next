@@ -1,4 +1,5 @@
 namespace Lucene.Search;
+
 public abstract class ConstantScoreScorerSupplier : ScorerSupplier
 {
     /// <summary>

@@ -2,6 +2,7 @@ using System.Text;
 using Lucene.Queryparser.Charstream;
 
 namespace Lucene.Queryparser.Classic;
+
 public class QueryParserTokenManager : QueryParserConstants
 {
     // Debug output.
@@ -109,7 +110,7 @@ public class QueryParserTokenManager : QueryParserConstants
         int i = 1;
         jjstateSet[0] = startState;
         int kind = 0x7fffffff;
-        for (;;)
+        for (; ; )
         {
             if (++jjround == 0x7fffffff)
                 ReInitRounds();
@@ -126,9 +127,9 @@ public class QueryParserTokenManager : QueryParserConstants
                                 break;
                             if (kind > 23)
                                 kind = 23;
-                        {
-                            JjCheckNAddTwoStates(33, 34);
-                        }
+                            {
+                                JjCheckNAddTwoStates(33, 34);
+                            }
 
                             break;
                         case 0:
@@ -213,9 +214,9 @@ public class QueryParserTokenManager : QueryParserConstants
 
                             break;
                         case 19:
-                        {
-                            JjCheckNAddStates(3, 5);
-                        }
+                            {
+                                JjCheckNAddStates(3, 5);
+                            }
 
                             break;
                         case 20:
@@ -227,9 +228,9 @@ public class QueryParserTokenManager : QueryParserConstants
                                 break;
                             if (kind > 21)
                                 kind = 21;
-                        {
-                            JjCheckNAddStates(11, 14);
-                        }
+                            {
+                                JjCheckNAddStates(11, 14);
+                            }
 
                             break;
                         case 23:
@@ -244,9 +245,9 @@ public class QueryParserTokenManager : QueryParserConstants
                                 break;
                             if (kind > 21)
                                 kind = 21;
-                        {
-                            JjCheckNAddStates(15, 17);
-                        }
+                            {
+                                JjCheckNAddStates(15, 17);
+                            }
 
                             break;
                         case 25:
@@ -254,17 +255,17 @@ public class QueryParserTokenManager : QueryParserConstants
                                 break;
                             if (kind > 21)
                                 kind = 21;
-                        {
-                            JjCheckNAddTwoStates(25, 26);
-                        }
+                            {
+                                JjCheckNAddTwoStates(25, 26);
+                            }
 
                             break;
                         case 27:
                             if (kind > 21)
                                 kind = 21;
-                        {
-                            JjCheckNAddTwoStates(25, 26);
-                        }
+                            {
+                                JjCheckNAddTwoStates(25, 26);
+                            }
 
                             break;
                         case 28:
@@ -272,17 +273,17 @@ public class QueryParserTokenManager : QueryParserConstants
                                 break;
                             if (kind > 21)
                                 kind = 21;
-                        {
-                            JjCheckNAddTwoStates(28, 29);
-                        }
+                            {
+                                JjCheckNAddTwoStates(28, 29);
+                            }
 
                             break;
                         case 30:
                             if (kind > 21)
                                 kind = 21;
-                        {
-                            JjCheckNAddTwoStates(28, 29);
-                        }
+                            {
+                                JjCheckNAddTwoStates(28, 29);
+                            }
 
                             break;
                         case 31:
@@ -294,17 +295,17 @@ public class QueryParserTokenManager : QueryParserConstants
                                 break;
                             if (kind > 23)
                                 kind = 23;
-                        {
-                            JjCheckNAddTwoStates(33, 34);
-                        }
+                            {
+                                JjCheckNAddTwoStates(33, 34);
+                            }
 
                             break;
                         case 35:
                             if (kind > 23)
                                 kind = 23;
-                        {
-                            JjCheckNAddTwoStates(33, 34);
-                        }
+                            {
+                                JjCheckNAddTwoStates(33, 34);
+                            }
 
                             break;
                         case 36:
@@ -331,9 +332,9 @@ public class QueryParserTokenManager : QueryParserConstants
                                 break;
                             if (kind > 20)
                                 kind = 20;
-                        {
-                            JjCheckNAddStates(6, 10);
-                        }
+                            {
+                                JjCheckNAddStates(6, 10);
+                            }
 
                             break;
                         case 42:
@@ -341,17 +342,17 @@ public class QueryParserTokenManager : QueryParserConstants
                                 break;
                             if (kind > 20)
                                 kind = 20;
-                        {
-                            JjCheckNAddTwoStates(42, 43);
-                        }
+                            {
+                                JjCheckNAddTwoStates(42, 43);
+                            }
 
                             break;
                         case 44:
                             if (kind > 20)
                                 kind = 20;
-                        {
-                            JjCheckNAddTwoStates(42, 43);
-                        }
+                            {
+                                JjCheckNAddTwoStates(42, 43);
+                            }
 
                             break;
                         case 45:
@@ -362,9 +363,9 @@ public class QueryParserTokenManager : QueryParserConstants
 
                             break;
                         case 47:
-                        {
-                            JjCheckNAddStates(18, 20);
-                        }
+                            {
+                                JjCheckNAddStates(18, 20);
+                            }
 
                             break;
                         default:
@@ -487,9 +488,9 @@ public class QueryParserTokenManager : QueryParserConstants
                                 jjstateSet[jjnewStateCnt++] = 19;
                             break;
                         case 19:
-                        {
-                            JjCheckNAddStates(3, 5);
-                        }
+                            {
+                                JjCheckNAddStates(3, 5);
+                            }
 
                             break;
                         case 21:
@@ -497,9 +498,9 @@ public class QueryParserTokenManager : QueryParserConstants
                                 break;
                             if (kind > 21)
                                 kind = 21;
-                        {
-                            JjCheckNAddStates(24, 26);
-                        }
+                            {
+                                JjCheckNAddStates(24, 26);
+                            }
 
                             break;
                         case 25:
@@ -507,9 +508,9 @@ public class QueryParserTokenManager : QueryParserConstants
                                 break;
                             if (kind > 21)
                                 kind = 21;
-                        {
-                            JjCheckNAddTwoStates(25, 26);
-                        }
+                            {
+                                JjCheckNAddTwoStates(25, 26);
+                            }
 
                             break;
                         case 26:
@@ -519,9 +520,9 @@ public class QueryParserTokenManager : QueryParserConstants
                         case 27:
                             if (kind > 21)
                                 kind = 21;
-                        {
-                            JjCheckNAddTwoStates(25, 26);
-                        }
+                            {
+                                JjCheckNAddTwoStates(25, 26);
+                            }
 
                             break;
                         case 28:
@@ -529,9 +530,9 @@ public class QueryParserTokenManager : QueryParserConstants
                                 break;
                             if (kind > 21)
                                 kind = 21;
-                        {
-                            JjCheckNAddTwoStates(28, 29);
-                        }
+                            {
+                                JjCheckNAddTwoStates(28, 29);
+                            }
 
                             break;
                         case 29:
@@ -541,9 +542,9 @@ public class QueryParserTokenManager : QueryParserConstants
                         case 30:
                             if (kind > 21)
                                 kind = 21;
-                        {
-                            JjCheckNAddTwoStates(28, 29);
-                        }
+                            {
+                                JjCheckNAddTwoStates(28, 29);
+                            }
 
                             break;
                         case 32:
@@ -551,9 +552,9 @@ public class QueryParserTokenManager : QueryParserConstants
                                 break;
                             if (kind > 23)
                                 kind = 23;
-                        {
-                            JjCheckNAddTwoStates(33, 34);
-                        }
+                            {
+                                JjCheckNAddTwoStates(33, 34);
+                            }
 
                             break;
                         case 33:
@@ -561,9 +562,9 @@ public class QueryParserTokenManager : QueryParserConstants
                                 break;
                             if (kind > 23)
                                 kind = 23;
-                        {
-                            JjCheckNAddTwoStates(33, 34);
-                        }
+                            {
+                                JjCheckNAddTwoStates(33, 34);
+                            }
 
                             break;
                         case 34:
@@ -576,15 +577,15 @@ public class QueryParserTokenManager : QueryParserConstants
                         case 35:
                             if (kind > 23)
                                 kind = 23;
-                        {
-                            JjCheckNAddTwoStates(33, 34);
-                        }
+                            {
+                                JjCheckNAddTwoStates(33, 34);
+                            }
 
                             break;
                         case 37:
-                        {
-                            JjAddStates(0, 2);
-                        }
+                            {
+                                JjAddStates(0, 2);
+                            }
 
                             break;
                         case 39:
@@ -596,9 +597,9 @@ public class QueryParserTokenManager : QueryParserConstants
                                 break;
                             if (kind > 20)
                                 kind = 20;
-                        {
-                            JjCheckNAddStates(6, 10);
-                        }
+                            {
+                                JjCheckNAddStates(6, 10);
+                            }
 
                             break;
                         case 42:
@@ -606,9 +607,9 @@ public class QueryParserTokenManager : QueryParserConstants
                                 break;
                             if (kind > 20)
                                 kind = 20;
-                        {
-                            JjCheckNAddTwoStates(42, 43);
-                        }
+                            {
+                                JjCheckNAddTwoStates(42, 43);
+                            }
 
                             break;
                         case 43:
@@ -621,9 +622,9 @@ public class QueryParserTokenManager : QueryParserConstants
                         case 44:
                             if (kind > 20)
                                 kind = 20;
-                        {
-                            JjCheckNAddTwoStates(42, 43);
-                        }
+                            {
+                                JjCheckNAddTwoStates(42, 43);
+                            }
 
                             break;
                         case 45:
@@ -641,9 +642,9 @@ public class QueryParserTokenManager : QueryParserConstants
 
                             break;
                         case 47:
-                        {
-                            JjCheckNAddStates(18, 20);
-                        }
+                            {
+                                JjCheckNAddStates(18, 20);
+                            }
 
                             break;
                         case 48:
@@ -676,9 +677,9 @@ public class QueryParserTokenManager : QueryParserConstants
                                 break;
                             if (kind > 23)
                                 kind = 23;
-                        {
-                            JjCheckNAddTwoStates(33, 34);
-                        }
+                            {
+                                JjCheckNAddTwoStates(33, 34);
+                            }
 
                             break;
                         case 0:
@@ -724,9 +725,9 @@ public class QueryParserTokenManager : QueryParserConstants
                                 break;
                             if (kind > 21)
                                 kind = 21;
-                        {
-                            JjCheckNAddTwoStates(25, 26);
-                        }
+                            {
+                                JjCheckNAddTwoStates(25, 26);
+                            }
 
                             break;
                         case 27:
@@ -734,9 +735,9 @@ public class QueryParserTokenManager : QueryParserConstants
                                 break;
                             if (kind > 21)
                                 kind = 21;
-                        {
-                            JjCheckNAddTwoStates(25, 26);
-                        }
+                            {
+                                JjCheckNAddTwoStates(25, 26);
+                            }
 
                             break;
                         case 28:
@@ -744,9 +745,9 @@ public class QueryParserTokenManager : QueryParserConstants
                                 break;
                             if (kind > 21)
                                 kind = 21;
-                        {
-                            JjCheckNAddTwoStates(28, 29);
-                        }
+                            {
+                                JjCheckNAddTwoStates(28, 29);
+                            }
 
                             break;
                         case 30:
@@ -754,9 +755,9 @@ public class QueryParserTokenManager : QueryParserConstants
                                 break;
                             if (kind > 21)
                                 kind = 21;
-                        {
-                            JjCheckNAddTwoStates(28, 29);
-                        }
+                            {
+                                JjCheckNAddTwoStates(28, 29);
+                            }
 
                             break;
                         case 32:
@@ -764,9 +765,9 @@ public class QueryParserTokenManager : QueryParserConstants
                                 break;
                             if (kind > 23)
                                 kind = 23;
-                        {
-                            JjCheckNAddTwoStates(33, 34);
-                        }
+                            {
+                                JjCheckNAddTwoStates(33, 34);
+                            }
 
                             break;
                         case 35:
@@ -774,9 +775,9 @@ public class QueryParserTokenManager : QueryParserConstants
                                 break;
                             if (kind > 23)
                                 kind = 23;
-                        {
-                            JjCheckNAddTwoStates(33, 34);
-                        }
+                            {
+                                JjCheckNAddTwoStates(33, 34);
+                            }
 
                             break;
                         case 37:
@@ -791,9 +792,9 @@ public class QueryParserTokenManager : QueryParserConstants
                                 break;
                             if (kind > 20)
                                 kind = 20;
-                        {
-                            JjCheckNAddStates(6, 10);
-                        }
+                            {
+                                JjCheckNAddStates(6, 10);
+                            }
 
                             break;
                         case 42:
@@ -801,9 +802,9 @@ public class QueryParserTokenManager : QueryParserConstants
                                 break;
                             if (kind > 20)
                                 kind = 20;
-                        {
-                            JjCheckNAddTwoStates(42, 43);
-                        }
+                            {
+                                JjCheckNAddTwoStates(42, 43);
+                            }
 
                             break;
                         case 44:
@@ -811,9 +812,9 @@ public class QueryParserTokenManager : QueryParserConstants
                                 break;
                             if (kind > 20)
                                 kind = 20;
-                        {
-                            JjCheckNAddTwoStates(42, 43);
-                        }
+                            {
+                                JjCheckNAddTwoStates(42, 43);
+                            }
 
                             break;
                         case 45:
@@ -874,7 +875,7 @@ public class QueryParserTokenManager : QueryParserConstants
         int i = 1;
         jjstateSet[0] = startState;
         int kind = 0x7fffffff;
-        for (;;)
+        for (; ; )
         {
             if (++jjround == 0x7fffffff)
                 ReInitRounds();
@@ -890,9 +891,9 @@ public class QueryParserTokenManager : QueryParserConstants
                                 break;
                             if (kind > 27)
                                 kind = 27;
-                        {
-                            JjAddStates(27, 28);
-                        }
+                            {
+                                JjAddStates(27, 28);
+                            }
 
                             break;
                         case 1:
@@ -907,9 +908,9 @@ public class QueryParserTokenManager : QueryParserConstants
                                 break;
                             if (kind > 27)
                                 kind = 27;
-                        {
-                            JjCheckNAdd(2);
-                        }
+                            {
+                                JjCheckNAdd(2);
+                            }
 
                             break;
                         default:
@@ -1061,7 +1062,7 @@ public class QueryParserTokenManager : QueryParserConstants
         int i = 1;
         jjstateSet[0] = startState;
         int kind = 0x7fffffff;
-        for (;;)
+        for (; ; )
         {
             if (++jjround == 0x7fffffff)
                 ReInitRounds();
@@ -1123,9 +1124,9 @@ public class QueryParserTokenManager : QueryParserConstants
                                 break;
                             if (kind > 32)
                                 kind = 32;
-                        {
-                            JjCheckNAdd(6);
-                        }
+                            {
+                                JjCheckNAdd(6);
+                            }
 
                             break;
                         default:
@@ -1147,15 +1148,15 @@ public class QueryParserTokenManager : QueryParserConstants
                                 break;
                             if (kind > 32)
                                 kind = 32;
-                        {
-                            JjCheckNAdd(6);
-                        }
+                            {
+                                JjCheckNAdd(6);
+                            }
 
                             break;
                         case 2:
-                        {
-                            JjAddStates(29, 31);
-                        }
+                            {
+                                JjAddStates(29, 31);
+                            }
 
                             break;
                         case 4:
@@ -1208,9 +1209,9 @@ public class QueryParserTokenManager : QueryParserConstants
                                 break;
                             if (kind > 32)
                                 kind = 32;
-                        {
-                            JjCheckNAdd(6);
-                        }
+                            {
+                                JjCheckNAdd(6);
+                            }
 
                             break;
                         default:
@@ -1396,89 +1397,89 @@ public class QueryParserTokenManager : QueryParserConstants
     {
         Token matchedToken;
         int curPos = 0;
-        EOFLoop:
-            for (;;)
+    EOFLoop:
+        for (; ; )
+        {
+            try
             {
-                try
+                curChar = input_stream.BeginToken();
+            }
+            catch (Exception e)
+            {
+                jjmatchedKind = 0;
+                jjmatchedPos = -1;
+                matchedToken = JjFillToken();
+                return matchedToken;
+            }
+
+            switch (curLexState)
+            {
+                case 0:
+                    jjmatchedKind = 0x7fffffff;
+                    jjmatchedPos = 0;
+                    curPos = JjMoveStringLiteralDfa0_0();
+                    break;
+                case 1:
+                    jjmatchedKind = 0x7fffffff;
+                    jjmatchedPos = 0;
+                    curPos = JjMoveStringLiteralDfa0_1();
+                    break;
+                case 2:
+                    jjmatchedKind = 0x7fffffff;
+                    jjmatchedPos = 0;
+                    curPos = JjMoveStringLiteralDfa0_2();
+                    break;
+            }
+
+            if (jjmatchedKind != 0x7fffffff)
+            {
+                if (jjmatchedPos + 1 < curPos)
+                    input_stream.Backup(curPos - jjmatchedPos - 1);
+                if ((jjtoToken[jjmatchedKind >> 6] & (1L << (jjmatchedKind & 63))) != 0L)
                 {
-                    curChar = input_stream.BeginToken();
-                }
-                catch (Exception e)
-                {
-                    jjmatchedKind = 0;
-                    jjmatchedPos = -1;
                     matchedToken = JjFillToken();
+                    if (jjnewLexState[jjmatchedKind] != -1)
+                        curLexState = jjnewLexState[jjmatchedKind];
                     return matchedToken;
                 }
-
-                switch (curLexState)
+                else
                 {
-                    case 0:
-                        jjmatchedKind = 0x7fffffff;
-                        jjmatchedPos = 0;
-                        curPos = JjMoveStringLiteralDfa0_0();
-                        break;
-                    case 1:
-                        jjmatchedKind = 0x7fffffff;
-                        jjmatchedPos = 0;
-                        curPos = JjMoveStringLiteralDfa0_1();
-                        break;
-                    case 2:
-                        jjmatchedKind = 0x7fffffff;
-                        jjmatchedPos = 0;
-                        curPos = JjMoveStringLiteralDfa0_2();
-                        break;
+                    if (jjnewLexState[jjmatchedKind] != -1)
+                        curLexState = jjnewLexState[jjmatchedKind];
+                    goto EOFLoop;
                 }
-
-                if (jjmatchedKind != 0x7fffffff)
-                {
-                    if (jjmatchedPos + 1 < curPos)
-                        input_stream.Backup(curPos - jjmatchedPos - 1);
-                    if ((jjtoToken[jjmatchedKind >> 6] & (1L << (jjmatchedKind & 63))) != 0L)
-                    {
-                        matchedToken = JjFillToken();
-                        if (jjnewLexState[jjmatchedKind] != -1)
-                            curLexState = jjnewLexState[jjmatchedKind];
-                        return matchedToken;
-                    }
-                    else
-                    {
-                        if (jjnewLexState[jjmatchedKind] != -1)
-                            curLexState = jjnewLexState[jjmatchedKind];
-                        goto EOFLoop;
-                    }
-                }
-
-                int error_line = input_stream.GetEndLine();
-                int error_column = input_stream.GetEndColumn();
-                string error_after = null;
-                bool EOFSeen = false;
-                try
-                {
-                    input_stream.ReadChar();
-                    input_stream.Backup(1);
-                }
-                catch (IOException e1)
-                {
-                    EOFSeen = true;
-                    error_after = curPos <= 1 ? "" : input_stream.GetImage();
-                    if (curChar == '\n' || curChar == '\r')
-                    {
-                        error_line++;
-                        error_column = 0;
-                    }
-                    else
-                        error_column++;
-                }
-
-                if (!EOFSeen)
-                {
-                    input_stream.Backup(1);
-                    error_after = curPos <= 1 ? "" : input_stream.GetImage();
-                }
-
-                throw new TokenMgrError(EOFSeen, curLexState, error_line, error_column, error_after, curChar, TokenMgrError.LEXICAL_ERROR);
             }
+
+            int error_line = input_stream.GetEndLine();
+            int error_column = input_stream.GetEndColumn();
+            string error_after = null;
+            bool EOFSeen = false;
+            try
+            {
+                input_stream.ReadChar();
+                input_stream.Backup(1);
+            }
+            catch (IOException e1)
+            {
+                EOFSeen = true;
+                error_after = curPos <= 1 ? "" : input_stream.GetImage();
+                if (curChar == '\n' || curChar == '\r')
+                {
+                    error_line++;
+                    error_column = 0;
+                }
+                else
+                    error_column++;
+            }
+
+            if (!EOFSeen)
+            {
+                input_stream.Backup(1);
+                error_after = curPos <= 1 ? "" : input_stream.GetImage();
+            }
+
+            throw new TokenMgrError(EOFSeen, curLexState, error_line, error_column, error_after, curChar, TokenMgrError.LEXICAL_ERROR);
+        }
     }
 
     internal virtual void SkipLexicalActions(Token matchedToken)

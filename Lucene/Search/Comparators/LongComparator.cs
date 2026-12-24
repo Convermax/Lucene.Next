@@ -2,6 +2,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Search.Comparators;
+
 public class LongComparator : NumericComparator<long>
 {
     private readonly long[] values;
@@ -51,7 +52,7 @@ public class LongComparator : NumericComparator<long>
         public LongLeafComparator(LeafReaderContext context, LongComparator pclass, bool delayInit) : base(context, pclass, true)
         {
             this.pclass = pclass;
-            if(!delayInit)
+            if (!delayInit)
                 workaroundInit();
         }
 

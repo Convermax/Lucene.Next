@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Search;
 
 namespace Lucene.Util;
+
 public class SparseFixedBitSet : Lucene.Util.BitSet, Bits
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(SparseFixedBitSet));
@@ -981,6 +982,5 @@ public class SparseFixedBitSet : Lucene.Util.BitSet, Bits
         {
             return Get(i);
         }
-
     }
 }

@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
@@ -11,6 +11,7 @@ public static class NetworkingUtils
     {
         return addr.GetAddressBytes();
     }
+
     public static string GetHostAddress(this IPAddress addr)
     {
         if (addr.AddressFamily == AddressFamily.InterNetworkV6)
@@ -28,6 +29,7 @@ public static class NetworkingUtils
         }
         return addr.ToString();
     }
+
     public static IPAddress GetByAddress(byte[]? addr)
     {
         if (addr is null || (addr.Length != 4 && addr.Length != 16))
@@ -35,6 +37,7 @@ public static class NetworkingUtils
         var ip = new IPAddress(addr);
         return ip.IsIPv4MappedToIPv6 ? ip.MapToIPv4() : ip;
     }
+
     public static string ToExternalForm(this Uri uri)
     {
         return uri.AbsoluteUri;

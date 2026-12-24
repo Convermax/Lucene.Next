@@ -3,6 +3,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Uniformsplit;
+
 public class BlockWriter
 {
     protected readonly int targetNumBlockLines;
@@ -62,7 +63,7 @@ public class BlockWriter
 
     /// <summary>
     /// Adds a new {@link BlockLine} term for the current field.
-    /// 
+    ///
     /// <p>This method determines whether the new term is part of the current block, or if it is part
     /// of the next block. In the latter case, a new block is started (including one or more of the
     /// lastly added lines), the current block is written to the block file, and the current block key

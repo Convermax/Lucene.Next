@@ -1,14 +1,15 @@
 using Lucene.Search;
 
 namespace Lucene.Index;
+
 public abstract class DocValuesSkipper
 {
     /// <summary>
     /// Advance this skipper so that all levels contain the next document on or after {@code target}.
-    /// 
+    ///
     /// <p><b>NOTE</b>: The behavior is undefined if {@code target} is less than or equal to {@code
     /// maxDocID(0)}.
-    /// 
+    ///
     /// <p><b>NOTE</b>: {@code minDocID(0)} may return a doc ID that is greater than {@code target} if
     /// the target document doesn't have a value.
     /// </summary>
@@ -21,7 +22,7 @@ public abstract class DocValuesSkipper
     /// Return the minimum doc ID of the interval on the given level, inclusive. This returns {@code
     /// -1} if {@link #advance(int)} has not been called yet and {@link DocIdSetIterator#NO_MORE_DOCS}
     /// if the iterator is exhausted. This method is non-increasing when {@code level} increases. Said
-    /// otherwise {@code minDocID(level+1) <  =  minDocId ( level ) } . 
+    /// otherwise {@code minDocID(level+1) <  =  minDocId ( level ) } .
     /// </summary>
     public abstract int MinDocID(int level);
     /// <summary>
@@ -33,14 +34,14 @@ public abstract class DocValuesSkipper
     public abstract int MaxDocID(int level);
     /// <summary>
     /// Return the minimum value of the interval at the given level, inclusive.
-    /// 
+    ///
     /// <p><b>NOTE</b>: It is only guaranteed that values in this interval are greater than or equal
     /// the returned value. There is no guarantee that one document actually has this value.
     /// </summary>
     public abstract long MinValue(int level);
     /// <summary>
     /// Return the maximum value of the interval at the given level, inclusive.
-    /// 
+    ///
     /// <p><b>NOTE</b>: It is only guaranteed that values in this interval are less than or equal the
     /// returned value. There is no guarantee that one document actually has this value.
     /// </summary>
@@ -52,14 +53,14 @@ public abstract class DocValuesSkipper
     public abstract int DocCount(int level);
     /// <summary>
     /// Return the global minimum value.
-    /// 
+    ///
     /// <p><b>NOTE</b>: It is only guaranteed that values are greater than or equal the returned value.
     /// There is no guarantee that one document actually has this value.
     /// </summary>
     public abstract long MinValue();
     /// <summary>
     /// Return the global maximum value.
-    /// 
+    ///
     /// <p><b>NOTE</b>: It is only guaranteed that values are less than or equal the returned value.
     /// There is no guarantee that one document actually has this value.
     /// </summary>
@@ -72,7 +73,7 @@ public abstract class DocValuesSkipper
     /// Return the global maximum number of values that any single document has for the field. Returns
     /// {@code -1} if the exact value is unavailable (e.g., the segment was written by an older codec
     /// that did not persist this metadata and it could not be inferred from other metadata).
-    /// 
+    ///
     /// <p>This returns {@code 0} if {@link #docCount()} is {@code 0}. A field is known to be
     /// single-valued if this method returns {@code 1}.
     /// </summary>

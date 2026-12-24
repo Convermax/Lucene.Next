@@ -3,6 +3,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Tokenattributes;
+
 public class TestBytesRefAttImpl : LuceneTestCase
 {
     public virtual void TestCopyTo()

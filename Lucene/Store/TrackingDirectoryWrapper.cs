@@ -1,4 +1,5 @@
 namespace Lucene.Store;
+
 public sealed class TrackingDirectoryWrapper : FilterDirectory
 {
     private readonly ICollection<string> createdFileNames = Collections.SynchronizedSet(new HashSet<string>());

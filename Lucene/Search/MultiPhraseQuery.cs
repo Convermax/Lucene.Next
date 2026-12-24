@@ -6,6 +6,7 @@ using Lucene.Search.Similarities;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public class MultiPhraseQuery : Query
 {
     /// <summary>
@@ -433,7 +434,7 @@ public class MultiPhraseQuery : Query
 
     /// <summary>
     /// Takes the logical union of multiple PostingsEnum iterators.
-    /// 
+    ///
     /// <p>Note: positions are merged during freq()
     /// </summary>
     /// <remarks>@lucene.internal</remarks>
@@ -461,7 +462,7 @@ public class MultiPhraseQuery : Query
         internal readonly PostingsEnum[] subs;
         public UnionPostingsEnum(ICollection<PostingsEnum> subs)
         {
-            docsQueue = PriorityQueue<PostingsEnum>.UsingComparator(subs.Count, Comparator.ComparingInt< PostingsEnum>(v=>v.DocID()));
+            docsQueue = PriorityQueue<PostingsEnum>.UsingComparator(subs.Count, Comparator.ComparingInt<PostingsEnum>(v => v.DocID()));
             long cost = 0;
             foreach (PostingsEnum sub in subs)
             {
@@ -565,11 +566,12 @@ public class MultiPhraseQuery : Query
             private int arraySize = 16;
             private int index = 0;
             private int size = 0;
-            private int[] array ;
+            private int[] array;
             internal PositionsQueue()
             {
                 array = new int[arraySize];
             }
+
             internal virtual void Add(int i)
             {
                 if (size == arraySize)

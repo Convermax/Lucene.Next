@@ -25,6 +25,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Xml.Builders;
+
 public class BoostingTermBuilder : SpanBuilderBase
 {
     public override SpanQuery GetSpanQuery(Element e)

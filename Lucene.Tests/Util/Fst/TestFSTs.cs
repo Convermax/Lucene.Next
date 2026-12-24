@@ -26,9 +26,8 @@ namespace Lucene.Util.Fst;
 public class TestFSTs : LuceneTestCase
 {
     private MockDirectoryWrapper dir;
-    public TestFSTs(ITestOutputHelper output): base(output)
+    public TestFSTs(ITestOutputHelper output) : base(output)
     {
-
     }
 
     public override void SetUp()
@@ -1189,7 +1188,7 @@ public class TestFSTs : LuceneTestCase
             {
                 int childCount = 0;
                 FST.BytesReader fstReader = fst.GetBytesReader();
-                for (arc = fst.ReadFirstTargetArc(arc, arc, fstReader);; arc = fst.ReadNextArc(arc, fstReader), childCount++)
+                for (arc = fst.ReadFirstTargetArc(arc, arc, fstReader); ; arc = fst.ReadNextArc(arc, fstReader), childCount++)
                 {
                     bool expanded = fst.IsExpandedTarget(arc, fstReader);
                     int children = VerifyStateAndBelow(fst, new FST<object>.Arc<object>().CopyFrom(arc), depth + 1);

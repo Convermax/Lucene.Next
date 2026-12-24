@@ -1,4 +1,5 @@
 namespace Lucene.Util.Fst;
+
 public interface FSTReader : Accountable
 {
     /// <summary>

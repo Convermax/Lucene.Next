@@ -3,6 +3,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public abstract class FilterLeafReader : LeafReader
 {
     /// <summary>
@@ -60,7 +61,7 @@ public abstract class FilterLeafReader : LeafReader
 
     /// <summary>
     /// Base class for filtering {@link Terms} implementations.
-    /// 
+    ///
     /// <p><b>NOTE</b>: If the order of terms and documents is not changed, and if these terms are
     /// going to be intersected with automata, you could consider overriding {@link #intersect} for
     /// better performance.
@@ -310,7 +311,7 @@ public abstract class FilterLeafReader : LeafReader
     protected readonly LeafReader @in;
     /// <summary>
     /// Construct a FilterLeafReader based on the specified base reader.
-    /// 
+    ///
     /// <p>Note that base reader is closed if this FilterLeafReader is closed.
     /// </summary>
     /// <param name = "in">specified base reader.</param>

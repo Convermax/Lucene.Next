@@ -10,6 +10,7 @@ using static Lucene.Tests.Util.LuceneTestCaseParent;
 using static Lucene.Tests.Util.RandomLongValues;
 
 namespace Lucene.Tests.Index;
+
 /// <summary>
 /// Writes random doc values with the codec under test, and checks the bulk methods of the doc values
 /// that are read back against an in-memory model of the values: {@code intoBitSet}, {@code

@@ -6,6 +6,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public class TestSnapshotDeletionPolicy : LuceneTestCase
 {
     public static readonly string INDEX_PATH = "test.snapshots";

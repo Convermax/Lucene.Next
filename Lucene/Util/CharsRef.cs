@@ -2,6 +2,7 @@ using J2N;
 using J2N.Text;
 
 namespace Lucene.Util;
+
 public sealed class CharsRef : IComparable<CharsRef>, ICharSequence, ICloneable
 {
     /// <summary>
@@ -118,7 +119,7 @@ public sealed class CharsRef : IComparable<CharsRef>, ICharSequence, ICloneable
 
     public override string ToString()
     {
-        return new string (chars, offset, length);
+        return new string(chars, offset, length);
     }
 
     public int Length()
@@ -148,7 +149,7 @@ public sealed class CharsRef : IComparable<CharsRef>, ICharSequence, ICloneable
 
     /// <summary>
     /// Creates a new CharsRef that points to a copy of the chars from <code>other</code>
-    /// 
+    ///
     /// <p>The returned CharsRef will have a length of other.length and an offset of zero.
     /// </summary>
     public static CharsRef DeepCopyOf(CharsRef other)

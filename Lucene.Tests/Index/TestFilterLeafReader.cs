@@ -9,6 +9,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public class TestFilterLeafReader : LuceneTestCase
 {
     private class TestReader : FilterLeafReader
@@ -197,7 +198,7 @@ public class TestFilterLeafReader : LuceneTestCase
             // methods to override to have a working impl minimal and prevents from some
             // traps: for example, think about having getCoreCacheKey delegate to the
             // filtered impl by default
-            MethodInfo subM = clazz.GetMethod(m.Name, m.GetParameters().Select(p=>p.ParameterType).ToArray());
+            MethodInfo subM = clazz.GetMethod(m.Name, m.GetParameters().Select(p => p.ParameterType).ToArray());
             if (subM.DeclaringType == clazz && m.DeclaringType != typeof(object) && m.DeclaringType != subM.DeclaringType)
             {
                 Fail(clazz + " overrides " + m + " although it has a default impl");

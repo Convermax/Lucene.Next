@@ -4,6 +4,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Tests.Store;
+
 public class SerialIOCountingDirectory : FilterDirectory
 {
     private sealed class PerThreadData

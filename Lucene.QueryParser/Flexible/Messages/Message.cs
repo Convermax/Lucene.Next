@@ -20,6 +20,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Messages;
+
 public interface Message
 {
     string GetKey();

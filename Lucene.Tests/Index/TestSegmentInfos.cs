@@ -9,6 +9,7 @@ using Lucene.Util;
 using Version = Lucene.Util.Version;
 
 namespace Lucene.Index;
+
 public class TestSegmentInfos : LuceneTestCase
 {
     public virtual void TestIllegalCreatedVersion()

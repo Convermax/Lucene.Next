@@ -6,12 +6,13 @@ using Lucene.Util;
 using static Lucene.Document.RangeFieldQuery;
 
 namespace Lucene.Document;
+
 public class LongRange : Lucene.Document.Field
 {
     /// <summary>
     /// stores long values so number of bytes is 8
     /// </summary>
-    public static readonly int BYTES = sizeof(long) ;
+    public static readonly int BYTES = sizeof(long);
     /// <summary>
     /// Create a new LongRange type, from min/max parallel arrays
     /// </summary>
@@ -102,7 +103,7 @@ public class LongRange : Lucene.Document.Field
 
     /// <summary>
     /// encode the ranges into a sortable byte array
-    /// 
+    ///
     /// <p>example for 4 dimensions (8 bytes per dimension value): minD1 ... minD4 | maxD1 ... maxD4
     /// </summary>
     public static void VerifyAndEncode(long[] min, long[] max, byte[] bytes)

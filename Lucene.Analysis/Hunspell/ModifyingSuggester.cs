@@ -3,6 +3,7 @@ using J2N.IO;
 using J2N.Text;
 
 namespace Lucene.Analysis.Hunspell;
+
 internal class ModifyingSuggester
 {
     private static readonly int MAX_CHAR_DISTANCE = 4;
@@ -198,7 +199,7 @@ internal class ModifyingSuggester
         {
             foreach (string entry in entries)
             {
-                if (word.RegionMatches(offset, entry, 0, entry.Length,StringComparison.Ordinal))
+                if (word.RegionMatches(offset, entry, 0, entry.Length, StringComparison.Ordinal))
                 {
                     foreach (string replacement in entries)
                     {
@@ -252,13 +253,13 @@ internal class ModifyingSuggester
         candidate[1] = word.CharAt(0);
         candidate[length - 1] = word.CharAt(length - 2);
         candidate[length - 2] = word.CharAt(length - 1);
-        TrySuggestion(new string (candidate));
+        TrySuggestion(new string(candidate));
         if (candidate.Length == 5)
         {
             candidate[0] = word.CharAt(0);
             candidate[1] = word.CharAt(2);
             candidate[2] = word.CharAt(1);
-            TrySuggestion(new string (candidate));
+            TrySuggestion(new string(candidate));
         }
     }
 

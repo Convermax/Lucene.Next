@@ -2,6 +2,7 @@ using Lucene.Index;
 using Lucene.Search;
 
 namespace Lucene.Queries.Intervals;
+
 internal abstract class DifferenceIntervalsSource : IntervalsSource
 {
     internal readonly IntervalsSource minuend;

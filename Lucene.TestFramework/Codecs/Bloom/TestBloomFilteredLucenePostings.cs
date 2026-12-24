@@ -4,6 +4,7 @@ using Lucene.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Tests.Codecs.Bloom;
+
 public sealed class TestBloomFilteredLucenePostings : PostingsFormat
 {
     private BloomFilteringPostingsFormat @delegate;

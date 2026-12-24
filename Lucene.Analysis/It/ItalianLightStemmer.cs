@@ -1,4 +1,5 @@
 namespace Lucene.Analysis.It;
+
 internal class ItalianLightStemmer
 {
     internal virtual int Stem(char[] s, int len)

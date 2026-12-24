@@ -8,6 +8,7 @@ using static Lucene.Geo.GeoEncodingUtils;
 using static Lucene.Index.PointValues;
 
 namespace Lucene.Document;
+
 internal sealed class LatLonPointDistanceQuery : Query
 {
     internal readonly string field;
@@ -257,7 +258,7 @@ internal sealed class LatLonPointDistanceQuery : Query
 
     private sealed class AnonymousConstantScoreWeight : ConstantScoreWeight
     {
-        internal readonly GeoEncodingUtils.DistancePredicate distancePredicate ;
+        internal readonly GeoEncodingUtils.DistancePredicate distancePredicate;
         public override bool IsCacheable(LeafReaderContext ctx)
         {
             return true;

@@ -2,6 +2,7 @@ using System.Reflection;
 using Lucene.Tests.Util;
 
 namespace Lucene.Index;
+
 public class TestFilterMergePolicy : LuceneTestCase
 {
     public virtual void TestMethodsOverridden()

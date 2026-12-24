@@ -4,6 +4,7 @@ using static Lucene.Search.DisiPriorityQueueN;
 using static Lucene.Search.ScorerUtil;
 
 namespace Lucene.Search;
+
 internal sealed class WANDScorer : Scorer
 {
     internal static readonly int FLOAT_MANTISSA_BITS = 24;
@@ -11,7 +12,7 @@ internal sealed class WANDScorer : Scorer
     /// <summary>
     /// Return a scaling factor for the given float so that {@code f x 2^scalingFactor} would be in
     /// {@code [2^23, 2^24[}. Special cases:
-    /// 
+    ///
     /// <pre>
     ///    scalingFactor(0) = scalingFactor(MIN_VALUE) + 1
     ///    scalingFactor(+Infty) = scalingFactor(MAX_VALUE) - 1
@@ -42,6 +43,7 @@ internal sealed class WANDScorer : Scorer
             return FLOAT_MANTISSA_BITS - 1 - (int)Math.Floor(Math.Log2(d));//Math.GetExponent(d);
         }
     }
+
     public static int DOUBLE_MIN_EXPONENT = -1022;
 
     /// <summary>
@@ -169,7 +171,7 @@ internal sealed class WANDScorer : Scorer
             AddUnpositionedLead(new DisiWrapper(scorer, true));
         }
 
-        this.cost = CostWithMinShouldMatch(scorers.Stream().Map(v=>v.GetEnumerator()).MapToLong(v=>v.Cost()), scorers.Count, minShouldMatch);
+        this.cost = CostWithMinShouldMatch(scorers.Stream().Map(v => v.GetEnumerator()).MapToLong(v => v.Cost()), scorers.Count, minShouldMatch);
         this.leadCost = leadCost;
     }
 

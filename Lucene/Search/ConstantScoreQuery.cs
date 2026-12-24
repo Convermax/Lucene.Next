@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public sealed class ConstantScoreQuery : Query
 {
     private readonly Query query;
@@ -122,7 +123,7 @@ public sealed class ConstantScoreQuery : Query
             public override void SetScorer(Scorable scorer)
             {
                 // we must wrap again here, but using the scorer passed in as parameter:
-                @in.SetScorer(new AnonymousFilterScorable(scorer,pclass));
+                @in.SetScorer(new AnonymousFilterScorable(scorer, pclass));
             }
 
             public void Collect(DocIdStream stream)

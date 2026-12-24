@@ -5,6 +5,7 @@ using Lucene.Tests.Util;
 using static Lucene.Util.BytesRefHash;
 
 namespace Lucene.Util;
+
 public class TestBytesRefHash : LuceneTestCase
 {
     internal BytesRefHash hash;

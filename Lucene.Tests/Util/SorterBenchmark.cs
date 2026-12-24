@@ -2,6 +2,7 @@ using J2N;
 using static Lucene.Util.BaseSortTestCase;
 
 namespace Lucene.Util;
+
 public class SorterBenchmark
 {
     private static readonly int ARRAY_LENGTH = 20000;
@@ -88,7 +89,6 @@ internal static class SorterFactoryUtils
                 })
             },
             {
-
                 SorterBenchmark.SorterFactory.MERGE_SORTER, ("MergeSorter", (Entry[] arr, Strategy s) => {
                     return new AnonymousInPlaceMergeSorter(arr);
                 })
@@ -107,10 +107,12 @@ internal static class SorterFactoryUtils
             ArrayUtil.Swap(arr, i, j);
         }
     }
+
     public static string Name(this SorterBenchmark.SorterFactory factory)
     {
         return Map[factory].Item1;
     }
+
     public static Sorter Build(this SorterBenchmark.SorterFactory factory, Entry[] arr, Strategy strategy)
     {
         return Map[factory].Item2(arr, strategy);

@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util;
+
 public class TestStripedFrequencyTracker : LuceneTestCase
 {
     private static readonly int SENTINEL = int.MinValue;

@@ -7,6 +7,7 @@ using Lucene.Util;
 using Lucene.Util.Automaton;
 
 namespace Lucene.Queryparser.Simple;
+
 public class SimpleQueryParser : QueryBuilder
 {
     /// <summary>
@@ -319,7 +320,7 @@ public class SimpleQueryParser : QueryBuilder
         {
             // a complete phrase has been found and is parsed through
             // through the analyzer from the given field
-            string phrase = new string (state.buffer, 0, copied);
+            string phrase = new string(state.buffer, 0, copied);
             Query branch;
             if (hasSlop)
             {
@@ -385,7 +386,7 @@ public class SimpleQueryParser : QueryBuilder
             Query branch;
             if (fuzzy && (flags & FUZZY_OPERATOR) != 0)
             {
-                string token = new string (state.buffer, 0, copied);
+                string token = new string(state.buffer, 0, copied);
                 int fuzziness = ParseFuzziness(state);
                 // edit distance has a maximum, limit to the maximum supported
                 fuzziness = Math.Min(fuzziness, LevenshteinAutomata.MAXIMUM_SUPPORTED_DISTANCE);
@@ -402,14 +403,14 @@ public class SimpleQueryParser : QueryBuilder
             {
                 // if a term is found with a closing '*' it is considered to be a prefix query
                 // and will have prefix added as an option
-                string token = new string (state.buffer, 0, copied - 1);
+                string token = new string(state.buffer, 0, copied - 1);
                 branch = NewPrefixQuery(token);
             }
             else
             {
                 // a standard term has been found so it will be run through
                 // the entire analysis chain from the specified schema field
-                string token = new string (state.buffer, 0, copied);
+                string token = new string(state.buffer, 0, copied);
                 branch = NewDefaultQuery(token);
             }
 
@@ -514,7 +515,7 @@ public class SimpleQueryParser : QueryBuilder
             int fuzziness = 0;
             try
             {
-                string fuzzyString = new string (slopText, 0, slopLength);
+                string fuzzyString = new string(slopText, 0, slopLength);
                 if (fuzzyString.IsEmpty())
                 {
                     // Use automatic fuzziness, ~2

@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Queries.Spans;
+
 public interface SpanCollector
 {
     /// <summary>

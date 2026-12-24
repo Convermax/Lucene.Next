@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Codecs;
+
 public abstract class PushPostingsWriterBase : PostingsWriterBase
 {
     // Reused in writeTerm

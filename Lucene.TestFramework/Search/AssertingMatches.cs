@@ -1,6 +1,7 @@
 using Lucene.Search;
 
 namespace Lucene.Tests.Search;
+
 public class AssertingMatches : Matches
 {
     private readonly Matches @in;

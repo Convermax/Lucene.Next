@@ -4,6 +4,7 @@ using Lucene.Util;
 using Lucene.Util.Packed;
 
 namespace Lucene.Index;
+
 internal sealed class MultiSorter
 {
     /// <summary>

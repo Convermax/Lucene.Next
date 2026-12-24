@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public abstract class BaseTermsEnum : Lucene.Index.TermsEnum
 {
     private AttributeSource atts = null;

@@ -1,4 +1,5 @@
-﻿namespace J2N;
+namespace J2N;
+
 public static class JavaLikeExceptionFilter
 {
     // Java's Error: the process is in trouble, not only the operation.
@@ -8,4 +9,3 @@ public static class JavaLikeExceptionFilter
             or LinkageError or ServiceConfigurationError or UnknownError or IOError;
     }
 }
-

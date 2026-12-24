@@ -20,6 +20,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Core.Util;
+
 public sealed class UnescapedCharSequence : ICharSequence
 {
     private readonly char[] chars;
@@ -68,7 +69,7 @@ public sealed class UnescapedCharSequence : ICharSequence
 
     public override string ToString()
     {
-        return new string (this.chars);
+        return new string(this.chars);
     }
 
     /// <summary>

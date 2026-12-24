@@ -3,6 +3,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Hunspell;
+
 public class TestTrigramAutomaton : LuceneTestCase
 {
     public virtual void TestSameScore()

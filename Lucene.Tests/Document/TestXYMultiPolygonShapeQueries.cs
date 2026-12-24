@@ -4,6 +4,7 @@ using Lucene.Tests.Util;
 using static Lucene.Document.ShapeField;
 
 namespace Lucene.Document;
+
 [LuceneTestCase.SuppressCodecs("SimpleText")]
 public class TestXYMultiPolygonShapeQueries : BaseXYShapeTestCase
 {

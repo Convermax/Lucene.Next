@@ -4,6 +4,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 
 namespace Lucene.Misc;
+
 public class TestHighFreqTerms : LuceneTestCase
 {
     private static Lucene.Index.IndexWriter writer = null;

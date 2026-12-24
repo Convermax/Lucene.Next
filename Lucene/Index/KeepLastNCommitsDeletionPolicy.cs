@@ -1,4 +1,5 @@
 namespace Lucene.Index;
+
 public class KeepLastNCommitsDeletionPolicy : IndexDeletionPolicy
 {
     private readonly int numCommitsToKeep;

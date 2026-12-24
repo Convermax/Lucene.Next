@@ -1,6 +1,7 @@
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public abstract class KeywordMarkerFilter : TokenFilter
 {
     private readonly KeywordAttribute keywordAttr;

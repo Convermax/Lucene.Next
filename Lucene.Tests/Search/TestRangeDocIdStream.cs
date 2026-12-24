@@ -3,6 +3,7 @@ using Lucene.Tests.Search;
 using Lucene.Tests.Util;
 
 namespace Lucene.Search;
+
 public class TestRangeDocIdStream : BaseDocIdStreamTestCase
 {
     protected override int[] RandomDocs()
@@ -46,5 +47,4 @@ public class TestRangeDocIdStream : BaseDocIdStreamTestCase
 
         AssertEquals(count, o);
     }
-
 }

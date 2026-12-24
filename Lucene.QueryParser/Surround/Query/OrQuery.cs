@@ -1,6 +1,7 @@
 using Lucene.Search;
 
 namespace Lucene.Queryparser.Surround.Query;
+
 public class OrQuery : ComposedQuery, DistanceSubQuery
 {
     public OrQuery(IList<SrndQuery> queries, bool infix, string opName) : base(queries, infix, opName)

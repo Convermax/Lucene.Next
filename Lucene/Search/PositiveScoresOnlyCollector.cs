@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Search;
+
 public class PositiveScoresOnlyCollector : FilterCollector
 {
     public PositiveScoresOnlyCollector(Collector @in) : base(@in)

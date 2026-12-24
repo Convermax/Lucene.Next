@@ -4,6 +4,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Queries.Intervals;
+
 internal class PayloadFilteredTermIntervalsSource : IntervalsSource
 {
     internal readonly BytesRef term;

@@ -1,6 +1,7 @@
 using Lucene.Search;
 
 namespace Lucene.Tests.Util;
+
 internal sealed class TestRuleSetupAndRestoreInstanceEnv : BeforeAfterCallback
 {
     private int savedBoolMaxClauseCount;

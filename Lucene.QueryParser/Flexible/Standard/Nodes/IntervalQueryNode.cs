@@ -27,6 +27,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Standard.Nodes;
+
 public class IntervalQueryNode : QueryNodeImpl, FieldableNode
 {
     private readonly IntervalFunction source;

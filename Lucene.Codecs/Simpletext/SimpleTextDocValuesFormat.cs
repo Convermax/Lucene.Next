@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Codecs.Simpletext;
+
 internal class SimpleTextDocValuesFormat : DocValuesFormat
 {
     public SimpleTextDocValuesFormat() : base("SimpleText")

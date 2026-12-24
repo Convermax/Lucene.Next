@@ -6,6 +6,7 @@ using Lucene.Util;
 using static Lucene.Document.Column.ColumnBatchTestUtil;
 
 namespace Lucene.Document.Column;
+
 public class TestColumnBatchLongColumn : LuceneTestCase
 {
     public virtual void TestNumericDocValues()
@@ -443,7 +444,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
         FieldType pointType = new FieldType();
-        pointType.SetDimensions(2, sizeof(long) );
+        pointType.SetDimensions(2, sizeof(long));
         pointType.Freeze();
         ExpectThrows(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(1, new ArrayLongColumn("pt", pointType, new int[] { 0 }, new long[] { 1 })))));
         w.Dispose();
@@ -799,7 +800,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
         FieldType type = new FieldType();
-        type.SetDimensions(1, sizeof(long) );
+        type.SetDimensions(1, sizeof(long));
         type.SetDocValuesType(DocValuesType.SORTED_NUMERIC);
         type.Freeze();
         long[] raw = new[]
@@ -943,7 +944,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
         // FLOAT kind requires a 4-byte point field; declaring sizeof(long)  should throw.
         FieldType type = new FieldType();
-        type.SetDimensions(1, sizeof(long) );
+        type.SetDimensions(1, sizeof(long));
         type.SetDocValuesType(DocValuesType.SORTED_NUMERIC);
         type.Freeze();
         ExpectThrows(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(1, new ArrayLongColumn("val", type, LongColumn.NumericKindEnum.FLOAT, new int[] { 0 }, new long[] { 1L })))));
@@ -1028,7 +1029,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
         FieldType type = new FieldType();
-        type.SetDimensions(1, sizeof(long) );
+        type.SetDimensions(1, sizeof(long));
         type.Freeze();
         long[] values = new[]
         {
@@ -1160,7 +1161,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
         FieldType type = new FieldType();
-        type.SetDimensions(1, sizeof(long) );
+        type.SetDimensions(1, sizeof(long));
         type.SetDocValuesType(DocValuesType.NUMERIC);
         type.Freeze();
         long[] values = new[]
@@ -1199,7 +1200,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
         FieldType type = new FieldType();
-        type.SetDimensions(1, sizeof(long) );
+        type.SetDimensions(1, sizeof(long));
         type.Freeze();
         // > 2 * 512 chunks
         int n = 1100;

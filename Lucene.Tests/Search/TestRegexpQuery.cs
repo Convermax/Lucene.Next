@@ -6,6 +6,7 @@ using Lucene.Tests.Util;
 using Lucene.Util.Automaton;
 
 namespace Lucene.Search;
+
 public class TestRegexpQuery : LuceneTestCase
 {
     private IndexSearcher searcher;

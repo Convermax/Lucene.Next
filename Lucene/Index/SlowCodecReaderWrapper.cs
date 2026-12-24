@@ -4,6 +4,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public sealed class SlowCodecReaderWrapper
 {
     /// <summary>
@@ -15,7 +16,7 @@ public sealed class SlowCodecReaderWrapper
 
     /// <summary>
     /// Returns a {@code CodecReader} view of reader.
-    /// 
+    ///
     /// <p>If {@code reader} is already a {@code CodecReader}, it is returned directly. Otherwise, a
     /// (slow) view is returned.
     /// </summary>
@@ -401,7 +402,7 @@ public sealed class SlowCodecReaderWrapper
         }
         catch (System.IO.IOException e)
         {
-            throw new System.IO.IOException(nameof(IOException),e);
+            throw new System.IO.IOException(nameof(IOException), e);
         }
 
         return new AnonymousTermVectorsReader(termVectors, reader);

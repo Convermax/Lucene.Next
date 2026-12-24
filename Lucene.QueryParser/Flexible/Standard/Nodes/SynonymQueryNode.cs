@@ -21,6 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Standard.Nodes;
+
 public class SynonymQueryNode : BooleanQueryNode
 {
     /// <summary>

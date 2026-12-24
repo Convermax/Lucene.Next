@@ -3,6 +3,7 @@ using Lucene.Codecs;
 using Lucene.Store;
 
 namespace Lucene.Analysis.Morph;
+
 public sealed class CharacterDefinitionWriter<T>
 {
     private readonly Type implClazz;

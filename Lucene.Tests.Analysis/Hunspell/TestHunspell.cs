@@ -5,6 +5,7 @@ using J2N.Threading.Atomic;
 using static Lucene.Analysis.Hunspell.TimeoutPolicy;
 
 namespace Lucene.Analysis.Hunspell;
+
 public class TestHunspell : StemmerTestBase /* LuceneTestCase */
 {
     public virtual void TestCheckCanceled()
@@ -126,8 +127,8 @@ public class TestHunspell : StemmerTestBase /* LuceneTestCase */
     private void CheckAffixedWord(AffixedWord word, string stem, IList<string> prefixFlags, IList<string> suffixFlags)
     {
         AssertEquals(stem, word.GetDictEntry().GetStem());
-        AssertEquals(prefixFlags, word.GetPrefixes().Stream().Map(v=>v.GetFlag()).ToList());
-        AssertEquals(suffixFlags, word.GetSuffixes().Stream().Map(v=>v.GetFlag()).ToList());
+        AssertEquals(prefixFlags, word.GetPrefixes().Stream().Map(v => v.GetFlag()).ToList());
+        AssertEquals(suffixFlags, word.GetSuffixes().Stream().Map(v => v.GetFlag()).ToList());
     }
 
     private Hunspell LoadNoTimeout(string name)

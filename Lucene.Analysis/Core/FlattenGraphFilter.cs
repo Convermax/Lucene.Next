@@ -4,6 +4,7 @@ using Lucene.Internal.Hppc;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Core;
+
 public sealed class FlattenGraphFilter : TokenFilter
 {
     /// <summary>
@@ -80,10 +81,10 @@ public sealed class FlattenGraphFilter : TokenFilter
     private readonly RollingBuffer<InputNode> inputNodes = new AnonymousRollingBuffer();
     private sealed class AnonymousRollingBuffer : RollingBuffer<InputNode>
     {
-        public AnonymousRollingBuffer(): base(NewInstance)
+        public AnonymousRollingBuffer() : base(NewInstance)
         {
-
         }
+
         protected static new InputNode NewInstance()
         {
             return new InputNode();
@@ -95,8 +96,8 @@ public sealed class FlattenGraphFilter : TokenFilter
     {
         public AnonymousRollingBuffer1() : base(NewInstance)
         {
-
         }
+
         protected static new OutputNode NewInstance()
         {
             return new OutputNode();

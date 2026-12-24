@@ -3,6 +3,7 @@ using Lucene.Store;
 using Lucene.Tests.Util;
 
 namespace Lucene.Codecs.Lucene104;
+
 public class TestPostingsUtil : LuceneTestCase
 {
     // checks for bug described in https://github.com/apache/lucene/issues/13373

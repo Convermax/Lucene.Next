@@ -5,6 +5,7 @@ using J2N;
 using System.Text;
 
 namespace Lucene.Misc.Util.Fst;
+
 public sealed class ListOfOutputs<T> : Outputs<object>
 {
     private readonly Outputs<T> outputs;

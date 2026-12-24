@@ -9,6 +9,7 @@ using static Lucene.Geo.GeoEncodingUtils;
 using static Lucene.Index.PointValues;
 
 namespace Lucene.Document;
+
 internal abstract class SpatialQuery : Query
 {
     /// <summary>
@@ -37,7 +38,7 @@ internal abstract class SpatialQuery : Query
 
         this.field = field;
         this.queryRelation = queryRelation;
-        this.geometries =(Geometry[]) geometries.Clone();
+        this.geometries = (Geometry[])geometries.Clone();
         this.queryComponent2D = CreateComponent2D(geometries);
     }
 
@@ -478,7 +479,7 @@ internal abstract class SpatialQuery : Query
 
     /// <summary>
     /// create a visitor that adds documents that match the query using a sparse bitset. (Used by
-    /// INTERSECT when the number of docs <  =  4 * number  of  points )    
+    /// INTERSECT when the number of docs <  =  4 * number  of  points )
     /// </summary>
     private static Lucene.Index.PointValues.IntersectVisitor GetSparseVisitor(SpatialVisitor spatialVisitor, Lucene.Document.ShapeField.QueryRelation queryRelation, DocIdSetBuilder result)
     {
@@ -576,7 +577,7 @@ internal abstract class SpatialQuery : Query
             cost[0] += @ref.length;
         }
 
-        public override  void Visit(int docID, byte[] t)
+        public override void Visit(int docID, byte[] t)
         {
             if (result[docID] == false)
             {
@@ -706,7 +707,7 @@ internal abstract class SpatialQuery : Query
         return new AnonymousLuceneIndexPointValuesIntersectVisitor4(excluded, leafFunction, cost, result, innerFunction);
     }
 
-    private sealed class  AnonymousLuceneIndexPointValuesIntersectVisitor4 : Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor4 : Lucene.Index.PointValues.IntersectVisitor
     {
         public override void Visit(int docID)
         {

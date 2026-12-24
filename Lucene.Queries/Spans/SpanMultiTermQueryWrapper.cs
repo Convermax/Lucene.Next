@@ -6,8 +6,9 @@ using Lucene.Util;
 using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Queries.Spans;
+
 public class SpanMultiTermQueryWrapper<Q> : SpanQuery
-    where Q: MultiTermQuery
+    where Q : MultiTermQuery
 {
     protected readonly Q query;
     private SpanRewriteMethod rewriteMethod;
@@ -154,7 +155,7 @@ public class SpanMultiTermQueryWrapper<Q> : SpanQuery
     /// <summary>
     /// A rewrite method that first translates each term into a SpanTermQuery in a {@link Occur#SHOULD}
     /// clause in a BooleanQuery, and keeps the scores as computed by the query.
-    /// 
+    ///
     /// <p>This rewrite method only uses the top scoring terms so it will not overflow the boolean max
     /// clause count.
     /// </summary>

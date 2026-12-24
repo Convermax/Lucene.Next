@@ -9,6 +9,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Store;
+
 public class TestNRTCachingDirectory : BaseDirectoryTestCase
 {
     // TODO: RAMDir used here, because it's still too slow to use e.g. SimpleFS

@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Search.Similarities;
+
 public abstract class Similarity
 {
     /// <summary>
@@ -28,10 +29,10 @@ public abstract class Similarity
 
     /// <summary>
     /// Expert constructor that allows adjustment of {@link #getDiscountOverlaps()} at index-time.
-    /// 
+    ///
     /// <p>Overlap tokens are tokens such as synonyms, that have a {@link PositionIncrementAttribute}
     /// of zero from the analysis chain.
-    /// 
+    ///
     /// <p><b>NOTE</b>: If you modify this parameter, you'll need to re-index for it to take effect.
     /// </summary>
     /// <param name = "discountOverlaps">true if overlap tokens should not impact document length for scoring.</param>
@@ -42,22 +43,22 @@ public abstract class Similarity
 
     /// <summary>
     /// Computes the normalization value for a field at index-time.
-    /// 
+    ///
     /// <p>The default implementation uses {@link SmallFloat#intToByte4} to encode the number of terms
     /// as a single byte.
-    /// 
+    ///
     /// <p><b>WARNING</b>: The default implementation is used by Lucene's supplied Similarity classes,
     /// which means you can change the Similarity at runtime without reindexing. If you override this
     /// method, you'll need to re-index documents for it to take effect.
-    /// 
+    ///
     /// <p>Matches in longer fields are less precise, so implementations of this method usually set
     /// smaller values when <code>state.getLength()</code> is large, and larger values when <code>
     /// state.getLength()</code> is small.
-    /// 
+    ///
     /// <p>Note that for a given term-document frequency, greater unsigned norms must produce scores
     /// that are lower or equal, ie. for two encoded norms {@code n1} and {@code n2} so that {@code
-    /// Long.compareUnsigned(n1, n2) > 0} then {@code SimScorer.score(freq, n1) <  =  ///SimScorer.score ( freq , n2 ) } for  any  legal { @ code  freq } . 
-    /// 
+    /// Long.compareUnsigned(n1, n2) > 0} then {@code SimScorer.score(freq, n1) <  =  ///SimScorer.score ( freq , n2 ) } for  any  legal { @ code  freq } .
+    ///
     /// <p>{@code 0} is not a legal norm, so {@code 1} is the norm that produces the highest scores.
     /// </summary>
     /// <param name = "state">accumulated state of term processing for this field</param>
@@ -85,7 +86,7 @@ public abstract class Similarity
     /// <summary>
     /// Computes the weight for a query term based on how many times it appears in the query. This is
     /// used during query rewriting to compute the boost for duplicate query terms.
-    /// 
+    ///
     /// <p>The default implementation returns {@code queryTermFrequency} as a float, which preserves
     /// the existing linear boost behavior. Subclasses may override this to apply saturation (e.g.
     /// BM25's k3 parameter).
@@ -127,14 +128,14 @@ public abstract class Similarity
         /// finite and positive. {@code norm} is the encoded normalization factor as computed by {@link
         /// Similarity#computeNorm(FieldInvertState)} at index time, or {@code 1} if norms are disabled.
         /// {@code norm} is never {@code 0}.
-        /// 
+        ///
         /// <p>Score must not decrease when {@code freq} increases, ie. if {@code freq1 > freq2}, then
         /// {@code score(freq1, norm) >= score(freq2, norm)} for any value of {@code norm} that may be
         /// produced by {@link Similarity#computeNorm(FieldInvertState)}.
-        /// 
+        ///
         /// <p>Score must not increase when the unsigned {@code norm} increases, ie. if {@code
-        /// Long.compareUnsigned(norm1, norm2) > 0} then {@code score(freq, norm1) <  =  score ( freq , norm2 ) } ///for  any  legal { @ code  freq } . 
-        /// 
+        /// Long.compareUnsigned(norm1, norm2) > 0} then {@code score(freq, norm1) <  =  score ( freq , norm2 ) } ///for  any  legal { @ code  freq } .
+        ///
         /// <p>As a consequence, the maximum score that this scorer can produce is bound by {@code
         /// score(float.MaxValue, 1)}.
         /// </summary>
@@ -145,7 +146,7 @@ public abstract class Similarity
         /// <summary>
         /// Return a {@link BulkSimScorer} that produces the exact same scores as this {@link SimScorer}
         /// but is more efficient at bulk-computing scores.
-        /// 
+        ///
         /// <p><b>NOTE</b>: The returned instance is not thread-safe.
         /// </summary>
         public virtual BulkSimScorer AsBulkSimScorer()
@@ -174,13 +175,13 @@ public abstract class Similarity
         /// <summary>
         /// Bulk computation of scores. For each index {@code i} in [0, size), scores[i] is computed as
         /// score(freqs[i], norms[i]). The default implementation does the following:
-        /// 
+        ///
         /// <pre><code class="language-java">
         /// for (int i = 0; i &lt; size; ++i) {
         ///   scores[i] = score(freqs[i], norms[i]);
         /// }
         /// </code></pre>
-        /// 
+        ///
         /// <p><b>NOTE</b>: It is legal to pass the same {@code freqs} and {@code scores} arrays.
         /// </summary>
         void Score(int size, float[] freqs, long[] norms, float[] scores);

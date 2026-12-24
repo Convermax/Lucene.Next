@@ -7,6 +7,7 @@ using Lucene.Util;
 using Snowball;
 
 namespace Lucene.Analysis.Ga;
+
 public sealed class IrishAnalyzer : StopwordAnalyzerBase
 {
     private readonly CharArraySet stemExclusionSet;

@@ -1,4 +1,5 @@
 namespace Lucene.Index;
+
 public abstract class IndexDeletionPolicy
 {
     /// <summary>
@@ -11,11 +12,11 @@ public abstract class IndexDeletionPolicy
     /// <summary>
     /// This is called once when a writer is first instantiated to give the policy a chance to remove
     /// old commit points.
-    /// 
+    ///
     /// <p>The writer locates all index commits present in the index directory and calls this method.
     /// The policy may choose to delete some of the commit points, doing so by calling method {@link
     /// IndexCommit#delete delete()} of {@link IndexCommit}.
-    /// 
+    ///
     /// <p><u>Note:</u> the last CommitPoint is the most recent one, i.e. the "front index state". Be
     /// careful not to delete it, unless you know for sure what you are doing, and unless you can
     /// afford to lose the index content while doing that.
@@ -27,13 +28,13 @@ public abstract class IndexDeletionPolicy
     /// <summary>
     /// This is called each time the writer completed a commit. This gives the policy a chance to
     /// remove old commit points with each commit.
-    /// 
+    ///
     /// <p>The policy may now choose to delete old commit points by calling method {@link
     /// IndexCommit#delete delete()} of {@link IndexCommit}.
-    /// 
+    ///
     /// <p>This method is only called when {@link IndexWriter#commit} or {@link IndexWriter#close} is
     /// called, or possibly not at all if the {@link IndexWriter#rollback} is called.
-    /// 
+    ///
     /// <p><u>Note:</u> the last CommitPoint is the most recent one, i.e. the "front index state". Be
     /// careful not to delete it, unless you know for sure what you are doing, and unless you can
     /// afford to lose the index content while doing that.

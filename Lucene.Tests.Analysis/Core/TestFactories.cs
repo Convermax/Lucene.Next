@@ -9,6 +9,7 @@ using Lucene.Util;
 using Version = Lucene.Util.Version;
 
 namespace Lucene.Analysis.Core;
+
 [Nightly]
 public class TestFactories : BaseTokenStreamTestCase
 {

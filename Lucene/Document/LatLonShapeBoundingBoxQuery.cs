@@ -7,6 +7,7 @@ using static Lucene.Geo.GeoEncodingUtils;
 using static Lucene.Index.PointValues;
 
 namespace Lucene.Document;
+
 internal sealed class LatLonShapeBoundingBoxQuery : SpatialQuery
 {
     private readonly Rectangle rectangle;
@@ -48,29 +49,29 @@ internal sealed class LatLonShapeBoundingBoxQuery : SpatialQuery
                 switch (scratchTriangle.type)
                 {
                     case DecodedTriangle.TYPE.POINT:
-                    {
-                        return encodedRectangle.Contains(scratchTriangle.aX, scratchTriangle.aY);
-                    }
+                        {
+                            return encodedRectangle.Contains(scratchTriangle.aX, scratchTriangle.aY);
+                        }
 
                     case DecodedTriangle.TYPE.LINE:
-                    {
-                        int aY = scratchTriangle.aY;
-                        int aX = scratchTriangle.aX;
-                        int bY = scratchTriangle.bY;
-                        int bX = scratchTriangle.bX;
-                        return encodedRectangle.IntersectsLine(aX, aY, bX, bY);
-                    }
+                        {
+                            int aY = scratchTriangle.aY;
+                            int aX = scratchTriangle.aX;
+                            int bY = scratchTriangle.bY;
+                            int bX = scratchTriangle.bX;
+                            return encodedRectangle.IntersectsLine(aX, aY, bX, bY);
+                        }
 
                     case DecodedTriangle.TYPE.TRIANGLE:
-                    {
-                        int aY = scratchTriangle.aY;
-                        int aX = scratchTriangle.aX;
-                        int bY = scratchTriangle.bY;
-                        int bX = scratchTriangle.bX;
-                        int cY = scratchTriangle.cY;
-                        int cX = scratchTriangle.cX;
-                        return encodedRectangle.IntersectsTriangle(aX, aY, bX, bY, cX, cY);
-                    }
+                        {
+                            int aY = scratchTriangle.aY;
+                            int aX = scratchTriangle.aX;
+                            int bY = scratchTriangle.bY;
+                            int bX = scratchTriangle.bX;
+                            int cY = scratchTriangle.cY;
+                            int cX = scratchTriangle.cX;
+                            return encodedRectangle.IntersectsTriangle(aX, aY, bX, bY, cX, cY);
+                        }
 
                     default:
                         throw new ArgumentException("Unsupported triangle type :[" + scratchTriangle.type + "]");
@@ -88,29 +89,29 @@ internal sealed class LatLonShapeBoundingBoxQuery : SpatialQuery
                 switch (scratchTriangle.type)
                 {
                     case DecodedTriangle.TYPE.POINT:
-                    {
-                        return encodedRectangle.Contains(scratchTriangle.aX, scratchTriangle.aY);
-                    }
+                        {
+                            return encodedRectangle.Contains(scratchTriangle.aX, scratchTriangle.aY);
+                        }
 
                     case DecodedTriangle.TYPE.LINE:
-                    {
-                        int aY = scratchTriangle.aY;
-                        int aX = scratchTriangle.aX;
-                        int bY = scratchTriangle.bY;
-                        int bX = scratchTriangle.bX;
-                        return encodedRectangle.ContainsLine(aX, aY, bX, bY);
-                    }
+                        {
+                            int aY = scratchTriangle.aY;
+                            int aX = scratchTriangle.aX;
+                            int bY = scratchTriangle.bY;
+                            int bX = scratchTriangle.bX;
+                            return encodedRectangle.ContainsLine(aX, aY, bX, bY);
+                        }
 
                     case DecodedTriangle.TYPE.TRIANGLE:
-                    {
-                        int aY = scratchTriangle.aY;
-                        int aX = scratchTriangle.aX;
-                        int bY = scratchTriangle.bY;
-                        int bX = scratchTriangle.bX;
-                        int cY = scratchTriangle.cY;
-                        int cX = scratchTriangle.cX;
-                        return encodedRectangle.ContainsTriangle(aX, aY, bX, bY, cX, cY);
-                    }
+                        {
+                            int aY = scratchTriangle.aY;
+                            int aX = scratchTriangle.aX;
+                            int bY = scratchTriangle.bY;
+                            int bX = scratchTriangle.bX;
+                            int cY = scratchTriangle.cY;
+                            int cX = scratchTriangle.cX;
+                            return encodedRectangle.ContainsTriangle(aX, aY, bX, bY, cX, cY);
+                        }
 
                     default:
                         throw new ArgumentException("Unsupported triangle type :[" + scratchTriangle.type + "]");
@@ -134,19 +135,19 @@ internal sealed class LatLonShapeBoundingBoxQuery : SpatialQuery
                 switch (scratchTriangle.type)
                 {
                     case DecodedTriangle.TYPE.POINT:
-                    {
-                        return encodedRectangle.Contains(scratchTriangle.aX, scratchTriangle.aY) ? Component2D.WithinRelation.NOTWITHIN : Component2D.WithinRelation.DISJOINT;
-                    }
+                        {
+                            return encodedRectangle.Contains(scratchTriangle.aX, scratchTriangle.aY) ? Component2D.WithinRelation.NOTWITHIN : Component2D.WithinRelation.DISJOINT;
+                        }
 
                     case DecodedTriangle.TYPE.LINE:
-                    {
-                        return encodedRectangle.WithinLine(scratchTriangle.aX, scratchTriangle.aY, scratchTriangle.ab, scratchTriangle.bX, scratchTriangle.bY);
-                    }
+                        {
+                            return encodedRectangle.WithinLine(scratchTriangle.aX, scratchTriangle.aY, scratchTriangle.ab, scratchTriangle.bX, scratchTriangle.bY);
+                        }
 
                     case DecodedTriangle.TYPE.TRIANGLE:
-                    {
-                        return encodedRectangle.WithinTriangle(scratchTriangle.aX, scratchTriangle.aY, scratchTriangle.ab, scratchTriangle.bX, scratchTriangle.bY, scratchTriangle.bc, scratchTriangle.cX, scratchTriangle.cY, scratchTriangle.ca);
-                    }
+                        {
+                            return encodedRectangle.WithinTriangle(scratchTriangle.aX, scratchTriangle.aY, scratchTriangle.ab, scratchTriangle.bX, scratchTriangle.bY, scratchTriangle.bc, scratchTriangle.cX, scratchTriangle.cY, scratchTriangle.ca);
+                        }
 
                     default:
                         throw new ArgumentException("Unsupported triangle type :[" + scratchTriangle.type + "]");

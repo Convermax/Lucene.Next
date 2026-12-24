@@ -7,6 +7,7 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Tests.Search;
+
 public abstract class MatchesTestBase : LuceneTestCase
 {
     /// <summary>
@@ -229,7 +230,7 @@ public abstract class MatchesTestBase : LuceneTestCase
             }
 
             HashSet<string> expectedQueries = new HashSet<string>(DummyArrays.AsList(expectedNames[i]));
-            HashSet<string> actualQueries = NamedMatches.FindNamedMatches(matches).Stream().Map(v=>v.GetName()).Collect(Collectors.ToSet<string>());
+            HashSet<string> actualQueries = NamedMatches.FindNamedMatches(matches).Stream().Map(v => v.GetName()).Collect(Collectors.ToSet<string>());
             HashSet<string> unexpected = new HashSet<string>(actualQueries);
             unexpected.RemoveAll(expectedQueries);
             AssertEquals("Unexpected matching leaf queries: " + unexpected, 0, unexpected.Count);
@@ -321,7 +322,7 @@ public abstract class MatchesTestBase : LuceneTestCase
 
             if (expectedMatches.Count != 0)
             {
-                Fail("Missing term matches: " + expectedMatches.Stream().Map(v=>v.ToString()).Collect(Collectors.Joining(", ")));
+                Fail("Missing term matches: " + expectedMatches.Stream().Map(v => v.ToString()).Collect(Collectors.Joining(", ")));
             }
 
             upTo++;

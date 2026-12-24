@@ -3,6 +3,7 @@ using Lucene.Analysis.Util;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Core;
+
 public sealed class WhitespaceTokenizer : CharTokenizer
 {
     /// <summary>

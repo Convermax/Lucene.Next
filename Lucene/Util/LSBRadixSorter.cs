@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util.Packed;
 
 namespace Lucene.Util;
+
 public sealed class LSBRadixSorter
 {
     private static readonly int INSERTION_SORT_THRESHOLD = 30;
@@ -142,7 +143,6 @@ public sealed class LSBRadixSorter
 
     private void RadixSort(int numBits, int[] array, int len)
     {
-
         buffer = ArrayUtil.GrowNoCopy(buffer, len);
         int[] arr = array;
         int[] buf = buffer;

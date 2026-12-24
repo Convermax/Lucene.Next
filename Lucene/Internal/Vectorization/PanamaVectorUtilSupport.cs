@@ -24,6 +24,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Internal.Vectorization;
+
 internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
 {
     // preferred vector sizes, which can be altered for testing

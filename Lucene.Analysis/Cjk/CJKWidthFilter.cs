@@ -2,6 +2,7 @@ using Lucene.Analysis.Tokenattributes;
 using Lucene.Analysis.Util;
 
 namespace Lucene.Analysis.Cjk;
+
 public sealed class CJKWidthFilter : TokenFilter
 {
     private CharTermAttribute termAtt;

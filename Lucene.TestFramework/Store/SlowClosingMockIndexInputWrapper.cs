@@ -3,6 +3,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Tests.Store;
+
 internal class SlowClosingMockIndexInputWrapper : MockIndexInputWrapper
 {
     static SlowClosingMockIndexInputWrapper()

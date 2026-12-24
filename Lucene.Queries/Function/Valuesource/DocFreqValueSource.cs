@@ -5,6 +5,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Queries.Function.Valuesource;
+
 public class DocFreqValueSource : ValueSource
 {
     protected readonly string field;

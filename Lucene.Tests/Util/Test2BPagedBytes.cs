@@ -4,6 +4,7 @@ using Lucene.Tests.Store;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util;
+
 [Monster("You must increase heap to > 2 G to run this")]
 public class Test2BPagedBytes : LuceneTestCase
 {

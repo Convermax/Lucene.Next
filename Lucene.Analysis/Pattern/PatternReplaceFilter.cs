@@ -3,6 +3,7 @@ using J2N;
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.Pattern;
+
 public sealed class PatternReplaceFilter : TokenFilter
 {
     private readonly string replacement;

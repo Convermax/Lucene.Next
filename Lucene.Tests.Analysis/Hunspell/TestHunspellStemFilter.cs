@@ -5,6 +5,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Hunspell;
+
 public class TestHunspellStemFilter : BaseTokenStreamTestCase
 {
     private static Dictionary dictionary;

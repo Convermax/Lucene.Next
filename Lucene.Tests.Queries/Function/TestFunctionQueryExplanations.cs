@@ -3,6 +3,7 @@ using Lucene.Search;
 using Lucene.Tests.Search;
 
 namespace Lucene.Queries.Function;
+
 public class TestFunctionQueryExplanations : BaseExplanationTestCase
 {
     public virtual void TestSimple()

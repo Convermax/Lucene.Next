@@ -21,6 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Core.Nodes;
+
 public class TokenizedPhraseQueryNode : QueryNodeImpl, FieldableNode
 {
     public TokenizedPhraseQueryNode()

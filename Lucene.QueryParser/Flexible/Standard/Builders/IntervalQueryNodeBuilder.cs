@@ -24,6 +24,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Standard.Builders;
+
 public class IntervalQueryNodeBuilder : StandardQueryBuilder
 {
     public virtual Query Build(QueryNode queryNode)

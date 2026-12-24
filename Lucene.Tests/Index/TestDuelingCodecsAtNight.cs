@@ -1,4 +1,5 @@
 namespace Lucene.Index;
+
 [Nightly]
 [SuppressCodecs("Direct")]
 public class TestDuelingCodecsAtNight : TestDuelingCodecs

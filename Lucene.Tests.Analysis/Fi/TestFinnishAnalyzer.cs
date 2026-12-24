@@ -1,6 +1,7 @@
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Fi;
+
 public class TestFinnishAnalyzer : BaseTokenStreamTestCase
 {
     /// <summary>

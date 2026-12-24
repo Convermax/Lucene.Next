@@ -7,6 +7,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Tests.Search;
+
 public abstract class ShardSearchingTestBase : LuceneTestCase
 {
     // TODO: maybe SLM should throw this instead of returning null...
@@ -35,7 +36,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
             return term.Equals(other.term) && version == other.version && nodeID == other.nodeID;
         }
 
-        public override int GetHashCode() => term.GetHashCode() + version.GetHashCode() + nodeID.GetHashCode(); 
+        public override int GetHashCode() => term.GetHashCode() + version.GetHashCode() + nodeID.GetHashCode();
     }
 
     // We share field stats for these fields on each node
@@ -574,6 +575,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
         {
             this.pclass = pclass;
         }
+
         public override void Run()
         {
             try

@@ -3,6 +3,7 @@ using Lucene.Geo;
 using static Lucene.Document.ShapeField;
 
 namespace Lucene.Document;
+
 public class TestLatLonMultiPolygonShapeQueries : BaseLatLonShapeTestCase
 {
     protected override ShapeType GetShapeType()

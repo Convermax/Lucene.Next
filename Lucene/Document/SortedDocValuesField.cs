@@ -3,6 +3,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Document;
+
 public class SortedDocValuesField : Lucene.Document.Field
 {
     /// <summary>
@@ -49,10 +50,10 @@ public class SortedDocValuesField : Lucene.Document.Field
     /// <summary>
     /// Create a range query that matches all documents whose value is between {@code lowerValue} and
     /// {@code upperValue} included.
-    /// 
+    ///
     /// <p>You can have half-open ranges by setting {@code lowerValue = null} or {@code upperValue =
     /// null}.
-    /// 
+    ///
     /// <p><b>NOTE</b>: Such queries cannot efficiently advance to the next match, which makes them
     /// slow if they are not ANDed with a selective query. As a consequence, they are best used wrapped
     /// in an {@link IndexOrDocValuesQuery}, alongside a range query that executes on points, such as
@@ -65,7 +66,7 @@ public class SortedDocValuesField : Lucene.Document.Field
 
     /// <summary>
     /// Create a query for matching an exact {@link BytesRef} value.
-    /// 
+    ///
     /// <p><b>NOTE</b>: Such queries cannot efficiently advance to the next match, which makes them
     /// slow if they are not ANDed with a selective query. As a consequence, they are best used wrapped
     /// in an {@link IndexOrDocValuesQuery}, alongside a range query that executes on points, such as
@@ -78,7 +79,7 @@ public class SortedDocValuesField : Lucene.Document.Field
 
     /// <summary>
     /// Create a query matching any of the specified values.
-    /// 
+    ///
     /// <p><b>NOTE</b>: Such queries cannot efficiently advance to the next match, which makes them
     /// slow if they are not ANDed with a selective query. As a consequence, they are best used wrapped
     /// in an {@link IndexOrDocValuesQuery}, alongside a set query that executes on postings, such as

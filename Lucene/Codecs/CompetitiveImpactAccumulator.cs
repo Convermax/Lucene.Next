@@ -3,6 +3,7 @@ using J2N.Numerics;
 using J2N.Text;
 
 namespace Lucene.Codecs;
+
 public sealed class CompetitiveImpactAccumulator
 {
     // We speed up accumulation for common norm values with this array that maps
@@ -167,7 +168,7 @@ public sealed class CompetitiveImpactAccumulator
                 break;
             }
         }
-        foreach(var item in toRemove)
+        foreach (var item in toRemove)
         {
             freqNormPairs.Remove(item);
         }

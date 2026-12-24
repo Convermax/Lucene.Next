@@ -5,6 +5,7 @@ using Lucene.Util;
 using Lucene.Util.Fst;
 
 namespace Lucene.Analysis.Hunspell;
+
 internal class ConvTable
 {
     private readonly FST<CharsRef> fst;

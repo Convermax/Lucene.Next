@@ -6,6 +6,7 @@ using Lucene.Util;
 using Lucene.Util.Automaton;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public sealed class ConcatenateGraphFilter : TokenStream
 {
     /*
@@ -37,7 +38,7 @@ public sealed class ConcatenateGraphFilter : TokenStream
     /// <summary>
     /// Creates a token stream to convert <code>input</code> to a token stream of accepted strings by
     /// its token stream graph.
-    /// 
+    ///
     /// <p>This constructor uses the default settings of the constants in this class.
     /// </summary>
     public ConcatenateGraphFilter(TokenStream inputTokenStream) : this(inputTokenStream, DEFAULT_TOKEN_SEPARATOR, DEFAULT_PRESERVE_POSITION_INCREMENTS, DEFAULT_MAX_GRAPH_EXPANSIONS)
@@ -72,9 +73,9 @@ public sealed class ConcatenateGraphFilter : TokenStream
         this.preservePositionIncrements = preservePositionIncrements;
         this.maxGraphExpansions = maxGraphExpansions;
     }
-    public ConcatenateGraphFilter(TokenStream inputTokenStream, char tokenSeparator, bool preservePositionIncrements, int maxGraphExpansions):this(inputTokenStream, (Rune) tokenSeparator, preservePositionIncrements, maxGraphExpansions)
-    {
 
+    public ConcatenateGraphFilter(TokenStream inputTokenStream, char tokenSeparator, bool preservePositionIncrements, int maxGraphExpansions) : this(inputTokenStream, (Rune)tokenSeparator, preservePositionIncrements, maxGraphExpansions)
+    {
     }
 
     /// <summary>
@@ -151,7 +152,7 @@ public sealed class ConcatenateGraphFilter : TokenStream
         {
             // thus inputTokenStream hasn't yet received end()
             inputTokenStream.End(); // the input TS may really want to see "end()" called even if incrementToken
-        // hasn't.
+                                    // hasn't.
         }
 
         // else we already eagerly consumed inputTokenStream including end()

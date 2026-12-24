@@ -1,6 +1,7 @@
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.Tr;
+
 public sealed class ApostropheFilter : TokenFilter
 {
     private readonly CharTermAttribute termAtt;

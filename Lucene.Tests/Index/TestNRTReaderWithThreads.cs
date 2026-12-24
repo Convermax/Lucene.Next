@@ -6,6 +6,7 @@ using Lucene.Tests.Store;
 using Lucene.Tests.Util;
 
 namespace Lucene.Index;
+
 public class TestNRTReaderWithThreads : LuceneTestCase
 {
     internal AtomicInt32 seq = new AtomicInt32(1);

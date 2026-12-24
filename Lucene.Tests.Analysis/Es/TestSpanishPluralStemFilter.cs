@@ -3,6 +3,7 @@ using Lucene.Tests.Analysis;
 using static Lucene.Tests.Analysis.VocabularyAssert;
 
 namespace Lucene.Analysis.Es;
+
 public class TestSpanishPluralStemFilter : BaseTokenStreamTestCase
 {
     private Analyzer analyzer;

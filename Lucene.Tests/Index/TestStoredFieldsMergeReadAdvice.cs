@@ -7,6 +7,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 /// <summary>
 /// Stored fields read at random get a second input for sequential reads, shared by merges and closed
 /// with the reader.
@@ -34,7 +35,6 @@ public class TestStoredFieldsMergeReadAdvice : LuceneTestCase
         }
         foreach (Open open in sequential)
         {
-
             AssertTrue("closed with the reader: " + open, open.closed);
         }
     }
@@ -89,7 +89,6 @@ public class TestStoredFieldsMergeReadAdvice : LuceneTestCase
             sequential = SequentialOpens(opens);
             AssertEquals(opens.ToString(), 1, sequential.Count);
             AssertFalse("kept while the reader is open", sequential[0].closed);
-
         }
 
         AssertTrue("closed with the reader", sequential[0].closed);

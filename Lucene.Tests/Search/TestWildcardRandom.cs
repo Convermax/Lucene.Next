@@ -7,6 +7,7 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Search;
+
 public class TestWildcardRandom : LuceneTestCase
 {
     private IndexSearcher searcher;

@@ -4,6 +4,7 @@ using Lucene.Analysis.Tokenattributes;
 using Lucene.Util;
 
 namespace Lucene.Tests.Analysis;
+
 public class MockUTF16TermAttributeImpl : CharTermAttributeImpl
 {
     /// <summary>

@@ -1,4 +1,5 @@
 namespace J2N;
-public class ReflectiveOperationException: Exception
+
+public class ReflectiveOperationException : Exception
 {
 }

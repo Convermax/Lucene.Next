@@ -1,6 +1,7 @@
 using Lucene.Store;
 
 namespace Lucene.Codecs.Lucene95;
+
 public interface HasIndexSlice
 {
     /// <summary>

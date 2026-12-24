@@ -1,4 +1,5 @@
 namespace Lucene.Index;
+
 public enum MergeTrigger
 {
     /// <summary>

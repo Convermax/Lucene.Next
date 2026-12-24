@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Index;
 
 namespace Lucene.Search;
+
 public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
 {
     /* The subqueries */
@@ -59,7 +60,7 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
 
     /// <summary>
     /// Expert: the Weight for DisjunctionMaxQuery, used to normalize, score and explain these queries.
-    /// 
+    ///
     /// <p>NOTE: this API and implementation is subject to change suddenly in the next release.
     /// </summary>
     protected class DisjunctionMaxWeight : Weight

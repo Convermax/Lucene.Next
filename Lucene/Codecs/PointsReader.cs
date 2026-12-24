@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Codecs;
+
 public abstract class PointsReader : IDisposable
 {
     /// <summary>
@@ -12,7 +13,7 @@ public abstract class PointsReader : IDisposable
 
     /// <summary>
     /// Checks consistency of this reader.
-    /// 
+    ///
     /// <p>Note that this may be costly in terms of I/O, e.g. may involve computing a checksum value
     /// against large data files. A {@code OneMerge} can be provided so that expensive checksum
     /// computations can be periodically interrupted when the merge is aborted.
@@ -27,7 +28,7 @@ public abstract class PointsReader : IDisposable
     /// <summary>
     /// Returns an instance optimized for merging. This instance may only be used in the thread that
     /// acquires it.
-    /// 
+    ///
     /// <p>The default implementation returns {@code this}
     /// </summary>
     public virtual PointsReader GetMergeInstance()

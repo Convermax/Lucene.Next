@@ -3,6 +3,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public class TestConcatenatingTokenStream : BaseTokenStreamTestCase
 {
     public virtual void TestBasic()

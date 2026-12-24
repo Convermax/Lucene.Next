@@ -6,6 +6,7 @@ using Lucene.Util;
 using static Lucene.Search.Similarities.SimilarityBase;
 
 namespace Lucene.Search.Similarities;
+
 public class TestSimilarityBase : LuceneTestCase
 {
     private static readonly string FIELD_BODY = "body";

@@ -7,13 +7,13 @@ using Lucene.Tests.Store;
 using Lucene.Tests.Util;
 
 namespace Lucene.Index;
+
 [SuppressCodecs("SimpleText", "Direct")]
 [Monster("uses lots of space and takes a few minutes")]
 public class Test2BPositions : LuceneTestCase
 {
-    public Test2BPositions(ITestOutputHelper output): base(output)
+    public Test2BPositions(ITestOutputHelper output) : base(output)
     {
-
     }
 
     public virtual void Test()
@@ -71,7 +71,7 @@ public class Test2BPositions : LuceneTestCase
             {
                 ClearAttributes();
                 termAtt.SetLength(1);
-                termAtt.                Buffer[0] = 'a';
+                termAtt.Buffer[0] = 'a';
                 posIncAtt.SetPositionIncrement(1 + index);
                 index++;
                 return true;

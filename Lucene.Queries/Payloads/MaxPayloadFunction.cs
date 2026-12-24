@@ -1,4 +1,5 @@
 namespace Lucene.Queries.Payloads;
+
 public class MaxPayloadFunction : PayloadFunction
 {
     public override float CurrentScore(int docId, string field, int start, int end, int numPayloadsSeen, float currentScore, float currentPayloadScore)

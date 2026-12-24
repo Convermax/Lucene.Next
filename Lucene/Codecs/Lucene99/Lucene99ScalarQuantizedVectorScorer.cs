@@ -7,6 +7,7 @@ using Lucene.Util.Quantization;
 using static Lucene.Codecs.Hnsw.ScalarQuantizedVectorScorer;
 
 namespace Lucene.Codecs.Lucene99;
+
 public class Lucene99ScalarQuantizedVectorScorer : FlatVectorsScorer
 {
     private readonly FlatVectorsScorer nonQuantizedDelegate;
@@ -63,7 +64,8 @@ public class Lucene99ScalarQuantizedVectorScorer : FlatVectorsScorer
         {
             VectorSimilarityFunction.EUCLIDEAN => new Euclidean(values, constMultiplier, targetBytes),
             VectorSimilarityFunction.COSINE or VectorSimilarityFunction.DOT_PRODUCT => DotProductFactory(targetBytes, offsetCorrection, constMultiplier, values, ((f) => Math.Max((1 + f) / 2, 0))),
-            VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT => DotProductFactory(targetBytes, offsetCorrection, constMultiplier, values, VectorUtil.ScaleMaxInnerProductScore)};
+            VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT => DotProductFactory(targetBytes, offsetCorrection, constMultiplier, values, VectorUtil.ScaleMaxInnerProductScore)
+        };
     }
 
     private static UpdateableRandomVectorScorer.AbstractUpdateableRandomVectorScorer DotProductFactory(byte[] targetBytes, float offsetCorrection, float constMultiplier, LegacyQuantizedByteVectorValues values, FloatToFloatFunction scoreAdjustmentFunction)

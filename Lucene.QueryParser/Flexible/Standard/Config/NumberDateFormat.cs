@@ -22,6 +22,7 @@ using Lucene.Document;
 using Number = System.DummyNumber;
 
 namespace Lucene.Queryparser.Flexible.Standard.Config;
+
 public class NumberDateFormat : NumberFormat
 {
     private static readonly long serialVersionUID = 964823936071308283L;

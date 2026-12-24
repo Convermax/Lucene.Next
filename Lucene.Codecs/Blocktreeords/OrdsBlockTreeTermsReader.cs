@@ -4,6 +4,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Blocktreeords;
+
 public sealed class OrdsBlockTreeTermsReader : FieldsProducer
 {
     // Open input to the main terms dict file (_X.tio)

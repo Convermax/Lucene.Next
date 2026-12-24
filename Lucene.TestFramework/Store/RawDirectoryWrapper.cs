@@ -1,4 +1,5 @@
 namespace Lucene.Tests.Store;
+
 public sealed class RawDirectoryWrapper : BaseDirectoryWrapper
 {
     public RawDirectoryWrapper(Lucene.Store.Directory @delegate) : base(@delegate)

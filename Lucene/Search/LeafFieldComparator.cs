@@ -1,4 +1,5 @@
 namespace Lucene.Search;
+
 public interface LeafFieldComparator
 {
     /// <summary>
@@ -12,7 +13,7 @@ public interface LeafFieldComparator
     /// Compare the bottom of the queue with this doc. This will only invoked after setBottom has been
     /// called. This should return the same result as {@link FieldComparator#compare(int,int)}} as if
     /// bottom were slot1 and the new document were slot 2.
-    /// 
+    ///
     /// <p>For a search that hits many results, this method will be the hotspot (invoked by far the
     /// most frequently).
     /// </summary>
@@ -60,5 +61,4 @@ public interface LeafFieldComparator
     void SetHitsThresholdReached()
     {
     }
-
 }

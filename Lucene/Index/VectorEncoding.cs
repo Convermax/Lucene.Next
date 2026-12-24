@@ -1,4 +1,5 @@
 namespace Lucene.Index;
+
 /// <summary>
 /// The numeric datatype of the vector values.
 /// </summary>

@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.Payloads;
+
 public sealed class DelimitedPayloadTokenFilter : TokenFilter
 {
     public static readonly char DEFAULT_DELIMITER = '|';

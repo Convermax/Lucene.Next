@@ -1,6 +1,7 @@
 using System.Collections;
 
 namespace J2N;
+
 internal sealed class FrozenViewCollection<T>(ICollection<T> collection) : ICollection<T>, IReadOnlyCollection<T>
 {
     public int Count => collection.Count;

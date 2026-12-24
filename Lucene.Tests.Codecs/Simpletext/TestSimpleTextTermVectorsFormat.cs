@@ -1,6 +1,7 @@
 using Lucene.Tests.Index;
 
 namespace Lucene.Codecs.Simpletext;
+
 public class TestSimpleTextTermVectorsFormat : BaseTermVectorsFormatTestCase
 {
     protected override Type GetReadPastLastPositionExceptionClass()

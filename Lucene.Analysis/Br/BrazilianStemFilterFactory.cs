@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Analysis.Br;
+
 public class BrazilianStemFilterFactory : TokenFilterFactory
 {
     /// <summary>

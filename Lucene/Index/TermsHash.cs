@@ -2,6 +2,7 @@ using Lucene.Codecs;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 internal abstract class TermsHash
 {
     internal readonly TermsHash nextTermsHash;

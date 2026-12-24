@@ -3,6 +3,7 @@ using Lucene.Queryparser.Classic;
 using Lucene.Search;
 
 namespace Lucene.Queryparser.Ext;
+
 public abstract class ParserExtension
 {
     /// <summary>

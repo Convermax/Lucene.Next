@@ -4,6 +4,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Tests.Search;
+
 public sealed class BlockScoreQueryWrapper : Query
 {
     private readonly Query query;
@@ -159,7 +160,7 @@ public sealed class BlockScoreQueryWrapper : Query
         public override float GetMaxScore(int upTo)
         {
             float max = 0;
-            for (int j = StartOfBlock(Math.Max(docs[i], lastShallowTarget));; ++j)
+            for (int j = StartOfBlock(Math.Max(docs[i], lastShallowTarget)); ; ++j)
             {
                 if (docs[j] > upTo)
                 {
@@ -207,7 +208,7 @@ public sealed class BlockScoreQueryWrapper : Query
             tmpDocs[0] = -1;
             DocIdSetIterator it = inScorer.GetEnumerator();
             int i = 1;
-            for (int doc = it.NextDoc();; doc = it.NextDoc())
+            for (int doc = it.NextDoc(); ; doc = it.NextDoc())
             {
                 tmpDocs = ArrayUtil.Grow(tmpDocs, i + 1);
                 tmpScores = ArrayUtil.Grow(tmpScores, i + 1);
@@ -235,7 +236,7 @@ public sealed class BlockScoreQueryWrapper : Query
 
         private readonly Weight inWeight;
         private readonly BlockScoreQueryWrapper pclass;
-        public AnonymousWeight(BlockScoreQueryWrapper pclass,  Weight inWeight) : base(pclass)
+        public AnonymousWeight(BlockScoreQueryWrapper pclass, Weight inWeight) : base(pclass)
         {
             this.inWeight = inWeight;
             this.pclass = pclass;

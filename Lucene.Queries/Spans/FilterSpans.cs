@@ -3,6 +3,7 @@ using Lucene.Search;
 using static Lucene.Queries.Spans.FilterSpans.AcceptStatus;
 
 namespace Lucene.Queries.Spans;
+
 public abstract class FilterSpans : Spans
 {
     /// <summary>
@@ -69,7 +70,7 @@ public abstract class FilterSpans : Spans
             return startPos;
         }
 
-        for (;;)
+        for (; ; )
         {
             startPos = @in.NextStartPosition();
             if (startPos == NO_MORE_POSITIONS)
@@ -199,7 +200,7 @@ public abstract class FilterSpans : Spans
 
     /// <summary>
     /// Returns true if the current document matches.
-    /// 
+    ///
     /// <p>This is called during two-phase processing.
     /// </summary>
      // return true if the current document matches
@@ -209,7 +210,7 @@ public abstract class FilterSpans : Spans
         startPos = @in.NextStartPosition();
         if (Asserts.Enabled && !(startPos != NO_MORE_POSITIONS))
             throw new InvalidOperationException("startPos!=NO_MORE_POSITIONS");
-        for (;;)
+        for (; ; )
         {
             switch (Accept(@in))
             {
@@ -224,9 +225,9 @@ public abstract class FilterSpans : Spans
                     }
                     goto case NO_MORE_IN_CURRENT_DOC;
                 case NO_MORE_IN_CURRENT_DOC:
-                        startPos = -1;
-                        return false;
-                    }
+                    startPos = -1;
+                    return false;
+            }
         }
     }
 

@@ -1,21 +1,22 @@
 namespace J2N;
-public class CompletableFuture<T1>:Future<T1>
+
+public class CompletableFuture<T1> : Future<T1>
 {
     TaskCompletionSource<T1> tcs = new TaskCompletionSource<T1>();
     public CompletableFuture(T1 r)
     {
         tcs.SetResult(r);
     }
+
     public CompletableFuture()
     {
     }
-
 
     public static CompletableFuture<DummyVoid> AllOf<T>(params CompletableFuture<T>[] completableFutures)
     {
         //TODO: this is silly
         var task = Task.WhenAll(completableFutures.Select(f => f.tcs.Task));
-        var res =  new CompletableFuture<DummyVoid>();
+        var res = new CompletableFuture<DummyVoid>();
         var resTask = task.ContinueWith(task =>
         {
             if (task.IsCanceled)
@@ -81,7 +82,7 @@ public class CompletableFuture<T1>:Future<T1>
     }
 
     public T? GetNow<T>(T? value)
-        where T: struct, T1
+        where T : struct, T1
     {
         if (this.tcs.Task.IsCompletedSuccessfully)
             return (T)this.tcs.Task.Result;

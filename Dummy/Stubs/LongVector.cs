@@ -1,6 +1,7 @@
 using J2N.IO;
 
 namespace J2N;
+
 public class LongVector
 {
     public static object SPECIES_128;

@@ -7,6 +7,7 @@ using static Lucene.Search.DocIdSetIterator;
 using static Lucene.Util.Hnsw.HnswUtil;
 
 namespace Lucene.Util.Hnsw;
+
 public class HnswGraphBuilder : HnswBuilder
 {
     /// <summary>
@@ -833,7 +834,7 @@ public class HnswGraphBuilder : HnswBuilder
 
     /// <summary>
     /// A restricted, specialized knnCollector that can be used when building a graph.
-    /// 
+    ///
     /// <p>Does not support TopDocs
     /// </summary>
     public sealed class GraphBuilderKnnCollector : KnnCollector

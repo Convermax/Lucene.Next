@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Util.Hnsw;
+
 public sealed class HnswLock
 {
     private static readonly int NUM_LOCKS = 512;

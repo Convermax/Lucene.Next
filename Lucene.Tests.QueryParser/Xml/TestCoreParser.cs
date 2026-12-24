@@ -28,6 +28,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Xml;
+
 public class TestCoreParser : LuceneTestCase
 {
     private static readonly string defaultField = "contents";

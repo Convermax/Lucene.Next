@@ -1,6 +1,7 @@
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.Ar;
+
 public sealed class ArabicNormalizationFilter : TokenFilter
 {
     private readonly ArabicNormalizer normalizer = new ArabicNormalizer();

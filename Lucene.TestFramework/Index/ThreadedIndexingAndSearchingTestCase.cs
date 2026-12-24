@@ -10,6 +10,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Tests.Index;
+
 public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
 {
     private static readonly IndexWriterAccess INDEX_WRITER_ACCESS = TestSecrets.GetIndexWriterAccess();
@@ -467,8 +468,8 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                                     totHits.AddAndGet(this.pclass.RunQuery(s, new TermQuery(new Term("body", term))));
                                 }
                             } // if (VERBOSE) {
-                        // System.out.println(Thread.currentThread().getName() + ": search done");
-                        // }
+                              // System.out.println(Thread.currentThread().getName() + ": search done");
+                              // }
                         }
                     }
                     finally

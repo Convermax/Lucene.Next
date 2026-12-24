@@ -3,6 +3,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Tests.Search;
+
 public class AssertingScorer : Scorer
 {
     internal enum IteratorState

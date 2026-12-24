@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util.Hnsw;
+
 public class TestNeighborQueue : LuceneTestCase
 {
     public virtual void TestNeighborsProduct()

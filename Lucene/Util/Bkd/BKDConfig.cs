@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Util.Bkd;
+
 public record BKDConfig : ValidatedRecord
 {
     /// <summary>
@@ -15,7 +16,7 @@ public record BKDConfig : ValidatedRecord
     /// Maximum number of index dimensions
     /// </summary>
     public static readonly int MAX_INDEX_DIMS = 8;
-    private static readonly IList<BKDConfig> DEFAULT_CONFIGS =  new List<BKDConfig> { new BKDConfig(1, 1, 2, DEFAULT_MAX_POINTS_IN_LEAF_NODE), new BKDConfig(1, 1, 4, DEFAULT_MAX_POINTS_IN_LEAF_NODE), new BKDConfig(1, 1, 8, DEFAULT_MAX_POINTS_IN_LEAF_NODE), new BKDConfig(1, 1, 16, DEFAULT_MAX_POINTS_IN_LEAF_NODE), new BKDConfig(2, 2, 2, DEFAULT_MAX_POINTS_IN_LEAF_NODE), new BKDConfig(2, 2, 4, DEFAULT_MAX_POINTS_IN_LEAF_NODE), new BKDConfig(2, 2, 8, DEFAULT_MAX_POINTS_IN_LEAF_NODE), new BKDConfig(2, 2, 16, DEFAULT_MAX_POINTS_IN_LEAF_NODE), new BKDConfig(7, 4, 4, DEFAULT_MAX_POINTS_IN_LEAF_NODE) };
+    private static readonly IList<BKDConfig> DEFAULT_CONFIGS = new List<BKDConfig> { new BKDConfig(1, 1, 2, DEFAULT_MAX_POINTS_IN_LEAF_NODE), new BKDConfig(1, 1, 4, DEFAULT_MAX_POINTS_IN_LEAF_NODE), new BKDConfig(1, 1, 8, DEFAULT_MAX_POINTS_IN_LEAF_NODE), new BKDConfig(1, 1, 16, DEFAULT_MAX_POINTS_IN_LEAF_NODE), new BKDConfig(2, 2, 2, DEFAULT_MAX_POINTS_IN_LEAF_NODE), new BKDConfig(2, 2, 4, DEFAULT_MAX_POINTS_IN_LEAF_NODE), new BKDConfig(2, 2, 8, DEFAULT_MAX_POINTS_IN_LEAF_NODE), new BKDConfig(2, 2, 16, DEFAULT_MAX_POINTS_IN_LEAF_NODE), new BKDConfig(7, 4, 4, DEFAULT_MAX_POINTS_IN_LEAF_NODE) };
     public int numDims;
     public int numIndexDims;
     public int bytesPerDim;

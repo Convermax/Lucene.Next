@@ -2,6 +2,7 @@ using Lucene.Store;
 using static System.MatcherAssert.Matchers;
 
 namespace Lucene.Tests.Store;
+
 public class TestSerializedIOCountingDirectory : BaseDirectoryTestCase
 {
     protected override Lucene.Store.Directory GetDirectory(System.IO.FileSystemInfo path)

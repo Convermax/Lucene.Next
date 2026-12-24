@@ -2,8 +2,9 @@ using J2N;
 using J2N.Threading.Atomic;
 
 namespace Lucene.Search;
+
 public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
-    where T:class
+    where T : class
 {
     private readonly ReferenceManager<T> manager;
     private readonly long targetMaxStaleNS;
@@ -16,10 +17,10 @@ public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
     /// /// Releasing a permit to this semaphore is a signal to the background thread to check again.
     /// </summary>
     private readonly Special.Semaphore reloadRequests = new Special.Semaphore(0);
-    private readonly object waitingRoom = new object ();
+    private readonly object waitingRoom = new object();
     /// <summary>
     /// Create a new thread instance.
-    /// 
+    ///
     /// <p>Potentially mark it as {@linkplain #setDaemon(boolean) a daemon} and {@link #start()} it
     /// subsequently. Call {@link #close()} to cleanly stop this thread.
     /// </summary>
@@ -114,7 +115,7 @@ public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
     /// block until the searcher has been reopened by another thread calling {@link
     /// ReferenceManager#maybeRefresh}, the given waiting time has elapsed, or until the {@link
     /// ReferenceManager} is closed.
-    /// 
+    ///
     /// <p>NOTE: if the waiting time elapses before the requested target generation is available, false
     /// is returned.
     /// </summary>

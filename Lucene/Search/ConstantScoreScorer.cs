@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public sealed class ConstantScoreScorer : Scorer
 {
     private class DocIdSetIteratorWrapper : DocIdSetIterator
@@ -174,7 +175,7 @@ public sealed class ConstantScoreScorer : Scorer
     {
         DocIdSetIterator iterator = GetEnumerator();
         buffer.GrowNoCopy(BATCH_SIZE);
-        for (;;)
+        for (; ; )
         {
             buffer.size = iterator.IntoArray(upTo, buffer.docs);
             DummyArrays.Fill(buffer.features, 0, buffer.size, score);

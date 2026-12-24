@@ -7,6 +7,7 @@ using static Lucene.Codecs.Lucene99.Lucene99HnswVectorsFormat;
 using static Lucene.Util.Quantization.QuantizedByteVectorValues;
 
 namespace Lucene.Codecs.Lucene104;
+
 public class Lucene104HnswScalarQuantizedVectorsFormat : KnnVectorsFormat
 {
     public static readonly string NAME = "Lucene104HnswBinaryQuantizedVectorsFormat";
@@ -29,7 +30,7 @@ public class Lucene104HnswScalarQuantizedVectorsFormat : KnnVectorsFormat
     /// The threshold to use to bypass HNSW graph building for tiny segments in terms of k for a graph
     /// i.e. number of docs to match the query (default is {@link
     /// Lucene99HnswVectorsFormat#HNSW_GRAPH_THRESHOLD}).
-    /// 
+    ///
     /// <ul>
     ///   <li>0 indicates that the graph is always built.
     ///   <li>greater than 0 indicates that the graph needs a certain number of nodes before it starts

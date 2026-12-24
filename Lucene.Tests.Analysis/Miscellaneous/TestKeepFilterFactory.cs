@@ -3,6 +3,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public class TestKeepFilterFactory : BaseTokenStreamFactoryTestCase
 {
     public virtual void TestInform()

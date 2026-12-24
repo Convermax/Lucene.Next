@@ -6,6 +6,7 @@ using Lucene.Util.Automaton;
 using Lucene.Util.Fst;
 
 namespace Lucene.Codecs.Memory;
+
 public class FSTTermsReader : FieldsProducer
 {
     private readonly TreeMap<string, TermsReader> fields = new TreeMap<string, TermsReader>();
@@ -352,6 +353,7 @@ public class FSTTermsReader : FieldsProducer
                     seekPending = true;
                 }
             }
+
             private readonly TermsReader pclass;
         }
 
@@ -506,47 +508,47 @@ public class FSTTermsReader : FieldsProducer
                 }
 
                 decoded = false;
+                while (level > 0)
+                {
+                    Frame frame = NewFrame();
+                    if (LoadExpandFrame(TopFrame(), frame) != null)
+                    {
+                        // has valid target
+                        PushFrame(frame);
+                        if (IsAccept(frame))
+                        {
+                            // gotcha
+                            break;
+                        }
+
+                        // check next target
+                        continue;
+                    }
+
+                    frame = PopFrame();
                     while (level > 0)
                     {
-                        Frame frame = NewFrame();
-                        if (LoadExpandFrame(TopFrame(), frame) != null)
+                        if (LoadNextFrame(TopFrame(), frame) != null)
                         {
-                            // has valid target
+                            // has valid sibling
                             PushFrame(frame);
                             if (IsAccept(frame))
                             {
                                 // gotcha
-                                break;
+                                goto breakDFS;
                             }
 
                             // check next target
-                            continue;
+                            goto continueDFS;
                         }
 
                         frame = PopFrame();
-                        while (level > 0)
-                        {
-                            if (LoadNextFrame(TopFrame(), frame) != null)
-                            {
-                                // has valid sibling
-                                PushFrame(frame);
-                                if (IsAccept(frame))
-                                {
-                                    // gotcha
-                                    goto breakDFS;
-                                }
-
-                                // check next target
-                                goto continueDFS;
-                            }
-
-                            frame = PopFrame();
-                        }
-
-                        return null;
-                    continueDFS:;
                     }
-                breakDFS:
+
+                    return null;
+                continueDFS:;
+                }
+            breakDFS:
 
                 LoadMetaData();
                 return Term();
@@ -800,7 +802,7 @@ public class FSTTermsReader : FieldsProducer
     }
 
     internal static void Walk<T>(FST<T> fst)
-        where T: class
+        where T : class
     {
         List<FST.Arc<T>> queue = new List<FST.Arc<T>>();
         System.BitSet seen = new System.BitSet();

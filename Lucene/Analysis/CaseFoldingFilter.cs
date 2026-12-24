@@ -1,6 +1,7 @@
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis;
+
 /// <summary>
 /// Normalizes token text by applying Unicode simple case folding.
 /// </summary>

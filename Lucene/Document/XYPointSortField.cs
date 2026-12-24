@@ -3,6 +3,7 @@ using J2N;
 using Lucene.Search;
 
 namespace Lucene.Document;
+
 internal sealed class XYPointSortField : SortField
 {
     internal readonly float x;
@@ -27,6 +28,7 @@ internal sealed class XYPointSortField : SortField
     {
         return base.GetMissingValue();
     }
+
     public double GetMissingValueD()
     {
         return (double)(base.GetMissingValue());
@@ -69,7 +71,7 @@ internal sealed class XYPointSortField : SortField
         builder.Append(JavaText.Format(x));
         builder.Append(" y=");
         builder.Append(JavaText.Format(y));
-        if (double.PositiveInfinity !=(double) GetMissingValue())
+        if (double.PositiveInfinity != (double)GetMissingValue())
         {
             builder.Append(" missingValue=").Append(JavaText.Format(GetMissingValueD()));
         }

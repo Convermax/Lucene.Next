@@ -1,7 +1,8 @@
 using J2N;
 
 namespace Lucene.Tests.Mockfile;
-public class FilterInputStream2 : System.IO.Stream,IDisposable
+
+public class FilterInputStream2 : System.IO.Stream, IDisposable
 {
     /// <summary>
     /// The underlying {@code InputStream} instance.
@@ -9,7 +10,7 @@ public class FilterInputStream2 : System.IO.Stream,IDisposable
     protected readonly System.IO.Stream @delegate;
     /// <summary>
     /// Construct a {@code FilterInputStream2} based on the specified base stream.
-    /// 
+    ///
     /// <p>Note that base stream is closed if this stream is closed.
     /// </summary>
     /// <param name = "delegate">specified base stream.</param>

@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Search;
 
 namespace Lucene.Queries.Intervals;
+
 internal class ExtendedIntervalsSource : IntervalsSource
 {
     internal readonly IntervalsSource source;
@@ -135,7 +136,7 @@ internal class ExtendedIntervalsSource : IntervalsSource
             return Collections.SingletonList<IntervalsSource>(this);
         }
 
-        return inner.Stream().Map(((s) =>(IntervalsSource) new ExtendedIntervalsSource(s, before, after))).Collect(Collectors.ToSet<IntervalsSource>());
+        return inner.Stream().Map(((s) => (IntervalsSource)new ExtendedIntervalsSource(s, before, after))).Collect(Collectors.ToSet<IntervalsSource>());
     }
 
     public override bool Equals(object o)

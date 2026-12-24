@@ -6,6 +6,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public sealed class SegmentInfo
 {
     // TODO: remove these from this class, for now this is the representation
@@ -57,7 +58,7 @@ public sealed class SegmentInfo
 
     /// <summary>
     /// Adds or modifies this segment's diagnostics.
-    /// 
+    ///
     /// <p>Entries in the given map whose keys are not present in the current diagnostics are added.
     /// Otherwise, existing entries are modified with the given map's value.
     /// </summary>
@@ -80,7 +81,7 @@ public sealed class SegmentInfo
 
     /// <summary>
     /// Construct a new complete SegmentInfo instance from input.
-    /// 
+    ///
     /// <p>Note: this is public only to allow access from the codecs package.
     /// </summary>
     public SegmentInfo(Lucene.Store.Directory dir, Lucene.Util.Version version, Lucene.Util.Version minVersion, string name, int maxDoc, bool isCompoundFile, bool hasBlocks, Codec codec, IDictionary<string, string> diagnostics, byte[] id, IDictionary<string, string> attributes, Sort indexSort)
@@ -202,12 +203,12 @@ public sealed class SegmentInfo
 
     /// <summary>
     /// Used for debugging. Format may suddenly change.
-    /// 
+    ///
     /// <p>Current format looks like <code>_a(3.1):c45/4</code>, which means the segment's name is
     /// <code>_a</code>; it was created with Lucene 3.1 (or '?' if it's unknown); it's using compound
     /// file format (would be <code>C</code> if not compound); it has 45 documents; it has 4 deletions
     /// (this part is left off when there are no deletions).
-    /// 
+    ///
     /// <p>There is also {@link #toStringVerbose()} that includes more info about the segment. It is be
     /// used to print detailed info when the segment is first written or read.
     /// </summary>
@@ -382,11 +383,11 @@ public sealed class SegmentInfo
 
     /// <summary>
     /// Puts a codec attribute value.
-    /// 
+    ///
     /// <p>This is a key-value mapping for the field that the codec can use to store additional
     /// metadata, and will be available to the codec when reading the segment via {@link
     /// #getAttribute(String)}
-    /// 
+    ///
     /// <p>If a value already exists for the field, it will be replaced with the new value. This method
     /// make a copy on write for every attribute change.
     /// </summary>

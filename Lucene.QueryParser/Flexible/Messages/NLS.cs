@@ -21,6 +21,7 @@ using Xunit.Abstractions;
 using System.Reflection;
 
 namespace Lucene.Queryparser.Flexible.Messages;
+
 public class NLS
 {
     private static readonly Dictionary<string, Type> bundles = new Dictionary(0);
@@ -125,7 +126,7 @@ public class NLS
         // Set a value for this empty field.
         try
         {
-            field[null ] = field.GetName();
+            field[null] = field.GetName();
             ValidateMessage(field.GetName(), clazz);
         }
         catch (ArgumentException e)

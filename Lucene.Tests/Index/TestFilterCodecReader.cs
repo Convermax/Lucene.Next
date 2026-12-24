@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Index;
+
 public class TestFilterCodecReader : LuceneTestCase
 {
     public virtual void TestDeclaredMethodsOverridden()

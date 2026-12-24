@@ -4,6 +4,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Tests.Codecs.Compressing.Dummy;
+
 public class DummyCompressingCodec : CompressingCodec
 {
     public static readonly CompressionMode DUMMY = new AnonymousCompressionMode();

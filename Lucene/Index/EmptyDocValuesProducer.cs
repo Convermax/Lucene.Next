@@ -1,6 +1,7 @@
 using Lucene.Codecs;
 
 namespace Lucene.Index;
+
 public abstract class EmptyDocValuesProducer : DocValuesProducer
 {
     /// <summary>

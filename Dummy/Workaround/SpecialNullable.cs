@@ -1,4 +1,4 @@
-﻿namespace J2N;
+namespace J2N;
 
 //public struct SpecialNullable<T>: IEquatable<SpecialNullable<T>>
 //{
@@ -99,7 +99,7 @@
 //        }
 //        else
 //        {
-//            return value.GetHashCode();    
+//            return value.GetHashCode();
 //        }
 //    }
 
@@ -162,11 +162,10 @@
 //}
 
 public class SpecialNullable<T>
-    where T: struct
+    where T : struct
 {
     static EqualityComparer<T> comparer = EqualityComparer<T>.Default;
     public readonly T Value = default;
-
 
     public static implicit operator T(SpecialNullable<T> v) => v.Value;
 
@@ -174,5 +173,4 @@ public class SpecialNullable<T>
     {
         this.Value = value;
     }
-  
 }

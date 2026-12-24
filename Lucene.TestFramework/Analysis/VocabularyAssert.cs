@@ -4,6 +4,7 @@ using Lucene.Analysis;
 using Lucene.Tests.Util;
 
 namespace Lucene.Tests.Analysis;
+
 public class VocabularyAssert
 {
     /// <summary>

@@ -5,6 +5,7 @@ using Lucene.Analysis.Core;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Synonym;
+
 [Obsolete("Obsolete")]
 public class SynonymFilterFactory : TokenFilterFactory, ResourceLoaderAware
 {
@@ -126,7 +127,7 @@ public class SynonymFilterFactory : TokenFilterFactory, ResourceLoaderAware
     /// </summary>
     protected virtual SynonymMap LoadSynonyms(ResourceLoader loader, string cname, bool dedup, Analyzer analyzer)
     {
-        Encoding decoder = Encoding.GetEncoding(Encoding.UTF8.CodePage,  EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback);
+        Encoding decoder = Encoding.GetEncoding(Encoding.UTF8.CodePage, EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback);
         SynonymMap.Parser parser;
         Type clazz = loader.FindClass<SynonymMap.Parser>(cname, typeof(SynonymMap.Parser));
         try

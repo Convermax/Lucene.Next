@@ -4,6 +4,7 @@ using Lucene.Index;
 using Lucene.Util.Packed;
 
 namespace Lucene.Codecs.Lucene90.Compressing;
+
 public class Lucene90CompressingStoredFieldsFormat : StoredFieldsFormat
 {
     private readonly string formatName;
@@ -25,24 +26,24 @@ public class Lucene90CompressingStoredFieldsFormat : StoredFieldsFormat
 
     /// <summary>
     /// Create a new {@link Lucene90CompressingStoredFieldsFormat}.
-    /// 
+    ///
     /// <p><code>formatName</code> is the name of the format. This name will be used in the file
     /// formats to perform {@link CodecUtil#checkIndexHeader codec header checks}.
-    /// 
+    ///
     /// <p><code>segmentSuffix</code> is the segment suffix. This suffix is added to the result file
     /// name only if it's not the empty string.
-    /// 
+    ///
     /// <p>The <code>compressionMode</code> parameter allows you to choose between compression
     /// algorithms that have various compression and decompression speeds so that you can pick the one
     /// that best fits your indexing and searching throughput. You should never instantiate two {@link
     /// Lucene90CompressingStoredFieldsFormat}s that have the same name but different {@link
     /// CompressionMode}s.
-    /// 
+    ///
     /// <p><code>chunkSize</code> is the minimum byte size of a chunk of documents. A value of <code>1
     /// </code> can make sense if there is redundancy across fields. <code>maxDocsPerChunk</code> is an
     /// upperbound on how many docs may be stored in a single chunk. This is to bound the cpu costs for
     /// highly compressible data.
-    /// 
+    ///
     /// <p>Higher values of <code>chunkSize</code> should improve the compression ratio but will
     /// require more memory at indexing time and might make document loading a little slower (depending
     /// on the size of your OS cache compared to the size of your index).

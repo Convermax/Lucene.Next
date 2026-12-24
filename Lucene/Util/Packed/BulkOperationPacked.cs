@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Util.Packed;
+
 internal class BulkOperationPacked : BulkOperation
 {
     private readonly int bitsPerValue;
@@ -246,7 +247,7 @@ internal class BulkOperationPacked : BulkOperation
             if (bitsPerValue < bitsLeft)
             {
                 // just buffer
-                nextBlock |=(int) (v << (bitsLeft - bitsPerValue));
+                nextBlock |= (int)(v << (bitsLeft - bitsPerValue));
                 bitsLeft -= bitsPerValue;
             }
             else

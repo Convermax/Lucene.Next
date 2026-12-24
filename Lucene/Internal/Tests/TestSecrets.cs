@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Store;
 
 namespace Lucene.Internal.Tests;
+
 public sealed class TestSecrets
 {
     private static void EnsureInitialized(Type clazz)

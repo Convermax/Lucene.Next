@@ -15,6 +15,7 @@ using static Lucene.Util.Quantization.QuantizedByteVectorValues;
 using static Lucene.Util.Quantization.QuantizedByteVectorValues.ScalarEncoding;
 
 namespace Lucene.Codecs.Lucene104;
+
 /// <summary>
 /// Reads quantized vector values from the index input and returns float16 vector values after
 /// dequantizing them.
@@ -109,7 +110,7 @@ internal abstract class OffHeapScalarQuantizedFloat16VectorValues : Float16Vecto
             case DIBIT_QUERY_NIBBLE:
                 OptimizedScalarQuantizer.UntransposeDibit(byteValue, unpackedByteVectorValue);
                 break;
-                // one byte per dimension, so the stored bytes are already unpacked
+            // one byte per dimension, so the stored bytes are already unpacked
             case UNSIGNED_BYTE:
             case SEVEN_BIT:
                 {

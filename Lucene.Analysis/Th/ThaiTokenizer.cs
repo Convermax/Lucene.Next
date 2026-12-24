@@ -4,6 +4,7 @@ using Lucene.Analysis.Util;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Th;
+
 public class ThaiTokenizer : SegmentingTokenizerBase
 {
     /// <summary>

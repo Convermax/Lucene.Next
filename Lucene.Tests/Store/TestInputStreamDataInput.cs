@@ -1,6 +1,7 @@
 using Lucene.Tests.Util;
 
 namespace Lucene.Store;
+
 public class TestInputStreamDataInput : LuceneTestCase
 {
     private static byte[] RANDOM_DATA;

@@ -9,6 +9,7 @@ using Lucene.Util.Automaton;
 using static Lucene.Util.Automaton.Operations;
 
 namespace Lucene.Search;
+
 public class TestAutomatonQuery : LuceneTestCase
 {
     private Lucene.Store.Directory directory;

@@ -3,6 +3,7 @@ using Lucene.Geo;
 using Lucene.Tests.Geo;
 
 namespace Lucene.Search;
+
 public class TestXYDocValuesQueries : BaseXYPointTestCase
 {
     protected override void AddPointToDoc(string field, Lucene.Document.Document doc, float x, float y)

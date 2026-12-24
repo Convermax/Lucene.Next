@@ -7,6 +7,7 @@ using Lucene.Util;
 using static Lucene.Document.Column.ColumnBatchTestUtil;
 
 namespace Lucene.Document.Column;
+
 public class TestColumnBatchTokenStreamColumn : LuceneTestCase
 {
     private static FieldType InvertedType()

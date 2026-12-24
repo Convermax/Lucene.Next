@@ -12,7 +12,9 @@ using static Lucene.Search.BooleanClause;
 using static Lucene.Util.RamUsageEstimator;
 
 using static System.MatcherAssert.Matchers;
+
 namespace Lucene.Search;
+
 public class TestLRUQueryCache : LuceneTestCase
 {
     private static readonly QueryCachingPolicy ALWAYS_CACHE = new AnonymousQueryCachingPolicy();
@@ -1569,7 +1571,7 @@ public class TestLRUQueryCache : LuceneTestCase
     /// <summary>
     /// Tests CachingWrapperWeight.scorer() propagation of {@link QueryCachingPolicy#onUse(Query)} when
     /// the first segment is skipped.
-    /// 
+    ///
     /// <p>#f:foo #f:bar causes all frequencies to increment #f:bar #f:foo does not increment the
     /// frequency for f:foo
     /// </summary>

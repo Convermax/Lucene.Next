@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Tokenattributes;
+
 public class TypeAttributeImpl : AttributeImpl, TypeAttribute
 {
     private string type;

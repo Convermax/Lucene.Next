@@ -2,6 +2,7 @@ using System.Text;
 using J2N;
 
 namespace Lucene.Util.Automaton;
+
 public abstract class RunAutomaton : Accountable
 {
     private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(RunAutomaton));

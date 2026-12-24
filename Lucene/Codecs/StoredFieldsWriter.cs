@@ -5,6 +5,7 @@ using Lucene.Util;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Codecs;
+
 public abstract class StoredFieldsWriter : IDisposable, Accountable
 {
     /// <summary>
@@ -136,9 +137,9 @@ public abstract class StoredFieldsWriter : IDisposable, Accountable
 
     /// <summary>
     /// A visitor that adds every field it sees.
-    /// 
+    ///
     /// <p>Use like this:
-    /// 
+    ///
     /// <pre>
     /// MergeVisitor visitor = new MergeVisitor(mergeState, readerIndex);
     /// for (...) {

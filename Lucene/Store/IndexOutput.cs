@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Store;
+
 public abstract class IndexOutput : Lucene.Store.DataOutput, IDisposable
 {
     /// <summary>

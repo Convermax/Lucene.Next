@@ -2,6 +2,7 @@ using Lucene.Index;
 using Lucene.Search;
 
 namespace Lucene.Queries.Spans;
+
 public class AssertingSpanWeight : SpanWeight
 {
     internal readonly SpanWeight @in;

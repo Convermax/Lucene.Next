@@ -9,6 +9,7 @@ using Lucene.Tests.Util;
 using static Lucene.Analysis.Miscellaneous.StemmerOverrideFilter;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public class TestStemmerOverrideFilter : BaseTokenStreamTestCase
 {
     private KeywordTokenizer KeywordTokenizer(string data)
@@ -82,7 +83,7 @@ public class TestStemmerOverrideFilter : BaseTokenStreamTestCase
                     // TODO: can we simply use inputValue.toLowerCase(Locale.ROOT)???
                     char[] buffer = inputValue.ToCharArray();
                     CharacterUtils.ToLowerCase(buffer, 0, buffer.Length);
-                    seenInputValue = new string (buffer);
+                    seenInputValue = new string(buffer);
                 }
                 else
                 {

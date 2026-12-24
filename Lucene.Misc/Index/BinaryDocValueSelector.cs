@@ -2,6 +2,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Misc.Index;
+
 public class BinaryDocValueSelector : IndexRearranger.DocumentSelector/*, Serializable*/
 {
     private readonly string field;

@@ -3,6 +3,7 @@ using Lucene.Index;
 using static Lucene.Index.VectorSimilarityFunction;
 
 namespace Lucene.Util.Quantization;
+
 public class OptimizedScalarQuantizer
 {
     // The initial interval is set to the minimum MSE grid for each number of bits
@@ -238,7 +239,7 @@ public class OptimizedScalarQuantizer
 
     /// <summary>
     /// Dequantizes a quantized byte vector back to float values.
-    /// 
+    ///
     /// <p>This method reconstructs float vectors from their quantized byte representation using linear
     /// interpolation between the corrective range [a, b] and adding back the centroid offset.
     /// </summary>
@@ -403,9 +404,9 @@ public class OptimizedScalarQuantizer
     /// third, and fourth bits are in the second, third, and fourth set of dimensions bits,
     /// respectively. This allows for direct bitwise comparisons with the stored index vectors through
     /// summing the bitwise results with the relative required bit shifts.
-    /// 
+    ///
     /// <p>This bit decomposition for fast bitwise SIMD operations was first proposed in:
-    /// 
+    ///
     /// <pre><code class="language-java">
     ///   Gao, Jianyang, and Cheng Long. "RaBitQ: Quantizing High-
     ///   Dimensional Vectors with a Theoretical Error Bound for Approximate Nearest Neighbor Search."

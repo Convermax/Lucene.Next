@@ -26,6 +26,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Standard;
+
 public class TestMultiAnalyzerQPHelper : LuceneTestCase
 {
     private int multiToken = 0;

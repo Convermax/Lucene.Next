@@ -4,6 +4,7 @@ using Lucene.Analysis.Standard;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Lv;
+
 public sealed class LatvianAnalyzer : StopwordAnalyzerBase
 {
     private readonly CharArraySet stemExclusionSet;

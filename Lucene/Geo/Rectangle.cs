@@ -4,6 +4,7 @@ using static Lucene.Geo.GeoUtils;
 using static Lucene.Util.SloppyMath;
 
 namespace Lucene.Geo;
+
 public class Rectangle : LatLonGeometry
 {
     /// <summary>
@@ -130,7 +131,7 @@ public class Rectangle : LatLonGeometry
     public static readonly double AXISLAT_ERROR = MathUtils.ToDegrees(0.1D / EARTH_MEAN_RADIUS_METERS);
     /// <summary>
     /// Calculate the latitude of a circle's intersections with its bbox meridians.
-    /// 
+    ///
     /// <p><b>NOTE:</b> the returned value will be +/- {@link #AXISLAT_ERROR} of the actual value.
     /// </summary>
     /// <param name = "centerLat">The latitude of the circle center</param>

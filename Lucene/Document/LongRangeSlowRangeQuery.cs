@@ -3,6 +3,7 @@ using J2N;
 using Lucene.Search;
 
 namespace Lucene.Document;
+
 internal class LongRangeSlowRangeQuery : BinaryRangeFieldRangeQuery
 {
     private readonly string field;

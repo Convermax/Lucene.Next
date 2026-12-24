@@ -4,6 +4,7 @@ using Lucene.Util;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Search;
+
 public class TestDocIdSetIterator : LuceneTestCase
 {
     public virtual void TestEmpty()
@@ -93,32 +94,32 @@ public class TestDocIdSetIterator : LuceneTestCase
                 switch (r)
                 {
                     case 0:
-                    {
-                        expectedDisi.NextDoc();
-                        actualDisi.NextDoc();
-                        break;
-                    }
+                        {
+                            expectedDisi.NextDoc();
+                            actualDisi.NextDoc();
+                            break;
+                        }
 
                     case 1:
-                    {
-                        int jump = expectedDisi.DocID() + Random().NextInt(5);
-                        expectedDisi.Advance(jump);
-                        actualDisi.Advance(jump);
-                        break;
-                    }
+                        {
+                            int jump = expectedDisi.DocID() + Random().NextInt(5);
+                            expectedDisi.Advance(jump);
+                            actualDisi.Advance(jump);
+                            break;
+                        }
 
                     case 2:
-                    {
-                        expected.Clear();
-                        actual.Clear();
-                        int upTo = Random().NextBoolean() ? expectedDisi.DocID() - 1 : expectedDisi.DocID() + Random().NextInt(5);
-                        int offset = expectedDisi.DocID() - Random().NextInt(max);
-                        // use the default impl of intoBitSet
-                        new FilterDocIdSetIterator(expectedDisi).IntoBitSet(upTo, expected, offset);
-                        actualDisi.IntoBitSet(upTo, actual, offset);
-                        AssertArrayEquals(expected.GetBits(), actual.GetBits());
-                        break;
-                    }
+                        {
+                            expected.Clear();
+                            actual.Clear();
+                            int upTo = Random().NextBoolean() ? expectedDisi.DocID() - 1 : expectedDisi.DocID() + Random().NextInt(5);
+                            int offset = expectedDisi.DocID() - Random().NextInt(max);
+                            // use the default impl of intoBitSet
+                            new FilterDocIdSetIterator(expectedDisi).IntoBitSet(upTo, expected, offset);
+                            actualDisi.IntoBitSet(upTo, actual, offset);
+                            AssertArrayEquals(expected.GetBits(), actual.GetBits());
+                            break;
+                        }
                 }
 
                 AssertEquals(expectedDisi.DocID(), actualDisi.DocID());

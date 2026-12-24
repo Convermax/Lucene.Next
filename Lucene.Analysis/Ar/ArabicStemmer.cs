@@ -1,6 +1,7 @@
 using static Lucene.Analysis.Util.StemmerUtil;
 
 namespace Lucene.Analysis.Ar;
+
 internal class ArabicStemmer
 {
     internal static readonly char ALEF = 'ا';

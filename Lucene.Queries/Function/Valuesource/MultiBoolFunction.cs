@@ -5,6 +5,7 @@ using Lucene.Queries.Function.Docvalues;
 using Lucene.Search;
 
 namespace Lucene.Queries.Function.Valuesource;
+
 public abstract class MultiBoolFunction : BoolFunction
 {
     protected readonly IList<ValueSource> sources;

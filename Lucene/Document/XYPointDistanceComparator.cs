@@ -5,6 +5,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Document;
+
 internal class XYPointDistanceComparator : FieldComparator<double>, LeafFieldComparator
 {
     internal readonly string field;

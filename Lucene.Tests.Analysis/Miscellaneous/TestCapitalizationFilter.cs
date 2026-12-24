@@ -2,7 +2,9 @@ using J2N;
 using Lucene.Analysis.Core;
 using Lucene.Tests.Analysis;
 using static Lucene.Analysis.Miscellaneous.CapitalizationFilter;
+
 namespace Lucene.Analysis.Miscellaneous;
+
 public class TestCapitalizationFilter : BaseTokenStreamTestCase
 {
     public virtual void TestCapitalization()

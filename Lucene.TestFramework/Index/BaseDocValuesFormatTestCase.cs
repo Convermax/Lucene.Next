@@ -11,6 +11,7 @@ using static Lucene.Index.TermsEnum;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Tests.Index;
+
 public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTestCase
 {
     public virtual void TestSortedMergeAwayAllValuesWithSkipper()

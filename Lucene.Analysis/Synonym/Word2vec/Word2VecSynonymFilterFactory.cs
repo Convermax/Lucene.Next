@@ -3,6 +3,7 @@ using Lucene.Util;
 using static Lucene.Analysis.Synonym.Word2vec.Word2VecSynonymProviderFactory;
 
 namespace Lucene.Analysis.Synonym.Word2vec;
+
 public class Word2VecSynonymFilterFactory : TokenFilterFactory, ResourceLoaderAware
 {
     /// <summary>

@@ -1,6 +1,7 @@
 using Lucene.Tests.Util;
 
 namespace Lucene.Search;
+
 public class TestTopKnnResults : LuceneTestCase
 {
     public virtual void TestCollectAndProvideResults()

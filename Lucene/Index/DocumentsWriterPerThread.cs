@@ -8,6 +8,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public sealed class DocumentsWriterPerThread : Accountable, IDummyLockLike
 {
     private Exception abortingException;
@@ -358,14 +359,14 @@ public sealed class DocumentsWriterPerThread : Accountable, IDummyLockLike
         {
             deleteDocIDs[numDeletedDocIds++] = docId;
         } // NOTE: we do not trigger flush here.  This is
-    // potentially a RAM leak, if you have an app that tries
-    // to add docs but every single doc always hits a
-    // non-aborting exception.  Allowing a flush here gets
-    // very messy because we are only invoked when handling
-    // exceptions so to do this properly, while handling an
-    // exception we'd have to go off and flush new deletes
-    // which is risky (likely would hit some other
-    // confounding exception).
+          // potentially a RAM leak, if you have an app that tries
+          // to add docs but every single doc always hits a
+          // non-aborting exception.  Allowing a flush here gets
+          // very messy because we are only invoked when handling
+          // exceptions so to do this properly, while handling an
+          // exception we'd have to go off and flush new deletes
+          // which is risky (likely would hit some other
+          // confounding exception).
     }
 
     /// <summary>

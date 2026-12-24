@@ -5,6 +5,7 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Search;
+
 public class TestPhraseMatcherContract : LuceneTestCase
 {
     public virtual void TestExactPhraseMatcherContract()

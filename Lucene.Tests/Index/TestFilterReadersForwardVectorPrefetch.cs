@@ -8,6 +8,7 @@ using Lucene.Store;
 using Lucene.Tests.Util;
 
 namespace Lucene.Index;
+
 /// <summary>
 /// Filter readers that wrap {@link KnnVectorValues} have to forward {@link
 /// KnnVectorValues#prefetch(int, int)} along with everything else. A wrapper that forwards {@code

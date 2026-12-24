@@ -1,12 +1,11 @@
-﻿using System.Buffers;
+using System.Buffers;
 using System.Buffers.Binary;
 using System.Runtime.CompilerServices;
 using J2N.IO;
 
 namespace Special;
 
-
-public class ByteBuffer: IDisposable
+public class ByteBuffer : IDisposable
 {
     private static ArrayPool<byte> pool = ArrayPool<byte>.Create();
     private bool pooled;
@@ -21,8 +20,8 @@ public class ByteBuffer: IDisposable
     {
         if (!BitConverter.IsLittleEndian)
             throw new NotImplementedException("We make big assumption here that all platforms we host code a little endian for performance reason");
-
     }
+
     public ByteBuffer(byte[] bytes, int length, bool pooled)
     {
         IsReadOnly = false;
@@ -32,6 +31,7 @@ public class ByteBuffer: IDisposable
         limit = length;
         this.pooled = pooled;
     }
+
     public ByteBuffer(byte[] bytes, int bytesOffset, int bytesLimit, bool isReadOnly = false)
     {
         IsReadOnly = isReadOnly;
@@ -58,15 +58,16 @@ public class ByteBuffer: IDisposable
     public int Remaining
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        get { return limit - position; } 
+        get { return limit - position; }
     }
+
     public bool HasRemaining
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        get { return position < limit; } 
-    }  
-    
-    public int Limit 
+        get { return position < limit; }
+    }
+
+    public int Limit
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         get { return limit; }
@@ -88,6 +89,7 @@ public class ByteBuffer: IDisposable
         get { return order; }
         set { order = value; }
     }
+
     public int Position
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -100,6 +102,7 @@ public class ByteBuffer: IDisposable
             position = value;
         }
     }
+
     public readonly bool HasArray = true;
 
     public static ByteBuffer Allocate(int byteSize)
@@ -120,6 +123,7 @@ public class ByteBuffer: IDisposable
             limit = startIndex + length
         };
     }
+
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public byte Get()
     {
@@ -129,6 +133,7 @@ public class ByteBuffer: IDisposable
         }
         return Array[ArrayOffset + position++];
     }
+
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public byte Get(int index)
     {
@@ -152,6 +157,7 @@ public class ByteBuffer: IDisposable
         System.Array.Copy(Array, ArrayOffset + position, destination, offset, length);
         position += length;
     }
+
     public void Get(int excindex, byte[] destination, int offset, int length)
     {
         if (excindex < 0)
@@ -225,7 +231,7 @@ public class ByteBuffer: IDisposable
     public long GetLong(int index)
     {
         GetAndAssertIndex(index, sizeof(long));
-        
+
         int baseOffset = ArrayOffset + index;
         return order == ByteOrder.LittleEndian
             ? BinaryPrimitives.ReadInt64LittleEndian(Array.AsSpan(baseOffset))
@@ -254,6 +260,7 @@ public class ByteBuffer: IDisposable
 
         return newPosition;
     }
+
     public ByteBuffer Duplicate()
     {
         return new ByteBuffer(Array, ArrayOffset, Capacity, IsReadOnly)
@@ -279,6 +286,7 @@ public class ByteBuffer: IDisposable
         position = newPosition;
         return this;
     }
+
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void PutFloat(int index, float value)
     {
@@ -333,6 +341,7 @@ public class ByteBuffer: IDisposable
         Array[ArrayOffset + position++] = value;
         return this;
     }
+
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void PutShort(int index, short value)
     {
@@ -347,6 +356,7 @@ public class ByteBuffer: IDisposable
         else
             BinaryPrimitives.WriteInt16BigEndian(Array.AsSpan(baseOffset), value);
     }
+
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void PutShort(short value)
     {
@@ -395,6 +405,7 @@ public class ByteBuffer: IDisposable
         position = newPosition;
         return this;
     }
+
     public Special.ByteBuffer AsReadOnlyBuffer()
     {
         return new ByteBuffer(Array, ArrayOffset, Capacity, true)
@@ -415,6 +426,7 @@ public class ByteBuffer: IDisposable
                 }
         );
     }
+
     public Special.ShortBuffer AsShortBuffer()
     {
         return new ShortBuffer(
@@ -426,6 +438,7 @@ public class ByteBuffer: IDisposable
                 }
         );
     }
+
     public Special.LongBuffer AsLongBuffer()
     {
         return new LongBuffer(
@@ -437,6 +450,7 @@ public class ByteBuffer: IDisposable
                 }
         );
     }
+
     public Special.IntBuffer AsIntBuffer()
     {
         return new IntBuffer(
@@ -476,6 +490,7 @@ public class ByteBuffer: IDisposable
 
         position = newPosition;
     }
+
     internal void Put<T>(T[] src, int offset, int length, int destElemSize)
     {
         if (IsReadOnly)

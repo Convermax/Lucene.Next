@@ -9,6 +9,7 @@ using Lucene.Util.Automaton;
 using static Lucene.Queries.Spans.SpanTestUtil;
 
 namespace Lucene.Queries.Spans;
+
 public class TestSpanFirstQuery : LuceneTestCase
 {
     public virtual void TestStartPositions()

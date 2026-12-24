@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Index;
+
 public class UpgradeIndexMergePolicy : FilterMergePolicy
 {
     /// <summary>
@@ -58,7 +59,7 @@ public class UpgradeIndexMergePolicy : FilterMergePolicy
                 // for performance reasons; when om.segments.size() == oldSegments.size()
                 // the AbstractSet#removeAll() implementation will iterate the set elements
                 // calling list.contains() for each of them, resulting in O(n^2) performance
-                om.segments.ForEach(v=>oldSegments.Remove(v));
+                om.segments.ForEach(v => oldSegments.Remove(v));
             }
         }
 

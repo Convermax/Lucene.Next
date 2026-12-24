@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Search;
 
 namespace Lucene.Tests.Search;
+
 public sealed class AssertingQuery : Query
 {
     private readonly Random random;

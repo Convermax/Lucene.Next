@@ -1,4 +1,5 @@
 namespace Lucene.Analysis.Hunspell;
+
 internal class RepEntry
 {
     private readonly string pattern;

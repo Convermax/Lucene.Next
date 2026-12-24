@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Internal.Hppc;
+
 public class BufferAllocationException : Exception
 {
     public BufferAllocationException(string message) : base(message)

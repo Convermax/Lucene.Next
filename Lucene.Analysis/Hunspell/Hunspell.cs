@@ -7,6 +7,7 @@ using static Lucene.Analysis.Hunspell.TimeoutPolicy;
 using static Lucene.Analysis.Hunspell.WordContext;
 
 namespace Lucene.Analysis.Hunspell;
+
 public class Hunspell
 {
     internal static readonly long SUGGEST_TIME_LIMIT = 250;
@@ -294,17 +295,17 @@ public class Hunspell
     /// <summary>
     /// Find all roots that could result in the given word after case conversion and adding affixes.
     /// This corresponds to the original {@code hunspell -s} (stemming) functionality.
-    /// 
+    ///
     /// <p>Some affix rules are relaxed in this stemming process: e.g. explicitly forbidden words are
     /// still returned. Some of the returned roots may be synthetic and not directly occur in the *.dic
     /// file (but differ from some existing entries in case). No roots are returned for compound words.
-    /// 
+    ///
     /// <p>The returned roots may be used to retrieve morphological data via {@link
     /// Dictionary#lookupEntries}.
     /// </summary>
     public virtual IList<string> GetRoots(string word)
     {
-        return stemmer.Stem(word).Stream().Map(v=>v.ToString()).Distinct().ToList();
+        return stemmer.Stem(word).Stream().Map(v => v.ToString()).Distinct().ToList();
     }
 
     /// <summary>
@@ -400,7 +401,7 @@ public class Hunspell
 
         private bool IsMisspelledSimpleWord(int length, WordCase? originalCase)
         {
-            string word = new string (tail.chars, tail.offset, length);
+            string word = new string(tail.chars, tail.offset, length);
             foreach (RepEntry entry in this.pclass.dictionary.repTable)
             {
                 if (entry.IsMiddle())

@@ -3,6 +3,7 @@ using Lucene.Util;
 using static Lucene.Internal.Hppc.HashContainers;
 
 namespace Lucene.Internal.Hppc;
+
 public class IntHashSet : IEnumerable<IntCursor>, Accountable, ICloneable
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(IntHashSet));
@@ -493,7 +494,7 @@ public class IntHashSet : IEnumerable<IntCursor>, Accountable, ICloneable
 
     /// <summary>
     /// Returns a hash code for the given key.
-    /// 
+    ///
     /// <p>The output from this function should evenly distribute keys across the entire integer range.
     /// </summary>
     protected virtual int HashKey(int key)
@@ -507,10 +508,10 @@ public class IntHashSet : IEnumerable<IntCursor>, Accountable, ICloneable
     /// <summary>
     /// Returns a logical "index" of a given key that can be used to speed up follow-up logic in
     /// certain scenarios (conditional logic).
-    /// 
+    ///
     /// <p>The semantics of "indexes" are not strictly defined. Indexes may (and typically won't be)
     /// contiguous.
-    /// 
+    ///
     /// <p>The index is valid only between modifications (it will not be affected by read-only
     /// operations).
     /// </summary>
@@ -730,7 +731,7 @@ public class IntHashSet : IEnumerable<IntCursor>, Accountable, ICloneable
     /// <summary>
     /// This method is invoked when there is a new key to be inserted into the buffer but there is not
     /// enough empty slots to do so.
-    /// 
+    ///
     /// <p>New buffers are allocated. If this succeeds, we know we can proceed with rehashing so we
     /// assign the pending element to the previous buffer (possibly violating the invariant of having
     /// at least one empty slot) and rehash all keys, substituting new buffers at the end.

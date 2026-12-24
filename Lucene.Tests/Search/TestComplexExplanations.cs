@@ -5,6 +5,7 @@ using Lucene.Tests.Search;
 using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Search;
+
 public class TestComplexExplanations : BaseExplanationTestCase
 {
     public TestComplexExplanations()

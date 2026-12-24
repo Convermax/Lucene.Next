@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Codecs.Compressing;
+
 public abstract class Decompressor : ICloneable
 {
     /// <summary>

@@ -2,6 +2,7 @@ using J2N;
 using static Lucene.Util.Packed.PackedInts;
 
 namespace Lucene.Util.Packed;
+
 public abstract class AbstractBlockPackedWriter
 {
     internal static readonly int MIN_BLOCK_SIZE = 64;

@@ -8,6 +8,7 @@ using Lucene.Util;
 using static Lucene.Codecs.Lucene99.Lucene99HnswVectorsFormat;
 
 namespace Lucene.Codecs.Bitvectors;
+
 public sealed class HnswBitVectorsFormat : KnnVectorsFormat
 {
     public static readonly string NAME = "HnswBitVectorsFormat";

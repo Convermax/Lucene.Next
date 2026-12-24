@@ -3,6 +3,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Uniformsplit.Sharedterms;
+
 public class STBlockReader : BlockReader
 {
     protected readonly FieldInfos fieldInfos;

@@ -22,6 +22,7 @@ using Xunit;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Tests.Util;
+
 public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
 {
     private static readonly TestRuleMarkFailure defaultSuiteFailureMarker = new TestRuleMarkFailure();
@@ -243,7 +244,7 @@ public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
     /// Returns a Random instance based on the current state of another Random. The returned instance
     /// should be faster for thousands of consecutive calls because it doesn't assert that it isn't
     /// shared between threads or used within the correct {@link RandomizedContext}.
-    /// 
+    ///
     /// <p>Use this method for local tight loops that generate a lot of random data.
     /// </summary>
     public static Random NonAssertingRandom(Random rnd)
@@ -1289,7 +1290,7 @@ public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
     /// associated JVM options). The returned value may be empty. This method may throw an assertion
     /// error if fork options cannot be reliably acquired (at the moment they are collected and passed
     /// as an external file in gradle scripts).
-    /// 
+    ///
     /// <p><b>JVM forking is strongly discouraged as it makes test slower and more resource-hungry.
     /// Consider all alternatives first.</b>
     /// </summary>
@@ -1321,7 +1322,7 @@ public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
 
     /// <summary>
     /// Returns a number of at least <code>i</code>
-    /// 
+    ///
     /// <p>The actual number returned will be influenced by whether {@link #TEST_NIGHTLY} is active and
     /// {@link #RANDOM_MULTIPLIER}, but also with some random fudge.
     /// </summary>
@@ -1339,7 +1340,7 @@ public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
 
     /// <summary>
     /// Returns true if something should happen rarely,
-    /// 
+    ///
     /// <p>The actual number returned will be influenced by whether {@link #TEST_NIGHTLY} is active and
     /// {@link #RANDOM_MULTIPLIER}.
     /// </summary>
@@ -1591,7 +1592,7 @@ public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
     /// <summary>
     /// Checks that one of the specified wrapped and outer exception classes are thrown by the given
     /// runnable, and returns the outer exception.
-    /// 
+    ///
     /// <p>This method accepts outer exceptions with no wrapped exception; an empty list of expected
     /// wrapped exception types indicates no wrapped exception.
     /// </summary>
@@ -2323,7 +2324,7 @@ public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
     /// <summary>
     /// Returns a new Directory instance. Use this when the test does not care about the specific
     /// Directory implementation (most tests).
-    /// 
+    ///
     /// <p>The Directory is wrapped with {@link BaseDirectoryWrapper}. this means usually it will be
     /// picky, such as ensuring that you properly close it and all open files in your test. It will
     /// emulate some features of Windows, such as not allowing open files to be overwritten.
@@ -3157,7 +3158,7 @@ public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
 
     /// <summary>
     /// Creates an empty, temporary folder with the given name prefix.
-    /// 
+    ///
     /// <p>The folder will be automatically removed after the test class completes successfully. The
     /// test should close any file handles that would prevent the folder from being removed.
     /// </summary>
@@ -3168,7 +3169,7 @@ public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
 
     /// <summary>
     /// Creates an empty file with the given prefix and suffix.
-    /// 
+    ///
     /// <p>The file will be automatically removed after the test class completes successfully. The test
     /// should close any file handles that would prevent the folder from being removed.
     /// </summary>

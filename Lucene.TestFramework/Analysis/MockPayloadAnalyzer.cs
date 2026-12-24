@@ -5,6 +5,7 @@ using Lucene.Analysis.Tokenattributes;
 using Lucene.Util;
 
 namespace Lucene.Tests.Analysis;
+
 public sealed class MockPayloadAnalyzer : Analyzer
 {
     public override TokenStreamComponents CreateComponents(string fieldName)

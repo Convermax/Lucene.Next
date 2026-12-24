@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Tests.Mockfile;
+
 public class FilterFileSystem : FileSystem
 {
     /// <summary>
@@ -13,7 +14,7 @@ public class FilterFileSystem : FileSystem
     protected readonly FileSystem @delegate;
     /// <summary>
     /// Construct a {@code FilterFileSystem} based on the specified base filesystem.
-    /// 
+    ///
     /// <p>Note that base filesystem is closed if this filesystem is closed, however the default
     /// filesystem provider will never be closed, it doesn't support that.
     /// </summary>

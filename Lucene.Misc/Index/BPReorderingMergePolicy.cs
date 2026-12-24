@@ -4,6 +4,7 @@ using Lucene.Util;
 using static Lucene.Misc.Index.AbstractBPReorderer;
 
 namespace Lucene.Misc.Index;
+
 public sealed class BPReorderingMergePolicy : FilterMergePolicy
 {
     /// <summary>
@@ -17,7 +18,7 @@ public sealed class BPReorderingMergePolicy : FilterMergePolicy
     /// Sole constructor. It takes the merge policy that should be used to compute merges, and will
     /// then reorder doc IDs from all merges above the configured minimum doc count, as well as all
     /// forced merges.
-    /// 
+    ///
     /// <p>If you wish to only run reordering upon forced merges, pass {@link Integer#MAX_VALUE} as a
     /// {@code minNaturalMergeNumDocs}. Otherwise a default value of {@code 2^18 = 262,144} is
     /// suggested. This should help retain merging optimizations on small merges while reordering the
@@ -140,6 +141,7 @@ public sealed class BPReorderingMergePolicy : FilterMergePolicy
             info.info.AddDiagnostics(Collections.SingletonMap(REORDERED, JavaText.Format(reordered.Value)));
             base.SetMergeInfo(info);
         }
+
         private readonly BPReorderingMergePolicy pclass;
         private readonly OneMerge oneMerge;
         private readonly int minNumDocs;

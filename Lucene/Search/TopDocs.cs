@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public class TopDocs
 {
     /// <summary>
@@ -196,7 +197,7 @@ public class TopDocs
     /// <summary>
     /// Same as {@link #merge(int, TopDocs[])} but also ignores the top {@code start} top docs. This is
     /// typically useful for pagination.
-    /// 
+    ///
     /// <p>docIDs are expected to be in consistent pattern i.e. either all ScoreDocs have their
     /// shardIndex set, or all have them as -1 (signifying that all hits belong to same searcher)
     /// </summary>
@@ -208,7 +209,7 @@ public class TopDocs
 
     /// <summary>
     /// Same as above, but accepts the passed in tie breaker
-    /// 
+    ///
     /// <p>docIDs are expected to be in consistent pattern i.e. either all ScoreDocs have their
     /// shardIndex set, or all have them as -1 (signifying that all hits belong to same searcher)
     /// </summary>
@@ -235,7 +236,7 @@ public class TopDocs
     /// <summary>
     /// Same as {@link #merge(Sort, int, TopFieldDocs[])} but also ignores the top {@code start} top
     /// docs. This is typically useful for pagination.
-    /// 
+    ///
     /// <p>docIDs are expected to be in consistent pattern i.e. either all ScoreDocs have their
     /// shardIndex set, or all have them as -1 (signifying that all hits belong to same searcher)
     /// </summary>
@@ -368,7 +369,7 @@ public class TopDocs
 
     /// <summary>
     /// Reciprocal Rank Fusion method.
-    /// 
+    ///
     /// <p>This method combines different search results into a single ranked list by combining their
     /// ranks. This is especially well suited when combining hits computed via different methods, whose
     /// score distributions are hardly comparable.
@@ -426,7 +427,7 @@ public class TopDocs
         }
 
         IList<KeyValuePair<ShardIndexAndDoc, double>> rrfScoreRank = new List<KeyValuePair<ShardIndexAndDoc, double>>(rrfScore.EntrySet());
-        rrfScoreRank.Sort(Map.Entry.ComparingByValue<ShardIndexAndDoc, double>().Reversed().ThenComparing(Map.Entry.ComparingByKey<ShardIndexAndDoc, double>(Comparator.ComparingInt<ShardIndexAndDoc>(v=>v.doc))).ThenComparing(Map.Entry.ComparingByKey<ShardIndexAndDoc, double>(Comparator.ComparingInt<ShardIndexAndDoc>(v=>v.shardIndex))));
+        rrfScoreRank.Sort(Map.Entry.ComparingByValue<ShardIndexAndDoc, double>().Reversed().ThenComparing(Map.Entry.ComparingByKey<ShardIndexAndDoc, double>(Comparator.ComparingInt<ShardIndexAndDoc>(v => v.doc))).ThenComparing(Map.Entry.ComparingByKey<ShardIndexAndDoc, double>(Comparator.ComparingInt<ShardIndexAndDoc>(v => v.shardIndex))));
         ScoreDoc[] rrfScoreDocs = new ScoreDoc[Math.Min(topN, rrfScoreRank.Count)];
         for (int i = 0; i < rrfScoreDocs.Length; i++)
         {

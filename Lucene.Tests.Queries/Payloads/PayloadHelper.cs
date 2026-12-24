@@ -11,6 +11,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Queries.Payloads;
+
 public class PayloadHelper
 {
     private byte[] payloadField = new byte[]
@@ -41,6 +42,7 @@ public class PayloadHelper
             Tokenizer result = new MockTokenizer(MockTokenizer.SIMPLE, true);
             return new TokenStreamComponents(result, new PayloadFilter(pclass, result, fieldName));
         }
+
         private readonly PayloadHelper pclass;
     }
 

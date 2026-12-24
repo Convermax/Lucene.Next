@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Index;
+
 public sealed class DocumentsWriterStallControl
 {
     private volatile bool stalled;

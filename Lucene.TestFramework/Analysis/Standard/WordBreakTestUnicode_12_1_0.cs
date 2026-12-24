@@ -2,6 +2,7 @@ using Lucene.Analysis;
 using static Lucene.Tests.Analysis.BaseTokenStreamTestCase;
 
 namespace Lucene.Tests.Analysis.Standard;
+
 public sealed class WordBreakTestUnicode_12_1_0
 {
     public static void Test(Analyzer analyzer)

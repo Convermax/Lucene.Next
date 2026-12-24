@@ -6,6 +6,7 @@ using static Lucene.Search.CombinedFieldQuery;
 using static Lucene.Search.Similarities.Similarity;
 
 namespace Lucene.Search;
+
 internal sealed class MultiNormsLeafSimScorer
 {
     /// <summary>

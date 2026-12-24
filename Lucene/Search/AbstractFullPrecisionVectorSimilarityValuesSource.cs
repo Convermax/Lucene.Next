@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Search;
+
 /// <summary>
 /// Base class for {@link DoubleValuesSource} implementations that compute vector similarity between
 /// a query vector and the raw full precision vectors of a KNN vector field. Subclasses supply the

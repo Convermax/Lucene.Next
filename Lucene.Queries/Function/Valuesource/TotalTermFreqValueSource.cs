@@ -5,6 +5,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Queries.Function.Valuesource;
+
 public class TotalTermFreqValueSource : ValueSource
 {
     protected readonly string field;
@@ -31,7 +32,7 @@ public class TotalTermFreqValueSource : ValueSource
 
     public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
-        return (FunctionValues)(context[this ]);
+        return (FunctionValues)(context[this]);
     }
 
     public override void CreateWeight(IDictionary<object, object> context, IndexSearcher searcher)

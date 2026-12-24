@@ -13,7 +13,9 @@ using static Lucene.Index.VectorEncoding;
 using static Lucene.Search.DocIdSetIterator;
 
 using static System.MatcherAssert.Matchers;
+
 namespace Lucene.Search;
+
 public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
 {
     // handle quantization noise
@@ -281,7 +283,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
             Scorer scorer = weight.Scorer(reader.Leaves()[0]);
             // prior to advancing, score is 0
             AssertEquals(-1, scorer.DocID());
-            ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException),() => scorer.Score());
+            ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), () => scorer.Score());
             // This is 1 / ((l2distance((2,3), (2, 2)) = 1) + 1) = 0.5
             AssertEquals(1 / 2F, scorer.GetMaxScore(2), 0);
             AssertEquals(1 / 2F, scorer.GetMaxScore(int.MaxValue), 0);

@@ -6,6 +6,7 @@ using Lucene.Search;
 using Nito.Collections;
 
 namespace Lucene.Util.Automaton;
+
 public sealed class Operations
 {
     /// <summary>
@@ -19,7 +20,7 @@ public sealed class Operations
 
     /// <summary>
     /// Returns an automaton that accepts the concatenation of the languages of the given automata.
-    /// 
+    ///
     /// <p>Complexity: linear in total number of states.
     /// </summary>
     /// <param name = "list">List of automata to be joined</param>
@@ -113,7 +114,7 @@ public sealed class Operations
     /// <summary>
     /// Returns an automaton that accepts the union of the empty string and the language of the given
     /// automaton. This may create a dead state.
-    /// 
+    ///
     /// <p>Complexity: linear in number of states.
     /// </summary>
     public static Lucene.Util.Automaton.Automaton Optional(Lucene.Util.Automaton.Automaton a)
@@ -127,21 +128,20 @@ public sealed class Operations
         bool hasTransitionsToInitialState = false;
         Transition t = new Transition();
 
-            for (int state = 0; state < a.GetNumStates(); ++state)
+        for (int state = 0; state < a.GetNumStates(); ++state)
+        {
+            int count = a.InitTransition(state, t);
+            for (int i = 0; i < count; ++i)
             {
-                int count = a.InitTransition(state, t);
-                for (int i = 0; i < count; ++i)
+                a.GetNextTransition(t);
+                if (t.dest == 0)
                 {
-                    a.GetNextTransition(t);
-                    if (t.dest == 0)
-                    {
-                        hasTransitionsToInitialState = true;
-                        goto outer;
-                    }
+                    hasTransitionsToInitialState = true;
+                    goto outer;
                 }
             }
-        outer:
-
+        }
+    outer:
 
         if (hasTransitionsToInitialState == false)
         {
@@ -174,7 +174,7 @@ public sealed class Operations
     /// <summary>
     /// Returns an automaton that accepts the Kleene star (zero or more concatenated repetitions) of
     /// the language of the given automaton. Never modifies the input automaton language.
-    /// 
+    ///
     /// <p>Complexity: linear in number of states.
     /// </summary>
     public static Lucene.Util.Automaton.Automaton Repeat(Lucene.Util.Automaton.Automaton a)
@@ -258,7 +258,7 @@ public sealed class Operations
     /// <summary>
     /// Returns an automaton that accepts <code>min</code> or more concatenated repetitions of the
     /// language of the given automaton.
-    /// 
+    ///
     /// <p>Complexity: linear in number of states and in <code>min</code>.
     /// </summary>
     public static Lucene.Util.Automaton.Automaton Repeat(Lucene.Util.Automaton.Automaton a, int count)
@@ -281,7 +281,7 @@ public sealed class Operations
     /// <summary>
     /// Returns an automaton that accepts between <code>min</code> and <code>max</code> (including
     /// both) concatenated repetitions of the language of the given automaton.
-    /// 
+    ///
     /// <p>Complexity: linear in number of states and in <code>min</code> and <code>max</code>.
     /// </summary>
     public static Lucene.Util.Automaton.Automaton Repeat(Lucene.Util.Automaton.Automaton a, int min, int max)
@@ -348,7 +348,7 @@ public sealed class Operations
     /// <summary>
     /// Returns a (deterministic) automaton that accepts the complement of the language of the given
     /// automaton.
-    /// 
+    ///
     /// <p>Complexity: linear in number of states if already deterministic and exponential otherwise.
     /// </summary>
     /// <param name = "determinizeWorkLimit">maximum effort to spend determinizing the automaton. Set higher to
@@ -375,7 +375,7 @@ public sealed class Operations
     /// Returns a (deterministic) automaton that accepts the intersection of the language of <code>a1
     /// </code> and the complement of the language of <code>a2</code>. As a side-effect, the automata
     /// may be determinized, if not already deterministic.
-    /// 
+    ///
     /// <p>Complexity: quadratic in number of states if a2 already deterministic and exponential in
     /// number of a2's states otherwise.
     /// </summary>
@@ -407,7 +407,7 @@ public sealed class Operations
     /// <summary>
     /// Returns an automaton that accepts the intersection of the languages of the given automata.
     /// Never modifies the input automata languages.
-    /// 
+    ///
     /// <p>Complexity: quadratic in number of states.
     /// </summary>
     public static Lucene.Util.Automaton.Automaton Intersection(Lucene.Util.Automaton.Automaton a1, Lucene.Util.Automaton.Automaton a2)
@@ -511,7 +511,7 @@ public sealed class Operations
 
     /// <summary>
     /// Returns an automaton that accepts the union of the languages of the given automata.
-    /// 
+    ///
     /// <p>Complexity: linear in number of states.
     /// </summary>
     /// <param name = "list">List of automata to be unioned.</param>
@@ -706,7 +706,7 @@ public sealed class Operations
 
     /// <summary>
     /// Determinizes the given automaton.
-    /// 
+    ///
     /// <p>Worst case complexity: exponential in number of states.
     /// </summary>
     /// <param name = "workLimit">Maximum amount of "work" that the powerset construction will spend before
@@ -908,9 +908,9 @@ public sealed class Operations
 
     /// <summary>
     /// Returns true if the given automaton accepts all strings.
-    /// 
+    ///
     /// <p>The automaton must be deterministic, or this method may return false.
-    /// 
+    ///
     /// <p>Complexity: linear in number of states and transitions.
     /// </summary>
     public static bool IsTotal(Lucene.Util.Automaton.Automaton a)
@@ -921,9 +921,9 @@ public sealed class Operations
     /// <summary>
     /// Returns true if the given automaton accepts all strings for the specified min/max range of the
     /// alphabet.
-    /// 
+    ///
     /// <p>The automaton must be deterministic, or this method may return false.
-    /// 
+    ///
     /// <p>Complexity: linear in number of states and transitions.
     /// </summary>
     public static bool IsTotal(Lucene.Util.Automaton.Automaton a, int minAlphabet, int maxAlphabet)
@@ -964,9 +964,9 @@ public sealed class Operations
 
     /// <summary>
     /// Returns true if the given string is accepted by the automaton. The input must be deterministic.
-    /// 
+    ///
     /// <p>Complexity: linear in the length of the string.
-    /// 
+    ///
     /// <p><b>Note:</b> for full performance, use the {@link RunAutomaton} class.
     /// </summary>
     public static bool Run(Lucene.Util.Automaton.Automaton a, string s)
@@ -991,9 +991,9 @@ public sealed class Operations
     /// <summary>
     /// Returns true if the given string (expressed as unicode codepoints) is accepted by the
     /// automaton. The input must be deterministic.
-    /// 
+    ///
     /// <p>Complexity: linear in the length of the string.
-    /// 
+    ///
     /// <p><b>Note:</b> for full performance, use the {@link RunAutomaton} class.
     /// </summary>
     public static bool Run(Lucene.Util.Automaton.Automaton a, IntsRef s)
@@ -1279,48 +1279,48 @@ public sealed class Operations
         FixedBitSet next = new FixedBitSet(a.GetNumStates());
         // start with initial state
         current.Set(0);
-            while (true)
+        while (true)
+        {
+            int label = -1;
+            // do a pass, stepping all current paths forward once
+            for (int state = current.NextSetBit(0); state != DocIdSetIterator.NO_MORE_DOCS; state = state + 1 >= current.Length() ? DocIdSetIterator.NO_MORE_DOCS : current.NextSetBit(state + 1))
             {
-                int label = -1;
-                // do a pass, stepping all current paths forward once
-                for (int state = current.NextSetBit(0); state != DocIdSetIterator.NO_MORE_DOCS; state = state + 1 >= current.Length() ? DocIdSetIterator.NO_MORE_DOCS : current.NextSetBit(state + 1))
+                visited.Set(state);
+                // if it is an accept state, we are done
+                if (a.IsAccept(state))
                 {
-                    visited.Set(state);
-                    // if it is an accept state, we are done
-                    if (a.IsAccept(state))
+                    goto algorithm;
+                }
+
+                for (int transition = 0; transition < a.GetNumTransitions(state); transition++)
+                {
+                    a.GetTransition(state, transition, scratch);
+                    if (label == -1)
+                    {
+                        label = scratch.min;
+                    }
+
+                    // either a range of labels, or label that doesn't match all the other paths this round
+                    if (scratch.min != scratch.max || scratch.min != label)
                     {
                         goto algorithm;
                     }
 
-                    for (int transition = 0; transition < a.GetNumTransitions(state); transition++)
-                    {
-                        a.GetTransition(state, transition, scratch);
-                        if (label == -1)
-                        {
-                            label = scratch.min;
-                        }
-
-                        // either a range of labels, or label that doesn't match all the other paths this round
-                        if (scratch.min != scratch.max || scratch.min != label)
-                        {
-                            goto algorithm;
-                        }
-
-                        // mark target state for next iteration
-                        next.Set(scratch.dest);
-                    }
+                    // mark target state for next iteration
+                    next.Set(scratch.dest);
                 }
-
-                if (Asserts.Enabled && !(label != -1))
-                    throw new InvalidOperationException("we should not get here since we checked no dead-end states up front!?");
-                // add the label to the prefix
-                builder.AppendCodePoint(label);
-                // swap "current" with "next", clear "next"
-                FixedBitSet tmp = current;
-                current = next;
-                next = tmp;
-                next.Clear();
             }
+
+            if (Asserts.Enabled && !(label != -1))
+                throw new InvalidOperationException("we should not get here since we checked no dead-end states up front!?");
+            // add the label to the prefix
+            builder.AppendCodePoint(label);
+            // swap "current" with "next", clear "next"
+            FixedBitSet tmp = current;
+            current = next;
+            next = tmp;
+            next.Clear();
+        }
     algorithm:
 
         return builder.ToString();
@@ -1517,7 +1517,7 @@ public sealed class Operations
     /// if a cycle is detected. The CPU cost is O(numTransitions), and the implementation is
     /// non-recursive, so it will not exhaust the java stack for automaton matching long strings. If
     /// there are dead states in the automaton, they will be removed from the returned array.
-    /// 
+    ///
     /// <p>Note: This method uses a deque to iterative the states, which could potentially consume a
     /// lot of heap space for some automatons. Specifically, automatons with a deep level of states
     /// (i.e., a large number of transitions from the initial state to the final state) may

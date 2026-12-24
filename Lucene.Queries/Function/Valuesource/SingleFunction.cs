@@ -1,6 +1,7 @@
 using Lucene.Search;
 
 namespace Lucene.Queries.Function.Valuesource;
+
 public abstract class SingleFunction : ValueSource
 {
     protected readonly ValueSource source;

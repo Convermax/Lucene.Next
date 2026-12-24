@@ -1,10 +1,11 @@
 namespace Lucene.Analysis.Tokenattributes;
+
 public interface OffsetAttribute : Lucene.Util.Attribute
 {
     /// <summary>
     /// Returns this Token's starting offset, the position of the first character corresponding to this
     /// token in the source text.
-    /// 
+    ///
     /// <p>Note that the difference between {@link #endOffset()} and <code>startOffset()</code> may not
     /// be equal to termText.length(), as the term text may have been altered by a stemmer or some
     /// other filter.

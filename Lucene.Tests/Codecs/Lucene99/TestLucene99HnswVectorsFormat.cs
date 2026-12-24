@@ -8,6 +8,7 @@ using static System.MatcherAssert.Matchers;
 using static Lucene.Index.VectorSimilarityFunction;
 
 namespace Lucene.Codecs.Lucene99;
+
 public class TestLucene99HnswVectorsFormat : BaseKnnVectorsFormatTestCase
 {
     protected override Codec GetCodec()

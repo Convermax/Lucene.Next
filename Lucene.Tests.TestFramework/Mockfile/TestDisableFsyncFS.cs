@@ -2,6 +2,7 @@ using J2N;
 using StandardOpenOption = J2N.OpenOption;
 
 namespace Lucene.Tests.Mockfile;
+
 public class TestDisableFsyncFS : MockFileSystemTestCase
 {
     protected override System.IO.FileSystemInfo Wrap(System.IO.FileSystemInfo path)

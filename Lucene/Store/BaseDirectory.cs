@@ -1,4 +1,5 @@
 namespace Lucene.Store;
+
 public abstract class BaseDirectory : Lucene.Store.Directory
 {
     internal volatile bool isOpen = true;

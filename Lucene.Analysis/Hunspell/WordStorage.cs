@@ -7,6 +7,7 @@ using Lucene.Util;
 using Lucene.Util.Fst;
 
 namespace Lucene.Analysis.Hunspell;
+
 internal abstract class WordStorage
 {
     private static readonly int OFFSET_BITS = 25;
@@ -18,7 +19,7 @@ internal abstract class WordStorage
     private readonly bool hasCustomMorphData;
     /// <summary>
     /// A map from word's hash (modulo array's length) into an int containing:
-    /// 
+    ///
     /// <ul>
     ///   <li>lower {@link #OFFSET_BITS}: the offset in {@link #wordData} of the last entry with this
     ///       hash
@@ -31,7 +32,7 @@ internal abstract class WordStorage
     private readonly int[] hashTable;
     /// <summary>
     /// An array of word entries:
-    /// 
+    ///
     /// <ul>
     ///   <li>VINT: the word's last character
     ///   <li>VINT: a delta pointer to the entry for the same word without the last character.
@@ -310,7 +311,7 @@ internal abstract class WordStorage
                     }
 
                     int pos = FlushGroup();
-                    commonPrefixLength = GeneratingSuggester.CommonPrefix(CharBuffer.Wrap(currentEntry),CharBuffer.Wrap(entry));
+                    commonPrefixLength = GeneratingSuggester.CommonPrefix(CharBuffer.Wrap(currentEntry), CharBuffer.Wrap(entry));
                     ByteArrayDataInput @in = new ByteArrayDataInput(wordData);
                     @in.SetPosition(pos);
                     for (int i = currentEntry.Length - 1; i >= commonPrefixLength; i--)
@@ -487,7 +488,6 @@ internal abstract class WordStorage
 
             public char this[int index] => CharAt(index);
 
-            
             private readonly MyFlyweightEntry pclass;
             public AnonymousCharSequence(MyFlyweightEntry pclass)
             {

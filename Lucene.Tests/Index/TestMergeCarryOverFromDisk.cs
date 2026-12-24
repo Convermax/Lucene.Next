@@ -8,6 +8,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 /// <summary>
 /// Deterministically exercises the doc-values-update merge carry-over path: an update that resolves
 /// onto a segment <em>while it is being merged</em> must appear on the merged segment. That

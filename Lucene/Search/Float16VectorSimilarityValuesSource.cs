@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Index;
 
 namespace Lucene.Search;
+
 /// <summary>
 /// A {@link DoubleValuesSource} which computes the vector similarity scores between the query vector
 /// and the {@link org.apache.lucene.document.KnnFloat16VectorField} for documents.

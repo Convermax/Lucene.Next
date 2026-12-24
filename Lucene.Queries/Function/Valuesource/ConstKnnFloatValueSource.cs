@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Queries.Function.Valuesource;
+
 public class ConstKnnFloatValueSource : ValueSource
 {
     private readonly float[] vector;

@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Internal.Hppc;
+
 public class TestIntArrayList : LuceneTestCase
 {
     private readonly int key0 = Cast(0);

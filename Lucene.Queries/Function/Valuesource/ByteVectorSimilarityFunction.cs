@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Index;
 
 namespace Lucene.Queries.Function.Valuesource;
+
 public class ByteVectorSimilarityFunction : VectorSimilarityFunction
 {
     public ByteVectorSimilarityFunction(Lucene.Index.VectorSimilarityFunction similarityFunction, ValueSource vector1, ValueSource vector2) : base(similarityFunction, vector1, vector2)

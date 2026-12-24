@@ -6,6 +6,7 @@ using Lucene.Util.Packed;
 using static Lucene.Index.PointValues;
 
 namespace Lucene.Util.Bkd;
+
 public class BKDWriter : IDisposable
 {
     public static readonly string CODEC_NAME = "BKD";
@@ -821,7 +822,7 @@ public class BKDWriter : IDisposable
             // If no exception, we should have cleaned everything up:
             if (Asserts.Enabled && !(tempDir.GetCreatedFiles().IsEmpty()))
                 throw new InvalidOperationException("tempDir.GetCreatedFiles().IsEmpty()"); // System.out.println("write time: " + ((System.nanoTime() - t1) / (double)
-        //   TimeUnit.SECONDS.toNanos(1)) + " ms");
+                                                                                            //   TimeUnit.SECONDS.toNanos(1)) + " ms");
         }
         catch (Exception t)
         {

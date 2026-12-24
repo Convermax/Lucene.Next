@@ -4,6 +4,7 @@ using Lucene.Analysis.Tokenattributes;
 using Lucene.Analysis.Util;
 
 namespace Lucene.Analysis.Core;
+
 public sealed class DecimalDigitFilter : TokenFilter
 {
     private readonly CharTermAttribute termAtt;

@@ -10,6 +10,7 @@ using static System.MatcherAssert.Matchers;
 using static Lucene.Util.Quantization.QuantizedByteVectorValues;
 
 namespace Lucene.Codecs.Lucene99;
+
 /// <summary>
 /// Who says how vector files are read: the format that walks them, rather than the one that holds
 /// them. Directories decide what to make of it.

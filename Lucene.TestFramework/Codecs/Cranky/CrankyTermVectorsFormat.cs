@@ -4,6 +4,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Tests.Codecs.Cranky;
+
 internal class CrankyTermVectorsFormat : TermVectorsFormat
 {
     internal readonly TermVectorsFormat @delegate;

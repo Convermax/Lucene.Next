@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Tests.Util;
+
 /// <summary>
 /// A random distribution of {@code long} values with definite bounds: every value returned by {@link
 /// #nextValue()} is within {@link #bounds()}.
@@ -73,67 +74,67 @@ public sealed class RandomLongValues
             case Distribution.SMALL_RANGE:
                 return Uniform(random, -100, 10000);
             case Distribution.CONSTANT:
-            {
-                long constant = RandomAnchor(random);
-                return Uniform(random, constant, constant);
-            }
-            case Distribution.FEW_DISTINCT:
-            {
-                long[] distinct = new long[TestUtil.NextInt(random, 2, 200)];
-                for (int i = 0; i < distinct.Length; i++)
                 {
-                    distinct[i] = random.NextBoolean() ? random.NextLong() : RandomAnchor(random);
+                    long constant = RandomAnchor(random);
+                    return Uniform(random, constant, constant);
                 }
+            case Distribution.FEW_DISTINCT:
+                {
+                    long[] distinct = new long[TestUtil.NextInt(random, 2, 200)];
+                    for (int i = 0; i < distinct.Length; i++)
+                    {
+                        distinct[i] = random.NextBoolean() ? random.NextLong() : RandomAnchor(random);
+                    }
 
-                return OneOf(random, distinct);
-            }
+                    return OneOf(random, distinct);
+                }
             case Distribution.NEAR_MIN:
-            {
-                long width = TestUtil.NextLong(random, 0, 1 << random.NextInt(1, 20));
-                return Uniform(random, long.MinValue, long.MinValue + width);
-            }
+                {
+                    long width = TestUtil.NextLong(random, 0, 1 << random.NextInt(1, 20));
+                    return Uniform(random, long.MinValue, long.MinValue + width);
+                }
             case Distribution.NEAR_MAX:
-            {
-                long width = TestUtil.NextLong(random, 0, 1 << random.NextInt(1, 20));
-                return Uniform(random, long.MaxValue - width, long.MaxValue);
-            }
+                {
+                    long width = TestUtil.NextLong(random, 0, 1 << random.NextInt(1, 20));
+                    return Uniform(random, long.MaxValue - width, long.MaxValue);
+                }
             case Distribution.EXTREMES:
                 return OneOf(random, long.MinValue, long.MaxValue, long.MinValue + random.NextInt(1, 3), long.MaxValue - random.NextInt(1, 3));
             case Distribution.GCD:
-            {
-                long gcd = (random.NextInt(4)) switch
                 {
-                    0 => random.NextInt(2, 100),
-                    1 => TestUtil.NextLong(random, 2, 1L << 20),
-                    2 => TestUtil.NextLong(random, 2, long.MaxValue),
-                    _ => 1L << random.NextInt(1, 62)
-                };
-                long @base = RandomAnchor(random);
-                // unsigned arithmetic: MAX_VALUE - base may exceed MAX_VALUE
-                long maxMultiplier = unchecked((long)((ulong)(long.MaxValue - @base) / (ulong)gcd));
-                long multiplierLimit = 1L << random.NextInt(4, 21);
-                long multiplierBound = ((ulong)maxMultiplier).CompareTo((ulong)multiplierLimit) < 0 ? maxMultiplier : multiplierLimit;
-                // multiplierBound * gcd <= MAX_VALUE - base, so neither expression below overflows
-                return new RandomLongValues(random, @base, @base + multiplierBound * gcd, () => @base + TestUtil.NextLong(random, 0, multiplierBound) * gcd);
-            }
+                    long gcd = (random.NextInt(4)) switch
+                    {
+                        0 => random.NextInt(2, 100),
+                        1 => TestUtil.NextLong(random, 2, 1L << 20),
+                        2 => TestUtil.NextLong(random, 2, long.MaxValue),
+                        _ => 1L << random.NextInt(1, 62)
+                    };
+                    long @base = RandomAnchor(random);
+                    // unsigned arithmetic: MAX_VALUE - base may exceed MAX_VALUE
+                    long maxMultiplier = unchecked((long)((ulong)(long.MaxValue - @base) / (ulong)gcd));
+                    long multiplierLimit = 1L << random.NextInt(4, 21);
+                    long multiplierBound = ((ulong)maxMultiplier).CompareTo((ulong)multiplierLimit) < 0 ? maxMultiplier : multiplierLimit;
+                    // multiplierBound * gcd <= MAX_VALUE - base, so neither expression below overflows
+                    return new RandomLongValues(random, @base, @base + multiplierBound * gcd, () => @base + TestUtil.NextLong(random, 0, multiplierBound) * gcd);
+                }
             case Distribution.FULL_RANGE:
                 return Uniform(random, long.MinValue, long.MaxValue);
             case Distribution.POWERS_OF_TWO:
-            {
-                long[] pool = new long[63 * 5 * 2];
-                int n = 0;
-                for (int power = 0; power < 63; power++)
                 {
-                    for (int offset = -2; offset <= 2; offset++)
+                    long[] pool = new long[63 * 5 * 2];
+                    int n = 0;
+                    for (int power = 0; power < 63; power++)
                     {
-                        long value = (1L << power) + offset;
-                        pool[n++] = value;
-                        pool[n++] = -value;
+                        for (int offset = -2; offset <= 2; offset++)
+                        {
+                            long value = (1L << power) + offset;
+                            pool[n++] = value;
+                            pool[n++] = -value;
+                        }
                     }
-                }
 
-                return OneOf(random, pool);
-            }
+                    return OneOf(random, pool);
+                }
             default:
                 throw new ArgumentException("Unknown distribution: " + distribution);
         }

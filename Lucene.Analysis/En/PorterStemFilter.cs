@@ -1,6 +1,7 @@
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.En;
+
 public sealed class PorterStemFilter : TokenFilter
 {
     private readonly PorterStemmer stemmer = new PorterStemmer();

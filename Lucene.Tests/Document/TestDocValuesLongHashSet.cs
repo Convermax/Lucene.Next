@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Document;
+
 public class TestDocValuesLongHashSet : LuceneTestCase
 {
     private void AssertEquals(HashSet<long> set1, DocValuesLongHashSet longHashSet)
@@ -33,7 +34,7 @@ public class TestDocValuesLongHashSet : LuceneTestCase
     {
         HashSet<long> set2 = longHashSet.Stream().Boxed().Collect(Collectors.ToSet<long>());
         LuceneTestCase.AssertNotEquals(set1, set2);
-        DocValuesLongHashSet set3 = new DocValuesLongHashSet(set1.Stream().MapToLong(v=>v).Sorted().ToArray());
+        DocValuesLongHashSet set3 = new DocValuesLongHashSet(set1.Stream().MapToLong(v => v).Sorted().ToArray());
         LuceneTestCase.AssertNotEquals(set2, set3.Stream().Boxed().Collect(Collectors.ToSet<long>()));
         AssertFalse(set1.Stream().AllMatch(longHashSet.Contains));
     }

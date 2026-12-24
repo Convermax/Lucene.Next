@@ -5,6 +5,7 @@ using Lucene.Util;
 using static Lucene.Store.RateLimiter;
 
 namespace Lucene.Store;
+
 public sealed class TestRateLimiter : LuceneTestCase
 {
     // LUCENE-6075

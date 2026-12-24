@@ -1,4 +1,5 @@
 namespace Lucene.Search.Similarities;
+
 public class TestAxiomaticF2LOG : AxiomaticTestCase
 {
     protected override Similarity GetAxiomaticModel(float s, int queryLen, float k)

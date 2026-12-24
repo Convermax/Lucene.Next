@@ -3,6 +3,7 @@ using J2N.Threading.Atomic;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public sealed class DocumentsWriterFlushControl : Accountable, IDisposable
 {
     /// <summary>
@@ -389,7 +390,7 @@ public sealed class DocumentsWriterFlushControl : Accountable, IDisposable
                 if (Asserts.Enabled && !(AssertMemory()))
                     throw new InvalidOperationException("AssertMemory()");
             } // don't assert on numDocs since we could hit an abort excp. while selecting that dwpt for
-        // flushing
+              // flushing
         }
     }
 
@@ -635,7 +636,7 @@ public sealed class DocumentsWriterFlushControl : Accountable, IDisposable
                 finally
                 {
                     perThread.Unlock(); // There is a flush-all in process and this DWPT is
-                // now stale - try another one
+                                        // now stale - try another one
                 }
             }
         }
@@ -724,7 +725,7 @@ public sealed class DocumentsWriterFlushControl : Accountable, IDisposable
             flushQueue.AddAll(fullFlushBuffer);
             UpdateStallState();
             fullFlushMarkDone = true; // at this point we must have collected all DWPTs that belong to the old delete
-        // queue
+                                      // queue
         }
 
         if (Asserts.Enabled && !(AssertActiveDeleteQueue(documentsWriter.deleteQueue)))

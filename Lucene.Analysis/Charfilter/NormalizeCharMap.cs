@@ -4,6 +4,7 @@ using Lucene.Util;
 using Lucene.Util.Fst;
 
 namespace Lucene.Analysis.Charfilter;
+
 public class NormalizeCharMap
 {
     internal readonly FST<CharsRef> map;
@@ -47,7 +48,7 @@ public class NormalizeCharMap
 
     /// <summary>
     /// Builds an NormalizeCharMap.
-    /// 
+    ///
     /// <p>Call add() until you have added all the mappings, then call build() to get a
     /// NormalizeCharMap
     /// </summary>

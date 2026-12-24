@@ -8,6 +8,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Tests.Store;
+
 public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
 {
     protected override Lucene.Store.Directory GetDirectory(System.IO.FileSystemInfo path)

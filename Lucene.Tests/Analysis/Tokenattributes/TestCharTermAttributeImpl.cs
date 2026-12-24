@@ -6,6 +6,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Tokenattributes;
+
 public class TestCharTermAttributeImpl : LuceneTestCase
 {
     public virtual void TestResize()
@@ -264,6 +265,7 @@ public class TestCharTermAttributeImpl : LuceneTestCase
         {
             throw new NotImplementedException();
         }
+
         public char this[int index] => CharAt(index);
 
         public bool HasValue => throw new NotImplementedException();

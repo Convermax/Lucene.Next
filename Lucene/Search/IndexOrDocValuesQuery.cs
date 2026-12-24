@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Search;
+
 public sealed class IndexOrDocValuesQuery : Query
 {
     private readonly Query indexQuery, dvQuery;

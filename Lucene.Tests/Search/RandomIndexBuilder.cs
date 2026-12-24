@@ -6,6 +6,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 /// <summary>
 /// Builds a random Lucene index whose doc counts bracket the thresholds that gate bulk-scorer
 /// specializations: the 4096-doc windows of the doc-values skip index, {@code

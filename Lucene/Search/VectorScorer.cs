@@ -4,6 +4,7 @@ using Lucene.Util;
 using Lucene.Util.Hnsw;
 
 namespace Lucene.Search;
+
 public interface VectorScorer
 {
     internal static int DEFAULT_BULK_BATCH_SIZE = 64;
@@ -121,7 +122,8 @@ public interface VectorScorer
             {
                 if (Asserts.Enabled && !(upTo > 0))
                     throw new InvalidOperationException("upTo > 0");
-                if (matches.DocID() == -1) {
+                if (matches.DocID() == -1)
+                {
                     matches.NextDoc();
                 }
                 buffer.GrowNoCopy(DEFAULT_BULK_BATCH_SIZE);
@@ -146,7 +148,7 @@ public interface VectorScorer
             }
         }
 
-        public static BulkClass Create(Func<int , Bits , DocAndFloatFeatureBuffer, float> deleg)
+        public static BulkClass Create(Func<int, Bits, DocAndFloatFeatureBuffer, float> deleg)
         {
             return new AnonymousBulkClass(deleg);
         }

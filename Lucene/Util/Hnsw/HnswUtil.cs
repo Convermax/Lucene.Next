@@ -7,6 +7,7 @@ using Nito.Collections;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Util.Hnsw;
+
 public class HnswUtil
 {
     // utility class; only has static methods
@@ -56,7 +57,7 @@ public class HnswUtil
     /// </summary>
     internal static IList<int> ComponentSizes(HnswGraph hnsw, int level)
     {
-        return Components(hnsw, level, null, 0).Stream().Map(v=>v.size).ToList();
+        return Components(hnsw, level, null, 0).Stream().Map(v => v.size).ToList();
     }
 
     // Finds orphaned components on the graph level.

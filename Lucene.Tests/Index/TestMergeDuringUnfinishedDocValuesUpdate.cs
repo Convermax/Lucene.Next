@@ -6,6 +6,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 /// <summary>
 /// Updates a doc-values field that none of the segments being merged contains yet, with the update
 /// still in flight when the merge runs, and checks the merged index keeps the update.

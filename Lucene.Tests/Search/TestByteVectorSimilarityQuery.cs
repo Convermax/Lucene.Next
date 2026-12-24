@@ -5,6 +5,7 @@ using Lucene.Search.Knn;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public class TestByteVectorSimilarityQuery : BaseVectorSimilarityQueryTestCase<byte[], KnnByteVectorField, ByteVectorSimilarityQuery>
 {
     public override void SetUp()

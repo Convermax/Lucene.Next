@@ -1,6 +1,7 @@
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.Pt;
+
 public sealed class PortugueseMinimalStemFilter : TokenFilter
 {
     private readonly PortugueseMinimalStemmer stemmer = new PortugueseMinimalStemmer();

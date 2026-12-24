@@ -21,6 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Internal.Vectorization;
+
 internal sealed class PanamaDocValuesRangeSupport : DocValuesRangeSupport
 {
     internal static readonly PanamaDocValuesRangeSupport INSTANCE = new PanamaDocValuesRangeSupport();

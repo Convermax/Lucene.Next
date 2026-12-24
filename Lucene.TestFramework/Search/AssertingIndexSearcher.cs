@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Search;
 
 namespace Lucene.Tests.Search;
+
 public class AssertingIndexSearcher : IndexSearcher
 {
     internal readonly Random random;

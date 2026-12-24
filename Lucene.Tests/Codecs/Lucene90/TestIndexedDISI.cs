@@ -5,6 +5,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Lucene90;
+
 public class TestIndexedDISI : LuceneTestCase
 {
     public virtual void TestEmpty()
@@ -165,43 +166,43 @@ public class TestIndexedDISI : LuceneTestCase
             switch (Random().NextInt(4))
             {
                 case 0:
-                {
-                    // EMPTY
-                    break;
-                }
+                    {
+                        // EMPTY
+                        break;
+                    }
 
                 case 1:
-                {
-                    // ALL
-                    for (int docID = block * B; docID < (block + 1) * B; docID++)
                     {
-                        set.Set(docID);
-                    }
+                        // ALL
+                        for (int docID = block * B; docID < (block + 1) * B; docID++)
+                        {
+                            set.Set(docID);
+                        }
 
-                    break;
-                }
+                        break;
+                    }
 
                 case 2:
-                {
-                    // SPARSE ( < 4096 )
-                    for (int docID = block * B; docID < (block + 1) * B; docID += 101)
                     {
-                        set.Set(docID);
-                    }
+                        // SPARSE ( < 4096 )
+                        for (int docID = block * B; docID < (block + 1) * B; docID += 101)
+                        {
+                            set.Set(docID);
+                        }
 
-                    break;
-                }
+                        break;
+                    }
 
                 case 3:
-                {
-                    // DENSE ( >= 4096 )
-                    for (int docID = block * B; docID < (block + 1) * B; docID += 3)
                     {
-                        set.Set(docID);
-                    }
+                        // DENSE ( >= 4096 )
+                        for (int docID = block * B; docID < (block + 1) * B; docID += 3)
+                        {
+                            set.Set(docID);
+                        }
 
-                    break;
-                }
+                        break;
+                    }
 
                 default:
                     throw new InvalidOperationException("Modulo logic error: there should only be 4 possibilities");

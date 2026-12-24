@@ -2,6 +2,7 @@ using System.Reflection;
 using Lucene.Tests.Util;
 
 namespace Lucene.Queries.Spans;
+
 public class TestFilterSpans : LuceneTestCase
 {
     public virtual void TestOverrides()

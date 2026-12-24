@@ -3,6 +3,7 @@ using Lucene.Util;
 using static Lucene.Analysis.Standard.StandardTokenizer;
 
 namespace Lucene.Analysis.Core;
+
 public sealed class KeywordTokenizer : Tokenizer
 {
     /// <summary>
@@ -38,6 +39,7 @@ public sealed class KeywordTokenizer : Tokenizer
 
         termAtt.ResizeBuffer(bufferSize);
     }
+
     private void Init()
     {
         termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));

@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Index;
 
 namespace Lucene.Search;
+
 public sealed class BayesianScoreQuery : Query
 {
     private readonly Query query;

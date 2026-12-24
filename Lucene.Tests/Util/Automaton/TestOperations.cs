@@ -4,6 +4,7 @@ using Lucene.Tests.Util.Automaton;
 using static Lucene.Util.Automaton.Operations;
 
 namespace Lucene.Util.Automaton;
+
 public class TestOperations : LuceneTestCase
 {
     /// <summary>
@@ -153,9 +154,9 @@ public class TestOperations : LuceneTestCase
     {
         char[] chars = new char[50000];
         TestUtil.RandomFixedLengthUnicodeString(Random(), chars, 0, chars.Length);
-        string bigString1 = new string (chars);
+        string bigString1 = new string(chars);
         TestUtil.RandomFixedLengthUnicodeString(Random(), chars, 0, chars.Length);
-        string bigString2 = new string (chars);
+        string bigString2 = new string(chars);
         Lucene.Util.Automaton.Automaton a = Operations.Union(ListUtils.Of(Automata.MakeString(bigString1), Automata.MakeString(bigString2)));
         ArgumentException exc = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => AutomatonTestUtil.IsFinite(a)));
         AssertTrue(exc.GetMessage().Contains("input automaton is too large"));
@@ -184,7 +185,7 @@ public class TestOperations : LuceneTestCase
 
     /// <summary>
     /// Returns the set of all accepted strings.
-    /// 
+    ///
     /// <p>This method exist just to ease testing. For production code directly use {@link
     /// FiniteStringsIterator} instead.
     /// </summary>
@@ -196,7 +197,7 @@ public class TestOperations : LuceneTestCase
 
     /// <summary>
     /// Returns the set of accepted strings, up to at most <code>limit</code> strings.
-    /// 
+    ///
     /// <p>This method exist just to ease testing. For production code directly use {@link
     /// LimitedFiniteStringsIterator} instead.
     /// </summary>

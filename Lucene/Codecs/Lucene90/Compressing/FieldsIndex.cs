@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Codecs.Lucene90.Compressing;
+
 internal abstract class FieldsIndex : ICloneable, IDisposable
 {
     /// <summary>
@@ -33,5 +34,4 @@ internal abstract class FieldsIndex : ICloneable, IDisposable
     {
         return Clone();
     }
-
 }

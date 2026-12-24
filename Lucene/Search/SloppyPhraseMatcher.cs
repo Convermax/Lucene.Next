@@ -4,6 +4,7 @@ using Lucene.Internal.Hppc;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public sealed class SloppyPhraseMatcher : PhraseMatcher
 {
     private readonly PhrasePositions[] phrasePositions;
@@ -61,7 +62,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
             phrasePositions[i] = new PhrasePositions(postings[i].postings, postings[i].position, i, postings[i].terms);
         }
 
-        approximation = ConjunctionUtils.IntersectIterators(DummyArrays.Stream(postings).Map(((p) =>(DocIdSetIterator)p.postings)).ToList());
+        approximation = ConjunctionUtils.IntersectIterators(DummyArrays.Stream(postings).Map(((p) => (DocIdSetIterator)p.postings)).ToList());
         // What would be a good upper bound of the sloppy frequency? A sum of the
         // sub frequencies would be correct, but it is usually so much higher than
         // the actual sloppy frequency that it doesn't help skip irrelevant
@@ -402,14 +403,14 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
     /// <summary>
     /// Initialize PhrasePositions in place. A one time initialization for this scorer (on first doc
     /// matching all terms):
-    /// 
+    ///
     /// <ul>
     ///   <li>Check if there are repetitions
     ///   <li>If there are, find groups of repetitions.
     /// </ul>
-    /// 
+    ///
     /// Examples:
-    /// 
+    ///
     /// <ol>
     ///   <li>no repetitions: <b>"ho my"~2</b>
     ///   <li>repetitions: <b>"ho my my"~2</b>
@@ -506,11 +507,11 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
     /// <summary>
     /// At initialization (each doc), each repetition group is sorted by (query) offset. This provides
     /// the start condition: no collisions.
-    /// 
+    ///
     /// <p>Case 1: no multi-term repeats<br>
     /// It is sufficient to advance each pp in the group by one less than its group index. So lesser pp
     /// is not advanced, 2nd one advance once, 3rd one advanced twice, etc.
-    /// 
+    ///
     /// <p>Case 2: multi-term repeats<br>
     /// </summary>
     /// <returns>false if PPs are exhausted.</returns>
@@ -569,15 +570,15 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
 
     /// <summary>
     /// initialize with checking for repeats. Heavy work, but done only for the first candidate doc.
-    /// 
+    ///
     /// <p>If there are repetitions, check if multi-term postings (MTP) are involved.
-    /// 
+    ///
     /// <p>Without MTP, once PPs are placed in the first candidate doc, repeats (and groups) are
     /// visible.<br>
     /// With MTP, a more complex check is needed, up-front, as there may be "hidden collisions".<br>
     /// For example P1 has {A,B}, P1 has {B,C}, and the first doc is: "A C B". At start, P1 would point
     /// to "A", p2 to "C", and it will not be identified that P1 and P2 are repetitions of each other.
-    /// 
+    ///
     /// <p>The more complex initialization has two parts:<br>
     /// (1) identification of repetition groups.<br>
     /// (2) advancing repeat groups at the start of the doc.<br>

@@ -3,6 +3,7 @@ using Lucene.Search;
 using Lucene.Search.Similarities;
 
 namespace Lucene.Queries.Intervals;
+
 internal abstract class IntervalScoreFunction
 {
     internal static IntervalScoreFunction SaturationFunction(float pivot)

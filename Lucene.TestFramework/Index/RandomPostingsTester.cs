@@ -13,6 +13,7 @@ using static Lucene.Tests.Util.Automaton.AutomatonTestUtil;
 using Version = Lucene.Util.Version;
 
 namespace Lucene.Tests.Index;
+
 public class RandomPostingsTester : DummyAssert
 {
     private static readonly IndexPackageAccess INDEX_PACKAGE_ACCESS = TestSecrets.GetIndexPackageAccess();
@@ -1176,7 +1177,7 @@ public class RandomPostingsTester : DummyAssert
 
             ImpactsEnum impactsEnum = termsEnum.Impacts(flags);
             PostingsEnum postings = termsEnum.Postings(null, flags);
-            for (int doc = impactsEnum.NextDoc();; doc = impactsEnum.NextDoc())
+            for (int doc = impactsEnum.NextDoc(); ; doc = impactsEnum.NextDoc())
             {
                 AssertEquals(postings.NextDoc(), doc);
                 if (doc == DocIdSetIterator.NO_MORE_DOCS)

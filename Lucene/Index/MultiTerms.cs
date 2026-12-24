@@ -3,6 +3,7 @@ using Lucene.Util;
 using Lucene.Util.Automaton;
 
 namespace Lucene.Index;
+
 public sealed class MultiTerms : Terms
 {
     private readonly Terms[] subs;

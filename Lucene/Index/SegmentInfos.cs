@@ -6,6 +6,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
 {
     /// <summary>
@@ -779,7 +780,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             long lastGen = -1;
             long gen = -1;
             System.IO.IOException exc = null;
-            for (;;)
+            for (; ; )
             {
                 lastGen = gen;
                 string[] files = directory.ListAll();
@@ -893,7 +894,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// Call this to start a commit. This writes the new segments file, but writes an invalid checksum
     /// at the end, so that it is not visible to readers. Once this is called you must call {@link
     /// #finishCommit} to complete the commit or {@link #rollbackCommit} to abort it.
-    /// 
+    ///
     /// <p>Note: {@link #changed()} should be called prior to this method if changes have been made to
     /// this {@link SegmentInfos} instance
     /// </summary>
@@ -978,7 +979,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
 
     /// <summary>
     /// Writes and syncs to the Directory dir, taking care to remove the segments file on exception
-    /// 
+    ///
     /// <p>Note: {@link #changed()} should be called prior to this method if changes have been made to
     /// this {@link SegmentInfos} instance
     /// </summary>
@@ -1089,7 +1090,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     public void Changed()
     {
         version++; // System.out.println(Thread.currentThread().getName() + ": SIS.change to version=" + version);
-    // new Throwable().printStackTrace(System.out);
+                   // new Throwable().printStackTrace(System.out);
     }
 
     internal void SetVersion(long newVersion)
@@ -1250,7 +1251,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
 
     /// <summary>
     /// Remove the provided {@link SegmentCommitInfo}.
-    /// 
+    ///
     /// <p><b>WARNING</b>: O(N) cost
     /// </summary>
     public bool Remove(SegmentCommitInfo si)
@@ -1260,7 +1261,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
 
     /// <summary>
     /// Remove the {@link SegmentCommitInfo} at the provided index.
-    /// 
+    ///
     /// <p><b>WARNING</b>: O(N) cost
     /// </summary>
     internal void Remove(int index)
@@ -1270,7 +1271,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
 
     /// <summary>
     /// Return true if the provided {@link SegmentCommitInfo} is contained.
-    /// 
+    ///
     /// <p><b>WARNING</b>: O(N) cost
     /// </summary>
     internal bool Contains(SegmentCommitInfo si)
@@ -1280,7 +1281,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
 
     /// <summary>
     /// Returns index of the provided {@link SegmentCommitInfo}.
-    /// 
+    ///
     /// <p><b>WARNING</b>: O(N) cost
     /// </summary>
     internal int IndexOf(SegmentCommitInfo si)

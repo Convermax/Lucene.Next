@@ -4,6 +4,7 @@ using Lucene.Analysis.Standard;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Cz;
+
 public sealed class CzechAnalyzer : StopwordAnalyzerBase
 {
     /// <summary>

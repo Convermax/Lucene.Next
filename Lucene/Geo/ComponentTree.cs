@@ -4,10 +4,11 @@ using static Lucene.Geo.Component2D;
 using static Lucene.Index.PointValues;
 
 namespace Lucene.Geo;
+
 internal sealed class ComponentTree : Component2D
 {
-    private static readonly IComparer<Component2D> X_COMPARATOR = Comparator.ComparingDouble<Component2D>(v=>v.GetMinX()).ThenComparingDouble<Component2D>(v=>v.GetMaxX());
-    private static readonly IComparer<Component2D> Y_COMPARATOR = Comparator.ComparingDouble<Component2D>(v=>v.GetMinY()).ThenComparingDouble<Component2D>(v=>v.GetMaxY());
+    private static readonly IComparer<Component2D> X_COMPARATOR = Comparator.ComparingDouble<Component2D>(v => v.GetMinX()).ThenComparingDouble<Component2D>(v => v.GetMaxX());
+    private static readonly IComparer<Component2D> Y_COMPARATOR = Comparator.ComparingDouble<Component2D>(v => v.GetMinY()).ThenComparingDouble<Component2D>(v => v.GetMaxY());
     private static readonly bool ROOT_SPLITX = false;
     /// <summary>
     /// minimum Y of this geometry's bounding box area

@@ -4,6 +4,7 @@ using Lucene.Util;
 using Lucene.Util.Packed;
 
 namespace Lucene.Index;
+
 public sealed class Sorter
 {
     internal readonly Sort sort;
@@ -173,10 +174,10 @@ public sealed class Sorter
     /// Returns a mapping from the old document ID to its new location in the sorted index.
     /// Implementations can use the auxiliary {@link #sort(int, IndexSorter.DocComparator)} to compute
     /// the old-to-new permutation given a list of documents and their corresponding values.
-    /// 
+    ///
     /// <p>A return value of <code>null</code> is allowed and means that <code>reader</code> is already
     /// sorted.
-    /// 
+    ///
     /// <p><b>NOTE:</b> deleted documents are expected to appear in the mapping as well, they will
     /// however be marked as deleted in the sorted view.
     /// </summary>
@@ -239,7 +240,7 @@ public sealed class Sorter
 
     /// <summary>
     /// Returns the identifier of this {@link Sorter}.
-    /// 
+    ///
     /// <p>This identifier is similar to {@link Object#hashCode()} and should be chosen so that two
     /// instances of this class that sort documents likewise will have the same identifier. On the
     /// contrary, this identifier should be different on different {@link Sort sorts}.

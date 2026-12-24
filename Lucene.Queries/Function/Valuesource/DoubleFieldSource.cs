@@ -3,6 +3,7 @@ using Lucene.Queries.Function.Docvalues;
 using Lucene.Search;
 
 namespace Lucene.Queries.Function.Valuesource;
+
 public class DoubleFieldSource : FieldCacheSource
 {
     public DoubleFieldSource(string field) : base(field)

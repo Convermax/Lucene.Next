@@ -7,6 +7,7 @@ using Nito.Collections;
 using static Lucene.Misc.Search.DiversifiedTopDocsCollector;
 
 namespace Lucene.Misc.Search;
+
 public abstract class DiversifiedTopDocsCollector : TopDocsCollector<ScoreDocKey>
 {
     /// <summary>

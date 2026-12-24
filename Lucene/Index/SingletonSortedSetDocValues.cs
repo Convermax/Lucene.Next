@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 internal sealed class SingletonSortedSetDocValues : SortedSetDocValues
 {
     private readonly SortedDocValues @in;

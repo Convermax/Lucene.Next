@@ -1,6 +1,7 @@
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public class TestKeepWordFilter : BaseTokenStreamTestCase
 {
     public virtual void TestStopAndGo()

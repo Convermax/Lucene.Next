@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using J2N;
 
 namespace Lucene.Index;
+
 public sealed class IndexFileNames
 {
     /// <summary>
@@ -59,13 +60,13 @@ public sealed class IndexFileNames
     /// <summary>
     /// Returns a file name that includes the given segment name, your own custom name and extension.
     /// The format of the filename is: &lt;segmentName&gt;(_&lt;name&gt;)(.&lt;ext&gt;).
-    /// 
+    ///
     /// <p><b>NOTE:</b> .&lt;ext&gt; is added to the result file name only if <code>ext</code> is not
     /// empty.
-    /// 
+    ///
     /// <p><b>NOTE:</b> _&lt;segmentSuffix&gt; is added to the result file name only if it's not the
     /// empty string
-    /// 
+    ///
     /// <p><b>NOTE:</b> all custom files should be named using this method, or otherwise some
     /// structures may fail to handle them properly (such as if they are added to compound files).
     /// </summary>

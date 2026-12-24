@@ -1,6 +1,7 @@
 using System.Text;
 
 namespace Lucene.Analysis.Compound.Hyphenation;
+
 public class Hyphen
 {
     public string preBreak;

@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Wikipedia;
+
 public class WikipediaTokenizerFactory : TokenizerFactory
 {
     /// <summary>

@@ -5,6 +5,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Queryparser.Surround.Query;
+
 public class BooleanQueryTestFacade
 {
     internal string queryText;

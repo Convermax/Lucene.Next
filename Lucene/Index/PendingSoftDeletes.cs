@@ -6,6 +6,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public sealed class PendingSoftDeletes : PendingDeletes
 {
     private readonly string field;
@@ -132,8 +133,8 @@ public sealed class PendingSoftDeletes : PendingDeletes
                 {
                     // doc is live - clear it
                     newDeletes++; // now that we know we deleted it and we fully control the hard deletes we can do correct
-                // accounting
-                // below.
+                                  // accounting
+                                  // below.
                 }
             }
             else

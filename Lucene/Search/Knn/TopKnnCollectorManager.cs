@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Search.Knn;
+
 public class TopKnnCollectorManager : KnnCollectorManager
 {
     // the number of docs to collect

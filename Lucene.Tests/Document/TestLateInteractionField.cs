@@ -3,6 +3,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Document;
+
 public class TestLateInteractionField : LuceneTestCase
 {
     public virtual void TestEncodeDecode()

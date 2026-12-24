@@ -9,6 +9,7 @@ using Lucene.Util;
 using static Lucene.Search.SortField.Type;
 
 namespace Lucene.Search;
+
 [LuceneTestCase.SuppressCodecs("SimpleText")]
 public class TestDoubleValuesSource : LuceneTestCase
 {

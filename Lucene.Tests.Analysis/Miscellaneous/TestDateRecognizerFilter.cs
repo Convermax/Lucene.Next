@@ -22,6 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public class TestDateRecognizerFilter : BaseTokenStreamTestCase
 {
     public virtual void Test()

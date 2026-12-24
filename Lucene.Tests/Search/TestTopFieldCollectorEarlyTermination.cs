@@ -10,6 +10,7 @@ using Lucene.Util;
 using static Lucene.Search.IndexSearcher;
 
 namespace Lucene.Search;
+
 public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
 {
     private int numDocs;

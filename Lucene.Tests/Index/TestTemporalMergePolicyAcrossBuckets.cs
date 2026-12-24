@@ -4,6 +4,7 @@ using Lucene.Store;
 using Lucene.Tests.Util;
 
 namespace Lucene.Index;
+
 public class TestTemporalMergePolicyAcrossBuckets : LuceneTestCase
 {
     public virtual void TestMultipleYearBucketsNeverMerge()

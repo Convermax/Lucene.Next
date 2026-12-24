@@ -21,6 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Standard.Config;
+
 public class FuzzyConfig
 {
     private int prefixLength = FuzzyQuery.defaultPrefixLength;

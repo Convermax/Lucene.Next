@@ -1,19 +1,20 @@
 namespace Lucene.Util.Hnsw;
+
 public class NeighborQueue
 {
     internal enum Order
     {
         // MIN_HEAP {
-        // 
+        //
         //     @Override
         //     long apply(long v) {
         //         return v;
         //     }
         // }
-        // 
+        //
         MIN_HEAP,
         // MAX_HEAP {
-        // 
+        //
         //     @Override
         //     long apply(long v) {
         //         // This cannot be just `-v` since long.MinValue doesn't have a positive counterpart. It
@@ -21,12 +22,12 @@ public class NeighborQueue
         //         return -1 - v;
         //     }
         // }
-        // 
+        //
         MAX_HEAP
-    // --------------------
-    // TODO enum body members
-    // abstract long apply(long v);
-    // --------------------
+        // --------------------
+        // TODO enum body members
+        // abstract long apply(long v);
+        // --------------------
     }
 
     private readonly TernaryLongHeap heap;
@@ -75,14 +76,14 @@ public class NeighborQueue
     /// <summary>
     /// Encodes the node ID and its similarity score as long, preserving the Lucene tie-breaking rule
     /// that when two scores are equal, the smaller node ID must win.
-    /// 
+    ///
     /// <p>The most significant 32 bits represent the float score, encoded as a sortable int.
-    /// 
+    ///
     /// <p>The least significant 32 bits represent the node ID.
-    /// 
+    ///
     /// <p>The bits representing the node ID are complemented to guarantee the win for the smaller node
     /// Id.
-    /// 
+    ///
     /// <p>The AND with 0xFFFFFFFFL (a long with first 32 bits as 1) is necessary to obtain a long that
     /// has:
     /// <li>The most significant 32 bits set to 0
@@ -175,6 +176,7 @@ public class NeighborQueue
         return "Neighbors[" + heap.Size() + "]";
     }
 }
+
 internal static class OrderUtils
 {
     public static long Apply(this NeighborQueue.Order order, long v)

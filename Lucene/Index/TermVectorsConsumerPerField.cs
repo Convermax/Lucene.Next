@@ -4,6 +4,7 @@ using Lucene.Codecs;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 internal sealed class TermVectorsConsumerPerField : TermsHashPerField
 {
     private TermVectorsPostingsArray termVectorsPostingsArray;

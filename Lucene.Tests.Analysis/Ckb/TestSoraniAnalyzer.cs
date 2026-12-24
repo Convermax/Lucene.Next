@@ -1,6 +1,7 @@
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Ckb;
+
 public class TestSoraniAnalyzer : BaseTokenStreamTestCase
 {
     /// <summary>

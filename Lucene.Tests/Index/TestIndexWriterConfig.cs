@@ -11,6 +11,7 @@ using Lucene.Util;
 using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Index;
+
 public class TestIndexWriterConfig : LuceneTestCase
 {
     private sealed class MySimilarity : ClassicSimilarity
@@ -64,7 +65,7 @@ public class TestIndexWriterConfig : LuceneTestCase
         getters.Add("getUseCompoundFile");
         getters.Add("isCheckPendingFlushOnUpdate");
         getters.Add("getSoftDeletesField");
-        foreach (MethodInfo m in typeof(Lucene.Index.IndexWriterConfig).GetMethods(System.Reflection.BindingFlags.Public|System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.Static))
+        foreach (MethodInfo m in typeof(Lucene.Index.IndexWriterConfig).GetMethods(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Static))
         {
             if (m.DeclaringType == typeof(Lucene.Index.IndexWriterConfig) && m.Name.StartsWith("get"))
             {
@@ -78,7 +79,7 @@ public class TestIndexWriterConfig : LuceneTestCase
         // Ensures that every setter returns IndexWriterConfig to allow chaining.
         HashSet<string> liveSetters = new HashSet<string>();
         HashSet<string> allSetters = new HashSet<string>();
-        foreach (MethodInfo m in typeof(Lucene.Index.IndexWriterConfig).GetMethods(BindingFlags.NonPublic|BindingFlags.Public|BindingFlags.Static|BindingFlags.Instance))
+        foreach (MethodInfo m in typeof(Lucene.Index.IndexWriterConfig).GetMethods(BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance))
         {
             if (m.Name.StartsWith("set") && !m.IsStatic)
             {

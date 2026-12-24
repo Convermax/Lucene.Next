@@ -4,6 +4,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Document;
+
 public class KnnByteVectorField : Lucene.Document.Field
 {
     private static FieldType CreateType(byte[] v, VectorSimilarityFunction similarityFunction)

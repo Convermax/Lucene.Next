@@ -5,6 +5,7 @@ using Lucene.Search;
 using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Queries;
+
 public class CommonTermsQuery : Query
 {
     /*
@@ -233,7 +234,7 @@ public class CommonTermsQuery : Query
     /// in order to produce a match on the low frequency terms query part. This method accepts a float
     /// value in the range [0..1) as a fraction of the actual query terms in the low frequent clause or
     /// a number <code>&gt;=1</code> as an absolute number of clauses that need to match.
-    /// 
+    ///
     /// <p>By default no optional clauses are necessary for a match (unless there are no required
     /// clauses). If this method is used, then the specified number of clauses is required.
     /// </summary>
@@ -256,7 +257,7 @@ public class CommonTermsQuery : Query
     /// in order to produce a match on the low frequency terms query part. This method accepts a float
     /// value in the range [0..1) as a fraction of the actual query terms in the low frequent clause or
     /// a number <code>&gt;=1</code> as an absolute number of clauses that need to match.
-    /// 
+    ///
     /// <p>By default no optional clauses are necessary for a match (unless there are no required
     /// clauses). If this method is used, then the specified number of clauses is required.
     /// </summary>
@@ -383,7 +384,7 @@ public class CommonTermsQuery : Query
 
     /// <summary>
     /// Builds a new TermQuery instance.
-    /// 
+    ///
     /// <p>This is intended for subclasses that wish to customize the generated queries.
     /// </summary>
     /// <param name = "term">term</param>

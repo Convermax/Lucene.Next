@@ -1,6 +1,7 @@
 using Lucene.Codecs.Lucene90;
 
 namespace Lucene.Tests.Codecs.Compressing;
+
 public class LZ4WithPresetCompressingCodec : CompressingCodec
 {
     /// <summary>

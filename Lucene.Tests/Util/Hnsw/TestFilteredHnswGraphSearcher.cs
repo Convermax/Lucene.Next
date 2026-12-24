@@ -4,6 +4,7 @@ using Lucene.Search.Knn;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util.Hnsw;
+
 public class TestFilteredHnswGraphSearcher : LuceneTestCase
 {
     public virtual void TestExploresStrictlyCompetitiveBoundaryCandidate()

@@ -22,6 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Standard.Nodes.Intervalfn;
+
 public class NonOverlapping : IntervalFunction
 {
     private readonly IntervalFunction minuend;

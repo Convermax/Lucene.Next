@@ -1,6 +1,7 @@
 using Lucene.Internal.Vectorization;
 
 namespace Lucene.Codecs.Hnsw;
+
 public sealed class FlatVectorScorerUtil
 {
     private static readonly VectorizationProvider IMPL = VectorizationProvider.GetInstance();

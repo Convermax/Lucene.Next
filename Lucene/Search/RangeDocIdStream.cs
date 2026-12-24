@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 internal sealed class RangeDocIdStream : DocIdStream
 {
     private int upTo;

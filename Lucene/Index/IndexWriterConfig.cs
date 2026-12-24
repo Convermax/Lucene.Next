@@ -8,6 +8,7 @@ using Lucene.Search.Similarities;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public sealed class IndexWriterConfig : LiveIndexWriterConfig
 {
     /// <summary>
@@ -120,7 +121,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
 
     /// <summary>
     /// Specifies {@link OpenMode} of the index.
-    /// 
+    ///
     /// <p>Only takes effect when IndexWriter is first created.
     /// </summary>
     public Lucene.Index.IndexWriterConfig SetOpenMode(Lucene.Index.IndexWriterConfig.OpenMode openMode)
@@ -146,7 +147,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// accepts indices that have been written with the same major version as the current index. If the
     /// index already exists, then this value is ignored. Default value is the {@link Version#major
     /// major} of the {@link Version#LATEST latest version}.
-    /// 
+    ///
     /// <p><b>NOTE</b>: Changing the creation version reduces backward compatibility guarantees. The
     /// value must be between {@link Version#MIN_SUPPORTED_MAJOR} and the major of {@link
     /// Version#LATEST}, inclusive. A lower creation version means the index will become unopenable
@@ -178,9 +179,9 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// refresh to the new commit without having the old commit deleted out from under them. This is
     /// necessary on filesystems like NFS that do not support "delete on last close" semantics, which
     /// Lucene's "point in time" search normally relies on.
-    /// 
+    ///
     /// <p><b>NOTE:</b> the deletion policy must not be null.
-    /// 
+    ///
     /// <p>Only takes effect when IndexWriter is first created.
     /// </summary>
     public Lucene.Index.IndexWriterConfig SetIndexDeletionPolicy(IndexDeletionPolicy delPolicy)
@@ -203,7 +204,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// Expert: allows to open a certain commit point. The default is null which opens the latest
     /// commit point. This can also be used to open {@link IndexWriter} from a near-real-time reader,
     /// if you pass the reader's {@link DirectoryReader#getIndexCommit}.
-    /// 
+    ///
     /// <p>Only takes effect when IndexWriter is first created.
     /// </summary>
     public Lucene.Index.IndexWriterConfig SetIndexCommit(IndexCommit commit)
@@ -219,9 +220,9 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
 
     /// <summary>
     /// Expert: set the {@link Similarity} implementation used by this IndexWriter.
-    /// 
+    ///
     /// <p><b>NOTE:</b> the similarity must not be null.
-    /// 
+    ///
     /// <p>Only takes effect when IndexWriter is first created.
     /// </summary>
     public Lucene.Index.IndexWriterConfig SetSimilarity(Similarity similarity)
@@ -243,9 +244,9 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// <summary>
     /// Expert: sets the merge scheduler used by this writer. The default is {@link
     /// ConcurrentMergeScheduler}.
-    /// 
+    ///
     /// <p><b>NOTE:</b> the merge scheduler must not be null.
-    /// 
+    ///
     /// <p>Only takes effect when IndexWriter is first created.
     /// </summary>
     public Lucene.Index.IndexWriterConfig SetMergeScheduler(MergeScheduler mergeScheduler)
@@ -266,7 +267,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
 
     /// <summary>
     /// Set the {@link Codec}.
-    /// 
+    ///
     /// <p>Only takes effect when IndexWriter is first created.
     /// </summary>
     public Lucene.Index.IndexWriterConfig SetCodec(Codec codec)
@@ -296,7 +297,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// DirectoryReader#open(IndexWriter)}. This method lets you enable pooling without getting a
     /// near-real-time reader. NOTE: if you set this to false, IndexWriter will still pool readers once
     /// {@link DirectoryReader#open(IndexWriter)} is called.
-    /// 
+    ///
     /// <p>Only takes effect when IndexWriter is first created.
     /// </summary>
     public Lucene.Index.IndexWriterConfig SetReaderPooling(bool readerPooling)
@@ -478,12 +479,12 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// merges are not aborted, and will still run to completion independent of the commit or getReader
     /// call, like natural segment merges. The default is <code>
     /// {@value IndexWriterConfig#DEFAULT_MAX_FULL_FLUSH_MERGE_WAIT_MILLIS}</code>.
-    /// 
+    ///
     /// <p>Note: Which segments would get merged depends on the implementation of {@link
     /// MergePolicy#findFullFlushMerges(MergeTrigger, SegmentInfos, MergePolicy.MergeContext)}
-    /// 
+    ///
     /// <p>Note: Set to 0 to disable merging on full flush.
-    /// 
+    ///
     /// <p>Note: If {@link SerialMergeScheduler} is used and a non-zero timeout is configured,
     /// full-flush merges will always wait for the merge to finish without honoring the configured
     /// timeout.
@@ -508,7 +509,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
         }
 
         this.indexSort = sort;
-        this.indexSortFields = DummyArrays.Stream(sort.GetSort()).Map(v=>v.GetField()).Collect(Collectors.ToSet<string>());
+        this.indexSortFields = DummyArrays.Stream(sort.GetSort()).Map(v => v.GetField()).Collect(Collectors.ToSet<string>());
         return this;
     }
 
@@ -545,17 +546,17 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// all deleted documents in its live docs. If soft-deletes are used, documents must be indexed via
     /// {@link IndexWriter#softUpdateDocument(Term, Iterable, Field...)}. Deletes are applied via
     /// {@link IndexWriter#updateDocValues(Term, Field...)}.
-    /// 
+    ///
     /// <p>Soft deletes allow to retain documents across merges if the merge policy modifies the live
     /// docs of a merge reader. {@link SoftDeletesRetentionMergePolicy} for instance allows to specify
     /// an arbitrary query to mark all documents that should survive the merge. This can be used, for
     /// example, to keep all document modifications for a certain time interval or the last N
     /// operations if some kind of sequence ID is available in the index.
-    /// 
+    ///
     /// <p>Currently there is no API support to un-delete a soft-deleted document. In order to
     /// un-delete a document, it must be re-indexed using {@link IndexWriter#softUpdateDocument(Term,
     /// Iterable, Field...)}.
-    /// 
+    ///
     /// <p>The default value for this is <code>null</code>, which disables soft-deletes. If
     /// soft-deletes are enabled, documents can still be hard-deleted. Hard-deleted documents won't be
     /// considered as soft-deleted even if they have a value in the soft-deletes field.

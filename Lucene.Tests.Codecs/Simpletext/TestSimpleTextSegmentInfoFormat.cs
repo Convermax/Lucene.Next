@@ -4,6 +4,7 @@ using Lucene.Tests.Index;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Simpletext;
+
 public class TestSimpleTextSegmentInfoFormat : BaseSegmentInfoFormatTestCase
 {
     private readonly Codec codec = new SimpleTextCodec();

@@ -6,6 +6,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 
 namespace Lucene.Index;
+
 [LuceneTestCase.SuppressCodecs("SimpleText")]
 public class TestManyFields : LuceneTestCase
 {

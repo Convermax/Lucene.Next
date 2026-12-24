@@ -7,6 +7,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 
 namespace Lucene.Index;
+
 [SuppressCodecs("SimpleText", "Direct", "Compressing")]
 [TimeoutSuite(millis: int.MaxValue)]
 [Monster("takes at least 4 hours and consumes many GB of temp disk space")]

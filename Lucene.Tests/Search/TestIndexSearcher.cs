@@ -8,6 +8,7 @@ using Lucene.Util;
 using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Search;
+
 public class TestIndexSearcher : LuceneTestCase
 {
     internal Lucene.Store.Directory dir;
@@ -218,7 +219,7 @@ public class TestIndexSearcher : LuceneTestCase
 
     public virtual void TestGetSlicesNoLeavesWithExecutor()
     {
-        IndexSearcher.LeafSlice[] slices = new IndexSearcher(new MultiReader(), WrapperUtils.Create((Runnable v)=> v())).GetSlices();
+        IndexSearcher.LeafSlice[] slices = new IndexSearcher(new MultiReader(), WrapperUtils.Create((Runnable v) => v())).GetSlices();
         AssertEquals(0, slices.Length);
     }
 

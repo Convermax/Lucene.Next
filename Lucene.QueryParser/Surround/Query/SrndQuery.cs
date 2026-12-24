@@ -3,6 +3,7 @@ using J2N;
 using Lucene.Search;
 
 namespace Lucene.Queryparser.Surround.Query;
+
 public abstract class SrndQuery : ICloneable
 {
     public SrndQuery()

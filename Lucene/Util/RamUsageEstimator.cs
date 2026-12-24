@@ -5,6 +5,7 @@ using Lucene.Index;
 using Lucene.Search;
 
 namespace Lucene.Util;
+
 public sealed class RamUsageEstimator
 {
     /// <summary>
@@ -217,7 +218,7 @@ public sealed class RamUsageEstimator
     /// </summary>
     public static long SizeOf(long[] arr)
     {
-        return AlignObjectSize((long)(NUM_BYTES_ARRAY_HEADER) + (long)(sizeof(long) ) * arr.Length);
+        return AlignObjectSize((long)(NUM_BYTES_ARRAY_HEADER) + (long)(sizeof(long)) * arr.Length);
     }
 
     /// <summary>
@@ -538,16 +539,16 @@ public sealed class RamUsageEstimator
                 size = SizeOfCollection(c, ++depth, defSize);
                 break;
             default:
-            {
-                if (defSize > 0)
                 {
-                    size = defSize;
+                    if (defSize > 0)
+                    {
+                        size = defSize;
+                    }
+                    else
+                    {
+                        size = ShallowSizeOf(o);
+                    }
                 }
-                else
-                {
-                    size = ShallowSizeOf(o);
-                }
-            }
 
                 break;
         }
@@ -662,7 +663,7 @@ public sealed class RamUsageEstimator
     /// Estimates a "shallow" memory usage of the given object. For arrays, this will be the memory
     /// taken by array storage (no subreferences will be followed). For objects, this will be the
     /// memory taken by the fields.
-    /// 
+    ///
     /// <p>JVM object alignments are also applied.
     /// </summary>
     public static long ShallowSizeOf(object obj)
@@ -679,6 +680,7 @@ public sealed class RamUsageEstimator
             return ShallowSizeOfInstance(clz);
         }
     }
+
     public static long ShallowSizeOf(Type clz)
     {
         return ShallowSizeOfInstance(clz);
@@ -742,13 +744,13 @@ public sealed class RamUsageEstimator
     /// <summary>
     /// This method returns the maximum representation size of an object. <code>sizeSoFar</code> is the
     /// object's size measured so far. <code>f</code> is the field being probed.
-    /// 
+    ///
     /// <p>The returned offset will be the maximum of whatever was measured so far and <code>f</code>
     /// field's offset and representation size (unaligned).
     /// </summary>
     public static long AdjustForField(long sizeSoFar, System.Reflection.FieldInfo f)
     {
-        Type type = f.FieldType ;
+        Type type = f.FieldType;
         int fsize = type.IsPrimitive ? primitiveSizes[type] : NUM_BYTES_OBJECT_REF;
         // TODO: No alignments based on field type/ subclass fields alignments?
         return sizeSoFar + fsize;

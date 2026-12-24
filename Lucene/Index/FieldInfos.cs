@@ -3,6 +3,7 @@ using Lucene.Internal.Hppc;
 using static Lucene.Index.FieldInfo;
 
 namespace Lucene.Index;
+
 public class FieldInfos : IEnumerable<FieldInfo>
 {
     /// <summary>
@@ -159,7 +160,7 @@ public class FieldInfos : IEnumerable<FieldInfo>
 
     /// <summary>
     /// Call this to get the (merged) FieldInfos for a composite reader.
-    /// 
+    ///
     /// <p>NOTE: the returned field numbers will likely not correspond to the actual field numbers in
     /// the underlying readers, and codec metadata ({@link FieldInfo#getAttribute(String)} will be
     /// unavailable.
@@ -395,7 +396,7 @@ public class FieldInfos : IEnumerable<FieldInfo>
         internal FieldNumbers(string softDeletesFieldName, string parentFieldName)
         {
             this.numberToName = new IntObjectHashMap<string>();
-            this.fieldProperties = new Dictionary<string,FieldProperties>();
+            this.fieldProperties = new Dictionary<string, FieldProperties>();
             this.softDeletesFieldName = softDeletesFieldName;
             this.parentFieldName = parentFieldName;
             if (softDeletesFieldName != null && parentFieldName != null && parentFieldName.Equals(softDeletesFieldName))
@@ -675,7 +676,7 @@ public class FieldInfos : IEnumerable<FieldInfo>
         /// adds a new field with its schema options to the global FieldNumbers if the field doesn't
         /// exist globally in the index. The field number is reused if possible for consistent field
         /// numbers across segments.
-        /// 
+        ///
         /// <p>If the field already exists: 1) the provided FieldInfo's schema is checked against the
         /// existing field and 2) the provided FieldInfo's attributes are added to the existing
         /// FieldInfo's attributes.
@@ -700,7 +701,7 @@ public class FieldInfos : IEnumerable<FieldInfo>
         /// exist in this Builder. Also adds a new field with its schema options to the global
         /// FieldNumbers if the field doesn't exist globally in the index. The field number is reused if
         /// possible for consistent field numbers across segments.
-        /// 
+        ///
         /// <p>If the field already exists: 1) the provided FieldInfo's schema is checked against the
         /// existing field and 2) the provided FieldInfo's attributes are added to the existing
         /// FieldInfo's attributes.

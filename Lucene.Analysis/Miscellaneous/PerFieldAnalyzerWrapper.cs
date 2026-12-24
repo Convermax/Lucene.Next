@@ -1,4 +1,5 @@
 namespace Lucene.Analysis.Miscellaneous;
+
 public sealed class PerFieldAnalyzerWrapper : DelegatingAnalyzerWrapper
 {
     private readonly Analyzer defaultAnalyzer;

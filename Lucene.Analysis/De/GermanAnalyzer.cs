@@ -5,6 +5,7 @@ using Lucene.Analysis.Standard;
 using Lucene.Util;
 
 namespace Lucene.Analysis.De;
+
 public sealed class GermanAnalyzer : StopwordAnalyzerBase
 {
     /// <summary>

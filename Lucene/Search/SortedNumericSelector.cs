@@ -2,6 +2,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public class SortedNumericSelector
 {
     /// <summary>

@@ -7,6 +7,7 @@ using Lucene.Util;
 using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Search;
+
 public class TestMaxScoreBulkScorer : LuceneTestCase
 {
     private void WriteDocuments(Lucene.Store.Directory dir)

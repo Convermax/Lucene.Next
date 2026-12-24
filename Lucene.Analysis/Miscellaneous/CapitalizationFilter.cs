@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public sealed class CapitalizationFilter : TokenFilter
 {
     public static readonly int DEFAULT_MAX_WORD_COUNT = int.MaxValue;
@@ -16,7 +17,7 @@ public sealed class CapitalizationFilter : TokenFilter
     private readonly CharTermAttribute termAtt;
     /// <summary>
     /// Creates a CapitalizationFilter with the default parameters.
-    /// 
+    ///
     /// <p>Calls {@link #CapitalizationFilter(TokenStream, boolean, CharArraySet, boolean, Collection,
     /// int, int, int) CapitalizationFilter(in, true, null, true, null, 0, DEFAULT_MAX_WORD_COUNT,
     /// DEFAULT_MAX_TOKEN_LENGTH)}

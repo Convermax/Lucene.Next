@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Util.Bkd;
+
 internal sealed class BKDUtil
 {
     private BKDUtil()
@@ -13,7 +14,7 @@ internal sealed class BKDUtil
     /// </summary>
     public static Lucene.Util.ArrayUtil.ByteArrayComparator GetPrefixLengthComparator(int numBytes)
     {
-        if (numBytes == sizeof(long) )
+        if (numBytes == sizeof(long))
         {
             // Used by LongPoint, DoublePoint
             return BKDUtil.CommonPrefixLength8;
@@ -77,7 +78,7 @@ internal sealed class BKDUtil
     /// </summary>
     public static Lucene.Util.Bkd.BKDUtil.ByteArrayPredicate GetEqualsPredicate(int numBytes)
     {
-        if (numBytes == sizeof(long) )
+        if (numBytes == sizeof(long))
         {
             // Used by LongPoint, DoublePoint
             return BKDUtil.Equals8;

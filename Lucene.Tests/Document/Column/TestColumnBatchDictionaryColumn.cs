@@ -7,6 +7,7 @@ using Lucene.Util;
 using static Lucene.Document.Column.ColumnBatchTestUtil;
 
 namespace Lucene.Document.Column;
+
 public class TestColumnBatchDictionaryColumn : LuceneTestCase
 {
     private static readonly IList<BytesRef> COLORS = ListUtils.Of(new BytesRef("blue"), new BytesRef("green"), new BytesRef("red"));

@@ -5,6 +5,7 @@ using Lucene.Search.Similarities;
 using Lucene.Util;
 
 namespace Lucene.Queries.Function.Valuesource;
+
 public class NormValueSource : ValueSource
 {
     protected readonly string field;

@@ -7,6 +7,7 @@ using Lucene.Store;
 using Lucene.Tests.Util;
 
 namespace Lucene.Misc;
+
 public class TestSweetSpotSimilarity : LuceneTestCase
 {
     private static float ComputeNorm(Similarity sim, string field, int length)

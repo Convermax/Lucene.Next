@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Util.Automaton;
 
 namespace Lucene.Search;
+
 public class RegexpQuery : AutomatonQuery
 {
     /// <summary>
@@ -11,7 +12,7 @@ public class RegexpQuery : AutomatonQuery
     public static readonly AutomatonProvider DEFAULT_PROVIDER = ((_) => null);
     /// <summary>
     /// Constructs a query for terms matching <code>term</code>.
-    /// 
+    ///
     /// <p>By default, all regular expression features are enabled.
     /// </summary>
     /// <param name = "term">regular expression.</param>

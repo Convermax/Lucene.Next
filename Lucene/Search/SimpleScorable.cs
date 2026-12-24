@@ -1,4 +1,5 @@
 namespace Lucene.Search;
+
 internal sealed class SimpleScorable : Scorable
 {
     internal float score;

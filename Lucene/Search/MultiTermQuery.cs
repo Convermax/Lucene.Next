@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public abstract class MultiTermQuery : Query
 {
     internal readonly string field;
@@ -28,7 +29,7 @@ public abstract class MultiTermQuery : Query
     /// Maintains a boolean query-like implementation over the most costly terms while pre-processing
     /// the less costly terms into a filter bitset. Enforces an upper-limit on the number of terms
     /// allowed in the boolean query-like implementation.
-    /// 
+    ///
     /// <p>This method aims to balance the benefits of both {@link #CONSTANT_SCORE_BOOLEAN_REWRITE} and
     /// {@link #CONSTANT_SCORE_REWRITE} by enabling skipping and early termination over costly terms
     /// while limiting the overhead of a BooleanQuery with many terms. It also ensures you cannot hit
@@ -49,7 +50,7 @@ public abstract class MultiTermQuery : Query
     /// A rewrite method that first creates a private Filter, by visiting each term in sequence and
     /// marking all docs for that term. Matching documents are assigned a constant score equal to the
     /// query's boost.
-    /// 
+    ///
     /// <p>This method is faster than the BooleanQuery rewrite methods when the number of matched terms
     /// or matched documents is non-trivial. Also, it will never hit an errant {@link
     /// IndexSearcher.TooManyClauses} exception.
@@ -69,7 +70,7 @@ public abstract class MultiTermQuery : Query
     /// post-filtering type approach. This will be very slow if used in isolation, but will likely be
     /// the most performant option when combined with a sparse query clause. All matching docs are
     /// assigned a constant score equal to the query's boost.
-    /// 
+    ///
     /// <p>If you don't have doc values indexed, see the other rewrite methods that rely on postings
     /// alone (e.g., {@link #CONSTANT_SCORE_BLENDED_REWRITE}, {@link #SCORING_BOOLEAN_REWRITE}, etc.
     /// depending on scoring needs).
@@ -80,7 +81,7 @@ public abstract class MultiTermQuery : Query
     /// in a BooleanQuery, and keeps the scores as computed by the query. Note that typically such
     /// scores are meaningless to the user, and require non-trivial CPU to compute, so it's almost
     /// always better to use {@link #CONSTANT_SCORE_REWRITE} instead.
-    /// 
+    ///
     /// <p><b>NOTE</b>: This rewrite method will hit {@link IndexSearcher.TooManyClauses} if the number
     /// of terms exceeds {@link IndexSearcher#getMaxClauseCount}.
     /// </summary>
@@ -88,7 +89,7 @@ public abstract class MultiTermQuery : Query
     /// <summary>
     /// Like {@link #SCORING_BOOLEAN_REWRITE} except scores are not computed. Instead, each matching
     /// document receives a constant score equal to the query's boost.
-    /// 
+    ///
     /// <p><b>NOTE</b>: This rewrite method will hit {@link IndexSearcher.TooManyClauses} if the number
     /// of terms exceeds {@link IndexSearcher#getMaxClauseCount}.
     /// </summary>
@@ -96,7 +97,7 @@ public abstract class MultiTermQuery : Query
     /// <summary>
     /// A rewrite method that first translates each term into {@link BooleanClause.Occur#SHOULD} clause
     /// in a BooleanQuery, and keeps the scores as computed by the query.
-    /// 
+    ///
     /// <p>This rewrite method only uses the top scoring terms so it will not overflow the boolean max
     /// clause count.
     /// </summary>
@@ -104,7 +105,7 @@ public abstract class MultiTermQuery : Query
     {
         /// <summary>
         /// Create a TopTermsScoringBooleanQueryRewrite for at most <code>size</code> terms.
-        /// 
+        ///
         /// <p>NOTE: if {@link IndexSearcher#getMaxClauseCount} is smaller than <code>size</code>, then
         /// it will be used instead.
         /// </summary>
@@ -139,7 +140,7 @@ public abstract class MultiTermQuery : Query
     /// in a BooleanQuery, but adjusts the frequencies used for scoring to be blended across the terms,
     /// otherwise the rarest term typically ranks highest (often not useful eg in the set of expanded
     /// terms in a FuzzyQuery).
-    /// 
+    ///
     /// <p>This rewrite method only uses the top scoring terms so it will not overflow the boolean max
     /// clause count.
     /// </summary>
@@ -147,7 +148,7 @@ public abstract class MultiTermQuery : Query
     {
         /// <summary>
         /// Create a TopTermsBlendedScoringBooleanQueryRewrite for at most <code>size</code> terms.
-        /// 
+        ///
         /// <p>NOTE: if {@link IndexSearcher#getMaxClauseCount} is smaller than <code>size</code>, then
         /// it will be used instead.
         /// </summary>
@@ -181,7 +182,7 @@ public abstract class MultiTermQuery : Query
     /// <summary>
     /// A rewrite method that first translates each term into {@link BooleanClause.Occur#SHOULD} clause
     /// in a BooleanQuery, but the scores are only computed as the boost.
-    /// 
+    ///
     /// <p>This rewrite method only uses the top scoring terms so it will not overflow the boolean max
     /// clause count.
     /// </summary>
@@ -189,7 +190,7 @@ public abstract class MultiTermQuery : Query
     {
         /// <summary>
         /// Create a TopTermsBoostOnlyBooleanQueryRewrite for at most <code>size</code> terms.
-        /// 
+        ///
         /// <p>NOTE: if {@link IndexSearcher#getMaxClauseCount} is smaller than <code>size</code>, then
         /// it will be used instead.
         /// </summary>

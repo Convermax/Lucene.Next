@@ -2,6 +2,7 @@ using Lucene.Analysis.Core;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Ckb;
+
 public class TestSoraniNormalizationFilter : BaseTokenStreamTestCase
 {
     internal Analyzer a;

@@ -8,6 +8,7 @@ using Lucene.Util.Fst;
 using J2N;
 
 namespace Lucene.Codecs.Blocktreeords;
+
 public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
 {
     internal static readonly FSTOrdsOutputs FST_OUTPUTS = new FSTOrdsOutputs();
@@ -51,7 +52,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
     internal readonly int maxItemsInBlock;
     internal readonly PostingsWriterBase postingsWriter;
     internal readonly FieldInfos fieldInfos;
-    private record FieldMetaData(FieldInfo fieldInfo, Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output rootCode, long numTerms, long indexStartFP, long sumTotalTermFreq, long sumDocFreq, int docCount, BytesRef minTerm, BytesRef maxTerm): ValidatedRecord
+    private record FieldMetaData(FieldInfo fieldInfo, Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output rootCode, long numTerms, long indexStartFP, long sumTotalTermFreq, long sumDocFreq, int docCount, BytesRef minTerm, BytesRef maxTerm) : ValidatedRecord
     {
         protected override void Validate()
         {

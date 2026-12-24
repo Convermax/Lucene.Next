@@ -29,6 +29,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Standard;
+
 public class TestStandardQPEnhancements : LuceneTestCase
 {
     protected static readonly string FLD_DEFAULT = "defaultField";

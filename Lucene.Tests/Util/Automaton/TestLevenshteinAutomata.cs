@@ -4,6 +4,7 @@ using Lucene.Tests.Util;
 using Lucene.Tests.Util.Automaton;
 
 namespace Lucene.Util.Automaton;
+
 public class TestLevenshteinAutomata : LuceneTestCase
 {
     public virtual void TestLev0()
@@ -185,7 +186,7 @@ public class TestLevenshteinAutomata : LuceneTestCase
             sb.Append(s, 0, i);
             sb.Append(s.CharAt(i + 1));
             sb.Append(s.CharAt(i));
-            sb.Append(s, i + 2,s.Length - i - 2);
+            sb.Append(s, i + 2, s.Length - i - 2);
             string st = sb.ToString();
             if (!st.Equals(s))
             {

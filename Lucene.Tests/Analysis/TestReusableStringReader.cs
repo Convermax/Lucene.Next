@@ -2,6 +2,7 @@ using System.Text;
 using Lucene.Tests.Util;
 
 namespace Lucene.Analysis;
+
 public class TestReusableStringReader : LuceneTestCase
 {
     public virtual void Test()
@@ -16,18 +17,18 @@ public class TestReusableStringReader : LuceneTestCase
         reader.SetValue("foobar");
         char[] buf = new char[4];
         AssertEquals(4, reader.Read(buf));
-        AssertEquals("foob", new string (buf));
+        AssertEquals("foob", new string(buf));
         AssertEquals(2, reader.Read(buf));
-        AssertEquals("ar", new string (buf, 0, 2));
+        AssertEquals("ar", new string(buf, 0, 2));
         //intentionally changed to 0 to make compatible with .NET
         AssertEquals(0, reader.Read(buf));
         reader.Dispose();
         reader.SetValue("foobar");
         AssertEquals(0, reader.Read(buf, 1, 0));
         AssertEquals(3, reader.Read(buf, 1, 3));
-        AssertEquals("foo", new string (buf, 1, 3));
+        AssertEquals("foo", new string(buf, 1, 3));
         AssertEquals(2, reader.Read(buf, 2, 2));
-        AssertEquals("ba", new string (buf, 2, 2));
+        AssertEquals("ba", new string(buf, 2, 2));
         AssertEquals('r', (char)(reader.Read()));
         //intentionally changed to 0 to make compatible with .NET
         AssertEquals(0, reader.Read(buf));

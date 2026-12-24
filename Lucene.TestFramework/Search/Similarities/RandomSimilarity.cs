@@ -3,6 +3,7 @@ using Lucene.Search.Similarities;
 using Lucene.Tests.Util;
 
 namespace Lucene.Tests.Search.Similarities;
+
 public class RandomSimilarity : PerFieldSimilarityWrapper
 {
     private readonly IList<Similarity> knownSims;

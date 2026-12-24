@@ -1,4 +1,5 @@
 namespace J2N;
+
 public class LongStream
 {
     private IEnumerable<long> enumerable;
@@ -22,14 +23,17 @@ public class LongStream
     {
         return new Stream<T>(enumerable.Select(toString));
     }
+
     public LongStream Filter(Func<long, bool> value)
     {
         return new LongStream(enumerable.Where(value));
     }
+
     public long Sum()
     {
         return enumerable.Sum();
     }
+
     public OptionalLong Min()
     {
         var list = enumerable.ToList();
@@ -37,6 +41,7 @@ public class LongStream
             ? new OptionalLong(null)
             : new OptionalLong(list.Min());
     }
+
     public OptionalLong Max()
     {
         var list = enumerable.ToList();
@@ -62,6 +67,7 @@ public class LongStream
     {
         return new LongStream(enumerable.Order());
     }
+
     public OptionalLong Average()
     {
         var en = enumerable.GetEnumerator();
@@ -69,14 +75,13 @@ public class LongStream
             return new OptionalLong(null);
         var seed = en.Current;
         var count = 1;
-        while(en.MoveNext())
+        while (en.MoveNext())
         {
             seed += en.Current;
             count++;
         }
         return new OptionalLong(seed / count);
     }
-
 
     public long[] ToArray()
     {
@@ -86,7 +91,7 @@ public class LongStream
     public LongSummaryStatistics SummaryStatistics()
     {
         long min = long.MaxValue, max = long.MinValue, count = 0, sum = 0;
-        foreach(long i in enumerable)
+        foreach (long i in enumerable)
         {
             count++;
             max = Math.Max(i, max);

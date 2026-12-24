@@ -3,6 +3,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public abstract class SortFieldProvider : NamedSPILoader<SortFieldProvider>.NamedSPI
 {
     private class Holder
@@ -39,10 +40,10 @@ public abstract class SortFieldProvider : NamedSPILoader<SortFieldProvider>.Name
     /// Reloads the SortFieldProvider list from the given {@link ClassLoader}. Changes to the list are
     /// visible after the method ends, all iterators ({@link #availableSortFieldProviders()} ()},...)
     /// stay consistent.
-    /// 
+    ///
     /// <p><b>NOTE:</b> Only new SortFieldProviders are added, existing ones are never removed or
     /// replaced.
-    /// 
+    ///
     /// <p><em>This method is expensive and should only be called for discovery of new
     /// SortFieldProviders on the given classpath/classloader!</em>
     /// </summary>
@@ -72,7 +73,7 @@ public abstract class SortFieldProvider : NamedSPILoader<SortFieldProvider>.Name
     protected readonly string name;
     /// <summary>
     /// Creates a new SortFieldProvider.
-    /// 
+    ///
     /// <p>The provided name will be written into the index segment: in order to for the segment to be
     /// read this class should be registered with Java's SPI mechanism (registered in META-INF/ of your
     /// jar file, etc).
@@ -94,7 +95,7 @@ public abstract class SortFieldProvider : NamedSPILoader<SortFieldProvider>.Name
     public abstract SortField ReadSortField(Lucene.Store.DataInput @in);
     /// <summary>
     /// Writes a SortField to a DataOutput
-    /// 
+    ///
     /// <p>This is used to record index sort information in segment headers
     /// </summary>
     public abstract void WriteSortField(SortField sf, Lucene.Store.DataOutput @out);

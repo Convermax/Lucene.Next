@@ -1,4 +1,5 @@
 namespace Lucene.Store;
+
 public sealed class LockValidatingDirectoryWrapper : FilterDirectory
 {
     private readonly Lucene.Store.Lock writeLock;

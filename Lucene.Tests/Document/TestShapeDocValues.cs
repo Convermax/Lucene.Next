@@ -7,6 +7,7 @@ using Lucene.Tests.Util;
 using static Lucene.Document.ShapeField.DecodedTriangle;
 
 namespace Lucene.Document;
+
 public class TestShapeDocValues : LuceneTestCase
 {
     private static readonly double TOLERANCE = 1E-7;

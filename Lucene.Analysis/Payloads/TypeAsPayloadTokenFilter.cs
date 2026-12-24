@@ -3,6 +3,7 @@ using Lucene.Analysis.Tokenattributes;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Payloads;
+
 public class TypeAsPayloadTokenFilter : TokenFilter
 {
     private readonly PayloadAttribute payloadAtt;

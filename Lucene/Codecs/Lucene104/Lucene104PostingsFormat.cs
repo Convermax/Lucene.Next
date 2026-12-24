@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Lucene104;
+
 public sealed class Lucene104PostingsFormat : PostingsFormat
 {
     /// <summary>
@@ -10,7 +11,7 @@ public sealed class Lucene104PostingsFormat : PostingsFormat
     /// </summary>
     public static readonly string META_EXTENSION = "psm";
     /// <summary>
-    /// Filename extension for document number, frequencies, and skip data. See chapter: <a 
+    /// Filename extension for document number, frequencies, and skip data. See chapter: <a
     ///href="#Frequencies">Frequencies and Skip Data</a>
     /// </summary>
     public static readonly string DOC_EXTENSION = "doc";
@@ -142,7 +143,7 @@ public sealed class Lucene104PostingsFormat : PostingsFormat
         /// <summary>
         /// file offset for the last position in the last block, if there are more than {@link
         /// ForUtil#BLOCK_SIZE} positions; otherwise -1
-        /// 
+        ///
         /// <p>One might think to use total term frequency to track how many positions are left to read
         /// as we decode the blocks, and decode the last block differently when num_left_positions &lt;
         /// BLOCK_SIZE. Unfortunately this won't work since the tracking will be messed up when we skip

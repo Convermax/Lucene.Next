@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public sealed class BoostAttributeImpl : AttributeImpl, BoostAttribute
 {
     private float boost = 1.0F;

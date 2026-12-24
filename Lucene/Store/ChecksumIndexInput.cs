@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Store;
+
 public abstract class ChecksumIndexInput : IndexInput
 {
     private static readonly int SKIP_BUFFER_SIZE = 1024;
@@ -26,7 +27,7 @@ public abstract class ChecksumIndexInput : IndexInput
     public abstract long GetChecksum();
     /// <summary>
     /// {@inheritDoc}
-    /// 
+    ///
     /// <p>{@link ChecksumIndexInput} can only seek forward and seeks are expensive since they imply to
     /// read bytes in-between the current position and the target position in order to update the
     /// checksum.

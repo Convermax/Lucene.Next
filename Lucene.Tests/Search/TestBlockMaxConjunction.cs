@@ -6,6 +6,7 @@ using Lucene.Tests.Util;
 using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Search;
+
 public class TestBlockMaxConjunction : LuceneTestCase
 {
     private Query MaybeWrap(Query query)

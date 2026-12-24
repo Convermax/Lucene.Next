@@ -4,6 +4,7 @@ using Lucene.Util;
 using static Lucene.Util.ByteBlockPool;
 
 namespace Lucene.Document.Column;
+
 public abstract class DictionaryColumn : Column
 {
     private readonly IList<BytesRef> dictionary;

@@ -8,6 +8,7 @@ using Lucene.Util;
 using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Index;
+
 internal class RepeatingTokenizer : Tokenizer
 {
     private readonly Random random;

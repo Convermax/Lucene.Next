@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Tests.Index;
+
 public class AssertingDirectoryReader : FilterDirectoryReader
 {
     internal class AssertingSubReaderWrapper : Lucene.Index.FilterDirectoryReader.SubReaderWrapper

@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Tests.Util;
+
 public class EnsureSequentialExecution : BeforeAllCallback
 {
     public virtual void BeforeAll(ExtensionContext context)

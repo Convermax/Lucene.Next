@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Search;
+
 public class TestQueryVisitor : LuceneTestCase
 {
     private static readonly Query query = new BooleanQuery.Builder().Add(new TermQuery(new Term("field1", "t1")), BooleanClause.Occur.MUST).Add(new BooleanQuery.Builder().Add(new TermQuery(new Term("field1", "tm2")), BooleanClause.Occur.SHOULD).Add(new BoostQuery(new TermQuery(new Term("field1", "tm3")), 2), BooleanClause.Occur.SHOULD).Build(), BooleanClause.Occur.MUST).Add(new BoostQuery(new PhraseQuery.Builder().Add(new Term("field1", "term4")).Add(new Term("field1", "term5")).Build(), 3), BooleanClause.Occur.MUST).Add(new TermQuery(new Term("field1", "term8")), BooleanClause.Occur.MUST_NOT).Add(new PrefixQuery(new Term("field1", "term9")), BooleanClause.Occur.SHOULD).Add(new BoostQuery(new BooleanQuery.Builder().Add(new BoostQuery(new TermQuery(new Term("field2", "term10")), 3), BooleanClause.Occur.MUST).Build(), 2), BooleanClause.Occur.SHOULD).Build();

@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Analysis.No;
+
 public class NorwegianNormalizationFilterFactory : TokenFilterFactory
 {
     /// <summary>

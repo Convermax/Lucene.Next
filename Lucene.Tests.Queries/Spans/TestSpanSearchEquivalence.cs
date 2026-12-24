@@ -6,6 +6,7 @@ using static Lucene.Queries.Spans.SpanTestUtil;
 using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Queries.Spans;
+
 public class TestSpanSearchEquivalence : SearchEquivalenceTestBase
 {
     // TODO: we could go a little crazy for a lot of these,

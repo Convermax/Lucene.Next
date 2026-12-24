@@ -1,4 +1,5 @@
 namespace Lucene.Search;
+
 /// <summary>
 /// A {@link LeafFieldComparator} for segments whose index sort starts with the search sort, so docs
 /// are visited in sort order. Once the hits threshold is reached and a doc is not competitive

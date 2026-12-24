@@ -10,6 +10,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public class TestConjunctions : LuceneTestCase
 {
     internal Analyzer analyzer;

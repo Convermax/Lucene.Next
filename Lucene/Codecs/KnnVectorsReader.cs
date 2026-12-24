@@ -4,6 +4,7 @@ using Lucene.Search;
 using Lucene.Store;
 
 namespace Lucene.Codecs;
+
 public abstract class KnnVectorsReader : IDisposable
 {
     /// <summary>
@@ -15,7 +16,7 @@ public abstract class KnnVectorsReader : IDisposable
 
     /// <summary>
     /// Checks consistency of this reader.
-    /// 
+    ///
     /// <p>Note that this may be costly in terms of I/O, e.g. may involve computing a checksum value
     /// against large data files. A {@code OneMerge} can be provided so that expensive checksum
     /// computations can be periodically interrupted when the merge is aborted.
@@ -68,17 +69,17 @@ public abstract class KnnVectorsReader : IDisposable
     /// this field, to the given vector, by the field's similarity function. The score of each document
     /// is derived from the vector similarity in a way that ensures scores are positive and that a
     /// larger score corresponds to a higher ranking.
-    /// 
+    ///
     /// <p>The search is allowed to be approximate, meaning the results are not guaranteed to be the
     /// true k closest neighbors. For large values of k (for example when k is close to the total
     /// number of documents), the search may also retrieve fewer than k documents.
-    /// 
+    ///
     /// <p>The returned {@link TopDocs} will contain a {@link ScoreDoc} for each nearest neighbor, in
     /// order of their similarity to the query vector (decreasing scores). The {@link TotalHits}
     /// contains the number of documents visited during the search. If the search stopped early because
     /// it hit {@code visitedLimit}, it is indicated through the relation {@code
     /// TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO}.
-    /// 
+    ///
     /// <p>The behavior is undefined if the given field doesn't have KNN vectors enabled on its {@link
     /// FieldInfo}.
     /// </summary>
@@ -93,17 +94,17 @@ public abstract class KnnVectorsReader : IDisposable
     /// this field, to the given vector, by the field's similarity function. The score of each document
     /// is derived from the vector similarity in a way that ensures scores are positive and that a
     /// larger score corresponds to a higher ranking.
-    /// 
+    ///
     /// <p>The search is allowed to be approximate, meaning the results are not guaranteed to be the
     /// true k closest neighbors. For large values of k (for example when k is close to the total
     /// number of documents), the search may also retrieve fewer than k documents.
-    /// 
+    ///
     /// <p>The returned {@link TopDocs} will contain a {@link ScoreDoc} for each nearest neighbor, in
     /// order of their similarity to the query vector (decreasing scores). The {@link TotalHits}
     /// contains the number of documents visited during the search. If the search stopped early because
     /// it hit {@code visitedLimit}, it is indicated through the relation {@code
     /// TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO}.
-    /// 
+    ///
     /// <p>The behavior is undefined if the given field doesn't have KNN vectors enabled on its {@link
     /// FieldInfo}.
     /// </summary>
@@ -143,7 +144,7 @@ public abstract class KnnVectorsReader : IDisposable
     /// <summary>
     /// Returns an instance optimized for merging. This instance may only be consumed in the thread
     /// that called {@link #getMergeInstance()}.
-    /// 
+    ///
     /// <p>The default implementation returns {@code this}
     /// </summary>
     public virtual KnnVectorsReader GetMergeInstance()
@@ -153,7 +154,7 @@ public abstract class KnnVectorsReader : IDisposable
 
     /// <summary>
     /// Optional: reset or close merge resources used in the reader
-    /// 
+    ///
     /// <p>The default implementation is empty
     /// </summary>
     public virtual void FinishMerge()
@@ -197,24 +198,24 @@ public abstract class KnnVectorsReader : IDisposable
     /// Returns the desired size of off-heap memory for the given field. This size can be used to help
     /// determine the memory requirements for optimal search performance, which can be greatly affected
     /// by page faults when not enough memory is available.
-    /// 
+    ///
     /// <p>For reporting purposes, the size of the off-heap index structures is broken down by their
     /// file extension, which provides a logical categorization of their purpose, e.g. the {@code
     /// Lucene99HnswVectorsFormat} stores the HNSW graph neighbours lists in a file with the "vex"
     /// extension.
-    /// 
+    ///
     /// <p>The long value is the size in bytes of the off-heap space needed if the associated index
     /// structure were to be fully loaded in memory. While somewhat analogous to {@link
     /// Accountable#ramBytesUsed()} (which reports actual on-heap memory usage), the sizes reported by
     /// this method are not actual usage but rather the amount of available memory needed to fully load
     /// the index into memory, rather than an actual RAM usage requirement.
-    /// 
+    ///
     /// <p>To determine the total desired off-heap memory size for the given field:
-    /// 
+    ///
     /// <pre>{@code
     /// getOffHeapByteSize(field).values().stream().mapToLong(Long::longValue).sum();
     /// }</pre>
-    /// 
+    ///
     /// <p>The default implementation returns an empty map.
     /// </summary>
     /// <param name = "fieldInfo">the fieldInfo</param>
@@ -227,7 +228,7 @@ public abstract class KnnVectorsReader : IDisposable
 
     /// <summary>
     /// Merges the maps returned by {@link #getOffHeapByteSize(FieldInfo)}.
-    /// 
+    ///
     /// <p>This method is a convenience for aggregating the desired off-heap memory requirements for
     /// several fields. The keys in the returned map are a union of the keys in the given maps. Entries
     /// with the same key are summed.
@@ -235,7 +236,7 @@ public abstract class KnnVectorsReader : IDisposable
     /// <remarks>@lucene.experimental</remarks>
     public static Dictionary<string, long> MergeOffHeapByteSizeMaps(Dictionary<string, long> map1, Dictionary<string, long> map2)
     {
-        return Stream< Dictionary<string, long>>.Of(map1, map2).FlatMap(((map) => map.EntrySet().Stream())).Collect(Collectors.ToMap< KeyValuePair<string, long>, string, long>(v=>v.Key, v=>v.Value, (a,b) => a+b));
+        return Stream<Dictionary<string, long>>.Of(map1, map2).FlatMap(((map) => map.EntrySet().Stream())).Collect(Collectors.ToMap<KeyValuePair<string, long>, string, long>(v => v.Key, v => v.Value, (a, b) => a + b));
     }
 
     public abstract void Dispose();

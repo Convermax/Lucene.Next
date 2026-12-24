@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util.Mutable;
 
 namespace Lucene.Queries.Function.Docvalues;
+
 public abstract class FloatDocValues : FunctionValues
 {
     protected readonly ValueSource vs;

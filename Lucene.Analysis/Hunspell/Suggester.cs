@@ -7,6 +7,7 @@ using static Lucene.Analysis.Hunspell.TimeoutPolicy;
 using static Lucene.Analysis.Hunspell.WordContext;
 
 namespace Lucene.Analysis.Hunspell;
+
 public class Suggester
 {
     private readonly Dictionary dictionary;
@@ -196,7 +197,7 @@ public class Suggester
         {
             if (context == COMPOUND_BEGIN && originalCase == null)
             {
-                return compoundCache.ComputeIfAbsent(new string (chars, offset, length), ((_) => Optional<Root<CharsRef>>.OfNullable(base.FindStem(chars, offset, length, null, context)))).OrElse(null);
+                return compoundCache.ComputeIfAbsent(new string(chars, offset, length), ((_) => Optional<Root<CharsRef>>.OfNullable(base.FindStem(chars, offset, length, null, context)))).OrElse(null);
             }
 
             return base.FindStem(chars, offset, length, originalCase, context);

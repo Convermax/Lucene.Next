@@ -1,6 +1,7 @@
 using Lucene.Search.Knn;
 
 namespace Lucene.Search;
+
 public class HnswQueueSaturationCollector : KnnCollector.Decorator
 {
     private readonly KnnCollector @delegate;
@@ -83,7 +84,7 @@ public class HnswQueueSaturationCollector : KnnCollector.Decorator
         }
         else if (delegateStrategy is KnnSearchStrategy.Seeded seededStrategy)
         {
-            if (seededStrategy.OriginalStrategy()is KnnSearchStrategy.Hnsw orighnswStrategy)
+            if (seededStrategy.OriginalStrategy() is KnnSearchStrategy.Hnsw orighnswStrategy)
             {
                 // rewrap the underlying HNSW strategy with patience
                 // this way we still use the seeded entry points, filter threshold,

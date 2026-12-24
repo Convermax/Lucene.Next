@@ -23,6 +23,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Tests.Util;
+
 [Execution(value: ExecutionMode.SAME_THREAD, reason: "single-threaded.")]
 public class TestLuceneTestCaseJupiter
 {

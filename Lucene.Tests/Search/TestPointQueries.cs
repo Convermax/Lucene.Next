@@ -14,6 +14,7 @@ using Lucene.Util;
 using Lucene.Util.Bkd;
 
 namespace Lucene.Search;
+
 [LuceneTestCase.SuppressCodecs("SimpleText")]
 public class TestPointQueries : LuceneTestCase
 {
@@ -1503,7 +1504,7 @@ public class TestPointQueries : LuceneTestCase
         DummyArrays.Sort(packedValues, new AnonymousIComparer());
         BytesRef value = new BytesRef();
         value.length = numDims * sizeof(int);
-        return new AnonymousPointInSetQuery(field, numDims, sizeof(int), new AnonymousStream(packedValues,value));
+        return new AnonymousPointInSetQuery(field, numDims, sizeof(int), new AnonymousStream(packedValues, value));
     }
 
     private sealed class AnonymousIComparer : IComparer<byte[]>

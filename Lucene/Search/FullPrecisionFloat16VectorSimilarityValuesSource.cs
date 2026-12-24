@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Index;
 
 namespace Lucene.Search;
+
 /// <summary>
 /// A {@link DoubleValuesSource} that computes vector similarity between a query vector and the raw
 /// half-precision (FLOAT16) vectors indexed in the provided {@link

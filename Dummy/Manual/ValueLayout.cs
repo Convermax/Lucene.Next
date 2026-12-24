@@ -1,6 +1,7 @@
 using J2N.IO;
 
 namespace System;
+
 public class ValueLayout
 {
     public ByteOrder order;
@@ -11,9 +12,8 @@ public class ValueLayout
     public static OfLong JAVA_LONG_UNALIGNED { get; set; } = new OfLong();
     public static OfFloat JAVA_FLOAT_UNALIGNED { get; set; } = new OfFloat();
 
-    public class OfByte: ValueLayout
+    public class OfByte : ValueLayout
     {
-
         public OfByte WithOrder(ByteOrder order)
         {
             this.order = order;

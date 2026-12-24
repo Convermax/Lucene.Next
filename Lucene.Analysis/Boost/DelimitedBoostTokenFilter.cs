@@ -3,6 +3,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Boost;
+
 [IgnoreRandomChains(reason: "requires a special encoded token value, so it may fail with random data")]
 public sealed class DelimitedBoostTokenFilter : TokenFilter
 {
@@ -26,7 +27,7 @@ public sealed class DelimitedBoostTokenFilter : TokenFilter
             {
                 if (buffer[i] == delimiter)
                 {
-                    float boost = float.Parse(new string (buffer, i + 1, (length - (i + 1))), System.Globalization.CultureInfo.InvariantCulture);
+                    float boost = float.Parse(new string(buffer, i + 1, (length - (i + 1))), System.Globalization.CultureInfo.InvariantCulture);
                     boostAtt.SetBoost(boost);
                     termAtt.SetLength(i);
                     return true;

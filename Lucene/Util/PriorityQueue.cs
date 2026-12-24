@@ -26,9 +26,9 @@ public class PriorityQueue
         return PriorityQueue<T>.UsingLessThan(maxSize, lessThan);
     }
 }
-public class PriorityQueue<T>: IEnumerable<T>
+
+public class PriorityQueue<T> : IEnumerable<T>
 {
-    
     /// <summary>
     /// Create a {@code PriorityQueue} that orders elements using the specified {@code lessThan}
     /// </summary>
@@ -76,16 +76,16 @@ public class PriorityQueue<T>: IEnumerable<T>
     /// Create a priority queue that is pre-filled with sentinel objects, so that the code which uses
     /// that queue can always assume it's full and only change the top without attempting to insert any
     /// new object.
-    /// 
+    ///
     /// <p>Those sentinel values should always compare worse than any non-sentinel value (i.e., {@link
     /// #lessThan} should always favor the non-sentinel values).
-    /// 
+    ///
     /// <p>By default, the supplier returns null, which means the queue will not be filled with
     /// sentinel values. Otherwise, the value returned will be used to pre-populate the queue.
-    /// 
+    ///
     /// <p>If this method is extended to return a non-null value, then the following usage pattern is
     /// recommended:
-    /// 
+    ///
     /// <pre><code class="language-java">
     /// PriorityQueue&lt;MyObject&gt; pq = new PriorityQueue&lt;MyObject&gt;(numHits, lessThan);
     /// // save the 'top' element, which is guaranteed to not be null.
@@ -96,7 +96,7 @@ public class PriorityQueue<T>: IEnumerable<T>
     /// pqTop.change().
     /// pqTop = pq.updateTop();
     /// </code></pre>
-    /// 
+    ///
     /// <b>NOTE:</b> the given supplier will be called {@code maxSize} times, relying on a new object
     /// to be returned and will not check if it's null again. Therefore you should ensure any call to
     /// this method creates a new instance and behaves consistently, e.g., it cannot return null if it
@@ -151,7 +151,7 @@ public class PriorityQueue<T>: IEnumerable<T>
     /// Adds all elements of the collection into the queue. This method should be preferred over
     /// calling {@link #add(Object)} in loop if all elements are known in advance as it builds queue
     /// faster.
-    /// 
+    ///
     /// <p>If one tries to add more objects than the maxSize passed in the constructor, an {@link
     /// ArrayIndexOutOfBoundsException} is thrown. Which may result in parts of elements added into the
     /// queue, but the heap is still stay in correct state. In this case, if caller wants to readd or
@@ -183,12 +183,12 @@ public class PriorityQueue<T>: IEnumerable<T>
     /// <summary>
     /// Adds all elements of the stream into the queue. This method should be preferred over calling
     /// {@link #add(Object)} in loop if all elements are known in advance as it builds queue faster.
-    /// 
+    ///
     /// <p>If one needs to map or filter element in the iteration of elements in this method, call this
     /// method with elements wrapped by {@link Stream#map(Function)} or {@link
     /// Stream#filter(Predicate)}, etc. In these cases, this method should be preferred over calling
     /// {@link #addAll(Collection)}.
-    /// 
+    ///
     /// <p>If one tries to add more objects than the maxSize passed in the constructor, an {@link
     /// ArrayIndexOutOfBoundsException} is thrown. Which may result in parts of elements added into the
     /// queue, but the heap is still stay in correct state. In this case, if caller wants to readd or
@@ -297,14 +297,14 @@ public class PriorityQueue<T>: IEnumerable<T>
     /// <summary>
     /// Should be called when the Object at top changes values. Still log(n) worst case, but it's at
     /// least twice as fast to
-    /// 
+    ///
     /// <pre><code class="language-java">
     /// pq.top().change();
     /// pq.updateTop();
     /// </code></pre>
-    /// 
+    ///
     /// instead of
-    /// 
+    ///
     /// <pre><code class="language-java">
     /// o = pq.pop();
     /// o.change();

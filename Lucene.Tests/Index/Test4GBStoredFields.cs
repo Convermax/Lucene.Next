@@ -8,6 +8,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 [SuppressCodecs("SimpleText", "Compressing")]
 [TimeoutSuite(millis: 4 * TimeUnits.HOUR)]
 [Monster("consumes a lot of disk space")]

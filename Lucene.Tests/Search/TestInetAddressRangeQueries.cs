@@ -5,6 +5,7 @@ using Lucene.Document;
 using Lucene.Tests.Search;
 
 namespace Lucene.Search;
+
 [SuppressCodecs("Direct")]
 public class TestInetAddressRangeQueries : BaseRangeFieldQueryTestCase
 {

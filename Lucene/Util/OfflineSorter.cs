@@ -4,6 +4,7 @@ using Lucene.Codecs;
 using Lucene.Store;
 
 namespace Lucene.Util;
+
 public class OfflineSorter
 {
     /// <summary>
@@ -572,7 +573,7 @@ public class OfflineSorter
 
         /// <summary>
         /// Writes a byte array.
-        /// 
+        ///
         /// <p>The length is written as a <code>short</code>, followed by the bytes.
         /// </summary>
         public virtual void Write(byte[] bytes, int off, int len)
@@ -751,7 +752,7 @@ public class OfflineSorter
                 totalCount += this.pclass.GetPartition(segment).count;
             }
 
-            PriorityQueue<FileAndTop> queue = PriorityQueue<FileAndTop>.UsingComparator(segmentsToMerge.Count, Comparator.Comparing<FileAndTop, BytesRef>((( ft) => ft.current), this.pclass.comparator));
+            PriorityQueue<FileAndTop> queue = PriorityQueue<FileAndTop>.UsingComparator(segmentsToMerge.Count, Comparator.Comparing<FileAndTop, BytesRef>(((ft) => ft.current), this.pclass.comparator));
             Lucene.Util.OfflineSorter.ByteSequencesReader[] streams = new Lucene.Util.OfflineSorter.ByteSequencesReader[segmentsToMerge.Count];
             string newSegmentName = null;
             long startMS = DummySystem.CurrentTimeMillis();

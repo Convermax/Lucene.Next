@@ -6,6 +6,7 @@ using Lucene.Search.Similarities;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public class PhraseQuery : Query
 {
     /// <summary>
@@ -41,7 +42,7 @@ public class PhraseQuery : Query
         /// <summary>
         /// Set the maximum number of terms allowed in the phrase query. This helps prevent excessive
         /// memory usage for very long phrases.
-        /// 
+        ///
         /// <p>If the number of terms added via {@link #add(Term)} or {@link #add(Term, int)} exceeds
         /// this threshold, an {@link IllegalArgumentException} will be thrown.
         /// </summary>
@@ -233,17 +234,17 @@ public class PhraseQuery : Query
 
     /// <summary>
     /// Return the slop for this {@link PhraseQuery}.
-    /// 
+    ///
     /// <p>The slop is an edit distance between respective positions of terms as defined in this {@link
     /// PhraseQuery} and the positions of terms in a document.
-    /// 
+    ///
     /// <p>For instance, when searching for {@code "quick fox"}, it is expected that the difference
     /// between the positions of {@code fox} and {@code quick} is 1. So {@code "a quick brown fox"}
     /// would be at an edit distance of 1 since the difference of the positions of {@code fox} and
     /// {@code quick} is 2. Similarly, {@code "the fox is quick"} would be at an edit distance of 3
     /// since the difference of the positions of {@code fox} and {@code quick} is -2. The slop defines
     /// the maximum edit distance for a document to match.
-    /// 
+    ///
     /// <p>More exact matches are scored higher than sloppier matches, thus search results are sorted
     /// by exactness.
     /// </summary>
@@ -437,7 +438,7 @@ public class PhraseQuery : Query
     /// A guess of the average number of simple operations for the initial seek and buffer refill per
     /// document for the positions of a term. See also {@link
     /// Lucene104PostingsReader.BlockPostingsEnum#nextPosition()}.
-    /// 
+    ///
     /// <p>Aside: Instead of being constant this could depend among others on {@link
     /// Lucene104PostingsFormat#BLOCK_SIZE}, {@link TermsEnum#docFreq()}, {@link
     /// TermsEnum#totalTermFreq()}, {@link DocIdSetIterator#cost()} (expected number of matching docs),

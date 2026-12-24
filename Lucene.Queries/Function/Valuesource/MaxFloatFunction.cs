@@ -1,4 +1,5 @@
 namespace Lucene.Queries.Function.Valuesource;
+
 public class MaxFloatFunction : MultiFloatFunction
 {
     public MaxFloatFunction(ValueSource[] sources) : base(sources)

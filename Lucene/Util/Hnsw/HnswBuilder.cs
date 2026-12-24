@@ -1,6 +1,7 @@
 using Lucene.Internal.Hppc;
 
 namespace Lucene.Util.Hnsw;
+
 public interface HnswBuilder
 {
     /// <summary>

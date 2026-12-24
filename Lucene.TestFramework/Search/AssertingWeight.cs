@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Search;
 
 namespace Lucene.Tests.Search;
+
 internal class AssertingWeight : FilterWeight
 {
     internal readonly Random random;

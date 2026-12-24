@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Tests.Mockfile;
+
 public abstract class HandleTrackingFS : FilterFileSystemProvider
 {
     /// <summary>

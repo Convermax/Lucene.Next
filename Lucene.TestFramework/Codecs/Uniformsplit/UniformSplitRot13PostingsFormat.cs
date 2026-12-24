@@ -6,6 +6,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Tests.Codecs.Uniformsplit;
+
 public class UniformSplitRot13PostingsFormat : PostingsFormat
 {
     public static volatile bool encoderCalled;

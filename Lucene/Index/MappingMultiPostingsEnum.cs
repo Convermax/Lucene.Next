@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 internal sealed class MappingMultiPostingsEnum : PostingsEnum
 {
     internal MultiPostingsEnum multiDocsAndPositionsEnum;

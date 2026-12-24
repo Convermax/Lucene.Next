@@ -21,6 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Util;
+
 public class TestVirtualMethod : LuceneTestCase
 {
     private static readonly VirtualMethod<Base> publicTestMethod = new VirtualMethod<Base>(typeof(Base), "publicTest", typeof(string));

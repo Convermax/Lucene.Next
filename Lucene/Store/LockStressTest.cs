@@ -21,6 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Store;
+
 public class LockStressTest
 {
     internal static readonly string LOCK_FILE_NAME = "test.lock";
@@ -126,7 +127,7 @@ public class LockStressTest
         // try to get static INSTANCE field of class
         try
         {
-            return (FSLockFactory)(Class.ForName(lockFactoryClassName).GetField("INSTANCE")[null ]);
+            return (FSLockFactory)(Class.ForName(lockFactoryClassName).GetField("INSTANCE")[null]);
         }
         catch (ReflectiveOperationException _)
         {

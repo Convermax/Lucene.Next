@@ -1,4 +1,5 @@
 namespace Lucene.Search;
+
 public sealed class ScoreCachingWrappingScorer : Scorable
 {
     private bool scoreIsCached;

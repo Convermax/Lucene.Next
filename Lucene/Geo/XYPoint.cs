@@ -3,6 +3,7 @@ using J2N;
 using static Lucene.Geo.XYEncodingUtils;
 
 namespace Lucene.Geo;
+
 public sealed class XYPoint : XYGeometry
 {
     /// <summary>

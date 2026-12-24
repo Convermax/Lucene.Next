@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Util.Mutable;
+
 public class MutableValueDouble : MutableValue
 {
     public double value = 0.0D;

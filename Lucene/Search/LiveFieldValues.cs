@@ -1,9 +1,10 @@
 using System.Collections.Concurrent;
 
 namespace Lucene.Search;
+
 public abstract class LiveFieldValues<S, T> : ReferenceManager<S>.RefreshListener, IDisposable
-    where S: class
-    where T: notnull
+    where S : class
+    where T : notnull
 {
     private volatile IDictionary<string, T> current = new ConcurrentDictionary<string, T>();
     private volatile IDictionary<string, T> old = new ConcurrentDictionary<string, T>();
@@ -31,7 +32,7 @@ public abstract class LiveFieldValues<S, T> : ReferenceManager<S>.RefreshListene
         // map.  While reopen is running, any lookup will first
         // try this new map, then fallback to old, then to the
         // current searcher:
-        current = new ConcurrentDictionary<string,T>();
+        current = new ConcurrentDictionary<string, T>();
     }
 
     public virtual void AfterRefresh(bool didRefresh)

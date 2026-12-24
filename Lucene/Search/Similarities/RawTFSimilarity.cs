@@ -1,4 +1,5 @@
 namespace Lucene.Search.Similarities;
+
 public class RawTFSimilarity : Similarity
 {
     /// <summary>

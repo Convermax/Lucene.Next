@@ -2,6 +2,7 @@ using Lucene.Codecs;
 using Lucene.Search;
 
 namespace Lucene.Index;
+
 /// <summary>
 /// Vector values restricted to {@code [start, end)} rather than merely masked.
 ///

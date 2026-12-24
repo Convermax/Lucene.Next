@@ -7,6 +7,7 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Index;
+
 public class TestCustomNorms : LuceneTestCase
 {
     internal static readonly string FLOAT_TEST_FIELD = "normsTestFloat";

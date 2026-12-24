@@ -3,6 +3,7 @@ using J2N;
 using Lucene.Index;
 
 namespace Lucene.Search;
+
 public sealed class Sort
 {
     /// <summary>

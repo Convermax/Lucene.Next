@@ -12,6 +12,7 @@ using Lucene.Analysis.Tokenattributes;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public class TestConditionalTokenFilter : BaseTokenStreamTestCase
 {
     internal bool closed = false;
@@ -77,7 +78,7 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
     public virtual void TestSimple()
     {
         TokenStream stream = WhitespaceMockTokenizer("Alice Bob Clara David");
-        TokenStream t = new SkipMatchingFilter(stream, s=> new AssertingLowerCaseFilter(this, s), ".*o.*");
+        TokenStream t = new SkipMatchingFilter(stream, s => new AssertingLowerCaseFilter(this, s), ".*o.*");
         AssertTokenStreamContents(t, new string[] { "alice", "Bob", "clara", "david" });
         AssertTrue(closed);
         AssertTrue(reset);
@@ -207,7 +208,7 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
         private Tokenizer source;
         private Func<TokenStream, ShingleFilter> value;
 
-        public AnonymousConditionalTokenFilter2(Tokenizer source, Func<TokenStream, ShingleFilter> value): base(source, value)
+        public AnonymousConditionalTokenFilter2(Tokenizer source, Func<TokenStream, ShingleFilter> value) : base(source, value)
         {
             this.source = source;
             this.value = value;
@@ -345,7 +346,7 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
         TokenStream ts = WhitespaceMockTokenizer("cyk jvboq मॢि");
         ts = new GermanStemFilter(ts);
         ts = new NonRandomSkippingFilter(ts, ((@in) => new FixedShingleFilter(@in, 2)), true, false, true);
-        ts = new NonRandomSkippingFilter(ts, s=> new IndicNormalizationFilter(s), true);
+        ts = new NonRandomSkippingFilter(ts, s => new IndicNormalizationFilter(s), true);
         AssertTokenStreamContents(ts, new string[] { "jvboq" });
     }
 

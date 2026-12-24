@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public class SimpleMergedSegmentWarmer /*: Lucene.Index.IndexWriter.IndexReaderWarmer*/
 {
     private readonly InfoStream infoStream;

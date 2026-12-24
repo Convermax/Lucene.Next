@@ -4,6 +4,7 @@ using Lucene.Util;
 using static Lucene.Search.SortField.Type;
 
 namespace Lucene.Index;
+
 public abstract class SegmentOrder
 {
     /// <summary>
@@ -32,7 +33,8 @@ public abstract class SegmentOrder
             LONG => NumericSorter(primarySort.GetField(), missingValue == null ? null : (long)(missingValue), primarySort.GetReverse(), ((b) => NumericUtils.SortableBytesToLong(b, 0))),
             FLOAT => NumericSorter(primarySort.GetField(), missingValue == null ? null : (long)(NumericUtils.FloatToSortableInt((float)(missingValue))), primarySort.GetReverse(), ((b) => NumericUtils.SortableBytesToInt(b, 0))),
             DOUBLE => NumericSorter(primarySort.GetField(), missingValue == null ? null : NumericUtils.DoubleToSortableLong((double)(missingValue)), primarySort.GetReverse(), ((b) => NumericUtils.SortableBytesToLong(b, 0))),
-            _ => new AnonymousSegmentOrder()};
+            _ => new AnonymousSegmentOrder()
+        };
     }
 
     private sealed class AnonymousSegmentOrder : SegmentOrder
@@ -71,7 +73,7 @@ public abstract class SegmentOrder
     {
         public override IndexReader Reorder(IndexReader reader)
         {
-            return new AnonymousBaseCompositeReader(reader.Leaves().Stream().Map(v=>v.Reader()).ToArray(), comparator, reader);
+            return new AnonymousBaseCompositeReader(reader.Leaves().Stream().Map(v => v.Reader()).ToArray(), comparator, reader);
         }
 
         private readonly NumericFieldReaderContextComparator comparator;

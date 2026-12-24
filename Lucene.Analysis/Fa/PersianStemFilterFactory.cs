@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Analysis.Fa;
+
 public class PersianStemFilterFactory : TokenFilterFactory
 {
     /// <summary>

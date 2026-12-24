@@ -3,6 +3,7 @@ using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Search;
+
 public class TestFilterWeight : LuceneTestCase
 {
     public virtual void TestDeclaredMethodsOverridden()

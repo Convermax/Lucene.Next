@@ -7,6 +7,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 
 namespace Lucene;
+
 public class TestSearchForDuplicates : LuceneTestCase
 {
     internal static readonly string PRIORITY_FIELD = "priority";
@@ -16,7 +17,7 @@ public class TestSearchForDuplicates : LuceneTestCase
     internal static readonly string LOW_PRIORITY = "low";
     /// <summary>
     /// This test compares search results when using and not using compound files.
-    /// 
+    ///
     /// <p>TODO: There is rudimentary search result validation as well, but it is simply based on
     /// asserting the output observed in the old test case, without really knowing if the output is
     /// correct. Someone needs to validate this output and make any changes to the checkHits method.

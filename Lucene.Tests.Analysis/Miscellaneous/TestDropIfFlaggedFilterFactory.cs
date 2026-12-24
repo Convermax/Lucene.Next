@@ -1,6 +1,7 @@
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public class TestDropIfFlaggedFilterFactory : BaseTokenStreamFactoryTestCase
 {
     private static readonly Token[] TOKENS = new[]

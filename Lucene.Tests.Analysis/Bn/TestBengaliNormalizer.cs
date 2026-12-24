@@ -4,6 +4,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 
 namespace Lucene.Analysis.Bn;
+
 public class TestBengaliNormalizer : BaseTokenStreamTestCase
 {
     /// <summary>

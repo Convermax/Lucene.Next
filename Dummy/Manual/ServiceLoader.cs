@@ -1,10 +1,10 @@
-﻿namespace J2N;
+namespace J2N;
 
 public class ServiceLoader
 {
     public static IEnumerable<Type> Load(Type clazz, ClassLoader classloader)
     {
-        foreach(var assembly in AppDomain.CurrentDomain.GetAssemblies())
+        foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
         {
             if (Path.GetDirectoryName(assembly.Location) != Path.GetDirectoryName(clazz.Assembly.Location))
                 continue;
@@ -19,6 +19,7 @@ public class ServiceLoader
             }
         }
     }
+
     public static IEnumerable<T> Load<T>(Type clazz, ClassLoader classloader)
     {
         foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
@@ -31,11 +32,10 @@ public class ServiceLoader
             {
                 if (type.IsAbstract || type.IsGenericTypeDefinition || type.IsNestedPrivate)
                     continue;
-                if(!type.GetConstructors().Any(c=>c.GetParameters().Length == 0))
+                if (!type.GetConstructors().Any(c => c.GetParameters().Length == 0))
                     continue;
                 yield return (T)Activator.CreateInstance(type);
             }
         }
     }
-
 }

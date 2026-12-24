@@ -5,6 +5,7 @@ using Lucene.Tests.Store;
 using Lucene.Tests.Util;
 
 namespace Lucene.Index;
+
 public class TestTragicIndexWriterDeadlock : LuceneTestCase
 {
     public virtual void TestDeadlockExcNRTReaderCommit()
@@ -57,7 +58,7 @@ public class TestTragicIndexWriterDeadlock : LuceneTestCase
             catch (Exception _)
             {
                 done.Set(true); // System.out.println("commit exc:");
-            // t.printStackTrace(System.out);
+                                // t.printStackTrace(System.out);
             }
         }
 
@@ -101,7 +102,7 @@ public class TestTragicIndexWriterDeadlock : LuceneTestCase
             catch (Exception _)
             {
                 done.Set(true); // System.out.println("nrt exc:");
-            // t.printStackTrace(System.out);
+                                // t.printStackTrace(System.out);
             }
         }
 

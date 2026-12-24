@@ -4,6 +4,7 @@ using Lucene.Index;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Shingle;
+
 public class TestShingleFilter : BaseTokenStreamTestCase
 {
     public static readonly Token[] TEST_TOKEN = new Token[]
@@ -1405,7 +1406,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         int[] endOffsets = new int[tokensToCompare.Length];
         for (int i = 0; i < tokensToCompare.Length; i++)
         {
-            text[i] = new string (tokensToCompare[i].Buffer, 0, tokensToCompare[i].Length());
+            text[i] = new string(tokensToCompare[i].Buffer, 0, tokensToCompare[i].Length());
             startOffsets[i] = tokensToCompare[i].StartOffset();
             endOffsets[i] = tokensToCompare[i].EndOffset();
         }

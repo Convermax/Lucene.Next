@@ -2,6 +2,7 @@ using J2N;
 using J2N.Threading.Atomic;
 
 namespace Lucene.Util;
+
 public class PrintStreamInfoStream : InfoStream
 {
     // Used for printing messages

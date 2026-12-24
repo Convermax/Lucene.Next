@@ -1,6 +1,5 @@
 namespace Lucene.Codecs.Uniformsplit;
 
-
 /// <summary>
 /// Encodes all the bytes of one block in a single operation. The encoding is per block.
 /// </summary>

@@ -2,6 +2,7 @@ using Lucene.Analysis.Tokenattributes;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 [IgnoreRandomChains(reason: "requires a special encoded token value, so it may fail with random data")]
 public sealed class DelimitedTermFrequencyTokenFilter : TokenFilter
 {

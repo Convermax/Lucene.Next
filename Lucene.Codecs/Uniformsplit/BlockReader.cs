@@ -4,6 +4,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Uniformsplit;
+
 public class BlockReader : BaseTermsEnum, Accountable
 {
     private static readonly long BASE_RAM_USAGE = RamUsageEstimator.ShallowSizeOfInstance(typeof(BlockReader)) + RamUsageEstimator.ShallowSizeOfInstance(typeof(IndexInput)) + RamUsageEstimator.ShallowSizeOfInstance(typeof(ByteArrayDataInput)) * 2;
@@ -68,7 +69,7 @@ public class BlockReader : BaseTermsEnum, Accountable
     protected bool termStateForced;
     /// <summary>
     /// Set when {@link #seekExact(BytesRef, TermState)} is called.
-    /// 
+    ///
     /// <p>This optimizes the use-case when the caller calls first {@link #seekExact(BytesRef,
     /// TermState)} and then {@link #postings(PostingsEnum, int)}. In this case we don't access the
     /// terms block file (we don't seek) but directly the postings file because we already have the
@@ -172,13 +173,13 @@ public class BlockReader : BaseTermsEnum, Accountable
 
     /// <summary>
     /// Seeks to the provided term in this block.
-    /// 
+    ///
     /// <p>Does not exceed this block; {@link lucene.index.TermsEnum.SeekStatus#END} is
     /// returned if it follows the block.
-    /// 
+    ///
     /// <p>Compares the line terms with the <code>searchedTerm</code>, taking advantage of the
     /// incremental encoding properties.
-    /// 
+    ///
     /// <p>Scans linearly the terms. Updates the current block line with the current term.
     /// </summary>
     internal virtual Lucene.Index.TermsEnum.SeekStatus SeekInBlock(BytesRef searchedTerm)
@@ -283,7 +284,7 @@ public class BlockReader : BaseTermsEnum, Accountable
 
     /// <summary>
     /// Positions this {@link BlockReader} without re-seeking the term dictionary.
-    /// 
+    ///
     /// <p>The block containing the term is not read by this method. It will be read lazily only if
     /// needed, for example if {@link #next()} is called. Calling {@link #postings} after this method
     /// does require the block to be read.
@@ -485,7 +486,7 @@ public class BlockReader : BaseTermsEnum, Accountable
 
     /// <summary>
     /// Reads the {@link BlockTermState} on the current line. Sets {@link #termState}.
-    /// 
+    ///
     /// <p>Overriding method may return null if there is no {@link BlockTermState} (in this case the
     /// extending class must support a null {@link #termState}).
     /// </summary>

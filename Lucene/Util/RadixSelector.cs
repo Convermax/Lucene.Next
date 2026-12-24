@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Util;
+
 public abstract class RadixSelector : Selector
 {
     // after that many levels of recursion we fall back to introselect anyway
@@ -248,26 +249,26 @@ public abstract class RadixSelector : Selector
     {
         int[] commonPrefix = this.commonPrefix;
         int i;
-            for (i = from + 1; i < to; ++i)
+        for (i = from + 1; i < to; ++i)
+        {
+            for (int j = 0; j < commonPrefixLength; ++j)
             {
-                for (int j = 0; j < commonPrefixLength; ++j)
+                int b = ByteAt(i, k + j);
+                if (b != commonPrefix[j])
                 {
-                    int b = ByteAt(i, k + j);
-                    if (b != commonPrefix[j])
+                    commonPrefixLength = j;
+                    if (commonPrefixLength == 0)
                     {
-                        commonPrefixLength = j;
-                        if (commonPrefixLength == 0)
-                        {
-                            // we have no common prefix
-                            histogram[commonPrefix[0] + 1] = i - from;
-                            histogram[b + 1] = 1;
-                            goto outer;
-                        }
-
-                        break;
+                        // we have no common prefix
+                        histogram[commonPrefix[0] + 1] = i - from;
+                        histogram[b + 1] = 1;
+                        goto outer;
                     }
+
+                    break;
                 }
             }
+        }
     outer:
 
         return ComputeCommonPrefixLengthAndBuildHistogramPart2(from, to, k, histogram, commonPrefixLength, i);
@@ -314,7 +315,7 @@ public abstract class RadixSelector : Selector
         int left = from;
         int right = to - 1;
         int slot = bucketFrom;
-        for (;;)
+        for (; ; )
         {
             int leftBucket = GetBucket(left, d);
             int rightBucket = GetBucket(right, d);

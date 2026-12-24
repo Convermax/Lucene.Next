@@ -22,6 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Standard.Nodes;
+
 public class PointRangeQueryNode : AbstractRangeQueryNode<PointQueryNode>
 {
     public PointsConfig numericConfig;

@@ -4,6 +4,7 @@ using Lucene.Search;
 using Lucene.Store;
 
 namespace Lucene.Index;
+
 public abstract class CodecReader : LeafReader
 {
     /// <summary>

@@ -21,6 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Core.Nodes;
+
 public class TestQueryNode : LuceneTestCase
 {
     /* LUCENE-2227 bug in QueryNodeImpl.add() */
@@ -37,7 +38,7 @@ public class TestQueryNode : LuceneTestCase
     public virtual void TestTags()
     {
         QueryNode node = new FieldQueryNode("foo", "A", 0, 1);
-        node.SetTag("TaG", new object ());
+        node.SetTag("TaG", new object());
         AssertTrue(node.GetTagMap().Count > 0);
         AssertTrue(node.ContainsTag("tAg"));
         AssertTrue(node.GetTag("tAg") != null);

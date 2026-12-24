@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Queries.Intervals;
+
 internal class OverlappingIntervalsSource : ConjunctionIntervalsSource
 {
     private readonly IntervalsSource source;
@@ -102,7 +103,7 @@ internal class OverlappingIntervalsSource : ConjunctionIntervalsSource
 
     public override int GetHashCode()
     {
-        return Objects.Hash(this.subSources.Select(v=>v.GetHashCode()));
+        return Objects.Hash(this.subSources.Select(v => v.GetHashCode()));
     }
 
     public override bool Equals(object other)

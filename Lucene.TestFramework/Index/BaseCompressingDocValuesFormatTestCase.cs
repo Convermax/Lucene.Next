@@ -7,6 +7,7 @@ using Lucene.Util.Packed;
 using static System.MatcherAssert.Matchers;
 
 namespace Lucene.Tests.Index;
+
 public abstract class BaseCompressingDocValuesFormatTestCase : BaseDocValuesFormatTestCase
 {
     internal static long DirSize(Lucene.Store.Directory d)

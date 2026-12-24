@@ -3,6 +3,7 @@ using J2N;
 using Lucene.Store;
 
 namespace Lucene.Util;
+
 public sealed class GroupVIntUtil
 {
     // the maximum length of a single group-varint is 1 byte flag and 4 integers.
@@ -211,5 +212,4 @@ public sealed class GroupVIntUtil
             @out.WriteVInt(values[readPos]);
         }
     }
-
 }

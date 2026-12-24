@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Index;
 
 namespace Lucene.Search;
+
 public class IndriAndWeight : Weight
 {
     private readonly IndriAndQuery query;

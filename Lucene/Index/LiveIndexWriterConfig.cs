@@ -8,6 +8,7 @@ using Lucene.Util;
 using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Index;
+
 public class LiveIndexWriterConfig
 {
     private readonly Analyzer analyzer;
@@ -152,30 +153,30 @@ public class LiveIndexWriterConfig
     /// Determines the amount of RAM that may be used for buffering added documents and deletions
     /// before they are flushed to the Directory. Generally for faster indexing performance it's best
     /// to flush by RAM usage instead of document count and use as large a RAM buffer as you can.
-    /// 
+    ///
     /// <p>When this is set, the writer will flush whenever buffered documents and deletions use this
     /// much RAM. Pass in {@link IndexWriterConfig#DISABLE_AUTO_FLUSH} to prevent triggering a flush
     /// due to RAM usage. Note that if flushing by document count is also enabled, then the flush will
     /// be triggered by whichever comes first.
-    /// 
+    ///
     /// <p>The maximum RAM limit is inherently determined by the JVMs available memory. Yet, an {@link
     /// IndexWriter} session can consume a significantly larger amount of memory than the given RAM
     /// limit since this limit is just an indicator when to flush memory resident documents to the
     /// Directory. Flushes are likely to happen concurrently while other threads adding documents to
     /// the writer. For application stability the available memory in the JVM should be significantly
     /// larger than the RAM buffer used for indexing.
-    /// 
+    ///
     /// <p><b>NOTE</b>: the account of RAM usage for pending deletions is only approximate.
     /// Specifically, if you delete by Query, Lucene currently has no way to measure the RAM usage of
     /// individual Queries so the accounting will under-estimate and you should compensate by either
     /// calling commit() or refresh() periodically yourself.
-    /// 
+    ///
     /// <p><b>NOTE</b>: It's not guaranteed that all memory resident documents are flushed once this
     /// limit is exceeded. Depending on the configured {@link FlushPolicy} only a subset of the
     /// buffered documents are flushed and therefore only parts of the RAM buffer is released.
-    /// 
+    ///
     /// <p>The default value is {@link IndexWriterConfig#DEFAULT_RAM_BUFFER_SIZE_MB}.
-    /// 
+    ///
     /// <p>Takes effect immediately, but only the next time a document is added, updated or deleted.
     /// </summary>
     /// <exception cref = "IllegalArgumentException">if ramBufferSize is enabled but non-positive, or it disables
@@ -211,14 +212,14 @@ public class LiveIndexWriterConfig
     /// <summary>
     /// Determines the minimal number of documents required before the buffered in-memory documents are
     /// flushed as a new Segment. Large values generally give faster indexing.
-    /// 
+    ///
     /// <p>When this is set, the writer will flush every maxBufferedDocs added documents. Pass in
     /// {@link IndexWriterConfig#DISABLE_AUTO_FLUSH} to prevent triggering a flush due to number of
     /// buffered documents. Note that if flushing by RAM usage is also enabled, then the flush will be
     /// triggered by whichever comes first.
-    /// 
+    ///
     /// <p>Disabled by default (writer flushes by RAM usage).
-    /// 
+    ///
     /// <p>Takes effect immediately, but only the next time a document is added, updated or deleted.
     /// </summary>
     /// <exception cref = "IllegalArgumentException">if maxBufferedDocs is enabled but smaller than 2, or it
@@ -257,7 +258,7 @@ public class LiveIndexWriterConfig
     /// Its role is to select which merges to do, if any, and return a {@link
     /// MergePolicy.MergeSpecification} describing the merges. It also selects merges to do for
     /// forceMerge.
-    /// 
+    ///
     /// <p>Takes effect on subsequent merge selections. Any merges in flight or any merges already
     /// registered by the previous {@link MergePolicy} are not affected.
     /// </summary>
@@ -274,7 +275,7 @@ public class LiveIndexWriterConfig
 
     /// <summary>
     /// Set the merged segment warmer. See {@link IndexReaderWarmer}.
-    /// 
+    ///
     /// <p>Takes effect on the next merge.
     /// </summary>
     public virtual LiveIndexWriterConfig SetMergedSegmentWarmer(Lucene.Index.IndexWriter.IndexReaderWarmer mergeSegmentWarmer)
@@ -401,9 +402,9 @@ public class LiveIndexWriterConfig
     /// <summary>
     /// Sets if the {@link IndexWriter} should pack newly written segments in a compound file. Default
     /// is <code>true</code>.
-    /// 
+    ///
     /// <p>Use <code>false</code> for batch indexing with very large ram buffer settings.
-    /// 
+    ///
     /// <p><b>Note: To control compound file usage during segment merges. More here: {@link
     /// CompoundFormat}</b>.
     /// </summary>

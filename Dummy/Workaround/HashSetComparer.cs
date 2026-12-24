@@ -1,4 +1,4 @@
-﻿using System.Diagnostics.CodeAnalysis;
+using System.Diagnostics.CodeAnalysis;
 
 namespace J2N;
 
@@ -6,7 +6,7 @@ public class HashSetComparer<T> : IEqualityComparer<HashSet<T>>
 {
     public bool Equals(HashSet<T>? x, HashSet<T>? y)
     {
-        if(x is not HashSet<T> xset || y is not HashSet<T> yset)
+        if (x is not HashSet<T> xset || y is not HashSet<T> yset)
         {
             return false;
         }

@@ -2,6 +2,7 @@ using Lucene.Util;
 using Lucene.Util.Packed;
 
 namespace Lucene.Index;
+
 internal sealed class BinaryDocValuesFieldUpdates : DocValuesFieldUpdates
 {
     private sealed new class Iterator : DocValuesFieldUpdates.AbstractIterator

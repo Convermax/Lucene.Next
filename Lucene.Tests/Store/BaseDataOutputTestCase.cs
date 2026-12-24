@@ -3,8 +3,9 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Store;
+
 public abstract class BaseDataOutputTestCase<T> : LuceneTestCase
-    where T: DataOutput
+    where T : DataOutput
 {
     protected abstract T NewInstance();
     protected abstract byte[] ToBytes(T instance);

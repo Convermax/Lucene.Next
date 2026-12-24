@@ -4,6 +4,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Hunspell;
+
 public class Test64kAffixes : LuceneTestCase
 {
     public virtual void Test()

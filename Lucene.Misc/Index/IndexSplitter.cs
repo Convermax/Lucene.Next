@@ -4,6 +4,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Misc.Index;
+
 public class IndexSplitter
 {
     public readonly SegmentInfos infos;

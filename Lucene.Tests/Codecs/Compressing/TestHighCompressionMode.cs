@@ -1,4 +1,5 @@
 namespace Lucene.Codecs.Compressing;
+
 public class TestHighCompressionMode : AbstractTestCompressionMode
 {
     public TestHighCompressionMode()

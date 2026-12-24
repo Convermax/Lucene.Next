@@ -4,11 +4,12 @@ using Lucene.Index;
 using Lucene.Search.Comparators;
 
 namespace Lucene.Search;
+
 public abstract class LongValuesSource /*: SegmentCacheable*/
 {
     /// <summary>
     /// Returns a {@link LongValues} instance for the passed-in LeafReaderContext and scores
-    /// 
+    ///
     /// <p>If scores are not needed to calculate the values (ie {@link #needsScores() returns false},
     /// callers may safely pass {@code null} for the {@code scores} parameter.
     /// </summary>
@@ -22,7 +23,7 @@ public abstract class LongValuesSource /*: SegmentCacheable*/
     public abstract override string ToString();
     /// <summary>
     /// Return a LongValuesSource specialised for the given IndexSearcher
-    /// 
+    ///
     /// <p>Implementations should assume that this will only be called once. IndexSearcher-independent
     /// implementations can just return {@code this}
     /// </summary>
@@ -362,10 +363,11 @@ public abstract class LongValuesSource /*: SegmentCacheable*/
         {
             private readonly LongValuesComparatorSource pclass;
 
-            public AnonymousLongComparator(int numHits,string fieldname,long missingValue,bool reversed, LongValuesComparatorSource pclass) : base(numHits, fieldname, missingValue, reversed, Pruning.NONE)
+            public AnonymousLongComparator(int numHits, string fieldname, long missingValue, bool reversed, LongValuesComparatorSource pclass) : base(numHits, fieldname, missingValue, reversed, Pruning.NONE)
             {
                 this.pclass = pclass;
             }
+
             public override LeafFieldComparator GetLeafComparator(LeafReaderContext context)
             {
                 LongValuesHolder holder = new LongValuesHolder();

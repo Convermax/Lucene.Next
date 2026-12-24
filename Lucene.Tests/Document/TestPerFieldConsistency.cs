@@ -5,6 +5,7 @@ using Lucene.Util;
 using static System.RandomizedTest;
 
 namespace Lucene.Document;
+
 public class TestPerFieldConsistency : LuceneTestCase
 {
     private static Lucene.Document.Field RandomIndexedField(Random random, string fieldName)

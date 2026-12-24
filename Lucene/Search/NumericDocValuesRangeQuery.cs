@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Search;
+
 public abstract class NumericDocValuesRangeQuery : Query
 {
     protected readonly string field;

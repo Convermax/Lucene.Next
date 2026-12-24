@@ -1,6 +1,7 @@
 using Lucene.Tests.Util;
 
 namespace Lucene.Document;
+
 public class TestLatLonDocValuesField : LuceneTestCase
 {
     public virtual void TestToString()

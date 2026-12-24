@@ -4,6 +4,7 @@ using Lucene.Util;
 using Lucene.Util.Automaton;
 
 namespace Lucene.Search;
+
 public class TermInSetQuery : MultiTermQuery, Accountable
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(TermInSetQuery));
@@ -270,5 +271,4 @@ public class TermInSetQuery : MultiTermQuery, Accountable
 
         private readonly TermInSetQuery pclass;
     }
-
 }

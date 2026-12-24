@@ -9,6 +9,7 @@ using static System.MatcherAssert.Matchers;
 using static Lucene.Tests.Util.RandomLongValues;
 
 namespace Lucene.Search;
+
 [LuceneTestCase.SuppressCodecs(value: "SimpleText")]
 public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
 {

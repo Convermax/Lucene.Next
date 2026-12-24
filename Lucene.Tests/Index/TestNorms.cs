@@ -7,6 +7,7 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Index;
+
 public class TestNorms : LuceneTestCase
 {
     internal static readonly string BYTE_TEST_FIELD = "normsTestByte";

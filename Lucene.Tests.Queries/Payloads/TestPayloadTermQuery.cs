@@ -12,6 +12,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Queries.Payloads;
+
 public class TestPayloadTermQuery : LuceneTestCase
 {
     private static IndexSearcher searcher;

@@ -1,6 +1,7 @@
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.Classic;
+
 public class ClassicFilter : TokenFilter
 {
     /// <summary>
@@ -19,9 +20,9 @@ public class ClassicFilter : TokenFilter
     private readonly CharTermAttribute termAtt;
     /// <summary>
     /// Returns the next token in the stream, or null at EOS.
-    /// 
+    ///
     /// <p>Removes <code>'s</code> from the end of words.
-    /// 
+    ///
     /// <p>Removes dots from acronyms.
     /// </summary>
     public override bool IncrementToken()

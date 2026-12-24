@@ -1,4 +1,5 @@
 namespace Lucene.Store;
+
 public sealed class SingleInstanceLockFactory : LockFactory
 {
     internal readonly HashSet<string> locks = new HashSet<string>();

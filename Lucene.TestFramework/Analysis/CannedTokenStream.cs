@@ -2,6 +2,7 @@ using Lucene.Analysis;
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Tests.Analysis;
+
 public sealed class CannedTokenStream : TokenStream
 {
     private readonly Token[] tokens;

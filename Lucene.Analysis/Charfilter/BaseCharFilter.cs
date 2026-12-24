@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Charfilter;
+
 public abstract class BaseCharFilter : CharFilter
 {
     private int[] offsets;
@@ -38,7 +39,7 @@ public abstract class BaseCharFilter : CharFilter
 
     /// <summary>
     /// Adds an offset correction mapping at the given output stream offset.
-    /// 
+    ///
     /// <p>Assumption: the offset given with each successive call to this method will not be smaller
     /// than the offset given at the previous invocation.
     /// </summary>

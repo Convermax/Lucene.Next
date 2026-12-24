@@ -26,6 +26,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Xml;
+
 internal class CoreParserTestIndexData : IDisposable
 {
     internal readonly Lucene.Store.Directory dir;

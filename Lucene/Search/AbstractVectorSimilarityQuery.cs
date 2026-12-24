@@ -4,6 +4,7 @@ using Lucene.Search.Knn;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public abstract class AbstractVectorSimilarityQuery : Query
 {
     /// <summary>
@@ -73,7 +74,7 @@ public abstract class AbstractVectorSimilarityQuery : Query
     /// <summary>
     /// Returns a {@link KnnCollectorManager} that always builds a {@link VectorSimilarityCollector}
     /// configured with this query's {@link #searchStrategy}.
-    /// 
+    ///
     /// <p>The manager's {@code strategy} and {@code LeafReaderContext} parameters are intentionally
     /// ignored: top-k queries may override the strategy on a per-search basis, but similarity-
     /// threshold queries pin the strategy to the query's own value at construction time so that {@link
@@ -221,7 +222,6 @@ public abstract class AbstractVectorSimilarityQuery : Query
             filterWeight = this.pclass.filter == null ? null : searcher.CreateWeight(searcher.Rewrite(this.pclass.filter), ScoreMode.COMPLETE_NO_SCORES, 1);
             this.queryTimeout = searcher.GetTimeout();
             timeLimitingKnnCollectorManager = new TimeLimitingKnnCollectorManager(this.pclass.GetKnnCollectorManager(), this.queryTimeout);
-
         }
     }
 

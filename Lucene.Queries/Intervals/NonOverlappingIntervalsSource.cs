@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Queries.Intervals;
+
 internal class NonOverlappingIntervalsSource : DifferenceIntervalsSource
 {
     internal NonOverlappingIntervalsSource(IntervalsSource minuend, IntervalsSource subtrahend) : base(minuend, subtrahend)

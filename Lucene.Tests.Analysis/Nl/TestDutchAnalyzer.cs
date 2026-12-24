@@ -1,6 +1,7 @@
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Nl;
+
 public class TestDutchAnalyzer : BaseTokenStreamTestCase
 {
     public virtual void TestWithSnowballExamples()

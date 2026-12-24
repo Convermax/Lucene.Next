@@ -1,6 +1,6 @@
-
 namespace J2N;
-public class EnumMap<T1, T2>:Dictionary<T1,T2>
+
+public class EnumMap<T1, T2> : Dictionary<T1, T2>
 {
     private Type type;
 

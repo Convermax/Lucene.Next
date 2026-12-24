@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Index;
+
 internal sealed class DocumentsWriterPerThreadPool : IEnumerable<DocumentsWriterPerThread>, IDisposable
 {
     private readonly HashSet<DocumentsWriterPerThread> dwpts = Collections.NewSetFromMap(new IdentityHashMap<DocumentsWriterPerThread, DocumentsWriterPerThread>());

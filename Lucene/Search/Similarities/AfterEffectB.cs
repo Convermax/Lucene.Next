@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Search.Similarities;
+
 public class AfterEffectB : AfterEffect
 {
     /// <summary>

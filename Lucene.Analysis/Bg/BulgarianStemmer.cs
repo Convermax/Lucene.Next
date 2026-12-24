@@ -1,6 +1,7 @@
 using static Lucene.Analysis.Util.StemmerUtil;
 
 namespace Lucene.Analysis.Bg;
+
 internal class BulgarianStemmer
 {
     /// <summary>

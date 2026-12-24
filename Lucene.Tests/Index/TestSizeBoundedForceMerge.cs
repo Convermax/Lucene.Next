@@ -3,6 +3,7 @@ using Lucene.Store;
 using Lucene.Tests.Util;
 
 namespace Lucene.Index;
+
 public class TestSizeBoundedForceMerge : LuceneTestCase
 {
     private void AddDocs(Lucene.Index.IndexWriter writer, int numDocs)

@@ -1,6 +1,7 @@
 using Lucene.Util.Mutable;
 
 namespace Lucene.Queries.Function.Docvalues;
+
 public abstract class StrDocValues : FunctionValues
 {
     protected readonly ValueSource vs;

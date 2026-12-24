@@ -1,6 +1,7 @@
 using System.Collections;
 
 namespace J2N;
+
 public abstract class AbstractList<T1> : IList<T1>, IReadOnlyList<T1>
 {
     public int Count => Size();
@@ -48,7 +49,7 @@ public abstract class AbstractList<T1> : IList<T1>, IReadOnlyList<T1>
     public IEnumerator<T1> GetEnumerator()
     {
         var i = 0;
-        while(i < Count)
+        while (i < Count)
         {
             yield return Get(i++);
         }

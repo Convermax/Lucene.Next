@@ -6,6 +6,7 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Search;
 
 namespace Lucene.Search;
+
 public class TestDoubleRangeFieldQueries : BaseRangeFieldQueryTestCase
 {
     private static readonly string FIELD_NAME = "doubleRangeField";

@@ -2,6 +2,7 @@ using System.Text;
 using Lucene.Index;
 
 namespace Lucene.Queryparser.Surround.Query;
+
 public abstract class SimpleTerm : SrndQuery, DistanceSubQuery
 {
     public SimpleTerm(bool q)

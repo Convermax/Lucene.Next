@@ -8,6 +8,7 @@ using Lucene.Util.Automaton;
 using static Lucene.Index.PointValues;
 
 namespace Lucene.Tests.Index;
+
 public class AssertingLeafReader : FilterLeafReader
 {
     private static void AssertThread(string @object, ThreadWrapper creationThread)

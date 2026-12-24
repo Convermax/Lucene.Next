@@ -1,6 +1,6 @@
-﻿namespace J2N;
+namespace J2N;
 
-public class DummyBufferedStream:Stream
+public class DummyBufferedStream : Stream
 {
     private Stream @out;
     private int size;
@@ -29,10 +29,9 @@ public class DummyBufferedStream:Stream
         this.Write(bytes, 0, bytes.Length);
     }
 
-
     public override void Flush()
     {
-        if(this.count > 0)
+        if (this.count > 0)
         {
             @out.Write(this.buf, 0, this.count);
             this.count = 0;
@@ -78,12 +77,12 @@ public class DummyBufferedStream:Stream
 
     public override void Write(byte[] buffer, int offset, int count)
     {
-        if(count + this.count >= buf.Length)
+        if (count + this.count >= buf.Length)
         {
             @out.Write(this.buf, 0, this.count);
             this.count = 0;
         }
-        if(count > buf.Length)
+        if (count > buf.Length)
         {
             @out.Write(buffer, offset, count);
             return;
@@ -103,4 +102,3 @@ public class DummyBufferedStream:Stream
         throw new NotImplementedException();
     }
 }
-

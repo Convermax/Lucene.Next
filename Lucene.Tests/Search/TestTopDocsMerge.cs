@@ -7,7 +7,9 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 using static System.MatcherAssert.Matchers;
+
 namespace Lucene.Search;
+
 public class TestTopDocsMerge : LuceneTestCase
 {
     private class ShardSearcher : IndexSearcher

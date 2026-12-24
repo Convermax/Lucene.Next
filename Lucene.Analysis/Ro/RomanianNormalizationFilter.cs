@@ -1,6 +1,7 @@
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.Ro;
+
 public sealed class RomanianNormalizationFilter : TokenFilter
 {
     private readonly RomanianNormalizer normalizer = new RomanianNormalizer();

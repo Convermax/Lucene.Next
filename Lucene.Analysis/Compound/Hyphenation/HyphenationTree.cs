@@ -3,6 +3,7 @@ using J2N;
 using Org.Xml.Sax;
 
 namespace Lucene.Analysis.Compound.Hyphenation;
+
 public class HyphenationTree : TernaryTree, PatternConsumer
 {
     /// <summary>
@@ -172,7 +173,7 @@ public class HyphenationTree : TernaryTree, PatternConsumer
     /// update_interletter_values(patterns[i]);
     /// }
     /// </code>
-    /// 
+    ///
     /// <p>But it is done in an efficient way since the patterns are stored in a ternary tree. In fact,
     /// this is the whole purpose of having the tree: doing this search without having to test every
     /// single pattern. The number of patterns for languages such as English range from 4000 to 10000.
@@ -352,7 +353,7 @@ public class HyphenationTree : TernaryTree, PatternConsumer
         int[] result = new int[len + 1];
         int k = 0;
         // check exception list first
-        string sw = new string (word, 1, len);
+        string sw = new string(word, 1, len);
         List<object> hw;
         if (stoplist.TryGetValue(sw, out hw) && hw != null)
         {

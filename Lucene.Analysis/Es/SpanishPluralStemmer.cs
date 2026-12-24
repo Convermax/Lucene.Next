@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Analysis.Es;
+
 internal class SpanishPluralStemmer
 {
     private static readonly CharArraySet invariants;

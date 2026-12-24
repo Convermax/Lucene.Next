@@ -2,6 +2,7 @@ using J2N;
 using J2N.Text;
 
 namespace Lucene.Analysis.Hunspell;
+
 /// <summary>
 /// Case pattern of a word.
 /// </summary>
@@ -52,6 +53,7 @@ public static class WordCaseUtils
         }
         return Get(startCase, seenUpper, seenLower);
     }
+
     private static WordCase Get(CharCase startCase, bool seenUpper, bool seenLower)
     {
         if (seenLower && seenUpper)
@@ -67,14 +69,17 @@ public static class WordCaseUtils
                 return seenLower ? WordCase.LOWER : seenUpper ? WordCase.UPPER : WordCase.NEUTRAL;
         }
     }
+
     internal static WordCase CaseOf(ICharSequence word)
     {
         return CaseOf(word, word.Length);
     }
+
     internal static WordCase CaseOf(string word)
     {
         return CaseOf(word.AsCharSequence(), word.Length);
     }
+
     internal static WordCase CaseOf(ICharSequence word, int length)
     {
         CharCase startCase = ToCharCase(word.CharAt(0));
@@ -96,6 +101,7 @@ public static class WordCaseUtils
         }
         return Get(startCase, seenUpper, seenLower);
     }
+
     private static CharCase ToCharCase(char c)
     {
         if (Char.IsUpper(c))
@@ -108,10 +114,9 @@ public static class WordCaseUtils
         }
         return CharCase.NEUTRAL;
     }
+
     private enum CharCase
     {
-
         UPPER, LOWER, NEUTRAL
     }
-
 }

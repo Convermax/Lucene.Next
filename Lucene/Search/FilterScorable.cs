@@ -1,4 +1,5 @@
 namespace Lucene.Search;
+
 public class FilterScorable : Scorable
 {
     internal readonly Scorable @in;

@@ -11,6 +11,7 @@ using static System.MatcherAssert.Matchers;
 using static Lucene.Index.VectorSimilarityFunction;
 
 namespace Lucene.Codecs.Hnsw;
+
 public class TestFlatVectorScorer : BaseVectorizationTestCase
 {
     private static readonly AtomicInt32 count = new AtomicInt32();

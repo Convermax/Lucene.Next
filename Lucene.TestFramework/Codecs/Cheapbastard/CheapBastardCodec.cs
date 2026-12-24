@@ -2,6 +2,7 @@ using Lucene.Codecs;
 using Lucene.Tests.Util;
 
 namespace Lucene.Tests.Codecs.Cheapbastard;
+
 public class CheapBastardCodec : FilterCodec
 {
     private readonly PostingsFormat postings = TestUtil.GetDefaultPostingsFormat(100, 200);

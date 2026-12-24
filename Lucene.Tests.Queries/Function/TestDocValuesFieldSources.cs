@@ -11,6 +11,7 @@ using Lucene.Util.Packed;
 using static Lucene.Index.DocValuesType;
 
 namespace Lucene.Queries.Function;
+
 public class TestDocValuesFieldSources : LuceneTestCase
 {
     public virtual void Test(DocValuesType type)

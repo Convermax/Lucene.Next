@@ -15,6 +15,7 @@ using static Lucene.Util.Quantization.QuantizedByteVectorValues;
 using static Lucene.Util.Quantization.QuantizedByteVectorValues.ScalarEncoding;
 
 namespace Lucene.Codecs.Lucene104;
+
 internal abstract class OffHeapScalarQuantizedFloatVectorValues : FloatVectorValues, HasIndexSlice
 {
     internal readonly int dimension;
@@ -86,11 +87,11 @@ internal abstract class OffHeapScalarQuantizedFloatVectorValues : FloatVectorVal
                 break;
             case UNSIGNED_BYTE:
             case SEVEN_BIT:
-            {
-                DeQuantize(byteValue, vectorValue, encoding.GetBits(), correctiveValues[0], correctiveValues[1], centroid);
-                lastOrd = targetOrd;
-                return vectorValue;
-            }
+                {
+                    DeQuantize(byteValue, vectorValue, encoding.GetBits(), correctiveValues[0], correctiveValues[1], centroid);
+                    lastOrd = targetOrd;
+                    return vectorValue;
+                }
         }
 
         // dequantize
@@ -296,7 +297,6 @@ internal abstract class OffHeapScalarQuantizedFloatVectorValues : FloatVectorVal
                 this.iterator = iterator;
             }
         }
-
     }
 
     /// <summary>

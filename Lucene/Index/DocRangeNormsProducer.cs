@@ -1,6 +1,7 @@
 using Lucene.Codecs;
 
 namespace Lucene.Index;
+
 /// <summary>
 /// Norms restricted to {@code [start, end)} rather than merely masked.
 ///

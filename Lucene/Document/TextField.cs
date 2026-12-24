@@ -2,6 +2,7 @@ using Lucene.Analysis;
 using Lucene.Index;
 
 namespace Lucene.Document;
+
 public sealed class TextField : Lucene.Document.Field
 {
     /// <summary>

@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Uniformsplit;
+
 public class BlockHeader : Accountable
 {
     private static readonly long RAM_USAGE = RamUsageEstimator.ShallowSizeOfInstance(typeof(BlockHeader));

@@ -5,6 +5,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public class TestParallelTermEnum : LuceneTestCase
 {
     private LeafReader ir1;

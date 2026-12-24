@@ -27,6 +27,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Precedence.Processors;
+
 public class BooleanModifiersQueryNodeProcessor : QueryNodeProcessorImpl
 {
     private List<QueryNode> childrenBuffer = new List();

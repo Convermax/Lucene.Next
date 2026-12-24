@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Search;
+
 internal sealed class LogOddsFusionScorer : DisjunctionScorer
 {
     private static readonly float CLAMP_MIN = 1E-7F;
@@ -88,7 +89,7 @@ internal sealed class LogOddsFusionScorer : DisjunctionScorer
     /// Softplus function: log(1 + exp(x)). Always positive, smooth approximation of ReLU. For large
     /// positive x, approaches x. For large negative x, approaches 0 from above. At x=0, returns log(2)
     /// ~ 0.693.
-    /// 
+    ///
     /// <p>Uses a numerically stable formulation: for x &gt; 20, softplus(x) ~ x.
     /// </summary>
     internal static float Softplus(float x)

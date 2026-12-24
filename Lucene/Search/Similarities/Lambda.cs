@@ -1,4 +1,5 @@
 namespace Lucene.Search.Similarities;
+
 public abstract class Lambda
 {
     /// <summary>

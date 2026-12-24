@@ -4,6 +4,7 @@ using Lucene.Util;
 using static Lucene.Analysis.CharacterUtils;
 
 namespace Lucene.Analysis;
+
 public class TestCharacterUtils : LuceneTestCase
 {
     public virtual void TestLowerUpper()
@@ -13,9 +14,9 @@ public class TestCharacterUtils : LuceneTestCase
         AssertTrue(CharacterUtils.Fill(buffer, reader));
         AssertEquals(3, buffer.GetLength());
         CharacterUtils.ToLowerCase(buffer.GetBuffer(), 1, 3);
-        AssertEquals("Abc", new string (buffer.GetBuffer()));
+        AssertEquals("Abc", new string(buffer.GetBuffer()));
         CharacterUtils.ToUpperCase(buffer.GetBuffer(), 1, 3);
-        AssertEquals("ABC", new string (buffer.GetBuffer()));
+        AssertEquals("ABC", new string(buffer.GetBuffer()));
     }
 
     public virtual void TestConversions()
@@ -56,11 +57,11 @@ public class TestCharacterUtils : LuceneTestCase
         AssertTrue(CharacterUtils.Fill(buffer, reader));
         AssertEquals(0, buffer.GetOffset());
         AssertEquals(6, buffer.GetLength());
-        AssertEquals("hellow", new string (buffer.GetBuffer()));
+        AssertEquals("hellow", new string(buffer.GetBuffer()));
         AssertFalse(CharacterUtils.Fill(buffer, reader));
         AssertEquals(4, buffer.GetLength());
         AssertEquals(0, buffer.GetOffset());
-        AssertEquals("orld", new string (buffer.GetBuffer(), buffer.GetOffset(), buffer.GetLength()));
+        AssertEquals("orld", new string(buffer.GetBuffer(), buffer.GetOffset(), buffer.GetLength()));
         AssertFalse(CharacterUtils.Fill(buffer, reader));
     }
 
@@ -71,16 +72,16 @@ public class TestCharacterUtils : LuceneTestCase
         CharacterBuffer buffer = CharacterUtils.NewCharacterBuffer(5);
         AssertTrue(CharacterUtils.Fill(buffer, reader));
         AssertEquals(4, buffer.GetLength());
-        AssertEquals("1234", new string (buffer.GetBuffer(), buffer.GetOffset(), buffer.GetLength()));
+        AssertEquals("1234", new string(buffer.GetBuffer(), buffer.GetOffset(), buffer.GetLength()));
         AssertTrue(CharacterUtils.Fill(buffer, reader));
         AssertEquals(5, buffer.GetLength());
-        AssertEquals("𐐜789", new string (buffer.GetBuffer()));
+        AssertEquals("𐐜789", new string(buffer.GetBuffer()));
         AssertTrue(CharacterUtils.Fill(buffer, reader));
         AssertEquals(4, buffer.GetLength());
-        AssertEquals("123\ud801", new string (buffer.GetBuffer(), buffer.GetOffset(), buffer.GetLength()));
+        AssertEquals("123\ud801", new string(buffer.GetBuffer(), buffer.GetOffset(), buffer.GetLength()));
         AssertFalse(CharacterUtils.Fill(buffer, reader));
         AssertEquals(3, buffer.GetLength());
-        AssertEquals("𐐜\ud801", new string (buffer.GetBuffer(), buffer.GetOffset(), buffer.GetLength()));
+        AssertEquals("𐐜\ud801", new string(buffer.GetBuffer(), buffer.GetOffset(), buffer.GetLength()));
         AssertFalse(CharacterUtils.Fill(buffer, reader));
         AssertEquals(0, buffer.GetLength());
     }

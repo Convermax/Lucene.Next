@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util.Fst;
+
 public class TestUtil : LuceneTestCase
 {
     public virtual void TestBinarySearch()

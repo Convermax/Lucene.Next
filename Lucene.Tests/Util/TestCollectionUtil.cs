@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util;
+
 public class TestCollectionUtil : LuceneTestCase
 {
     private IList<int> CreateRandomList(int maxSize)

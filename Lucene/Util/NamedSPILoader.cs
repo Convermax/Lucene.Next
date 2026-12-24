@@ -1,8 +1,9 @@
 using J2N;
 
 namespace Lucene.Util;
+
 public sealed class NamedSPILoader<S> : IEnumerable<S>
-    where S: class, NamedSPILoader<S>.NamedSPI
+    where S : class, NamedSPILoader<S>.NamedSPI
 {
     private volatile IDictionary<string, S> services = Collections.EmptyMap<string, S>();
     private readonly Type clazz;
@@ -31,10 +32,10 @@ public sealed class NamedSPILoader<S> : IEnumerable<S>
     /// <summary>
     /// Reloads the internal SPI list from the given {@link ClassLoader}. Changes to the service list
     /// are visible after the method ends, all iterators ({@link #iterator()},...) stay consistent.
-    /// 
+    ///
     /// <p><b>NOTE:</b> Only new service providers are added, existing ones are never removed or
     /// replaced.
-    /// 
+    ///
     /// <p><em>This method is expensive and should only be called for discovery of new service
     /// providers on the given classpath/classloader!</em>
     /// </summary>
@@ -106,7 +107,7 @@ public sealed class NamedSPILoader<S> : IEnumerable<S>
 
     /// <summary>
     /// Interface to support {@link NamedSPILoader#lookup(String)} by name.
-    /// 
+    ///
     /// <p>Names must be all ascii alphanumeric, and less than 128 characters in length.
     /// </summary>
     public interface NamedSPI

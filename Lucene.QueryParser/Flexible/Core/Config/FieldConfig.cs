@@ -20,6 +20,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Core.Config;
+
 public class FieldConfig : AbstractQueryConfig
 {
     private string fieldName;

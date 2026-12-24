@@ -2,6 +2,7 @@ using Lucene.Geo;
 using Lucene.Util;
 
 namespace Lucene.Document;
+
 internal sealed class LatLonShapeDocValuesQuery : BaseShapeDocValuesQuery
 {
     internal LatLonShapeDocValuesQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, params LatLonGeometry[] geometries) : base(field, queryRelation, geometries)

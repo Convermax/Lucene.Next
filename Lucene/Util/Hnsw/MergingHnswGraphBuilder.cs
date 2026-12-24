@@ -3,6 +3,7 @@ using Lucene.Internal.Hppc;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Util.Hnsw;
+
 public sealed class MergingHnswGraphBuilder : HnswGraphBuilder
 {
     private readonly HnswGraph[] graphs;

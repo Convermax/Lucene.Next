@@ -10,6 +10,7 @@ using Lucene.Util;
 using Lucene.Util.Automaton;
 
 namespace Lucene.Search;
+
 public class TestDocValuesRewriteMethod : LuceneTestCase
 {
     protected IndexSearcher searcher;

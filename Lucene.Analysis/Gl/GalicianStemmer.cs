@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Analysis.Pt;
 
 namespace Lucene.Analysis.Gl;
+
 internal class GalicianStemmer : RSLPStemmerBase
 {
     private static readonly Step plural, unification, adverb, augmentative, noun, verb, vowel;

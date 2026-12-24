@@ -1,6 +1,7 @@
 using Lucene.Tests.Util;
 
 namespace Lucene.Util;
+
 public class TestCloseableThreadLocal : LuceneTestCase
 {
     public static readonly string TEST_VALUE = "initvaluetest";

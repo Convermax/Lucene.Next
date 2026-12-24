@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 using J2N.Text;
 
 namespace J2N;
@@ -76,6 +76,7 @@ public class RandomStrings
 
         all = bmp;
     }
+
     public static string RandomAsciiLettersOfLength(Random r, int v)
     {
         return ofAscillLetterCodeUnitsLength(r, v, v);
@@ -93,7 +94,7 @@ public class RandomStrings
 
     public static string RandomRealisticUnicodeOfLength(Random random, int v)
     {
-        return RandomRealisticUnicodeOfCodepointLengthBetween(random, v, v); 
+        return RandomRealisticUnicodeOfCodepointLengthBetween(random, v, v);
     }
 
     public static string RandomUnicodeOfCodepointLength(Random random, int codePoints)
@@ -138,6 +139,7 @@ public class RandomStrings
         }
         return new String(chars);
     }
+
     private static int SURROGATE_RANGE = Character.MaxSurrogate - Character.MinSurrogate + 1;
     private static int CODEPOINT_RANGE = Character.MaxCodePoint - SURROGATE_RANGE;
     public static String ofCodePointsLength(Random r, int minCodePoints, int maxCodePoints)
@@ -157,7 +159,7 @@ public class RandomStrings
     static string CodePointsToString(int[] codePoints, int actual = 0)
     {
         var sb = new StringBuilder();
-        if(actual == 0)
+        if (actual == 0)
         {
             actual = codePoints.Length;
         }
@@ -176,10 +178,10 @@ public class RandomStrings
         return sb.ToString();
     }
 
-    /** 
+    /**
      * Returns a random string that will have a random UTF-8 representation length between
      * <code>minUtf8Length</code> and <code>maxUtf8Length</code>.
-     * 
+     *
      * @param minUtf8Length Minimum UTF-8 representation length (inclusive).
      * @param maxUtf8Length Maximum UTF-8 representation length (inclusive).
      */

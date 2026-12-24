@@ -11,6 +11,7 @@ using Lucene.Util;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Document;
+
 public class TestField : LuceneTestCase
 {
     public virtual void TestDoublePoint()

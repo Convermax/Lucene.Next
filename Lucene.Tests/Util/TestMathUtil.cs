@@ -3,6 +3,7 @@ using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util;
+
 public class TestMathUtil : LuceneTestCase
 {
     private static readonly long[] PRIMES = new long[]

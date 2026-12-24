@@ -1,4 +1,5 @@
 namespace Lucene.Util.Packed;
+
 public sealed class PagedGrowableWriter : AbstractPagedMutable<PagedGrowableWriter>
 {
     internal readonly float acceptableOverheadRatio;

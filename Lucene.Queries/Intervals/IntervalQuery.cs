@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Search;
 
 namespace Lucene.Queries.Intervals;
+
 public sealed class IntervalQuery : Query
 {
     private readonly string field;

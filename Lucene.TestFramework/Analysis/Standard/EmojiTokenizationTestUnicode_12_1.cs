@@ -1,6 +1,7 @@
 using Lucene.Analysis;
 
 namespace Lucene.Tests.Analysis.Standard;
+
 public sealed class EmojiTokenizationTestUnicode_12_1
 {
     public static void Test(Analyzer analyzer)

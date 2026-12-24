@@ -4,6 +4,7 @@ using Lucene.Analysis;
 using Lucene.Util;
 
 namespace Lucene.Tests.Analysis;
+
 public abstract class BaseTokenStreamFactoryTestCase : BaseTokenStreamTestCase
 {
     private AbstractAnalysisFactory AnalysisFactory(Type clazz, Lucene.Util.Version matchVersion, ResourceLoader loader, params string[] keysAndValues)

@@ -11,6 +11,7 @@ using Lucene.Util;
 using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Queries;
+
 public class TestCommonTermsQuery : LuceneTestCase
 {
     public virtual void TestBasics()

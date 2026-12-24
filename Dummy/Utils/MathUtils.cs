@@ -1,11 +1,11 @@
-﻿namespace J2N;
+namespace J2N;
 
 public class MathUtils
 {
     //unlike Math.Abs it does not throw on edge cases
     public static long Abs(long a)
     {
-        if(a > 0)
+        if (a > 0)
         {
             return a;
         }
@@ -152,6 +152,7 @@ public class MathUtils
             return f;
         }
     }
+
     public static double NextUp(double d)
     {
         if (d < double.PositiveInfinity)
@@ -167,13 +168,14 @@ public class MathUtils
 
     public static double ToDegrees(double angrad)
     {
-        return angrad * ( 180d / Math.PI);
+        return angrad * (180d / Math.PI);
     }
 
     public static double ToRadians(double degrees)
     {
         return (Math.PI / 180d) * degrees;
     }
+
     public static int SIGNIFICAND_WIDTH = 24;
     public static int EXP_BIAS = 127;
     public static int EXP_BIT_MASK = 0x7F800000;
@@ -189,6 +191,7 @@ public class MathUtils
         return ((FloatUtils.FloatToRawIntBits(f) & EXP_BIT_MASK) >>
                 (SIGNIFICAND_WIDTH - 1)) - EXP_BIAS;
     }
+
     public static float Ulp(float f)
     {
         int exp = GetExponent(f);
@@ -196,8 +199,9 @@ public class MathUtils
         switch (exp)
         {
             case 128: return Math.Abs(f);
-            case -127:  return float.Epsilon;
-            default: {
+            case -127: return float.Epsilon;
+            default:
+                {
                     exp = exp - (SIGNIFICAND_WIDTH - 1);
                     if (exp >= MIN_EXPONENT)
                     {
@@ -218,6 +222,7 @@ public class MathUtils
                                      (SIGNIFICAND_WIDTH - 1))
                                     & EXP_BIT_MASK);
     }
+
     public static int getExponent(double d)
     {
         /*
@@ -229,7 +234,7 @@ public class MathUtils
                       (D_SIGNIFICAND_WIDTH - 1)) - D_EXP_BIAS);
     }
 
-    public const int D_MAX_EXPONENT =1023;
+    public const int D_MAX_EXPONENT = 1023;
     public const int D_MIN_EXPONENT = -1022;
     public static int D_SIGNIFICAND_WIDTH = 53;
     public static int D_EXP_BIAS = 1023;
@@ -242,8 +247,8 @@ public class MathUtils
         {
             case D_MAX_EXPONENT + 1: return Math.Abs(d);      // NaN or infinity
             case D_MIN_EXPONENT - 1: return Double.Epsilon; // zero or subnormal
-            default: {
-
+            default:
+                {
                     // ulp(x) is usually 2^(SIGNIFICAND_WIDTH-1)*(2^ilogb(x))
                     exp = exp - (D_SIGNIFICAND_WIDTH - 1);
                     if (exp >= D_MIN_EXPONENT)

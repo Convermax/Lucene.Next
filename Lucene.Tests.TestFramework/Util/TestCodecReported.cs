@@ -22,6 +22,7 @@ using Xunit.Abstractions;
 using Result = Special.Result;
 
 namespace Lucene.Tests.Util;
+
 public class TestCodecReported : WithNestedTests
 {
     public TestCodecReported() : base(true)

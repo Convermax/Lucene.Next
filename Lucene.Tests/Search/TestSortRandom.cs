@@ -7,6 +7,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public class TestSortRandom : LuceneTestCase
 {
     public virtual void TestRandomStringSort()

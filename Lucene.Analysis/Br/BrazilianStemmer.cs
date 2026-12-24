@@ -2,6 +2,7 @@ using System.Globalization;
 using J2N;
 
 namespace Lucene.Analysis.Br;
+
 internal class BrazilianStemmer
 {
     private static readonly CultureInfo locale = CultureInfo.GetCultureInfo("pt-BR");
@@ -99,7 +100,7 @@ internal class BrazilianStemmer
 
     /// <summary>
     /// Gets R1
-    /// 
+    ///
     /// <p>R1 - is the region after the first non-vowel following a vowel, or is the null region at the
     /// end of the word if there is no such non-vowel.
     /// </summary>
@@ -148,13 +149,13 @@ internal class BrazilianStemmer
 
     /// <summary>
     /// Gets RV
-    /// 
+    ///
     /// <p>RV - IF the second letter is a consonant, RV is the region after the next following vowel,
-    /// 
+    ///
     /// <p>OR if the first two letters are vowels, RV is the region after the next consonant,
-    /// 
+    ///
     /// <p>AND otherwise (consonant-vowel case) RV is the region after the third letter.
-    /// 
+    ///
     /// <p>BUT RV is the end of the word if this positions cannot be found.
     /// </summary>
     /// <returns>null or a string representing RV</returns>
@@ -663,7 +664,7 @@ internal class BrazilianStemmer
 
     /// <summary>
     /// Verb suffixes.
-    /// 
+    ///
     /// <p>Search for the longest among the following suffixes in RV, and if found, delete.
     /// </summary>
     /// <returns>false if no ending was removed</returns>
@@ -1398,7 +1399,7 @@ internal class BrazilianStemmer
 
     /// <summary>
     /// Residual suffix
-    /// 
+    ///
     /// <p>If the word ends with one of the suffixes (os a i o á í ó) in RV, delete it
     /// </summary>
     private void Step4()
@@ -1433,7 +1434,7 @@ internal class BrazilianStemmer
     /// <summary>
     /// If the word ends with one of ( e é ê) in RV,delete it, and if preceded by 'gu' (or 'ci') with
     /// the 'u' (or 'i') in RV, delete the 'u' (or 'i')
-    /// 
+    ///
     /// <p>Or if the word ends ç remove the cedilha
     /// </summary>
     private void Step5()

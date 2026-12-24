@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Index;
 
 namespace Lucene.Search;
+
 public sealed class DocValuesRewriteMethod : MultiTermQuery.RewriteMethod
 {
     public override Query Rewrite(IndexSearcher indexSearcher, MultiTermQuery query)

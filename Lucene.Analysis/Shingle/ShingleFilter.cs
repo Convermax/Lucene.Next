@@ -4,6 +4,7 @@ using Lucene.Analysis.Tokenattributes;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Shingle;
+
 public sealed class ShingleFilter : TokenFilter
 {
     /// <summary>
@@ -172,7 +173,7 @@ public sealed class ShingleFilter : TokenFilter
     /// Shall we override the behavior of outputUnigrams==false for those times when no shingles are
     /// available (because there are fewer than minShingleSize tokens in the input stream)? (default:
     /// false.)
-    /// 
+    ///
     /// <p>Note that if outputUnigrams==true, then unigrams are always output, regardless of whether
     /// any shingles are available.
     /// </summary>
@@ -199,10 +200,10 @@ public sealed class ShingleFilter : TokenFilter
 
     /// <summary>
     /// Set the min shingle size (default: 2).
-    /// 
+    ///
     /// <p>This method requires that the passed in minShingleSize is not greater than maxShingleSize,
     /// so make sure that maxShingleSize is set before calling this method.
-    /// 
+    ///
     /// <p>The unigram output option is independent of the min shingle size.
     /// </summary>
     /// <param name = "minShingleSize">min size of output shingles</param>
@@ -322,7 +323,7 @@ public sealed class ShingleFilter : TokenFilter
     private bool exhausted;
     /// <summary>
     /// Get the next token from the input stream.
-    /// 
+    ///
     /// <p>If the next token has <code>positionIncrement &gt; 1</code>, <code>positionIncrement - 1
     /// </code> {@link #fillerToken}s are inserted first.
     /// </summary>
@@ -447,7 +448,7 @@ public sealed class ShingleFilter : TokenFilter
     /// <summary>
     /// Fills {@link #inputWindow} with input stream tokens, if available, shifting to the right if the
     /// window was previously full.
-    /// 
+    ///
     /// <p>Resets {@link #gramSize} to its minimum value.
     /// </summary>
     /// <exception cref = "IOException">if there's a problem getting the next token</exception>
@@ -522,10 +523,10 @@ public sealed class ShingleFilter : TokenFilter
     /// <summary>
     /// An instance of this class is used to maintain the number of input stream tokens that will be
     /// used to compose the next unigram or shingle: {@link #gramSize}.
-    /// 
+    ///
     /// <p><code>gramSize</code> will take on values from the circular sequence <b>{ [ 1, ] {@link
     /// #minShingleSize} [ , ... , {@link #maxShingleSize} ] }</b>.
-    /// 
+    ///
     /// <p>1 is included in the circular sequence only if {@link #outputUnigrams} = true.
     /// </summary>
     private class CircularSequence
@@ -553,7 +554,7 @@ public sealed class ShingleFilter : TokenFilter
         /// Increments this circular number's value to the next member in the circular sequence <code>
         /// gramSize</code> will take on values from the circular sequence <b>{ [ 1, ] {@link
         /// #minShingleSize} [ , ... , {@link #maxShingleSize} ] }</b>.
-        /// 
+        ///
         /// <p>1 is included in the circular sequence only if {@link #outputUnigrams} = true.
         /// </summary>
         public virtual void Advance()
@@ -575,10 +576,10 @@ public sealed class ShingleFilter : TokenFilter
 
         /// <summary>
         /// Sets this circular number's value to the first member of the circular sequence
-        /// 
+        ///
         /// <p><code>gramSize</code> will take on values from the circular sequence <b>{ [ 1, ] {@link
         /// #minShingleSize} [ , ... , {@link #maxShingleSize} ] }</b>.
-        /// 
+        ///
         /// <p>1 is included in the circular sequence only if {@link #outputUnigrams} = true.
         /// </summary>
         public virtual void Reset()
@@ -588,7 +589,7 @@ public sealed class ShingleFilter : TokenFilter
 
         /// <summary>
         /// Returns true if the current value is the first member of the circular sequence.
-        /// 
+        ///
         /// <p>If {@link #outputUnigrams} = true, the first member of the circular sequence will be 1;
         /// otherwise, it will be {@link #minShingleSize}.
         /// </summary>

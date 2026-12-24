@@ -1,9 +1,10 @@
 using J2N;
 
 namespace Lucene.Util;
+
 public abstract class FilterIterator<T, InnerT> : Java2CSAdapterIterator<T>, IPeekableEnumerator<T>
-    where InnerT: T
-    where T: notnull
+    where InnerT : T
+    where T : notnull
 {
     private readonly IEnumerator<InnerT> iterator;
     private T next = default(T);

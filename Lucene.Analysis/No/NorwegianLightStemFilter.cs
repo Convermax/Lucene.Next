@@ -1,6 +1,7 @@
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.No;
+
 public sealed class NorwegianLightStemFilter : TokenFilter
 {
     private readonly NorwegianLightStemmer stemmer;

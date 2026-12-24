@@ -5,6 +5,7 @@ using Lucene.Index;
 using Lucene.Store;
 
 namespace Lucene.Tests.Codecs.Uniformsplit.Sharedterms;
+
 public class STUniformSplitRot13PostingsFormat : UniformSplitRot13PostingsFormat
 {
     public STUniformSplitRot13PostingsFormat() : base("STUniformSplitRot13", false)

@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Index;
+
 public class ParallelCompositeReader : BaseCompositeReader<LeafReader>
 {
     private readonly bool closeSubReaders;

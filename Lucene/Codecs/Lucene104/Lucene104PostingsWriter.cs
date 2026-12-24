@@ -7,6 +7,7 @@ using Lucene.Util.Packed;
 using static Lucene.Codecs.Lucene104.Lucene104PostingsFormat;
 
 namespace Lucene.Codecs.Lucene104;
+
 public class Lucene104PostingsWriter : PushPostingsWriterBase
 {
     internal static readonly IntBlockTermState EMPTY_STATE = new IntBlockTermState();
@@ -379,7 +380,7 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
                     throw new InvalidOperationException("level0Output.Count==0");
                 if (scratchOutput.Size() > maxImpactNumBytesAtLevel0)
                 {
-                    maxImpactNumBytesAtLevel0 =checked((int)scratchOutput.Size());
+                    maxImpactNumBytesAtLevel0 = checked((int)scratchOutput.Size());
                 }
 
                 level0Output.WriteVLong(scratchOutput.Size());

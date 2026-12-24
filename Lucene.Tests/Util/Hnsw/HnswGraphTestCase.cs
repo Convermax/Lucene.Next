@@ -13,6 +13,7 @@ using static Lucene.Search.DocIdSetIterator;
 using static Lucene.Tests.Util.RamUsageTester;
 
 namespace Lucene.Util.Hnsw;
+
 public abstract class HnswGraphTestCase<T> : LuceneTestCase
 {
     internal VectorSimilarityFunction similarityFunction;
@@ -39,7 +40,8 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         {
             BYTE => flatVectorScorer.GetRandomVectorScorer(similarityFunction, vectorsCopy, (byte[])(object)(query)),
             FLOAT16 => flatVectorScorer.GetRandomVectorScorer(similarityFunction, vectorsCopy, (short[])(object)query),
-            FLOAT32 => flatVectorScorer.GetRandomVectorScorer(similarityFunction, vectorsCopy, (float[])(object)(query))};
+            FLOAT32 => flatVectorScorer.GetRandomVectorScorer(similarityFunction, vectorsCopy, (float[])(object)(query))
+        };
     }
 
     // Tests writing segments of various sizes and merging to ensure there are no errors
@@ -97,23 +99,22 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
                         switch (vectors.GetEncoding())
                         {
                             case BYTE:
-                            {
-                                doc.Add(KnnVectorField("field", (T)(object)(((ByteVectorValues)(vectors)).VectorValue(ord)), similarityFunction));
-                            }
+                                {
+                                    doc.Add(KnnVectorField("field", (T)(object)(((ByteVectorValues)(vectors)).VectorValue(ord)), similarityFunction));
+                                }
 
-                            break;
-                        case FLOAT16:
-                            {
-                                doc.Add(KnnVectorField("field", (T)(object)((Float16VectorValues)vectors).VectorValue(ord), similarityFunction));
                                 break;
-                            }
+                            case FLOAT16:
+                                {
+                                    doc.Add(KnnVectorField("field", (T)(object)((Float16VectorValues)vectors).VectorValue(ord), similarityFunction));
+                                    break;
+                                }
 
                             case FLOAT32:
-                            {
-                                doc.Add(KnnVectorField("field", (T)(object)(((FloatVectorValues)(vectors)).VectorValue(ord)), similarityFunction));
-                                break;
-
-                            }
+                                {
+                                    doc.Add(KnnVectorField("field", (T)(object)(((FloatVectorValues)(vectors)).VectorValue(ord)), similarityFunction));
+                                    break;
+                                }
                         }
 
                         doc.Add(new StringField("id", Convert.ToString(vectors.OrdToDoc(ord)), Field.Store.NO));
@@ -173,10 +174,10 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
                     switch (vectors.GetEncoding())
                     {
                         case BYTE:
-                        {
-                            doc.Add(KnnVectorField(vectorFieldName, (T)(object)(((ByteVectorValues)(vectors)).VectorValue(i)), similarityFunction));
-                            break;
-                        }
+                            {
+                                doc.Add(KnnVectorField(vectorFieldName, (T)(object)(((ByteVectorValues)(vectors)).VectorValue(i)), similarityFunction));
+                                break;
+                            }
 
                         case FLOAT16:
                             {
@@ -185,10 +186,10 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
 
                             break;
                         case FLOAT32:
-                        {
-                            doc.Add(KnnVectorField(vectorFieldName, (T)(object)(((FloatVectorValues)(vectors)).VectorValue(i)), similarityFunction));
-                            break;
-                        }
+                            {
+                                doc.Add(KnnVectorField(vectorFieldName, (T)(object)(((FloatVectorValues)(vectors)).VectorValue(i)), similarityFunction));
+                                break;
+                            }
                     }
 
                     doc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
@@ -225,20 +226,20 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         switch (vectors.GetEncoding())
         {
             case BYTE:
-            {
-                return (T)(object)(((ByteVectorValues)(vectors)).VectorValue(ord));
-            }
+                {
+                    return (T)(object)(((ByteVectorValues)(vectors)).VectorValue(ord));
+                }
 
-            break;
-        case FLOAT16:
-            {
-                return (T)(object)((Float16VectorValues)vectors).VectorValue(ord);
-            }
+                break;
+            case FLOAT16:
+                {
+                    return (T)(object)((Float16VectorValues)vectors).VectorValue(ord);
+                }
 
             case FLOAT32:
-            {
-                return (T)(object)(((FloatVectorValues)(vectors)).VectorValue(ord));
-            }
+                {
+                    return (T)(object)(((FloatVectorValues)(vectors)).VectorValue(ord));
+                }
         }
 
         throw new InvalidOperationException("unknown encoding " + vectors.GetEncoding());
@@ -348,57 +349,56 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
             {
                 IndexSearcher searcher = new IndexSearcher(reader);
                 IndexSearcher searcher2 = new IndexSearcher(reader2);
-                    for (int i = 0; i < 10; i++)
+                for (int i = 0; i < 10; i++)
+                {
+                    // ask to explore a lot of candidates to ensure the same returned hits,
+                    // as graphs of 2 indices are organized differently
+                    Query query = KnnQuery("vector", RandomVector(dim), 60);
+                    int searchSize = 5;
+                    IList<string> ids1 = new List<string>(searchSize);
+                    IList<int> docs1 = new List<int>(searchSize);
+                    IList<string> ids2 = new List<string>(searchSize);
+                    IList<int> docs2 = new List<int>(searchSize);
+                    // Check if a duplicate score exists in n+1, if so, this test is invalid
+                    // Else, continue to fail on ID equality as this test failed
+                    TopDocs topDocs = searcher.Search(query, searchSize + 1);
+                    float lastScore = -1;
+                    StoredFields storedFields = reader.StoredFields();
+                    for (int j = 0; j < searchSize + 1; j++)
                     {
-                        // ask to explore a lot of candidates to ensure the same returned hits,
-                        // as graphs of 2 indices are organized differently
-                        Query query = KnnQuery("vector", RandomVector(dim), 60);
-                        int searchSize = 5;
-                        IList<string> ids1 = new List<string>(searchSize);
-                        IList<int> docs1 = new List<int>(searchSize);
-                        IList<string> ids2 = new List<string>(searchSize);
-                        IList<int> docs2 = new List<int>(searchSize);
-                        // Check if a duplicate score exists in n+1, if so, this test is invalid
-                        // Else, continue to fail on ID equality as this test failed
-                        TopDocs topDocs = searcher.Search(query, searchSize + 1);
-                        float lastScore = -1;
-                        StoredFields storedFields = reader.StoredFields();
-                        for (int j = 0; j < searchSize + 1; j++)
+                        ScoreDoc scoreDoc = topDocs.scoreDocs[j];
+                        if (scoreDoc.score == lastScore)
                         {
-                            ScoreDoc scoreDoc = topDocs.scoreDocs[j];
-                            if (scoreDoc.score == lastScore)
-                            {
-                                // if we have repeated score this test is invalid
-                                goto OUTER;
-                            }
-                            else
-                            {
-                                lastScore = scoreDoc.score;
-                            }
-
-                            if (j < searchSize)
-                            {
-                                Lucene.Document.Document doc = storedFields.Document(scoreDoc.doc, Set.Of("id"));
-                                ids1.Add(doc["id"]);
-                                docs1.Add(scoreDoc.doc);
-                            }
+                            // if we have repeated score this test is invalid
+                            goto OUTER;
+                        }
+                        else
+                        {
+                            lastScore = scoreDoc.score;
                         }
 
-                        TopDocs topDocs2 = searcher2.Search(query, searchSize);
-                        StoredFields storedFields2 = reader2.StoredFields();
-                        foreach (ScoreDoc scoreDoc in topDocs2.scoreDocs)
+                        if (j < searchSize)
                         {
-                            Lucene.Document.Document doc = storedFields2.Document(scoreDoc.doc, Set.Of("id"));
-                            ids2.Add(doc["id"]);
-                            docs2.Add(scoreDoc.doc);
+                            Lucene.Document.Document doc = storedFields.Document(scoreDoc.doc, Set.Of("id"));
+                            ids1.Add(doc["id"]);
+                            docs1.Add(scoreDoc.doc);
                         }
-
-                        AssertEquals(ids1, ids2);
-                        // doc IDs are not equal, as in the second sorted index docs are organized differently
-                        AssertNotEquals(docs1, docs2);
-                OUTER:;
-
                     }
+
+                    TopDocs topDocs2 = searcher2.Search(query, searchSize);
+                    StoredFields storedFields2 = reader2.StoredFields();
+                    foreach (ScoreDoc scoreDoc in topDocs2.scoreDocs)
+                    {
+                        Lucene.Document.Document doc = storedFields2.Document(scoreDoc.doc, Set.Of("id"));
+                        ids2.Add(doc["id"]);
+                        docs2.Add(scoreDoc.doc);
+                    }
+
+                    AssertEquals(ids1, ids2);
+                    // doc IDs are not equal, as in the second sorted index docs are organized differently
+                    AssertNotEquals(docs1, docs2);
+                OUTER:;
+                }
             }
         }
     }
@@ -699,7 +699,8 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
             {
                 BYTE => similarityFunction.Compare(((ByteVectorValues)(vectorValues)).VectorValue(i), (byte[])(object)(target)),
                 FLOAT16 => similarityFunction.Compare(((Float16VectorValues)vectorValues).VectorValue(i), (short[])(object)target),
-                FLOAT32 => similarityFunction.Compare(((FloatVectorValues)(vectorValues)).VectorValue(i), (float[])(object)(target))};
+                FLOAT32 => similarityFunction.Compare(((FloatVectorValues)(vectorValues)).VectorValue(i), (float[])(object)(target))
+            };
             minScore = Math.Min(minScore, score);
         }
 

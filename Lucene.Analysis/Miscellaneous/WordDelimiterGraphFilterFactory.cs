@@ -5,6 +5,7 @@ using static Lucene.Analysis.Miscellaneous.WordDelimiterGraphFilter;
 using static Lucene.Analysis.Miscellaneous.WordDelimiterIterator;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public class WordDelimiterGraphFilterFactory : TokenFilterFactory, ResourceLoaderAware
 {
     /// <summary>
@@ -213,6 +214,6 @@ public class WordDelimiterGraphFilterFactory : TokenFilterFactory, ResourceLoade
             @out[writePos++] = c;
         }
 
-        return new string (@out, 0, writePos);
+        return new string(@out, 0, writePos);
     }
 }

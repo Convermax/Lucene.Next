@@ -3,6 +3,7 @@ using System.Reflection;
 using J2N;
 
 namespace Lucene.Util;
+
 public abstract class AttributeFactory
 {
     /// <summary>
@@ -42,6 +43,7 @@ public abstract class AttributeFactory
         {
             constructors = new AnonymousClassValue(this);
         }
+
         private sealed class AnonymousClassValue
         {
             private ConcurrentDictionary<Type, ConstructorInfo> CtorMap = new ConcurrentDictionary<Type, ConstructorInfo>();
@@ -58,14 +60,12 @@ public abstract class AttributeFactory
                 }
             }
 
-
             private readonly DefaultAttributeFactory pclass;
             public AnonymousClassValue(DefaultAttributeFactory pclass)
             {
                 this.pclass = pclass;
             }
         }
-
 
         public override AttributeImpl CreateAttributeInstance(Type attClass)
         {
@@ -100,7 +100,7 @@ public abstract class AttributeFactory
     /// </summary>
     /// <remarks>@lucene.internal</remarks>
     public abstract class StaticImplementationAttributeFactory<A> : AttributeFactory
-        where A: AttributeImpl
+        where A : AttributeImpl
     {
         private readonly AttributeFactory @delegate;
         private readonly Type clazz;
@@ -144,7 +144,7 @@ public abstract class AttributeFactory
     /// it implements. The given {@code clazz} must have a public no-arg constructor. For all other
     /// attributes it calls the given delegate factory as fallback. This method can be used to prefer a
     /// specific {@code AttributeImpl} which combines multiple attributes over separate classes.
-    /// 
+    ///
     /// <p>Please save instances created by this method in a static final field, because on each call,
     /// this does reflection for creating a {@link MethodHandle}.
     /// </summary>

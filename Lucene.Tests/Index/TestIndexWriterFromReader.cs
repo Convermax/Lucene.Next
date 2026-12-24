@@ -4,6 +4,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public class TestIndexWriterFromReader : LuceneTestCase
 {
     // Pull NRT reader immediately after writer has committed

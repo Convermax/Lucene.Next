@@ -4,6 +4,7 @@ using Lucene.Util;
 using Lucene.Util.Automaton;
 
 namespace Lucene.Search;
+
 public class TermRangeQuery : AutomatonQuery
 {
     private readonly BytesRef lowerTerm;
@@ -13,7 +14,7 @@ public class TermRangeQuery : AutomatonQuery
     /// <summary>
     /// Constructs a query selecting all terms greater/equal than <code>lowerTerm</code> but less/equal
     /// than <code>upperTerm</code>.
-    /// 
+    ///
     /// <p>If an endpoint is null, it is said to be "open". Either or both endpoints may be open. Open
     /// endpoints may not be exclusive (you can't select all but the first or last term without
     /// explicitly specifying the term to exclude.)
@@ -30,7 +31,7 @@ public class TermRangeQuery : AutomatonQuery
     /// <summary>
     /// Constructs a query selecting all terms greater/equal than <code>lowerTerm</code> but less/equal
     /// than <code>upperTerm</code>.
-    /// 
+    ///
     /// <p>If an endpoint is null, it is said to be "open". Either or both endpoints may be open. Open
     /// endpoints may not be exclusive (you can't select all but the first or last term without
     /// explicitly specifying the term to exclude.)

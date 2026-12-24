@@ -8,6 +8,7 @@ using Lucene.Util;
 using static Lucene.Search.SortField.Type;
 
 namespace Lucene.Search;
+
 public class TestLongValuesSource : LuceneTestCase
 {
     private static readonly long LEAST_LONG_VALUE = 45L;

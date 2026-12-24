@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Util.Hnsw;
+
 public interface RandomVectorScorer
 {
     /// <summary>
@@ -11,7 +12,7 @@ public interface RandomVectorScorer
     float Score(int node);
     /// <summary>
     /// Score a list of numNodes and store the results in the scores array.
-    /// 
+    ///
     /// <p>This may be more efficient than calling {@link #score(int)} for each node.
     /// </summary>
     /// <param name = "nodes">array of nodes to score.</param>

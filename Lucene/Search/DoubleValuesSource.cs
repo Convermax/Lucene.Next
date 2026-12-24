@@ -5,6 +5,7 @@ using Lucene.Search.Comparators;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public abstract class DoubleValuesSource /* : SegmentCacheable*/
 {
     /// <summary>
@@ -20,7 +21,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
 
     /// <summary>
     /// Returns a {@link DoubleValues} instance for the passed-in LeafReaderContext and scores
-    /// 
+    ///
     /// <p>If scores are not needed to calculate the values (ie {@link #needsScores() returns false},
     /// callers may safely pass {@code null} for the {@code scores} parameter.
     /// </summary>
@@ -46,14 +47,14 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
 
     /// <summary>
     /// Return a DoubleValuesSource specialised for the given IndexSearcher
-    /// 
+    ///
     /// <p>Implementations should assume that this will only be called once. IndexReader-independent
     /// implementations can just return {@code this}
-    /// 
+    ///
     /// <p>Queries that use DoubleValuesSource objects should call rewrite() during {@link
     /// Query#createWeight(IndexSearcher, ScoreMode, float)} rather than during {@link
     /// Query#rewrite(IndexSearcher)} to avoid IndexReader reference leakage.
-    /// 
+    ///
     /// <p>For the same reason, implementations that cache references to the IndexSearcher should
     /// return a new object from this method.
     /// </summary>
@@ -332,20 +333,20 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
 
     /// <summary>
     /// A DoubleValuesSource that exposes a document's score
-    /// 
+    ///
     /// <p>If this source is used as part of a values calculation, then callers must not pass {@code
     /// null} as the {@link DoubleValues} parameter on {@link #getValues(LeafReaderContext,
     /// DoubleValues)}
     /// </summary>
-    /// 
+    ///
     public static readonly DoubleValuesSource SCORES;
     static DoubleValuesSource()
     {
         SCORES = new AnonymousDoubleValuesSource();
     }
+
     private sealed class AnonymousDoubleValuesSource : DoubleValuesSource
     {
-
         public override DoubleValues GetValues(LeafReaderContext ctx, DoubleValues scores)
         {
             if (Asserts.Enabled && !(scores != null))
@@ -474,7 +475,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
 
     /// <summary>
     /// Returns a DoubleValues instance that wraps scores returned by a Scorer.
-    /// 
+    ///
     /// <p>Note: If you intend to call {@link Scorable#score()} on the provided {@code scorer}
     /// separately, you may want to consider wrapping the collector with {@link
     /// ScoreCachingWrappingScorer#wrap(LeafCollector)} to avoid computing the actual score multiple
@@ -747,10 +748,11 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
         {
             private readonly DoubleValuesComparatorSource pclass;
 
-            public AnonymousDoubleComparator(int numHits, string fieldname, double missingValue, bool reversed, DoubleValuesComparatorSource pclass) :base(numHits, fieldname, missingValue, reversed, Pruning.NONE)
+            public AnonymousDoubleComparator(int numHits, string fieldname, double missingValue, bool reversed, DoubleValuesComparatorSource pclass) : base(numHits, fieldname, missingValue, reversed, Pruning.NONE)
             {
                 this.pclass = pclass;
             }
+
             public override LeafFieldComparator GetLeafComparator(LeafReaderContext context)
             {
                 DoubleValuesHolder holder = new DoubleValuesHolder();
@@ -917,7 +919,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
             private readonly Scorer scorer;
             public AnonymousDoubleValues3(Scorer scorer)
             {
-                this.scorer = scorer; 
+                this.scorer = scorer;
                 tpi = scorer.TwoPhaseIterator();
                 disi = (tpi == null) ? scorer.GetEnumerator() : tpi.approximation;
             }

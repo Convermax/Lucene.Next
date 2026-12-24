@@ -1,6 +1,7 @@
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Bn;
+
 public class TestBengaliAnalyzer : BaseTokenStreamTestCase
 {
     public virtual void TestResourcesAvailable()

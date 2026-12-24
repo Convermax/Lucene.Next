@@ -3,6 +3,7 @@ using Lucene.Util;
 using static Lucene.Util.VectorUtil;
 
 namespace Lucene.Internal.Vectorization;
+
 internal sealed class DefaultVectorUtilSupport : VectorUtilSupport
 {
     internal DefaultVectorUtilSupport()
@@ -198,7 +199,7 @@ internal sealed class DefaultVectorUtilSupport : VectorUtilSupport
         int total = 0;
         for (int i = 0; i < a.Length; i++)
         {
-            total +=(int)( (uint)(a[i]) * (uint)(b[i]));
+            total += (int)((uint)(a[i]) * (uint)(b[i]));
         }
 
         return total;
@@ -466,7 +467,7 @@ internal sealed class DefaultVectorUtilSupport : VectorUtilSupport
             float dxc = Math.Max(minQuantile, Math.Min(maxQuantile, v)) - minQuantile;
             // Scale the value to the range [0, 127], this is our quantized value
             // scale = 127/(maxQuantile - minQuantile)
-            int roundedDxs =(int) MathUtils.Round(scale * dxc);
+            int roundedDxs = (int)MathUtils.Round(scale * dxc);
             // We multiply by `alpha` here to get the quantized value back into the original range
             // to aid in calculating the corrective offset
             float dxq = roundedDxs * alpha;

@@ -1,0 +1,11 @@
+root = true
+
+[*.cs]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+trim_trailing_whitespace = true
+# Unneeded using lines: the editor shows them, tools/port/tidy.py takes them out
+dotnet_diagnostic.IDE0005.severity = warning

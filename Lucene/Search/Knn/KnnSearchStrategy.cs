@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Search.Knn;
+
 public abstract class KnnSearchStrategy
 {
     public static readonly int DEFAULT_FILTERED_SEARCH_THRESHOLD = 60;

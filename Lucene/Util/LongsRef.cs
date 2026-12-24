@@ -2,6 +2,7 @@ using System.Text;
 using J2N;
 
 namespace Lucene.Util;
+
 public sealed class LongsRef : IComparable<LongsRef>, ICloneable
 {
     /// <summary>
@@ -121,7 +122,7 @@ public sealed class LongsRef : IComparable<LongsRef>, ICloneable
 
     /// <summary>
     /// Creates a new LongsRef that points to a copy of the longs from <code>other</code>
-    /// 
+    ///
     /// <p>The returned LongsRef will have a length of other.length and an offset of zero.
     /// </summary>
     public static LongsRef DeepCopyOf(LongsRef other)

@@ -3,6 +3,7 @@ using Lucene.Store;
 using static Lucene.Util.Fst.FST;
 
 namespace Lucene.Util.Fst;
+
 public partial class FSTCompiler<T>
 {
     internal static readonly float DIRECT_ADDRESSING_MAX_OVERSIZING_FACTOR = 1F;
@@ -66,6 +67,7 @@ public partial class FSTCompiler<T>
     internal readonly GrowableByteArrayDataOutput scratchBytes = new GrowableByteArrayDataOutput();
     private long numBytesWritten;
 }
+
 public partial class FSTCompiler
 {
     /// <summary>
@@ -79,6 +81,7 @@ public partial class FSTCompiler
         return new ReadWriteDataOutput(blockBits);
     }
 }
+
 public partial class FSTCompiler<T> : FSTCompiler
 {
     internal FSTCompiler(FST.INPUT_TYPE inputType, double suffixRAMLimitMB, Outputs<T> outputs, bool allowFixedLengthArcs, Lucene.Store.DataOutput dataOutput, float directAddressingMaxOversizingFactor, int version)
@@ -114,6 +117,7 @@ public partial class FSTCompiler<T> : FSTCompiler
         }
     }
 }
+
 public partial class FSTCompiler
 {
     /// <summary>
@@ -138,7 +142,8 @@ public partial class FSTCompiler
         }
     }
 }
-public partial class FSTCompiler<T>: FSTCompiler
+
+public partial class FSTCompiler<T> : FSTCompiler
 {
     /// <summary>
     /// Get the respective {@link FSTReader} of the {@link DataOutput}. To call this method, you need
@@ -156,13 +161,13 @@ public partial class FSTCompiler<T>: FSTCompiler
 
         throw new InvalidOperationException("The DataOutput must implement FSTReader, but got " + dataOutput);
     }
-
 }
+
 public partial class FSTCompiler
 {
     /// <summary>
     /// Fluent-style constructor for FST {@link FSTCompiler}.
-    /// 
+    ///
     /// <p>Creates an FST/FSA builder with all the possible tuning and construction tweaks. Read
     /// parameter documentation carefully.
     /// </summary>
@@ -200,10 +205,10 @@ public partial class FSTCompiler
         /// its true minimal size, with diminishing returns as you increase the limit. Pass {@code 0} to
         /// disable suffix sharing entirely, but note that the resulting FST can be substantially larger
         /// than the minimal FST.
-        /// 
+        ///
         /// <p>Note that this is not a precise limit. The current implementation uses hash tables to map
         /// the suffixes, and approximates the rough overhead (unused slots) in the hash table.
-        /// 
+        ///
         /// <p>Default = {@code 32.0} MB.
         /// </summary>
         public virtual Builder<T> SuffixRAMLimitMB(double mb)
@@ -221,7 +226,7 @@ public partial class FSTCompiler
         /// Pass {@code false} to disable the fixed length arc optimization (binary search or direct
         /// addressing) while building the FST; this will make the resulting FST smaller but slower to
         /// traverse.
-        /// 
+        ///
         /// <p>Default = {@code true}.
         /// </summary>
         public virtual Builder<T> AllowFixedLengthArcs(bool allowFixedLengthArcs)
@@ -233,7 +238,7 @@ public partial class FSTCompiler
         /// <summary>
         /// Set the {@link DataOutput} which is used for low-level writing of FST. If you want the FST to
         /// be immediately readable, you need to use {@link FSTCompiler#getOnHeapReaderWriter(int)}.
-        /// 
+        ///
         /// <p>Otherwise you need to construct the corresponding {@link
         /// lucene.store.DataInput} and use the FST constructor to read it.
         /// </summary>
@@ -249,14 +254,14 @@ public partial class FSTCompiler
         /// <summary>
         /// Overrides the default the maximum oversizing of fixed array allowed to enable direct
         /// addressing of arcs instead of binary search.
-        /// 
+        ///
         /// <p>Setting this factor to a negative value (e.g. -1) effectively disables direct addressing,
         /// only binary search nodes will be created.
-        /// 
+        ///
         /// <p>This factor does not determine whether to encode a node with a list of variable length
         /// arcs or with fixed length arcs. It only determines the effective encoding of a node that is
         /// already known to be encoded with fixed length arcs.
-        /// 
+        ///
         /// <p>Default = 1.
         /// </summary>
         public virtual Builder<T> DirectAddressingMaxOversizingFactor(float factor)
@@ -294,8 +299,9 @@ public partial class FSTCompiler
         }
     }
 }
-public partial class FSTCompiler<T>: FSTCompiler
-    where T: class
+
+public partial class FSTCompiler<T> : FSTCompiler
+    where T : class
 {
     public virtual float GetDirectAddressingMaxOversizingFactor()
     {
@@ -540,7 +546,7 @@ public partial class FSTCompiler<T>: FSTCompiler
     /// <summary>
     /// Returns whether the given node should be expanded with fixed length arcs. Nodes will be
     /// expanded depending on their depth (distance from the root node) and their number of arcs.
-    /// 
+    ///
     /// <p>Nodes with fixed length arcs use more space, because they encode all arcs with a fixed
     /// number of bytes, but they allow either binary search or direct addressing on the arcs (instead
     /// of linear scan) on lookup by arc label.
@@ -553,7 +559,7 @@ public partial class FSTCompiler<T>: FSTCompiler
     /// <summary>
     /// Returns whether the given node should be expanded with direct addressing instead of binary
     /// search.
-    /// 
+    ///
     /// <p>Prefer direct addressing for performance if it does not oversize binary search byte size too
     /// much, so that the arcs can be directly addressed by label.
     /// </summary>
@@ -638,7 +644,7 @@ public partial class FSTCompiler<T>: FSTCompiler
     /// <summary>
     /// Write bytes from a source byte[] to the scratch bytes. The written bytes must fit within what
     /// was already written in the scratch bytes.
-    /// 
+    ///
     /// <p>This operation does not affect scratchBytes.getPosition().
     /// </summary>
     /// <param name = "destPos">the position in the scratch bytes</param>
@@ -932,22 +938,22 @@ public partial class FSTCompiler<T>: FSTCompiler
     /// <summary>
     /// Returns the metadata of the final FST. NOTE: this will return null if nothing is accepted by
     /// the FST themselves.
-    /// 
+    ///
     /// <p>To create the FST, you need to:
-    /// 
+    ///
     /// <p>- If a FSTReader DataOutput was used, such as the one returned by {@link
     /// #getOnHeapReaderWriter(int)}
-    /// 
+    ///
     /// <pre><code class="language-java">
     ///     fstMetadata = fstCompiler.compile();
     ///     fst = FST.fromFSTReader(fstMetadata, fstCompiler.getFSTReader());
     /// </code></pre>
-    /// 
+    ///
     /// <p>- If a non-FSTReader DataOutput was used, such as {@link
     /// lucene.store.IndexOutput}, you need to first create the corresponding {@link
     /// lucene.store.DataInput}, such as {@link lucene.store.IndexInput} then
     /// pass it to the FST construct
-    /// 
+    ///
     /// <pre><code class="language-java">
     ///     fstMetadata = fstCompiler.compile();
     ///     fst = new FST&lt; &gt;(fstMetadata, dataInput, new OffHeapFSTStore());
@@ -1068,7 +1074,7 @@ public partial class FSTCompiler<T>: FSTCompiler
             numArcs = 0;
             isFinal = false;
             output = owner.NO_OUTPUT; // We don't clear the depth here because it never changes
-        // for nodes on the frontier (even when reused).
+                                      // for nodes on the frontier (even when reused).
         }
 
         internal T GetLastOutput(int labelToMatch)
@@ -1163,6 +1169,7 @@ public partial class FSTCompiler<T>: FSTCompiler
         {
             bado = new ByteArrayDataOutput(bytes);
         }
+
         /// <summary>
         /// Ensures the capacity of the internal byte array. Enlarges it if needed.
         /// </summary>

@@ -2,6 +2,7 @@ using Lucene.Codecs.Compressing;
 using Lucene.Codecs.Lucene90.Compressing;
 
 namespace Lucene.Codecs.Lucene90;
+
 public sealed class Lucene90TermVectorsFormat : Lucene90CompressingTermVectorsFormat
 {
     /// <summary>

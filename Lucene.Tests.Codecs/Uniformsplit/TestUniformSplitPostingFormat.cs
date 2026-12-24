@@ -4,6 +4,7 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Codecs.Uniformsplit;
+
 public class TestUniformSplitPostingFormat : BasePostingsFormatTestCase
 {
     protected bool checkEncoding;
@@ -35,6 +36,7 @@ public class TestUniformSplitPostingFormat : BasePostingsFormatTestCase
     {
         UniformSplitRot13PostingsFormat.ResetEncodingFlags();
     }
+
     public override void Dispose()
     {
         base.Dispose();

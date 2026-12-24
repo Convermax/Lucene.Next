@@ -29,6 +29,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Standard;
+
 public class TestStandardQP : QueryParserTestBase
 {
     public virtual StandardQueryParser GetParser(Analyzer a)

@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Geo;
+
 public sealed class XYEncodingUtils
 {
     public static readonly double MIN_VAL_INCL = -float.MaxValue;

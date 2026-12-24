@@ -4,6 +4,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Store;
+
 public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffersDataOutput>
 {
     protected override ByteBuffersDataOutput NewInstance()
@@ -301,6 +302,6 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         }
 
         IList<Special.ByteBuffer> buffers = @out.ToBufferList();
-        return buffers.Stream().MapToLong(v=>v.Capacity).Sum() + buffers.Count * RamUsageEstimator.NUM_BYTES_OBJECT_REF;
+        return buffers.Stream().MapToLong(v => v.Capacity).Sum() + buffers.Count * RamUsageEstimator.NUM_BYTES_OBJECT_REF;
     }
 }

@@ -6,6 +6,7 @@ using Lucene.Tests.Util.Automaton;
 using TestUtil = Lucene.Tests.Util.TestUtil;
 
 namespace Lucene.Util.Automaton;
+
 public class TestUTF32ToUTF8 : LuceneTestCase
 {
     public override void SetUp()

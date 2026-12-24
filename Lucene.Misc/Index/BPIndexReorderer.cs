@@ -7,6 +7,7 @@ using Lucene.Util;
 using Lucene.Util.Packed;
 
 namespace Lucene.Misc.Index;
+
 public sealed class BPIndexReorderer : AbstractBPReorderer
 {
     /// <summary>
@@ -119,7 +120,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
                 throw new InvalidOperationException("Only call invokeAll if shouldFork returned true");
             try
             {
-                executor.InvokeAll(DummyArrays.AsList(actions.Select(a=> (Callable<DummyVoid>)(() => { a.Call(); return default; })).ToArray()));
+                executor.InvokeAll(DummyArrays.AsList(actions.Select(a => (Callable<DummyVoid>)(() => { a.Call(); return default; })).ToArray()));
             }
             catch (System.IO.IOException e)
             {
@@ -832,10 +833,10 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
     /// consecutive documents in postings, which usually helps improve space efficiency and query
     /// evaluation efficiency. Note that the returned {@link CodecReader} is slow and should typically
     /// be used in a call to {@link IndexWriter#addIndexes(CodecReader...)}.
-    /// 
+    ///
     /// <p>The provided {@link Executor} can be used to perform reordering concurrently. A value of
     /// {@code null} indicates that reordering should be performed in the current thread.
-    /// 
+    ///
     /// <p><b>NOTE</b>: The provided {@link Executor} must not reject tasks.
     /// </summary>
     /// <exception cref = "NotEnoughRAMException">if not enough RAM is provided</exception>
@@ -1064,7 +1065,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
     /// <summary>
     /// Use a LSB Radix Sorter to sort the (docID, termID) entries. We only need to compare docIds
     /// because LSB Radix Sorter is stable and termIDs already sorted.
-    /// 
+    ///
     /// <p>This sorter will require at least 16MB ({@link #BUFFER_BYTES} * {@link #HISTOGRAM_SIZE})
     /// RAM.
     /// </summary>

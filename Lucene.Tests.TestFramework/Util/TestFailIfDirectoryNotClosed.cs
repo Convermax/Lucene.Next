@@ -23,6 +23,7 @@ using Xunit.Abstractions;
 using Result = Special.Result;
 
 namespace Lucene.Tests.Util;
+
 public class TestFailIfDirectoryNotClosed : WithNestedTests
 {
     public TestFailIfDirectoryNotClosed() : base(true)

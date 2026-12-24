@@ -24,6 +24,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Spans;
+
 public class UniqueFieldQueryNodeProcessor : QueryNodeProcessorImpl
 {
     protected override QueryNode PostProcessNode(QueryNode node)

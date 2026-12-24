@@ -1,6 +1,7 @@
 using Lucene.Tests.Store;
 
 namespace Lucene.Store;
+
 public class TestTrackingDirectoryWrapper : BaseDirectoryTestCase
 {
     protected override Lucene.Store.Directory GetDirectory(System.IO.FileSystemInfo path)

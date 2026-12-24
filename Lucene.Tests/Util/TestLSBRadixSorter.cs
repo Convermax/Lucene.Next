@@ -3,6 +3,7 @@ using Lucene.Tests.Util;
 using Lucene.Util.Packed;
 
 namespace Lucene.Util;
+
 public class TestLSBRadixSorter : LuceneTestCase
 {
     public virtual void Test(LSBRadixSorter sorter, int maxLen)

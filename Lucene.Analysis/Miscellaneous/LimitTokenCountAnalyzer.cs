@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public sealed class LimitTokenCountAnalyzer : AnalyzerWrapper
 {
     private readonly Analyzer @delegate;

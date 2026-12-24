@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Codecs.Uniformsplit.Sharedterms;
 
 namespace Lucene.Codecs.Uniformsplit.Sharedterms;
+
 public class TestSTUniformSplitPostingFormat : TestUniformSplitPostingFormat
 {
     protected override PostingsFormat GetPostingsFormat()

@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Analysis.Ngram;
+
 public class EdgeNGramTokenizer : NGramTokenizer
 {
     public static readonly int DEFAULT_MAX_GRAM_SIZE = 1;

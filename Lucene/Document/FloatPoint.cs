@@ -6,6 +6,7 @@ using Lucene.Util;
 using Number = System.DummyNumber;
 
 namespace Lucene.Document;
+
 public sealed class FloatPoint : Lucene.Document.Field
 {
     /// <summary>
@@ -166,7 +167,7 @@ public sealed class FloatPoint : Lucene.Document.Field
     // static methods for generating queries
     /// <summary>
     /// Create a query for matching an exact float value.
-    /// 
+    ///
     /// <p>This is for simple one-dimension points, for multidimensional points use {@link
     /// #newRangeQuery(String, float[], float[])} instead.
     /// </summary>
@@ -181,16 +182,16 @@ public sealed class FloatPoint : Lucene.Document.Field
 
     /// <summary>
     /// Create a range query for float values.
-    /// 
+    ///
     /// <p>This is for simple one-dimension ranges, for multidimensional ranges use {@link
     /// #newRangeQuery(String, float[], float[])} instead.
-    /// 
+    ///
     /// <p>You can have half-open ranges (which are in fact &lt;/&le; or &gt;/&ge; queries) by setting
     /// {@code lowerValue = float.NegativeInfinity} or {@code upperValue = float.PositiveInfinity}.
-    /// 
+    ///
     /// <p>Ranges are inclusive. For exclusive ranges, pass {@link #nextUp(float) nextUp(lowerValue)}
     /// or {@link #nextUp(float) nextDown(upperValue)}.
-    /// 
+    ///
     /// <p>Range comparisons are consistent with {@link Float#compareTo(Float)}.
     /// </summary>
     /// <param name = "field">field name. must not be {@code null}.</param>
@@ -205,14 +206,14 @@ public sealed class FloatPoint : Lucene.Document.Field
 
     /// <summary>
     /// Create a range query for n-dimensional float values.
-    /// 
+    ///
     /// <p>You can have half-open ranges (which are in fact &lt;/&le; or &gt;/&ge; queries) by setting
     /// {@code lowerValue[i] = float.NegativeInfinity} or {@code upperValue[i] =
     /// float.PositiveInfinity}.
-    /// 
+    ///
     /// <p>Ranges are inclusive. For exclusive ranges, pass {@code Math#nextUp(lowerValue[i])} or
     /// {@code Math.nextDown(upperValue[i])}.
-    /// 
+    ///
     /// <p>Range comparisons are consistent with {@link Float#compareTo(Float)}.
     /// </summary>
     /// <param name = "field">field name. must not be {@code null}.</param>

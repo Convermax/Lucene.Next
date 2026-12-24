@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public sealed class CodepointCountFilter : FilteringTokenFilter
 {
     private readonly int min;

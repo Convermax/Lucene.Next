@@ -2,6 +2,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public abstract class KnnVectorValues
 {
     /// <summary>

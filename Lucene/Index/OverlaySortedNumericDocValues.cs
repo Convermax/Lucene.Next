@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Codecs;
 
 namespace Lucene.Index;
+
 /// <summary>
 /// Merges several {@link SortedNumericDocValues} layers (newest generation first, base last) into
 /// one view: for a given document the whole value set comes from the newest layer that has it, else

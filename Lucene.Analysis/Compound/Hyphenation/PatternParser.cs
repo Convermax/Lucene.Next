@@ -5,6 +5,7 @@ using J2N;
 using Org.Xml.Sax;
 
 namespace Lucene.Analysis.Compound.Hyphenation;
+
 public class PatternParser
 {
     internal int currElement;
@@ -291,7 +292,7 @@ public class PatternParser
                         h[0] = hyphenChar;
                         // we use here hyphenChar which is not necessarily
                         // the one to be printed
-                        res.Add(new Hyphen(new string (h), null, null));
+                        res.Add(new Hyphen(new string(h), null, null));
                     }
                 }
 

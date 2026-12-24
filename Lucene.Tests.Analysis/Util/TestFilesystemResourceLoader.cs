@@ -4,6 +4,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Util;
+
 public class TestFilesystemResourceLoader : LuceneTestCase
 {
     private void AssertNotFound(ResourceLoader rl)

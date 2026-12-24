@@ -7,6 +7,7 @@ using Lucene.Util.Automaton;
 using static Lucene.Util.Automaton.Operations;
 
 namespace Lucene.Util.Graph;
+
 public sealed class GraphTokenStreamFiniteStrings
 {
     /// <summary>

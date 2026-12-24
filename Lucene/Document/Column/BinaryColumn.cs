@@ -2,6 +2,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Document.Column;
+
 public abstract class BinaryColumn : Column
 {
     /// <summary>

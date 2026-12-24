@@ -3,6 +3,7 @@ using Lucene.Search;
 using Lucene.Tests.Util;
 
 namespace Lucene.Index;
+
 public class TestDocsWithFieldSet : LuceneTestCase
 {
     public virtual void TestDense()

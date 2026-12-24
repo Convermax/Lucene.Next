@@ -4,6 +4,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Store;
+
 public class TestBufferedChecksum : LuceneTestCase
 {
     public virtual void TestSimple()
@@ -131,10 +132,10 @@ public class TestBufferedChecksum : LuceneTestCase
     private void UpdateByLongs(long expected, BufferedChecksum checksum, byte[] input)
     {
         int ix = ShiftArray(checksum, input);
-        while (ix <= input.Length - sizeof(long) )
+        while (ix <= input.Length - sizeof(long))
         {
             checksum.UpdateLong((long)(BitUtil.VH_LE_LONG.Get(input, ix)));
-            ix += sizeof(long) ;
+            ix += sizeof(long);
         }
 
         checksum.Update(input, ix, input.Length - ix);
@@ -151,11 +152,11 @@ public class TestBufferedChecksum : LuceneTestCase
     private void UpdateByChunkOfLongs(long expected, BufferedChecksum checksum, byte[] input)
     {
         int ix = Random().NextInt(input.Length / 4);
-        int remaining = sizeof(long)  - ix & 7;
+        int remaining = sizeof(long) - ix & 7;
         Special.ByteBuffer bb = Special.ByteBuffer.Wrap(input);
         bb.Position = ix;
         Special.LongBuffer b = bb.Order(ByteOrder.LittleEndian).AsLongBuffer();
-        long[] longInput = new long[(input.Length - ix) / sizeof(long) ];
+        long[] longInput = new long[(input.Length - ix) / sizeof(long)];
         b.Get(longInput, 0, longInput.Length);
         checksum.Update(input, 0, ix);
         for (int i = 0; i < longInput.Length; i++)
@@ -191,7 +192,7 @@ public class TestBufferedChecksum : LuceneTestCase
             CheckChecksumValueAndReset(expected, checksum);
             checksum.Update(input, 0, ix);
             checksum.UpdateLongs(longInput, 0, len0);
-            checksum.Update(input, ix + len0 * sizeof(long) , input.Length - len0 * sizeof(long)  - ix);
+            checksum.Update(input, ix + len0 * sizeof(long), input.Length - len0 * sizeof(long) - ix);
             CheckChecksumValueAndReset(expected, checksum);
         }
     }

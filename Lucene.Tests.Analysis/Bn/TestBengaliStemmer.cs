@@ -2,6 +2,7 @@ using Lucene.Analysis.Core;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Bn;
+
 public class TestBengaliStemmer : BaseTokenStreamTestCase
 {
     /// <summary>

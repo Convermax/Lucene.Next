@@ -4,6 +4,7 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Search.Similarities;
+
 public class TestSimilarity2 : LuceneTestCase
 {
     internal IList<Similarity> sims;

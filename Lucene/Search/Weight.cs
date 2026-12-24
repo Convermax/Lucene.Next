@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public abstract class Weight /*: SegmentCacheable*/
 {
     public readonly Query parentQuery;
@@ -18,7 +19,7 @@ public abstract class Weight /*: SegmentCacheable*/
     /// <summary>
     /// Returns {@link Matches} for a specific document, or {@code null} if the document does not match
     /// the parent query
-    /// 
+    ///
     /// <p>A query match that contains no position information (for example, a Point or DocValues
     /// query) will return {@link MatchesUtils#MATCH_WITH_NO_TERMS}
     /// </summary>
@@ -71,13 +72,13 @@ public abstract class Weight /*: SegmentCacheable*/
 
     /// <summary>
     /// Optional method that delegates to scorerSupplier.
-    /// 
+    ///
     /// <p>Returns a {@link Scorer} which can iterate in order over all matching documents and assign
     /// them a score. A scorer for the same {@link LeafReaderContext} instance may be requested
     /// multiple times as part of a single search call.
-    /// 
+    ///
     /// <p><b>NOTE:</b> null can be returned if no documents will be scored by this query.
-    /// 
+    ///
     /// <p><b>NOTE</b>: The returned {@link Scorer} does not have {@link LeafReader#getLiveDocs()}
     /// applied, they need to be checked on top.
     /// </summary>
@@ -100,7 +101,7 @@ public abstract class Weight /*: SegmentCacheable*/
     /// Get a {@link ScorerSupplier}, which allows knowing the cost of the {@link Scorer} before
     /// building it. A scorer supplier for the same {@link LeafReaderContext} instance may be requested
     /// multiple times as part of a single search call.
-    /// 
+    ///
     /// <p><strong>Note:</strong> It must return null if the scorer is null.
     /// </summary>
     /// <param name = "context">the leaf reader context</param>
@@ -114,18 +115,18 @@ public abstract class Weight /*: SegmentCacheable*/
     /// <summary>
     /// Helper method that delegates to {@link #scorerSupplier(LeafReaderContext)}. It is implemented
     /// as
-    /// 
+    ///
     /// <pre><code class="language-java">
     /// ScorerSupplier scorerSupplier = scorerSupplier(context);
     /// if (scorerSupplier == null) {
     ///   // No docs match
     ///   return null;
     /// }
-    /// 
+    ///
     /// scorerSupplier.setTopLevelScoringClause();
     /// return scorerSupplier.bulkScorer();
     /// </code></pre>
-    /// 
+    ///
     /// A bulk scorer for the same {@link LeafReaderContext} instance may be requested multiple times
     /// as part of a single search call.
     /// </summary>
@@ -144,14 +145,14 @@ public abstract class Weight /*: SegmentCacheable*/
 
     /// <summary>
     /// Counts the number of live documents that match a given {@link Weight#parentQuery} in a leaf.
-    /// 
+    ///
     /// <p>The default implementation returns -1 for every query. This indicates that the count could
     /// not be computed in sub-linear time.
-    /// 
+    ///
     /// <p>Specific query classes should override it to provide other accurate sub-linear
     /// implementations (that actually return the count). Look at {@link
     /// MatchAllDocsQuery#createWeight(IndexSearcher, ScoreMode, float)} for an example
-    /// 
+    ///
     /// <p>We use this property of the function to count hits in {@link IndexSearcher#count(Query)}.
     /// </summary>
     /// <param name = "context">the {@link lucene.index.LeafReaderContext} for which to return the

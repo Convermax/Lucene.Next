@@ -4,6 +4,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 
 namespace Lucene.Analysis;
+
 public class TestAnalyzerWrapper : LuceneTestCase
 {
     public virtual void TestSourceDelegation()

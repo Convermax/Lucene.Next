@@ -6,6 +6,7 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Search;
+
 public class TestFuzzyTermOnShortTerms : LuceneTestCase
 {
     private static readonly string FIELD = "field";

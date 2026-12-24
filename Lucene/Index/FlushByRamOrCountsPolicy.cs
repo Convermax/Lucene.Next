@@ -1,4 +1,5 @@
 namespace Lucene.Index;
+
 internal class FlushByRamOrCountsPolicy : FlushPolicy
 {
     public override void OnChange(DocumentsWriterFlushControl control, DocumentsWriterPerThread perThread)

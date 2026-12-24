@@ -1,6 +1,7 @@
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Cjk;
+
 public class TestCJKBigramFilterFactory : BaseTokenStreamFactoryTestCase
 {
     public virtual void TestDefaults()

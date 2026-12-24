@@ -6,6 +6,7 @@ using Lucene.Tests.Store;
 using Lucene.Util;
 
 namespace Lucene.Misc.Store;
+
 public class TestHardLinkCopyDirectoryWrapper : BaseDirectoryTestCase
 {
     protected override Lucene.Store.Directory GetDirectory(System.IO.FileSystemInfo file)

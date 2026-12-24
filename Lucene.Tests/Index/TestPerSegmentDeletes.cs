@@ -8,6 +8,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public class TestPerSegmentDeletes : LuceneTestCase
 {
     public virtual void TestDeletes1()
@@ -79,43 +80,43 @@ public class TestPerSegmentDeletes : LuceneTestCase
          assertTrue(writer.numRamDocs() > 0);
          // delete from the ram buffer
          writer.deleteDocuments(new Term("id", Integer.toString(13)));
-         
+
          Term id3 = new Term("id", Integer.toString(3));
-         
+
          // delete from the 1st segment
          writer.deleteDocuments(id3);
-         
+
          assertTrue(writer.numRamDocs() > 0);
-         
+
          //System.out
          //    .println("segdels1:" + writer.docWriter.deletesToString());
-         
+
          //assertTrue(writer.docWriter.segmentDeletes.size() > 0);
-         
+
          // we cause a merge to happen
          fsmp.doMerge = true;
          fsmp.start = 0;
          fsmp.length = 2;
          System.out.println("maybeMerge "+writer.segmentInfos);
-         
+
          SegmentInfo info0 = writer.segmentInfos.info(0);
          SegmentInfo info1 = writer.segmentInfos.info(1);
-         
+
          writer.maybeMerge();
          System.out.println("maybeMerge after "+writer.segmentInfos);
          // there should be docs in RAM
          assertTrue(writer.numRamDocs() > 0);
-         
+
          // assert we've merged the 1 and 2 segments
          // and still have a segment leftover == 2
          assertEquals(2, writer.segmentInfos.size());
          assertFalse(segThere(info0, writer.segmentInfos));
          assertFalse(segThere(info1, writer.segmentInfos));
-         
+
          //System.out.println("segdels2:" + writer.docWriter.deletesToString());
-         
+
          //assertTrue(writer.docWriter.segmentDeletes.size() > 0);
-         
+
          IndexReader r = writer.getReader();
          IndexReader r1 = r.getSequentialSubReaders()[0];
          printDelDocs(r1.getLiveDocs());
@@ -124,7 +125,7 @@ public class TestPerSegmentDeletes : LuceneTestCase
          // there shouldn't be any docs for id:3
          assertTrue(docs == null);
          r.close();
-         
+
          part2(writer, fsmp);
          */
         writer.Dispose();
@@ -155,12 +156,12 @@ public class TestPerSegmentDeletes : LuceneTestCase
         fsmp.start = 1;
         fsmp.length = 2;
         writer.MaybeMerge(); // deletes for info1, the newly created segment from the
-    // merge should have no deletes because they were applied in
-    // the merge
-    // SegmentInfo info1 = writer.segmentInfos.info(1);
-    // assertFalse(exists(info1, writer.docWriter.segmentDeletes));
-    // System.out.println("infos4:"+writer.segmentInfos);
-    // System.out.println("segdels4:" + writer.docWriter.deletesToString());
+                             // merge should have no deletes because they were applied in
+                             // the merge
+                             // SegmentInfo info1 = writer.segmentInfos.info(1);
+                             // assertFalse(exists(info1, writer.docWriter.segmentDeletes));
+                             // System.out.println("infos4:"+writer.segmentInfos);
+                             // System.out.println("segdels4:" + writer.docWriter.deletesToString());
     }
 
     internal virtual bool SegThere(SegmentCommitInfo info, SegmentInfos infos)

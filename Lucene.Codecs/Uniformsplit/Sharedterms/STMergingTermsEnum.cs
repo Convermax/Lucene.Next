@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Uniformsplit.Sharedterms;
+
 internal class STMergingTermsEnum : BaseTermsEnum
 {
     protected readonly string fieldName;
@@ -92,7 +93,7 @@ internal class STMergingTermsEnum : BaseTermsEnum
     /// <summary>
     /// Combines multiple segments {@link PostingsEnum} as a single {@link PostingsEnum}, for one field
     /// and one term.
-    /// 
+    ///
     /// <p>This {@link PostingsEnum} does not extend {@link
     /// lucene.index.FilterLeafReader.FilterPostingsEnum} because it updates the delegate
     /// for each segment.

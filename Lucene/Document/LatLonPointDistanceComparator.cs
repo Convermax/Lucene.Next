@@ -6,6 +6,7 @@ using Lucene.Util;
 using static Lucene.Geo.GeoEncodingUtils;
 
 namespace Lucene.Document;
+
 internal class LatLonPointDistanceComparator : FieldComparator<double>, LeafFieldComparator
 {
     internal readonly string field;

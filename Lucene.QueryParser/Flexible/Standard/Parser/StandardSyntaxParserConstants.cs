@@ -20,6 +20,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Standard.Parser;
+
 public interface StandardSyntaxParserConstants
 {
     /// <summary>

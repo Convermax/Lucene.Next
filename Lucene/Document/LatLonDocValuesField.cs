@@ -6,11 +6,12 @@ using Lucene.Search;
 using static Lucene.Geo.GeoEncodingUtils;
 
 namespace Lucene.Document;
+
 public class LatLonDocValuesField : Lucene.Document.Field
 {
     /// <summary>
     /// Type for a LatLonDocValuesField
-    /// 
+    ///
     /// <p>Each value stores a 64-bit long where the upper 32 bits are the encoded latitude, and the
     /// lower 32 bits are the encoded longitude.
     /// </summary>
@@ -81,13 +82,13 @@ public class LatLonDocValuesField : Lucene.Document.Field
 
     /// <summary>
     /// Creates a SortField for sorting by distance from a location.
-    /// 
+    ///
     /// <p>This sort orders documents by ascending distance from the location. The value returned in
     /// {@link FieldDoc} for the hits contains a Double instance with the distance in meters.
-    /// 
+    ///
     /// <p>If a document is missing the field, then by default it is treated as having {@link
     /// Double#POSITIVE_INFINITY} distance (missing values sort last).
-    /// 
+    ///
     /// <p>If a document contains multiple values for the field, the <i>closest</i> distance to the
     /// location is used.
     /// </summary>

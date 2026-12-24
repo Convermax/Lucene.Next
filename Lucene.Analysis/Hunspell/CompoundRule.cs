@@ -3,6 +3,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Hunspell;
+
 internal class CompoundRule
 {
     private readonly char[] data;
@@ -99,6 +100,6 @@ internal class CompoundRule
 
     public override string ToString()
     {
-        return new string (data);
+        return new string(data);
     }
 }

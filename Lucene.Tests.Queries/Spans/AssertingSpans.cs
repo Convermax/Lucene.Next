@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Search;
 
 namespace Lucene.Queries.Spans;
+
 internal class AssertingSpans : Spans
 {
     internal readonly Spans @in;

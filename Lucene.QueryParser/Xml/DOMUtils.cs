@@ -21,6 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Xml;
+
 public class DOMUtils
 {
     private DOMUtils()
@@ -196,22 +197,22 @@ public class DOMUtils
             switch (kid.GetNodeType())
             {
                 case Node.TEXT_NODE:
-                {
-                    sb.Append(kid.GetNodeValue());
-                    break;
-                }
+                    {
+                        sb.Append(kid.GetNodeValue());
+                        break;
+                    }
 
                 case Node.ELEMENT_NODE:
-                {
-                    GetTextBuffer(kid, sb);
-                    break;
-                }
+                    {
+                        GetTextBuffer(kid, sb);
+                        break;
+                    }
 
                 case Node.ENTITY_REFERENCE_NODE:
-                {
-                    GetTextBuffer(kid, sb);
-                    break;
-                }
+                    {
+                        GetTextBuffer(kid, sb);
+                        break;
+                    }
             }
         }
     }

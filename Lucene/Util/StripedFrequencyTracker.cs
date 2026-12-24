@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Util;
+
 /// <summary>
 /// Tracks the frequency of recently added integers, typically the hash codes of recently used items,
 /// over a bounded history.

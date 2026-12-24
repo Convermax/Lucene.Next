@@ -6,6 +6,7 @@ using Lucene.Tests.Util;
 using static Lucene.Geo.XYEncodingUtils;
 
 namespace Lucene.Document;
+
 public abstract class BaseXYShapeTestCase : BaseSpatialTestCase<BaseXYShapeTestCase.ShapeType>
 {
     //protected abstract override ShapeType GetShapeType();
@@ -187,25 +188,25 @@ public abstract class BaseXYShapeTestCase : BaseSpatialTestCase<BaseXYShapeTestC
     public enum ShapeType
     {
         // POINT {
-        // 
+        //
         //     @Override
         //     public XYPoint nextShape() {
         //         return ShapeTestUtil.nextXYPoint();
         //     }
         // }
-        // 
+        //
         POINT,
         // LINE {
-        // 
+        //
         //     @Override
         //     public XYLine nextShape() {
         //         return ShapeTestUtil.nextLine();
         //     }
         // }
-        // 
+        //
         LINE,
         // POLYGON {
-        // 
+        //
         //     @Override
         //     public XYPolygon nextShape() {
         //         while (true) {
@@ -219,34 +220,34 @@ public abstract class BaseXYShapeTestCase : BaseSpatialTestCase<BaseXYShapeTestC
         //         }
         //     }
         // }
-        // 
+        //
         POLYGON,
         // MIXED {
-        // 
+        //
         //     @Override
         //     public Object nextShape() {
         //         return RandomPicks.randomFrom(random(), subList).nextShape();
         //     }
         // }
-        // 
+        //
         MIXED
-    // --------------------
-    // TODO enum body members
-    // private static final ShapeType[] subList = new ShapeType[] { POINT, LINE, POLYGON };
-    // public abstract Object nextShape();
-    // --------------------
+        // --------------------
+        // TODO enum body members
+        // private static final ShapeType[] subList = new ShapeType[] { POINT, LINE, POLYGON };
+        // public abstract Object nextShape();
+        // --------------------
     }
 }
 
 public static class BaseXYShapeTestCaseShapeTypeUtils
 {
-    static BaseXYShapeTestCase.ShapeType[] subList = new BaseXYShapeTestCase.ShapeType[] 
+    static BaseXYShapeTestCase.ShapeType[] subList = new BaseXYShapeTestCase.ShapeType[]
     {
         BaseXYShapeTestCase.ShapeType.POINT,
         BaseXYShapeTestCase.ShapeType.LINE,
-        BaseXYShapeTestCase.ShapeType.POLYGON 
+        BaseXYShapeTestCase.ShapeType.POLYGON
     };
-    public static object NextShape(this BaseXYShapeTestCase.ShapeType type) 
+    public static object NextShape(this BaseXYShapeTestCase.ShapeType type)
     {
         switch (type)
         {
@@ -274,5 +275,4 @@ public static class BaseXYShapeTestCaseShapeTypeUtils
                 throw new NotImplementedException();
         }
     }
-
 }

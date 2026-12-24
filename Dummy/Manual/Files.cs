@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 
 namespace J2N;
 
@@ -80,7 +80,7 @@ public static class Files
         if (f.Exists)
             throw new System.IO.IOException("Directory already exists " + f.FullName);
 
-		if (f is DirectoryInfo di)
+        if (f is DirectoryInfo di)
             di.Create();
         else
             new DirectoryInfo(f.ToAbsolutePath().ToString()).Create();
@@ -111,6 +111,7 @@ public static class Files
         }
         throw new IOException($"Unable to create temporary directory in {baseDir}");
     }
+
     public static FileSystemInfo CreateTempFile(FileSystemInfo dir, object? prefix, object? suffix)
     {
         string p = prefix?.ToString() ?? "tmp";
@@ -299,6 +300,7 @@ public static class Files
             lines.Add(line);
         return lines;
     }
+
     public static IList<string> ReadAllLines(FileSystemInfo forkArgsPath)
     {
         var lines = new List<string>();
@@ -308,7 +310,6 @@ public static class Files
             lines.Add(line);
         return lines;
     }
-
 
     public static BasicFileAttributes ReadAttributes(FileSystemInfo realPath, Type type)
     {
@@ -396,7 +397,7 @@ public static class Files
 
     public static void CreateLink(FileSystemInfo lnk, FileSystemInfo target)
     {
-        if(lnk is DirectoryInfo)
+        if (lnk is DirectoryInfo)
         {
             File.CreateSymbolicLink(lnk.FullName, target.FullName);
         }

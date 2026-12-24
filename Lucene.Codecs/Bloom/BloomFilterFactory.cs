@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Codecs.Bloom;
+
 public abstract class BloomFilterFactory
 {
     /// <summary>

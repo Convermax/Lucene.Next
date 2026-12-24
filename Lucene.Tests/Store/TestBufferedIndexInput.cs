@@ -4,6 +4,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Store;
+
 public class TestBufferedIndexInput : LuceneTestCase
 {
     private static readonly long TEST_FILE_LENGTH = 100 * 1024;
@@ -234,7 +235,7 @@ public class TestBufferedIndexInput : LuceneTestCase
                 for (int idx = floatOffset; idx < bufferLength; idx++)
                 {
                     int offset = pos + idx * sizeof(float);
-                    bb.Position = (0);bb.Put(Byten(offset)).Put(Byten(offset + 1)).Put(Byten(offset + 2)).Put(Byten(offset + 3));
+                    bb.Position = (0); bb.Put(Byten(offset)).Put(Byten(offset + 1)).Put(Byten(offset + 2)).Put(Byten(offset + 3));
                     AssertEquals(FloatUtils.FloatToRawIntBits(bb.GetFloat(0)), FloatUtils.FloatToRawIntBits(floatBuffer[idx]));
                 }
             }
@@ -266,7 +267,7 @@ public class TestBufferedIndexInput : LuceneTestCase
                 for (int idx = intOffset; idx < bufferLength; idx++)
                 {
                     int offset = pos + idx * sizeof(int);
-                    bb.Position = (0);bb.Put(Byten(offset)).Put(Byten(offset + 1)).Put(Byten(offset + 2)).Put(Byten(offset + 3));
+                    bb.Position = (0); bb.Put(Byten(offset)).Put(Byten(offset + 1)).Put(Byten(offset + 2)).Put(Byten(offset + 3));
                     AssertEquals(bb.GetInt(0), intBuffer[idx]);
                 }
             }
@@ -277,10 +278,10 @@ public class TestBufferedIndexInput : LuceneTestCase
     {
         int length = 1024 * 8;
         MyBufferedIndexInput input = new MyBufferedIndexInput(length);
-        Special.ByteBuffer bb = Special.ByteBuffer.Allocate(sizeof(long) ).Order(ByteOrder.LittleEndian);
+        Special.ByteBuffer bb = Special.ByteBuffer.Allocate(sizeof(long)).Order(ByteOrder.LittleEndian);
         int bufferLength = 128;
         long[] longBuffer = new long[bufferLength];
-        for (int alignment = 0; alignment < sizeof(long) ; alignment++)
+        for (int alignment = 0; alignment < sizeof(long); alignment++)
         {
             input.Seek(0);
             for (int i = 0; i < alignment; i++)
@@ -288,17 +289,17 @@ public class TestBufferedIndexInput : LuceneTestCase
                 input.ReadByte();
             }
 
-            int bulkReads = length / (bufferLength * sizeof(long) ) - 1;
+            int bulkReads = length / (bufferLength * sizeof(long)) - 1;
             for (int i = 0; i < bulkReads; i++)
             {
-                int pos = alignment + i * bufferLength * sizeof(long) ;
+                int pos = alignment + i * bufferLength * sizeof(long);
                 int longOffset = Random().NextInt(3);
-                input.SkipBytes(longOffset * sizeof(long) );
+                input.SkipBytes(longOffset * sizeof(long));
                 input.ReadLongs(longBuffer, longOffset, bufferLength - longOffset);
                 for (int idx = longOffset; idx < bufferLength; idx++)
                 {
-                    int offset = pos + idx * sizeof(long) ;
-                    bb.Position = (0);bb.Put(Byten(offset)).Put(Byten(offset + 1)).Put(Byten(offset + 2)).Put(Byten(offset + 3)).Put(Byten(offset + 4)).Put(Byten(offset + 5)).Put(Byten(offset + 6)).Put(Byten(offset + 7));
+                    int offset = pos + idx * sizeof(long);
+                    bb.Position = (0); bb.Put(Byten(offset)).Put(Byten(offset + 1)).Put(Byten(offset + 2)).Put(Byten(offset + 3)).Put(Byten(offset + 4)).Put(Byten(offset + 5)).Put(Byten(offset + 6)).Put(Byten(offset + 7));
                     AssertEquals(bb.GetLong(0), longBuffer[idx]);
                 }
             }

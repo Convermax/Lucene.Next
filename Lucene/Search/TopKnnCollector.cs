@@ -3,6 +3,7 @@ using Lucene.Search.Knn;
 using Lucene.Util.Hnsw;
 
 namespace Lucene.Search;
+
 public class TopKnnCollector : AbstractKnnCollector
 {
     protected readonly NeighborQueue queue;

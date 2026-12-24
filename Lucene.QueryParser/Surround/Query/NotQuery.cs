@@ -1,6 +1,7 @@
 using Lucene.Search;
 
 namespace Lucene.Queryparser.Surround.Query;
+
 public class NotQuery : ComposedQuery
 {
     public NotQuery(IList<SrndQuery> queries, string opName) : base(queries, true, opName)

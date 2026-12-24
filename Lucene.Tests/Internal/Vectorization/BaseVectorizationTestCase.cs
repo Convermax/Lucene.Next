@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Internal.Vectorization;
+
 public abstract class BaseVectorizationTestCase : LuceneTestCase
 {
     protected static readonly VectorizationProvider LUCENE_PROVIDER = DefaultProvider();

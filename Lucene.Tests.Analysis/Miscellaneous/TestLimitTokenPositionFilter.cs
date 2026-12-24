@@ -3,6 +3,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public class TestLimitTokenPositionFilter : BaseTokenStreamTestCase
 {
     public virtual void TestMaxPosition2()

@@ -10,7 +10,9 @@ using Lucene.Util;
 using Lucene.Util.Automaton;
 
 using static System.MatcherAssert.Matchers;
+
 namespace Lucene.Search;
+
 public class TestWildcardQuery : LuceneTestCase
 {
     public virtual void TestEquals()

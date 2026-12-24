@@ -1,6 +1,7 @@
 using Lucene.Util.Hnsw;
 
 namespace Lucene.Codecs.Hnsw;
+
 public interface HnswGraphProvider
 {
     /// <summary>

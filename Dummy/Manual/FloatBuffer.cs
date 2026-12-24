@@ -1,19 +1,21 @@
-﻿using System.Buffers.Binary;
+using System.Buffers.Binary;
 using J2N.IO;
 
 namespace Special;
 
 public class SingleBuffer(ByteBuffer buffer)
 {
-    public int Position 
-    { 
-        get { return buffer.Position / sizeof(float); } 
+    public int Position
+    {
+        get { return buffer.Position / sizeof(float); }
         set { buffer.Position = value * sizeof(float); }
     }
+
     public int Remaining
     {
         get { return buffer.Remaining / sizeof(float); }
     }
+
     public void Get(float[] destination, int offset, int length)
     {
         if (buffer.Order == ByteOrder.LittleEndian)

@@ -90,6 +90,7 @@ public partial class FieldValueHitQueue
         }
     }
 }
+
 public partial class FieldValueHitQueue<T> : PriorityQueue<T>
         where T : FieldValueHitQueue.Entry
 {
@@ -99,7 +100,7 @@ public partial class FieldValueHitQueue<T> : PriorityQueue<T>
     private readonly SortField[] fields;
     private readonly FieldValueHitQueue.EntryLessThan lessThan;
     // prevent instantiation and extension.
-    private FieldValueHitQueue(SortField[] fields, int size, FieldValueHitQueue.EntryLessThan lessThan) : base(size,lessThan.LessThan)
+    private FieldValueHitQueue(SortField[] fields, int size, FieldValueHitQueue.EntryLessThan lessThan) : base(size, lessThan.LessThan)
     {
         // When we get here, fields.length is guaranteed to be > 0, therefore no
         // need to check it again.
@@ -109,7 +110,7 @@ public partial class FieldValueHitQueue<T> : PriorityQueue<T>
 
     /// <summary>
     /// Creates a hit queue sorted by the given list of fields.
-    /// 
+    ///
     /// <p><b>NOTE</b>: The instances returned by this method pre-allocate a full array of length
     /// <code>numHits</code>.
     /// </summary>

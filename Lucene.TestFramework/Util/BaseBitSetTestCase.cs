@@ -3,6 +3,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Tests.Util;
+
 public abstract class BaseBitSetTestCase<T> : LuceneTestCase
     where T : Lucene.Util.BitSet
 {

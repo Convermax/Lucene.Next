@@ -4,6 +4,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public abstract class ScoringRewrite<B> : TermCollectingRewrite<B>
 {
     /// <summary>
@@ -12,7 +13,7 @@ public abstract class ScoringRewrite<B> : TermCollectingRewrite<B>
     /// scores are meaningless to the user, and require non-trivial CPU to compute, so it's almost
     /// always better to use {@link MultiTermQuery#CONSTANT_SCORE_BLENDED_REWRITE} or {@link
     /// MultiTermQuery#CONSTANT_SCORE_REWRITE} instead.
-    /// 
+    ///
     /// <p><b>NOTE</b>: This rewrite method will hit {@link IndexSearcher.TooManyClauses} if the number
     /// of terms exceeds {@link IndexSearcher#getMaxClauseCount}.
     /// </summary>
@@ -47,7 +48,7 @@ public abstract class ScoringRewrite<B> : TermCollectingRewrite<B>
     /// <summary>
     /// Like {@link #SCORING_BOOLEAN_REWRITE} except scores are not computed. Instead, each matching
     /// document receives a constant score equal to the query's boost.
-    /// 
+    ///
     /// <p><b>NOTE</b>: This rewrite method will hit {@link IndexSearcher.TooManyClauses} if the number
     /// of terms exceeds {@link IndexSearcher#getMaxClauseCount}.
     /// </summary>

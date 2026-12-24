@@ -1,6 +1,7 @@
 using Lucene.Tests.Index;
 
 namespace Lucene.Codecs.Simpletext;
+
 [Nightly]
 public class TestSimpleTextPostingsFormat : BasePostingsFormatTestCase
 {

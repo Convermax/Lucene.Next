@@ -3,6 +3,7 @@ using Lucene.Analysis.Miscellaneous;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Snowball;
+
 public class SnowballPorterFilterFactory : TokenFilterFactory, ResourceLoaderAware
 {
     /// <summary>

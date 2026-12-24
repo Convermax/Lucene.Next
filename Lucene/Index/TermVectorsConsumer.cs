@@ -4,6 +4,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 internal class TermVectorsConsumer : TermsHash
 {
     protected readonly Lucene.Store.Directory directory;

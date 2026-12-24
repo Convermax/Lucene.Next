@@ -3,6 +3,7 @@ using static Lucene.Analysis.Hunspell.AffixCondition;
 using static Lucene.Analysis.Hunspell.AffixKind;
 
 namespace Lucene.Analysis.Hunspell;
+
 public class TestAffixCondition : LuceneTestCase
 {
     public virtual void TestPlainSuffixMatching()

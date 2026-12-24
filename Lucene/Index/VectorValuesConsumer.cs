@@ -3,6 +3,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 internal class VectorValuesConsumer
 {
     private readonly Codec codec;

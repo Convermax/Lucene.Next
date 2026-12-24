@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Queries.Intervals;
+
 internal abstract class FilteringIntervalIterator : ConjunctionIntervalIterator
 {
     internal readonly IntervalIterator a;

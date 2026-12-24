@@ -4,6 +4,7 @@ using Lucene.Index;
 using Lucene.Search;
 
 namespace Lucene.Queries.Function.Valuesource;
+
 public abstract class MultiFunction : ValueSource
 {
     protected readonly IList<ValueSource> sources;

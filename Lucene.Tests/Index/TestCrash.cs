@@ -7,6 +7,7 @@ using Lucene.Tests.Store;
 using Lucene.Tests.Util;
 
 namespace Lucene.Index;
+
 public class TestCrash : LuceneTestCase
 {
     private Lucene.Index.IndexWriter InitIndex(Random random, bool initialCommit)

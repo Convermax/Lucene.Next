@@ -1,4 +1,5 @@
 namespace Lucene.Util;
+
 public interface Accountable
 {
     /// <summary>

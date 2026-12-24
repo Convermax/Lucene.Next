@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Search;
 
 namespace Lucene.Index;
+
 /// <summary>
 /// Merges several {@link NumericDocValues} layers (newest first, base last) into one view: a doc's
 /// value comes from the newest layer that has it, else the base. The delta layers are set-only

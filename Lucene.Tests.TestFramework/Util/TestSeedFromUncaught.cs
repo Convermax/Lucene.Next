@@ -21,6 +21,7 @@ using Xunit.Abstractions;
 using Result = Special.Result;
 
 namespace Lucene.Tests.Util;
+
 public class TestSeedFromUncaught : WithNestedTests
 {
     public class ThrowInUncaught : AbstractNestedTest

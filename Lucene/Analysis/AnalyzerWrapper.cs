@@ -1,14 +1,15 @@
 using Lucene.Util;
 
 namespace Lucene.Analysis;
+
 public abstract class AnalyzerWrapper : Analyzer
 {
     /// <summary>
     /// Creates a new AnalyzerWrapper with the given reuse strategy.
-    /// 
+    ///
     /// <p>If you want to wrap a single delegate Analyzer you can probably reuse its strategy when
     /// instantiating this subclass: {@code super(delegate.getReuseStrategy());}.
-    /// 
+    ///
     /// <p>If you choose different analyzers per field, use {@link #PER_FIELD_REUSE_STRATEGY}.
     /// </summary>
     /// <remarks>@see#getReuseStrategy()</remarks>

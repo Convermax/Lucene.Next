@@ -5,6 +5,7 @@ using Lucene.Analysis.Tokenattributes;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Cjk;
+
 public class TestCJKAnalyzer : BaseTokenStreamTestCase
 {
     private Analyzer analyzer;

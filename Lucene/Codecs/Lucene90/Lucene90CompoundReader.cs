@@ -3,6 +3,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Lucene90;
+
 internal sealed class Lucene90CompoundReader : CompoundDirectory
 {
     /// <summary>

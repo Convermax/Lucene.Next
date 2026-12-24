@@ -1,8 +1,8 @@
-
 using J2N.IO;
 
 namespace J2N;
-public class LongBuffer: IComparable<LongBuffer>
+
+public class LongBuffer : IComparable<LongBuffer>
 {
     private Int64Buffer int64Buffer;
 
@@ -33,5 +33,4 @@ public class LongBuffer: IComparable<LongBuffer>
     {
         int64Buffer.Put(blocks);
     }
-
 }

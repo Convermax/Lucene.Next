@@ -3,6 +3,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Search.Similarities;
+
 public class BM25Similarity : Similarity
 {
     private readonly float k1;
@@ -69,12 +70,12 @@ public class BM25Similarity : Similarity
 
     /// <summary>
     /// BM25 with these default values:
-    /// 
+    ///
     /// <ul>
     ///   <li>{@code k1 = 1.2}
     ///   <li>{@code b = 0.75}
     /// </ul>
-    /// 
+    ///
     /// and the supplied parameter value:
     /// </summary>
     /// <param name = "discountOverlaps">True if overlap tokens (tokens with a position of increment of zero)
@@ -85,7 +86,7 @@ public class BM25Similarity : Similarity
 
     /// <summary>
     /// BM25 with these default values:
-    /// 
+    ///
     /// <ul>
     ///   <li>{@code k1 = 1.2}
     ///   <li>{@code b = 0.75}
@@ -141,13 +142,13 @@ public class BM25Similarity : Similarity
 
     /// <summary>
     /// Computes a score factor for a simple term and returns an explanation for that score factor.
-    /// 
+    ///
     /// <p>The default implementation uses:
-    /// 
+    ///
     /// <pre><code class="language-java">
     /// idf(docFreq, docCount);
     /// </code></pre>
-    /// 
+    ///
     /// Note that {@link FieldStats#docCount()} is used instead of {@link
     /// Lucene.index.IndexReader#numDocs() IndexReader#numDocs()} because also {@link
     /// TermStats#docFreq()} is used, and when the latter is inaccurate, so is {@link
@@ -168,7 +169,7 @@ public class BM25Similarity : Similarity
 
     /// <summary>
     /// Computes a score factor for a phrase.
-    /// 
+    ///
     /// <p>The default implementation sums the idf factor for each term in the phrase.
     /// </summary>
     /// <param name = "fieldStats">field-level statistics</param>

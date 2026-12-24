@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Tests.Util;
+
 internal sealed class TestRuleThreadAndTestName : TestRule
 {
     /// <summary>

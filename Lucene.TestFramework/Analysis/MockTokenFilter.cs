@@ -6,6 +6,7 @@ using Lucene.Util.Automaton;
 using static Lucene.Util.Automaton.Automata;
 
 namespace Lucene.Tests.Analysis;
+
 public sealed class MockTokenFilter : TokenFilter
 {
     /// <summary>

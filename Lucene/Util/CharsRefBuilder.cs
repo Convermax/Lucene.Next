@@ -3,6 +3,7 @@ using J2N.IO;
 using J2N.Text;
 
 namespace Lucene.Util;
+
 public class CharsRefBuilder : IAppendable
 {
     private static readonly string NULL_STRING = "null";
@@ -190,7 +191,6 @@ public class CharsRefBuilder : IAppendable
         return this.Append(CharBuffer.Wrap(value));
     }
 
-
     public J2N.Text.IAppendable Append(string? value, int startIndex, int end)
     {
         return this.Append(CharBuffer.Wrap(value), startIndex, end);
@@ -223,7 +223,7 @@ public class CharsRefBuilder : IAppendable
     {
         return value == null ? Append(NULL_STRING) : Append(value, 0, value.Length);
     }
-    
+
     J2N.Text.IAppendable J2N.Text.IAppendable.Append(char value)
     {
         return Append(value);

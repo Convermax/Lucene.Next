@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util.Fst;
+
 public class TestFSTSuffixNodeCache : LuceneTestCase
 {
     public virtual void TestCopyFallbackNodeBytes()

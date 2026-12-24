@@ -3,6 +3,7 @@ using Lucene.Tests.Store;
 using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Index;
+
 public class TestPersistentSnapshotDeletionPolicy : TestSnapshotDeletionPolicy
 {
     public TestPersistentSnapshotDeletionPolicy()

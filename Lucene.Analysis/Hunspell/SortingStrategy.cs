@@ -7,6 +7,7 @@ using Lucene.Util;
 using static Lucene.Util.OfflineSorter;
 
 namespace Lucene.Analysis.Hunspell;
+
 public abstract class SortingStrategy
 {
     internal abstract EntryAccumulator Start();

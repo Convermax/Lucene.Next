@@ -5,6 +5,7 @@ using Lucene.Search.Similarities;
 using Lucene.Util;
 
 namespace Lucene.Queries.Function.Valuesource;
+
 public class TFValueSource : TermFreqValueSource
 {
     public TFValueSource(string field, string val, string indexedField, BytesRef indexedBytes) : base(field, val, indexedField, indexedBytes)

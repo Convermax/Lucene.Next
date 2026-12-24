@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.Tr;
+
 public sealed class TurkishLowerCaseFilter : TokenFilter
 {
     private const int LATIN_CAPITAL_LETTER_I = 'I';

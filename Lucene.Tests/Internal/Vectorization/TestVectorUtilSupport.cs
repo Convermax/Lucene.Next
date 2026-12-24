@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Internal.Vectorization;
+
 public class TestVectorUtilSupport : BaseVectorizationTestCase
 {
     private static readonly int[] VECTOR_SIZES = new[]

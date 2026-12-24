@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public class FilterMergePolicy : MergePolicy, Unwrappable<MergePolicy>
 {
     /// <summary>

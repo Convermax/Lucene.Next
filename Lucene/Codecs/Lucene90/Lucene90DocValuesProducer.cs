@@ -11,6 +11,7 @@ using static Lucene.Index.DocValuesType;
 using static Lucene.Index.TermsEnum;
 
 namespace Lucene.Codecs.Lucene90;
+
 internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 {
     private readonly IntObjectHashMap<NumericEntry> numerics;
@@ -199,35 +200,35 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
                             break;
                         case SORTED_NUMERIC:
-                        {
-                            SortedNumericEntry sne = sortedNumerics[fieldNumber];
-                            if (sne != null && sne.numValues == sne.numDocsWithField)
                             {
-                                inferredMaxValueCount = 1;
+                                SortedNumericEntry sne = sortedNumerics[fieldNumber];
+                                if (sne != null && sne.numValues == sne.numDocsWithField)
+                                {
+                                    inferredMaxValueCount = 1;
+                                }
                             }
-                        }
 
                             break;
                         case SORTED_SET:
-                        {
-                            SortedSetEntry sse = sortedSets[fieldNumber];
-                            if (sse != null)
                             {
-                                if (sse.singleValueEntry != null)
+                                SortedSetEntry sse = sortedSets[fieldNumber];
+                                if (sse != null)
                                 {
-                                    inferredMaxValueCount = 1;
-                                }
-                                else if (sse.ordsEntry != null && sse.ordsEntry.numValues == sse.ordsEntry.numDocsWithField)
-                                {
-                                    inferredMaxValueCount = 1;
+                                    if (sse.singleValueEntry != null)
+                                    {
+                                        inferredMaxValueCount = 1;
+                                    }
+                                    else if (sse.ordsEntry != null && sse.ordsEntry.numValues == sse.ordsEntry.numDocsWithField)
+                                    {
+                                        inferredMaxValueCount = 1;
+                                    }
                                 }
                             }
-                        }
 
                             break;
                         default:
-                        {
-                        }
+                            {
+                            }
 
                             break;
                     }
@@ -474,8 +475,8 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
     }
 
     // Cached VectorizationProvider instance to avoid repeated stack walks in ensureCaller()
-    private static readonly DocValuesRangeSupport DOC_VALUES_RANGE_SUPPORT = VectorizationProvider.GetInstance() .GetDocValuesRangeSupport();
-    private static readonly DocValuesBulkDecodeSupport DOC_VALUES_BULK_DECODE_SUPPORT = VectorizationProvider.GetInstance() .GetDocValuesBulkDecodeSupport();
+    private static readonly DocValuesRangeSupport DOC_VALUES_RANGE_SUPPORT = VectorizationProvider.GetInstance().GetDocValuesRangeSupport();
+    private static readonly DocValuesBulkDecodeSupport DOC_VALUES_BULK_DECODE_SUPPORT = VectorizationProvider.GetInstance().GetDocValuesBulkDecodeSupport();
     internal static void RangeIntoBitSet(Lucene.Util.LongValues values, int fromDoc, int toDoc, long minValue, long maxValue, FixedBitSet bitSet, int offset)
     {
         DOC_VALUES_RANGE_SUPPORT.RangeIntoBitSet(values, fromDoc, toDoc, minValue, maxValue, bitSet, offset);
@@ -2101,6 +2102,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         {
             return new TermsDict(entry.termsDictEntry, data, pclass);
         }
+
         private readonly Lucene90DocValuesProducer pclass;
     }
 
@@ -3261,7 +3263,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
         private readonly DocValuesSkipperEntry entry;
         private readonly IndexInput skipperSource;
-        public AnonymousDocValuesSkipper(IndexInput skipperSource, DocValuesSkipperEntry entry):this()
+        public AnonymousDocValuesSkipper(IndexInput skipperSource, DocValuesSkipperEntry entry) : this()
         {
             this.skipperSource = skipperSource;
             this.entry = entry;

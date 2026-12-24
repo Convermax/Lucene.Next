@@ -2,6 +2,7 @@ using System.Text;
 using J2N;
 
 namespace Lucene.Queryparser.Classic;
+
 public class ParseException : Exception
 {
     /// <summary>
@@ -42,6 +43,7 @@ public class ParseException : Exception
     public ParseException(string message) : base(message)
     {
     }
+
     public ParseException(string message, Exception inner) : base(message, inner)
     {
     }

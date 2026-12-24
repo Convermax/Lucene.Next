@@ -1,6 +1,7 @@
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.Id;
+
 public sealed class IndonesianStemFilter : TokenFilter
 {
     private readonly CharTermAttribute termAtt;
@@ -12,12 +13,11 @@ public sealed class IndonesianStemFilter : TokenFilter
     /// </summary>
     public IndonesianStemFilter(TokenStream input) : this(input, true)
     {
-
     }
 
     /// <summary>
     /// Create a new IndonesianStemFilter.
-    /// 
+    ///
     /// <p>If <code>stemDerivational</code> is false, only inflectional suffixes (particles and
     /// possessive pronouns) are stemmed.
     /// </summary>

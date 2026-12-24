@@ -5,6 +5,7 @@ using Lucene.Util;
 using static Lucene.Index.PointValues;
 
 namespace Lucene.Search;
+
 public abstract class PointInSetQuery : Query, Accountable
 {
     protected static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(PointInSetQuery));
@@ -121,7 +122,7 @@ public abstract class PointInSetQuery : Query, Accountable
             DocIdSetBuilder result = new DocIdSetBuilder(reader.MaxDoc(), values);
             values.Intersect(new MergePointVisitor(this.pclass.sortedPackedPoints.GetEnumerator(), result, this.pclass));
             DocIdSetIterator iterator = result.Build().GetEnumerator();
-            return new ConstantScoreScorer(aclass.Score(),  scoreMode, iterator);
+            return new ConstantScoreScorer(aclass.Score(), scoreMode, iterator);
         }
 
         public override long Cost()
@@ -256,7 +257,7 @@ public abstract class PointInSetQuery : Query, Accountable
             {
                 // We optimize this common case, effectively doing a merge sort of the indexed values vs
                 // the queried set:
-                return new AnonymousScorerSupplier(pclass,this, reader, values, scoreMode);
+                return new AnonymousScorerSupplier(pclass, this, reader, values, scoreMode);
             }
             else
             {
@@ -641,7 +642,7 @@ public abstract class PointInSetQuery : Query, Accountable
     /// <summary>
     /// Returns a string of a single value in a human-readable format for debugging. This is used by
     /// {@link #toString()}.
-    /// 
+    ///
     /// <p>The default implementation encodes the individual byte values.
     /// </summary>
     /// <param name = "value">single value, never null</param>

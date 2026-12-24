@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Tests.Index;
+
 public class AlcoholicMergePolicy : LogMergePolicy
 {
     private readonly Random random;
@@ -17,7 +18,6 @@ public class AlcoholicMergePolicy : LogMergePolicy
         this.random = random;
         maxMergeSize = TestUtil.NextInt(random, 1024 * 1024, int.MaxValue);
     }
-
 
     public override // @BlackMagic(level=Voodoo);
  long Size(SegmentCommitInfo info, MergeContext mergeContext)
@@ -45,12 +45,12 @@ public class AlcoholicMergePolicy : LogMergePolicy
         WhiteRussian = 22,
         // SingleMalt(30)
         SingleMalt = 30
-    // --------------------
-    // TODO enum body members
-    // long drunkFactor;
-    // Drink(long drunkFactor) {
-    //     this.drunkFactor = drunkFactor;
-    // }
-    // --------------------
+        // --------------------
+        // TODO enum body members
+        // long drunkFactor;
+        // Drink(long drunkFactor) {
+        //     this.drunkFactor = drunkFactor;
+        // }
+        // --------------------
     }
 }

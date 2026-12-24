@@ -5,6 +5,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 
 namespace Lucene.Index;
+
 public class TestOmitNorms : LuceneTestCase
 {
     // Tests that merging of docs with different omitNorms throws error

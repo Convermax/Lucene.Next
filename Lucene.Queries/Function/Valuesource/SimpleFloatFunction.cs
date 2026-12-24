@@ -2,6 +2,7 @@ using Lucene.Index;
 using Lucene.Queries.Function.Docvalues;
 
 namespace Lucene.Queries.Function.Valuesource;
+
 public abstract class SimpleFloatFunction : SingleFunction
 {
     public SimpleFloatFunction(ValueSource source) : base(source)

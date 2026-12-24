@@ -4,6 +4,7 @@ using J2N;
 using Lucene.Analysis.Util;
 
 namespace Lucene.Analysis.Charfilter;
+
 public sealed class HTMLStripCharFilter : BaseCharFilter
 {
     /// <summary>
@@ -346,7 +347,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
     private bool zzAtEOF;
     /// <summary>
     /// The number of occupied positions in {@link #zzBuffer} beyond {@link #zzEndRead}.
-    /// 
+    ///
     /// <p>When a lead/high surrogate has been read from the input stream into the final
     /// {@link #zzBuffer} position, this will have a value of 1; otherwise, it will have a value of 0.
     /// </summary>
@@ -933,8 +934,8 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
     ///  will not be filtered out.</param>
     public HTMLStripCharFilter(System.IO.TextReader @in, HashSet<string> escapedTags) : this(@in)
     {
-		outputSegment = inputSegment;
-		if (null != escapedTags)
+        outputSegment = inputSegment;
+        if (null != escapedTags)
         {
             foreach (string tag in escapedTags)
             {
@@ -995,6 +996,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
         //TODO: have no idea how it should be handled, maybe outside of this call somewhere
         return i > 0 ? i : (len == 0 ? 0 : 0);
     }
+
     protected override void Dispose(bool disposing)
     {
         Yyclose();
@@ -1191,12 +1193,12 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
 
     /// <summary>
     /// Resets the scanner to read from a new input stream.
-    /// 
+    ///
     /// <p>Does not close the old reader.
-    /// 
+    ///
     /// <p>All internal variables are reset, the old input stream <b>cannot</b> be reused (internal
     /// buffer is discarded and lost). Lexical state is set to {@code YYINITIAL}.
-    /// 
+    ///
     /// <p>Internal scan buffer is resized down to its initial length, if it has grown.
     /// </summary>
     /// <param name = "reader">The new input stream.</param>
@@ -1262,12 +1264,12 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
     /// <returns>the matched text.</returns>
     private string Yytext()
     {
-        return new string (zzBuffer, zzStartRead, zzMarkedPos - zzStartRead);
+        return new string(zzBuffer, zzStartRead, zzMarkedPos - zzStartRead);
     }
 
     /// <summary>
     /// Returns the character at the given position from the matched text.
-    /// 
+    ///
     /// <p>It is equivalent to {@code yytext().charAt(pos)}, but faster.
     /// </summary>
     /// <param name = "position">the position of the character to fetch. A value from 0 to {@code yylength()-1}.</param>
@@ -1288,14 +1290,14 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
 
     /// <summary>
     /// Reports an error that occurred while scanning.
-    /// 
+    ///
     /// <p>In a well-formed scanner (no or only correct usage of {@code yypushback(int)} and a
     /// match-all fallback rule) this method will only be called with things that
     /// "Can't Possibly Happen".
-    /// 
+    ///
     /// <p>If this method is called, something is seriously wrong (e.g. a JFlex bug producing a faulty
     /// scanner etc.).
-    /// 
+    ///
     /// <p>Usual syntax/scanner level error handling should be done in error fallback rules.
     /// </summary>
     /// <param name = "errorCode">the code of the error message to display.</param>
@@ -1316,7 +1318,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
 
     /// <summary>
     /// Pushes the specified amount of characters back into the input stream.
-    /// 
+    ///
     /// <p>They will be read again by then next call of the scanning method.
     /// </summary>
     /// <param name = "number">the number of characters to be read again. This number must not be greater than
@@ -1351,28 +1353,28 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                 case START_TAG_TAIL_EXCLUDE:
                 case SERVER_SIDE_INCLUDE:
                 case START_TAG_TAIL_SUBSTITUTE:
-                {
-                    // Exclude
-                    // add (length of input that won't be output) [ - (substitution length) = 0 ]
-                    cumulativeDiff += (int)((yychar - inputStart));
-                    // position the correction at (already output length) [ + (substitution length) = 0 ]
-                    AddOffCorrectMap(outputCharCount, cumulativeDiff);
-                    outputSegment.Clear();
-                    eofReturnValue = -1;
-                    break;
-                }
+                    {
+                        // Exclude
+                        // add (length of input that won't be output) [ - (substitution length) = 0 ]
+                        cumulativeDiff += (int)((yychar - inputStart));
+                        // position the correction at (already output length) [ + (substitution length) = 0 ]
+                        AddOffCorrectMap(outputCharCount, cumulativeDiff);
+                        outputSegment.Clear();
+                        eofReturnValue = -1;
+                        break;
+                    }
 
                 case CHARACTER_REFERENCE_TAIL:
-                {
-                    // Substitute
-                    // At end of file, allow char refs without semicolons
-                    // add (length of input that won't be output) - (substitution length)
-                    cumulativeDiff += inputSegment.Length() - outputSegment.Length();
-                    // position the correction at (already output length) + (substitution length)
-                    AddOffCorrectMap(outputCharCount + outputSegment.Length(), cumulativeDiff);
-                    eofReturnValue = (!outputSegment.IsRead()) ? outputSegment.NextChar() : -1;
-                    break;
-                }
+                    {
+                        // Substitute
+                        // At end of file, allow char refs without semicolons
+                        // add (length of input that won't be output) - (substitution length)
+                        cumulativeDiff += inputSegment.Length() - outputSegment.Length();
+                        // position the correction at (already output length) + (substitution length)
+                        AddOffCorrectMap(outputCharCount + outputSegment.Length(), cumulativeDiff);
+                        eofReturnValue = (!outputSegment.IsRead()) ? outputSegment.NextChar() : -1;
+                        break;
+                    }
 
                 case BANG:
                 case CDATA:
@@ -1383,17 +1385,17 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                 case LEFT_ANGLE_BRACKET:
                 case LEFT_ANGLE_BRACKET_SLASH:
                 case LEFT_ANGLE_BRACKET_SPACE:
-                {
-                    // Include
-                    outputSegment = inputSegment;
-                    eofReturnValue = (!outputSegment.IsRead()) ? outputSegment.NextChar() : -1;
-                    break;
-                }
+                    {
+                        // Include
+                        outputSegment = inputSegment;
+                        eofReturnValue = (!outputSegment.IsRead()) ? outputSegment.NextChar() : -1;
+                        break;
+                    }
 
                 default:
-                {
-                    eofReturnValue = -1;
-                }
+                    {
+                        eofReturnValue = -1;
+                    }
 
                     break;
             }
@@ -1432,7 +1434,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                 zzAction = zzState;
             }
 
-            zzForAction:
+        zzForAction:
             {
                 while (true)
                 {
@@ -1499,95 +1501,102 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                 switch (zzAction < 0 ? zzAction : ZZ_ACTION[zzAction])
                 {
                     case 1:
-                    {
-                        if (Yylength() == 1)
                         {
-                            return zzBuffer[zzStartRead];
+                            if (Yylength() == 1)
+                            {
+                                return zzBuffer[zzStartRead];
+                            }
+                            else
+                            {
+                                outputSegment.Append(Yytext());
+                                return outputSegment.NextChar();
+                            }
                         }
-                        else
-                        {
-                            outputSegment.Append(Yytext());
-                            return outputSegment.NextChar();
-                        }
-                    }
 
                     case 55:
                         break;
                     case 2:
-                    {
-                        inputStart = yychar;
-                        inputSegment.Clear();
-                        inputSegment.Append('&');
-                        Yybegin(AMPERSAND);
-                        break;
-                    }
+                        {
+                            inputStart = yychar;
+                            inputSegment.Clear();
+                            inputSegment.Append('&');
+                            Yybegin(AMPERSAND);
+                            break;
+                        }
 
                     case 56:
                         break;
                     case 3:
-                    {
-                        inputStart = yychar;
-                        inputSegment.Clear();
-                        inputSegment.Append('<');
-                        Yybegin(LEFT_ANGLE_BRACKET);
-                        break;
-                    }
+                        {
+                            inputStart = yychar;
+                            inputSegment.Clear();
+                            inputSegment.Append('<');
+                            Yybegin(LEFT_ANGLE_BRACKET);
+                            break;
+                        }
 
                     case 57:
                         break;
                     case 4:
-                    {
-                        Yypushback(Yylength());
-                        outputSegment = inputSegment;
-                        outputSegment.Restart();
-                        Yybegin(YYINITIAL);
-                        return outputSegment.NextChar();
-                    }
+                        {
+                            Yypushback(Yylength());
+                            outputSegment = inputSegment;
+                            outputSegment.Restart();
+                            Yybegin(YYINITIAL);
+                            return outputSegment.NextChar();
+                        }
 
                     case 58:
                         break;
                     case 5:
-                    {
-                        inputSegment.Append('#');
-                        Yybegin(NUMERIC_CHARACTER);
-                        break;
-                    }
+                        {
+                            inputSegment.Append('#');
+                            Yybegin(NUMERIC_CHARACTER);
+                            break;
+                        }
 
                     case 59:
                         break;
                     case 6:
-                    {
-                        int matchLength = Yylength();
-                        inputSegment.Write(zzBuffer, zzStartRead, matchLength);
-                        if (matchLength <= 7)
                         {
-                            // 0x10FFFF = 1114111: max 7 decimal chars
-                            string decimalCharRef = Yytext();
-                            int codePoint = 0;
-                            try
+                            int matchLength = Yylength();
+                            inputSegment.Write(zzBuffer, zzStartRead, matchLength);
+                            if (matchLength <= 7)
                             {
-                                codePoint = int.Parse(decimalCharRef, CultureInfo.InvariantCulture);
-                            }
-                            catch (Exception e)
-                            {
-                                if (Asserts.Enabled && !(false))
-                                    throw new InvalidOperationException("Exception parsing code point '" + decimalCharRef + "'");
-                            }
-
-                            if (codePoint <= 0x10FFFF)
-                            {
-                                outputSegment = entitySegment;
-                                outputSegment.Clear();
-                                if (codePoint >= Character.MinSurrogate && codePoint <= Character.MaxSurrogate)
+                                // 0x10FFFF = 1114111: max 7 decimal chars
+                                string decimalCharRef = Yytext();
+                                int codePoint = 0;
+                                try
                                 {
-                                    outputSegment.UnsafeWrite(REPLACEMENT_CHARACTER);
+                                    codePoint = int.Parse(decimalCharRef, CultureInfo.InvariantCulture);
+                                }
+                                catch (Exception e)
+                                {
+                                    if (Asserts.Enabled && !(false))
+                                        throw new InvalidOperationException("Exception parsing code point '" + decimalCharRef + "'");
+                                }
+
+                                if (codePoint <= 0x10FFFF)
+                                {
+                                    outputSegment = entitySegment;
+                                    outputSegment.Clear();
+                                    if (codePoint >= Character.MinSurrogate && codePoint <= Character.MaxSurrogate)
+                                    {
+                                        outputSegment.UnsafeWrite(REPLACEMENT_CHARACTER);
+                                    }
+                                    else
+                                    {
+                                        outputSegment.SetLength(Character.ToChars(codePoint, outputSegment.GetArray(), 0));
+                                    }
+
+                                    Yybegin(CHARACTER_REFERENCE_TAIL);
                                 }
                                 else
                                 {
-                                    outputSegment.SetLength(Character.ToChars(codePoint, outputSegment.GetArray(), 0));
+                                    outputSegment = inputSegment;
+                                    Yybegin(YYINITIAL);
+                                    return outputSegment.NextChar();
                                 }
-
-                                Yybegin(CHARACTER_REFERENCE_TAIL);
                             }
                             else
                             {
@@ -1595,638 +1604,734 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                                 Yybegin(YYINITIAL);
                                 return outputSegment.NextChar();
                             }
+                            break;
                         }
-                        else
-                        {
-                            outputSegment = inputSegment;
-                            Yybegin(YYINITIAL);
-                            return outputSegment.NextChar();
-                        }
-                        break;
-                    }
 
                     case 60:
                         break;
                     case 7:
-                    {
-                        // add (previously matched input length) + (this match length) - (substitution length)
-                        cumulativeDiff += inputSegment.Length() + Yylength() - outputSegment.Length();
-                        // position the correction at (already output length) + (substitution length)
-                        AddOffCorrectMap(outputCharCount + outputSegment.Length(), cumulativeDiff);
-                        Yybegin(YYINITIAL);
-                        return outputSegment.NextChar();
-                    }
+                        {
+                            // add (previously matched input length) + (this match length) - (substitution length)
+                            cumulativeDiff += inputSegment.Length() + Yylength() - outputSegment.Length();
+                            // position the correction at (already output length) + (substitution length)
+                            AddOffCorrectMap(outputCharCount + outputSegment.Length(), cumulativeDiff);
+                            Yybegin(YYINITIAL);
+                            return outputSegment.NextChar();
+                        }
 
                     case 61:
                         break;
                     case 8:
-                    {
-                        inputSegment.Write(zzBuffer, zzStartRead, Yylength());
-                        Yybegin(LEFT_ANGLE_BRACKET_SPACE);
-                        break;
-                    }
+                        {
+                            inputSegment.Write(zzBuffer, zzStartRead, Yylength());
+                            Yybegin(LEFT_ANGLE_BRACKET_SPACE);
+                            break;
+                        }
 
                     case 62:
                         break;
                     case 9:
-                    {
-                        inputSegment.Append('!');
-                        Yybegin(BANG);
-                        break;
-                    }
+                        {
+                            inputSegment.Append('!');
+                            Yybegin(BANG);
+                            break;
+                        }
 
                     case 63:
                         break;
                     case 10:
-                    {
-                        inputSegment.Append('/');
-                        Yybegin(LEFT_ANGLE_BRACKET_SLASH);
-                        break;
-                    }
+                        {
+                            inputSegment.Append('/');
+                            Yybegin(LEFT_ANGLE_BRACKET_SLASH);
+                            break;
+                        }
 
                     case 64:
                         break;
                     case 11:
-                    {
-                        inputSegment.Write(zzBuffer, zzStartRead, Yylength());
-                        if (null != escapedTags && escapedTags.Contains(zzBuffer, zzStartRead, Yylength()))
                         {
-                            Yybegin(START_TAG_TAIL_INCLUDE);
+                            inputSegment.Write(zzBuffer, zzStartRead, Yylength());
+                            if (null != escapedTags && escapedTags.Contains(zzBuffer, zzStartRead, Yylength()))
+                            {
+                                Yybegin(START_TAG_TAIL_INCLUDE);
+                            }
+                            else
+                            {
+                                Yybegin(START_TAG_TAIL_SUBSTITUTE);
+                            }
+                            break;
                         }
-                        else
-                        {
-                            Yybegin(START_TAG_TAIL_SUBSTITUTE);
-                        }
-                        break;
-                    }
 
                     case 65:
                         break;
                     case 12:
-                    {
-                        inputSegment.Write(zzBuffer, zzStartRead, Yylength());
-                        if (null != escapedTags && escapedTags.Contains(zzBuffer, zzStartRead, Yylength()))
                         {
-                            Yybegin(START_TAG_TAIL_INCLUDE);
+                            inputSegment.Write(zzBuffer, zzStartRead, Yylength());
+                            if (null != escapedTags && escapedTags.Contains(zzBuffer, zzStartRead, Yylength()))
+                            {
+                                Yybegin(START_TAG_TAIL_INCLUDE);
+                            }
+                            else
+                            {
+                                Yybegin(START_TAG_TAIL_EXCLUDE);
+                            }
+                            break;
                         }
-                        else
-                        {
-                            Yybegin(START_TAG_TAIL_EXCLUDE);
-                        }
-                        break;
-                    }
 
                     case 66:
                         break;
                     case 13:
-                    {
-                        inputSegment.Append(Yytext());
-                        break;
-                    }
+                        {
+                            inputSegment.Append(Yytext());
+                            break;
+                        }
 
                     case 67:
                         break;
                     case 14:
-                    {
-                        // add (previously matched input length) + (this match length) [ - (substitution length) = 0 ]
-                        cumulativeDiff += inputSegment.Length() + Yylength();
-                        // position the correction at (already output length) [ + (substitution length) = 0 ]
-                        AddOffCorrectMap(outputCharCount, cumulativeDiff);
-                        inputSegment.Clear();
-                        Yybegin(YYINITIAL);
-                        break;
-                    }
-
-                    case 68:
-                        break;
-                    case 15:
-                    {
-                        break;
-                    }
-
-                    case 69:
-                        break;
-                    case 16:
-                    {
-                        restoreState = SCRIPT_COMMENT;
-                        Yybegin(DOUBLE_QUOTED_STRING);
-                        break;
-                    }
-
-                    case 70:
-                        break;
-                    case 17:
-                    {
-                        restoreState = SCRIPT_COMMENT;
-                        Yybegin(SINGLE_QUOTED_STRING);
-                        break;
-                    }
-
-                    case 71:
-                        break;
-                    case 18:
-                    {
-                        inputSegment.Write(zzBuffer, zzStartRead, Yylength());
-                        break;
-                    }
-
-                    case 72:
-                        break;
-                    case 19:
-                    {
-                        inputSegment.Write(zzBuffer, zzStartRead, Yylength());
-                        if (null != escapedTags && escapedTags.Contains(zzBuffer, zzStartRead, Yylength()))
-                        {
-                            Yybegin(END_TAG_TAIL_INCLUDE);
-                        }
-                        else
-                        {
-                            Yybegin(END_TAG_TAIL_SUBSTITUTE);
-                        }
-                        break;
-                    }
-
-                    case 73:
-                        break;
-                    case 20:
-                    {
-                        inputSegment.Write(zzBuffer, zzStartRead, Yylength());
-                        if (null != escapedTags && escapedTags.Contains(zzBuffer, zzStartRead, Yylength()))
-                        {
-                            Yybegin(END_TAG_TAIL_INCLUDE);
-                        }
-                        else
-                        {
-                            Yybegin(END_TAG_TAIL_EXCLUDE);
-                        }
-                        break;
-                    }
-
-                    case 74:
-                        break;
-                    case 21:
-                    {
-                        if (Yylength() == 1)
-                        {
-                            return zzBuffer[zzStartRead];
-                        }
-                        else
-                        {
-                            outputSegment.Append(Yytext());
-                            return outputSegment.NextChar();
-                        }
-                    }
-
-                    case 75:
-                        break;
-                    case 22:
-                    {
-                        previousRestoreState = restoreState;
-                        restoreState = SERVER_SIDE_INCLUDE;
-                        Yybegin(DOUBLE_QUOTED_STRING);
-                        break;
-                    }
-
-                    case 76:
-                        break;
-                    case 23:
-                    {
-                        previousRestoreState = restoreState;
-                        restoreState = SERVER_SIDE_INCLUDE;
-                        Yybegin(SINGLE_QUOTED_STRING);
-                        break;
-                    }
-
-                    case 77:
-                        break;
-                    case 24:
-                    {
-                        Yybegin(restoreState);
-                        restoreState = previousRestoreState;
-                        break;
-                    }
-
-                    case 78:
-                        break;
-                    case 25:
-                    {
-                        inputSegment.Write(zzBuffer, zzStartRead, Yylength());
-                        outputSegment = inputSegment;
-                        Yybegin(YYINITIAL);
-                        return outputSegment.NextChar();
-                    }
-
-                    case 79:
-                        break;
-                    case 26:
-                    {
-                        // add (previously matched input length) + (this match length) - (substitution length)
-                        cumulativeDiff += inputSegment.Length() + Yylength() - 1;
-                        // position the correction at (already output length) + (substitution length)
-                        AddOffCorrectMap(outputCharCount + 1, cumulativeDiff);
-                        inputSegment.Clear();
-                        Yybegin(YYINITIAL);
-                        return BLOCK_LEVEL_END_TAG_REPLACEMENT;
-                    }
-
-                    case 80:
-                        break;
-                    case 27:
-                    {
-                        // add (previously matched input length) + (this match length) [ - (substitution length) = 0 ]
-                        cumulativeDiff += inputSegment.Length() + Yylength();
-                        // position the correction at (already output length) [ + (substitution length) = 0 ]
-                        AddOffCorrectMap(outputCharCount, cumulativeDiff);
-                        inputSegment.Clear();
-                        outputSegment = inputSegment;
-                        Yybegin(YYINITIAL);
-                        break;
-                    }
-
-                    case 81:
-                        break;
-                    case 28:
-                    {
-                        // add (previously matched input length) + (this match length) - (substitution length)
-                        cumulativeDiff += inputSegment.Length() + Yylength() - 1;
-                        // position the correction at (already output length) + (substitution length)
-                        AddOffCorrectMap(outputCharCount + 1, cumulativeDiff);
-                        inputSegment.Clear();
-                        Yybegin(YYINITIAL);
-                        return BLOCK_LEVEL_START_TAG_REPLACEMENT;
-                    }
-
-                    case 82:
-                        break;
-                    case 29:
-                    {
-                        restoreState = STYLE_COMMENT;
-                        Yybegin(DOUBLE_QUOTED_STRING);
-                        break;
-                    }
-
-                    case 83:
-                        break;
-                    case 30:
-                    {
-                        restoreState = STYLE_COMMENT;
-                        Yybegin(SINGLE_QUOTED_STRING);
-                        break;
-                    }
-
-                    case 84:
-                        break;
-                    case 31:
-                    {
-                        int length = Yylength();
-                        inputSegment.Write(zzBuffer, zzStartRead, length);
-                        entitySegment.Clear();
-                        if (!entityValues.TryGetValue(zzBuffer, zzStartRead, length, out var entry))
-                            throw new NotImplementedException();
-                        char ch = (char)entry.Value;
-                        entitySegment.Append(ch);
-                        outputSegment = entitySegment;
-                        Yybegin(CHARACTER_REFERENCE_TAIL);
-                        break;
-                    }
-
-                    case 85:
-                        break;
-                    case 32:
-                    {
-                        int matchLength = Yylength();
-                        inputSegment.Write(zzBuffer, zzStartRead, matchLength);
-                        if (matchLength <= 6)
-                        {
-                            // 10FFFF: max 6 hex chars
-                            string hexCharRef = new string (zzBuffer, zzStartRead + 1, matchLength - 1);
-                            int codePoint = 0;
-                            try
-                            {
-                                codePoint = Convert.ToInt32(hexCharRef, 16);
-                            }
-                            catch (Exception e)
-                            {
-                                if (Asserts.Enabled && !(false))
-                                    throw new InvalidOperationException("Exception parsing hex code point '" + hexCharRef + "'");
-                            }
-
-                            if (codePoint <= 0x10FFFF)
-                            {
-                                outputSegment = entitySegment;
-                                outputSegment.Clear();
-                                if (codePoint >= Character.MinSurrogate && codePoint <= Character.MaxSurrogate)
-                                {
-                                    outputSegment.UnsafeWrite(REPLACEMENT_CHARACTER);
-                                }
-                                else
-                                {
-                                    outputSegment.SetLength(Character.ToChars(codePoint, outputSegment.GetArray(), 0));
-                                }
-
-                                Yybegin(CHARACTER_REFERENCE_TAIL);
-                            }
-                            else
-                            {
-                                outputSegment = inputSegment;
-                                Yybegin(YYINITIAL);
-                                return outputSegment.NextChar();
-                            }
-                        }
-                        else
-                        {
-                            outputSegment = inputSegment;
-                            Yybegin(YYINITIAL);
-                            return outputSegment.NextChar();
-                        }
-                        break;
-                    }
-
-                    case 86:
-                        break;
-                    case 33:
-                    {
-                        if (inputSegment.Length() > 2)
-                        {
-                            // Chars between "<!" and "--" - this is not a comment
-                            inputSegment.Append(Yytext());
-                        }
-                        else
-                        {
-                            Yybegin(COMMENT);
-                        }
-                        break;
-                    }
-
-                    case 87:
-                        break;
-                    case 34:
-                    {
-                        Yybegin(YYINITIAL);
-                        if (escapeBR)
-                        {
-                            inputSegment.Write(zzBuffer, zzStartRead, Yylength());
-                            outputSegment = inputSegment;
-                            return outputSegment.NextChar();
-                        }
-                        else
-                        {
-                            // add (previously matched input length) + (this match length) - (substitution length)
-                            cumulativeDiff += inputSegment.Length() + Yylength() - 1;
-                            // position the correction at (already output length) + (substitution length)
-                            AddOffCorrectMap(outputCharCount + 1, cumulativeDiff);
-                            inputSegment.Reset();
-                            return BR_START_TAG_REPLACEMENT;
-                        }
-                    }
-
-                    case 88:
-                        break;
-                    case 35:
-                    {
-                        // add (previously matched input length) + (this match length) [ - (substitution length) = 0]
-                        cumulativeDiff += (int)((yychar - inputStart + Yylength()));
-                        // position the correction at (already output length) [ + (substitution length) = 0]
-                        AddOffCorrectMap(outputCharCount, cumulativeDiff);
-                        inputSegment.Clear();
-                        Yybegin(YYINITIAL);
-                        break;
-                    }
-
-                    case 89:
-                        break;
-                    case 36:
-                    {
-                        Yybegin(SCRIPT);
-                        break;
-                    }
-
-                    case 90:
-                        break;
-                    case 37:
-                    {
-                        Yybegin(YYINITIAL);
-                        if (escapeBR)
-                        {
-                            inputSegment.Write(zzBuffer, zzStartRead, Yylength());
-                            outputSegment = inputSegment;
-                            return outputSegment.NextChar();
-                        }
-                        else
-                        {
-                            // add (previously matched input length) + (this match length) - (substitution length)
-                            cumulativeDiff += inputSegment.Length() + Yylength() - 1;
-                            // position the correction at (already output length) + (substitution length)
-                            AddOffCorrectMap(outputCharCount + 1, cumulativeDiff);
-                            inputSegment.Reset();
-                            return BR_END_TAG_REPLACEMENT;
-                        }
-                    }
-
-                    case 91:
-                        break;
-                    case 38:
-                    {
-                        // add (this match length) [ - (substitution length) = 0 ]
-                        cumulativeDiff += Yylength();
-                        // position the correction at (already output length) [ + (substitution length) = 0 ]
-                        AddOffCorrectMap(outputCharCount, cumulativeDiff);
-                        Yybegin(YYINITIAL);
-                        break;
-                    }
-
-                    case 92:
-                        break;
-                    case 39:
-                    {
-                        Yybegin(restoreState);
-                        break;
-                    }
-
-                    case 93:
-                        break;
-                    case 40:
-                    {
-                        Yybegin(STYLE);
-                        break;
-                    }
-
-                    case 94:
-                        break;
-                    case 41:
-                    {
-                        Yybegin(SCRIPT_COMMENT);
-                        break;
-                    }
-
-                    case 95:
-                        break;
-                    case 42:
-                    {
-                        Yybegin(STYLE_COMMENT);
-                        break;
-                    }
-
-                    case 96:
-                        break;
-                    case 43:
-                    {
-                        restoreState = COMMENT;
-                        Yybegin(SERVER_SIDE_INCLUDE);
-                        break;
-                    }
-
-                    case 97:
-                        break;
-                    case 44:
-                    {
-                        restoreState = SCRIPT_COMMENT;
-                        Yybegin(SERVER_SIDE_INCLUDE);
-                        break;
-                    }
-
-                    case 98:
-                        break;
-                    case 45:
-                    {
-                        restoreState = STYLE_COMMENT;
-                        Yybegin(SERVER_SIDE_INCLUDE);
-                        break;
-                    }
-
-                    case 99:
-                        break;
-                    case 46:
-                    {
-                        Yybegin(STYLE);
-                        if (escapeSTYLE)
-                        {
-                            inputSegment.Write(zzBuffer, zzStartRead, Yylength());
-                            outputSegment = inputSegment;
-                            inputStart += 1 + Yylength();
-                            return outputSegment.NextChar();
-                        }
-                        break;
-                    }
-
-                    case 100:
-                        break;
-                    case 47:
-                    {
-                        Yybegin(SCRIPT);
-                        if (escapeSCRIPT)
-                        {
-                            inputSegment.Write(zzBuffer, zzStartRead, Yylength());
-                            outputSegment = inputSegment;
-                            inputStart += 1 + Yylength();
-                            return outputSegment.NextChar();
-                        }
-                        break;
-                    }
-
-                    case 101:
-                        break;
-                    case 48:
-                    {
-                        if (inputSegment.Length() > 2)
-                        {
-                            // Chars between "<!" and "[CDATA[" - this is not a CDATA section
-                            inputSegment.Append(Yytext());
-                        }
-                        else
                         {
                             // add (previously matched input length) + (this match length) [ - (substitution length) = 0 ]
                             cumulativeDiff += inputSegment.Length() + Yylength();
                             // position the correction at (already output length) [ + (substitution length) = 0 ]
                             AddOffCorrectMap(outputCharCount, cumulativeDiff);
                             inputSegment.Clear();
-                            Yybegin(CDATA);
+                            Yybegin(YYINITIAL);
+                            break;
                         }
+
+                    case 68:
                         break;
-                    }
+                    case 15:
+                        {
+                            break;
+                        }
+
+                    case 69:
+                        break;
+                    case 16:
+                        {
+                            restoreState = SCRIPT_COMMENT;
+                            Yybegin(DOUBLE_QUOTED_STRING);
+                            break;
+                        }
+
+                    case 70:
+                        break;
+                    case 17:
+                        {
+                            restoreState = SCRIPT_COMMENT;
+                            Yybegin(SINGLE_QUOTED_STRING);
+                            break;
+                        }
+
+                    case 71:
+                        break;
+                    case 18:
+                        {
+                            inputSegment.Write(zzBuffer, zzStartRead, Yylength());
+                            break;
+                        }
+
+                    case 72:
+                        break;
+                    case 19:
+                        {
+                            inputSegment.Write(zzBuffer, zzStartRead, Yylength());
+                            if (null != escapedTags && escapedTags.Contains(zzBuffer, zzStartRead, Yylength()))
+                            {
+                                Yybegin(END_TAG_TAIL_INCLUDE);
+                            }
+                            else
+                            {
+                                Yybegin(END_TAG_TAIL_SUBSTITUTE);
+                            }
+                            break;
+                        }
+
+                    case 73:
+                        break;
+                    case 20:
+                        {
+                            inputSegment.Write(zzBuffer, zzStartRead, Yylength());
+                            if (null != escapedTags && escapedTags.Contains(zzBuffer, zzStartRead, Yylength()))
+                            {
+                                Yybegin(END_TAG_TAIL_INCLUDE);
+                            }
+                            else
+                            {
+                                Yybegin(END_TAG_TAIL_EXCLUDE);
+                            }
+                            break;
+                        }
+
+                    case 74:
+                        break;
+                    case 21:
+                        {
+                            if (Yylength() == 1)
+                            {
+                                return zzBuffer[zzStartRead];
+                            }
+                            else
+                            {
+                                outputSegment.Append(Yytext());
+                                return outputSegment.NextChar();
+                            }
+                        }
+
+                    case 75:
+                        break;
+                    case 22:
+                        {
+                            previousRestoreState = restoreState;
+                            restoreState = SERVER_SIDE_INCLUDE;
+                            Yybegin(DOUBLE_QUOTED_STRING);
+                            break;
+                        }
+
+                    case 76:
+                        break;
+                    case 23:
+                        {
+                            previousRestoreState = restoreState;
+                            restoreState = SERVER_SIDE_INCLUDE;
+                            Yybegin(SINGLE_QUOTED_STRING);
+                            break;
+                        }
+
+                    case 77:
+                        break;
+                    case 24:
+                        {
+                            Yybegin(restoreState);
+                            restoreState = previousRestoreState;
+                            break;
+                        }
+
+                    case 78:
+                        break;
+                    case 25:
+                        {
+                            inputSegment.Write(zzBuffer, zzStartRead, Yylength());
+                            outputSegment = inputSegment;
+                            Yybegin(YYINITIAL);
+                            return outputSegment.NextChar();
+                        }
+
+                    case 79:
+                        break;
+                    case 26:
+                        {
+                            // add (previously matched input length) + (this match length) - (substitution length)
+                            cumulativeDiff += inputSegment.Length() + Yylength() - 1;
+                            // position the correction at (already output length) + (substitution length)
+                            AddOffCorrectMap(outputCharCount + 1, cumulativeDiff);
+                            inputSegment.Clear();
+                            Yybegin(YYINITIAL);
+                            return BLOCK_LEVEL_END_TAG_REPLACEMENT;
+                        }
+
+                    case 80:
+                        break;
+                    case 27:
+                        {
+                            // add (previously matched input length) + (this match length) [ - (substitution length) = 0 ]
+                            cumulativeDiff += inputSegment.Length() + Yylength();
+                            // position the correction at (already output length) [ + (substitution length) = 0 ]
+                            AddOffCorrectMap(outputCharCount, cumulativeDiff);
+                            inputSegment.Clear();
+                            outputSegment = inputSegment;
+                            Yybegin(YYINITIAL);
+                            break;
+                        }
+
+                    case 81:
+                        break;
+                    case 28:
+                        {
+                            // add (previously matched input length) + (this match length) - (substitution length)
+                            cumulativeDiff += inputSegment.Length() + Yylength() - 1;
+                            // position the correction at (already output length) + (substitution length)
+                            AddOffCorrectMap(outputCharCount + 1, cumulativeDiff);
+                            inputSegment.Clear();
+                            Yybegin(YYINITIAL);
+                            return BLOCK_LEVEL_START_TAG_REPLACEMENT;
+                        }
+
+                    case 82:
+                        break;
+                    case 29:
+                        {
+                            restoreState = STYLE_COMMENT;
+                            Yybegin(DOUBLE_QUOTED_STRING);
+                            break;
+                        }
+
+                    case 83:
+                        break;
+                    case 30:
+                        {
+                            restoreState = STYLE_COMMENT;
+                            Yybegin(SINGLE_QUOTED_STRING);
+                            break;
+                        }
+
+                    case 84:
+                        break;
+                    case 31:
+                        {
+                            int length = Yylength();
+                            inputSegment.Write(zzBuffer, zzStartRead, length);
+                            entitySegment.Clear();
+                            if (!entityValues.TryGetValue(zzBuffer, zzStartRead, length, out var entry))
+                                throw new NotImplementedException();
+                            char ch = (char)entry.Value;
+                            entitySegment.Append(ch);
+                            outputSegment = entitySegment;
+                            Yybegin(CHARACTER_REFERENCE_TAIL);
+                            break;
+                        }
+
+                    case 85:
+                        break;
+                    case 32:
+                        {
+                            int matchLength = Yylength();
+                            inputSegment.Write(zzBuffer, zzStartRead, matchLength);
+                            if (matchLength <= 6)
+                            {
+                                // 10FFFF: max 6 hex chars
+                                string hexCharRef = new string(zzBuffer, zzStartRead + 1, matchLength - 1);
+                                int codePoint = 0;
+                                try
+                                {
+                                    codePoint = Convert.ToInt32(hexCharRef, 16);
+                                }
+                                catch (Exception e)
+                                {
+                                    if (Asserts.Enabled && !(false))
+                                        throw new InvalidOperationException("Exception parsing hex code point '" + hexCharRef + "'");
+                                }
+
+                                if (codePoint <= 0x10FFFF)
+                                {
+                                    outputSegment = entitySegment;
+                                    outputSegment.Clear();
+                                    if (codePoint >= Character.MinSurrogate && codePoint <= Character.MaxSurrogate)
+                                    {
+                                        outputSegment.UnsafeWrite(REPLACEMENT_CHARACTER);
+                                    }
+                                    else
+                                    {
+                                        outputSegment.SetLength(Character.ToChars(codePoint, outputSegment.GetArray(), 0));
+                                    }
+
+                                    Yybegin(CHARACTER_REFERENCE_TAIL);
+                                }
+                                else
+                                {
+                                    outputSegment = inputSegment;
+                                    Yybegin(YYINITIAL);
+                                    return outputSegment.NextChar();
+                                }
+                            }
+                            else
+                            {
+                                outputSegment = inputSegment;
+                                Yybegin(YYINITIAL);
+                                return outputSegment.NextChar();
+                            }
+                            break;
+                        }
+
+                    case 86:
+                        break;
+                    case 33:
+                        {
+                            if (inputSegment.Length() > 2)
+                            {
+                                // Chars between "<!" and "--" - this is not a comment
+                                inputSegment.Append(Yytext());
+                            }
+                            else
+                            {
+                                Yybegin(COMMENT);
+                            }
+                            break;
+                        }
+
+                    case 87:
+                        break;
+                    case 34:
+                        {
+                            Yybegin(YYINITIAL);
+                            if (escapeBR)
+                            {
+                                inputSegment.Write(zzBuffer, zzStartRead, Yylength());
+                                outputSegment = inputSegment;
+                                return outputSegment.NextChar();
+                            }
+                            else
+                            {
+                                // add (previously matched input length) + (this match length) - (substitution length)
+                                cumulativeDiff += inputSegment.Length() + Yylength() - 1;
+                                // position the correction at (already output length) + (substitution length)
+                                AddOffCorrectMap(outputCharCount + 1, cumulativeDiff);
+                                inputSegment.Reset();
+                                return BR_START_TAG_REPLACEMENT;
+                            }
+                        }
+
+                    case 88:
+                        break;
+                    case 35:
+                        {
+                            // add (previously matched input length) + (this match length) [ - (substitution length) = 0]
+                            cumulativeDiff += (int)((yychar - inputStart + Yylength()));
+                            // position the correction at (already output length) [ + (substitution length) = 0]
+                            AddOffCorrectMap(outputCharCount, cumulativeDiff);
+                            inputSegment.Clear();
+                            Yybegin(YYINITIAL);
+                            break;
+                        }
+
+                    case 89:
+                        break;
+                    case 36:
+                        {
+                            Yybegin(SCRIPT);
+                            break;
+                        }
+
+                    case 90:
+                        break;
+                    case 37:
+                        {
+                            Yybegin(YYINITIAL);
+                            if (escapeBR)
+                            {
+                                inputSegment.Write(zzBuffer, zzStartRead, Yylength());
+                                outputSegment = inputSegment;
+                                return outputSegment.NextChar();
+                            }
+                            else
+                            {
+                                // add (previously matched input length) + (this match length) - (substitution length)
+                                cumulativeDiff += inputSegment.Length() + Yylength() - 1;
+                                // position the correction at (already output length) + (substitution length)
+                                AddOffCorrectMap(outputCharCount + 1, cumulativeDiff);
+                                inputSegment.Reset();
+                                return BR_END_TAG_REPLACEMENT;
+                            }
+                        }
+
+                    case 91:
+                        break;
+                    case 38:
+                        {
+                            // add (this match length) [ - (substitution length) = 0 ]
+                            cumulativeDiff += Yylength();
+                            // position the correction at (already output length) [ + (substitution length) = 0 ]
+                            AddOffCorrectMap(outputCharCount, cumulativeDiff);
+                            Yybegin(YYINITIAL);
+                            break;
+                        }
+
+                    case 92:
+                        break;
+                    case 39:
+                        {
+                            Yybegin(restoreState);
+                            break;
+                        }
+
+                    case 93:
+                        break;
+                    case 40:
+                        {
+                            Yybegin(STYLE);
+                            break;
+                        }
+
+                    case 94:
+                        break;
+                    case 41:
+                        {
+                            Yybegin(SCRIPT_COMMENT);
+                            break;
+                        }
+
+                    case 95:
+                        break;
+                    case 42:
+                        {
+                            Yybegin(STYLE_COMMENT);
+                            break;
+                        }
+
+                    case 96:
+                        break;
+                    case 43:
+                        {
+                            restoreState = COMMENT;
+                            Yybegin(SERVER_SIDE_INCLUDE);
+                            break;
+                        }
+
+                    case 97:
+                        break;
+                    case 44:
+                        {
+                            restoreState = SCRIPT_COMMENT;
+                            Yybegin(SERVER_SIDE_INCLUDE);
+                            break;
+                        }
+
+                    case 98:
+                        break;
+                    case 45:
+                        {
+                            restoreState = STYLE_COMMENT;
+                            Yybegin(SERVER_SIDE_INCLUDE);
+                            break;
+                        }
+
+                    case 99:
+                        break;
+                    case 46:
+                        {
+                            Yybegin(STYLE);
+                            if (escapeSTYLE)
+                            {
+                                inputSegment.Write(zzBuffer, zzStartRead, Yylength());
+                                outputSegment = inputSegment;
+                                inputStart += 1 + Yylength();
+                                return outputSegment.NextChar();
+                            }
+                            break;
+                        }
+
+                    case 100:
+                        break;
+                    case 47:
+                        {
+                            Yybegin(SCRIPT);
+                            if (escapeSCRIPT)
+                            {
+                                inputSegment.Write(zzBuffer, zzStartRead, Yylength());
+                                outputSegment = inputSegment;
+                                inputStart += 1 + Yylength();
+                                return outputSegment.NextChar();
+                            }
+                            break;
+                        }
+
+                    case 101:
+                        break;
+                    case 48:
+                        {
+                            if (inputSegment.Length() > 2)
+                            {
+                                // Chars between "<!" and "[CDATA[" - this is not a CDATA section
+                                inputSegment.Append(Yytext());
+                            }
+                            else
+                            {
+                                // add (previously matched input length) + (this match length) [ - (substitution length) = 0 ]
+                                cumulativeDiff += inputSegment.Length() + Yylength();
+                                // position the correction at (already output length) [ + (substitution length) = 0 ]
+                                AddOffCorrectMap(outputCharCount, cumulativeDiff);
+                                inputSegment.Clear();
+                                Yybegin(CDATA);
+                            }
+                            break;
+                        }
 
                     case 102:
                         break;
                     case 49:
-                    {
-                        inputSegment.Clear();
-                        Yybegin(YYINITIAL);
-                        // add (previously matched input length) -- current match and substitution handled below
-                        cumulativeDiff += (int)((yychar - inputStart));
-                        // position the offset correction at (already output length) -- substitution handled below
-                        int offsetCorrectionPos = outputCharCount;
-                        int returnValue;
-                        if (escapeSTYLE)
                         {
-                            inputSegment.Write(zzBuffer, zzStartRead, Yylength());
-                            outputSegment = inputSegment;
-                            returnValue = outputSegment.NextChar();
-                        }
-                        else
-                        {
-                            // add (this match length) - (substitution length)
-                            cumulativeDiff += Yylength() - 1;
-                            // add (substitution length)
-                            ++offsetCorrectionPos;
-                            returnValue = STYLE_REPLACEMENT;
-                        }
+                            inputSegment.Clear();
+                            Yybegin(YYINITIAL);
+                            // add (previously matched input length) -- current match and substitution handled below
+                            cumulativeDiff += (int)((yychar - inputStart));
+                            // position the offset correction at (already output length) -- substitution handled below
+                            int offsetCorrectionPos = outputCharCount;
+                            int returnValue;
+                            if (escapeSTYLE)
+                            {
+                                inputSegment.Write(zzBuffer, zzStartRead, Yylength());
+                                outputSegment = inputSegment;
+                                returnValue = outputSegment.NextChar();
+                            }
+                            else
+                            {
+                                // add (this match length) - (substitution length)
+                                cumulativeDiff += Yylength() - 1;
+                                // add (substitution length)
+                                ++offsetCorrectionPos;
+                                returnValue = STYLE_REPLACEMENT;
+                            }
 
-                        AddOffCorrectMap(offsetCorrectionPos, cumulativeDiff);
-                        return returnValue;
-                    }
+                            AddOffCorrectMap(offsetCorrectionPos, cumulativeDiff);
+                            return returnValue;
+                        }
 
                     case 103:
                         break;
                     case 50:
-                    {
-                        inputSegment.Clear();
-                        Yybegin(YYINITIAL);
-                        // add (previously matched input length) -- current match and substitution handled below
-                        cumulativeDiff += checked((int)(yychar - inputStart));
-                        // position at (already output length) -- substitution handled below
-                        int offsetCorrectionPos = outputCharCount;
-                        int returnValue;
-                        if (escapeSCRIPT)
                         {
-                            inputSegment.Write(zzBuffer, zzStartRead, Yylength());
-                            outputSegment = inputSegment;
-                            returnValue = outputSegment.NextChar();
-                        }
-                        else
-                        {
-                            // add (this match length) - (substitution length)
-                            cumulativeDiff += Yylength() - 1;
-                            // add (substitution length)
-                            ++offsetCorrectionPos;
-                            returnValue = SCRIPT_REPLACEMENT;
-                        }
+                            inputSegment.Clear();
+                            Yybegin(YYINITIAL);
+                            // add (previously matched input length) -- current match and substitution handled below
+                            cumulativeDiff += checked((int)(yychar - inputStart));
+                            // position at (already output length) -- substitution handled below
+                            int offsetCorrectionPos = outputCharCount;
+                            int returnValue;
+                            if (escapeSCRIPT)
+                            {
+                                inputSegment.Write(zzBuffer, zzStartRead, Yylength());
+                                outputSegment = inputSegment;
+                                returnValue = outputSegment.NextChar();
+                            }
+                            else
+                            {
+                                // add (this match length) - (substitution length)
+                                cumulativeDiff += Yylength() - 1;
+                                // add (substitution length)
+                                ++offsetCorrectionPos;
+                                returnValue = SCRIPT_REPLACEMENT;
+                            }
 
-                        AddOffCorrectMap(offsetCorrectionPos, cumulativeDiff);
-                        return returnValue;
-                    }
+                            AddOffCorrectMap(offsetCorrectionPos, cumulativeDiff);
+                            return returnValue;
+                        }
 
                     case 104:
                         break;
                     case 51:
-                    {
-                        // Handle paired UTF-16 surrogates.
-                        string surrogatePair = Yytext();
-                        char highSurrogate = '\0';
-                        try
                         {
-                            // High surrogates are in decimal range [55296, 56319]
-                            highSurrogate = (char)(int.Parse(surrogatePair.SubstringFromTo(1, 6), CultureInfo.InvariantCulture));
-                        }
-                        catch (Exception e)
-                        {
-                            // should never happen
-                            if (Asserts.Enabled && !(false))
-                                throw new InvalidOperationException("Exception parsing high surrogate '" + surrogatePair.SubstringFromTo(1, 6) + "'");
+                            // Handle paired UTF-16 surrogates.
+                            string surrogatePair = Yytext();
+                            char highSurrogate = '\0';
+                            try
+                            {
+                                // High surrogates are in decimal range [55296, 56319]
+                                highSurrogate = (char)(int.Parse(surrogatePair.SubstringFromTo(1, 6), CultureInfo.InvariantCulture));
+                            }
+                            catch (Exception e)
+                            {
+                                // should never happen
+                                if (Asserts.Enabled && !(false))
+                                    throw new InvalidOperationException("Exception parsing high surrogate '" + surrogatePair.SubstringFromTo(1, 6) + "'");
+                            }
+
+                            if (Char.IsHighSurrogate(highSurrogate))
+                            {
+                                char lowSurrogate = '\0';
+                                try
+                                {
+                                    // Low surrogates are in decimal range [56320, 57343]
+                                    lowSurrogate = (char)(int.Parse(surrogatePair.SubstringFromTo(9, 14), CultureInfo.InvariantCulture));
+                                }
+                                catch (Exception e)
+                                {
+                                    // should never happen
+                                    if (Asserts.Enabled && !(false))
+                                        throw new InvalidOperationException("Exception parsing low surrogate '" + surrogatePair.SubstringFromTo(9, 14) + "'");
+                                }
+
+                                if (Char.IsLowSurrogate(lowSurrogate))
+                                {
+                                    outputSegment = entitySegment;
+                                    outputSegment.Clear();
+                                    outputSegment.UnsafeWrite(lowSurrogate);
+                                    // add (previously matched input length) + (this match length) - (substitution length)
+                                    cumulativeDiff += inputSegment.Length() + Yylength() - 2;
+                                    // position the correction at (already output length) + (substitution length)
+                                    AddOffCorrectMap(outputCharCount + 2, cumulativeDiff);
+                                    inputSegment.Clear();
+                                    Yybegin(YYINITIAL);
+                                    return highSurrogate;
+                                }
+                            }
+
+                            // Consume only '#'
+                            Yypushback(surrogatePair.Length - 1);
+                            inputSegment.Append('#');
+                            Yybegin(NUMERIC_CHARACTER);
+                            break;
                         }
 
-                        if (Char.IsHighSurrogate(highSurrogate))
+                    case 105:
+                        break;
+                    case 52:
                         {
+                            // Handle paired UTF-16 surrogates.
+                            string surrogatePair = Yytext();
+                            char highSurrogate = '\0';
+                            try
+                            {
+                                // High surrogates are in decimal range [55296, 56319]
+                                highSurrogate = (char)(int.Parse(surrogatePair.SubstringFromTo(1, 6), CultureInfo.InvariantCulture));
+                            }
+                            catch (Exception e)
+                            {
+                                // should never happen
+                                if (Asserts.Enabled && !(false))
+                                    throw new InvalidOperationException("Exception parsing high surrogate '" + surrogatePair.SubstringFromTo(1, 6) + "'");
+                            }
+
+                            if (Char.IsHighSurrogate(highSurrogate))
+                            {
+                                outputSegment = entitySegment;
+                                outputSegment.Clear();
+                                try
+                                {
+                                    outputSegment.UnsafeWrite((char)(Convert.ToInt32(surrogatePair.SubstringFromTo(10, 14), 16)));
+                                }
+                                catch (Exception e)
+                                {
+                                    // should never happen
+                                    if (Asserts.Enabled && !(false))
+                                        throw new InvalidOperationException("Exception parsing low surrogate '" + surrogatePair.SubstringFromTo(10, 14) + "'");
+                                }
+
+                                // add (previously matched input length) + (this match length) - (substitution length)
+                                cumulativeDiff += inputSegment.Length() + Yylength() - 2;
+                                // position the correction at (already output length) + (substitution length)
+                                AddOffCorrectMap(outputCharCount + 2, cumulativeDiff);
+                                inputSegment.Clear();
+                                Yybegin(YYINITIAL);
+                                return highSurrogate;
+                            }
+
+                            // Consume only '#'
+                            Yypushback(surrogatePair.Length - 1);
+                            inputSegment.Append('#');
+                            Yybegin(NUMERIC_CHARACTER);
+                            break;
+                        }
+
+                    case 106:
+                        break;
+                    case 53:
+                        {
+                            // Handle paired UTF-16 surrogates.
+                            string surrogatePair = Yytext();
+                            char highSurrogate = '\0';
                             char lowSurrogate = '\0';
+                            try
+                            {
+                                highSurrogate = (char)(Convert.ToInt32(surrogatePair.SubstringFromTo(2, 6), 16));
+                            }
+                            catch (Exception e)
+                            {
+                                // should never happen
+                                if (Asserts.Enabled && !(false))
+                                    throw new InvalidOperationException("Exception parsing high surrogate '" + surrogatePair.SubstringFromTo(2, 6) + "'");
+                            }
+
                             try
                             {
                                 // Low surrogates are in decimal range [56320, 57343]
@@ -2252,38 +2357,34 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                                 Yybegin(YYINITIAL);
                                 return highSurrogate;
                             }
+
+                            // Consume only '#'
+                            Yypushback(surrogatePair.Length - 1);
+                            inputSegment.Append('#');
+                            Yybegin(NUMERIC_CHARACTER);
+                            break;
                         }
 
-                        // Consume only '#'
-                        Yypushback(surrogatePair.Length - 1);
-                        inputSegment.Append('#');
-                        Yybegin(NUMERIC_CHARACTER);
+                    case 107:
                         break;
-                    }
-
-                    case 105:
-                        break;
-                    case 52:
-                    {
-                        // Handle paired UTF-16 surrogates.
-                        string surrogatePair = Yytext();
-                        char highSurrogate = '\0';
-                        try
+                    case 54:
                         {
-                            // High surrogates are in decimal range [55296, 56319]
-                            highSurrogate = (char)(int.Parse(surrogatePair.SubstringFromTo(1, 6), CultureInfo.InvariantCulture));
-                        }
-                        catch (Exception e)
-                        {
-                            // should never happen
-                            if (Asserts.Enabled && !(false))
-                                throw new InvalidOperationException("Exception parsing high surrogate '" + surrogatePair.SubstringFromTo(1, 6) + "'");
-                        }
-
-                        if (Char.IsHighSurrogate(highSurrogate))
-                        {
+                            // Handle paired UTF-16 surrogates.
                             outputSegment = entitySegment;
                             outputSegment.Clear();
+                            string surrogatePair = Yytext();
+                            char highSurrogate = '\0';
+                            try
+                            {
+                                highSurrogate = (char)(Convert.ToInt32(surrogatePair.SubstringFromTo(2, 6), 16));
+                            }
+                            catch (Exception e)
+                            {
+                                // should never happen
+                                if (Asserts.Enabled && !(false))
+                                    throw new InvalidOperationException("Exception parsing high surrogate '" + surrogatePair.SubstringFromTo(2, 6) + "'");
+                            }
+
                             try
                             {
                                 outputSegment.UnsafeWrite((char)(Convert.ToInt32(surrogatePair.SubstringFromTo(10, 14), 16)));
@@ -2303,105 +2404,6 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                             Yybegin(YYINITIAL);
                             return highSurrogate;
                         }
-
-                        // Consume only '#'
-                        Yypushback(surrogatePair.Length - 1);
-                        inputSegment.Append('#');
-                        Yybegin(NUMERIC_CHARACTER);
-                        break;
-                    }
-
-                    case 106:
-                        break;
-                    case 53:
-                    {
-                        // Handle paired UTF-16 surrogates.
-                        string surrogatePair = Yytext();
-                        char highSurrogate = '\0';
-                        char lowSurrogate = '\0';
-                        try
-                        {
-                            highSurrogate = (char)(Convert.ToInt32(surrogatePair.SubstringFromTo(2, 6), 16));
-                        }
-                        catch (Exception e)
-                        {
-                            // should never happen
-                            if (Asserts.Enabled && !(false))
-                                throw new InvalidOperationException("Exception parsing high surrogate '" + surrogatePair.SubstringFromTo(2, 6) + "'");
-                        }
-
-                        try
-                        {
-                            // Low surrogates are in decimal range [56320, 57343]
-                            lowSurrogate = (char)(int.Parse(surrogatePair.SubstringFromTo(9, 14), CultureInfo.InvariantCulture));
-                        }
-                        catch (Exception e)
-                        {
-                            // should never happen
-                            if (Asserts.Enabled && !(false))
-                                throw new InvalidOperationException("Exception parsing low surrogate '" + surrogatePair.SubstringFromTo(9, 14) + "'");
-                        }
-
-                        if (Char.IsLowSurrogate(lowSurrogate))
-                        {
-                            outputSegment = entitySegment;
-                            outputSegment.Clear();
-                            outputSegment.UnsafeWrite(lowSurrogate);
-                            // add (previously matched input length) + (this match length) - (substitution length)
-                            cumulativeDiff += inputSegment.Length() + Yylength() - 2;
-                            // position the correction at (already output length) + (substitution length)
-                            AddOffCorrectMap(outputCharCount + 2, cumulativeDiff);
-                            inputSegment.Clear();
-                            Yybegin(YYINITIAL);
-                            return highSurrogate;
-                        }
-
-                        // Consume only '#'
-                        Yypushback(surrogatePair.Length - 1);
-                        inputSegment.Append('#');
-                        Yybegin(NUMERIC_CHARACTER);
-                        break;
-                    }
-
-                    case 107:
-                        break;
-                    case 54:
-                    {
-                        // Handle paired UTF-16 surrogates.
-                        outputSegment = entitySegment;
-                        outputSegment.Clear();
-                        string surrogatePair = Yytext();
-                        char highSurrogate = '\0';
-                        try
-                        {
-                            highSurrogate = (char)(Convert.ToInt32(surrogatePair.SubstringFromTo(2, 6), 16));
-                        }
-                        catch (Exception e)
-                        {
-                            // should never happen
-                            if (Asserts.Enabled && !(false))
-                                throw new InvalidOperationException("Exception parsing high surrogate '" + surrogatePair.SubstringFromTo(2, 6) + "'");
-                        }
-
-                        try
-                        {
-                            outputSegment.UnsafeWrite((char)(Convert.ToInt32(surrogatePair.SubstringFromTo(10, 14), 16)));
-                        }
-                        catch (Exception e)
-                        {
-                            // should never happen
-                            if (Asserts.Enabled && !(false))
-                                throw new InvalidOperationException("Exception parsing low surrogate '" + surrogatePair.SubstringFromTo(10, 14) + "'");
-                        }
-
-                        // add (previously matched input length) + (this match length) - (substitution length)
-                        cumulativeDiff += inputSegment.Length() + Yylength() - 2;
-                        // position the correction at (already output length) + (substitution length)
-                        AddOffCorrectMap(outputCharCount + 2, cumulativeDiff);
-                        inputSegment.Clear();
-                        Yybegin(YYINITIAL);
-                        return highSurrogate;
-                    }
 
                     case 108:
                         break;

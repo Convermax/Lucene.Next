@@ -1,4 +1,4 @@
-﻿namespace J2N;
+namespace J2N;
 
 public class Comparator
 {
@@ -6,29 +6,31 @@ public class Comparator
     {
         return WrapperUtils.Create<T>((l, r) => value(l).CompareTo(value(r)));
     }
+
     public static IComparer<T> ComparingLong<T>(Func<T, long> value)
     {
         return WrapperUtils.Create<T>((l, r) => value(l).CompareTo(value(r)));
     }
+
     public static IComparer<T> ComparingDouble<T>(Func<T, double> value)
     {
         return WrapperUtils.Create<T>((l, r) => DoubleUtils.Compare(value(l), value(r)));
     }
 
     public static IComparer<T> Comparing<T, K>(Func<T, K> value)
-        where K: IComparable<K>
+        where K : IComparable<K>
     {
         var order = Natural<K>();
         return WrapperUtils.Create<T>((l, r) => order.Compare(value(l), value(r)));
     }
 
-
     public static IComparer<T> Comparing<T, K>(Func<T, K> value, IComparer<K> comparer)
     {
-        return WrapperUtils.Create<T>((l, r) => comparer.Compare( value(l), value(r)));
+        return WrapperUtils.Create<T>((l, r) => comparer.Compare(value(l), value(r)));
     }
+
     public static IComparer<T> NaturalOrder<T>()
-        where T: IComparable<T>
+        where T : IComparable<T>
     {
         return Natural<T>();
     }

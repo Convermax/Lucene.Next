@@ -6,6 +6,7 @@ using Lucene.Util;
 using static Lucene.Document.RangeFieldQuery;
 
 namespace Lucene.Document;
+
 public class IntRange : Lucene.Document.Field
 {
     /// <summary>
@@ -102,7 +103,7 @@ public class IntRange : Lucene.Document.Field
 
     /// <summary>
     /// encode the ranges into a sortable byte array ({@code double.NaN} not allowed)
-    /// 
+    ///
     /// <p>example for 4 dimensions (8 bytes per dimension value): minD1 ... minD4 | maxD1 ... maxD4
     /// </summary>
     internal static void VerifyAndEncode(int[] min, int[] max, byte[] bytes)

@@ -1,4 +1,5 @@
 namespace Lucene.Search;
+
 public class IndriAndQuery : IndriQuery
 {
     public IndriAndQuery(IList<BooleanClause> clauses) : base(clauses)

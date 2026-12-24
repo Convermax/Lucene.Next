@@ -7,6 +7,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Tests.Search;
+
 public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
 {
     protected abstract Lucene.Document.Field NewRangeField(Range box);
@@ -93,105 +94,105 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
 
         Range[][] ranges = new Range[numDocs][];
         bool haveRealDoc = true;
-            for (int id = 0; id < numDocs; ++id)
+        for (int id = 0; id < numDocs; ++id)
+        {
+            int x = Random().NextInt(20);
+            if (ranges[id] == null)
             {
-                int x = Random().NextInt(20);
-                if (ranges[id] == null)
+                ranges[id] = new Range[]
                 {
-                    ranges[id] = new Range[]
-                    {
                         NextRange(dimensions)
-                    };
+                };
+            }
+
+            if (x == 17)
+            {
+                // some docs don't have a box:
+                ranges[id][0].isMissing = true;
+                if (VERBOSE)
+                {
+                    DummySystem.@out.Println("  id=" + id + " is missing");
                 }
 
-                if (x == 17)
+                continue;
+            }
+
+            if (multiValued == true && Random().NextBoolean())
+            {
+                // randomly add multi valued documents (up to 2 fields)
+                int n = Random().NextInt(2) + 1;
+                ranges[id] = new Range[n];
+                for (int i = 0; i < n; ++i)
                 {
-                    // some docs don't have a box:
-                    ranges[id][0].isMissing = true;
+                    ranges[id][i] = NextRange(dimensions);
+                }
+            }
+
+            if (id > 0 && x < 9 && haveRealDoc)
+            {
+                int oldID;
+                int i = 0;
+                // don't step on missing ranges:
+                while (true)
+                {
+                    oldID = Random().NextInt(id);
+                    if (ranges[oldID][0].isMissing == false)
+                    {
+                        break;
+                    }
+                    else if (++i > id)
+                    {
+                        goto continueNextDoc;
+                    }
+                }
+
+                if (x == dimensions * 2)
+                {
+                    // Fully identical box (use first box in case current is multivalued but old is not)
+                    for (int d = 0; d < dimensions; ++d)
+                    {
+                        ranges[id][0].SetMin(d, ranges[oldID][0].GetMin(d));
+                        ranges[id][0].SetMax(d, ranges[oldID][0].GetMax(d));
+                    }
+
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println("  id=" + id + " is missing");
-                    }
-
-                    continue;
-                }
-
-                if (multiValued == true && Random().NextBoolean())
-                {
-                    // randomly add multi valued documents (up to 2 fields)
-                    int n = Random().NextInt(2) + 1;
-                    ranges[id] = new Range[n];
-                    for (int i = 0; i < n; ++i)
-                    {
-                        ranges[id][i] = NextRange(dimensions);
+                        DummySystem.@out.Println("  id=" + id + " box=" + DummyArrays.ToString(ranges[id]) + " (same box as doc=" + oldID + ")");
                     }
                 }
-
-                if (id > 0 && x < 9 && haveRealDoc)
+                else
                 {
-                    int oldID;
-                    int i = 0;
-                    // don't step on missing ranges:
-                    while (true)
+                    for (int m = 0, even = dimensions % 2; m < dimensions * 2; ++m)
                     {
-                        oldID = Random().NextInt(id);
-                        if (ranges[oldID][0].isMissing == false)
+                        if (x == m)
                         {
-                            break;
-                        }
-                        else if (++i > id)
-                        {
-                            goto continueNextDoc;
-                        }
-                    }
-
-                    if (x == dimensions * 2)
-                    {
-                        // Fully identical box (use first box in case current is multivalued but old is not)
-                        for (int d = 0; d < dimensions; ++d)
-                        {
-                            ranges[id][0].SetMin(d, ranges[oldID][0].GetMin(d));
-                            ranges[id][0].SetMax(d, ranges[oldID][0].GetMax(d));
-                        }
-
-                        if (VERBOSE)
-                        {
-                            DummySystem.@out.Println("  id=" + id + " box=" + DummyArrays.ToString(ranges[id]) + " (same box as doc=" + oldID + ")");
-                        }
-                    }
-                    else
-                    {
-                        for (int m = 0, even = dimensions % 2; m < dimensions * 2; ++m)
-                        {
-                            if (x == m)
+                            int d = (int)(Math.Floor(m / 2F));
+                            // current could be multivalue but old may not be, so use first box
+                            if (even == 0)
                             {
-                                int d = (int)(Math.Floor(m / 2F));
-                                // current could be multivalue but old may not be, so use first box
-                                if (even == 0)
+                                // even is min
+                                ranges[id][0].SetMin(d, ranges[oldID][0].GetMin(d));
+                                if (VERBOSE)
                                 {
-                                    // even is min
-                                    ranges[id][0].SetMin(d, ranges[oldID][0].GetMin(d));
-                                    if (VERBOSE)
-                                    {
-                                        DummySystem.@out.Println("  id=" + id + " box=" + DummyArrays.ToString(ranges[id]) + " (same min[" + d + "] as doc=" + oldID + ")");
-                                    }
+                                    DummySystem.@out.Println("  id=" + id + " box=" + DummyArrays.ToString(ranges[id]) + " (same min[" + d + "] as doc=" + oldID + ")");
                                 }
-                                else
+                            }
+                            else
+                            {
+                                // odd is max
+                                ranges[id][0].SetMax(d, ranges[oldID][0].GetMax(d));
+                                if (VERBOSE)
                                 {
-                                    // odd is max
-                                    ranges[id][0].SetMax(d, ranges[oldID][0].GetMax(d));
-                                    if (VERBOSE)
-                                    {
-                                        DummySystem.@out.Println("  id=" + id + " box=" + DummyArrays.ToString(ranges[id]) + " (same max[" + d + "] as doc=" + oldID + ")");
-                                    }
+                                    DummySystem.@out.Println("  id=" + id + " box=" + DummyArrays.ToString(ranges[id]) + " (same max[" + d + "] as doc=" + oldID + ")");
                                 }
                             }
                         }
                     }
                 }
-
-                continueNextDoc:;
             }
+
+        continueNextDoc:;
+        }
 
         Verify(ranges);
     }

@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 internal sealed class MultiTermQueryConstantScoreBlendedWrapper<Q> : AbstractMultiTermQueryConstantScoreWrapper<Q>
     where Q : MultiTermQuery
 {
@@ -22,7 +23,7 @@ internal sealed class MultiTermQueryConstantScoreBlendedWrapper<Q> : AbstractMul
         protected override WeightOrDocIdSetIterator RewriteInner(LeafReaderContext context, int fieldDocCount, Terms terms, Lucene.Index.TermsEnum termsEnum, IList<TermAndState> collectedTerms, long leadCost)
         {
             DocIdSetBuilder otherTerms = new DocIdSetBuilder(context.Reader().MaxDoc(), terms);
-            PriorityQueue<PostingsEnum> highFrequencyTerms = PriorityQueue<PostingsEnum>.UsingComparator(collectedTerms.Count, Comparator.ComparingLong< PostingsEnum>(v=>v.Cost()));
+            PriorityQueue<PostingsEnum> highFrequencyTerms = PriorityQueue<PostingsEnum>.UsingComparator(collectedTerms.Count, Comparator.ComparingLong<PostingsEnum>(v => v.Cost()));
             // Handle the already-collected terms:
             PostingsEnum reuse = null;
             if (collectedTerms.IsEmpty() == false)

@@ -2,6 +2,7 @@ using Lucene.Util;
 using Lucene.Util.Automaton;
 
 namespace Lucene.Index;
+
 public abstract class SortedSetDocValues : DocValuesIterator
 {
     /// <summary>

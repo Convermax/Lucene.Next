@@ -1,4 +1,5 @@
 namespace Lucene.Store;
+
 public sealed class ByteBuffersIndexInput : IndexInput, RandomAccessInput
 {
     private ByteBuffersDataInput @in;

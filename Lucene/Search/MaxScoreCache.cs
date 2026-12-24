@@ -5,6 +5,7 @@ using Lucene.Util;
 using static Lucene.Search.Similarities.Similarity;
 
 namespace Lucene.Search;
+
 public sealed class MaxScoreCache
 {
     private readonly ImpactsSource impactsSource;

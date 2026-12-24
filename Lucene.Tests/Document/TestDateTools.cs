@@ -4,6 +4,7 @@ using Lucene.Tests.Util;
 using CultureInfo = System.Globalization.CultureInfo;
 
 namespace Lucene.Document;
+
 public class TestDateTools : LuceneTestCase
 {
     public virtual void TestStringToDate()

@@ -4,6 +4,7 @@ using Lucene.Tests.Util.Automaton;
 using static Lucene.Util.Automaton.TestFiniteStringsIterator;
 
 namespace Lucene.Util.Automaton;
+
 public class TestLimitedFiniteStringsIterator : LuceneTestCase
 {
     public virtual void TestRandomFiniteStrings()
@@ -19,8 +20,8 @@ public class TestLimitedFiniteStringsIterator : LuceneTestCase
                 // Must pass a limit because the random automaton
                 // can accept MANY strings:
                 GetFiniteStrings(new LimitedFiniteStringsIterator(a, Tests.Util.TestUtil.NextInt(Random(), 1, 1000))); // NOTE: cannot do this, because the method is not
-            // guaranteed to detect cycles when you have a limit
-            // assertTrue(AutomatonTestUtil.isFinite(a));
+                                                                                                                       // guaranteed to detect cycles when you have a limit
+                                                                                                                       // assertTrue(AutomatonTestUtil.isFinite(a));
             }
             catch (ArgumentException _)
             {

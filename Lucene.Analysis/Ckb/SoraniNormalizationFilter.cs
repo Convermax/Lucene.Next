@@ -1,6 +1,7 @@
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.Ckb;
+
 public sealed class SoraniNormalizationFilter : TokenFilter
 {
     private readonly SoraniNormalizer normalizer = new SoraniNormalizer();

@@ -2,6 +2,7 @@ using Lucene.Analysis.En;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Th;
+
 public class TestThaiAnalyzer : BaseTokenStreamTestCase
 {
     public override void SetUp()

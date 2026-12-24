@@ -25,6 +25,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Xml.Builders;
+
 public class PointRangeQueryBuilder : QueryBuilder
 {
     public virtual Query GetQuery(Element e)
@@ -41,7 +42,8 @@ public class PointRangeQueryBuilder : QueryBuilder
                 "long" => LongPoint.NewRangeQuery(field, (lowerTerm == null ? long.MinValue : long.Parse(lowerTerm)), (upperTerm == null ? long.MaxValue : long.Parse(upperTerm))),
                 "double" => DoublePoint.NewRangeQuery(field, (lowerTerm == null ? double.NegativeInfinity : Double.ParseDouble(lowerTerm)), (upperTerm == null ? double.PositiveInfinity : Double.ParseDouble(upperTerm))),
                 "float" => FloatPoint.NewRangeQuery(field, (lowerTerm == null ? Float.NEGATIVE_INFINITY : Float.ParseFloat(lowerTerm)), (upperTerm == null ? Float.POSITIVE_INFINITY : Float.ParseFloat(upperTerm))),
-                _ => new ParserException("type attribute must be one of: [long, int, double, float]")};
+                _ => new ParserException("type attribute must be one of: [long, int, double, float]")
+            };
         }
         catch (Exception nfe) when (nfe is FormatException or OverflowException)
         {

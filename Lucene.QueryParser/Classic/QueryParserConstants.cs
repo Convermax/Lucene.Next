@@ -1,4 +1,5 @@
 namespace Lucene.Queryparser.Classic;
+
 public interface QueryParserConstants
 {
     /// <summary>

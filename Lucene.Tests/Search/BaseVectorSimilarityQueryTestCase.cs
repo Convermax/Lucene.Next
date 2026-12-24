@@ -11,11 +11,13 @@ using static Lucene.Search.AbstractVectorSimilarityQuery;
 using static Lucene.Search.DocIdSetIterator;
 
 using static System.MatcherAssert.Matchers;
+
 namespace Lucene.Search;
+
 [LuceneTestCase.SuppressCodecs("SimpleText")]
 public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCase
-    where F: Field
-    where Q: AbstractVectorSimilarityQuery
+    where F : Field
+    where Q : AbstractVectorSimilarityQuery
 {
     internal string vectorField, idField;
     internal VectorSimilarityFunction function;
@@ -25,6 +27,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
     {
         SetUp();
     }
+
     internal abstract V GetRandomVector(int dim);
     internal abstract float Compare(V vector1, V vector2);
     internal abstract bool CheckEquals(V vector1, V vector2);
@@ -479,7 +482,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
             }
         }
 
-        return accepted.Stream().MapToInt(v=>v).ToArray();
+        return accepted.Stream().MapToInt(v => v).ToArray();
     }
 
     private int GetId(IndexSearcher searcher, int doc)

@@ -2,6 +2,7 @@ using J2N;
 using static Lucene.Tests.Util.TestUtil;
 
 namespace Lucene.Tests.Util;
+
 public class TestFloatingPointUlpEquality : LuceneTestCase
 {
     public static void TestDoubleEqualsWithAllowedUlps()

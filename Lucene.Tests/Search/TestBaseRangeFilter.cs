@@ -9,6 +9,7 @@ using Lucene.Util;
 using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Search;
+
 public class TestBaseRangeFilter : LuceneTestCase
 {
     public static readonly bool F = false;
@@ -73,6 +74,7 @@ public class TestBaseRangeFilter : LuceneTestCase
         signedIndexReader = Build(Random(), signedIndexDir);
         unsignedIndexReader = Build(Random(), unsignedIndexDir);
     }
+
     public override void Dispose()
     {
         base.Dispose();

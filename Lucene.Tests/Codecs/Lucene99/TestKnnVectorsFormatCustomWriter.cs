@@ -6,6 +6,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Lucene99;
+
 public class TestKnnVectorsFormatCustomWriter : BaseKnnVectorsFormatTestCase
 {
     protected override Codec GetCodec()
@@ -75,7 +76,8 @@ public class TestKnnVectorsFormatCustomWriter : BaseKnnVectorsFormatTestCase
             {
                 VectorEncoding.BYTE => new BytePaged(fi),
                 VectorEncoding.FLOAT16 => new Float16Paged(fi),
-                VectorEncoding.FLOAT32 => new FloatPaged(fi)};
+                VectorEncoding.FLOAT32 => new FloatPaged(fi)
+            };
         }
 
         internal PagedFieldVectorsWriter(FieldInfo fi, int bytesPerVector)

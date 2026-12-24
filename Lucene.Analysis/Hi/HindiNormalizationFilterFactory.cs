@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Analysis.Hi;
+
 public class HindiNormalizationFilterFactory : TokenFilterFactory
 {
     /// <summary>

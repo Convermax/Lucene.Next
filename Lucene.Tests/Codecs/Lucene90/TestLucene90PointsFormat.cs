@@ -7,6 +7,7 @@ using Lucene.Util.Bkd;
 using static Lucene.Index.PointValues;
 
 namespace Lucene.Codecs.Lucene90;
+
 public class TestLucene90PointsFormat : BasePointsFormatTestCase
 {
     private Codec codec;
@@ -48,7 +49,6 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
         {
             return new Lucene90PointsReader(readState);
         }
-        
 
         private readonly TestLucene90PointsFormat pclass;
         private readonly double maxMBSortInHeap;

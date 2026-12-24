@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Analysis.Shingle;
+
 public class ShingleFilterFactory : TokenFilterFactory
 {
     /// <summary>

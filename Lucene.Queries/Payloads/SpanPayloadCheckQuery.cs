@@ -7,6 +7,7 @@ using Lucene.Util;
 using static Lucene.Queries.Spans.FilterSpans;
 
 namespace Lucene.Queries.Payloads;
+
 public class SpanPayloadCheckQuery : SpanQuery
 {
     protected readonly IList<BytesRef> payloadToMatch;

@@ -6,6 +6,7 @@ using J2N.Text;
 using J2N.Threading.Atomic;
 
 namespace Lucene.Util;
+
 public abstract class StringHelper
 {
     /// <summary>
@@ -177,8 +178,8 @@ public abstract class StringHelper
 
     /// <summary>
     /// Generates 128-bit hash from the byte array with the given offset, length and seed.
-    /// 
-    /// <p>The code is adopted from Apache Commons (<a 
+    ///
+    /// <p>The code is adopted from Apache Commons (<a
     ///href="https://commons.apache.org/proper/commons-codec/jacoco/org.apache.commons.codec.digest/MurmurHash3.java.html">link</a>)
     /// </summary>
     /// <param name = "data">The input byte array</param>
@@ -229,82 +230,82 @@ public abstract class StringHelper
             h2 += h1;
             h2 = h2 * M + N2;
         }
-        { 
-        // tail
-        long k1 = 0;
-        long k2 = 0;
-        int index = offset + (nblocks << 4);
-        switch (length & 0x0F)
         {
-            case 15:
-                k2 ^= ((long)(data[index + 14]) & 0xff) << 48;
-                goto case 14;
-            case 14:
-                k2 ^= ((long)(data[index + 13]) & 0xff) << 40;
-                goto case 13;
-            case 13:
-                k2 ^= ((long)(data[index + 12]) & 0xff) << 32;
-                goto case 12;
-            case 12:
-                k2 ^= ((long)(data[index + 11]) & 0xff) << 24;
-                goto case 11;
-            case 11:
-                k2 ^= ((long)(data[index + 10]) & 0xff) << 16;
-                goto case 10;
-            case 10:
-                k2 ^= ((long)(data[index + 9]) & 0xff) << 8;
-                goto case 9;
-            case 9:
-                k2 ^= data[index + 8] & 0xff;
-                k2 *= C2;
-                k2 = LongUtils.RotateLeft(k2, R3);
-                k2 *= C1;
-                h2 ^= k2;
-                goto case 8;
-            case 8:
-                k1 ^= ((long)(data[index + 7]) & 0xff) << 56;
-                goto case 7;
-            case 7:
-                k1 ^= ((long)(data[index + 6]) & 0xff) << 48;
-                goto case 6;
-            case 6:
-                k1 ^= ((long)(data[index + 5]) & 0xff) << 40;
-                goto case 5;
-            case 5:
-                k1 ^= ((long)(data[index + 4]) & 0xff) << 32;
-                goto case 4;
-            case 4:
-                k1 ^= ((long)(data[index + 3]) & 0xff) << 24;
-                goto case 3;
-            case 3:
-                k1 ^= ((long)(data[index + 2]) & 0xff) << 16;
-                goto case 2;
-            case 2:
-                k1 ^= ((long)(data[index + 1]) & 0xff) << 8;
-                goto case 1;
-            case 1:
-                k1 ^= data[index] & 0xff;
-                k1 *= C1;
-                k1 = LongUtils.RotateLeft(k1, R1);
-                k1 *= C2;
-                h1 ^= k1;
-                break;
-        }
+            // tail
+            long k1 = 0;
+            long k2 = 0;
+            int index = offset + (nblocks << 4);
+            switch (length & 0x0F)
+            {
+                case 15:
+                    k2 ^= ((long)(data[index + 14]) & 0xff) << 48;
+                    goto case 14;
+                case 14:
+                    k2 ^= ((long)(data[index + 13]) & 0xff) << 40;
+                    goto case 13;
+                case 13:
+                    k2 ^= ((long)(data[index + 12]) & 0xff) << 32;
+                    goto case 12;
+                case 12:
+                    k2 ^= ((long)(data[index + 11]) & 0xff) << 24;
+                    goto case 11;
+                case 11:
+                    k2 ^= ((long)(data[index + 10]) & 0xff) << 16;
+                    goto case 10;
+                case 10:
+                    k2 ^= ((long)(data[index + 9]) & 0xff) << 8;
+                    goto case 9;
+                case 9:
+                    k2 ^= data[index + 8] & 0xff;
+                    k2 *= C2;
+                    k2 = LongUtils.RotateLeft(k2, R3);
+                    k2 *= C1;
+                    h2 ^= k2;
+                    goto case 8;
+                case 8:
+                    k1 ^= ((long)(data[index + 7]) & 0xff) << 56;
+                    goto case 7;
+                case 7:
+                    k1 ^= ((long)(data[index + 6]) & 0xff) << 48;
+                    goto case 6;
+                case 6:
+                    k1 ^= ((long)(data[index + 5]) & 0xff) << 40;
+                    goto case 5;
+                case 5:
+                    k1 ^= ((long)(data[index + 4]) & 0xff) << 32;
+                    goto case 4;
+                case 4:
+                    k1 ^= ((long)(data[index + 3]) & 0xff) << 24;
+                    goto case 3;
+                case 3:
+                    k1 ^= ((long)(data[index + 2]) & 0xff) << 16;
+                    goto case 2;
+                case 2:
+                    k1 ^= ((long)(data[index + 1]) & 0xff) << 8;
+                    goto case 1;
+                case 1:
+                    k1 ^= data[index] & 0xff;
+                    k1 *= C1;
+                    k1 = LongUtils.RotateLeft(k1, R1);
+                    k1 *= C2;
+                    h1 ^= k1;
+                    break;
+            }
 
-        // finalization
-        h1 ^= length;
-        h2 ^= length;
-        h1 += h2;
-        h2 += h1;
-        h1 = Fmix64(h1);
-        h2 = Fmix64(h2);
-        h1 += h2;
-        h2 += h1;
-        return new long[]
-        {
+            // finalization
+            h1 ^= length;
+            h2 ^= length;
+            h1 += h2;
+            h2 += h1;
+            h1 = Fmix64(h1);
+            h2 = Fmix64(h2);
+            h1 += h2;
+            h2 += h1;
+            return new long[]
+            {
             h1,
             h2
-        };
+            };
         }
     }
 
@@ -325,8 +326,8 @@ public abstract class StringHelper
 
     /// <summary>
     /// Generates 128-bit hash from the byte array with the given offset, length and seed.
-    /// 
-    /// <p>The code is adopted from Apache Commons (<a 
+    ///
+    /// <p>The code is adopted from Apache Commons (<a
     ///href="https://commons.apache.org/proper/commons-codec/jacoco/org.apache.commons.codec.digest/MurmurHash3.java.html">link</a>)
     /// </summary>
     /// <param name = "data">The input data</param>
@@ -434,7 +435,7 @@ public abstract class StringHelper
     /// </summary>
     public static byte[] RandomId()
     {
-        BigInteger next = nextId.GetAndUpdate(((n) => new SpecialNullable<BigInteger> ((n.Value +BigInteger.One) & (mask128))));
+        BigInteger next = nextId.GetAndUpdate(((n) => new SpecialNullable<BigInteger>((n.Value + BigInteger.One) & (mask128))));
         byte[] bits = next.ToByteArray(isBigEndian: true);
         // toByteArray() always returns a sign bit, so it may require an extra byte (always zero)
         if (bits.Length > ID_LENGTH)
@@ -455,7 +456,7 @@ public abstract class StringHelper
 
     /// <summary>
     /// Helper method to render an ID as a string, for debugging
-    /// 
+    ///
     /// <p>Returns the string {@code (null)} if the id is null. Otherwise, returns a string
     /// representation for debugging. Never throws an exception. The returned string may indicate if
     /// the id is definitely invalid.

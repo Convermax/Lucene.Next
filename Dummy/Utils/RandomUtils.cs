@@ -1,4 +1,4 @@
-﻿namespace J2N;
+namespace J2N;
 
 public static class RandomUtils
 {
@@ -6,10 +6,12 @@ public static class RandomUtils
     {
         return random.Next(0, 2) == 0;
     }
+
     public static int NextInt(this Random random, int num)
     {
         return random.Next(num);
     }
+
     public static IntStream Ints(this Random random, long streamSize, int randomNumberOrigin, int randomNumberBound)
     {
         if (streamSize < 0)
@@ -18,12 +20,14 @@ public static class RandomUtils
             throw new ArgumentException("bound must be greater than origin");
         return new IntStream(GenerateInts(random, streamSize, randomNumberOrigin, randomNumberBound));
     }
+
     public static IntStream Ints(this Random random, int randomNumberOrigin, int randomNumberBound)
     {
         if (randomNumberOrigin >= randomNumberBound)
             throw new ArgumentException("bound must be greater than origin");
         return new IntStream(GenerateInts(random, long.MaxValue, randomNumberOrigin, randomNumberBound));
     }
+
     private static IEnumerable<int> GenerateInts(Random random, long count, int origin, int bound)
     {
         long range = (long)bound - origin;
@@ -35,34 +39,42 @@ public static class RandomUtils
                 yield return unchecked((int)(origin + random.NextInt64(range)));
         }
     }
+
     public static int NextInt(this Random random)
     {
         return random.Next();
     }
+
     public static int NextInt(this Random random, int min, int max)
     {
         return random.Next(min, max);
     }
+
     public static long NextLong(this Random random, long num)
     {
         return random.NextInt64(num);
     }
+
     public static long NextLong(this Random random, long min, long max)
     {
         return random.NextInt64(min, max);
     }
+
     public static long NextLong(this Random random)
     {
         return random.NextInt64(long.MinValue, long.MaxValue);
     }
+
     public static float NextFloat(this Random random)
     {
         return random.NextSingle();
     }
+
     public static float NextFloat(this Random random, float arg)
     {
         return random.NextSingle() * arg;
     }
+
     public static float NextFloat(this Random random, float min, float max)
     {
         double range = (double)max - (double)min;
@@ -71,6 +83,7 @@ public static class RandomUtils
         float f = (float)scaled;
         return f;
     }
+
     public static double NextGaussian(this Random rand)
     {
         double u1 = 1.0 - rand.NextDouble(); //uniform(0,1] random doubles

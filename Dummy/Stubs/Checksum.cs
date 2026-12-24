@@ -1,4 +1,5 @@
 namespace J2N;
+
 public abstract class Checksum
 {
     public abstract long GetValue();
@@ -9,7 +10,6 @@ public abstract class Checksum
     {
         Update(buffer, 0, buffer.Length);
     }
-
 
     public void Update(Special.ByteBuffer bb)
     {

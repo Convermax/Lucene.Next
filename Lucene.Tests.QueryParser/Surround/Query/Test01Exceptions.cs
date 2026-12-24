@@ -1,6 +1,7 @@
 using Lucene.Tests.Util;
 
 namespace Lucene.Queryparser.Surround.Query;
+
 public class Test01Exceptions : LuceneTestCase
 {
     internal bool verbose = false;

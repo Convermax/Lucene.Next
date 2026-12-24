@@ -4,6 +4,7 @@ using Lucene.Analysis.Tokenattributes;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Commongrams;
+
 public class TestCommonGramsFilter : BaseTokenStreamTestCase
 {
     private static readonly CharArraySet commonWords = new CharArraySet(DummyArrays.AsList("s", "a", "b", "c", "d", "the", "of"), false);

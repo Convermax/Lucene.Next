@@ -5,6 +5,7 @@ using Lucene.Analysis.Tokenattributes;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Util;
+
 public class TestElision : BaseTokenStreamTestCase
 {
     public virtual void DoTestElision()

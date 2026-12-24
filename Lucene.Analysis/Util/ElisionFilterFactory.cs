@@ -3,6 +3,7 @@ using Lucene.Analysis.Fr;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Util;
+
 public class ElisionFilterFactory : TokenFilterFactory, ResourceLoaderAware
 {
     /// <summary>

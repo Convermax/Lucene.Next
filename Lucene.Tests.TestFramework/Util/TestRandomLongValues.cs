@@ -1,6 +1,7 @@
 using static Lucene.Tests.Util.RandomLongValues;
 
 namespace Lucene.Tests.Util;
+
 public class TestRandomLongValues : LuceneTestCase
 {
     public virtual void TestValuesStayWithinBounds()

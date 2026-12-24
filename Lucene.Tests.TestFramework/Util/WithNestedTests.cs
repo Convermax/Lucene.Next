@@ -2,7 +2,8 @@ using System.Text;
 using J2N;
 
 namespace Lucene.Tests.Util;
-public abstract class WithNestedTests: IDisposable
+
+public abstract class WithNestedTests : IDisposable
 {
     [SuppressSysoutChecks(bugUrl: "WithNestedTests has its own stream capture.")]
     public abstract class AbstractNestedTest : LuceneTestCase, TestRuleIgnoreTestSuites.NestedTestSuite
@@ -114,7 +115,6 @@ public abstract class WithNestedTests: IDisposable
         FailureMarker.ResetFailures();
         DummySystem.SetProperty(TestRuleIgnoreTestSuites.PROPERTY_RUN_NESTED, "true");
     }
-    
 
     public void Dispose()
     {

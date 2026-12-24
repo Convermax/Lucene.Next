@@ -3,6 +3,7 @@ using J2N;
 using Lucene.Index;
 
 namespace Lucene.Document;
+
 public class FieldType : IndexableFieldType
 {
     private bool stored;
@@ -46,7 +47,7 @@ public class FieldType : IndexableFieldType
         this.vectorSimilarityFunction = @ref.VectorSimilarityFunction();
         if (@ref.GetAttributes() != null)
         {
-            this.attributes = new Dictionary<string,string>(@ref.GetAttributes());
+            this.attributes = new Dictionary<string, string>(@ref.GetAttributes());
         } // Do not copy frozen!
     }
 
@@ -89,7 +90,7 @@ public class FieldType : IndexableFieldType
 
     /// <summary>
     /// {@inheritDoc}
-    /// 
+    ///
     /// <p>The default is <code>false</code>.
     /// </summary>
     /// <remarks>@see#setStored(boolean)</remarks>
@@ -119,13 +120,13 @@ public class FieldType : IndexableFieldType
 
     /// <summary>
     /// {@inheritDoc}
-    /// 
+    ///
     /// <p>The default is <code>true</code>.
     /// </summary>
     /// <remarks>@see#setTokenized(boolean)</remarks>
-    public virtual bool IsTokenized 
+    public virtual bool IsTokenized
     {
-        get 
+        get
         {
             return this.tokenized;
         }
@@ -149,7 +150,7 @@ public class FieldType : IndexableFieldType
 
     /// <summary>
     /// {@inheritDoc}
-    /// 
+    ///
     /// <p>The default is <code>false</code>.
     /// </summary>
     /// <remarks>@see#setStoreTermVectors(boolean)</remarks>
@@ -179,7 +180,7 @@ public class FieldType : IndexableFieldType
 
     /// <summary>
     /// {@inheritDoc}
-    /// 
+    ///
     /// <p>The default is <code>false</code>.
     /// </summary>
     /// <remarks>@see#setStoreTermVectorOffsets(boolean)</remarks>
@@ -203,7 +204,7 @@ public class FieldType : IndexableFieldType
 
     /// <summary>
     /// {@inheritDoc}
-    /// 
+    ///
     /// <p>The default is <code>false</code>.
     /// </summary>
     /// <remarks>@see#setStoreTermVectorPositions(boolean)</remarks>
@@ -233,7 +234,7 @@ public class FieldType : IndexableFieldType
 
     /// <summary>
     /// {@inheritDoc}
-    /// 
+    ///
     /// <p>The default is <code>false</code>.
     /// </summary>
     /// <remarks>@see#setStoreTermVectorPayloads(boolean)</remarks>
@@ -256,13 +257,13 @@ public class FieldType : IndexableFieldType
 
     /// <summary>
     /// {@inheritDoc}
-    /// 
+    ///
     /// <p>The default is <code>false</code>.
     /// </summary>
     /// <remarks>@see#setOmitNorms(boolean)</remarks>
     public virtual bool OmitNorms
     {
-        get 
+        get
         {
             return this.omitNorms;
         }
@@ -286,7 +287,7 @@ public class FieldType : IndexableFieldType
 
     /// <summary>
     /// {@inheritDoc}
-    /// 
+    ///
     /// <p>The default is {@link IndexOptions#DOCS_AND_FREQS_AND_POSITIONS}.
     /// </summary>
     /// <remarks>@see#setIndexOptions(IndexOptions)</remarks>
@@ -442,10 +443,10 @@ public class FieldType : IndexableFieldType
 
     /// <summary>
     /// Puts an attribute value.
-    /// 
+    ///
     /// <p>This is a key-value mapping for the field that the codec can use to store additional
     /// metadata.
-    /// 
+    ///
     /// <p>If a value already exists for the field, it will be replaced with the new value. This method
     /// is not thread-safe, user must not add attributes while other threads are indexing documents
     /// with this field type.
@@ -456,7 +457,7 @@ public class FieldType : IndexableFieldType
         CheckIfFrozen();
         if (attributes == null)
         {
-            attributes = new Dictionary<string,string>();
+            attributes = new Dictionary<string, string>();
         }
 
         return attributes.Put(key, value);
@@ -551,7 +552,7 @@ public class FieldType : IndexableFieldType
 
     /// <summary>
     /// {@inheritDoc}
-    /// 
+    ///
     /// <p>The default is <code>null</code> (no docValues)
     /// </summary>
     /// <remarks>@see#setDocValuesType(DocValuesType)</remarks>
@@ -651,5 +652,4 @@ public class FieldType : IndexableFieldType
             return false;
         return true;
     }
-
 }

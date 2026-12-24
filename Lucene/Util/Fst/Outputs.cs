@@ -1,4 +1,5 @@
 namespace Lucene.Util.Fst;
+
 public abstract class Outputs<T>
 {
     // TODO: maybe change this API to allow for re-use of the

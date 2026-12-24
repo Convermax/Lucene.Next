@@ -23,6 +23,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Core.Processors;
+
 public abstract class QueryNodeProcessorImpl : QueryNodeProcessor
 {
     private List<ChildrenList> childrenListPool = new List();

@@ -1,6 +1,7 @@
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Eu;
+
 public class TestBasqueAnalyzer : BaseTokenStreamTestCase
 {
     /// <summary>

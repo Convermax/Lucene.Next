@@ -2,8 +2,9 @@ using J2N;
 using J2N.Threading.Atomic;
 
 namespace Lucene.Index;
+
 public abstract class BaseCompositeReader<R> : CompositeReader
-    where R: IndexReader
+    where R : IndexReader
 {
     private readonly R[] subReaders;
     /// <summary>

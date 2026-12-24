@@ -1,4 +1,5 @@
 namespace Lucene.Util.Fst;
+
 internal sealed class ByteBlockPoolReverseBytesReader : FST.BytesReader
 {
     private readonly ByteBlockPool buf;

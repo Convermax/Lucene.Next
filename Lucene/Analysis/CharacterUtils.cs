@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Analysis;
+
 public sealed class CharacterUtils
 {
     // no instantiation
@@ -158,12 +159,12 @@ public sealed class CharacterUtils
     /// </code>. In case code points can span across 2 java characters, this method may only fill
     /// <code>numChars - 1</code> characters in order not to split in the middle of a surrogate pair,
     /// even if there are remaining characters in the {@link Reader}.
-    /// 
+    ///
     /// <p>This method guarantees that the given {@link CharacterBuffer} will never contain a high
     /// surrogate character as the last element in the buffer unless it is the last available character
     /// in the reader. In other words, high and low surrogate pairs will always be preserved across
     /// buffer boarders.
-    /// 
+    ///
     /// <p>A return value of <code>false</code> means that this method call exhausted the reader, but
     /// there may be some bytes which have been read, which can be verified by checking whether <code>
     /// buffer.getLength() &gt; 0</code>.

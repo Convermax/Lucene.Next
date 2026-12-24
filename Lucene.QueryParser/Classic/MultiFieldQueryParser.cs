@@ -3,6 +3,7 @@ using Lucene.Analysis;
 using Lucene.Search;
 
 namespace Lucene.Queryparser.Classic;
+
 public class MultiFieldQueryParser : QueryParser
 {
     protected string[] fields;
@@ -10,21 +11,21 @@ public class MultiFieldQueryParser : QueryParser
     /// <summary>
     /// Creates a MultiFieldQueryParser. Allows passing of a map with term to Boost, and the boost to
     /// apply to each term.
-    /// 
+    ///
     /// <p>It will, when parse(String query) is called, construct a query like this (assuming the query
     /// consists of two terms and you specify the two fields <code>title</code> and <code>body</code>):
     /// <code>
     /// (title:term1 body:term1) (title:term2 body:term2)
     /// </code>
-    /// 
+    ///
     /// <p>When setDefaultOperator(AND_OPERATOR) is set, the result will be: <code>
     /// +(title:term1 body:term1) +(title:term2 body:term2)
     /// </code>
-    /// 
+    ///
     /// <p>When you pass a boost (title=&gt;5 body=&gt;10) you can get <code>
     /// +(title:term1^5.0 body:term1^10.0) +(title:term2^5.0 body:term2^10.0)
     /// </code>
-    /// 
+    ///
     /// <p>In other words, all the query's terms must appear, but it doesn't matter in what fields they
     /// appear.
     /// </summary>
@@ -35,17 +36,17 @@ public class MultiFieldQueryParser : QueryParser
 
     /// <summary>
     /// Creates a MultiFieldQueryParser.
-    /// 
+    ///
     /// <p>It will, when parse(String query) is called, construct a query like this (assuming the query
     /// consists of two terms and you specify the two fields <code>title</code> and <code>body</code>):
     /// <code>
     /// (title:term1 body:term1) (title:term2 body:term2)
     /// </code>
-    /// 
+    ///
     /// <p>When setDefaultOperator(AND_OPERATOR) is set, the result will be: <code>
     /// +(title:term1 body:term1) +(title:term2 body:term2)
     /// </code>
-    /// 
+    ///
     /// <p>In other words, all the query's terms must appear, but it doesn't matter in what fields they
     /// appear.
     /// </summary>
@@ -375,9 +376,9 @@ public class MultiFieldQueryParser : QueryParser
 
     /// <summary>
     /// Parses a query which searches on the fields specified.
-    /// 
+    ///
     /// <p>If x fields are specified, this effectively constructs:
-    /// 
+    ///
     /// <pre>
     /// <code>
     /// (field1:query1) (field2:query2) (field3:query3)...(fieldx:queryx)
@@ -411,9 +412,9 @@ public class MultiFieldQueryParser : QueryParser
     /// <summary>
     /// Parses a query, searching on the fields specified. Use this if you need to specify certain
     /// fields as required, and others as prohibited.
-    /// 
+    ///
     /// <p>Usage:
-    /// 
+    ///
     /// <pre class="prettyprint">
     /// <code>
     /// String[] fields = {"filename", "contents", "description"};
@@ -423,9 +424,9 @@ public class MultiFieldQueryParser : QueryParser
     /// MultiFieldQueryParser.parse("query", fields, flags, analyzer);
     /// </code>
     /// </pre>
-    /// 
+    ///
     /// <p>The code above would construct a query:
-    /// 
+    ///
     /// <pre>
     /// <code>
     /// (filename:query) +(contents:query) -(description:query)
@@ -460,9 +461,9 @@ public class MultiFieldQueryParser : QueryParser
     /// <summary>
     /// Parses a query, searching on the fields specified. Use this if you need to specify certain
     /// fields as required, and others as prohibited.
-    /// 
+    ///
     /// <p>Usage:
-    /// 
+    ///
     /// <pre class="prettyprint">
     /// <code>
     /// String[] query = {"query1", "query2", "query3"};
@@ -473,9 +474,9 @@ public class MultiFieldQueryParser : QueryParser
     /// MultiFieldQueryParser.parse(query, fields, flags, analyzer);
     /// </code>
     /// </pre>
-    /// 
+    ///
     /// <p>The code above would construct a query:
-    /// 
+    ///
     /// <pre>
     /// <code>
     /// (filename:query1) +(contents:query2) -(description:query3)

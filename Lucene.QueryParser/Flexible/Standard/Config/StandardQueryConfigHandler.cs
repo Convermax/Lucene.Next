@@ -28,6 +28,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Standard.Config;
+
 public class StandardQueryConfigHandler : QueryConfigHandler
 {
     /// <summary>

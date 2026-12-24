@@ -2,6 +2,7 @@ using J2N;
 using static Lucene.Geo.GeoUtils;
 
 namespace Lucene.Geo;
+
 internal sealed class EdgeTree
 {
     // X-Y pair (in original order) of the two vertices
@@ -51,7 +52,7 @@ internal sealed class EdgeTree
     /// Returns byte 0x00 if the point crosses this edge subtree an even number of times. Returns byte
     /// 0x01 if the point crosses this edge subtree an odd number of times. Returns byte 0x02 if the
     /// point is on one of the edges.
-    /// 
+    ///
     /// <p>See <a href="https://www.ecse.rpi.edu/~wrf/Research/Short_Notes/pnpoly.html">
     /// https://www.ecse.rpi.edu/~wrf/Research/Short_Notes/pnpoly.html</a> for more information.
     /// </summary>
@@ -327,7 +328,7 @@ internal sealed class EdgeTree
         }
 
         // sort the edges then build a balanced tree from them
-        DummyArrays.Sort(edges,WrapperUtils.Create<EdgeTree>((left, right) =>
+        DummyArrays.Sort(edges, WrapperUtils.Create<EdgeTree>((left, right) =>
         {
             int ret = DoubleUtils.Compare(left.low, right.low);
             if (ret == 0)

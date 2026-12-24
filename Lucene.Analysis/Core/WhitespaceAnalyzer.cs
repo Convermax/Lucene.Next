@@ -1,4 +1,5 @@
 namespace Lucene.Analysis.Core;
+
 public sealed class WhitespaceAnalyzer : Analyzer
 {
     private readonly int maxTokenLength;

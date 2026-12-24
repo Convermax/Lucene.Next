@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Analysis.En;
+
 internal class PorterStemmer
 {
     private char[] b;
@@ -45,7 +46,7 @@ internal class PorterStemmer
     /// </summary>
     public override string ToString()
     {
-        return new string (b, 0, i);
+        return new string(b, 0, i);
     }
 
     /// <summary>

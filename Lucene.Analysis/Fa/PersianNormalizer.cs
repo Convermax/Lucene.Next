@@ -1,6 +1,7 @@
 using static Lucene.Analysis.Util.StemmerUtil;
 
 namespace Lucene.Analysis.Fa;
+
 internal class PersianNormalizer
 {
     internal const char YEH = 'ي';

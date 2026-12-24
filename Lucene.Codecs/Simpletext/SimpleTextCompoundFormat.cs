@@ -7,6 +7,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Simpletext;
+
 public class SimpleTextCompoundFormat : CompoundFormat
 {
     /// <summary>
@@ -207,6 +208,6 @@ public class SimpleTextCompoundFormat : CompoundFormat
         int numDigits = Convert.ToString(long.MaxValue, CultureInfo.InvariantCulture).Length;
         char[] pattern = new char[numDigits];
         DummyArrays.Fill(pattern, '0');
-        OFFSETPATTERN = new string (pattern);
+        OFFSETPATTERN = new string(pattern);
     }
 }

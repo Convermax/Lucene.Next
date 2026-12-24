@@ -1,6 +1,7 @@
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Et;
+
 public class TestEstonianAnalyzer : BaseTokenStreamTestCase
 {
     /// <summary>

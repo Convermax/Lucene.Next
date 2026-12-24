@@ -9,6 +9,7 @@ using Lucene.Util;
 using Lucene.Util.Automaton;
 
 namespace Lucene.Index;
+
 [SuppressCodecs("SimpleText", "Direct")]
 public class TestTermsEnum : LuceneTestCase
 {

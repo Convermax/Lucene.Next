@@ -3,6 +3,7 @@ using Lucene.Util;
 using static Lucene.Internal.Hppc.HashContainers;
 
 namespace Lucene.Internal.Hppc;
+
 public class IntArrayList : IEnumerable<IntCursor>, ICloneable, Accountable
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(IntArrayList));
@@ -64,7 +65,7 @@ public class IntArrayList : IEnumerable<IntCursor>, ICloneable, Accountable
 
     /// <summary>
     /// Vararg-signature method for adding elements at the end of the list.
-    /// 
+    ///
     /// <p><b>This method is handy, but costly if used in tight loops (anonymous array passing)</b>
     /// </summary>
      /*  */
@@ -375,7 +376,7 @@ public class IntArrayList : IEnumerable<IntCursor>, ICloneable, Accountable
         }
         catch (CloneNotSupportedException e)
         {
-            throw new Exception(nameof(CloneNotSupportedException),e);
+            throw new Exception(nameof(CloneNotSupportedException), e);
         }
     }
 
@@ -495,6 +496,7 @@ public class IntArrayList : IEnumerable<IntCursor>, ICloneable, Accountable
     {
         return new ValueIterator(buffer, Size());
     }
+
     public virtual IPeekableEnumerator<IntCursor> GetEnumerator()
     {
         return GetPeekableEnumerator();

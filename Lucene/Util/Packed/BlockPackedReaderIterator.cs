@@ -5,6 +5,7 @@ using static Lucene.Util.Packed.AbstractBlockPackedWriter;
 using static Lucene.Util.Packed.PackedInts;
 
 namespace Lucene.Util.Packed;
+
 public sealed class BlockPackedReaderIterator
 {
     // same as DataInput.readVLong but supports negative values
@@ -117,7 +118,7 @@ public sealed class BlockPackedReaderIterator
             throw new InvalidOperationException("count<blockSize");
         Refill();
         ord += count;
-        off += (int) count;
+        off += (int)count;
     }
 
     private void SkipBytes(long count)

@@ -26,6 +26,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Misc.Store;
+
 public class TestDirectIODirectory : BaseDirectoryTestCase
 {
     [BeforeClass]

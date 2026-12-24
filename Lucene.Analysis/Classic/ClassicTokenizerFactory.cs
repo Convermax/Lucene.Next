@@ -3,6 +3,7 @@ using Lucene.Analysis.Standard;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Classic;
+
 public class ClassicTokenizerFactory : TokenizerFactory
 {
     /// <summary>

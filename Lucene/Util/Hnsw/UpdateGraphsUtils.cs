@@ -3,6 +3,7 @@ using Lucene.Internal.Hppc;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Util.Hnsw;
+
 public class UpdateGraphsUtils
 {
     /// <summary>

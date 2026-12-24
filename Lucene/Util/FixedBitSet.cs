@@ -3,6 +3,7 @@ using J2N;
 using Lucene.Search;
 
 namespace Lucene.Util;
+
 public sealed class FixedBitSet : Lucene.Util.BitSet, Bits
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(FixedBitSet));
@@ -1096,7 +1097,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet, Bits
     /// <summary>
     /// Converts set bits in this bitset to an array of document IDs. Only processes bits from index
     /// {@code from} (inclusive) to {@code to} (exclusive) and returns the number of bits copied.
-    /// 
+    ///
     /// <p>Each set bit's position is converted to a document ID by adding the {@code base} value and
     /// stored in the provided {@code array}. This method stops when there are no more set bits before
     /// {@code to} or when there is no capacity left in the given {@code array}, whichever comes first.

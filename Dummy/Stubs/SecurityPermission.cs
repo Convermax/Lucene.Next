@@ -1,4 +1,5 @@
 namespace J2N;
+
 public class SecurityPermission
 {
     private string v;

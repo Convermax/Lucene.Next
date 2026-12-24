@@ -4,6 +4,7 @@ using Lucene.Util;
 using Lucene.Util.Automaton;
 
 namespace Lucene.Analysis.Hunspell;
+
 internal class TrigramAutomaton
 {
     private static readonly int N = 3;
@@ -23,7 +24,7 @@ internal class TrigramAutomaton
             int limit = Math.Min(s1.Length, start + N);
             for (int end = start + 1; end <= limit; end++)
             {
-                substringCounts.Merge(s1.Substring(start, end - start), 1, (x, y) => x+y);
+                substringCounts.Merge(s1.Substring(start, end - start), 1, (x, y) => x + y);
             }
 
             int state = initialState;

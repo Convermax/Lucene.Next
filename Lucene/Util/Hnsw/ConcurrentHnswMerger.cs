@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Search;
 
 namespace Lucene.Util.Hnsw;
+
 public class ConcurrentHnswMerger : IncrementalHnswGraphMerger
 {
     private readonly TaskExecutor taskExecutor;

@@ -5,6 +5,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Uniformsplit;
+
 public class TestFSTDictionary : LuceneTestCase
 {
     public virtual void TestEmptyTermSupported()
@@ -113,7 +114,7 @@ public class TestFSTDictionary : LuceneTestCase
             blockFPs[i] = i;
         }
 
-        IList<BytesRef> blockKeys = vocab.Stream().Map(v=>new BytesRef(v)).ToList();
+        IList<BytesRef> blockKeys = vocab.Stream().Map(v => new BytesRef(v)).ToList();
         FSTDictionary indexDictionary = CreateFSTDictionary(blockKeys, blockFPs);
         IndexDictionary.BrowserInterface browser = indexDictionary.Browser();
         for (int i = 0; i < vocab.Count; i++)

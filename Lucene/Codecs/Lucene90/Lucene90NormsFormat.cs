@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Codecs.Lucene90;
+
 public class Lucene90NormsFormat : NormsFormat
 {
     /// <summary>

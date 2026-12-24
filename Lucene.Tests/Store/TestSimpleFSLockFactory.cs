@@ -2,6 +2,7 @@ using Lucene.Tests.Store;
 using Lucene.Util;
 
 namespace Lucene.Store;
+
 public class TestSimpleFSLockFactory : BaseLockFactoryTestCase
 {
     protected override Lucene.Store.Directory GetDirectory(System.IO.FileSystemInfo path)

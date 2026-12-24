@@ -7,12 +7,14 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Misc.Search;
+
 using LongDocValuesStats = Lucene.Misc.Search.IDocValuesStats.LongDocValuesStats;
 using DoubleDocValuesStats = Lucene.Misc.Search.IDocValuesStats.DoubleDocValuesStats;
 using SortedLongDocValuesStats = Lucene.Misc.Search.IDocValuesStats.SortedLongDocValuesStats;
 using SortedDoubleDocValuesStats = Lucene.Misc.Search.IDocValuesStats.SortedDoubleDocValuesStats;
 using SortedDocValuesStats = Lucene.Misc.Search.IDocValuesStats.SortedDocValuesStats;
 using SortedSetDocValuesStats = Lucene.Misc.Search.IDocValuesStats.SortedSetDocValuesStats;
+
 public class TestDocValuesStatsCollector : LuceneTestCase
 {
     public virtual void TestNoDocsWithField()
@@ -452,8 +454,8 @@ public class TestDocValuesStatsCollector : LuceneTestCase
                 AssertEquals(ComputeExpMissing(numDocsWithoutField, numDocs, reader), stats.Missing());
                 if (stats.Count() > 0)
                 {
-                    AssertEquals(NonNull(docValues).FlatMap(v=>v.Stream()).Min(WrapperUtils.Create<BytesRef>((l, r) => l.CompareTo(r))).Get(), stats.Min());
-                    AssertEquals(NonNull(docValues).FlatMap(v=>v.Stream()).Max(WrapperUtils.Create<BytesRef>((l, r) => l.CompareTo(r))).Get(), stats.Max());
+                    AssertEquals(NonNull(docValues).FlatMap(v => v.Stream()).Min(WrapperUtils.Create<BytesRef>((l, r) => l.CompareTo(r))).Get(), stats.Min());
+                    AssertEquals(NonNull(docValues).FlatMap(v => v.Stream()).Max(WrapperUtils.Create<BytesRef>((l, r) => l.CompareTo(r))).Get(), stats.Max());
                 }
             }
         }
@@ -491,7 +493,7 @@ public class TestDocValuesStatsCollector : LuceneTestCase
 
     private static LongStream FilterAndFlatValues(long[][] values, Predicate<long[]> p)
     {
-        return NonNull(values).FlatMapToLong(v=>v.Stream());
+        return NonNull(values).FlatMapToLong(v => v.Stream());
     }
 
     private static DoubleStream FilterAndFlatValues(double[][] values, Predicate<double[]> p)

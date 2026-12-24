@@ -4,6 +4,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Analysis;
+
 public sealed class AnalysisSPILoader<S>
 {
     private volatile IDictionary<string, Type> services = Collections.EmptyMap<string, Type>();
@@ -36,10 +37,10 @@ public sealed class AnalysisSPILoader<S>
     /// Reloads the internal SPI list from the given {@link ClassLoader}. Changes to the service list
     /// are visible after the method ends, all iterators (e.g., from {@link #availableServices()},...)
     /// stay consistent.
-    /// 
+    ///
     /// <p><b>NOTE:</b> Only new service providers are added, existing ones are never removed or
     /// replaced.
-    /// 
+    ///
     /// <p><em>This method is expensive and should only be called for discovery of new service
     /// providers on the given classpath/classloader!</em>
     /// </summary>

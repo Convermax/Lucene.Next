@@ -25,6 +25,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Standard.Processors;
+
 public class MatchAllDocsQueryNodeProcessor : QueryNodeProcessorImpl
 {
     public MatchAllDocsQueryNodeProcessor()

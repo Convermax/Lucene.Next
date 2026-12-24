@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public abstract class NumericDocValues : DocValuesIterator
 {
     /// <summary>
@@ -19,9 +20,9 @@ public abstract class NumericDocValues : DocValuesIterator
     /// <summary>
     /// Bulk retrieval of numeric doc values. This API helps reduce the performance impact of virtual
     /// function calls.
-    /// 
+    ///
     /// <p>This API behaves as if implemented as below, which is the default implementation:
-    /// 
+    ///
     /// <pre><code class="language-java">
     /// public void longValues(int size, int[] docs, long[] values, long defaultValue) throws IOException {
     ///   for (int i = 0; i &lt; size; ++i) {
@@ -36,16 +37,16 @@ public abstract class NumericDocValues : DocValuesIterator
     ///   }
     /// }
     /// </code></pre>
-    /// 
+    ///
     /// <p><b>NOTE</b>: The {@code docs} array is required to be sorted in ascending order with no
     /// duplicates.
-    /// 
+    ///
     /// <p><b>NOTE</b>: This API doesn't allow callers to know which doc IDs have a value or not. If
     /// you need to exclude documents that don't have a value for this field, then you could apply a
     /// {@link FieldExistsQuery} as a {@link Occur#FILTER} clause. Another option is to fall back to
     /// using {@link #advanceExact} and {@link #longValue()} on ranges of doc IDs that may not be
     /// dense, e.g.
-    /// 
+    ///
     /// <pre><code class="language-java">
     /// if (size > 0 &amp; &amp; values.advannceExact(docs[0]) &amp; &amp; values.docIDRunEnd() &gt; docs[size - 1]) {
     ///   // use values#longValues to retrieve values
@@ -96,7 +97,7 @@ public abstract class NumericDocValues : DocValuesIterator
     /// Fills a {@link Lucene.util.FixedBitSet} with the doc IDs in {@code [fromDoc, toDoc)}
     /// whose values are in {@code [minValue, maxValue]}. This is a bulk operation that avoids per-doc
     /// virtual dispatch overhead.
-    /// 
+    ///
     /// <p>The default implementation falls back to per-doc evaluation via {@link #advanceExact} and
     /// {@link #longValue}. Subclasses with random-access storage (e.g., dense fixed-bitsPerValue
     /// fields) can override this for significantly better performance.

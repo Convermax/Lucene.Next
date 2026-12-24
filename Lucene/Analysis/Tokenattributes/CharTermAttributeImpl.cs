@@ -5,6 +5,7 @@ using J2N.Text;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Tokenattributes;
+
 public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToBytesRefAttribute
 {
     private static readonly int MIN_BUFFER_SIZE = 10;
@@ -96,7 +97,7 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
     public virtual string SubSequence(int start, int end)
     {
         Objects.CheckFromToIndex(start, end, termLength);
-        return new string (termBuffer, start, end - start);
+        return new string(termBuffer, start, end - start);
     }
 
     public virtual CharTermAttribute Append(ICharSequence csq)
@@ -127,7 +128,8 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
             {
                 ((StringBuilder)(csq)).GetChars(start, end, termBuffer, termLength);
             }
-            else*/ if (csq is CharTermAttribute)
+            else*/
+            if (csq is CharTermAttribute)
             {
                 Array.Copy(((CharTermAttribute)(csq)).Buffer, start, termBuffer, termLength, len);
             }
@@ -257,7 +259,7 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
     /// </summary>
     public override string ToString()
     {
-        return new string (termBuffer, 0, termLength);
+        return new string(termBuffer, 0, termLength);
     }
 
     public override void ReflectWith(AttributeReflector reflector)

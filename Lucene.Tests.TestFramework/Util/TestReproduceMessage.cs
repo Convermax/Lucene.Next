@@ -21,6 +21,7 @@ using Xunit.Abstractions;
 using static System.MatcherAssert.Matchers;
 
 namespace Lucene.Tests.Util;
+
 public class TestReproduceMessage : WithNestedTests
 {
     public static SorePoint where;

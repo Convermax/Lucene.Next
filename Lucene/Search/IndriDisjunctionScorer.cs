@@ -1,4 +1,5 @@
 namespace Lucene.Search;
+
 public abstract class IndriDisjunctionScorer : IndriScorer
 {
     private readonly IList<Scorer> subScorersList;

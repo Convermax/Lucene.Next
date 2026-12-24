@@ -5,6 +5,7 @@ using Lucene.Tests.Util;
 using Lucene.Util.Automaton;
 
 namespace Lucene.Tests.Analysis;
+
 public sealed class MockAnalyzer : Analyzer
 {
     private readonly CharacterRunAutomaton runAutomaton;
@@ -52,7 +53,7 @@ public sealed class MockAnalyzer : Analyzer
 
     /// <summary>
     /// Create a Whitespace-lowercasing analyzer with no stopwords removal and custom term frequencies.
-    /// 
+    ///
     /// <p>Calls {@link #MockAnalyzer(Random, CharacterRunAutomaton, boolean, CharacterRunAutomaton,
     /// Function) MockAnalyzer(random, MockTokenizer.WHITESPACE, true, MockTokenFilter.EMPTY_STOPSET,
     /// customTermFreq}).
@@ -63,7 +64,7 @@ public sealed class MockAnalyzer : Analyzer
 
     /// <summary>
     /// Create a Whitespace-lowercasing analyzer with no stopwords removal.
-    /// 
+    ///
     /// <p>Calls {@link #MockAnalyzer(Random, CharacterRunAutomaton, boolean, CharacterRunAutomaton,
     /// Function) MockAnalyzer(random, MockTokenizer.WHITESPACE, true, MockTokenFilter.EMPTY_STOPSET,
     /// null}).

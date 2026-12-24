@@ -2,12 +2,13 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Store;
+
 public abstract class DataOutput
 {
     private byte[] groupVIntBytes;
     /// <summary>
     /// Writes a single byte.
-    /// 
+    ///
     /// <p>The most primitive data type is an eight-bit byte. Files are accessed as sequences of bytes.
     /// All other data types are defined as sequences of bytes, so file formats are byte-order
     /// independent.
@@ -64,15 +65,15 @@ public abstract class DataOutput
     /// <summary>
     /// Writes an int in a variable-length format. Writes between one and five bytes. Smaller values
     /// take fewer bytes. Negative numbers are supported, but should be avoided.
-    /// 
+    ///
     /// <p>VByte is a variable-length format for positive integers is defined where the high-order bit
     /// of each byte indicates whether more bytes remain to be read. The low-order seven bits are
     /// appended as increasingly more significant bits in the resulting integer value. Thus values from
     /// zero to 127 may be stored in a single byte, values from 128 to 16,383 may be stored in two
     /// bytes, and so on.
-    /// 
+    ///
     /// <p>VByte Encoding Example
-    /// 
+    ///
     /// <table class="padding2" style="border-spacing: 0px; border-collapse: separate; border: 0">
     /// <caption>variable length encoding examples</caption>
     /// <tr style="vertical-align: top">
@@ -160,7 +161,7 @@ public abstract class DataOutput
     ///   <td></td>
     /// </tr>
     /// </table>
-    /// 
+    ///
     /// <p>This provides compression while still being efficient to decode.
     /// </summary>
     /// <param name = "i">Smaller values take fewer bytes. Negative numbers are supported, but should be
@@ -205,7 +206,7 @@ public abstract class DataOutput
     /// <summary>
     /// Writes an long in a variable-length format. Writes between one and nine bytes. Smaller values
     /// take fewer bytes. Negative numbers are not supported.
-    /// 
+    ///
     /// <p>The format is described further in {@link DataOutput#writeVInt(int)}.
     /// </summary>
     /// <remarks>@seeDataInput#readVLong()</remarks>
@@ -244,7 +245,7 @@ public abstract class DataOutput
 
     /// <summary>
     /// Writes a string.
-    /// 
+    ///
     /// <p>Writes strings as UTF-8 encoded bytes. First the length, in bytes, is written as a {@link
     /// #writeVInt VInt}, followed by the bytes.
     /// </summary>
@@ -283,7 +284,7 @@ public abstract class DataOutput
 
     /// <summary>
     /// Writes a String map.
-    /// 
+    ///
     /// <p>First the size is written as an {@link #writeVInt(int) vInt}, followed by each key-value
     /// pair written as two consecutive {@link #writeString(String) String}s.
     /// </summary>
@@ -301,7 +302,7 @@ public abstract class DataOutput
 
     /// <summary>
     /// Writes a String set.
-    /// 
+    ///
     /// <p>First the size is written as an {@link #writeVInt(int) vInt}, followed by each value written
     /// as a {@link #writeString(String) String}.
     /// </summary>

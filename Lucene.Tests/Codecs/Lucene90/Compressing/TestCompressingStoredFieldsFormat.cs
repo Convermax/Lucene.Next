@@ -7,6 +7,7 @@ using Lucene.Tests.Codecs.Compressing;
 using Lucene.Tests.Index;
 
 namespace Lucene.Codecs.Lucene90.Compressing;
+
 public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
 {
     internal static readonly long SECOND = 1000L;

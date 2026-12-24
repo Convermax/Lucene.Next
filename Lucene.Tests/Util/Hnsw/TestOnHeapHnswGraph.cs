@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util.Hnsw;
+
 public class TestOnHeapHnswGraph : LuceneTestCase
 {
     /* assert exception will be thrown when we add out of bound node to a fixed size graph */

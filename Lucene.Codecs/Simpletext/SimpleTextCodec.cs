@@ -1,4 +1,5 @@
 namespace Lucene.Codecs.Simpletext;
+
 public sealed class SimpleTextCodec : Codec
 {
     private readonly PostingsFormat postings = new SimpleTextPostingsFormat();

@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Search.Knn;
+
 public interface KnnCollectorManager
 {
     /// <summary>
@@ -35,7 +36,7 @@ public interface KnnCollectorManager
         return new AnonymousKnnCollectorManager(deleg);
     }
 
-    class AnonymousKnnCollectorManager: KnnCollectorManager
+    class AnonymousKnnCollectorManager : KnnCollectorManager
     {
         private Func<int, KnnSearchStrategy, LeafReaderContext, KnnCollector> deleg;
 

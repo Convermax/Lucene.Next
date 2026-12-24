@@ -24,6 +24,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Internal.Vectorization;
+
 internal abstract class Lucene99MemorySegmentByteVectorScorer : RandomVectorScorer.AbstractRandomVectorScorer
 {
     internal readonly int vectorByteSize;

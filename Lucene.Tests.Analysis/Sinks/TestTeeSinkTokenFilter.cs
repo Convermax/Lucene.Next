@@ -9,6 +9,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 
 namespace Lucene.Analysis.Sinks;
+
 public class TestTeeSinkTokenFilter : BaseTokenStreamTestCase
 {
     protected StringBuilder buffer1;

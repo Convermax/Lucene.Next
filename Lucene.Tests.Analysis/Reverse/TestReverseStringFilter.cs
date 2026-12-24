@@ -2,6 +2,7 @@ using Lucene.Analysis.Core;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Reverse;
+
 public class TestReverseStringFilter : BaseTokenStreamTestCase
 {
     public virtual void TestFilter()
@@ -41,7 +42,7 @@ public class TestReverseStringFilter : BaseTokenStreamTestCase
             'F'
         };
         ReverseStringFilter.Reverse(buffer, 2, 3);
-        AssertEquals("ABEDCF", new string (buffer));
+        AssertEquals("ABEDCF", new string(buffer));
     }
 
     public virtual void TestReverseSupplementary()
@@ -63,23 +64,23 @@ public class TestReverseStringFilter : BaseTokenStreamTestCase
         // supplementary at end
         char[] buffer = "abc瀛愯䇹鍟艱𩬅".ToCharArray();
         ReverseStringFilter.Reverse(buffer, 3, 7);
-        AssertEquals("abc𩬅艱鍟䇹愯瀛", new string (buffer));
+        AssertEquals("abc𩬅艱鍟䇹愯瀛", new string(buffer));
         // supplementary at end - 1
         buffer = "abc瀛愯䇹鍟艱𩬅d".ToCharArray();
         ReverseStringFilter.Reverse(buffer, 3, 8);
-        AssertEquals("abcd𩬅艱鍟䇹愯瀛", new string (buffer));
+        AssertEquals("abcd𩬅艱鍟䇹愯瀛", new string(buffer));
         // supplementary at start
         buffer = "abc𩬅瀛愯䇹鍟艱".ToCharArray();
         ReverseStringFilter.Reverse(buffer, 3, 7);
-        AssertEquals("abc艱鍟䇹愯瀛𩬅", new string (buffer));
+        AssertEquals("abc艱鍟䇹愯瀛𩬅", new string(buffer));
         // supplementary at start + 1
         buffer = "abcd𩬅瀛愯䇹鍟艱".ToCharArray();
         ReverseStringFilter.Reverse(buffer, 3, 8);
-        AssertEquals("abc艱鍟䇹愯瀛𩬅d", new string (buffer));
+        AssertEquals("abc艱鍟䇹愯瀛𩬅d", new string(buffer));
         // supplementary medial
         buffer = "abc瀛愯𩬅def".ToCharArray();
         ReverseStringFilter.Reverse(buffer, 3, 7);
-        AssertEquals("abcfed𩬅愯瀛", new string (buffer));
+        AssertEquals("abcfed𩬅愯瀛", new string(buffer));
     }
 
     /// <summary>

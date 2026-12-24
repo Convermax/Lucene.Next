@@ -4,6 +4,7 @@ using Lucene.Index;
 using Lucene.Search;
 
 namespace Lucene.Util.Hnsw;
+
 public class TestHnswByteVectorGraph : HnswGraphTestCase<byte[]>
 {
     public TestHnswByteVectorGraph()

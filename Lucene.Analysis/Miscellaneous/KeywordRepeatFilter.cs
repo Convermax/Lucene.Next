@@ -1,6 +1,7 @@
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public sealed class KeywordRepeatFilter : TokenFilter
 {
     private readonly KeywordAttribute keywordAttribute;

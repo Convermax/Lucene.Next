@@ -23,6 +23,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Core.Nodes;
+
 public abstract class QueryNodeImpl : QueryNode, ICloneable
 {
     /* index default field */
@@ -214,7 +215,7 @@ public abstract class QueryNodeImpl : QueryNode, ICloneable
 
     /// <summary>
     /// Every implementation of this class should return pseudo xml like this:
-    /// 
+    ///
     /// <p>For FieldQueryNode: &lt;field start='1' end='2' field='subject' text='foo'/&gt;
     /// </summary>
     /// <remarks>@seeorg.apache.lucene.queryparser.flexible.core.nodes.QueryNode#toString()</remarks>

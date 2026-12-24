@@ -8,6 +8,7 @@ using Lucene.Util;
 using static Lucene.Geo.GeoEncodingUtils;
 
 namespace Lucene.Document;
+
 public class LatLonPoint : Lucene.Document.Field
 {
     /// <summary>
@@ -16,7 +17,7 @@ public class LatLonPoint : Lucene.Document.Field
     public static readonly int BYTES = sizeof(int);
     /// <summary>
     /// Type for an indexed LatLonPoint
-    /// 
+    ///
     /// <p>Each point stores two dimensions with 4 bytes per dimension.
     /// </summary>
     public static readonly FieldType TYPE = new FieldType();
@@ -122,7 +123,7 @@ public class LatLonPoint : Lucene.Document.Field
     // static methods for generating queries
     /// <summary>
     /// Create a query for matching a bounding box.
-    /// 
+    ///
     /// <p>The box may cross over the dateline.
     /// </summary>
     /// <param name = "field">field name. must not be null.</param>
@@ -319,13 +320,13 @@ public class LatLonPoint : Lucene.Document.Field
     /// <summary>
     /// Finds the {@code n} nearest indexed points to the provided point, according to Haversine
     /// distance.
-    /// 
+    ///
     /// <p>This is functionally equivalent to running {@link MatchAllDocsQuery} with a {@link
     /// LatLonDocValuesField#newDistanceSort}, but is far more efficient since it takes advantage of
     /// properties the indexed BKD tree. Multi-valued fields are currently not de-duplicated, so if a
     /// document had multiple instances of the specified field that make it into the top n, that
     /// document will appear more than once.
-    /// 
+    ///
     /// <p>Documents are ordered by ascending distance from the location. The value returned in {@link
     /// FieldDoc} for the hits contains a Double instance with the distance in meters.
     /// </summary>

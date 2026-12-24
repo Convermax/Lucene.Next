@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Store;
+
 public interface IOContext
 {
     /// <summary>
@@ -32,14 +33,14 @@ public interface IOContext
     /// <summary>
     /// A default context for normal reads/writes. Use {@link #withHints} to specify additional
     /// information on how the file is to be used.
-    /// 
+    ///
     /// <p>It will use {@link ReadAdvice#RANDOM} by default, unless set by system property {@code
     /// lucene.store.defaultReadAdvice}.
     /// </summary>
     public static readonly Lucene.Store.IOContext DEFAULT = new DefaultIOContext();
     /// <summary>
     /// A default context for reads with {@link ReadAdvice#SEQUENTIAL}.
-    /// 
+    ///
     /// <p>This context should only be used when the read operations will be performed in the same
     /// thread as the thread that opens the underlying storage.
     /// </summary>
@@ -111,7 +112,6 @@ public interface IOContext
         {
             return Merge(mergeInfo, Set.Of(hints));
         }
-
     }
 
     /// <summary>
@@ -164,7 +164,6 @@ public interface IOContext
         {
             return Flush(flushInfo, Set.Of(hints));
         }
-
     }
 
     /// <summary>
@@ -202,10 +201,10 @@ public interface IOContext
 
     /// <summary>
     /// Returns an IOContext with the given hints.
-    /// 
+    ///
     /// <p>The returned context has the same {@link #context()}, {@link #mergeInfo()}, and {@link
     /// #flushInfo()} as this context.
-    /// 
+    ///
     /// <p>This instance is immutable and unaffected by this method call.
     /// </summary>
     Lucene.Store.IOContext WithHints(params object[] hints);

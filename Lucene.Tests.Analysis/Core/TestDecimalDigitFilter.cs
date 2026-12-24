@@ -7,6 +7,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Core;
+
 public class TestDecimalDigitFilter : BaseTokenStreamTestCase
 {
     private Analyzer tokenized;

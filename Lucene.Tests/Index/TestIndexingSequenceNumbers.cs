@@ -6,6 +6,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public class TestIndexingSequenceNumbers : LuceneTestCase
 {
     public virtual void TestBasic()
@@ -163,7 +164,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
         // threadCount=" + threads.length);
         CountDownLatch startingGun = new CountDownLatch(1);
         IList<IList<Operation>> threadOps = new List<IList<Operation>>();
-        object commitLock = new object ();
+        object commitLock = new object();
         IList<Operation> commits = new List<Operation>();
         // multiple threads update the same set of documents, and we randomly commit, recording the
         // commit seqNo and then opening each commit in
@@ -394,7 +395,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
         // threadCount=" + threads.length);
         CountDownLatch startingGun = new CountDownLatch(1);
         IList<IList<Operation>> threadOps = new List<IList<Operation>>();
-        object commitLock = new object ();
+        object commitLock = new object();
         IList<Operation> commits = new List<Operation>();
         IList<Operation> ops1 = new List<Operation>();
         threadOps.Add(ops1);
@@ -599,7 +600,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
         // threadCount=" + threads.length);
         CountDownLatch startingGun = new CountDownLatch(1);
         IList<IList<Operation>> threadOps = new List<IList<Operation>>();
-        object commitLock = new object ();
+        object commitLock = new object();
         IList<Operation> commits = new List<Operation>();
         // multiple threads update the same set of documents, and we randomly commit
         for (int i = 0; i < threads.Length; i++)

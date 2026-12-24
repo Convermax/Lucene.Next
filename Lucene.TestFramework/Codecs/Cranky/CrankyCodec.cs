@@ -1,6 +1,7 @@
 using Lucene.Codecs;
 
 namespace Lucene.Tests.Codecs.Cranky;
+
 public class CrankyCodec : FilterCodec
 {
     internal readonly Random random;

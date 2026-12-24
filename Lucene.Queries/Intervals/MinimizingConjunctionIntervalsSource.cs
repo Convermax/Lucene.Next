@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Search;
 
 namespace Lucene.Queries.Intervals;
+
 internal abstract class MinimizingConjunctionIntervalsSource : IntervalsSource
 {
     protected readonly IList<IntervalsSource> subSources;

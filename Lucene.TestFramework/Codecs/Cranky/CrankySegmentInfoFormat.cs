@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Codecs;
 
 namespace Lucene.Tests.Codecs.Cranky;
+
 internal class CrankySegmentInfoFormat : SegmentInfoFormat
 {
     internal readonly SegmentInfoFormat @delegate;

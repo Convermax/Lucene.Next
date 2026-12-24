@@ -4,6 +4,7 @@ using Lucene.Search;
 using static Lucene.Queryparser.Ext.Extensions;
 
 namespace Lucene.Queryparser.Ext;
+
 public class ExtendableQueryParser : QueryParser
 {
     private readonly string defaultField;

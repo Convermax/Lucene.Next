@@ -5,6 +5,7 @@ using Lucene.Tests.Util;
 using Lucene.Util.Automaton;
 
 namespace Lucene.Search;
+
 public class TestAutomatonQueryUnicode : LuceneTestCase
 {
     private IndexReader reader;
@@ -81,7 +82,7 @@ public class TestAutomatonQueryUnicode : LuceneTestCase
 
     /// <summary>
     /// Test that AutomatonQuery interacts with lucene's sort order correctly.
-    /// 
+    ///
     /// <p>This expression matches something either starting with the arabic presentation forms block,
     /// or a supplementary character.
     /// </summary>

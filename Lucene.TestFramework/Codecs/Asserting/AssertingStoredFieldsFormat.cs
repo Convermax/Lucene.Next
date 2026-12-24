@@ -5,6 +5,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Tests.Codecs.Asserting;
+
 public class AssertingStoredFieldsFormat : StoredFieldsFormat
 {
     private readonly StoredFieldsFormat @delegate;

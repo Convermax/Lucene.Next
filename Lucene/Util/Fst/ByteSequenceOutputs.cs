@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Util.Fst;
+
 public sealed class ByteSequenceOutputs : Outputs<BytesRef>
 {
     private static readonly BytesRef NO_OUTPUT = new BytesRef();

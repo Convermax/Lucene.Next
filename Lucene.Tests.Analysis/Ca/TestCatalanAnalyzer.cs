@@ -1,6 +1,7 @@
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Ca;
+
 public class TestCatalanAnalyzer : BaseTokenStreamTestCase
 {
     /// <summary>

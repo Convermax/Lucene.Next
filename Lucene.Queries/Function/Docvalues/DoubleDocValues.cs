@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Util.Mutable;
 
 namespace Lucene.Queries.Function.Docvalues;
+
 public abstract class DoubleDocValues : FunctionValues
 {
     protected readonly ValueSource vs;

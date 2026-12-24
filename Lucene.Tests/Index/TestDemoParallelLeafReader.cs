@@ -12,6 +12,7 @@ using Lucene.Util;
 using static Lucene.Tests.Store.MockDirectoryWrapper;
 
 namespace Lucene.Index;
+
 public class TestDemoParallelLeafReader : LuceneTestCase
 {
     internal static readonly bool DEBUG = false;
@@ -125,6 +126,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             public AnonymousParallelLeafReader(bool closeSubReaders, params LeafReader[] readers) : base(closeSubReaders, readers)
             {
             }
+
             public override Bits GetLiveDocs()
             {
                 return GetParallelReaders()[1].GetLiveDocs();
@@ -165,8 +167,8 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                         throw new Exception(nameof(IOException), ioe);
                     }
                 }
-                private readonly ReindexingReader pclass;
 
+                private readonly ReindexingReader pclass;
             }
 
             protected override Lucene.Index.DirectoryReader DoWrapDirectoryReader(Lucene.Index.DirectoryReader @in)
@@ -610,10 +612,12 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 {
                     this.pclass = pclass;
                 }
+
                 public override void Add(Lucene.Index.MergePolicy.OneMerge merge)
                 {
                     base.Add(new ReindexingOneMerge(pclass, merge.segments));
                 }
+
                 private readonly ReindexingReader pclass;
             }
 

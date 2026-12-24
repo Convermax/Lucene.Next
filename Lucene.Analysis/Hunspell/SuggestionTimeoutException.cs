@@ -1,4 +1,5 @@
 namespace Lucene.Analysis.Hunspell;
+
 public class SuggestionTimeoutException : Exception
 {
     private readonly IList<string> partialResult;

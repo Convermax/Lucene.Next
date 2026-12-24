@@ -7,6 +7,7 @@ using Lucene.Tests.Util;
 using static Lucene.Tests.Index.BaseKnnVectorsFormatTestCase;
 
 namespace Lucene.Codecs.Bitvectors;
+
 public class TestHnswBitVectorsFormat : BaseIndexFileFormatTestCase
 {
     protected override Codec GetCodec()

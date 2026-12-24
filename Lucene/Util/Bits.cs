@@ -1,6 +1,7 @@
 using Lucene.Search;
 
 namespace Lucene.Util;
+
 public interface Bits
 {
     /// <summary>
@@ -17,7 +18,7 @@ public interface Bits
     /// <summary>
     /// Apply this {@code Bits} instance to the given {@link FixedBitSet}, which starts at the given
     /// {@code offset}.
-    /// 
+    ///
     /// <p>{@code offset} must be non-negative. For each index {@code i} into {@code bitSet}, if {@code
     /// bitSet.get(i)} is set then {@code offset + i} must be less than {@link #length()}: bits of
     /// {@code bitSet} whose corresponding index into this instance is out of range are not covered.
@@ -28,7 +29,7 @@ public interface Bits
     ///
     /// <p>Apart from that, this should behave the same way as the default implementation, which does
     /// the following:
-    /// 
+    ///
     /// <pre><code class="language-java">
     /// for (int i = bitSet.nextSetBit(0);
     ///     i != DocIdSetIterator.NO_MORE_DOCS;

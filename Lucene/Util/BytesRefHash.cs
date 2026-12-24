@@ -3,6 +3,7 @@ using J2N;
 using static Lucene.Util.ByteBlockPool;
 
 namespace Lucene.Util;
+
 public sealed class BytesRefHash : Accountable
 {
     private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(BytesRefHash)) + RamUsageEstimator.primitiveSizes[typeof(long)];
@@ -19,7 +20,7 @@ public sealed class BytesRefHash : Accountable
     private int count;
     /// <summary>
     /// The <code>ids</code> array serves a dual purpose:
-    /// 
+    ///
     /// <ol>
     ///   <li>When the value is <code>-1</code>, it indicates an empty slot in the hash table.
     ///   <li>When the value is not <code>-1</code>, it stores:
@@ -30,36 +31,36 @@ public sealed class BytesRefHash : Accountable
     ///             ).
     ///       </ul>
     /// </ol>
-    /// 
+    ///
     /// <p>This "trick" allows us to store both the index and part of the hashcode in a single int,
     /// which speeds up hash collisions by quickly rejecting non-matching entries without having to
     /// compare the actual byte values. During lookups, we can immediately check if the high bits match
     /// before doing the more expensive byte comparison.
-    /// 
+    ///
     /// <p><b>Example:</b>
-    /// 
+    ///
     /// <ul>
     ///   <li>hashSize = 16, therefore <code>hashMask = 15</code> (<code>0x0000000F</code>)
     ///   <li><code>highMask = ~hashMask = 0xFFFFFFF0</code>
     /// </ul>
-    /// 
+    ///
     /// <p>When storing the value 7 with hashcode <code>0x12345678</code>:
-    /// 
+    ///
     /// <ul>
     ///   <li>The low bits (index) are 7 (<code>0x00000007</code>)
     ///   <li>The high bits of hashcode are <code>0x12345670</code>
     ///   <li>The stored value becomes: <code>0x12345677</code>
     /// </ul>
-    /// 
+    ///
     /// <p><b>During lookup:</b>
-    /// 
+    ///
     /// <ol>
     ///   <li>We compute the hashcode and find the slot.
     ///   <li>We extract the stored value's high bits (<code>& highMask</code>).
     ///   <li>If they match the lookup hashcode's high bits, we proceed to comparing actual bytes.
     ///   <li>Otherwise, we immediately know it's not a match and continue probing.
     /// </ol>
-    /// 
+    ///
     /// <p>This significantly improves performance for hash lookups, especially with many collisions.
     /// </summary>
     private int[] ids;
@@ -120,7 +121,7 @@ public sealed class BytesRefHash : Accountable
 
     /// <summary>
     /// Populates and returns a {@link BytesRef} with the bytes for the given bytesID.
-    /// 
+    ///
     /// <p>Note: the given bytesID must be a non-negative integer less than the current size ({@link
     /// #size()})
     /// </summary>
@@ -140,7 +141,7 @@ public sealed class BytesRefHash : Accountable
     /// <summary>
     /// Returns the ids array in arbitrary order. Valid ids start at offset of 0 and end at a limit of
     /// {@link #size()} - 1
-    /// 
+    ///
     /// <p>Note: This is a destructive operation. {@link #clear()} must be called in order to reuse
     /// this {@link BytesRefHash} instance.
     /// </summary>
@@ -161,7 +162,7 @@ public sealed class BytesRefHash : Accountable
 
     /// <summary>
     /// Returns the values array sorted by the referenced byte values.
-    /// 
+    ///
     /// <p>Note: This is a destructive operation. {@link #clear()} must be called in order to reuse
     /// this {@link BytesRefHash} instance.
     /// </summary>
@@ -187,6 +188,7 @@ public sealed class BytesRefHash : Accountable
             this.compact = compact;
             this.tmpOffset = tmpOffset;
         }
+
         protected override void BuildHistogram(int prefixCommonBucket, int prefixCommonLen, int from, int to, int k, int[] histogram)
         {
             this.k = k;
@@ -308,7 +310,6 @@ public sealed class BytesRefHash : Accountable
             // shrink already cleared the hash entries; otherwise clear them here
             DummyArrays.Fill(ids, -1);
         }
-
     }
 
     public void Clear()

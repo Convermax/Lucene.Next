@@ -2,6 +2,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Te;
+
 public class TestTeluguAnalyzer : BaseTokenStreamTestCase
 {
     /// <summary>

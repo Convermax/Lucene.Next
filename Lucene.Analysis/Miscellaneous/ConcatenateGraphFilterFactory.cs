@@ -2,6 +2,7 @@ using System.Text;
 using J2N;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public class ConcatenateGraphFilterFactory : TokenFilterFactory
 {
     /// <summary>

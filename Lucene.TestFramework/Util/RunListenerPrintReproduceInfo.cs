@@ -2,6 +2,7 @@ using System.Text;
 using J2N;
 
 namespace Lucene.Tests.Util;
+
 public sealed class RunListenerPrintReproduceInfo : RunListener
 {
     /// <summary>

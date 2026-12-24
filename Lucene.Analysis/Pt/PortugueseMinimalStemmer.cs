@@ -1,4 +1,5 @@
 namespace Lucene.Analysis.Pt;
+
 internal class PortugueseMinimalStemmer : RSLPStemmerBase
 {
     private static readonly Step pluralStep = Parse(typeof(PortugueseMinimalStemmer), "portuguese.rslp")["Plural"];

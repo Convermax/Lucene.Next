@@ -4,6 +4,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Misc;
+
 [SuppressForbidden(reason: "System.out required: command line tool")]
 public class GetTermInfo
 {

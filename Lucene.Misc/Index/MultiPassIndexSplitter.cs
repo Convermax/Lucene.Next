@@ -6,6 +6,7 @@ using Lucene.Util;
 using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Misc.Index;
+
 [SuppressForbidden(reason: "System.out required: command line tool")]
 public class MultiPassIndexSplitter
 {
@@ -229,7 +230,7 @@ public class MultiPassIndexSplitter
         {
             return GetSequentialSubReaders();
         } // no need to override numDocs/hasDeletions,
-    // as we pass the subreaders directly to IW.addIndexes().
+          // as we pass the subreaders directly to IW.addIndexes().
     }
 
     private sealed class FakeDeleteLeafIndexReader : FilterCodecReader

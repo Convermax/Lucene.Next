@@ -3,6 +3,7 @@ using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Analysis;
+
 public class TestCharArrayMap : LuceneTestCase
 {
     public virtual void DoRandom(int iter, bool ignoreCase)
@@ -19,7 +20,7 @@ public class TestCharArrayMap : LuceneTestCase
                 key[j] = (char)(Random().NextInt(127));
             }
 
-            string keyStr = new string (key);
+            string keyStr = new string(key);
             string hmapKey = ignoreCase ? keyStr.ToLowerCase(Locale.ROOT) : keyStr;
             int val = Random().NextInt();
             object o1 = map.Put(key, val);
@@ -103,7 +104,7 @@ public class TestCharArrayMap : LuceneTestCase
         {
             char[] keyc = iter2.NextKey();
             int val = iter2.CurrentValue();
-            AssertEquals(hm[new string (keyc)], val);
+            AssertEquals(hm[new string(keyc)], val);
             iter2.SetValue(val * 100);
             AssertEquals(val * 100, (int)(cm.GetValueOrDefaultNullable(keyc, null)));
             n++;

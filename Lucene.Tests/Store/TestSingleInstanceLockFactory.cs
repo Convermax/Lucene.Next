@@ -3,6 +3,7 @@ using Lucene.Tests.Store;
 using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Store;
+
 public class TestSingleInstanceLockFactory : BaseLockFactoryTestCase
 {
     protected override Lucene.Store.Directory GetDirectory(System.IO.FileSystemInfo path)

@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Search;
 
 namespace Lucene.Queryparser.Surround.Query;
+
 internal abstract class RewriteQuery<SQ> : Lucene.Search.Query
 {
     protected readonly SQ srndQuery;

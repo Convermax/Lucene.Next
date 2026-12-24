@@ -1,4 +1,5 @@
 namespace Lucene.Analysis.Hunspell;
+
 public class TestCaseInsensitive : StemmerTestBase
 {
     public TestCaseInsensitive()

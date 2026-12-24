@@ -5,9 +5,10 @@ using Lucene.Util.Fst;
 using static Lucene.Analysis.Morph.Viterbi;
 
 namespace Lucene.Analysis.Morph;
+
 public abstract class Viterbi<T, U>
-    where T: Token
-    where U: Viterbi.Position
+    where T : Token
+    where U : Viterbi.Position
 {
     protected static readonly bool VERBOSE = false;
     // For safety:
@@ -507,11 +508,12 @@ public abstract class Viterbi<T, U>
         positions[0].Add(0, 0, -1, -1, -1, -1, TokenType.KNOWN);
     }
 }
+
 public abstract class Viterbi
 {
     /// <summary>
     /// Holds all back pointers arriving to this position.
-    /// 
+    ///
     /// <p>NOTE: This and subclasses must have no-arg constructor. See {@link WrappedPositionArray}.
     /// </summary>
     public class Position
@@ -627,7 +629,7 @@ public abstract class Viterbi
     /// Holds partial graph (array of positions) for calculating the minimum cost path
     /// </summary>
     public sealed class WrappedPositionArray<U>
-        where U: Viterbi.Position
+        where U : Viterbi.Position
     {
         private U[] positions;
         private readonly Type clazz;

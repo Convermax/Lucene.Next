@@ -6,6 +6,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 
 namespace Lucene.Search;
+
 public class TestMultiThreadTermVectors : LuceneTestCase
 {
     private Lucene.Store.Directory directory;
@@ -98,6 +99,7 @@ public class TestMultiThreadTermVectors : LuceneTestCase
         {
             this.pclass = pclass;
         }
+
         public virtual void Init(IndexReader reader)
         {
             this.reader = reader;

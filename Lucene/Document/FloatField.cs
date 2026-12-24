@@ -4,6 +4,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Document;
+
 public sealed class FloatField : Lucene.Document.Field
 {
     private static readonly FieldType FIELD_TYPE = new FieldType();
@@ -29,8 +30,8 @@ public sealed class FloatField : Lucene.Document.Field
     /// <exception cref = "IllegalArgumentException">if the field name or value is null.</exception>
     public FloatField(string name, float value, Field.Store stored) : this(name, value, stored == Field.Store.YES ? FIELD_TYPE_STORED : FIELD_TYPE)
     {
-        
     }
+
     public FloatField(string name, float value, FieldType type) : base(name, type)
     {
         fieldsData = (long)(NumericUtils.FloatToSortableInt(value));
@@ -95,10 +96,10 @@ public sealed class FloatField : Lucene.Document.Field
 
     /// <summary>
     /// Create a range query for float values.
-    /// 
+    ///
     /// <p>You can have half-open ranges (which are in fact &lt;/&le; or &gt;/&ge; queries) by setting
     /// {@code lowerValue = float.NegativeInfinity} or {@code upperValue = float.PositiveInfinity}.
-    /// 
+    ///
     /// <p>Range comparisons are consistent with {@link Float#compareTo(Float)}.
     /// </summary>
     /// <param name = "field">field name. must not be {@code null}.</param>

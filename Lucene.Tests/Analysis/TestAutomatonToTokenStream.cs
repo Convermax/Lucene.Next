@@ -3,6 +3,7 @@ using Lucene.Util;
 using Lucene.Util.Automaton;
 
 namespace Lucene.Analysis;
+
 public class TestAutomatonToTokenStream : BaseTokenStreamTestCase
 {
     public virtual void TestSinglePath()

@@ -6,6 +6,7 @@ using Lucene.Util;
 using static Lucene.Search.Knn.KnnSearchStrategy.Hnsw;
 
 namespace Lucene.Search;
+
 public class KnnFloatVectorQuery : AbstractKnnVectorQuery
 {
     private static readonly TopDocs NO_RESULTS = TopDocsCollector<ScoreDoc>.EMPTY_TOPDOCS;

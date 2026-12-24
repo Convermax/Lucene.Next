@@ -4,6 +4,7 @@ using Lucene.Util;
 using Lucene.Util.Fst;
 
 namespace Lucene.Codecs.Memory;
+
 internal class FSTTermOutputs : Outputs<FSTTermOutputs.TermData>
 {
     private static readonly TermData NO_OUTPUT = new TermData();
@@ -59,7 +60,7 @@ internal class FSTTermOutputs : Outputs<FSTTermOutputs.TermData>
                 }
             }
 
-            hash += (int)( docFreq + totalTermFreq);
+            hash += (int)(docFreq + totalTermFreq);
             return hash;
         }
 

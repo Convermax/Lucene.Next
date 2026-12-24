@@ -3,6 +3,7 @@ using Lucene.Analysis.Miscellaneous;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.De;
+
 public class TestGermanAnalyzer : BaseTokenStreamTestCase
 {
     public virtual void TestReusableTokenStream()

@@ -4,6 +4,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Synonym.Word2vec;
+
 public class Dl4jModelReader : IDisposable
 {
     private static readonly string MODEL_FILE_NAME_PREFIX = "syn0";

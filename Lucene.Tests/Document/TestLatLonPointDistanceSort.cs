@@ -8,6 +8,7 @@ using Lucene.Util;
 using static Lucene.Geo.GeoEncodingUtils;
 
 namespace Lucene.Document;
+
 public class TestLatLonPointDistanceSort : LuceneTestCase
 {
     /// <summary>

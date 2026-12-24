@@ -4,6 +4,7 @@ using Lucene.Index;
 using Lucene.Search.Comparators;
 
 namespace Lucene.Search;
+
 public class SortedSetSortField : SortField
 {
     private readonly SortedSetSelector.Type selector;

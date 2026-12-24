@@ -13,6 +13,7 @@ using static Lucene.Index.DocValuesType;
 using static Lucene.Util.BytesRefHash;
 
 namespace Lucene.Index;
+
 internal sealed class IndexingChain : Accountable
 {
     internal readonly Counter bytesUsed = Counter.NewCounter();
@@ -200,7 +201,7 @@ internal sealed class IndexingChain : Accountable
         }
 
         LeafReader docValuesReader = GetDocValuesLeafReader();
-        Func<IndexSorter.DocComparator, IndexSorter.DocComparator> comparatorWrapper = v =>v;
+        Func<IndexSorter.DocComparator, IndexSorter.DocComparator> comparatorWrapper = v => v;
         if (state.segmentInfo.GetHasBlocks() && state.fieldInfos.GetParentField() != null)
         {
             DocIdSetIterator readerValues = docValuesReader.GetNumericDocValues(state.fieldInfos.GetParentField());
@@ -1066,27 +1067,27 @@ internal sealed class IndexingChain : Accountable
             switch (dvType)
             {
                 case NUMERIC:
-                {
-                    NumericDocValuesWriter writer = (NumericDocValuesWriter)(pf.docValuesWriter);
-                    int batchDocID;
-                    while ((batchDocID = tulecursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
                     {
-                        ColumnValidation.CheckDocID(column, batchDocID, numDocs);
-                        writer.AddValue(baseDocID + batchDocID, tulecursor.LongValue());
+                        NumericDocValuesWriter writer = (NumericDocValuesWriter)(pf.docValuesWriter);
+                        int batchDocID;
+                        while ((batchDocID = tulecursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+                        {
+                            ColumnValidation.CheckDocID(column, batchDocID, numDocs);
+                            writer.AddValue(baseDocID + batchDocID, tulecursor.LongValue());
+                        }
                     }
-                }
-                break;
+                    break;
 
                 case SORTED_NUMERIC:
-                {
-                    SortedNumericDocValuesWriter writer = (SortedNumericDocValuesWriter)(pf.docValuesWriter);
-                    int batchDocID;
-                    while ((batchDocID = tulecursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
                     {
-                        ColumnValidation.CheckDocID(column, batchDocID, numDocs);
-                        writer.AddValue(baseDocID + batchDocID, tulecursor.LongValue());
+                        SortedNumericDocValuesWriter writer = (SortedNumericDocValuesWriter)(pf.docValuesWriter);
+                        int batchDocID;
+                        while ((batchDocID = tulecursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+                        {
+                            ColumnValidation.CheckDocID(column, batchDocID, numDocs);
+                            writer.AddValue(baseDocID + batchDocID, tulecursor.LongValue());
+                        }
                     }
-                }
 
                     break;
                 default:
@@ -1107,47 +1108,47 @@ internal sealed class IndexingChain : Accountable
         switch (dvType)
         {
             case NONE:
-            {
-                int batchDocID;
-                while ((batchDocID = cursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
                 {
-                    ColumnValidation.CheckDocID(column, batchDocID, numDocs);
-                    EncodeSortablePointBytes(cursor.LongValue(), kind, pointScratch);
-                    pointWriter.AddPackedValue(baseDocID + batchDocID, pointBytesRef);
+                    int batchDocID;
+                    while ((batchDocID = cursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+                    {
+                        ColumnValidation.CheckDocID(column, batchDocID, numDocs);
+                        EncodeSortablePointBytes(cursor.LongValue(), kind, pointScratch);
+                        pointWriter.AddPackedValue(baseDocID + batchDocID, pointBytesRef);
+                    }
                 }
-            }
 
                 break;
             case NUMERIC:
-            {
-                NumericDocValuesWriter dvWriter = (NumericDocValuesWriter)(pf.docValuesWriter);
-                int batchDocID;
-                while ((batchDocID = cursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
                 {
-                    ColumnValidation.CheckDocID(column, batchDocID, numDocs);
-                    int segDocID = baseDocID + batchDocID;
-                    long raw = cursor.LongValue();
-                    dvWriter.AddValue(segDocID, raw);
-                    EncodeSortablePointBytes(raw, kind, pointScratch);
-                    pointWriter.AddPackedValue(segDocID, pointBytesRef);
+                    NumericDocValuesWriter dvWriter = (NumericDocValuesWriter)(pf.docValuesWriter);
+                    int batchDocID;
+                    while ((batchDocID = cursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+                    {
+                        ColumnValidation.CheckDocID(column, batchDocID, numDocs);
+                        int segDocID = baseDocID + batchDocID;
+                        long raw = cursor.LongValue();
+                        dvWriter.AddValue(segDocID, raw);
+                        EncodeSortablePointBytes(raw, kind, pointScratch);
+                        pointWriter.AddPackedValue(segDocID, pointBytesRef);
+                    }
                 }
-            }
 
                 break;
             case SORTED_NUMERIC:
-            {
-                SortedNumericDocValuesWriter dvWriter = (SortedNumericDocValuesWriter)(pf.docValuesWriter);
-                int batchDocID;
-                while ((batchDocID = cursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
                 {
-                    ColumnValidation.CheckDocID(column, batchDocID, numDocs);
-                    int segDocID = baseDocID + batchDocID;
-                    long raw = cursor.LongValue();
-                    dvWriter.AddValue(segDocID, raw);
-                    EncodeSortablePointBytes(raw, kind, pointScratch);
-                    pointWriter.AddPackedValue(segDocID, pointBytesRef);
+                    SortedNumericDocValuesWriter dvWriter = (SortedNumericDocValuesWriter)(pf.docValuesWriter);
+                    int batchDocID;
+                    while ((batchDocID = cursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+                    {
+                        ColumnValidation.CheckDocID(column, batchDocID, numDocs);
+                        int segDocID = baseDocID + batchDocID;
+                        long raw = cursor.LongValue();
+                        dvWriter.AddValue(segDocID, raw);
+                        EncodeSortablePointBytes(raw, kind, pointScratch);
+                        pointWriter.AddPackedValue(segDocID, pointBytesRef);
+                    }
                 }
-            }
 
                 break;
             default:
@@ -1174,7 +1175,7 @@ internal sealed class IndexingChain : Accountable
     /// <summary>
     /// Bulk-feeds DV and/or points from a {@link LongValuesCursor} for a DENSE {@link LongColumn}.
     /// Handles every {DV, points} combination; each consumer takes its own fresh cursor.
-    /// 
+    ///
     /// <p>Process the DV pass first: it does minimal transformation on the backing values, so the
     /// cursor's source array stays warm in cache for the heavier points pass that follows.
     /// </summary>
@@ -1187,17 +1188,17 @@ internal sealed class IndexingChain : Accountable
             switch (dvType)
             {
                 case NUMERIC:
-                {
-                    NumericDocValuesWriter writer = (NumericDocValuesWriter)(pf.docValuesWriter);
-                    writer.AddDenseValues(baseDocID, dvCursor);
-                }
+                    {
+                        NumericDocValuesWriter writer = (NumericDocValuesWriter)(pf.docValuesWriter);
+                        writer.AddDenseValues(baseDocID, dvCursor);
+                    }
 
                     break;
                 case SORTED_NUMERIC:
-                {
-                    SortedNumericDocValuesWriter writer = (SortedNumericDocValuesWriter)(pf.docValuesWriter);
-                    writer.AddDenseValues(baseDocID, dvCursor);
-                }
+                    {
+                        SortedNumericDocValuesWriter writer = (SortedNumericDocValuesWriter)(pf.docValuesWriter);
+                        writer.AddDenseValues(baseDocID, dvCursor);
+                    }
 
                     break;
                 default:
@@ -1251,57 +1252,57 @@ internal sealed class IndexingChain : Accountable
         switch (dvType)
         {
             case BINARY:
-            {
-                BinaryDocValuesWriter writer = (BinaryDocValuesWriter)(pf.docValuesWriter);
-                int batchDocID;
-                while ((batchDocID = cursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
                 {
-                    ColumnValidation.CheckDocID(column, batchDocID, numDocs);
-                    int segDocID = baseDocID + batchDocID;
-                    BytesRef value = cursor.Value();
-                    writer.AddValue(segDocID, value);
-                    if (hasPoints)
+                    BinaryDocValuesWriter writer = (BinaryDocValuesWriter)(pf.docValuesWriter);
+                    int batchDocID;
+                    while ((batchDocID = cursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
                     {
-                        pointWriter.AddPackedValue(segDocID, value);
+                        ColumnValidation.CheckDocID(column, batchDocID, numDocs);
+                        int segDocID = baseDocID + batchDocID;
+                        BytesRef value = cursor.Value();
+                        writer.AddValue(segDocID, value);
+                        if (hasPoints)
+                        {
+                            pointWriter.AddPackedValue(segDocID, value);
+                        }
                     }
                 }
-            }
 
                 break;
             case SORTED:
-            {
-                SortedDocValuesWriter writer = (SortedDocValuesWriter)(pf.docValuesWriter);
-                int batchDocID;
-                while ((batchDocID = cursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
                 {
-                    ColumnValidation.CheckDocID(column, batchDocID, numDocs);
-                    int segDocID = baseDocID + batchDocID;
-                    BytesRef value = cursor.Value();
-                    writer.AddValue(segDocID, value);
-                    if (hasPoints)
+                    SortedDocValuesWriter writer = (SortedDocValuesWriter)(pf.docValuesWriter);
+                    int batchDocID;
+                    while ((batchDocID = cursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
                     {
-                        pointWriter.AddPackedValue(segDocID, value);
+                        ColumnValidation.CheckDocID(column, batchDocID, numDocs);
+                        int segDocID = baseDocID + batchDocID;
+                        BytesRef value = cursor.Value();
+                        writer.AddValue(segDocID, value);
+                        if (hasPoints)
+                        {
+                            pointWriter.AddPackedValue(segDocID, value);
+                        }
                     }
                 }
-            }
 
                 break;
             case SORTED_SET:
-            {
-                SortedSetDocValuesWriter writer = (SortedSetDocValuesWriter)(pf.docValuesWriter);
-                int batchDocID;
-                while ((batchDocID = cursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
                 {
-                    ColumnValidation.CheckDocID(column, batchDocID, numDocs);
-                    int segDocID = baseDocID + batchDocID;
-                    BytesRef value = cursor.Value();
-                    writer.AddValue(segDocID, value);
-                    if (hasPoints)
+                    SortedSetDocValuesWriter writer = (SortedSetDocValuesWriter)(pf.docValuesWriter);
+                    int batchDocID;
+                    while ((batchDocID = cursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
                     {
-                        pointWriter.AddPackedValue(segDocID, value);
+                        ColumnValidation.CheckDocID(column, batchDocID, numDocs);
+                        int segDocID = baseDocID + batchDocID;
+                        BytesRef value = cursor.Value();
+                        writer.AddValue(segDocID, value);
+                        if (hasPoints)
+                        {
+                            pointWriter.AddPackedValue(segDocID, value);
+                        }
                     }
                 }
-            }
 
                 break;
             default:
@@ -1320,33 +1321,33 @@ internal sealed class IndexingChain : Accountable
             switch (dvType)
             {
                 case BINARY:
-                {
-                    BinaryDocValuesWriter writer = (BinaryDocValuesWriter)(pf.docValuesWriter);
-                    for (int i = 0; i < dvCursor.Size(); i++)
                     {
-                        writer.AddValue(baseDocID + i, dvCursor.NextValue());
+                        BinaryDocValuesWriter writer = (BinaryDocValuesWriter)(pf.docValuesWriter);
+                        for (int i = 0; i < dvCursor.Size(); i++)
+                        {
+                            writer.AddValue(baseDocID + i, dvCursor.NextValue());
+                        }
                     }
-                }
 
                     break;
                 case SORTED:
-                {
-                    SortedDocValuesWriter writer = (SortedDocValuesWriter)(pf.docValuesWriter);
-                    for (int i = 0; i < dvCursor.Size(); i++)
                     {
-                        writer.AddValue(baseDocID + i, dvCursor.NextValue());
+                        SortedDocValuesWriter writer = (SortedDocValuesWriter)(pf.docValuesWriter);
+                        for (int i = 0; i < dvCursor.Size(); i++)
+                        {
+                            writer.AddValue(baseDocID + i, dvCursor.NextValue());
+                        }
                     }
-                }
 
                     break;
                 case SORTED_SET:
-                {
-                    SortedSetDocValuesWriter writer = (SortedSetDocValuesWriter)(pf.docValuesWriter);
-                    for (int i = 0; i < dvCursor.Size(); i++)
                     {
-                        writer.AddValue(baseDocID + i, dvCursor.NextValue());
+                        SortedSetDocValuesWriter writer = (SortedSetDocValuesWriter)(pf.docValuesWriter);
+                        for (int i = 0; i < dvCursor.Size(); i++)
+                        {
+                            writer.AddValue(baseDocID + i, dvCursor.NextValue());
+                        }
                     }
-                }
 
                     break;
                 default:
@@ -1371,27 +1372,27 @@ internal sealed class IndexingChain : Accountable
         switch (dvType)
         {
             case SORTED:
-            {
-                SortedDocValuesWriter writer = (SortedDocValuesWriter)(pf.docValuesWriter);
-                if (column.Density() == Column.DensityEnum.DENSE)
                 {
-                    OrdinalsCursor cursor = column.Values();
-                    ColumnValidation.CheckDenseCount(column, cursor.Size(), numDocs);
-                    writer.AddDenseOrdinalValues(baseDocID, dict, cursor);
+                    SortedDocValuesWriter writer = (SortedDocValuesWriter)(pf.docValuesWriter);
+                    if (column.Density() == Column.DensityEnum.DENSE)
+                    {
+                        OrdinalsCursor cursor = column.Values();
+                        ColumnValidation.CheckDenseCount(column, cursor.Size(), numDocs);
+                        writer.AddDenseOrdinalValues(baseDocID, dict, cursor);
+                    }
+                    else
+                    {
+                        writer.AddOrdinalTuples(baseDocID, dict, column.Tuples());
+                    }
                 }
-                else
-                {
-                    writer.AddOrdinalTuples(baseDocID, dict, column.Tuples());
-                }
-            }
 
                 break;
             case SORTED_SET:
-            {
-                SortedSetDocValuesWriter writer = (SortedSetDocValuesWriter)(pf.docValuesWriter);
-                OrdinalsTupleCursor cursor = column.Tuples();
-                writer.AddOrdinalTuples(baseDocID, dict, cursor);
-            }
+                {
+                    SortedSetDocValuesWriter writer = (SortedSetDocValuesWriter)(pf.docValuesWriter);
+                    OrdinalsTupleCursor cursor = column.Tuples();
+                    writer.AddOrdinalTuples(baseDocID, dict, cursor);
+                }
 
                 break;
             default:
@@ -1417,55 +1418,55 @@ internal sealed class IndexingChain : Accountable
         switch (encoding)
         {
             case VectorEncoding.BYTE:
-            {
-                ObjectTupleCursor<byte[]> cursor = ((VectorColumn<byte[]>)column).Tuples();
-                KnnFieldVectorsWriter<byte[]> writer = (KnnFieldVectorsWriter<byte[]>)(pf.knnFieldVectorsWriter);
-                while ((batchDocID = cursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
                 {
-                    ColumnValidation.CheckDocID(column, batchDocID, numDocs);
-                    ColumnValidation.CheckVectorDocIDStrictlyIncreasing(column, batchDocID, prevBatchDocID);
-                    byte[] vec = cursor.Value();
-                    ColumnValidation.CheckVectorDimension(column, vec.Length, dimension, batchDocID);
-                    ColumnValidation.CheckByteVectorValue(column, vec, similarityFunction, batchDocID);
-                    writer.AddValue(baseDocID + batchDocID, vec);
-                    prevBatchDocID = batchDocID;
+                    ObjectTupleCursor<byte[]> cursor = ((VectorColumn<byte[]>)column).Tuples();
+                    KnnFieldVectorsWriter<byte[]> writer = (KnnFieldVectorsWriter<byte[]>)(pf.knnFieldVectorsWriter);
+                    while ((batchDocID = cursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+                    {
+                        ColumnValidation.CheckDocID(column, batchDocID, numDocs);
+                        ColumnValidation.CheckVectorDocIDStrictlyIncreasing(column, batchDocID, prevBatchDocID);
+                        byte[] vec = cursor.Value();
+                        ColumnValidation.CheckVectorDimension(column, vec.Length, dimension, batchDocID);
+                        ColumnValidation.CheckByteVectorValue(column, vec, similarityFunction, batchDocID);
+                        writer.AddValue(baseDocID + batchDocID, vec);
+                        prevBatchDocID = batchDocID;
+                    }
+                    break;
                 }
-                break;
-            }
 
             case VectorEncoding.FLOAT16:
-            {
-                ObjectTupleCursor<short[]> cursor = ((VectorColumn<short[]>)column).Tuples();
-                KnnFieldVectorsWriter<short[]> writer = (KnnFieldVectorsWriter<short[]>)(pf.knnFieldVectorsWriter);
-                while ((batchDocID = cursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
                 {
-                    ColumnValidation.CheckDocID(column, batchDocID, numDocs);
-                    ColumnValidation.CheckVectorDocIDStrictlyIncreasing(column, batchDocID, prevBatchDocID);
-                    short[] vec = cursor.Value();
-                    ColumnValidation.CheckVectorDimension(column, vec.Length, dimension, batchDocID);
-                    ColumnValidation.CheckFloat16VectorValue(column, vec, similarityFunction, batchDocID);
-                    writer.AddValue(baseDocID + batchDocID, vec);
-                    prevBatchDocID = batchDocID;
+                    ObjectTupleCursor<short[]> cursor = ((VectorColumn<short[]>)column).Tuples();
+                    KnnFieldVectorsWriter<short[]> writer = (KnnFieldVectorsWriter<short[]>)(pf.knnFieldVectorsWriter);
+                    while ((batchDocID = cursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+                    {
+                        ColumnValidation.CheckDocID(column, batchDocID, numDocs);
+                        ColumnValidation.CheckVectorDocIDStrictlyIncreasing(column, batchDocID, prevBatchDocID);
+                        short[] vec = cursor.Value();
+                        ColumnValidation.CheckVectorDimension(column, vec.Length, dimension, batchDocID);
+                        ColumnValidation.CheckFloat16VectorValue(column, vec, similarityFunction, batchDocID);
+                        writer.AddValue(baseDocID + batchDocID, vec);
+                        prevBatchDocID = batchDocID;
+                    }
+                    break;
                 }
-                break;
-            }
 
             case VectorEncoding.FLOAT32:
-            {
-                ObjectTupleCursor<float[]> cursor = ((VectorColumn<float[]>)column).Tuples();
-                KnnFieldVectorsWriter<float[]> writer = (KnnFieldVectorsWriter<float[]>)(pf.knnFieldVectorsWriter);
-                while ((batchDocID = cursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
                 {
-                    ColumnValidation.CheckDocID(column, batchDocID, numDocs);
-                    ColumnValidation.CheckVectorDocIDStrictlyIncreasing(column, batchDocID, prevBatchDocID);
-                    float[] vec = cursor.Value();
-                    ColumnValidation.CheckVectorDimension(column, vec.Length, dimension, batchDocID);
-                    ColumnValidation.CheckFloatVectorValue(column, vec, similarityFunction, batchDocID);
-                    writer.AddValue(baseDocID + batchDocID, vec);
-                    prevBatchDocID = batchDocID;
+                    ObjectTupleCursor<float[]> cursor = ((VectorColumn<float[]>)column).Tuples();
+                    KnnFieldVectorsWriter<float[]> writer = (KnnFieldVectorsWriter<float[]>)(pf.knnFieldVectorsWriter);
+                    while ((batchDocID = cursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+                    {
+                        ColumnValidation.CheckDocID(column, batchDocID, numDocs);
+                        ColumnValidation.CheckVectorDocIDStrictlyIncreasing(column, batchDocID, prevBatchDocID);
+                        float[] vec = cursor.Value();
+                        ColumnValidation.CheckVectorDimension(column, vec.Length, dimension, batchDocID);
+                        ColumnValidation.CheckFloatVectorValue(column, vec, similarityFunction, batchDocID);
+                        writer.AddValue(baseDocID + batchDocID, vec);
+                        prevBatchDocID = batchDocID;
+                    }
+                    break;
                 }
-                break;
-            }
         }
     }
 

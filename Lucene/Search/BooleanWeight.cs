@@ -4,6 +4,7 @@ using Lucene.Search.Similarities;
 using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Search;
+
 internal sealed class BooleanWeight : Weight
 {
     /// <summary>

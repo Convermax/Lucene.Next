@@ -1,4 +1,5 @@
 namespace J2N;
-public class AllPermission:Permission
+
+public class AllPermission : Permission
 {
 }

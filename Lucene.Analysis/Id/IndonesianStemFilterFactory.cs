@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Analysis.Id;
+
 public class IndonesianStemFilterFactory : TokenFilterFactory
 {
     /// <summary>

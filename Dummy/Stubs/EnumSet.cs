@@ -1,6 +1,7 @@
 namespace J2N;
-public class EnumSet<T1>:HashSet<T1>
-    where T1: struct, Enum
+
+public class EnumSet<T1> : HashSet<T1>
+    where T1 : struct, Enum
 {
     public EnumSet(IEnumerable<T1> collection) : base(collection)
     {
@@ -25,5 +26,4 @@ public class EnumSet<T1>:HashSet<T1>
     {
         return new EnumSet<T1>(args);
     }
-
 }

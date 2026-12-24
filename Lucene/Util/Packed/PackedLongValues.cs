@@ -3,6 +3,7 @@ using Lucene.Document.Column;
 using static Lucene.Util.Packed.PackedInts;
 
 namespace Lucene.Util.Packed;
+
 public class PackedLongValues : Lucene.Util.LongValues, Accountable
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(PackedLongValues));

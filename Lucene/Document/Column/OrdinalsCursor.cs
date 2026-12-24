@@ -1,4 +1,5 @@
 namespace Lucene.Document.Column;
+
 public abstract class OrdinalsCursor
 {
     private readonly int size;
@@ -21,7 +22,7 @@ public abstract class OrdinalsCursor
 
     /// <summary>
     /// Returns the next ordinal. Must not be called more than {@link #size()} times.
-    /// 
+    ///
     /// <p>The returned value must be in {@code [0, dictionary.length)} where {@code dictionary} is the
     /// enclosing column's dictionary. The indexing path validates this on every call and throws {@link
     /// IllegalArgumentException} on violation.

@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Codecs.Uniformsplit.Sharedterms;
+
 public class STUniformSplitPostingsFormat : UniformSplitPostingsFormat
 {
     /// <summary>

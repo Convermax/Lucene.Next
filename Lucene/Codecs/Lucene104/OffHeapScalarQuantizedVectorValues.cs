@@ -12,6 +12,7 @@ using Lucene.Util.Packed;
 using Lucene.Util.Quantization;
 
 namespace Lucene.Codecs.Lucene104;
+
 public abstract class OffHeapScalarQuantizedVectorValues : QuantizedByteVectorValues
 {
     internal readonly int dimension;
@@ -393,7 +394,6 @@ public abstract class OffHeapScalarQuantizedVectorValues : QuantizedByteVectorVa
                 return VectorScorer.BulkClass.FromRandomScorerSparse(scorer, iterator, matchingDocs);
             }
         }
-
     }
 
     private class EmptyOffHeapVectorValues : OffHeapScalarQuantizedVectorValues

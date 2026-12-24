@@ -4,6 +4,7 @@ using Lucene.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Document;
+
 public class TestFieldType : LuceneTestCase
 {
     public virtual void TestEquals()
@@ -95,7 +96,7 @@ public class TestFieldType : LuceneTestCase
         {
             if (method.Name.StartsWith("Set"))
             {
-                Type[] parameterTypes = method.GetParameters().Select(p=>p.ParameterType).ToArray();
+                Type[] parameterTypes = method.GetParameters().Select(p => p.ParameterType).ToArray();
                 object[] args = new object[parameterTypes.Length];
                 if (method.Equals(setDimensionsMethodA))
                 {

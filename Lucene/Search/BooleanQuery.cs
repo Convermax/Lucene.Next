@@ -5,6 +5,7 @@ using Lucene.Search.Similarities;
 using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Search;
+
 public class BooleanQuery : Query, IEnumerable<BooleanClause>
 {
     /// <summary>
@@ -23,10 +24,10 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
 
         /// <summary>
         /// Specifies a minimum number of the optional BooleanClauses which must be satisfied.
-        /// 
+        ///
         /// <p>By default no optional clauses are necessary for a match (unless there are no required
         /// clauses). If this method is used, then the specified number of clauses is required.
-        /// 
+        ///
         /// <p>Use of this method is totally independent of specifying that any specific clauses are
         /// required (or prohibited). This number will only be compared against the number of matching
         /// optional clauses.
@@ -195,7 +196,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
     /// <summary>
     /// Returns an iterator on the clauses in this query. It implements the {@link Iterable} interface
     /// to make it possible to do:
-    /// 
+    ///
     /// <pre><code class="language-java">for (BooleanClause clause : booleanQuery) {}</code></pre>
     /// </summary>
     public virtual IEnumerator<BooleanClause> GetEnumerator()
@@ -687,7 +688,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
 
         // Inline SHOULD clauses from the only MUST clause
         {
-            if (clauseSets[Occur.SHOULD].IsEmpty() && clauseSets[Occur.MUST].Count == 1 && clauseSets[Occur.MUST].GetEnumerator().Next()is BooleanQuery inner && inner.clauses.Count == inner.clauseSets[Occur.SHOULD].Count)
+            if (clauseSets[Occur.SHOULD].IsEmpty() && clauseSets[Occur.MUST].Count == 1 && clauseSets[Occur.MUST].GetEnumerator().Next() is BooleanQuery inner && inner.clauses.Count == inner.clauseSets[Occur.SHOULD].Count)
             {
                 BooleanQuery.Builder rewritten = new BooleanQuery.Builder();
                 foreach (BooleanClause clause in clauses)
@@ -791,7 +792,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
     /// <summary>
     /// Compares the specified object with this boolean query for equality. Returns true if and only if
     /// the provided object
-    /// 
+    ///
     /// <ul>
     ///   <li>is also a {@link BooleanQuery},
     ///   <li>has the same value of {@link #getMinimumNumberShouldMatch()}
@@ -810,10 +811,10 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
 
     private bool EqualsTo(BooleanQuery other)
     {
-        return GetMinimumNumberShouldMatch() == other.GetMinimumNumberShouldMatch() && 
-            CollectionUtils.Equals(clauseSets,  other.clauseSets, 
-            (l, r) => l is Multiset<Query> lm &&r is Multiset<Query> rm 
-                ? lm.Equals(rm) 
+        return GetMinimumNumberShouldMatch() == other.GetMinimumNumberShouldMatch() &&
+            CollectionUtils.Equals(clauseSets, other.clauseSets,
+            (l, r) => l is Multiset<Query> lm && r is Multiset<Query> rm
+                ? lm.Equals(rm)
                 : l is HashSet<Query> lh && r is HashSet<Query> rh && lh.SetEquals(rh)
         );
     }
@@ -865,7 +866,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
                 hasBoosted = true;
             }
 
-            boosts.Merge(query, boost, (l,r)=>l+r);
+            boosts.Merge(query, boost, (l, r) => l + r);
             if (hasBoosted)
             {
                 boostedClauses.Add(query);

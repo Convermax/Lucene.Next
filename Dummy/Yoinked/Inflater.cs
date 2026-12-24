@@ -4,6 +4,7 @@ using ICSharpCode.SharpZipLib.Zip.Compression;
 using ICSharpCode.SharpZipLib.Zip.Compression.Streams;
 
 namespace J2N;
+
 //TODO: same thing as with Deflator
 public class Inflater
 {
@@ -11,14 +12,17 @@ public class Inflater
     {
         return IsNeedingInput;
     }
+
     public bool Finished()
     {
         return IsFinished;
     }
+
     public bool NeedsDictionary()
     {
         return IsNeedingDictionary;
     }
+
     public void End()
     {
     }
@@ -887,6 +891,7 @@ public class Inflater
         }
     }
 }
+
 internal class InflaterDynHeader
 {
     #region Constants

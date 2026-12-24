@@ -3,7 +3,9 @@ using Lucene.Search;
 using Lucene.Tests.Util;
 
 using static System.MatcherAssert.Matchers;
+
 namespace Lucene.Util;
+
 public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
 {
     public override RoaringDocIdSet CopyOf(System.BitSet bs, int length)

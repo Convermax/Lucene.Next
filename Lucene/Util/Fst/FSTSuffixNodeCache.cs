@@ -2,8 +2,9 @@ using J2N;
 using Lucene.Util.Packed;
 
 namespace Lucene.Util.Fst;
+
 internal sealed class FSTSuffixNodeCache<T> : Accountable
-    where T:class
+    where T : class
 {
     private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(FSTSuffixNodeCache<T>));
 
@@ -401,7 +402,7 @@ internal sealed class FSTSuffixNodeCache<T> : Accountable
         /// <summary>
         /// Compares an unfrozen node (UnCompiledNode) with a frozen node at byte location address
         /// (long), returning the node length if the two nodes are equals, or -1 otherwise
-        /// 
+        ///
         /// <p>The node length will be used to promote the node from the fallback table to the primary
         /// table
         /// </summary>

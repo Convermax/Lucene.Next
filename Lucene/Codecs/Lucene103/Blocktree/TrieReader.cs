@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Store;
 
 namespace Lucene.Codecs.Lucene103.Blocktree;
+
 internal class TrieReader
 {
     private static readonly long NO_OUTPUT = -1;

@@ -2,6 +2,7 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Index;
+
 public class TestMergeRateLimiter : LuceneTestCase
 {
     public virtual void TestInitDefaults()

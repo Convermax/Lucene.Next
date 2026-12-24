@@ -3,6 +3,7 @@ using Lucene.Analysis.Miscellaneous;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Br;
+
 public class TestBrazilianAnalyzer : BaseTokenStreamTestCase
 {
     public virtual void TestWithSnowballExamples()

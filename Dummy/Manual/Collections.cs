@@ -3,6 +3,7 @@ using System.Collections.Frozen;
 using J2N;
 
 namespace System.Collections.Generic;
+
 public class Collections
 {
     public static void Swap<T>(IList<T> list, int i, int j)
@@ -17,7 +18,7 @@ public class Collections
         return new List<T>();
     }
 
-    public static IDictionary<TK, TV> EmptyMap<TK,TV>()
+    public static IDictionary<TK, TV> EmptyMap<TK, TV>()
     {
         return EmptyDictionary<TK, TV>.Instance;
     }
@@ -30,6 +31,7 @@ public class Collections
             get => throw new KeyNotFoundException();
             set => throw new NotSupportedException();
         }
+
         public ICollection<TK> Keys => Array.Empty<TK>();
         public ICollection<TV> Values => Array.Empty<TV>();
         public int Count => 0;
@@ -83,7 +85,8 @@ public class Collections
     {
         Sort(wordList, Comparator.Natural<T>());
     }
-    public static void Sort<T>(IList<T> wordList,IComparer<T> comparer)
+
+    public static void Sort<T>(IList<T> wordList, IComparer<T> comparer)
     {
         // Java's sort is stable; List<T>.Sort is not.
         comparer ??= Comparator.Natural<T>();
@@ -94,7 +97,7 @@ public class Collections
         }
     }
 
-    public static IDictionary<TK, TV> SynchronizedMap<TK,TV>(Dictionary<TK, TV> dictionary)
+    public static IDictionary<TK, TV> SynchronizedMap<TK, TV>(Dictionary<TK, TV> dictionary)
     {
         return new SynchronizedDictionary<TK, TV>(dictionary);
     }
@@ -104,7 +107,7 @@ public class Collections
         return new List<T> { val };
     }
 
-    public static IDictionary<TK,TV> UnmodifiableMap<TK, TV>(IDictionary<TK, TV>? mapping)
+    public static IDictionary<TK, TV> UnmodifiableMap<TK, TV>(IDictionary<TK, TV>? mapping)
     {
         return new FrozenViewMap<TK, TV>(mapping);
     }
@@ -129,15 +132,16 @@ public class Collections
         return new SynchronizedSet<T>(value);
     }
 
-
     public static HashSet<TK> NewSetFromMap<TK, TV>(WeakHashMap<TK, TV> weakHashMap)
     {
         return weakHashMap.Keys.ToHashSet();
     }
+
     public static HashSet<TK> NewSetFromMap<TK, TV>(ConcurrentDictionary<TK, TV> di)
     {
         return di.Keys.ToHashSet();
     }
+
     public static HashSet<TK> NewSetFromMap<TK, TV>(IdentityHashMap<TK, TV> weakHashMap)
     {
         return new HashSet<TK>(weakHashMap.Keys, weakHashMap.Comparer);
@@ -150,6 +154,7 @@ public class Collections
             completeReaderSet.Add(reader);
         }
     }
+
     public static void AddAll<T>(IList<T> completeReaderSet, T[] readers)
     {
         foreach (var reader in readers)

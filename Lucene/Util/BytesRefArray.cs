@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Util;
+
 public sealed class BytesRefArray : SortableBytesRefArray
 {
     private readonly ByteBlockPool pool;
@@ -204,11 +205,11 @@ public sealed class BytesRefArray : SortableBytesRefArray
     /// <summary>
     /// Returns a {@link BytesRefIterator} with point in time semantics. The iterator provides access
     /// to all so far appended {@link BytesRef} instances.
-    /// 
+    ///
     /// <p>If a non <code>null</code> {@link Comparator} is provided the iterator will iterate the byte
     /// values in the order specified by the comparator. Otherwise the order is the same as the values
     /// were appended.
-    /// 
+    ///
     /// <p>This is a non-destructive operation.
     /// </summary>
     public BytesRefIterator GetEnumerator(IComparer<BytesRef> comp)

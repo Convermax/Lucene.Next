@@ -1,4 +1,5 @@
 namespace Lucene.Util;
+
 [AttributeUsage(AttributeTargets.Constructor | AttributeTargets.Class)]
 public class IgnoreRandomChainsAttribute : System.Attribute
 {

@@ -3,6 +3,7 @@ using J2N;
 using Lucene.Search;
 
 namespace Lucene.Queries.Spans;
+
 public sealed class FieldMaskingSpanQuery : SpanQuery
 {
     private readonly SpanQuery maskedQuery;

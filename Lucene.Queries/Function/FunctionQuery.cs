@@ -2,6 +2,7 @@ using Lucene.Index;
 using Lucene.Search;
 
 namespace Lucene.Queries.Function;
+
 public class FunctionQuery : Query
 {
     internal readonly ValueSource func;

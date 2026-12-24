@@ -3,7 +3,8 @@ using J2N;
 using Xunit;
 
 namespace System;
-public class RandomizedTest:DummyAssert
+
+public class RandomizedTest : DummyAssert
 {
     public static void AssumeFalse(string msg, bool condition)
     {
@@ -35,6 +36,7 @@ public class RandomizedTest:DummyAssert
     {
         return RandomizedContext.Current().GetRandom();
     }
+
     private static char[] JavaAsciiLetter =
       [.. ("abcdefghijklmnopqrstuvwxyz" +
        "ABCDEFGHIJKLMNOPQRSTUVWXYZ")];
@@ -42,7 +44,7 @@ public class RandomizedTest:DummyAssert
     {
         var random = GetRandom();
         var sb = new StringBuilder(v);
-        for(var i = 0; i< v; i++)
+        for (var i = 0; i < v; i++)
         {
             sb.Append(JavaAsciiLetter[random.NextInt(0, JavaAsciiLetter.Length)]);
         }
@@ -58,10 +60,12 @@ public class RandomizedTest:DummyAssert
     {
         return min + GetRandom().NextInt(max + 1 - min);
     }
+
     public static long RandomLongBetween(long v1, long v2)
     {
         return RandomNumbers.RandomLongBetween(GetRandom(), v1, v2);
     }
+
     public static byte[] RandomBytesOfLength(int v)
     {
         var bytes = new byte[v];
@@ -83,6 +87,7 @@ public class RandomizedTest:DummyAssert
     {
         return GetRandom().NextDouble();
     }
+
     public static int RandomInt()
     {
         return RandomIntBetween(int.MinValue, int.MaxValue);
@@ -97,6 +102,7 @@ public class RandomizedTest:DummyAssert
     {
         return DummySystem.SystemPropertyAsBoolean("tests.nightly", false);
     }
+
     public static int AtMost(int val)
     {
         return RandomIntBetween(0, val);

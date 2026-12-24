@@ -3,6 +3,7 @@ using Lucene.Util;
 using static Lucene.Internal.Hppc.HashContainers;
 
 namespace Lucene.Internal.Hppc;
+
 public class LongArrayList : IEnumerable<LongCursor>, ICloneable, Accountable
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(LongArrayList));
@@ -64,7 +65,7 @@ public class LongArrayList : IEnumerable<LongCursor>, ICloneable, Accountable
 
     /// <summary>
     /// Vararg-signature method for adding elements at the end of the list.
-    /// 
+    ///
     /// <p><b>This method is handy, but costly if used in tight loops (anonymous array passing)</b>
     /// </summary>
      /*  */

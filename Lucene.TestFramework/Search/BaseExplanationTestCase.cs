@@ -9,6 +9,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Tests.Search;
+
 public abstract class BaseExplanationTestCase : LuceneTestCase
 {
     protected static IndexSearcher searcher;

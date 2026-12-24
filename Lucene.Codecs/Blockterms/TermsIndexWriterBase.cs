@@ -2,6 +2,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Blockterms;
+
 public abstract class TermsIndexWriterBase : IDisposable
 {
     /// <summary>

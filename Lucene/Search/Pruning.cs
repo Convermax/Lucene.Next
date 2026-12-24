@@ -1,4 +1,5 @@
 namespace Lucene.Search;
+
 public enum Pruning
 {
     /// <summary>

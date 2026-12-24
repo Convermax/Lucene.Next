@@ -3,6 +3,7 @@ using J2N.Threading.Atomic;
 using Lucene.Tests.Util;
 
 namespace Lucene.Internal.Hppc;
+
 public class TestIntFloatHashMap : LuceneTestCase
 {
     private readonly int keyE = 0;
@@ -523,7 +524,7 @@ public class TestIntFloatHashMap : LuceneTestCase
                 {
                     AssertEquals(other.ContainsKey(key), map.ContainsKey(key));
                     float previousValue = map.ContainsKey(key) && rnd.NextBoolean() ? map.IndexRemove(map.IndexOf(key)) : map.Remove(key);
-                    AssertEquals((other.Remove(key, out float removed) ? removed : (float?)null), ((previousValue) == 0) && !hadOldValue ?(float?)null : previousValue);
+                    AssertEquals((other.Remove(key, out float removed) ? removed : (float?)null), ((previousValue) == 0) && !hadOldValue ? (float?)null : previousValue);
                 }
 
                 AssertEquals(other.Count(), map.Size());

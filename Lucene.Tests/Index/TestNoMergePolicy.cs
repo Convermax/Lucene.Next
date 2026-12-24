@@ -3,6 +3,7 @@ using J2N;
 using Lucene.Tests.Index;
 
 namespace Lucene.Index;
+
 public class TestNoMergePolicy : BaseMergePolicyTestCase
 {
     protected override MergePolicy MergePolicy()

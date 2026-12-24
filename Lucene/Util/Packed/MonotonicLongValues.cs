@@ -2,6 +2,7 @@ using J2N;
 using static Lucene.Util.Packed.MonotonicBlockPackedReader;
 
 namespace Lucene.Util.Packed;
+
 internal class MonotonicLongValues : DeltaPackedLongValues
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(MonotonicLongValues));

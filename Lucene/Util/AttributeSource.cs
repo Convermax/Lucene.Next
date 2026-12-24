@@ -4,6 +4,7 @@ using System.Text;
 using J2N;
 
 namespace Lucene.Util;
+
 public class AttributeSource
 {
     /// <summary>
@@ -68,7 +69,7 @@ public class AttributeSource
     public AttributeSource(AttributeFactory factory)
     {
         this.attributes = new LinkedHashMap<Type, AttributeImpl>();
-        this.attributeImpls = new LinkedHashMap<Type,AttributeImpl>();
+        this.attributeImpls = new LinkedHashMap<Type, AttributeImpl>();
         this.currentState = new State[1];
         this.factory = Objects.RequireNonNull(factory, "AttributeFactory must not be null");
     }
@@ -167,6 +168,7 @@ public class AttributeSource
             Type[] a = intfSet.ToArray();
             return a;
         }
+
         public Type[] this[Type type]
         {
             get
@@ -183,13 +185,13 @@ public class AttributeSource
 
     /// <summary>
     /// <b>Expert:</b> Adds a custom AttributeImpl instance with one or more Attribute interfaces.
-    /// 
+    ///
     /// <p><b>NOTE:</b> It is not guaranteed, that <code>att</code> is added to the <code>
     /// AttributeSource</code>, because the provided attributes may already exist. You should always
     /// retrieve the wanted attributes using {@link #getAttribute} after adding with this method and
     /// cast to your class. The recommended way to use custom implementations is using an {@link
     /// AttributeFactory}.
-    /// 
+    ///
     /// <p>This method will only add the Attribute interfaces directly implemented by the class and its
     /// super classes.
     /// </summary>
@@ -234,7 +236,6 @@ public class AttributeSource
         return attClass.Cast<T>(attImpl);
     }
 
-
     public T AddAttribute<T>()
         where T : Lucene.Util.Attribute
     {
@@ -260,7 +261,7 @@ public class AttributeSource
 
     /// <summary>
     /// Returns the instance of the passed in Attribute contained in this AttributeSource
-    /// 
+    ///
     /// <p>The caller must pass in a Class&lt;? extends Attribute&gt; value.
     /// </summary>
     /// <returns>instance of the passed in Attribute, or {@code null} if this AttributeSource does not
@@ -332,7 +333,7 @@ public class AttributeSource
     /// <summary>
     /// Captures the state of all Attributes. The return value can be passed to {@link #restoreState}
     /// to restore the state of this or another AttributeSource.
-    /// 
+    ///
     /// <p>Be careful, this method comes with a cost of deep copying all attributes in the source.
     /// </summary>
     public State CaptureState()
@@ -347,7 +348,7 @@ public class AttributeSource
     /// a corresponding instance for each argument contained in this state (e.g. it is not possible to
     /// restore the state of an AttributeSource containing a TermAttribute into a AttributeSource using
     /// a Token instance as implementation).
-    /// 
+    ///
     /// <p>Note that this method does not affect attributes of the targetStream that are not contained
     /// in this state. In other words, if for example the targetStream contains an OffsetAttribute, but
     /// this state doesn't, then the value of the OffsetAttribute remains unchanged. It might be
@@ -434,7 +435,7 @@ public class AttributeSource
     /// <summary>
     /// This method returns the current attribute values as a string in the following format by calling
     /// the {@link #reflectWith(AttributeReflector)} method:
-    /// 
+    ///
     /// <ul>
     ///   <li><em>iff {@code prependAttClass=true}:</em> {@code
     ///       "AttributeClass#key=value,AttributeClass#key=value"}
@@ -479,7 +480,7 @@ public class AttributeSource
     /// <summary>
     /// This method is for introspection of attributes, it should simply add the key/values this
     /// AttributeSource holds to the given {@link AttributeReflector}.
-    /// 
+    ///
     /// <p>This method iterates over all Attribute implementations and calls the corresponding {@link
     /// AttributeImpl#reflectWith} method.
     /// </summary>

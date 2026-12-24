@@ -1,4 +1,5 @@
 namespace Lucene.Util;
+
 internal sealed class FixedBits : Bits
 {
     internal readonly FixedBitSet bitSet;

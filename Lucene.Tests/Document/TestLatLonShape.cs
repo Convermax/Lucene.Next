@@ -10,6 +10,7 @@ using static Lucene.Document.ShapeField;
 using static Lucene.Geo.GeoEncodingUtils;
 
 namespace Lucene.Document;
+
 public class TestLatLonShape : LuceneTestCase
 {
     private static readonly string FIELDNAME = "field";

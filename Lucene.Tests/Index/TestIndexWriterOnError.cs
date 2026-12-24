@@ -9,6 +9,7 @@ using Lucene.Util;
 using Failure = Lucene.Tests.Store.MockDirectoryWrapper.Failure;
 
 namespace Lucene.Index;
+
 [SuppressCodecs("SimpleText")]
 public class TestIndexWriterOnError : LuceneTestCase
 {
@@ -23,161 +24,161 @@ public class TestIndexWriterOnError : LuceneTestCase
         Analyzer analyzer = new AnonymousAnalyzer(analyzerSeed);
         MockDirectoryWrapper dir = null;
         int numIterations = TEST_NIGHTLY ? AtLeast(100) : AtLeast(5);
-            for (int iter = 0; iter < numIterations; iter++)
+        for (int iter = 0; iter < numIterations; iter++)
+        {
+            try
             {
+                // close from last run
+                if (dir != null)
+                {
+                    dir.Dispose();
+                }
+
+                // disable slow things: we don't rely upon sleeps here.
+                dir = NewMockDirectory();
+                dir.SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
+                dir.SetUseSlowOpenClosers(false);
+                Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
+                // just for now, try to keep this test reproducible
+                conf.SetMergeScheduler(new SerialMergeScheduler());
+                // test never makes it this far...
+                int numDocs = AtLeast(2000);
+                Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, conf);
+                // ensure there is always a commit
+                iw.Commit();
+                dir.FailOn(failOn);
+                for (int i = 0; i < numDocs; i++)
+                {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    doc.Add(NewStringField("id", Convert.ToString(i), Field.Store.NO));
+                    doc.Add(new NumericDocValuesField("dv", i));
+                    doc.Add(new BinaryDocValuesField("dv2", new BytesRef(Convert.ToString(i))));
+                    doc.Add(new SortedDocValuesField("dv3", new BytesRef(Convert.ToString(i))));
+                    doc.Add(new SortedSetDocValuesField("dv4", new BytesRef(Convert.ToString(i))));
+                    doc.Add(new SortedSetDocValuesField("dv4", new BytesRef(Convert.ToString(i - 1))));
+                    doc.Add(new SortedNumericDocValuesField("dv5", i));
+                    doc.Add(new SortedNumericDocValuesField("dv5", i - 1));
+                    doc.Add(NewTextField("text1", TestUtil.RandomAnalysisString(Random(), 20, true), Field.Store.NO));
+                    // ensure we store something
+                    doc.Add(new StoredField("stored1", "foo"));
+                    doc.Add(new StoredField("stored1", "bar"));
+                    // ensure we get some payloads
+                    doc.Add(NewTextField("text_payloads", TestUtil.RandomAnalysisString(Random(), 6, true), Field.Store.NO));
+                    // ensure we get some vectors
+                    FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
+                    ft.SetStoreTermVectors(true);
+                    doc.Add(NewField("text_vectors", TestUtil.RandomAnalysisString(Random(), 6, true), ft));
+                    doc.Add(new IntPoint("point", Random().NextInt()));
+                    doc.Add(new IntPoint("point2d", Random().NextInt(), Random().NextInt()));
+                    if (Random().NextInt(10) > 0)
+                    {
+                        // single doc
+                        try
+                        {
+                            iw.AddDocument(doc);
+                            // we made it, sometimes delete our doc, or update a dv
+                            int thingToDo = Random().NextInt(4);
+                            if (thingToDo == 0)
+                            {
+                                iw.DeleteDocuments(new Term("id", Convert.ToString(i)));
+                            }
+                            else if (thingToDo == 1)
+                            {
+                                iw.UpdateNumericDocValue(new Term("id", Convert.ToString(i)), "dv", i + 1L);
+                            }
+                            else if (thingToDo == 2)
+                            {
+                                iw.UpdateBinaryDocValue(new Term("id", Convert.ToString(i)), "dv2", new BytesRef(Convert.ToString(i + 1)));
+                            }
+                        }
+                        catch (Exception disaster)
+                        {
+                            GetTragedy(disaster, iw, exceptionStream);
+                            goto continueStartOver;
+                        }
+                    }
+                    else
+                    {
+                        // block docs
+                        Lucene.Document.Document doc2 = new Lucene.Document.Document();
+                        doc2.Add(NewStringField("id", Convert.ToString(-i), Field.Store.NO));
+                        doc2.Add(NewTextField("text1", TestUtil.RandomAnalysisString(Random(), 20, true), Field.Store.NO));
+                        doc2.Add(new StoredField("stored1", "foo"));
+                        doc2.Add(new StoredField("stored1", "bar"));
+                        doc2.Add(NewField("text_vectors", TestUtil.RandomAnalysisString(Random(), 6, true), ft));
+                        try
+                        {
+                            iw.AddDocuments(DummyArrays.AsList(doc, doc2));
+                            // we made it, sometimes delete our docs
+                            if (Random().NextBoolean())
+                            {
+                                iw.DeleteDocuments(new Term("id", Convert.ToString(i)), new Term("id", Convert.ToString(-i)));
+                            }
+                        }
+                        catch (Exception disaster)
+                        {
+                            GetTragedy(disaster, iw, exceptionStream);
+                            goto continueStartOver;
+                        }
+                    }
+
+                    if (Random().NextInt(10) == 0)
+                    {
+                        // trigger flush:
+                        try
+                        {
+                            if (Random().NextBoolean())
+                            {
+                                Lucene.Index.DirectoryReader ir = null;
+                                try
+                                {
+                                    ir = DirectoryReader.Open(iw, Random().NextBoolean(), false);
+                                    TestUtil.CheckReader(ir);
+                                }
+                                finally
+                                {
+                                    IOUtils.CloseWhileHandlingException(ir);
+                                }
+                            }
+                            else
+                            {
+                                iw.Commit();
+                            }
+
+                            if (DirectoryReader.IndexExists(dir))
+                            {
+                                TestUtil.CheckIndex(dir);
+                            }
+                        }
+                        catch (Exception disaster)
+                        {
+                            GetTragedy(disaster, iw, exceptionStream);
+                            goto continueStartOver;
+                        }
+                    }
+                }
+
                 try
                 {
-                    // close from last run
-                    if (dir != null)
-                    {
-                        dir.Dispose();
-                    }
-
-                    // disable slow things: we don't rely upon sleeps here.
-                    dir = NewMockDirectory();
-                    dir.SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
-                    dir.SetUseSlowOpenClosers(false);
-                    Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
-                    // just for now, try to keep this test reproducible
-                    conf.SetMergeScheduler(new SerialMergeScheduler());
-                    // test never makes it this far...
-                    int numDocs = AtLeast(2000);
-                    Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, conf);
-                    // ensure there is always a commit
-                    iw.Commit();
-                    dir.FailOn(failOn);
-                    for (int i = 0; i < numDocs; i++)
-                    {
-                        Lucene.Document.Document doc = new Lucene.Document.Document();
-                        doc.Add(NewStringField("id", Convert.ToString(i), Field.Store.NO));
-                        doc.Add(new NumericDocValuesField("dv", i));
-                        doc.Add(new BinaryDocValuesField("dv2", new BytesRef(Convert.ToString(i))));
-                        doc.Add(new SortedDocValuesField("dv3", new BytesRef(Convert.ToString(i))));
-                        doc.Add(new SortedSetDocValuesField("dv4", new BytesRef(Convert.ToString(i))));
-                        doc.Add(new SortedSetDocValuesField("dv4", new BytesRef(Convert.ToString(i - 1))));
-                        doc.Add(new SortedNumericDocValuesField("dv5", i));
-                        doc.Add(new SortedNumericDocValuesField("dv5", i - 1));
-                        doc.Add(NewTextField("text1", TestUtil.RandomAnalysisString(Random(), 20, true), Field.Store.NO));
-                        // ensure we store something
-                        doc.Add(new StoredField("stored1", "foo"));
-                        doc.Add(new StoredField("stored1", "bar"));
-                        // ensure we get some payloads
-                        doc.Add(NewTextField("text_payloads", TestUtil.RandomAnalysisString(Random(), 6, true), Field.Store.NO));
-                        // ensure we get some vectors
-                        FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
-                        ft.SetStoreTermVectors(true);
-                        doc.Add(NewField("text_vectors", TestUtil.RandomAnalysisString(Random(), 6, true), ft));
-                        doc.Add(new IntPoint("point", Random().NextInt()));
-                        doc.Add(new IntPoint("point2d", Random().NextInt(), Random().NextInt()));
-                        if (Random().NextInt(10) > 0)
-                        {
-                            // single doc
-                            try
-                            {
-                                iw.AddDocument(doc);
-                                // we made it, sometimes delete our doc, or update a dv
-                                int thingToDo = Random().NextInt(4);
-                                if (thingToDo == 0)
-                                {
-                                    iw.DeleteDocuments(new Term("id", Convert.ToString(i)));
-                                }
-                                else if (thingToDo == 1)
-                                {
-                                    iw.UpdateNumericDocValue(new Term("id", Convert.ToString(i)), "dv", i + 1L);
-                                }
-                                else if (thingToDo == 2)
-                                {
-                                    iw.UpdateBinaryDocValue(new Term("id", Convert.ToString(i)), "dv2", new BytesRef(Convert.ToString(i + 1)));
-                                }
-                            }
-                            catch (Exception disaster)
-                            {
-                                GetTragedy(disaster, iw, exceptionStream);
-                                goto continueStartOver;
-                            }
-                        }
-                        else
-                        {
-                            // block docs
-                            Lucene.Document.Document doc2 = new Lucene.Document.Document();
-                            doc2.Add(NewStringField("id", Convert.ToString(-i), Field.Store.NO));
-                            doc2.Add(NewTextField("text1", TestUtil.RandomAnalysisString(Random(), 20, true), Field.Store.NO));
-                            doc2.Add(new StoredField("stored1", "foo"));
-                            doc2.Add(new StoredField("stored1", "bar"));
-                            doc2.Add(NewField("text_vectors", TestUtil.RandomAnalysisString(Random(), 6, true), ft));
-                            try
-                            {
-                                iw.AddDocuments(DummyArrays.AsList(doc, doc2));
-                                // we made it, sometimes delete our docs
-                                if (Random().NextBoolean())
-                                {
-                                    iw.DeleteDocuments(new Term("id", Convert.ToString(i)), new Term("id", Convert.ToString(-i)));
-                                }
-                            }
-                            catch (Exception disaster)
-                            {
-                                GetTragedy(disaster, iw, exceptionStream);
-                                goto continueStartOver;
-                            }
-                        }
-
-                        if (Random().NextInt(10) == 0)
-                        {
-                            // trigger flush:
-                            try
-                            {
-                                if (Random().NextBoolean())
-                                {
-                                    Lucene.Index.DirectoryReader ir = null;
-                                    try
-                                    {
-                                        ir = DirectoryReader.Open(iw, Random().NextBoolean(), false);
-                                        TestUtil.CheckReader(ir);
-                                    }
-                                    finally
-                                    {
-                                        IOUtils.CloseWhileHandlingException(ir);
-                                    }
-                                }
-                                else
-                                {
-                                    iw.Commit();
-                                }
-
-                                if (DirectoryReader.IndexExists(dir))
-                                {
-                                    TestUtil.CheckIndex(dir);
-                                }
-                            }
-                            catch (Exception disaster)
-                            {
-                                GetTragedy(disaster, iw, exceptionStream);
-                                goto continueStartOver;
-                            }
-                        }
-                    }
-
-                    try
-                    {
-                        iw.Dispose();
-                    }
-                    catch (Exception disaster)
-                    {
-                        GetTragedy(disaster, iw, exceptionStream);
-                        goto continueStartOver;
-                    }
+                    iw.Dispose();
                 }
-                catch (Exception t)
+                catch (Exception disaster)
                 {
-                    DummySystem.@out.Println("Unexpected exception: dumping fake-exception-log:...");
-                    exceptionStream.Flush();
-                    DummySystem.@out.Println(exceptionLog.ToString(Encoding.UTF8));
-                    DummySystem.@out.Flush();
-                    Rethrow.DoRethrow(t);
+                    GetTragedy(disaster, iw, exceptionStream);
+                    goto continueStartOver;
                 }
-
-                continueStartOver:;
             }
+            catch (Exception t)
+            {
+                DummySystem.@out.Println("Unexpected exception: dumping fake-exception-log:...");
+                exceptionStream.Flush();
+                DummySystem.@out.Println(exceptionLog.ToString(Encoding.UTF8));
+                DummySystem.@out.Flush();
+                Rethrow.DoRethrow(t);
+            }
+
+        continueStartOver:;
+        }
 
         dir.Dispose();
         if (VERBOSE)

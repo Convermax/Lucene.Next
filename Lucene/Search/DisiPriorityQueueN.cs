@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Search;
+
 internal sealed class DisiPriorityQueueN : DisiPriorityQueue
 {
     internal static int LeftNode(int node)

@@ -3,6 +3,7 @@ using Lucene.Tests.Mockfile;
 using Lucene.Tests.Store;
 
 namespace Lucene.Store;
+
 public class TestNIOFSDirectory : BaseDirectoryTestCase
 {
     protected override Lucene.Store.Directory GetDirectory(System.IO.FileSystemInfo path)

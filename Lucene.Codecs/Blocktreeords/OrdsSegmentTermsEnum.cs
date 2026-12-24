@@ -6,6 +6,7 @@ using Lucene.Util.Fst;
 using static Lucene.Codecs.Blocktreeords.FSTOrdsOutputs;
 
 namespace Lucene.Codecs.Blocktreeords;
+
 public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
 {
     // Lazy init:
@@ -65,11 +66,11 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
         // currentFrame = pushFrame(arc, rootCode, 0);
         // currentFrame.loadBlock();
         validIndexPrefix = 0; // if (DEBUG) {
-    //   System.out.println("init frame state " + currentFrame.ord);
-    //   printSeekState();
-    // }
-    // System.out.println();
-    // computeBlockStats().print(System.out);
+                              //   System.out.println("init frame state " + currentFrame.ord);
+                              //   printSeekState();
+                              // }
+                              // System.out.println();
+                              // computeBlockStats().print(System.out);
     }
 
     // Not private to avoid synthetic access$NNN methods
@@ -177,12 +178,12 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
             f.termOrd = termOrd;
             f.fpOrig = f.fp = fp;
             f.lastSubFP = -1; // if (DEBUG) {
-        //   final int sav = term.length;
-        //   term.length = length;
-        //   System.out.println("      push new frame ord=" + f.ord + " fp=" + f.fp + " hasTerms=" +
-        // f.hasTerms + " isFloor=" + f.isFloor + " pref=" + ToStringUtils.bytesRefToString(term));
-        //   term.length = sav;
-        // }
+                              //   final int sav = term.length;
+                              //   term.length = length;
+                              //   System.out.println("      push new frame ord=" + f.ord + " fp=" + f.fp + " hasTerms=" +
+                              // f.hasTerms + " isFloor=" + f.isFloor + " pref=" + ToStringUtils.bytesRefToString(term));
+                              //   term.length = sav;
+                              // }
         }
 
         return f;
@@ -310,8 +311,8 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                 else
                 {
                 } // validIndexPrefix = currentFrame.depth;
-            // term.length = target.length;
-            // return termExists;
+                  // term.length = target.length;
+                  // return termExists;
             }
         }
         else
@@ -397,7 +398,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                 {
                     // if (DEBUG) System.out.println("    arc is final!");
                     currentFrame = PushFrame(arc, OrdsBlockTreeTermsWriter.FST_OUTPUTS.Add(output, arc.NextFinalOutput()), targetUpto); // if (DEBUG) System.out.println("    curFrame.ord=" + currentFrame.ord + " hasTerms=" +
-                // currentFrame.hasTerms);
+                                                                                                                                        // currentFrame.hasTerms);
                 }
             }
         }
@@ -629,7 +630,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                 {
                     // if (DEBUG) System.out.println("    arc is final!");
                     currentFrame = PushFrame(arc, OrdsBlockTreeTermsWriter.FST_OUTPUTS.Add(output, arc.NextFinalOutput()), targetUpto); // if (DEBUG) System.out.println("    curFrame.ord=" + currentFrame.ord + " hasTerms=" +
-                // currentFrame.hasTerms);
+                                                                                                                                        // currentFrame.hasTerms);
                 }
             }
         }
@@ -815,8 +816,8 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                 // Note that the seek state (last seek) has been
                 // invalidated beyond this depth
                 validIndexPrefix = Math.Min(validIndexPrefix, currentFrame.prefixLength); // if (DEBUG) {
-            // System.out.println("  reset validIndexPrefix=" + validIndexPrefix);
-            // }
+                                                                                          // System.out.println("  reset validIndexPrefix=" + validIndexPrefix);
+                                                                                          // }
             }
         }
 

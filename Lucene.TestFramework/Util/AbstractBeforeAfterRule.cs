@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Tests.Util;
+
 public abstract class AbstractBeforeAfterRule : TestRule
 {
     public override Statement Apply(Statement s, Description d)

@@ -3,10 +3,11 @@ using Lucene.Analysis.Tokenattributes;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public sealed class ASCIIFoldingFilter : TokenFilter
 {
     private readonly CharTermAttribute termAtt;
-    private readonly PositionIncrementAttribute posIncAttr ;
+    private readonly PositionIncrementAttribute posIncAttr;
     private readonly bool preserveOriginal;
     private char[] output = new char[512];
     private int outputPos;

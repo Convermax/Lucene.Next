@@ -3,6 +3,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public sealed class MultiBits : Bits
 {
     private readonly Bits[] subs;
@@ -21,7 +22,7 @@ public sealed class MultiBits : Bits
     /// <summary>
     /// Returns a single {@link Bits} instance for this reader, merging live Documents on the fly. This
     /// method will return null if the reader has no deletions.
-    /// 
+    ///
     /// <p><b>NOTE</b>: this is a very slow way to access live docs. For example, each Bits access will
     /// require a binary search. It's better to get the sub-readers and iterate through them yourself.
     /// </summary>

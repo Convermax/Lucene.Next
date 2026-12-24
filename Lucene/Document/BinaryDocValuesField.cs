@@ -2,6 +2,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Document;
+
 public class BinaryDocValuesField : Lucene.Document.Field
 {
     /// <summary>

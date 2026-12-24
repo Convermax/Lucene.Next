@@ -2,6 +2,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Queries.Function.Valuesource;
+
 public class DefFunction : MultiFunction
 {
     public DefFunction(IList<ValueSource> sources) : base(sources)

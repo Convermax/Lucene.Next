@@ -4,6 +4,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Hunspell;
+
 public abstract class StemmerTestBase : LuceneTestCase
 {
     private static Stemmer stemmer;

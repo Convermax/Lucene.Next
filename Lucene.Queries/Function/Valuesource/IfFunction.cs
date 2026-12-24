@@ -3,6 +3,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Queries.Function.Valuesource;
+
 public class IfFunction : BoolFunction
 {
     private readonly ValueSource ifSource;

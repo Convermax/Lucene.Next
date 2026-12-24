@@ -2,6 +2,7 @@ using Lucene.Codecs.Uniformsplit;
 using Lucene.Util;
 
 namespace Lucene.Tests.Codecs.Uniformsplit;
+
 public class Rot13CypherTestUtil
 {
     private static readonly int ENCODING_OFFSET = 7;

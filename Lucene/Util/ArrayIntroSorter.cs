@@ -1,4 +1,5 @@
 namespace Lucene.Util;
+
 internal sealed class ArrayIntroSorter<T> : IntroSorter
 {
     private readonly T[] arr;

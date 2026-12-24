@@ -4,6 +4,7 @@ using Lucene.Tests.Util;
 using static Lucene.Util.SloppyMath;
 
 namespace Lucene.Util;
+
 public class TestSloppyMath : LuceneTestCase
 {
     // accuracy for cos()

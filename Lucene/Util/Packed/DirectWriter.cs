@@ -2,6 +2,7 @@ using System.Globalization;
 using J2N;
 
 namespace Lucene.Util.Packed;
+
 public sealed class DirectWriter
 {
     internal readonly int bitsPerValue;
@@ -18,7 +19,7 @@ public sealed class DirectWriter
         this.output = output;
         this.numValues = numValues;
         this.bitsPerValue = bitsPerValue;
-        int memoryBudgetInBits = ((sizeof(byte) * 8) *  PackedInts.DEFAULT_BUFFER_SIZE);
+        int memoryBudgetInBits = ((sizeof(byte) * 8) * PackedInts.DEFAULT_BUFFER_SIZE);
         // For every value we need 64 bits for the value and bitsPerValue for the encoded value
         int bufferSize = memoryBudgetInBits / ((sizeof(long) * 8) + bitsPerValue);
         if (Asserts.Enabled && !(bufferSize > 0))
@@ -27,7 +28,7 @@ public sealed class DirectWriter
         bufferSize = checked((int)(bufferSize + 63)) & unchecked((int)0xFFFFFFC0);
         nextValues = new long[bufferSize];
         // add 7 bytes in the end so that any value could be written as a long
-        nextBlocks = new byte[bufferSize * bitsPerValue / (sizeof(byte) * 8) + sizeof(long)  - 1];
+        nextBlocks = new byte[bufferSize * bitsPerValue / (sizeof(byte) * 8) + sizeof(long) - 1];
     }
 
     /// <summary>
@@ -99,7 +100,7 @@ public sealed class DirectWriter
         {
             // bitsPerValue is 1, 2 or 4
             int valuesPerLong = (sizeof(long) * 8) / bitsPerValue;
-            for (int i = 0, o = 0; i < upTo; i += valuesPerLong, o += sizeof(long) )
+            for (int i = 0, o = 0; i < upTo; i += valuesPerLong, o += sizeof(long))
             {
                 long v = 0;
                 for (int j = 0; j < valuesPerLong; ++j)

@@ -2,6 +2,7 @@ using J2N;
 using static Lucene.Search.Similarities.SimilarityBase;
 
 namespace Lucene.Search.Similarities;
+
 public class NormalizationH2 : Normalization
 {
     private readonly float c;

@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Internal.Vectorization;
+
 internal sealed class DefaultDocValuesBulkDecodeSupport : DocValuesBulkDecodeSupport
 {
     internal static readonly DefaultDocValuesBulkDecodeSupport INSTANCE = new DefaultDocValuesBulkDecodeSupport();
@@ -105,7 +106,7 @@ internal sealed class DefaultDocValuesBulkDecodeSupport : DocValuesBulkDecodeSup
 
     private static void Decode64(byte[] bytes, int bytesOffset, long[] values, int valuesOffset, int count)
     {
-        for (int vi = valuesOffset, bi = bytesOffset, end = valuesOffset + count; vi < end; vi++, bi += sizeof(long) )
+        for (int vi = valuesOffset, bi = bytesOffset, end = valuesOffset + count; vi < end; vi++, bi += sizeof(long))
         {
             values[vi] = (long)(BitUtil.VH_LE_LONG.Get(bytes, bi));
         }

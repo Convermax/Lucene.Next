@@ -1,6 +1,7 @@
 using Lucene.Tests.Util;
 
 namespace Lucene.Index;
+
 public class TestTerm : LuceneTestCase
 {
     public virtual void TestEquals()

@@ -1,56 +1,58 @@
 using ICSharpCode.SharpZipLib.Zip.Compression;
 
- //TODO: this is copy pasted class from the lib
- //need to create PR to ICSharpCode.SharpZipLib to allow setting dictionary prior
+//TODO: this is copy pasted class from the lib
+//need to create PR to ICSharpCode.SharpZipLib to allow setting dictionary prior
 public class Deflater
 {
     public bool NeedsInput()
     {
         return IsNeedingInput;
     }
+
     public bool Finished()
     {
         return IsFinished;
     }
+
     public void End()
     {
     }
     #region Deflater Documentation
 
     /*
-	* The Deflater can do the following state transitions:
-	*
-	* (1) -> INIT_STATE   ----> INIT_FINISHING_STATE ---.
-	*        /  | (2)      (5)                          |
-	*       /   v          (5)                          |
-	*   (3)| SETDICT_STATE ---> SETDICT_FINISHING_STATE |(3)
-	*       \   | (3)                 |        ,--------'
-	*        |  |                     | (3)   /
-	*        v  v          (5)        v      v
-	* (1) -> BUSY_STATE   ----> FINISHING_STATE
-	*                                | (6)
-	*                                v
-	*                           FINISHED_STATE
-	*    \_____________________________________/
-	*                    | (7)
-	*                    v
-	*               CLOSED_STATE
-	*
-	* (1) If we should produce a header we start in INIT_STATE, otherwise
-	*     we start in BUSY_STATE.
-	* (2) A dictionary may be set only when we are in INIT_STATE, then
-	*     we change the state as indicated.
-	* (3) Whether a dictionary is set or not, on the first call of deflate
-	*     we change to BUSY_STATE.
-	* (4) -- intentionally left blank -- :)
-	* (5) FINISHING_STATE is entered, when flush() is called to indicate that
-	*     there is no more INPUT.  There are also states indicating, that
-	*     the header wasn't written yet.
-	* (6) FINISHED_STATE is entered, when everything has been flushed to the
-	*     internal pending output buffer.
-	* (7) At any time (7)
-	*
-	*/
+    * The Deflater can do the following state transitions:
+    *
+    * (1) -> INIT_STATE   ----> INIT_FINISHING_STATE ---.
+    *        /  | (2)      (5)                          |
+    *       /   v          (5)                          |
+    *   (3)| SETDICT_STATE ---> SETDICT_FINISHING_STATE |(3)
+    *       \   | (3)                 |        ,--------'
+    *        |  |                     | (3)   /
+    *        v  v          (5)        v      v
+    * (1) -> BUSY_STATE   ----> FINISHING_STATE
+    *                                | (6)
+    *                                v
+    *                           FINISHED_STATE
+    *    \_____________________________________/
+    *                    | (7)
+    *                    v
+    *               CLOSED_STATE
+    *
+    * (1) If we should produce a header we start in INIT_STATE, otherwise
+    *     we start in BUSY_STATE.
+    * (2) A dictionary may be set only when we are in INIT_STATE, then
+    *     we change the state as indicated.
+    * (3) Whether a dictionary is set or not, on the first call of deflate
+    *     we change to BUSY_STATE.
+    * (4) -- intentionally left blank -- :)
+    * (5) FINISHING_STATE is entered, when flush() is called to indicate that
+    *     there is no more INPUT.  There are also states indicating, that
+    *     the header wasn't written yet.
+    * (6) FINISHED_STATE is entered, when everything has been flushed to the
+    *     internal pending output buffer.
+    * (7) At any time (7)
+    *
+    */
 
     #endregion Deflater Documentation
 
@@ -131,8 +133,8 @@ public class Deflater
     private const int INIT_STATE = 0x00;
     private const int SETDICT_STATE = 0x01;
 
-    //		private static  int INIT_FINISHING_STATE    = 0x08;
-    //		private static  int SETDICT_FINISHING_STATE = 0x09;
+    //      private static  int INIT_FINISHING_STATE    = 0x08;
+    //      private static  int SETDICT_FINISHING_STATE = 0x09;
     private const int BUSY_STATE = 0x10;
 
     private const int FLUSHING_STATE = 0x14;
@@ -488,15 +490,15 @@ public class Deflater
                         if (level != NO_COMPRESSION)
                         {
                             /* We have to supply some lookahead.  8 bit lookahead
-								* is needed by the zlib inflater, and we must fill
-								* the next byte, so that all bits are flushed.
-								*/
+                                * is needed by the zlib inflater, and we must fill
+                                * the next byte, so that all bits are flushed.
+                                */
                             int neededbits = 8 + ((-pending.BitCount) & 7);
                             while (neededbits > 0)
                             {
                                 /* write a static tree block consisting solely of
-									* an EOF:
-									*/
+                                    * an EOF:
+                                    */
                                 pending.WriteBits(2, 10);
                                 neededbits -= 10;
                             }
@@ -596,4 +598,3 @@ public class Deflater
 
     #endregion Instance Fields
 }
-

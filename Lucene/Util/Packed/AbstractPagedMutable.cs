@@ -2,8 +2,9 @@ using J2N;
 using static Lucene.Util.Packed.PackedInts;
 
 namespace Lucene.Util.Packed;
+
 public abstract class AbstractPagedMutable<T> : LongValues, Accountable, IWithSubMutables, AbstractPagedMutable
-    where T: class, IWithSubMutables
+    where T : class, IWithSubMutables
 {
     internal static readonly int MIN_BLOCK_SIZE = 1 << 6;
     internal static readonly int MAX_BLOCK_SIZE = 1 << 30;
@@ -205,5 +206,4 @@ public interface AbstractPagedMutable
     AbstractPagedMutable Resize(long newSize);
     long BaseRamBytesUsed();
     long RamBytesUsed();
-
 }

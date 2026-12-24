@@ -6,27 +6,27 @@ namespace Lucene.Search.Similarities;
 /// <summary>
 /// StableTfl Similarity. A similarity algorithm that estimates term rarity based on term length and
 /// document length, rather than relying on corpus-level statistics like document frequency.
-/// 
+///
 /// <p>Inspired by BM25, this similarity model replaces IDF with a synthetic function that increases
 /// with term length (as a proxy for rarity) and adjusts based on document length.
-/// 
+///
 /// <p>Scoring formula:
-/// 
+///
 /// <pre>
 /// tf = freq / (freq + k1)
 /// p  = 1 - (1 - m * 2 ^ (-c * |t|)) ^ |d|
 /// tr = log(1 + (1 - p + 0.05) / (p + 0.05))
 /// score = boost * tr * tf
 /// </pre>
-/// 
+///
 /// <p>This similarity is parameterized by:
-/// 
+///
 /// <ul>
 ///   <li>{@code k1} - saturation parameter for term frequency
 ///   <li>{@code c} - decay constant controlling how term length impacts rarity
 ///   <li>{@code k3} - query-side saturation for repeated query terms (disabled by default)
 /// </ul>
-/// 
+///
 /// <p>The constant {@code m} is fixed internally and controls the base term-match probability.
 /// </summary>
 /// <remarks>@lucene.experimental</remarks>
@@ -124,7 +124,7 @@ public class StableTflSimilarity : Similarity
 
     /// <summary>
     /// StableTFL with these default values:
-    /// 
+    ///
     /// <ul>
     ///   <li>{@code k1 = 1.2}
     ///   <li>{@code c = 0.917}

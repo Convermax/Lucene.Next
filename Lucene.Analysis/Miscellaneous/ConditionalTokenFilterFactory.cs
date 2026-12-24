@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public abstract class ConditionalTokenFilterFactory : TokenFilterFactory, ResourceLoaderAware
 {
     /// <summary>

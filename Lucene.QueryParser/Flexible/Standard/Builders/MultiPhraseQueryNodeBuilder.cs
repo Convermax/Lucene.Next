@@ -26,6 +26,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Standard.Builders;
+
 public class MultiPhraseQueryNodeBuilder : StandardQueryBuilder
 {
     public MultiPhraseQueryNodeBuilder()

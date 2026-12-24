@@ -3,6 +3,7 @@ using Lucene.Store;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util.Packed;
+
 public class TestDirectPacked : LuceneTestCase
 {
     /// <summary>

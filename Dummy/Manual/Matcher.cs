@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 
 namespace J2N;
+
 public class Matcher<T1>
 {
     private Func<T1, bool> value;

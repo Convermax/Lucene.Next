@@ -4,6 +4,7 @@ using Lucene.Analysis.Standard;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Id;
+
 public sealed class IndonesianAnalyzer : StopwordAnalyzerBase
 {
     /// <summary>

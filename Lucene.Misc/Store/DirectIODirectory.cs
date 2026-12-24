@@ -23,6 +23,7 @@ using Xunit.Abstractions;
 using Lucene.Store;
 
 namespace Lucene.Misc.Store;
+
 public class DirectIODirectory : FilterDirectory
 {
     /// <summary>
@@ -41,7 +42,7 @@ public class DirectIODirectory : FilterDirectory
     /// Reference to {@code com.sun.nio.file.ExtendedOpenOption.DIRECT} by reflective class and enum
     /// lookup. There are two reasons for using this instead of directly referencing
     /// ExtendedOpenOption.DIRECT:
-    /// 
+    ///
     /// <ol>
     ///   <li>ExtendedOpenOption.DIRECT is OpenJDK's internal proprietary API. This API causes
     ///       un-suppressible(?) warning to be emitted when compiling with --release flag and value N,
@@ -51,7 +52,7 @@ public class DirectIODirectory : FilterDirectory
     ///       ExtendedOpenOption.DIRECT. In such a case, dynamic lookup allows us to bail out with
     ///       UnsupportedOperationException with meaningful error message.
     /// </ol>
-    /// 
+    ///
     /// <p>This reference is {@code null}, if the JDK does not support direct I/O.
     /// </summary>
      // visible for test
@@ -411,7 +412,7 @@ public class DirectIODirectory : FilterDirectory
 
         public override long ReadLong()
         {
-            if (buffer.Remaining() >= sizeof(long) )
+            if (buffer.Remaining() >= sizeof(long))
             {
                 return buffer.GetLong();
             }
@@ -521,9 +522,9 @@ public class DirectIODirectory : FilterDirectory
             int remainingDst = len;
             while (remainingDst > 0)
             {
-                int cnt = Math.Min(buffer.Remaining() / sizeof(long) , remainingDst);
+                int cnt = Math.Min(buffer.Remaining() / sizeof(long), remainingDst);
                 buffer.AsLongBuffer().Get(dst, offset + len - remainingDst, cnt);
-                buffer.Position(buffer.Position() + sizeof(long)  * cnt);
+                buffer.Position(buffer.Position() + sizeof(long) * cnt);
                 remainingDst -= cnt;
                 if (remainingDst > 0)
                 {
@@ -534,7 +535,7 @@ public class DirectIODirectory : FilterDirectory
                     }
                     else
                     {
-                        Refill(remainingDst * sizeof(long) );
+                        Refill(remainingDst * sizeof(long));
                     }
                 }
             }

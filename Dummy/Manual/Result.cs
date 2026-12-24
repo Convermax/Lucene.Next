@@ -1,4 +1,4 @@
-﻿namespace Special;
+namespace Special;
 
 public class Result
 {

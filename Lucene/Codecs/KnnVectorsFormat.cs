@@ -4,6 +4,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Codecs;
+
 public abstract class KnnVectorsFormat : NamedSPILoader<KnnVectorsFormat>.NamedSPI
 {
     /// <summary>
@@ -49,10 +50,10 @@ public abstract class KnnVectorsFormat : NamedSPILoader<KnnVectorsFormat>.NamedS
 
     /// <summary>
     /// Reloads the KnnVectorsFormat list from the given {@link ClassLoader}.
-    /// 
+    ///
     /// <p><b>NOTE:</b> Only new KnnVectorsFormat are added, existing ones are never removed or
     /// replaced.
-    /// 
+    ///
     /// <p><em>This method is expensive and should only be called for discovery of new KnnVectorsFormat
     /// on the given classpath/classloader!</em>
     /// </summary>
@@ -88,7 +89,7 @@ public abstract class KnnVectorsFormat : NamedSPILoader<KnnVectorsFormat>.NamedS
     /// <summary>
     /// Returns the maximum number of vector dimensions supported by this codec for the given field
     /// name
-    /// 
+    ///
     /// <p>Codecs implement this method to specify the maximum number of dimensions they support.
     /// </summary>
     /// <param name = "fieldName">the field name</param>
@@ -154,8 +155,8 @@ public abstract class KnnVectorsFormat : NamedSPILoader<KnnVectorsFormat>.NamedS
     {
         public AnonymousKnnVectorsFormat(string arg) : base(arg)
         {
-
         }
+
         public override KnnVectorsWriter FieldsWriter(SegmentWriteState state)
         {
             throw new NotSupportedException("Attempt to write EMPTY vector values");

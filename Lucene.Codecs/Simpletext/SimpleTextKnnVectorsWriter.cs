@@ -5,6 +5,7 @@ using Lucene.Util;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Codecs.Simpletext;
+
 public class SimpleTextKnnVectorsWriter : BufferingKnnVectorsWriter
 {
     internal static readonly BytesRef FIELD_NUMBER = new BytesRef("field-number ");

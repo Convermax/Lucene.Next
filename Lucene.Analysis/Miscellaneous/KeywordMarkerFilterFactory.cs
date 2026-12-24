@@ -3,6 +3,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public class KeywordMarkerFilterFactory : TokenFilterFactory, ResourceLoaderAware
 {
     /// <summary>

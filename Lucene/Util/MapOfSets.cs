@@ -1,4 +1,5 @@
 namespace Lucene.Util;
+
 public class MapOfSets<K, V>
 {
     private readonly Dictionary<K, HashSet<V>> theMap;

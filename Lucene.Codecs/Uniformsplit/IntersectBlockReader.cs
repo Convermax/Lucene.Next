@@ -5,6 +5,7 @@ using Lucene.Util;
 using Lucene.Util.Automaton;
 
 namespace Lucene.Codecs.Uniformsplit;
+
 public class IntersectBlockReader : BlockReader
 {
     /// <summary>
@@ -19,12 +20,12 @@ public class IntersectBlockReader : BlockReader
 
     /// <summary>
     /// Threshold that controls when to attempt to jump to a block away.
-    /// 
+    ///
     /// <p>This counter is 0 when entering a block. It is incremented each time a term is rejected by
     /// the automaton. When the counter is greater than or equal to this threshold, then we compute the
     /// next term accepted by the automaton, with {@link AutomatonNextTermCalculator}, and we jump to a
     /// block away if the next term accepted is greater than the immediate next term in the block.
-    /// 
+    ///
     /// <p>A low value, for example 1, improves the performance of automatons requiring many jumps, for
     /// example {@link lucene.search.FuzzyQuery} and most {@link
     /// lucene.search.WildcardQuery}. A higher value improves the performance of automatons
@@ -528,7 +529,7 @@ public class IntersectBlockReader : BlockReader
         /// <summary>
         /// Increments the byte buffer to the next String in binary order after s that will not put the
         /// machine into a reject state. If such a string does not exist, returns false.
-        /// 
+        ///
         /// <p>The correctness of this method depends upon the automaton being deterministic, and having
         /// no transitions to dead states.
         /// </summary>
@@ -594,13 +595,13 @@ public class IntersectBlockReader : BlockReader
         /// <summary>
         /// Returns the next String in lexicographic order that will not put the machine into a reject
         /// state.
-        /// 
+        ///
         /// <p>This method traverses the DFA from the given position in the String, starting at the given
         /// state.
-        /// 
+        ///
         /// <p>If this cannot satisfy the machine, returns false. This method will walk the minimal path,
         /// in lexicographic order, as long as possible.
-        /// 
+        ///
         /// <p>If this method returns false, then there might still be more solutions, it is necessary to
         /// backtrack to find out.
         /// </summary>

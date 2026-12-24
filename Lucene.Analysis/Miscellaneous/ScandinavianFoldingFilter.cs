@@ -2,6 +2,7 @@ using Lucene.Analysis.Tokenattributes;
 using Lucene.Analysis.Util;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public sealed class ScandinavianFoldingFilter : TokenFilter
 {
     public ScandinavianFoldingFilter(TokenStream input) : base(input)

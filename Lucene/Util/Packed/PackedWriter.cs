@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Util.Packed;
+
 internal sealed class PackedWriter : PackedInts.Writer
 {
     internal bool finished;

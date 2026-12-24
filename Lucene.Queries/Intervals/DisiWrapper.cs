@@ -1,6 +1,7 @@
 using Lucene.Search;
 
 namespace Lucene.Queries.Intervals;
+
 internal class DisiWrapper
 {
     public readonly DocIdSetIterator iterator;

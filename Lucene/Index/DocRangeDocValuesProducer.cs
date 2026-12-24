@@ -1,6 +1,7 @@
 using Lucene.Codecs;
 
 namespace Lucene.Index;
+
 /// <summary>
 /// A doc values producer whose iterators cover only {@code [start, end)} of the segment.
 ///

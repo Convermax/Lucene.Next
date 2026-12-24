@@ -2,6 +2,7 @@ using J2N;
 using static Lucene.Util.BaseSortTestCase;
 
 namespace Lucene.Util;
+
 public class SelectorBenchmark
 {
     private static readonly int ARRAY_LENGTH = 20000;
@@ -11,19 +12,19 @@ public class SelectorBenchmark
     {
         // INTRO_SELECTOR("IntroSelector", (arr, _) -> {
         //     return new IntroSelector() {
-        // 
+        //
         //         Entry pivot;
-        // 
+        //
         //         @Override
         //         protected void swap(int i, int j) {
         //             ArrayUtil.swap(arr, i, j);
         //         }
-        // 
+        //
         //         @Override
         //         protected void setPivot(int i) {
         //             pivot = arr[i];
         //         }
-        // 
+        //
         //         @Override
         //         protected int comparePivot(int j) {
         //             return pivot.compareTo(arr[j]);
@@ -31,19 +32,19 @@ public class SelectorBenchmark
         //     };
         // })
         INTRO_SELECTOR
-    // --------------------
-    // TODO enum body members
-    // final String name;
-    // final Builder builder;
-    // SelectorFactory(String name, Builder builder) {
-    //     this.name = name;
-    //     this.builder = builder;
-    // }
-    // interface Builder {
-    // 
-    //     Selector build(Entry[] arr, Strategy strategy);
-    // }
-    // --------------------
+        // --------------------
+        // TODO enum body members
+        // final String name;
+        // final Builder builder;
+        // SelectorFactory(String name, Builder builder) {
+        //     this.name = name;
+        //     this.builder = builder;
+        // }
+        // interface Builder {
+        //
+        //     Selector build(Entry[] arr, Strategy strategy);
+        // }
+        // --------------------
     }
 
     public static void Entry(string[] args)
@@ -125,7 +126,6 @@ internal static class SelectorBenchmarkSelectorFactoryUtils
 
     private class AnonymousIntroSelector : IntroSelector
     {
-
         Entry pivot;
         private Entry[] arr;
         private Strategy s;
@@ -151,10 +151,12 @@ internal static class SelectorBenchmarkSelectorFactoryUtils
             return pivot.CompareTo(arr[j]);
         }
     }
+
     public static Selector Build(this SelectorBenchmark.SelectorFactory factory, Entry[] arr, Strategy strategy)
     {
         return Map[factory].Item2(arr, strategy);
     }
+
     public static string Name(this SelectorBenchmark.SelectorFactory factory)
     {
         return Map[factory].Item1;

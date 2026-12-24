@@ -4,6 +4,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public class TestConcatenateGraphFilter : BaseTokenStreamTestCase
 {
     private static readonly char SEP_LABEL = (char)(ConcatenateGraphFilter.SEP_LABEL);

@@ -21,6 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Core.Util;
+
 public class TestUnescapedCharSequence : LuceneTestCase
 {
     private static readonly char[] wildcardChars = new[]

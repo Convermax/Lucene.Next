@@ -6,6 +6,7 @@ using Lucene.Tests.Util;
 using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Index;
+
 public class TestThreadedForceMerge : LuceneTestCase
 {
     private static Analyzer ANALYZER;

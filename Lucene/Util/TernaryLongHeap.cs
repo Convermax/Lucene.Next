@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Util;
+
 public sealed class TernaryLongHeap
 {
     private readonly int initialCapacity;
@@ -112,18 +113,18 @@ public sealed class TernaryLongHeap
     /// <summary>
     /// Replace the top of the pq with {@code newTop}. Should be called when the top value changes.
     /// Still log(n) worst case, but it's at least twice as fast to
-    /// 
+    ///
     /// <pre><code class="language-java">
     /// pq.updateTop(value);
     /// </code></pre>
-    /// 
+    ///
     /// <p>instead of
-    /// 
+    ///
     /// <pre><code class="language-java">
     /// pq.pop();
     /// pq.push(value);
     /// </code></pre>
-    /// 
+    ///
     /// <p>Calling this method on an empty TernaryLongHeap has no visible effect.
     /// </summary>
     /// <param name = "value">the new element that is less than the current top.</param>
@@ -217,7 +218,7 @@ public sealed class TernaryLongHeap
     {
         // save top value
         long value = heap[i];
-        for (;;)
+        for (; ; )
         {
             // first child formula for 1-based indexing
             int firstChild = arity * (i - 1) + 2;

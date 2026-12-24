@@ -10,6 +10,7 @@ using Lucene.Util;
 using static Lucene.Index.PointValues;
 
 namespace Lucene.Index;
+
 public class TestPointValues : LuceneTestCase
 {
     // Suddenly add points to an existing field:

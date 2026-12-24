@@ -2,6 +2,7 @@ using System.Globalization;
 using J2N;
 
 namespace Lucene.Util.Packed;
+
 public sealed class DirectMonotonicWriter
 {
     public static readonly int MIN_BLOCK_SHIFT = 2;

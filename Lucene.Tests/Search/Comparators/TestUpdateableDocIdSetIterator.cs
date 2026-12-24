@@ -2,6 +2,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Search.Comparators;
+
 public class TestUpdateableDocIdSetIterator : LuceneTestCase
 {
     public virtual void TestNextDoc()

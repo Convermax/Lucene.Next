@@ -3,6 +3,7 @@ using J2N.IO;
 using Lucene.Util;
 
 namespace Lucene.Store;
+
 internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAccessInput
 {
     internal static readonly ValueLayout.OfByte LAYOUT_BYTE = ValueLayout.JAVA_BYTE;
@@ -30,7 +31,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
 
     public static MemorySegmentIndexInput NewInstance(string resourceDescription, Arena arena, MemorySegment[] segments, long length, int chunkSizePower, bool confined, Func<Lucene.Store.IOContext, ReadAdvice> toReadAdvice, ReadAdvice? readAdvice)
     {
-        if (Asserts.Enabled && !(DummyArrays.Stream(segments).Map(v=>v.GetScope()).AllMatch(arena.Scope().Equals)))
+        if (Asserts.Enabled && !(DummyArrays.Stream(segments).Map(v => v.GetScope()).AllMatch(arena.Scope().Equals)))
             throw new InvalidOperationException("Arrays.Stream(segments).Map(MemorySegment.Scope()).AllMatch(arena.Scope().Equals())");
         PrefetchBackoff backoff = new PrefetchBackoff();
         if (segments.Length == 1)

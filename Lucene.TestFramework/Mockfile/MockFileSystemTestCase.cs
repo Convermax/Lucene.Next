@@ -3,6 +3,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Tests.Mockfile;
+
 [SuppressFileSystems("*")]
 public abstract class MockFileSystemTestCase : LuceneTestCase
 {

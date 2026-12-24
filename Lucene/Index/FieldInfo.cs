@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Index;
+
 public sealed class FieldInfo
 {
     /// <summary>
@@ -539,11 +540,11 @@ public sealed class FieldInfo
 
     /// <summary>
     /// Puts a codec attribute value.
-    /// 
+    ///
     /// <p>This is a key-value mapping for the field that the codec can use to store additional
     /// metadata, and will be available to the codec when reading the segment via {@link
     /// #getAttribute(String)}
-    /// 
+    ///
     /// <p>If a value already exists for the key in the field, it will be replaced with the new value.
     /// If the value of the attributes for a same field is changed between the documents, the behaviour
     /// after merge is undefined.
@@ -563,7 +564,7 @@ public sealed class FieldInfo
 
     /// <summary>
     /// Puts some codec attribute values.
-    /// 
+    ///
     /// <p>If multiples attributes need to be added {@code putAttributes} is more efficient than
     /// calling {@code putAttribute} multiple times as it avoid unnecessary copies and synchronisation.
     /// </summary>

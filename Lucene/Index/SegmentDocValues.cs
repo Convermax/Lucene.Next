@@ -5,6 +5,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 internal sealed class SegmentDocValues
 {
     private readonly LongObjectHashMap<RefCount<DocValuesProducer>> genDVProducers = new LongObjectHashMap<RefCount<DocValuesProducer>>();

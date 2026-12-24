@@ -2,14 +2,16 @@ using J2N;
 using Lucene.Index;
 
 namespace Lucene.Search;
+
 public sealed class SearcherManager : ReferenceManager<IndexSearcher>
 {
     private readonly SearcherFactory searcherFactory;
     private RefreshCommitSupplier refreshCommitSupplier = new AnonymousRefreshCommitSupplier();
 
-    class AnonymousRefreshCommitSupplier: RefreshCommitSupplier { 
-    
+    class AnonymousRefreshCommitSupplier : RefreshCommitSupplier
+    {
     }
+
     /// <summary>
     /// Creates and returns a new SearcherManager from the given {@link IndexWriter}.
     /// </summary>

@@ -4,6 +4,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public class PrefixQuery : AutomatonQuery
 {
     /// <summary>

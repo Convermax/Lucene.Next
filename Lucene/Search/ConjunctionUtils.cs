@@ -1,6 +1,7 @@
 using static Lucene.Search.ConjunctionDISI;
 
 namespace Lucene.Search;
+
 public sealed class ConjunctionUtils
 {
     /// <summary>

@@ -8,6 +8,7 @@ using static J2N.DummyAssert;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Tests.Index;
+
 /// <summary>
 /// Fuzzes the bulk methods of {@link BinaryDocValues}, {@link SortedDocValues} and {@link
 /// SortedSetDocValues}.
@@ -161,7 +162,7 @@ internal sealed class BytesDocValuesBulkFuzz : DocValuesBulkFuzz
                     }
 
                     break;
-                    // $CASES-OMITTED$
+                // $CASES-OMITTED$
                 default:
                     throw new InvalidOperationException(kind.ToString());
             }
@@ -243,7 +244,7 @@ internal sealed class BytesDocValuesBulkFuzz : DocValuesBulkFuzz
                         SortedSetDocValues sortedSet = reader.GetSortedSetDocValues(FIELD);
                         return sortedSet == null ? null : DocValues.UnwrapSingleton(sortedSet);
                     }
-                    // $CASES-OMITTED$
+                // $CASES-OMITTED$
                 default:
                     throw new InvalidOperationException(outer.kind.ToString());
             }
@@ -262,7 +263,7 @@ internal sealed class BytesDocValuesBulkFuzz : DocValuesBulkFuzz
                         SortedDocValues singleton = LuceneTestCase.Random().NextBoolean() ? NewSorted() : null;
                         return singleton != null ? singleton : reader.GetSortedSetDocValues(FIELD);
                     }
-                    // $CASES-OMITTED$
+                // $CASES-OMITTED$
                 default:
                     throw new InvalidOperationException(outer.kind.ToString());
             }
@@ -281,7 +282,7 @@ internal sealed class BytesDocValuesBulkFuzz : DocValuesBulkFuzz
                 case Kind.SORTED_SET:
                     CheckOrdinalRangeIntoBitSet();
                     break;
-                    // $CASES-OMITTED$
+                // $CASES-OMITTED$
                 default:
                     throw new InvalidOperationException(outer.kind.ToString());
             }

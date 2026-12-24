@@ -15,6 +15,7 @@ using static Lucene.Tests.Util.LuceneTestCase;
 using static Lucene.Tests.Util.LuceneTestCaseParent;
 
 namespace Lucene.Tests.Util;
+
 public sealed class SetupAndRestoreStaticEnv : BeforeAfterCallback
 {
     private readonly Func<Random> randomSupplier;
@@ -65,7 +66,7 @@ public sealed class SetupAndRestoreStaticEnv : BeforeAfterCallback
             if (Thread.CurrentThread.Name is null)
             {
                 name = "<no name>";
-            } 
+            }
             else if (Thread.CurrentThread.GetName().StartsWith("TEST-", StringComparison.Ordinal))
             {
                 // The name of the main thread is way too
@@ -219,7 +220,8 @@ public sealed class SetupAndRestoreStaticEnv : BeforeAfterCallback
             0 => LiveIWCFlushMode.BY_RAM,
             1 => LiveIWCFlushMode.BY_DOCS,
             2 => LiveIWCFlushMode.EITHER,
-            _ => throw new InvalidOperationException()};
+            _ => throw new InvalidOperationException()
+        };
         initialized = true;
     }
 

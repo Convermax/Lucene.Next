@@ -4,6 +4,7 @@ using Lucene.Search;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util;
+
 public class TestDocIdSetBuilder : LuceneTestCase
 {
     public virtual void TestEmpty()

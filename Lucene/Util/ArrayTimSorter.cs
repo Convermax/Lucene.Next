@@ -1,4 +1,5 @@
 namespace Lucene.Util;
+
 internal sealed class ArrayTimSorter<T> : TimSorter
 {
     private readonly IComparer<T> comparator;

@@ -4,6 +4,7 @@ using Lucene.Codecs;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 internal sealed class SegmentCoreReaders
 {
     // Counts how many other readers share the core objects

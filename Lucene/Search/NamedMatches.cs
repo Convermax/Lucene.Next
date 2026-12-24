@@ -3,6 +3,7 @@ using Lucene.Index;
 using Nito.Collections;
 
 namespace Lucene.Search;
+
 public class NamedMatches : Matches
 {
     private readonly Matches @in;

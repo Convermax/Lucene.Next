@@ -5,6 +5,7 @@ using Xunit;
 using static Lucene.Tests.Util.LuceneTestCase;
 
 namespace Lucene.Tests.Util;
+
 public class TestRuleLimitSysouts : TestRuleAdapter
 {
     private const long KB = 1024;
@@ -123,7 +124,7 @@ public class TestRuleLimitSysouts : TestRuleAdapter
 
         public void Write(byte[] b)
         {
-            if(testOutput is not null)
+            if (testOutput is not null)
             {
                 testOutput.Write(Encoding.UTF8.GetString(b));
             }

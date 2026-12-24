@@ -2,6 +2,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 internal abstract class DocValuesLeafReader : LeafReader
 {
     public override CacheHelper GetCoreCacheHelper()

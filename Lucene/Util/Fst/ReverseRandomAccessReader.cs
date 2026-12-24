@@ -1,6 +1,7 @@
 using Lucene.Store;
 
 namespace Lucene.Util.Fst;
+
 internal sealed class ReverseRandomAccessReader : FST.BytesReader
 {
     private readonly RandomAccessInput @in;

@@ -3,6 +3,7 @@ using J2N;
 using Lucene.Search;
 
 namespace Lucene.Queries.Spans;
+
 public abstract class Spans : DocIdSetIterator
 {
     public static readonly int NO_MORE_POSITIONS = int.MaxValue;
@@ -32,7 +33,7 @@ public abstract class Spans : DocIdSetIterator
     public abstract int Width();
     /// <summary>
     /// Collect postings data from the leaves of the current Spans.
-    /// 
+    ///
     /// <p>This method should only be called after {@link #nextStartPosition()}, and before {@link
     /// #NO_MORE_POSITIONS} has been reached.
     /// </summary>

@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Util.Fst;
+
 public abstract class FSTEnum<T>
     where T : class
 {
@@ -580,7 +581,7 @@ public abstract class FSTEnum<T>
     /// Finds and reads an arc on the current node which label is strictly less than the given label.
     /// Skips the first arc, finds next floor arc; or none if the floor arc is the first arc itself (in
     /// this case it has already been read).
-    /// 
+    ///
     /// <p>Precondition: the given arc is the first arc of the node.
     /// </summary>
     private void FindNextFloorArcDirectAddressing(FST.Arc<T> arc, int targetLabel, FST.BytesReader @in)

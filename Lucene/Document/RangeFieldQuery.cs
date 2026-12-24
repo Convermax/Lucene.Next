@@ -8,6 +8,7 @@ using static Lucene.Index.PointValues;
 using static Lucene.Util.ArrayUtil;
 
 namespace Lucene.Document;
+
 public abstract class RangeFieldQuery : Query
 {
     /// <summary>
@@ -47,7 +48,7 @@ public abstract class RangeFieldQuery : Query
         //  * Use this for intersects queries.
         //  */
         // INTERSECTS {
-        // 
+        //
         //     @Override
         //     Relation compare(byte[] queryPackedValue, byte[] minPackedValue, byte[] maxPackedValue, int numDims, int bytesPerDim, int dim, ByteArrayComparator comparator) {
         //         int minOffset = dim * bytesPerDim;
@@ -61,7 +62,7 @@ public abstract class RangeFieldQuery : Query
         //         }
         //         return Relation.CELL_CROSSES_QUERY;
         //     }
-        // 
+        //
         //     @Override
         //     boolean matches(byte[] queryPackedValue, byte[] packedValue, int numDims, int bytesPerDim, int dim, ByteArrayComparator comparator) {
         //         int minOffset = dim * bytesPerDim;
@@ -69,7 +70,7 @@ public abstract class RangeFieldQuery : Query
         //         return comparator.compare(queryPackedValue, maxOffset, packedValue, minOffset) >= 0 && comparator.compare(queryPackedValue, minOffset, packedValue, maxOffset) <= 0;
         //     }
         // }
-        // 
+        //
         INTERSECTS,
         /// <summary>
         /// Use this for within queries.
@@ -78,7 +79,7 @@ public abstract class RangeFieldQuery : Query
         //  * Use this for within queries.
         //  */
         // WITHIN {
-        // 
+        //
         //     @Override
         //     Relation compare(byte[] queryPackedValue, byte[] minPackedValue, byte[] maxPackedValue, int numDims, int bytesPerDim, int dim, ByteArrayComparator comparator) {
         //         int minOffset = dim * bytesPerDim;
@@ -92,7 +93,7 @@ public abstract class RangeFieldQuery : Query
         //         }
         //         return Relation.CELL_CROSSES_QUERY;
         //     }
-        // 
+        //
         //     @Override
         //     boolean matches(byte[] queryPackedValue, byte[] packedValue, int numDims, int bytesPerDim, int dim, ByteArrayComparator comparator) {
         //         int minOffset = dim * bytesPerDim;
@@ -100,7 +101,7 @@ public abstract class RangeFieldQuery : Query
         //         return comparator.compare(queryPackedValue, minOffset, packedValue, minOffset) <= 0 && comparator.compare(queryPackedValue, maxOffset, packedValue, maxOffset) >= 0;
         //     }
         // }
-        // 
+        //
         WITHIN,
         /// <summary>
         /// Use this for contains
@@ -109,7 +110,7 @@ public abstract class RangeFieldQuery : Query
         //  * Use this for contains
         //  */
         // CONTAINS {
-        // 
+        //
         //     @Override
         //     Relation compare(byte[] queryPackedValue, byte[] minPackedValue, byte[] maxPackedValue, int numDims, int bytesPerDim, int dim, ByteArrayComparator comparator) {
         //         int minOffset = dim * bytesPerDim;
@@ -123,7 +124,7 @@ public abstract class RangeFieldQuery : Query
         //         }
         //         return Relation.CELL_CROSSES_QUERY;
         //     }
-        // 
+        //
         //     @Override
         //     boolean matches(byte[] queryPackedValue, byte[] packedValue, int numDims, int bytesPerDim, int dim, ByteArrayComparator comparator) {
         //         int minOffset = dim * bytesPerDim;
@@ -131,7 +132,7 @@ public abstract class RangeFieldQuery : Query
         //         return comparator.compare(queryPackedValue, minOffset, packedValue, minOffset) >= 0 && comparator.compare(queryPackedValue, maxOffset, packedValue, maxOffset) <= 0;
         //     }
         // }
-        // 
+        //
         CONTAINS,
         /// <summary>
         /// Use this for crosses queries
@@ -140,17 +141,17 @@ public abstract class RangeFieldQuery : Query
         //  * Use this for crosses queries
         //  */
         // CROSSES {
-        // 
+        //
         //     @Override
         //     Relation compare(byte[] queryPackedValue, byte[] minPackedValue, byte[] maxPackedValue, int numDims, int bytesPerDim, int dim, ByteArrayComparator comparator) {
         //         throw new UnsupportedOperationException();
         //     }
-        // 
+        //
         //     @Override
         //     boolean matches(byte[] queryPackedValue, byte[] packedValue, int numDims, int bytesPerDim, int dim, ByteArrayComparator comparator) {
         //         throw new UnsupportedOperationException();
         //     }
-        // 
+        //
         //     @Override
         //     Relation compare(byte[] queryPackedValue, byte[] minPackedValue, byte[] maxPackedValue, int numDims, int bytesPerDim, ByteArrayComparator comparator) {
         //         Relation intersectRelation = QueryType.INTERSECTS.compare(queryPackedValue, minPackedValue, maxPackedValue, numDims, bytesPerDim, comparator);
@@ -166,43 +167,43 @@ public abstract class RangeFieldQuery : Query
         //         }
         //         return Relation.CELL_CROSSES_QUERY;
         //     }
-        // 
+        //
         //     @Override
         //     public boolean matches(byte[] queryPackedValue, byte[] packedValue, int numDims, int bytesPerDim, ByteArrayComparator comparator) {
         //         return INTERSECTS.matches(queryPackedValue, packedValue, numDims, bytesPerDim, comparator) && WITHIN.matches(queryPackedValue, packedValue, numDims, bytesPerDim, comparator) == false;
         //     }
         // }
-        // 
+        //
         CROSSES
-    // --------------------
-    // TODO enum body members
-    // abstract Relation compare(byte[] queryPackedValue, byte[] minPackedValue, byte[] maxPackedValue, int numDims, int bytesPerDim, int dim, ByteArrayComparator comparator);
-    // Relation compare(byte[] queryPackedValue, byte[] minPackedValue, byte[] maxPackedValue, int numDims, int bytesPerDim, ByteArrayComparator comparator) {
-    //     boolean inside = true;
-    //     for (int dim = 0; dim < numDims; ++dim) {
-    //         Relation relation = compare(queryPackedValue, minPackedValue, maxPackedValue, numDims, bytesPerDim, dim, comparator);
-    //         if (relation == Relation.CELL_OUTSIDE_QUERY) {
-    //             return Relation.CELL_OUTSIDE_QUERY;
-    //         } else if (relation != Relation.CELL_INSIDE_QUERY) {
-    //             inside = false;
-    //         }
-    //     }
-    //     return inside ? Relation.CELL_INSIDE_QUERY : Relation.CELL_CROSSES_QUERY;
-    // }
-    // abstract boolean matches(byte[] queryPackedValue, byte[] packedValue, int numDims, int bytesPerDim, int dim, ByteArrayComparator comparator);
-    // /**
-    //  * Compares every dim for 2 encoded ranges and returns true if all dims match. Matching
-    //  * implementation is based on the QueryType.
-    //  */
-    // public boolean matches(byte[] queryPackedValue, byte[] packedValue, int numDims, int bytesPerDim, ByteArrayComparator comparator) {
-    //     for (int dim = 0; dim < numDims; ++dim) {
-    //         if (matches(queryPackedValue, packedValue, numDims, bytesPerDim, dim, comparator) == false) {
-    //             return false;
-    //         }
-    //     }
-    //     return true;
-    // }
-    // --------------------
+        // --------------------
+        // TODO enum body members
+        // abstract Relation compare(byte[] queryPackedValue, byte[] minPackedValue, byte[] maxPackedValue, int numDims, int bytesPerDim, int dim, ByteArrayComparator comparator);
+        // Relation compare(byte[] queryPackedValue, byte[] minPackedValue, byte[] maxPackedValue, int numDims, int bytesPerDim, ByteArrayComparator comparator) {
+        //     boolean inside = true;
+        //     for (int dim = 0; dim < numDims; ++dim) {
+        //         Relation relation = compare(queryPackedValue, minPackedValue, maxPackedValue, numDims, bytesPerDim, dim, comparator);
+        //         if (relation == Relation.CELL_OUTSIDE_QUERY) {
+        //             return Relation.CELL_OUTSIDE_QUERY;
+        //         } else if (relation != Relation.CELL_INSIDE_QUERY) {
+        //             inside = false;
+        //         }
+        //     }
+        //     return inside ? Relation.CELL_INSIDE_QUERY : Relation.CELL_CROSSES_QUERY;
+        // }
+        // abstract boolean matches(byte[] queryPackedValue, byte[] packedValue, int numDims, int bytesPerDim, int dim, ByteArrayComparator comparator);
+        // /**
+        //  * Compares every dim for 2 encoded ranges and returns true if all dims match. Matching
+        //  * implementation is based on the QueryType.
+        //  */
+        // public boolean matches(byte[] queryPackedValue, byte[] packedValue, int numDims, int bytesPerDim, ByteArrayComparator comparator) {
+        //     for (int dim = 0; dim < numDims; ++dim) {
+        //         if (matches(queryPackedValue, packedValue, numDims, bytesPerDim, dim, comparator) == false) {
+        //             return false;
+        //         }
+        //     }
+        //     return true;
+        // }
+        // --------------------
     }
 
     /// <summary>
@@ -565,6 +566,7 @@ public static class RangeFieldQueryTypeUtils
                 throw new NotImplementedException();
         }
     }
+
     public static bool Matches(this RangeFieldQuery.QueryType type, byte[] queryPackedValue, byte[] packedValue, int numDims, int bytesPerDim, int dim, ByteArrayComparator comparator)
     {
         switch (type)
@@ -590,12 +592,12 @@ public static class RangeFieldQueryTypeUtils
                     int minOffset = dim * bytesPerDim;
                     int maxOffset = minOffset + bytesPerDim * numDims;
                     return comparator(queryPackedValue, maxOffset, packedValue, minOffset) >= 0 && comparator(queryPackedValue, minOffset, packedValue, maxOffset) <= 0;
-
                 }
             default:
                 throw new NotImplementedException();
         }
     }
+
     public static Relation Compare(this RangeFieldQuery.QueryType type, byte[] queryPackedValue, byte[] minPackedValue, byte[] maxPackedValue, int numDims, int bytesPerDim, ByteArrayComparator comparator)
     {
         switch (type)
@@ -637,6 +639,7 @@ public static class RangeFieldQueryTypeUtils
                 }
         }
     }
+
     public static bool Matches(this RangeFieldQuery.QueryType type, byte[] queryPackedValue, byte[] packedValue, int numDims, int bytesPerDim, ByteArrayComparator comparator)
     {
         switch (type)
@@ -655,7 +658,6 @@ public static class RangeFieldQueryTypeUtils
                     }
                     return true;
                 }
-
         }
     }
 }

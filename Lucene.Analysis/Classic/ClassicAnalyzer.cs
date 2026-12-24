@@ -1,6 +1,7 @@
 using Lucene.Analysis.En;
 
 namespace Lucene.Analysis.Classic;
+
 public sealed class ClassicAnalyzer : StopwordAnalyzerBase
 {
     /// <summary>

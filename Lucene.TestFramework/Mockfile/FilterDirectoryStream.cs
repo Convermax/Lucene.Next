@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Tests.Mockfile;
+
 public class FilterDirectoryStream : DirectoryStream<System.IO.FileSystemInfo>
 {
     /// <summary>
@@ -13,7 +14,7 @@ public class FilterDirectoryStream : DirectoryStream<System.IO.FileSystemInfo>
     protected readonly FilterFileSystem fileSystem;
     /// <summary>
     /// Construct a {@code FilterDirectoryStream} based on the specified base stream.
-    /// 
+    ///
     /// <p>Note that base stream is closed if this stream is closed.
     /// </summary>
     /// <param name = "delegate">specified base stream.</param>

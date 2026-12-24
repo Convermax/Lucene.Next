@@ -2,6 +2,7 @@ using J2N;
 using J2N.Threading.Atomic;
 
 namespace Lucene.Index;
+
 public abstract class IndexReader : IDisposable
 {
     private bool closed = false;
@@ -14,20 +15,20 @@ public abstract class IndexReader : IDisposable
     /// <summary>
     /// A utility class that gives hooks in order to help build a cache based on the data that is
     /// contained in this index.
-    /// 
+    ///
     /// <p>Example: cache the number of documents that match a query per reader.
-    /// 
+    ///
     /// <pre><code class="language-java">
     /// public class QueryCountCache {
-    /// 
+    ///
     ///   private final Query query;
     ///   private final Map&lt;IndexReader.CacheKey, Integer&gt; counts = new ConcurrentHashMap&lt; &gt;();
-    /// 
+    ///
     ///   // Create a cache of query counts for the given query
     ///   public QueryCountCache(Query query) {
     ///     this.query = query;
     ///   }
-    /// 
+    ///
     ///   // Count the number of matches of the query on the given IndexSearcher
     ///   public int count(IndexSearcher searcher) throws IOException {
     ///     IndexReader.CacheHelper cacheHelper = searcher.getIndexReader().getReaderCacheHelper();
@@ -46,7 +47,7 @@ public abstract class IndexReader : IDisposable
     ///       });
     ///     }
     ///   }
-    /// 
+    ///
     /// }
     /// </code></pre>
     /// </summary>
@@ -133,7 +134,7 @@ public abstract class IndexReader : IDisposable
     /// otherwise <code>false</code>. If this method returns <code>false</code> the reader is either
     /// already closed or is currently being closed. Either way this reader instance shouldn't be used
     /// by an application unless <code>true</code> is returned.
-    /// 
+    ///
     /// <p>RefCounts are used to determine when a reader can be closed safely, i.e. as soon as there
     /// are no more references. Be sure to always call a corresponding {@link #decRef}, in a finally
     /// clause; otherwise the reader may never be closed. Note that {@link #close} simply calls
@@ -209,7 +210,7 @@ public abstract class IndexReader : IDisposable
 
     /// <summary>
     /// {@inheritDoc}
-    /// 
+    ///
     /// <p>{@code IndexReader} subclasses are not allowed to implement equals/hashCode, so methods are
     /// declared final.
     /// </summary>
@@ -220,7 +221,7 @@ public abstract class IndexReader : IDisposable
 
     /// <summary>
     /// {@inheritDoc}
-    /// 
+    ///
     /// <p>{@code IndexReader} subclasses are not allowed to implement equals/hashCode, so methods are
     /// declared final.
     /// </summary>
@@ -231,12 +232,12 @@ public abstract class IndexReader : IDisposable
 
     /// <summary>
     /// Returns a {@link TermVectors} reader for the term vectors of this index.
-    /// 
+    ///
     /// <p>This call never returns {@code null}, even if no term vectors were indexed. The returned
     /// instance should only be used by a single thread.
-    /// 
+    ///
     /// <p>Example:
-    /// 
+    ///
     /// <pre><code class="language-java">
     /// TopDocs hits = searcher.search(query, 10);
     /// TermVectors termVectors = reader.termVectors();
@@ -249,7 +250,7 @@ public abstract class IndexReader : IDisposable
     public abstract TermVectors TermVectors();
     /// <summary>
     /// Returns the number of documents in this index.
-    /// 
+    ///
     /// <p><b>NOTE</b>: This operation may run in O(maxDoc). Implementations that can't return this
     /// number in constant-time should cache it.
     /// </summary>
@@ -262,7 +263,7 @@ public abstract class IndexReader : IDisposable
     public abstract int MaxDoc();
     /// <summary>
     /// Returns the number of deleted documents.
-    /// 
+    ///
     /// <p><b>NOTE</b>: This operation may run in O(maxDoc).
     /// </summary>
     public int NumDeletedDocs()
@@ -272,12 +273,12 @@ public abstract class IndexReader : IDisposable
 
     /// <summary>
     /// Returns a {@link StoredFields} reader for the stored fields of this index.
-    /// 
+    ///
     /// <p>This call never returns {@code null}, even if no stored fields were indexed. The returned
     /// instance should only be used by a single thread.
-    /// 
+    ///
     /// <p>Example:
-    /// 
+    ///
     /// <pre><code class="language-java">
     /// TopDocs hits = searcher.search(query, 10);
     /// StoredFields storedFields = reader.storedFields();
@@ -321,7 +322,7 @@ public abstract class IndexReader : IDisposable
     /// <summary>
     /// Expert: Returns the root {@link IndexReaderContext} for this {@link IndexReader}'s sub-reader
     /// tree.
-    /// 
+    ///
     /// <p>Iff this reader is composed of sub readers, i.e. this reader being a composite reader, this
     /// method returns a {@link CompositeReaderContext} holding the reader's direct children as well as
     /// a view of the reader tree's atomic leaf contexts. All sub- {@link IndexReaderContext} instances
@@ -329,7 +330,7 @@ public abstract class IndexReader : IDisposable
     /// with another context tree. For example, IndexSearcher uses this API to drive searching by one
     /// atomic leaf reader at a time. If this reader is not composed of child readers, this method
     /// returns an {@link LeafReaderContext}.
-    /// 
+    ///
     /// <p>Note: Any of the sub-{@link CompositeReaderContext} instances referenced from this top-level
     /// context do not support {@link CompositeReaderContext#leaves()}. Only the top-level context
     /// maintains the convenience leaf-view for performance reasons.
@@ -349,7 +350,7 @@ public abstract class IndexReader : IDisposable
     /// Optional method: Return a {@link CacheHelper} that can be used to cache based on the content of
     /// this reader. Two readers that have different data or different sets of deleted documents will
     /// be considered different.
-    /// 
+    ///
     /// <p>A return value of {@code null} indicates that this reader is not suited for caching, which
     /// is typically the case for short-lived wrappers that alter the content of the wrapped reader.
     /// </summary>

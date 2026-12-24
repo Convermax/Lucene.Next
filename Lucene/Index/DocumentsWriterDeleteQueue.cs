@@ -5,6 +5,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
 {
     // the current end (latest delete operation) in the delete queue:
@@ -426,8 +427,8 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
         }
     }
 
-    internal class Node<T>: INode
-        where T: class
+    internal class Node<T> : INode
+        where T : class
     {
         internal readonly T item;
         internal Node(T item)
@@ -573,7 +574,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
                     sb.Append(update.field).Append(':').Append(update.ValueToString()).Append(',');
                 }
 
-                sb[sb.Length - 1]=']';
+                sb[sb.Length - 1] = ']';
             }
 
             return sb.ToString();

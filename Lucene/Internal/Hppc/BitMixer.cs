@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Internal.Hppc;
+
 public sealed class BitMixer
 {
     // Don't bother mixing very small key domains much.
@@ -58,7 +59,7 @@ public sealed class BitMixer
     /// <summary>
     /// Computes David Stafford variant 9 of 64bit mix function (MH3 finalization step, with different
     /// shifts and constants).
-    /// 
+    ///
     /// <p>Variant 9 is picked because it contains two 32-bit shifts which could be possibly optimized
     /// into better machine code.
     /// </summary>

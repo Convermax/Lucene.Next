@@ -6,6 +6,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public class TestElevationComparator : LuceneTestCase
 {
     private Lucene.Store.Directory directory;

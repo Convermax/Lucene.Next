@@ -1,4 +1,5 @@
 namespace Lucene.Codecs;
+
 public abstract class CompoundDirectory : Lucene.Store.Directory
 {
     /// <summary>
@@ -10,7 +11,7 @@ public abstract class CompoundDirectory : Lucene.Store.Directory
 
     /// <summary>
     /// Checks consistency of this directory.
-    /// 
+    ///
     /// <p>Note that this may be costly in terms of I/O, e.g. may involve computing a checksum value
     /// against large data files.
     /// </summary>

@@ -1,4 +1,5 @@
 namespace Lucene.Store;
+
 public enum DataAccessHint
 {
     /// <summary>

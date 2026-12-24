@@ -24,6 +24,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Precedence;
+
 public class PrecedenceQueryParser : StandardQueryParser
 {
     /// <summary>

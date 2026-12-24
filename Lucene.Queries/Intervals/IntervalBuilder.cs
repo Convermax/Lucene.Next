@@ -6,6 +6,7 @@ using Lucene.Util;
 using Lucene.Util.Graph;
 
 namespace Lucene.Queries.Intervals;
+
 internal sealed class IntervalBuilder
 {
     private static readonly IntervalsSource NO_INTERVALS = Intervals.NoIntervals("No terms in analyzed text");

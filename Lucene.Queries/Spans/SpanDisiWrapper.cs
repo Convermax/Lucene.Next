@@ -1,6 +1,7 @@
 using Lucene.Search;
 
 namespace Lucene.Queries.Spans;
+
 public class SpanDisiWrapper
 {
     public readonly DocIdSetIterator iterator;

@@ -4,6 +4,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public class TestPerFieldAnalyzerWrapper : BaseTokenStreamTestCase
 {
     public virtual void TestPerField()

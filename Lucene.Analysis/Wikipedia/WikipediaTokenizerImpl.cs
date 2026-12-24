@@ -3,6 +3,7 @@ using J2N;
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.Wikipedia;
+
 internal class WikipediaTokenizerImpl
 {
     /// <summary>
@@ -301,7 +302,7 @@ internal class WikipediaTokenizerImpl
     private bool zzAtEOF;
     /// <summary>
     /// The number of occupied positions in {@link #zzBuffer} beyond {@link #zzEndRead}.
-    /// 
+    ///
     /// <p>When a lead/high surrogate has been read from the input stream into the final {@link
     /// #zzBuffer} position, this will have a value of 1; otherwise, it will have a value of 0.
     /// </summary>
@@ -526,12 +527,12 @@ internal class WikipediaTokenizerImpl
 
     /// <summary>
     /// Resets the scanner to read from a new input stream.
-    /// 
+    ///
     /// <p>Does not close the old reader.
-    /// 
+    ///
     /// <p>All internal variables are reset, the old input stream <b>cannot</b> be reused (internal
     /// buffer is discarded and lost). Lexical state is set to {@code YYINITIAL}.
-    /// 
+    ///
     /// <p>Internal scan buffer is resized down to its initial length, if it has grown.
     /// </summary>
     /// <param name = "reader">The new input stream.</param>
@@ -597,12 +598,12 @@ internal class WikipediaTokenizerImpl
     /// <returns>the matched text.</returns>
     public string Yytext()
     {
-        return new string (zzBuffer, zzStartRead, zzMarkedPos - zzStartRead);
+        return new string(zzBuffer, zzStartRead, zzMarkedPos - zzStartRead);
     }
 
     /// <summary>
     /// Returns the character at the given position from the matched text.
-    /// 
+    ///
     /// <p>It is equivalent to {@code yytext().charAt(pos)}, but faster.
     /// </summary>
     /// <param name = "position">the position of the character to fetch. A value from 0 to {@code yylength()-1}.</param>
@@ -623,14 +624,14 @@ internal class WikipediaTokenizerImpl
 
     /// <summary>
     /// Reports an error that occurred while scanning.
-    /// 
+    ///
     /// <p>In a well-formed scanner (no or only correct usage of {@code yypushback(int)} and a
     /// match-all fallback rule) this method will only be called with things that "Can't Possibly
     /// Happen".
-    /// 
+    ///
     /// <p>If this method is called, something is seriously wrong (e.g. a JFlex bug producing a faulty
     /// scanner etc.).
-    /// 
+    ///
     /// <p>Usual syntax/scanner level error handling should be done in error fallback rules.
     /// </summary>
     /// <param name = "errorCode">the code of the error message to display.</param>
@@ -651,7 +652,7 @@ internal class WikipediaTokenizerImpl
 
     /// <summary>
     /// Pushes the specified amount of characters back into the input stream.
-    /// 
+    ///
     /// <p>They will be read again by then next call of the scanning method.
     /// </summary>
     /// <param name = "number">the number of characters to be read again. This number must not be greater than
@@ -695,7 +696,7 @@ internal class WikipediaTokenizerImpl
                 zzAction = zzState;
             }
 
-            zzForAction:
+        zzForAction:
             {
                 while (true)
                 {
@@ -759,449 +760,449 @@ internal class WikipediaTokenizerImpl
                 switch (zzAction < 0 ? zzAction : ZZ_ACTION[zzAction])
                 {
                     case 1:
-                    {
-                        numWikiTokensSeen = 0;
-                        positionInc = 1;
-                        break;
-                    }
+                        {
+                            numWikiTokensSeen = 0;
+                            positionInc = 1;
+                            break;
+                        }
 
                     case 47:
                         break;
                     case 2:
-                    {
-                        positionInc = 1;
-                        return ALPHANUM;
-                    }
+                        {
+                            positionInc = 1;
+                            return ALPHANUM;
+                        }
 
                     case 48:
                         break;
                     case 3:
-                    {
-                        numWikiTokensSeen = 0;
-                        positionInc = 1;
-                        currentTokType = EXTERNAL_LINK_URL;
-                        Yybegin(EXTERNAL_LINK_STATE);
-                        break;
-                    }
+                        {
+                            numWikiTokensSeen = 0;
+                            positionInc = 1;
+                            currentTokType = EXTERNAL_LINK_URL;
+                            Yybegin(EXTERNAL_LINK_STATE);
+                            break;
+                        }
 
                     case 49:
                         break;
                     case 4:
-                    {
-                        positionInc = 1;
-                        return CJ;
-                    }
+                        {
+                            positionInc = 1;
+                            return CJ;
+                        }
 
                     case 50:
                         break;
                     case 5:
-                    {
-                        positionInc = 1;
-                        break;
-                    }
+                        {
+                            positionInc = 1;
+                            break;
+                        }
 
                     case 51:
                         break;
                     case 6:
-                    {
-                        Yybegin(CATEGORY_STATE);
-                        numWikiTokensSeen++;
-                        return currentTokType;
-                    }
+                        {
+                            Yybegin(CATEGORY_STATE);
+                            numWikiTokensSeen++;
+                            return currentTokType;
+                        }
 
                     case 52:
                         break;
                     case 7:
-                    {
-                        Yybegin(INTERNAL_LINK_STATE);
-                        numWikiTokensSeen++;
-                        return currentTokType;
-                    }
+                        {
+                            Yybegin(INTERNAL_LINK_STATE);
+                            numWikiTokensSeen++;
+                            return currentTokType;
+                        }
 
                     case 53:
                         break;
                     case 8:
-                    {
-                        break; /* ignore */
-                    }
+                        {
+                            break; /* ignore */
+                        }
 
                     case 54:
                         break;
                     case 9:
-                    {
-                        if (numLinkToks == 0)
                         {
-                            positionInc = 0;
-                        }
-                        else
-                        {
-                            positionInc = 1;
-                        }
+                            if (numLinkToks == 0)
+                            {
+                                positionInc = 0;
+                            }
+                            else
+                            {
+                                positionInc = 1;
+                            }
 
-                        numWikiTokensSeen++;
-                        currentTokType = EXTERNAL_LINK;
-                        Yybegin(EXTERNAL_LINK_STATE);
-                        numLinkToks++;
-                        return currentTokType;
-                    }
+                            numWikiTokensSeen++;
+                            currentTokType = EXTERNAL_LINK;
+                            Yybegin(EXTERNAL_LINK_STATE);
+                            numLinkToks++;
+                            return currentTokType;
+                        }
 
                     case 55:
                         break;
                     case 10:
-                    {
-                        numLinkToks = 0;
-                        positionInc = 0;
-                        Yybegin(YYINITIAL);
-                        break;
-                    }
+                        {
+                            numLinkToks = 0;
+                            positionInc = 0;
+                            Yybegin(YYINITIAL);
+                            break;
+                        }
 
                     case 56:
                         break;
                     case 11:
-                    {
-                        currentTokType = BOLD;
-                        Yybegin(THREE_SINGLE_QUOTES_STATE);
-                        break;
-                    }
+                        {
+                            currentTokType = BOLD;
+                            Yybegin(THREE_SINGLE_QUOTES_STATE);
+                            break;
+                        }
 
                     case 57:
                         break;
                     case 12:
-                    {
-                        currentTokType = ITALICS;
-                        numWikiTokensSeen++;
-                        Yybegin(STRING);
-                        return currentTokType; /*italics*/
-                    }
+                        {
+                            currentTokType = ITALICS;
+                            numWikiTokensSeen++;
+                            Yybegin(STRING);
+                            return currentTokType; /*italics*/
+                        }
 
                     case 58:
                         break;
                     case 13:
-                    {
-                        currentTokType = EXTERNAL_LINK;
-                        numWikiTokensSeen = 0;
-                        Yybegin(EXTERNAL_LINK_STATE);
-                        break;
-                    }
+                        {
+                            currentTokType = EXTERNAL_LINK;
+                            numWikiTokensSeen = 0;
+                            Yybegin(EXTERNAL_LINK_STATE);
+                            break;
+                        }
 
                     case 59:
                         break;
                     case 14:
-                    {
-                        Yybegin(STRING);
-                        numWikiTokensSeen++;
-                        return currentTokType;
-                    }
+                        {
+                            Yybegin(STRING);
+                            numWikiTokensSeen++;
+                            return currentTokType;
+                        }
 
                     case 60:
                         break;
                     case 15:
-                    {
-                        currentTokType = HEADING;
-                        Yybegin(DOUBLE_EQUALS_STATE);
-                        numWikiTokensSeen++;
-                        return currentTokType;
-                    }
+                        {
+                            currentTokType = HEADING;
+                            Yybegin(DOUBLE_EQUALS_STATE);
+                            numWikiTokensSeen++;
+                            return currentTokType;
+                        }
 
                     case 61:
                         break;
                     case 16:
-                    {
-                        currentTokType = SUB_HEADING;
-                        numWikiTokensSeen = 0;
-                        Yybegin(STRING);
-                        break;
-                    }
+                        {
+                            currentTokType = SUB_HEADING;
+                            numWikiTokensSeen = 0;
+                            Yybegin(STRING);
+                            break;
+                        }
 
                     case 62:
                         break;
                     case 17:
-                    {
-                        Yybegin(DOUBLE_BRACE_STATE);
-                        numWikiTokensSeen = 0;
-                        return currentTokType;
-                    }
+                        {
+                            Yybegin(DOUBLE_BRACE_STATE);
+                            numWikiTokensSeen = 0;
+                            return currentTokType;
+                        }
 
                     case 63:
                         break;
                     case 18:
-                    {
-                        break; /* ignore STRING */
-                    }
+                        {
+                            break; /* ignore STRING */
+                        }
 
                     case 64:
                         break;
                     case 19:
-                    {
-                        Yybegin(STRING);
-                        numWikiTokensSeen++;
-                        return currentTokType; /* STRING ALPHANUM*/
-                    }
+                        {
+                            Yybegin(STRING);
+                            numWikiTokensSeen++;
+                            return currentTokType; /* STRING ALPHANUM*/
+                        }
 
                     case 65:
                         break;
                     case 20:
-                    {
-                        numBalanced = 0;
-                        numWikiTokensSeen = 0;
-                        currentTokType = EXTERNAL_LINK;
-                        Yybegin(EXTERNAL_LINK_STATE);
-                        break;
-                    }
+                        {
+                            numBalanced = 0;
+                            numWikiTokensSeen = 0;
+                            currentTokType = EXTERNAL_LINK;
+                            Yybegin(EXTERNAL_LINK_STATE);
+                            break;
+                        }
 
                     case 66:
                         break;
                     case 21:
-                    {
-                        Yybegin(STRING);
-                        return currentTokType; /*pipe*/
-                    }
+                        {
+                            Yybegin(STRING);
+                            return currentTokType; /*pipe*/
+                        }
 
                     case 67:
                         break;
                     case 22:
-                    {
-                        numWikiTokensSeen = 0;
-                        positionInc = 1;
-                        if (numBalanced == 0)
                         {
-                            numBalanced++;
-                            Yybegin(TWO_SINGLE_QUOTES_STATE);
-                        }
-                        else
-                        {
-                            numBalanced = 0;
-                        }
+                            numWikiTokensSeen = 0;
+                            positionInc = 1;
+                            if (numBalanced == 0)
+                            {
+                                numBalanced++;
+                                Yybegin(TWO_SINGLE_QUOTES_STATE);
+                            }
+                            else
+                            {
+                                numBalanced = 0;
+                            }
 
-                        break;
-                    }
+                            break;
+                        }
 
                     case 68:
                         break;
                     case 23:
-                    {
-                        numWikiTokensSeen = 0;
-                        positionInc = 1;
-                        Yybegin(DOUBLE_EQUALS_STATE);
-                        break;
-                    }
+                        {
+                            numWikiTokensSeen = 0;
+                            positionInc = 1;
+                            Yybegin(DOUBLE_EQUALS_STATE);
+                            break;
+                        }
 
                     case 69:
                         break;
                     case 24:
-                    {
-                        numWikiTokensSeen = 0;
-                        positionInc = 1;
-                        currentTokType = INTERNAL_LINK;
-                        Yybegin(INTERNAL_LINK_STATE);
-                        break;
-                    }
+                        {
+                            numWikiTokensSeen = 0;
+                            positionInc = 1;
+                            currentTokType = INTERNAL_LINK;
+                            Yybegin(INTERNAL_LINK_STATE);
+                            break;
+                        }
 
                     case 70:
                         break;
                     case 25:
-                    {
-                        numWikiTokensSeen = 0;
-                        positionInc = 1;
-                        currentTokType = CITATION;
-                        Yybegin(DOUBLE_BRACE_STATE);
-                        break;
-                    }
+                        {
+                            numWikiTokensSeen = 0;
+                            positionInc = 1;
+                            currentTokType = CITATION;
+                            Yybegin(DOUBLE_BRACE_STATE);
+                            break;
+                        }
 
                     case 71:
                         break;
                     case 26:
-                    {
-                        Yybegin(YYINITIAL);
-                        break;
-                    }
+                        {
+                            Yybegin(YYINITIAL);
+                            break;
+                        }
 
                     case 72:
                         break;
                     case 27:
-                    {
-                        numLinkToks = 0;
-                        Yybegin(YYINITIAL);
-                        break;
-                    }
+                        {
+                            numLinkToks = 0;
+                            Yybegin(YYINITIAL);
+                            break;
+                        }
 
                     case 73:
                         break;
                     case 28:
-                    {
-                        currentTokType = INTERNAL_LINK;
-                        numWikiTokensSeen = 0;
-                        Yybegin(INTERNAL_LINK_STATE);
-                        break;
-                    }
+                        {
+                            currentTokType = INTERNAL_LINK;
+                            numWikiTokensSeen = 0;
+                            Yybegin(INTERNAL_LINK_STATE);
+                            break;
+                        }
 
                     case 74:
                         break;
                     case 29:
-                    {
-                        currentTokType = INTERNAL_LINK;
-                        numWikiTokensSeen = 0;
-                        Yybegin(INTERNAL_LINK_STATE);
-                        break;
-                    }
+                        {
+                            currentTokType = INTERNAL_LINK;
+                            numWikiTokensSeen = 0;
+                            Yybegin(INTERNAL_LINK_STATE);
+                            break;
+                        }
 
                     case 75:
                         break;
                     case 30:
-                    {
-                        Yybegin(YYINITIAL);
-                        break;
-                    }
+                        {
+                            Yybegin(YYINITIAL);
+                            break;
+                        }
 
                     case 76:
                         break;
                     case 31:
-                    {
-                        numBalanced = 0;
-                        currentTokType = ALPHANUM;
-                        Yybegin(YYINITIAL);
-                        break; /*end italics*/
-                    }
+                        {
+                            numBalanced = 0;
+                            currentTokType = ALPHANUM;
+                            Yybegin(YYINITIAL);
+                            break; /*end italics*/
+                        }
 
                     case 77:
                         break;
                     case 32:
-                    {
-                        numBalanced = 0;
-                        numWikiTokensSeen = 0;
-                        currentTokType = INTERNAL_LINK;
-                        Yybegin(INTERNAL_LINK_STATE);
-                        break;
-                    }
+                        {
+                            numBalanced = 0;
+                            numWikiTokensSeen = 0;
+                            currentTokType = INTERNAL_LINK;
+                            Yybegin(INTERNAL_LINK_STATE);
+                            break;
+                        }
 
                     case 78:
                         break;
                     case 33:
-                    {
-                        positionInc = 1;
-                        return NUM;
-                    }
+                        {
+                            positionInc = 1;
+                            return NUM;
+                        }
 
                     case 79:
                         break;
                     case 34:
-                    {
-                        positionInc = 1;
-                        return COMPANY;
-                    }
+                        {
+                            positionInc = 1;
+                            return COMPANY;
+                        }
 
                     case 80:
                         break;
                     case 35:
-                    {
-                        positionInc = 1;
-                        return APOSTROPHE;
-                    }
+                        {
+                            positionInc = 1;
+                            return APOSTROPHE;
+                        }
 
                     case 81:
                         break;
                     case 36:
-                    {
-                        positionInc = 1;
-                        return HOST;
-                    }
+                        {
+                            positionInc = 1;
+                            return HOST;
+                        }
 
                     case 82:
                         break;
                     case 37:
-                    {
-                        currentTokType = BOLD_ITALICS;
-                        Yybegin(FIVE_SINGLE_QUOTES_STATE);
-                        break;
-                    }
+                        {
+                            currentTokType = BOLD_ITALICS;
+                            Yybegin(FIVE_SINGLE_QUOTES_STATE);
+                            break;
+                        }
 
                     case 83:
                         break;
                     case 38:
-                    {
-                        numBalanced = 0;
-                        currentTokType = ALPHANUM;
-                        Yybegin(YYINITIAL);
-                        break; /*end bold*/
-                    }
+                        {
+                            numBalanced = 0;
+                            currentTokType = ALPHANUM;
+                            Yybegin(YYINITIAL);
+                            break; /*end bold*/
+                        }
 
                     case 84:
                         break;
                     case 39:
-                    {
-                        numBalanced = 0;
-                        currentTokType = ALPHANUM;
-                        Yybegin(YYINITIAL);
-                        break; /*end sub header*/
-                    }
+                        {
+                            numBalanced = 0;
+                            currentTokType = ALPHANUM;
+                            Yybegin(YYINITIAL);
+                            break; /*end sub header*/
+                        }
 
                     case 85:
                         break;
                     case 40:
-                    {
-                        positionInc = 1;
-                        return ACRONYM;
-                    }
+                        {
+                            positionInc = 1;
+                            return ACRONYM;
+                        }
 
                     case 86:
                         break;
                     case 41:
-                    {
-                        positionInc = 1;
-                        return EMAIL;
-                    }
+                        {
+                            positionInc = 1;
+                            return EMAIL;
+                        }
 
                     case 87:
                         break;
                     case 42:
-                    {
-                        numBalanced = 0;
-                        currentTokType = ALPHANUM;
-                        Yybegin(YYINITIAL);
-                        break; /*end bold italics*/
-                    }
+                        {
+                            numBalanced = 0;
+                            currentTokType = ALPHANUM;
+                            Yybegin(YYINITIAL);
+                            break; /*end bold italics*/
+                        }
 
                     case 88:
                         break;
                     case 43:
-                    {
-                        positionInc = 1;
-                        numWikiTokensSeen++;
-                        Yybegin(EXTERNAL_LINK_STATE);
-                        return currentTokType;
-                    }
+                        {
+                            positionInc = 1;
+                            numWikiTokensSeen++;
+                            Yybegin(EXTERNAL_LINK_STATE);
+                            return currentTokType;
+                        }
 
                     case 89:
                         break;
                     case 44:
-                    {
-                        numWikiTokensSeen = 0;
-                        positionInc = 1;
-                        currentTokType = CATEGORY;
-                        Yybegin(CATEGORY_STATE);
-                        break;
-                    }
+                        {
+                            numWikiTokensSeen = 0;
+                            positionInc = 1;
+                            currentTokType = CATEGORY;
+                            Yybegin(CATEGORY_STATE);
+                            break;
+                        }
 
                     case 90:
                         break;
                     case 45:
-                    {
-                        currentTokType = CATEGORY;
-                        numWikiTokensSeen = 0;
-                        Yybegin(CATEGORY_STATE);
-                        break;
-                    }
+                        {
+                            currentTokType = CATEGORY;
+                            numWikiTokensSeen = 0;
+                            Yybegin(CATEGORY_STATE);
+                            break;
+                        }
 
                     case 91:
                         break;
                     case 46:
-                    {
-                        numBalanced = 0;
-                        numWikiTokensSeen = 0;
-                        currentTokType = CATEGORY;
-                        Yybegin(CATEGORY_STATE);
-                        break;
-                    }
+                        {
+                            numBalanced = 0;
+                            numWikiTokensSeen = 0;
+                            currentTokType = CATEGORY;
+                            Yybegin(CATEGORY_STATE);
+                            break;
+                        }
 
                     case 92:
                         break;

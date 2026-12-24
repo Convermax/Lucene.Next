@@ -5,6 +5,7 @@ using Lucene.Util;
 using Lucene.Util.Automaton;
 
 namespace Lucene.Search;
+
 public class AutomatonQuery : MultiTermQuery, Accountable
 {
     private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(AutomatonQuery));

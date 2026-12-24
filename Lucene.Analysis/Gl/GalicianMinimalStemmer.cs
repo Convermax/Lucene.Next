@@ -1,6 +1,7 @@
 using Lucene.Analysis.Pt;
 
 namespace Lucene.Analysis.Gl;
+
 internal class GalicianMinimalStemmer : RSLPStemmerBase
 {
     private static readonly Step pluralStep = Parse(typeof(GalicianMinimalStemmer), "galician.rslp")["Plural"];

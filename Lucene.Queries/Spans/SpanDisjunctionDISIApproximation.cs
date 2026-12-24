@@ -1,6 +1,7 @@
 using Lucene.Search;
 
 namespace Lucene.Queries.Spans;
+
 internal class SpanDisjunctionDISIApproximation : DocIdSetIterator
 {
     internal readonly SpanDisiPriorityQueue subIterators;

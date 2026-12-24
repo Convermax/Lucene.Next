@@ -6,6 +6,7 @@ using Lucene.Analysis.Util;
 using Lucene.Util;
 
 namespace Lucene.Analysis.It;
+
 public sealed class ItalianAnalyzer : StopwordAnalyzerBase
 {
     private readonly CharArraySet stemExclusionSet;

@@ -4,6 +4,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Queries.Intervals;
+
 internal class MinimumShouldMatchIntervalsSource : IntervalsSource
 {
     private readonly IntervalsSource[] sources;
@@ -108,7 +109,7 @@ internal class MinimumShouldMatchIntervalsSource : IntervalsSource
 
     public override string ToString()
     {
-        return "AtLeast(" + DummyArrays.Stream(sources).Map(v=>v.ToString()).Collect(Collectors.Joining(",")) + "~" + minShouldMatch + ")";
+        return "AtLeast(" + DummyArrays.Stream(sources).Map(v => v.ToString()).Collect(Collectors.Joining(",")) + "~" + minShouldMatch + ")";
     }
 
     public override bool Equals(object o)

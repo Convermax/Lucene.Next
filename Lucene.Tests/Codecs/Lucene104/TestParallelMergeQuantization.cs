@@ -12,6 +12,7 @@ using static Lucene.Codecs.Lucene104.Lucene104ScalarQuantizedVectorsWriter;
 using static Lucene.Util.Quantization.QuantizedByteVectorValues;
 
 namespace Lucene.Codecs.Lucene104;
+
 /// <summary>
 /// Quantizing merged vectors on any number of workers writes the records of a one-at-a-time loop.
 /// </summary>

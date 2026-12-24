@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util;
+
 public class TestTernaryLongHeap : LuceneTestCase
 {
     private static void CheckValidity(TernaryLongHeap heap)

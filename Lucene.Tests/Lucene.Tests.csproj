@@ -1,24 +1,24 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-	<IsPackable>false</IsPackable>
-	<IsTestProject>true</IsTestProject>
-	  <WarningLevel>0</WarningLevel>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <WarningLevel>0</WarningLevel>
   </PropertyGroup>
 
   <ItemGroup>
-		<Compile Remove="Util\TestVirtualMethod.cs" />
-		<Compile Remove="Util\TestClassLoaderUtils.cs" />
-		<Compile Remove="Store\TestStressLockFactories.cs" />
-		<Compile Remove="Index\TestIndexWriterOnJRECrash.cs" />
-		<Compile Remove="Util\TestJavaLoggingInfoStream.cs" />
-		<Compile Remove="Codecs\TestCodecLoadingDeadlock.cs" />
-		<!-- Starts a JVM. "writer-check startup" does the same with processes of its own. -->
-		<Compile Remove="Index\TestClassloadingDeadlock.cs" />
-	</ItemGroup>
+    <Compile Remove="Util\TestVirtualMethod.cs" />
+    <Compile Remove="Util\TestClassLoaderUtils.cs" />
+    <Compile Remove="Store\TestStressLockFactories.cs" />
+    <Compile Remove="Index\TestIndexWriterOnJRECrash.cs" />
+    <Compile Remove="Util\TestJavaLoggingInfoStream.cs" />
+    <Compile Remove="Codecs\TestCodecLoadingDeadlock.cs" />
+    <!-- Starts a JVM. "writer-check startup" does the same with processes of its own. -->
+    <Compile Remove="Index\TestClassloadingDeadlock.cs" />
+  </ItemGroup>
 
   <ItemGroup>
     <None Remove="Index\wordliststopwords.txt" />
@@ -34,32 +34,32 @@
     </Content>
   </ItemGroup>
 
-	<ItemGroup>
-		<None Include="Store\TestStressLockFactories.cs" />
-		<None Include="Util\TestVirtualMethod.cs" />
-		<None Include="Util\TestClassLoaderUtils.cs" />
-		<None Include="Index\TestIndexWriterOnJRECrash.cs" />
-		<None Include="Util\TestJavaLoggingInfoStream.cs" />
-		<None Include="Codecs\TestCodecLoadingDeadlock.cs" />
-		<None Include="Index\TestClassloadingDeadlock.cs" />
-	</ItemGroup>
+  <ItemGroup>
+    <None Include="Store\TestStressLockFactories.cs" />
+    <None Include="Util\TestVirtualMethod.cs" />
+    <None Include="Util\TestClassLoaderUtils.cs" />
+    <None Include="Index\TestIndexWriterOnJRECrash.cs" />
+    <None Include="Util\TestJavaLoggingInfoStream.cs" />
+    <None Include="Codecs\TestCodecLoadingDeadlock.cs" />
+    <None Include="Index\TestClassloadingDeadlock.cs" />
+  </ItemGroup>
 
-	<ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\Lucene.TestFramework\Lucene.TestFramework.csproj" />
     <ProjectReference Include="..\Lucene\Lucene.csproj" />
   </ItemGroup>
-	<ItemGroup>
-		<PackageReference Include="coverlet.collector" Version="6.0.0" />
-		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
 
-		<PackageReference Include="xunit.runner.visualstudio" Version="3.0.0-pre.49">
-			<PrivateAssets>all</PrivateAssets>
-			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-		</PackageReference>
-		<PackageReference Include="xunit.v3" Version="0.7.0-pre.15" />
-	</ItemGroup>
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.0.0-pre.49">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="xunit.v3" Version="0.7.0-pre.15" />
+  </ItemGroup>
 
-	<ItemGroup>
-		<Using Include="Xunit" />
-	</ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
 </Project>

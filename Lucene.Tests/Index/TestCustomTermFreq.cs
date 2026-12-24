@@ -10,13 +10,14 @@ using Lucene.Util;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Index;
+
 public class TestCustomTermFreq : LuceneTestCase
 {
     private sealed class CannedTermFreqs : TokenStream
     {
         private readonly string[] terms;
         private readonly int[] termFreqs;
-        private readonly CharTermAttribute termAtt ;
+        private readonly CharTermAttribute termAtt;
         private readonly TermFrequencyAttribute termFreqAtt;
         private int upto;
         public CannedTermFreqs(string[] terms, int[] termFreqs)

@@ -9,6 +9,7 @@ using Lucene.Tests.Util;
 using static Lucene.Util.OfflineSorter;
 
 namespace Lucene.Util;
+
 public class TestOfflineSorter : LuceneTestCase
 {
     private System.IO.FileSystemInfo tempDir;

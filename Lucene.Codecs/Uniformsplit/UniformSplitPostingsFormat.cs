@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Uniformsplit;
+
 public class UniformSplitPostingsFormat : PostingsFormat
 {
     /// <summary>

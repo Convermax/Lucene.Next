@@ -4,6 +4,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public class TestTermsHashPerField : LuceneTestCase
 {
     private static TermsHashPerField CreateNewHash(AtomicInt32 newCalled, AtomicInt32 addCalled)

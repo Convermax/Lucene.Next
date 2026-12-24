@@ -1,4 +1,5 @@
 namespace Lucene.Util.Automaton;
+
 /// <summary>
 /// Returns automaton of the given name.
 /// </summary>

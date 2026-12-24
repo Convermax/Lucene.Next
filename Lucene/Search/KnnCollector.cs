@@ -1,12 +1,13 @@
 using Lucene.Search.Knn;
 
 namespace Lucene.Search;
+
 public interface KnnCollector
 {
     /// <summary>
     /// If search visits too many documents, the results collector will terminate early. Usually, this
     /// is due to some restricted filter on the document set.
-    /// 
+    ///
     /// <p>When collection is earlyTerminated, the results are not a correct representation of k
     /// nearest neighbors.
     /// </summary>
@@ -37,10 +38,10 @@ public interface KnnCollector
     bool Collect(int docId, float similarity);
     /// <summary>
     /// This method is utilized during search to ensure only competitive results are explored.
-    /// 
+    ///
     /// <p>Consequently, if this results collector wants to collect `k` results, this should return
     /// {@link Float#NEGATIVE_INFINITY} when not full.
-    /// 
+    ///
     /// <p>When full, the minimum score should be returned.
     /// </summary>
     /// <returns>the current minimum competitive similarity in the collection</returns>

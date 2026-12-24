@@ -5,6 +5,7 @@ using Lucene.Util;
 using Lucene.Util.Fst;
 
 namespace Lucene.Analysis.Charfilter;
+
 public class MappingCharFilter : BaseCharFilter
 {
     private readonly Outputs<CharsRef> outputs = CharSequenceOutputs.GetSingleton();
@@ -84,7 +85,7 @@ public class MappingCharFilter : BaseCharFilter
                                 // Match! (to node is final)
                                 lastMatchLen = lookahead;
                                 lastMatch = outputs.Add(output, arc.NextFinalOutput()); // Greedy: keep searching to see if there's a
-                            // longer match...
+                                                                                        // longer match...
                             }
 
                             if (!FST.TargetHasArcs(arc))

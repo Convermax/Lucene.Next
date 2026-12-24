@@ -2,6 +2,7 @@ using J2N;
 using J2N.Threading.Atomic;
 
 namespace Lucene.Util;
+
 public class NamedThreadFactory : ThreadFactory
 {
     private static readonly AtomicInt32 threadPoolNumber = new AtomicInt32(1);

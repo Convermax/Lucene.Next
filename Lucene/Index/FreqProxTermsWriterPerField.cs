@@ -3,6 +3,7 @@ using Lucene.Analysis.Tokenattributes;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
 {
     private Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray freqProxPostingsArray;
@@ -258,7 +259,7 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
                 if (Asserts.Enabled && !(!writeOffsets))
                     throw new InvalidOperationException("!writeOffsets");
             } // System.out.println("PA init freqs=" + writeFreqs + " pos=" + writeProx + " offs=" +
-        // writeOffsets);
+              // writeOffsets);
         }
 
         // # times this term occurs in the current doc

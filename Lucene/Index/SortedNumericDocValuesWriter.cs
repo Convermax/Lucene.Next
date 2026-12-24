@@ -8,6 +8,7 @@ using static Lucene.Index.NumericDocValuesWriter;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Index;
+
 internal class SortedNumericDocValuesWriter : DocValuesWriter<SortedNumericDocValues>
 {
     // stream of all values

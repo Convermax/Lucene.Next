@@ -15,6 +15,7 @@ using FloatKnnVectorFieldSource = Lucene.Queries.Function.Valuesource.FloatKnnVe
 using FloatVectorSimilarityFunction = Lucene.Queries.Function.Valuesource.FloatVectorSimilarityFunction;
 
 namespace Lucene.Queries.Function;
+
 public class TestKnnVectorSimilarityFunctions : LuceneTestCase
 {
     internal static Lucene.Store.Directory dir;

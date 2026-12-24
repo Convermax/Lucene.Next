@@ -1,4 +1,5 @@
 namespace J2N;
+
 public class WritableByteChannel
 {
     private readonly Stream stream;

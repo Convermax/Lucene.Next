@@ -4,6 +4,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Blocktreeords;
+
 public class BlockTreeOrdsPostingsFormat : PostingsFormat
 {
     private readonly int minTermBlockSize;

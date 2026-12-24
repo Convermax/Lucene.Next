@@ -6,6 +6,7 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Tests.Search;
+
 public class TestQueryUtils : LuceneTestCase
 {
     private Lucene.Store.Directory dir;

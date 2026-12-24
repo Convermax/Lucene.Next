@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Search;
 
 namespace Lucene.Util.Hnsw;
+
 public abstract class AbstractHnswGraphSearcher
 {
     internal static readonly int UNK_EP = -1;

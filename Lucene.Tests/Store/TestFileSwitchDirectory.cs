@@ -7,6 +7,7 @@ using Lucene.Tests.Store;
 using Lucene.Tests.Util;
 
 namespace Lucene.Store;
+
 public class TestFileSwitchDirectory : BaseDirectoryTestCase
 {
     /// <summary>

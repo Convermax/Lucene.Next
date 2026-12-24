@@ -2,6 +2,7 @@ using System.Text;
 using J2N;
 
 namespace Lucene.Util;
+
 public record TermAndVector(BytesRef term, float[] vector)
 {
     public virtual int Size()

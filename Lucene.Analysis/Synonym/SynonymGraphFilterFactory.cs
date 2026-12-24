@@ -5,6 +5,7 @@ using Lucene.Analysis.Core;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Synonym;
+
 public class SynonymGraphFilterFactory : TokenFilterFactory, ResourceLoaderAware
 {
     /// <summary>

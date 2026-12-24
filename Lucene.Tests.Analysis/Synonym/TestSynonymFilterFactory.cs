@@ -6,6 +6,7 @@ using Lucene.Tests.Util;
 using Version = Lucene.Util.Version;
 
 namespace Lucene.Analysis.Synonym;
+
 [Obsolete("Obsolete")]
 public class TestSynonymFilterFactory : BaseTokenStreamFactoryTestCase
 {

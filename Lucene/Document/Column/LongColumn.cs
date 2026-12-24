@@ -3,6 +3,7 @@ using Lucene.Index;
 using static Lucene.Document.Column.LongColumn.NumericKindEnum;
 
 namespace Lucene.Document.Column;
+
 public abstract class LongColumn : Column
 {
     /// <summary>

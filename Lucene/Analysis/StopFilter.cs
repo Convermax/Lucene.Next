@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis;
+
 public class StopFilter : FilteringTokenFilter
 {
     private readonly CharArraySet stopWords;

@@ -2,8 +2,9 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Hnsw;
+
 public abstract class FlatFieldVectorsWriter<T> : KnnFieldVectorsWriter<T>, FlatFieldVectorsWriter
-    where T: class
+    where T : class
 {
     /// <summary>
     /// </summary>
@@ -11,7 +12,7 @@ public abstract class FlatFieldVectorsWriter<T> : KnnFieldVectorsWriter<T>, Flat
     public abstract IList<T> GetVectors();
     /// <summary>
     /// Returns a {@link KnnVectorValues} view over the vectors to be written.
-    /// 
+    ///
     /// <p>This default implementation uses {@link #getVectors()} and wraps them via {@link
     /// FloatVectorValues#fromFloats} / {@link ByteVectorValues#fromBytes}. Subclasses backed by
     /// alternative storage may override to return a richer view (e.g. one that exposes capability
@@ -25,7 +26,8 @@ public abstract class FlatFieldVectorsWriter<T> : KnnFieldVectorsWriter<T>, Flat
         {
             VectorEncoding.BYTE => ByteVectorValues.FromBytes((IList<byte[]>)(GetVectors()), dim),
             VectorEncoding.FLOAT16 => Float16VectorValues.FromFloats16((IList<short[]>)(GetVectors()), dim),
-            VectorEncoding.FLOAT32 => FloatVectorValues.FromFloats((IList<float[]>)(GetVectors()), dim)};
+            VectorEncoding.FLOAT32 => FloatVectorValues.FromFloats((IList<float[]>)(GetVectors()), dim)
+        };
     }
 
     /// <summary>
@@ -47,6 +49,7 @@ public abstract class FlatFieldVectorsWriter<T> : KnnFieldVectorsWriter<T>, Flat
         return GetVectors() is IReadOnlyList<object> ro ? ro : new List<object>(GetVectors());
     }
 }
+
 public interface FlatFieldVectorsWriter : KnnFieldVectorsWriter, Accountable
 {
     void Finish();

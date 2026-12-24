@@ -4,6 +4,7 @@ using static Lucene.Geo.GeoUtils;
 using static Lucene.Index.PointValues;
 
 namespace Lucene.Geo;
+
 public sealed class GeoEncodingUtils
 {
     /// <summary>
@@ -243,7 +244,7 @@ public sealed class GeoEncodingUtils
         // by doing (lat - MIN_VALUE), the result of the shift (lat - MIN_VALUE) >>> shift
         // can be used for comparisons without particular care: the sign bit has
         // been cleared so comparisons work the same for signed and unsigned ints
-        for (int shift = 1;; ++shift)
+        for (int shift = 1; ; ++shift)
         {
             long delta = (b >>> shift) - (a >>> shift);
             if (delta >= 0 && delta < Grid.ARITY)

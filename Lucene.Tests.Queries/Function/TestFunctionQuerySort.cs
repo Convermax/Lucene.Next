@@ -7,6 +7,7 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Queries.Function;
+
 public class TestFunctionQuerySort : LuceneTestCase
 {
     public virtual void TestOptimizedFieldSourceFunctionSorting()

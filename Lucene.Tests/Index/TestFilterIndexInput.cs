@@ -3,6 +3,7 @@ using J2N;
 using Lucene.Store;
 
 namespace Lucene.Index;
+
 public class TestFilterIndexInput : TestIndexInput
 {
     public override IndexInput GetIndexInput(long len)
@@ -50,10 +51,10 @@ public class TestFilterIndexInput : TestIndexInput
                 MethodInfo indexInputMethod;
                 try
                 {
-                    indexInputMethod = typeof(IndexInput).GetMethod(m.Name, m.GetParameters().Select(p=>p.ParameterType).ToArray());
+                    indexInputMethod = typeof(IndexInput).GetMethod(m.Name, m.GetParameters().Select(p => p.ParameterType).ToArray());
                     if (indexInputMethod is null)
                         continue;
-                    AssertTrue("Non-abstract method " + m.Name+ " is overridden", indexInputMethod.IsAbstract);
+                    AssertTrue("Non-abstract method " + m.Name + " is overridden", indexInputMethod.IsAbstract);
                 }
                 catch (Exception e)
                 {

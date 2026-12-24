@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Codecs.Simpletext;
+
 internal sealed class SimpleTextPostingsFormat : PostingsFormat
 {
     public SimpleTextPostingsFormat() : base("SimpleText")

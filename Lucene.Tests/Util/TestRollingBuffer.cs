@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util;
+
 public class TestRollingBuffer : LuceneTestCase
 {
     private class Position : RollingBuffer.Resettable

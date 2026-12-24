@@ -4,6 +4,7 @@ using Lucene.Search.Similarities;
 using Lucene.Util;
 
 namespace Lucene.Queries.Function.Valuesource;
+
 public class IDFValueSource : DocFreqValueSource
 {
     public IDFValueSource(string field, string val, string indexedField, BytesRef indexedBytes) : base(field, val, indexedField, indexedBytes)

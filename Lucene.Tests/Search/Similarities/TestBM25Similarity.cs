@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Search.Similarities;
 
 namespace Lucene.Search.Similarities;
+
 public class TestBM25Similarity : BaseSimilarityTestCase
 {
     public virtual void TestIllegalK1()

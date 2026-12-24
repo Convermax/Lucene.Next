@@ -4,6 +4,7 @@ using Lucene.Tests.Util;
 using Version = Lucene.Util.Version;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public class TestKeywordMarkerFilterFactory : BaseTokenStreamFactoryTestCase
 {
     public virtual void TestKeywords()

@@ -1,6 +1,7 @@
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.It;
+
 public sealed class ItalianLightStemFilter : TokenFilter
 {
     private readonly ItalianLightStemmer stemmer = new ItalianLightStemmer();

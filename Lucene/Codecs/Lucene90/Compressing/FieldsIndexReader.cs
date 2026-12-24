@@ -6,6 +6,7 @@ using Lucene.Util.Packed;
 using static Lucene.Codecs.Lucene90.Compressing.FieldsIndexWriter;
 
 namespace Lucene.Codecs.Lucene90.Compressing;
+
 internal sealed class FieldsIndexReader : FieldsIndex
 {
     private readonly int maxDoc;

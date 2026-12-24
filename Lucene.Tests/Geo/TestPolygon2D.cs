@@ -5,6 +5,7 @@ using static Lucene.Index.PointValues;
 using static Lucene.Tests.Geo.GeoTestUtil;
 
 namespace Lucene.Geo;
+
 public class TestPolygon2D : LuceneTestCase
 {
     /// <summary>

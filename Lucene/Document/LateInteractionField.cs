@@ -3,6 +3,7 @@ using J2N.IO;
 using Lucene.Util;
 
 namespace Lucene.Document;
+
 public class LateInteractionField : BinaryDocValuesField
 {
     /// <summary>
@@ -16,7 +17,7 @@ public class LateInteractionField : BinaryDocValuesField
 
     /// <summary>
     /// Set multi-vector value for the field.
-    /// 
+    ///
     /// <p>Value should not be null or empty. Composing token vectors for provided multi-vector value
     /// should have the same dimension.
     /// </summary>
@@ -36,7 +37,7 @@ public class LateInteractionField : BinaryDocValuesField
     /// <summary>
     /// Encodes provided multi-vector matrix into a {@link BytesRef} that can be stored in the {@link
     /// LateInteractionField}.
-    /// 
+    ///
     /// <p>Composing token vectors for the multi-vector are expected to have the same dimension, which
     /// is stored along with the token vectors in the first 4 bytes of the payload. Use {@link
     /// LateInteractionField#decode(BytesRef)} to retrieve the multi-vector.
@@ -75,7 +76,7 @@ public class LateInteractionField : BinaryDocValuesField
 
     /// <summary>
     /// Decodes provided {@link BytesRef} into a multi-vector matrix.
-    /// 
+    ///
     /// <p>The token vectors are expected to have the same dimension, which is stored along with the
     /// token vectors in the first 4 bytes of the payload. Meant to be used as a counterpart to {@link
     /// LateInteractionField#encode(float[][])}

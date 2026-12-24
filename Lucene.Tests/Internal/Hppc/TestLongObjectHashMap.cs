@@ -5,7 +5,9 @@ using Lucene.Util;
 using static Lucene.Internal.Hppc.TestIntObjectHashMap;
 
 using static System.MatcherAssert;
+
 namespace Lucene.Internal.Hppc;
+
 public class TestLongObjectHashMap : LuceneTestCase
 {
     private readonly long keyE = 0;

@@ -7,6 +7,7 @@ using Lucene.Tests.Store;
 using Lucene.Tests.Util;
 
 namespace Lucene.Index;
+
 [SuppressCodecs("SimpleText", "Direct", "Compressing")]
 [TimeoutSuite(millis: 4 * TimeUnits.HOUR)]
 public class Test2BPostings : LuceneTestCase
@@ -67,7 +68,7 @@ public class Test2BPostings : LuceneTestCase
             {
                 ClearAttributes();
                 termAtt.SetLength(1);
-                termAtt.                Buffer[0] = (char)(index++);
+                termAtt.Buffer[0] = (char)(index++);
                 return true;
             }
 

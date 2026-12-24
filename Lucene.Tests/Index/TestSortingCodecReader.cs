@@ -10,6 +10,7 @@ using Lucene.Util;
 using Lucene.Util.Hnsw;
 
 namespace Lucene.Index;
+
 public class TestSortingCodecReader : LuceneTestCase
 {
     public virtual void TestSortOnAddIndicesOrd()

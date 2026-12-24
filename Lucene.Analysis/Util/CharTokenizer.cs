@@ -5,6 +5,7 @@ using static Lucene.Analysis.CharacterUtils;
 using static Lucene.Analysis.Standard.StandardTokenizer;
 
 namespace Lucene.Analysis.Util;
+
 public abstract class CharTokenizer : Tokenizer
 {
     /// <summary>
@@ -53,10 +54,10 @@ public abstract class CharTokenizer : Tokenizer
     /// <summary>
     /// Creates a new instance of CharTokenizer using a custom predicate, supplied as method reference
     /// or lambda expression. The predicate should return {@code true} for all valid token characters.
-    /// 
+    ///
     /// <p>This factory is intended to be used with lambdas or method references. E.g., an elegant way
     /// to create an instance which behaves exactly as {@link LetterTokenizer} is:
-    /// 
+    ///
     /// <pre><code class="language-java">
     /// Tokenizer tok = CharTokenizer.fromTokenCharPredicate(Character::isLetter);
     /// </code></pre>
@@ -70,10 +71,10 @@ public abstract class CharTokenizer : Tokenizer
     /// Creates a new instance of CharTokenizer with the supplied attribute factory using a custom
     /// predicate, supplied as method reference or lambda expression. The predicate should return
     /// {@code true} for all valid token characters.
-    /// 
+    ///
     /// <p>This factory is intended to be used with lambdas or method references. E.g., an elegant way
     /// to create an instance which behaves exactly as {@link LetterTokenizer} is:
-    /// 
+    ///
     /// <pre><code class="language-java">
     /// Tokenizer tok = CharTokenizer.fromTokenCharPredicate(factory, Character::isLetter);
     /// </code></pre>
@@ -105,10 +106,10 @@ public abstract class CharTokenizer : Tokenizer
     /// or lambda expression. The predicate should return {@code true} for all valid token separator
     /// characters. This method is provided for convenience to easily use predicates that are negated
     /// (they match the separator characters, not the token characters).
-    /// 
+    ///
     /// <p>This factory is intended to be used with lambdas or method references. E.g., an elegant way
     /// to create an instance which behaves exactly as {@link WhitespaceTokenizer} is:
-    /// 
+    ///
     /// <pre><code class="language-java">
     /// Tokenizer tok = CharTokenizer.fromSeparatorCharPredicate(Character::isWhitespace);
     /// </code></pre>
@@ -122,10 +123,10 @@ public abstract class CharTokenizer : Tokenizer
     /// Creates a new instance of CharTokenizer with the supplied attribute factory using a custom
     /// predicate, supplied as method reference or lambda expression. The predicate should return
     /// {@code true} for all valid token separator characters.
-    /// 
+    ///
     /// <p>This factory is intended to be used with lambdas or method references. E.g., an elegant way
     /// to create an instance which behaves exactly as {@link WhitespaceTokenizer} is:
-    /// 
+    ///
     /// <pre><code class="language-java">
     /// Tokenizer tok = CharTokenizer.fromSeparatorCharPredicate(factory, Character::isWhitespace);
     /// </code></pre>

@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Search;
 
 namespace Lucene.Queries.Intervals;
+
 public abstract class FilteredIntervalsSource : IntervalsSource
 {
     public static IntervalsSource MaxGaps(IntervalsSource @in, int maxGaps)

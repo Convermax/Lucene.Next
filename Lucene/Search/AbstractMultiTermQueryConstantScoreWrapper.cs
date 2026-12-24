@@ -3,8 +3,9 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, Accountable
-    where Q: MultiTermQuery
+    where Q : MultiTermQuery
 {
     // mtq that matches 16 terms or less will be executed as a regular disjunction
     internal static readonly int BOOLEAN_REWRITE_TERM_COUNT_THRESHOLD = 16;

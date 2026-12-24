@@ -5,6 +5,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Tests.Analysis;
+
 public class TestToken : LuceneTestCase
 {
     public virtual void TestCtor()

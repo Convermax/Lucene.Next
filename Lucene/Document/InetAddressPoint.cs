@@ -5,6 +5,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Document;
+
 public class InetAddressPoint : Lucene.Document.Field
 {
     // implementation note: we convert all addresses to IPv6: we expect prefix compression of values,
@@ -226,7 +227,7 @@ public class InetAddressPoint : Lucene.Document.Field
         for (int i = prefixLength; i < 8 * lower.Length; i++)
         {
             int m = 1 << (7 - (i & 7));
-            lower[i >> 3] &=(byte) ~m;
+            lower[i >> 3] &= (byte)~m;
             upper[i >> 3] |= (byte)m;
         }
 
@@ -243,11 +244,11 @@ public class InetAddressPoint : Lucene.Document.Field
 
     /// <summary>
     /// Create a range query for network addresses.
-    /// 
+    ///
     /// <p>You can have half-open ranges (which are in fact &lt;/&le; or &gt;/&ge; queries) by setting
     /// {@code lowerValue = InetAddressPoint.MIN_VALUE} or {@code upperValue =
     /// InetAddressPoint.MAX_VALUE}.
-    /// 
+    ///
     /// <p>Ranges are inclusive. For exclusive ranges, pass {@code InetAddressPoint#nextUp(lowerValue)}
     /// or {@code InetAddressPoint#nexDown(upperValue)}.
     /// </summary>

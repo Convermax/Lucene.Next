@@ -2,6 +2,7 @@ using System.Text;
 using J2N;
 
 namespace Lucene.Util;
+
 public sealed class IntsRef : IComparable<IntsRef>, ICloneable
 {
     /// <summary>
@@ -121,7 +122,7 @@ public sealed class IntsRef : IComparable<IntsRef>, ICloneable
 
     /// <summary>
     /// Creates a new IntsRef that points to a copy of the ints from <code>other</code>
-    /// 
+    ///
     /// <p>The returned IntsRef will have a length of other.length and an offset of zero.
     /// </summary>
     public static IntsRef DeepCopyOf(IntsRef other)

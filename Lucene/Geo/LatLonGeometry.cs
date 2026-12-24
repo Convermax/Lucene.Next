@@ -1,4 +1,5 @@
 namespace Lucene.Geo;
+
 public abstract class LatLonGeometry : Geometry
 {
     /// <summary>

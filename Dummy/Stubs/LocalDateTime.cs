@@ -1,6 +1,6 @@
-
 namespace J2N;
-public class LocalDateTime: IEquatable<LocalDateTime>
+
+public class LocalDateTime : IEquatable<LocalDateTime>
 {
     private DateTime dateTime;
 

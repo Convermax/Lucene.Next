@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Index;
 
 namespace Lucene.Search;
+
 public class RescoreTopNQuery : Query
 {
     /// <summary>
@@ -299,7 +300,7 @@ public class RescoreTopNQuery : Query
     /// <summary>
     /// Creates a {@code RescoreTopNQuery} that computes top N results using multi-vector similarity
     /// comparisons against a late interaction field.
-    /// 
+    ///
     /// <p>Note: This query computes late interaction field similarity for the entire match-set of
     /// wrapped query, and returns a new query with only top-N hits in the match-set. This is typically
     /// useful in combining a query's results with other queries for hybrid search. To simply rerank

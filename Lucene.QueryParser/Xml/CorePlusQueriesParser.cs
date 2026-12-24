@@ -23,6 +23,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Xml;
+
 public class CorePlusQueriesParser : CoreParser
 {
     /// <summary>

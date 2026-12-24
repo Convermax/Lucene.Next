@@ -8,6 +8,7 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Index;
+
 public class TestStressNRT : LuceneTestCase
 {
     internal volatile Lucene.Index.DirectoryReader reader;
@@ -27,7 +28,7 @@ public class TestStressNRT : LuceneTestCase
         for (int i = 0; i < ndocs; i++)
         {
             model.Put(i, -1L);
-            syncArr[i] = new object ();
+            syncArr[i] = new object();
         }
 
         committedModel.PutAll(model);

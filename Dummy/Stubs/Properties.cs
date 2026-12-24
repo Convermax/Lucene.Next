@@ -1,7 +1,7 @@
-
 using System.Collections;
 
 namespace J2N;
+
 public class Properties
 {
     private IDictionary dictionary;
@@ -15,6 +15,7 @@ public class Properties
     {
         return dictionary.Keys.Cast<string>();
     }
+
     public string GetProperty(string name)
     {
         return (string)dictionary[name];

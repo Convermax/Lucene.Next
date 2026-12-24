@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public sealed class HitQueue : PriorityQueue<ScoreDoc>
 {
     /// <summary>
@@ -11,28 +12,28 @@ public sealed class HitQueue : PriorityQueue<ScoreDoc>
     /// actual elements that were added to the queue, but keep track yourself.<br>
     /// <b>NOTE:</b> in case <code>prePopulate</code> is true, you should pop elements from the queue
     /// using the following code example:
-    /// 
+    ///
     /// <pre><code class="language-java">
     /// PriorityQueue&lt;ScoreDoc&gt; pq = new HitQueue(10, true); // pre-populate.
     /// ScoreDoc top = pq.top();
-    /// 
+    ///
     /// // Add/Update one element.
     /// top.score = 1.0f;
     /// top.doc = 0;
     /// top = (ScoreDoc) pq.updateTop();
     /// int totalHits = 1;
-    /// 
+    ///
     /// // Now pop only the elements that were *truly* inserted.
     /// // First, pop all the sentinel elements (there are pq.size() - totalHits).
     /// for (int i = pq.size() - totalHits; i &gt; 0; i--) pq.pop();
-    /// 
+    ///
     /// // Now pop the truly added elements.
     /// ScoreDoc[] results = new ScoreDoc[totalHits];
     /// for (int i = totalHits - 1; i &gt;= 0; i--) {
     ///   results[i] = (ScoreDoc) pq.pop();
     /// }
     /// </code></pre>
-    /// 
+    ///
     /// <p><b>NOTE</b>: This class pre-allocate a full array of length <code>size</code>.
     /// </summary>
     /// <param name = "size">the requested size of this queue.</param>

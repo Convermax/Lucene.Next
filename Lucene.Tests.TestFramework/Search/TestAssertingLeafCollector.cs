@@ -4,6 +4,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Tests.Search;
+
 public class TestAssertingLeafCollector : LuceneTestCase
 {
     public virtual void TestScoreRejectedDuringDocIdStreamCollection()

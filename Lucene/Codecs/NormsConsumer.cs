@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Index;
 
 namespace Lucene.Codecs;
+
 public abstract class NormsConsumer : IDisposable
 {
     /// <summary>
@@ -65,7 +66,7 @@ public abstract class NormsConsumer : IDisposable
 
     /// <summary>
     /// Merges the norms from <code>toMerge</code>.
-    /// 
+    ///
     /// <p>The default implementation calls {@link #addNormsField}, passing an Iterable that merges and
     /// filters deleted documents on the fly.
     /// </summary>

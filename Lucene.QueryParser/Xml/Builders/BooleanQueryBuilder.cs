@@ -23,6 +23,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Xml.Builders;
+
 public class BooleanQueryBuilder : QueryBuilder
 {
     private readonly QueryBuilder factory;

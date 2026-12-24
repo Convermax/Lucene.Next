@@ -3,6 +3,7 @@ using Lucene.Tests.Util;
 using Org.Xml.Sax;
 
 namespace Lucene.Analysis.Compound.Hyphenation;
+
 public class TestPatternParser : LuceneTestCase
 {
     public virtual void TestExternalEntityIsNotExpanded()

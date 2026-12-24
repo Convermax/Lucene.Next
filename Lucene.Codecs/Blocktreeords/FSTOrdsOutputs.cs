@@ -3,6 +3,7 @@ using Lucene.Util;
 using Lucene.Util.Fst;
 
 namespace Lucene.Codecs.Blocktreeords;
+
 internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
 {
     public static readonly Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output NO_OUTPUT = new Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output(new BytesRef(), 0, 0);
@@ -11,7 +12,7 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
     /// </summary>
     /// <param name = "startOrd">Inclusive:</param>
     /// <param name = "endOrd">Inclusive:</param>
-    public record Output(BytesRef bytes, long startOrd, long endOrd): ValidatedRecord
+    public record Output(BytesRef bytes, long startOrd, long endOrd) : ValidatedRecord
     {
         protected override void Validate()
         {
@@ -224,6 +225,6 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
 
     public override long RamBytesUsed(Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output output)
     {
-        return 2 * RamUsageEstimator.NUM_BYTES_OBJECT_HEADER + 2 * sizeof(long)  + 2 * RamUsageEstimator.NUM_BYTES_OBJECT_REF + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER + 2 * sizeof(int) + output.bytes.length;
+        return 2 * RamUsageEstimator.NUM_BYTES_OBJECT_HEADER + 2 * sizeof(long) + 2 * RamUsageEstimator.NUM_BYTES_OBJECT_REF + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER + 2 * sizeof(int) + output.bytes.length;
     }
 }

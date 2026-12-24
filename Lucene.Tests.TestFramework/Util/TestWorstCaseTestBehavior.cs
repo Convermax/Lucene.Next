@@ -21,6 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Tests.Util;
+
 public class TestWorstCaseTestBehavior : LuceneTestCase
 {
     [SkippableFact]

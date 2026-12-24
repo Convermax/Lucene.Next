@@ -21,6 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Core.Nodes;
+
 public interface ValueQueryNode<T> : QueryNode
 {
     void SetValue(T value);
@@ -28,13 +29,13 @@ public interface ValueQueryNode<T> : QueryNode
     /// <summary>
     /// This method is used to get the value converted to {@link String} and escaped using the given
     /// {@link EscapeQuerySyntax}. For example:
-    /// 
+    ///
     /// <pre>
     /// new FieldQueryNode("FIELD", "(literal parens)", 0, 0).getTermEscaped(escaper);
     /// </pre>
-    /// 
+    ///
     /// <p>returns
-    /// 
+    ///
     /// <pre>
     /// \(literal\ parens\)
     /// </pre>

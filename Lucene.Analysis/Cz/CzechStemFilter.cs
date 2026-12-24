@@ -1,6 +1,7 @@
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.Cz;
+
 public sealed class CzechStemFilter : TokenFilter
 {
     private readonly CzechStemmer stemmer = new CzechStemmer();

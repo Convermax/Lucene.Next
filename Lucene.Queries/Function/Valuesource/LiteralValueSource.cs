@@ -3,6 +3,7 @@ using Lucene.Queries.Function.Docvalues;
 using Lucene.Util;
 
 namespace Lucene.Queries.Function.Valuesource;
+
 public class LiteralValueSource : ValueSource
 {
     protected readonly string @string;

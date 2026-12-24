@@ -7,6 +7,7 @@ using Lucene.Tests.Search;
 using Lucene.Tests.Util;
 
 namespace Lucene.Search;
+
 public class TestLongRangeFieldQueries : BaseRangeFieldQueryTestCase
 {
     private static readonly string FIELD_NAME = "longRangeField";

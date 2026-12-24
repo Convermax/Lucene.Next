@@ -4,6 +4,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Document;
+
 public class KnnFloatVectorField : Lucene.Document.Field
 {
     private static FieldType CreateType(float[] v, VectorSimilarityFunction? similarityFunction)

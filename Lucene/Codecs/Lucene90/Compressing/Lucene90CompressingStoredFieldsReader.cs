@@ -6,6 +6,7 @@ using Lucene.Util;
 using static Lucene.Codecs.Lucene90.Compressing.Lucene90CompressingStoredFieldsWriter;
 
 namespace Lucene.Codecs.Lucene90.Compressing;
+
 public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
 {
     private static readonly int PREFETCH_CACHE_SIZE = 1 << 4;
@@ -598,15 +599,15 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
                     FillBuffer();
                 }
 
-                bytes.offset += (int) numBytes;
-                bytes.length -= (int) numBytes;
+                bytes.offset += (int)numBytes;
+                bytes.length -= (int)numBytes;
             }
 
             private readonly BlockState pclass;
             private readonly int length;
             private readonly BytesRef bytes;
 
-            public AnonymousLuceneStoreDataInput(BlockState pclass,BytesRef bytes, int length)
+            public AnonymousLuceneStoreDataInput(BlockState pclass, BytesRef bytes, int length)
             {
                 this.pclass = pclass;
                 this.length = length;

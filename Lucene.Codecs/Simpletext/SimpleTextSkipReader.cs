@@ -7,6 +7,7 @@ using Lucene.Util;
 using static Lucene.Codecs.Simpletext.SimpleTextSkipWriter;
 
 namespace Lucene.Codecs.Simpletext;
+
 internal class SimpleTextSkipReader : MultiLevelSkipListReader
 {
     private readonly CharsRefBuilder scratchUTF16 = new CharsRefBuilder();

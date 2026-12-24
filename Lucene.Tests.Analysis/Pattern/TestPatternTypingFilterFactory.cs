@@ -3,6 +3,7 @@ using Lucene.Tests.Util;
 using Version = Lucene.Util.Version;
 
 namespace Lucene.Analysis.Pattern;
+
 public class TestPatternTypingFilterFactory : BaseTokenStreamFactoryTestCase
 {
     public virtual void TestFactory()

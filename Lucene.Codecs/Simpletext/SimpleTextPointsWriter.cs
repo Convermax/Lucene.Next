@@ -5,6 +5,7 @@ using Lucene.Util.Bkd;
 using static Lucene.Index.PointValues;
 
 namespace Lucene.Codecs.Simpletext;
+
 internal class SimpleTextPointsWriter : PointsWriter
 {
     public static readonly BytesRef NUM_DATA_DIMS = new BytesRef("num data dims ");

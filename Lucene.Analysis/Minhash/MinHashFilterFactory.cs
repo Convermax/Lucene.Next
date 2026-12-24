@@ -1,4 +1,5 @@
 namespace Lucene.Analysis.Minhash;
+
 public class MinHashFilterFactory : TokenFilterFactory
 {
     /// <summary>

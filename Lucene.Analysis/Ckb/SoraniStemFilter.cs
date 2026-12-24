@@ -1,6 +1,7 @@
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.Ckb;
+
 public sealed class SoraniStemFilter : TokenFilter
 {
     private readonly SoraniStemmer stemmer = new SoraniStemmer();
@@ -11,6 +12,7 @@ public sealed class SoraniStemFilter : TokenFilter
         termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         keywordAttr = AddAttribute<KeywordAttribute>(typeof(KeywordAttribute));
     }
+
     public override bool IncrementToken()
     {
         if (input.IncrementToken())

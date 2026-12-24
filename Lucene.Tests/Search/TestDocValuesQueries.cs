@@ -9,7 +9,9 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 using static System.MatcherAssert.Matchers;
+
 namespace Lucene.Search;
+
 public class TestDocValuesQueries : LuceneTestCaseJupiter
 {
     private Codec GetCodec(Random random)
@@ -228,7 +230,7 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
                 {
                     long value = values.NextValue();
                     inputValues[i * maxValuesPerDoc + j] = value;
-                    byte[] encoded = new byte[sizeof(long) ];
+                    byte[] encoded = new byte[sizeof(long)];
                     LongPoint.EncodeDimension(value, encoded, 0);
                     if (sortedSet)
                     {
@@ -272,8 +274,8 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
                 RandomLongValues.Bounds bounds = values.NextBound();
                 long min = bounds.Min();
                 long max = bounds.Max();
-                byte[] encodedMin = new byte[sizeof(long) ];
-                byte[] encodedMax = new byte[sizeof(long) ];
+                byte[] encodedMin = new byte[sizeof(long)];
+                byte[] encodedMax = new byte[sizeof(long)];
                 LongPoint.EncodeDimension(min, encodedMin, 0);
                 LongPoint.EncodeDimension(max, encodedMax, 0);
                 bool includeMin = true;
@@ -365,8 +367,8 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
                 using (IndexReader reader = DirectoryReader.Open(iw))
                 {
                     IndexSearcher searcher = NewSearcher(reader, false);
-                    byte[] encodedMin = new byte[sizeof(long) ];
-                    byte[] encodedMax = new byte[sizeof(long) ];
+                    byte[] encodedMin = new byte[sizeof(long)];
+                    byte[] encodedMax = new byte[sizeof(long)];
                     LongPoint.EncodeDimension(20, encodedMin, 0);
                     LongPoint.EncodeDimension(40, encodedMax, 0);
                     Query query = SortedSetDocValuesField.NewSlowRangeQuery("dv", NewBytesRef(encodedMin), NewBytesRef(encodedMax), true, true);
@@ -392,7 +394,7 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
 
     private void AddSortedSetValue(Lucene.Document.Document doc, long value)
     {
-        byte[] encoded = new byte[sizeof(long) ];
+        byte[] encoded = new byte[sizeof(long)];
         LongPoint.EncodeDimension(value, encoded, 0);
         doc.Add(SortedSetDocValuesField.IndexedField("dv", NewBytesRef(encoded)));
     }
@@ -426,7 +428,7 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
             long value = inputValues[i] = values.NextValue();
             valueCounts[i] = 1;
             doc.Add(new NumericDocValuesField("id", i));
-            byte[] encoded = new byte[sizeof(long) ];
+            byte[] encoded = new byte[sizeof(long)];
             LongPoint.EncodeDimension(value, encoded, 0);
             doc.Add(SortedDocValuesField.IndexedField("dv", NewBytesRef(encoded)));
             doc.Add(new LongPoint("idx", value));
@@ -441,8 +443,8 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
             RandomLongValues.Bounds bounds = values.NextBound();
             long min = bounds.Min();
             long max = bounds.Max();
-            byte[] encodedMin = new byte[sizeof(long) ];
-            byte[] encodedMax = new byte[sizeof(long) ];
+            byte[] encodedMin = new byte[sizeof(long)];
+            byte[] encodedMax = new byte[sizeof(long)];
             LongPoint.EncodeDimension(min, encodedMin, 0);
             LongPoint.EncodeDimension(max, encodedMax, 0);
             bool includeMin = true;
@@ -766,8 +768,8 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
                     queryNumbersX2.Add(2 * number);
                 }
 
-                long[] queryNumbersArray = queryNumbers.Stream().MapToLong(v=>v).ToArray();
-                long[] queryNumbersX2Array = queryNumbersX2.Stream().MapToLong(v=>v).ToArray();
+                long[] queryNumbersArray = queryNumbers.Stream().MapToLong(v => v).ToArray();
+                long[] queryNumbersX2Array = queryNumbersX2.Stream().MapToLong(v => v).ToArray();
                 BooleanQuery.Builder bq = new BooleanQuery.Builder();
                 foreach (long number in queryNumbers)
                 {

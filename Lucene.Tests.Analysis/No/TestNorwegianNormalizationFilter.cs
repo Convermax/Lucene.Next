@@ -3,6 +3,7 @@ using Lucene.Analysis.Miscellaneous;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.No;
+
 public class TestNorwegianNormalizationFilter : BaseTokenStreamTestCase
 {
     public virtual void TestDefault()

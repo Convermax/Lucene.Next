@@ -3,6 +3,7 @@ using Lucene.Util;
 using Lucene.Util.Hnsw;
 
 namespace Lucene.Codecs.Hnsw;
+
 public abstract class FlatVectorsReader : KnnVectorsReader, Accountable
 {
     /// <summary>
@@ -51,7 +52,7 @@ public abstract class FlatVectorsReader : KnnVectorsReader, Accountable
     /// <summary>
     /// Returns an instance optimized for merging. This instance may only be consumed in the thread
     /// that called {@link #getMergeInstance()}.
-    /// 
+    ///
     /// <p>The default implementation returns {@code this}
     /// </summary>
     public override FlatVectorsReader GetMergeInstance()

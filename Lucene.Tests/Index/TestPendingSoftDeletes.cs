@@ -7,6 +7,7 @@ using Lucene.Util;
 using Version = Lucene.Util.Version;
 
 namespace Lucene.Index;
+
 public class TestPendingSoftDeletes : TestPendingDeletes
 {
     protected override PendingSoftDeletes NewPendingDeletes(SegmentCommitInfo commitInfo)

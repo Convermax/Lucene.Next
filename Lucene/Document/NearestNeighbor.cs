@@ -5,7 +5,9 @@ using Lucene.Internal.Hppc;
 using Lucene.Util;
 using static Lucene.Geo.GeoEncodingUtils;
 using static Lucene.Index.PointValues;
+
 namespace Lucene.Document;
+
 internal class NearestNeighbor
 {
     /// <summary>
@@ -14,7 +16,7 @@ internal class NearestNeighbor
     ///     computed as a sort key through {@link SloppyMath#haversinSortKey}. Note that this is an
     ///     approximation to the closest distance, and there could be a point in the cell that is
     ///     closer.</param>
-    record Cell :  IComparable<Cell>
+    record Cell : IComparable<Cell>
     {
         public Lucene.Index.PointValues.PointTree index;
         public int readerIndex;

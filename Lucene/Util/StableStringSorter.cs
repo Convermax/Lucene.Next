@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Util;
+
 internal abstract class StableStringSorter : StringSorter
 {
     internal StableStringSorter(IComparer<BytesRef> cmp) : base(cmp)
@@ -92,7 +93,7 @@ internal abstract class StableStringSorter : StringSorter
         private readonly StableStringSorter pclass;
         private readonly IComparer<BytesRef> cmp;
 
-        public AnonymousMergeSorter(StableStringSorter pclass, IComparer<BytesRef> cmp): base()
+        public AnonymousMergeSorter(StableStringSorter pclass, IComparer<BytesRef> cmp) : base()
         {
             this.pclass = pclass;
             this.cmp = cmp;

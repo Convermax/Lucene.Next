@@ -3,6 +3,7 @@ using J2N;
 using static Lucene.Analysis.Util.StemmerUtil;
 
 namespace Lucene.Analysis.Ckb;
+
 internal class SoraniNormalizer
 {
     internal const char YEH = 'ي';

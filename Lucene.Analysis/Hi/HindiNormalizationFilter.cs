@@ -1,6 +1,7 @@
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.Hi;
+
 public sealed class HindiNormalizationFilter : TokenFilter
 {
     private readonly HindiNormalizer normalizer = new HindiNormalizer();

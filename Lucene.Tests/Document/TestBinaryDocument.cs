@@ -7,6 +7,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Document;
+
 public class TestBinaryDocument : LuceneTestCase
 {
     internal string binaryValStored = "this text will be stored as a byte array in the index";

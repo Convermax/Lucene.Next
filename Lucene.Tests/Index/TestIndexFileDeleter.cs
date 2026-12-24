@@ -11,6 +11,7 @@ using Lucene.Util;
 using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Index;
+
 public class TestIndexFileDeleter : LuceneTestCase
 {
     public virtual void TestDeleteLeftoverFiles()

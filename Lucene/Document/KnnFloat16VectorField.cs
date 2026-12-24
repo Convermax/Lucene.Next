@@ -2,6 +2,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Document;
+
 /// <summary>
 /// A field that contains a single float16 numeric vector (or none) for each document. Vectors are
 /// dense - that is, every dimension of a vector contains an explicit value, stored packed into an

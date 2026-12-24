@@ -1,4 +1,5 @@
 namespace Lucene.Analysis.En;
+
 internal class KStemData8
 {
     private KStemData8()

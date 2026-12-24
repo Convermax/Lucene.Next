@@ -3,6 +3,7 @@ using Lucene.Analysis.Tokenattributes;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Payloads;
+
 public class TestDelimitedPayloadTokenFilterFactory : BaseTokenStreamFactoryTestCase
 {
     public virtual void TestEncoder()

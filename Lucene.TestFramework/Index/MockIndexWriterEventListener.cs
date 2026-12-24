@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Tests.Index;
+
 public class MockIndexWriterEventListener : IndexWriterEventListener
 {
     private bool beginMergeCalled = false;

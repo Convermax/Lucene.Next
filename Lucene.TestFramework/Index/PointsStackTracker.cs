@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Tests.Index;
+
 public class PointsStackTracker
 {
     private readonly int numDims;

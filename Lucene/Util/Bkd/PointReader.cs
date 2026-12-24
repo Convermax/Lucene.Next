@@ -1,4 +1,5 @@
 namespace Lucene.Util.Bkd;
+
 public interface PointReader : IDisposable
 {
     /// <summary>

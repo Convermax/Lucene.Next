@@ -2,6 +2,7 @@ using Lucene.Index;
 using Lucene.Util.Hnsw;
 
 namespace Lucene.Util.Quantization;
+
 public interface QuantizedVectorsReader : IDisposable, Accountable
 {
     BaseQuantizedByteVectorValues GetQuantizedVectorValues(string fieldName);

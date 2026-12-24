@@ -6,6 +6,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public class TestNonPruningSortField : LuceneTestCase
 {
     public virtual void TestEqualsHashCodeToString()

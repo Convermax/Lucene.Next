@@ -10,6 +10,7 @@ using Lucene.Util.Automaton;
 using static Lucene.Util.Automaton.Operations;
 
 namespace Lucene.Tests.Analysis;
+
 public class TestMockAnalyzer : BaseTokenStreamTestCase
 {
     /// <summary>

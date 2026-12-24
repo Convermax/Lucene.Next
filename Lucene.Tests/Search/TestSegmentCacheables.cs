@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Search;
+
 public class TestSegmentCacheables : LuceneTestCase
 {
     private static bool IsCacheable(LeafReaderContext ctx, params SegmentCacheable[] ss)

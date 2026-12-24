@@ -22,6 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Xml;
+
 public interface QueryBuilder
 {
     Query GetQuery(Element e);

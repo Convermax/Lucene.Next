@@ -1,4 +1,4 @@
-﻿namespace J2N;
+namespace J2N;
 
 public static class ObjectUtils
 {
@@ -6,10 +6,12 @@ public static class ObjectUtils
     {
         Monitor.Wait(obj, (int)time);
     }
+
     public static void Wait(this Object obj)
     {
         Monitor.Wait(obj);
     }
+
     public static void NotifyAll(this Object obj)
     {
         Monitor.PulseAll(obj);

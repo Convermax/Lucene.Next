@@ -4,6 +4,7 @@ using Lucene.Tests.Util;
 using static Lucene.Util.Quantization.TestScalarQuantizer;
 
 namespace Lucene.Util.Quantization;
+
 public class TestScalarQuantizedVectorSimilarity : LuceneTestCase
 {
     public virtual void TestNonZeroScores()

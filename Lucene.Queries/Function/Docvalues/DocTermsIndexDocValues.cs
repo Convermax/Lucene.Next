@@ -3,6 +3,7 @@ using Lucene.Util;
 using Lucene.Util.Mutable;
 
 namespace Lucene.Queries.Function.Docvalues;
+
 public abstract class DocTermsIndexDocValues : FunctionValues
 {
     protected readonly SortedDocValues termsIndex;

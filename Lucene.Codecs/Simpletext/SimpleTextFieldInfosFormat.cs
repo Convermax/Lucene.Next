@@ -5,6 +5,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Simpletext;
+
 public class SimpleTextFieldInfosFormat : FieldInfosFormat
 {
     /// <summary>
@@ -167,7 +168,7 @@ public class SimpleTextFieldInfosFormat : FieldInfosFormat
 
     private string ReadString(int offset, BytesRefBuilder scratch)
     {
-        return Encoding.UTF8.GetString (scratch.Bytes(), offset, scratch.Length() - offset);
+        return Encoding.UTF8.GetString(scratch.Bytes(), offset, scratch.Length() - offset);
     }
 
     public override void Write(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo segmentInfo, string segmentSuffix, FieldInfos infos, Lucene.Store.IOContext context)

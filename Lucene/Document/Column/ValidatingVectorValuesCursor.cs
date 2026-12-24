@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Document.Column;
+
 /// <summary>
 /// Wraps the cursor of a DENSE {@link VectorColumn} and validates every vector as the vectors writer
 /// consumes it, applying the same checks as the tuple-cursor path: dimension, non-finite values, and

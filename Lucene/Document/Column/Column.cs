@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Index;
 
 namespace Lucene.Document.Column;
+
 public abstract class Column
 {
     /// <summary>

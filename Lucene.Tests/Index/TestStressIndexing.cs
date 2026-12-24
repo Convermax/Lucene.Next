@@ -7,6 +7,7 @@ using Lucene.Tests.Util;
 using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Index;
+
 public class TestStressIndexing : LuceneTestCase
 {
     private abstract class TimedThread : ThreadWrapper
@@ -134,8 +135,8 @@ public class TestStressIndexing : LuceneTestCase
         modifier.Dispose();
         for (int i = 0; i < numThread; i++)
             AssertFalse(threads[i].failed); // System.out.println("    Writer: " + indexerThread.count + " iterations");
-    // System.out.println("Searcher 1: " + searcherThread1.count + " searchers created");
-    // System.out.println("Searcher 2: " + searcherThread2.count + " searchers created");
+                                            // System.out.println("Searcher 1: " + searcherThread1.count + " searchers created");
+                                            // System.out.println("Searcher 2: " + searcherThread2.count + " searchers created");
     }
 
     /* TODO: incredibly slow */

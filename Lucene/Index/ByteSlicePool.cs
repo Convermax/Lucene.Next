@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public sealed class ByteSlicePool
 {
     /// <summary>
@@ -30,7 +31,7 @@ public sealed class ByteSlicePool
     /// An array holding indexes for the {@link #LEVEL_SIZE_ARRAY}, to quickly navigate to the next
     /// slice level. These are encoded on 4 bits in the slice, so the values in this array should be
     /// less than 16.
-    /// 
+    ///
     /// <p>{@code NEXT_LEVEL_ARRAY[x] == x + 1}, except for the last element, where {@code
     /// NEXT_LEVEL_ARRAY[x] == x}, pointing at the maximum slice size.
     /// </summary>

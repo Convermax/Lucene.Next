@@ -5,6 +5,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Payloads;
+
 public class TestDelimitedPayloadTokenFilter : BaseTokenStreamTestCase
 {
     public virtual void TestPayloads()

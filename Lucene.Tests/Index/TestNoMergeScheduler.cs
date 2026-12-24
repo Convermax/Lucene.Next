@@ -3,6 +3,7 @@ using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Index;
+
 public class TestNoMergeScheduler : LuceneTestCase
 {
     public virtual void DoTestNoMergeScheduler()

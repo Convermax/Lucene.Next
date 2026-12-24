@@ -21,6 +21,7 @@ using static Lucene.Search.DocIdSetIterator;
 using static Lucene.Util.ByteBlockPool;
 
 namespace Lucene.Index;
+
 public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy.MergeContext
 {
     /// <summary>
@@ -276,7 +277,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// </summary>
     private readonly AtomicInt64 pendingNumDocs = new AtomicInt64();
     private readonly bool softDeletesEnabled;
-    private readonly DocumentsWriter.FlushNotifications flushNotifications ;
+    private readonly DocumentsWriter.FlushNotifications flushNotifications;
     private sealed class AnonymousFlushNotifications : DocumentsWriter.FlushNotifications
     {
         public void DeleteUnusedFiles(ICollection<string> files)
@@ -331,33 +332,33 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// the index. This provides "near real-time" searching, in that changes made during an IndexWriter
     /// session can be quickly made available for searching without closing the writer nor calling
     /// {@link #commit}.
-    /// 
+    ///
     /// <p>Note that this is functionally equivalent to calling {@link #commit} and then opening a new
     /// reader. But the turnaround time of this method should be faster since it avoids the potentially
     /// costly {@link #commit}.
-    /// 
+    ///
     /// <p>You must close the {@link IndexReader} returned by this method once you are done using it.
-    /// 
+    ///
     /// <p>It's <i>near</i> real-time because there is no hard guarantee on how quickly you can get a
     /// new reader after making changes with IndexWriter. You'll have to experiment in your situation
     /// to determine if it's fast enough. As this is a new and experimental feature, please report back
     /// on your findings so we can learn, improve and iterate.
-    /// 
+    ///
     /// <p>The resulting reader supports {@link DirectoryReader#openIfChanged}, but that call will
     /// simply forward back to this method (though this may change in the future).
-    /// 
+    ///
     /// <p>The very first time this method is called, this writer instance will make every effort to
     /// pool the readers that it opens for doing merges, applying deletes, etc. This means additional
     /// resources (RAM, file descriptors, CPU time) will be consumed.
-    /// 
+    ///
     /// <p>For lower latency on reopening a reader, you should call {@link
     /// IndexWriterConfig#setMergedSegmentWarmer} to pre-warm a newly merged segment before it's
     /// committed to the index. This is important for minimizing index-to-search delay after a large
     /// merge.
-    /// 
+    ///
     /// <p>If an addIndexes* call is running in another thread, then this reader will only search those
     /// segments from the foreign index that have been successfully copied over, so far.
-    /// 
+    ///
     /// <p><b>NOTE</b>: Once the writer is closed, any outstanding readers may continue to be used.
     /// However, if you attempt to reopen any of those readers, you'll hit an {@link
     /// AlreadyClosedException}.
@@ -791,7 +792,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// <summary>
     /// Used internally to throw an {@link AlreadyClosedException} if this IndexWriter has been closed
     /// ({@code closed=true}) or is in the process of closing ({@code closing=true}).
-    /// 
+    ///
     /// <p>Calls {@link #ensureOpen(boolean) ensureOpen(true)}.
     /// </summary>
     /// <exception cref = "AlreadyClosedException">if this IndexWriter is closed</exception>
@@ -803,7 +804,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// <summary>
     /// Constructs a new IndexWriter per the settings given in <code>conf</code>. If you want to make
     /// "live" changes to this writer instance, use {@link #getConfig()}.
-    /// 
+    ///
     /// <p><b>NOTE:</b> after ths writer is created, the given configuration instance cannot be passed
     /// to another writer.
     /// </summary>
@@ -1209,22 +1210,22 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
     /// <summary>
     /// Closes all open resources and releases the write lock.
-    /// 
+    ///
     /// <p>If {@link IndexWriterConfig#commitOnClose} is <code>true</code>, this will attempt to
     /// gracefully shut down by writing any changes, waiting for any running merges, committing, and
     /// closing. In this case, note that:
-    /// 
+    ///
     /// <ul>
     ///   <li>If you called prepareCommit but failed to call commit, this method will throw {@code
     ///       IllegalStateException} and the {@code IndexWriter} will not be closed.
     ///   <li>If this method throws any other exception, the {@code IndexWriter} will be closed, but
     ///       changes may have been lost.
     /// </ul>
-    /// 
+    ///
     /// <p>Note that this may be a costly operation, so, try to re-use a single writer instead of
     /// closing and opening a new one. See {@link #commit()} for caveats about write caching done by
     /// some IO devices.
-    /// 
+    ///
     /// <p><b>NOTE</b>: You must ensure no other threads are still making changes at the same time that
     /// this method is invoked.
     /// </summary>
@@ -1374,25 +1375,25 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
     /// <summary>
     /// Adds a document to this index.
-    /// 
+    ///
     /// <p>Note that if an Exception is hit (for example disk full) then the index will be consistent,
     /// but this document may not have been added. Furthermore, it's possible the index will have one
     /// segment in non-compound format even when using compound files (when a merge has partially
     /// succeeded).
-    /// 
-    /// <p>This method periodically flushes pending documents to the Directory (see <a 
+    ///
+    /// <p>This method periodically flushes pending documents to the Directory (see <a
     ///href="#flush">above</a>), and also periodically triggers segment merges in the index according
     /// to the {@link MergePolicy} in use.
-    /// 
+    ///
     /// <p>Merges temporarily consume space in the directory. The amount of space required is up to 1X
     /// the size of all segments being merged, when no readers/searchers are open against the index,
     /// and up to 2X the size of all segments being merged when readers/searchers are open against the
     /// index (see {@link #forceMerge(int)} for details). The sequence of primitive merge operations
     /// performed is governed by the merge policy.
-    /// 
+    ///
     /// <p>Note that each term in the document can be no longer than {@link #MAX_TERM_LENGTH} in bytes,
     /// otherwise an IllegalArgumentException will be thrown.
-    /// 
+    ///
     /// <p>Note that it's possible to create an invalid Unicode string in java if a UTF16 surrogate
     /// pair is malformed. In this case, the invalid characters are silently replaced with the Unicode
     /// replacement character {@code U+FFFD}.
@@ -1408,21 +1409,21 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// <summary>
     /// Atomically adds a block of documents with sequentially assigned document IDs, such that an
     /// external reader will see all or none of the documents.
-    /// 
+    ///
     /// <p><b>WARNING</b>: the index does not currently record which documents were added as a block.
     /// Today this is fine, because merging will preserve a block. The order of documents within a
     /// segment will be preserved, even when child documents within a block are deleted. Most search
     /// features (like result grouping and block joining) require you to mark documents; when these
     /// documents are deleted these search features will not work as expected. Obviously adding
     /// documents to an existing block will require you to reindex the entire block.
-    /// 
+    ///
     /// <p>However it's possible that in the future Lucene may merge more aggressively re-order
     /// documents (for example, perhaps to obtain better index compression), in which case you may need
     /// to fully re-index your documents at that time.
-    /// 
+    ///
     /// <p>See {@link #addDocument(Iterable)} for details on index and IndexWriter state after an
     /// Exception, and flushing/merging temporary free space requirements.
-    /// 
+    ///
     /// <p><b>NOTE</b>: tools that do offline splitting of an index (for example, IndexSplitter in
     /// contrib) or re-sorting of documents (for example, IndexSorter in contrib) are not aware of
     /// these atomically added documents and will likely break them up. Use such tools at your own
@@ -1453,7 +1454,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// <summary>
     /// Atomically deletes documents matching the provided term and adds a batch of documents in
     /// column-oriented format.
-    /// 
+    ///
     /// <p>See {@link #addBatch(ColumnBatch)}.
     /// </summary>
     /// <param name = "delTerm">the term to identify the documents to be deleted, or null if no deletion should
@@ -1510,7 +1511,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// Atomically deletes documents matching the provided delTerm and adds a block of documents with
     /// sequentially assigned document IDs, such that an external reader will see all or none of the
     /// documents.
-    /// 
+    ///
     /// <p>See {@link #addDocuments(Iterable)}.
     /// </summary>
     /// <returns>The <a href="#sequence_number">sequence number</a> for this operation</returns>
@@ -1560,15 +1561,15 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// Expert: Atomically updates documents matching the provided term with the given doc-values
     /// fields and adds a block of documents with sequentially assigned document IDs, such that an
     /// external reader will see all or none of the documents.
-    /// 
+    ///
     /// <p>One use of this API is to retain older versions of documents instead of replacing them. The
     /// existing documents can be updated to reflect they are no longer current while atomically adding
     /// new documents at the same time.
-    /// 
+    ///
     /// <p>In contrast to {@link #updateDocuments(Term, Iterable)} this method will not delete
     /// documents in the index matching the given term but instead update them with the given
     /// doc-values fields which can be used as a soft-delete mechanism.
-    /// 
+    ///
     /// <p>See {@link #addDocuments(Iterable)} and {@link #updateDocuments(Term, Iterable)}.
     /// </summary>
     /// <returns>The <a href="#sequence_number">sequence number</a> for this operation</returns>
@@ -1596,7 +1597,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// reader obtained from this writer, and its segment has not been merged away, then the delete
     /// succeeds and this method returns a valid (&gt; 0) sequence number; else, it returns -1 and the
     /// caller must then separately delete by Term or Query.
-    /// 
+    ///
     /// <p><b>NOTE</b>: this method can only delete documents visible to the currently open NRT reader.
     /// If you need to delete documents indexed after opening the NRT reader you must use {@link
     /// #deleteDocuments(Term...)}).
@@ -1633,7 +1634,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// values fields data is <code>null</code> the existing value is removed from all documents
     /// matching the term. This can be used to un-delete a soft-deleted document since this method will
     /// apply the field update even if the document is marked as deleted.
-    /// 
+    ///
     /// <p><b>NOTE</b>: this method can only update documents visible to the currently open NRT reader.
     /// If you need to update documents indexed after opening the NRT reader you must use {@link
     /// #updateDocValues(Term, Field...)}.
@@ -1868,15 +1869,15 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// the given doc-values fields and then adding the new document. The doc-values update and the
     /// subsequent addition are atomic, as seen by a reader on the same index (a flush may happen only
     /// after the addition).
-    /// 
+    ///
     /// <p>One use of this API is to retain older versions of documents instead of replacing them. The
     /// existing documents can be updated to reflect they are no longer current, while atomically
     /// adding new documents at the same time.
-    /// 
+    ///
     /// <p>In contrast to {@link #updateDocument(Term, Iterable)} this method will not delete documents
     /// in the index matching the given term but instead update them with the given doc-values fields
     /// which can be used as a soft-delete mechanism.
-    /// 
+    ///
     /// <p>See {@link #addDocuments(Iterable)} and {@link #updateDocuments(Term, Iterable)}.
     /// </summary>
     /// <returns>The <a href="#sequence_number">sequence number</a> for this operation</returns>
@@ -1933,7 +1934,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// Updates a document's {@link BinaryDocValues} for <code>field</code> to the given <code>value
     /// </code>. You can only update fields that already exist in the index, not add new fields through
     /// this method. You can only update fields that were indexed only with doc values.
-    /// 
+    ///
     /// <p><b>NOTE:</b> this method currently replaces the existing value of all affected documents
     /// with the new value.
     /// </summary>
@@ -2159,36 +2160,36 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// </summary>
     private readonly InfoStream infoStream;
     /// <summary>
-    /// Forces merge policy to merge segments until there are {@code <  =  maxNumSegments } . The  actual / / / merges  to  be  executed  are  determined  by  the { @ link  MergePolicy } .    
-    /// 
+    /// Forces merge policy to merge segments until there are {@code <  =  maxNumSegments } . The  actual / / / merges  to  be  executed  are  determined  by  the { @ link  MergePolicy } .
+    ///
     /// <p>This is a horribly costly operation, especially when you pass a small {@code
     /// maxNumSegments}; usually you should only call this if the index is static (will no longer be
     /// changed).
-    /// 
+    ///
     /// <p>Note that this requires free space that is proportional to the size of the index in your
     /// Directory: 2X if you are not using compound file format, and 3X if you are. For example, if
     /// your index size is 10 MB then you need an additional 20 MB free for this to complete (30 MB if
     /// you're using compound file format). This is also affected by the {@link Codec} that is used to
     /// execute the merge, and may result in even a bigger index. Also, it's best to call {@link
     /// #commit()} afterwards, to allow IndexWriter to free up disk space.
-    /// 
+    ///
     /// <p>If some but not all readers re-open while merging is underway, this will cause {@code > 2X}
     /// temporary space to be consumed as those new readers will then hold open the temporary segments
     /// at that time. It is best not to re-open readers while merging is running.
-    /// 
+    ///
     /// <p>The actual temporary usage could be much less than these figures (it depends on many
     /// factors).
-    /// 
+    ///
     /// <p>In general, once this completes, the total size of the index will be less than the size of
     /// the starting index. It could be quite a bit smaller (if there were many pending deletes) or
     /// just slightly smaller.
-    /// 
+    ///
     /// <p>If an Exception is hit, for example due to disk full, the index will not be corrupted and no
     /// documents will be lost. However, it may have been partially merged (some segments were merged
     /// but not all), and it's possible that one of the segments in the index will be in non-compound
     /// format even when using compound file format. This will occur when the Exception is hit during
     /// conversion of the segment into compound format.
-    /// 
+    ///
     /// <p>This call will merge those segments present in the index when the call started. If other
     /// threads are still adding documents and flushing segments, those newly created segments will not
     /// be merged unless you call forceMerge again.
@@ -2306,8 +2307,8 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             // complete
             EnsureOpen();
         } // NOTE: in the ConcurrentMergeScheduler case, when
-    // doWait is false, we can return immediately while
-    // background threads accomplish the merging
+          // doWait is false, we can return immediately while
+          // background threads accomplish the merging
     }
 
     /// <summary>
@@ -2414,12 +2415,12 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// Forces merging of all segments that have deleted documents. The actual merges to be executed
     /// are determined by the {@link MergePolicy}. For example, the default {@link TieredMergePolicy}
     /// will only pick a segment if the percentage of deleted docs is over 10%.
-    /// 
+    ///
     /// <p>This is often a horribly costly operation; rarely is it warranted.
-    /// 
+    ///
     /// <p>To see how many deletions you have pending in your index, call {@link
     /// IndexReader#numDeletedDocs}.
-    /// 
+    ///
     /// <p><b>NOTE</b>: this method first flushes a new segment (if there are indexed documents), and
     /// applies all buffered deletes.
     /// </summary>
@@ -2434,10 +2435,10 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// Expert: asks the mergePolicy whether any merges are necessary now and if so, runs the requested
     /// merges and then iterate (test again if merges are needed) until no more merges are returned by
     /// the mergePolicy.
-    /// 
+    ///
     /// <p>Explicit calls to maybeMerge() are usually not necessary. The most common case is when merge
     /// policy parameters have changed.
-    /// 
+    ///
     /// <p>This method will call the {@link MergePolicy} with {@link MergeTrigger#EXPLICIT}.
     /// </summary>
     public void MaybeMerge()
@@ -2536,7 +2537,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// Expert: to be used by a {@link MergePolicy} to avoid selecting merges for segments already
     /// being merged. The returned collection is not cloned, and thus is only safe to access if you
     /// hold IndexWriter's lock (which you do when IndexWriter invokes the MergePolicy).
-    /// 
+    ///
     /// <p>The Set is unmodifiable.
     /// </summary>
     public virtual ISet<SegmentCommitInfo> GetMergingSegments()
@@ -2784,11 +2785,11 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
     /// <summary>
     /// Delete all documents in the index.
-    /// 
+    ///
     /// <p>This method will drop all buffered documents and will remove all segments from the index.
     /// This change will not be visible until a {@link #commit()} has been called. This method can be
     /// rolled back using {@link #rollback()}.
-    /// 
+    ///
     /// <p>NOTE: this method is much faster than using {@code
     /// deleteDocuments(MatchAllDocsQuery.INSTANCE)}. Yet, this method also has different semantics
     /// compared to {@link #deleteDocuments(Query...)} since internal data structures are cleared as
@@ -2796,7 +2797,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// are reset, or doc value types are cleared. Essentially a call to {@link #deleteAll()} is
     /// equivalent to creating a new {@link IndexWriter} with {@link OpenMode#CREATE}, while a delete
     /// query only marks documents as deleted.
-    /// 
+    ///
     /// <p>NOTE: this method will forcefully abort all merges in progress. If other threads are running
     /// {@link #forceMerge}, {@link #addIndexes(CodecReader[])} or {@link #forceMergeDeletes} methods,
     /// they may receive {@link MergePolicy.MergeAbortedException}s.
@@ -2952,7 +2953,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
     /// <summary>
     /// Wait for any currently outstanding merges to finish.
-    /// 
+    ///
     /// <p>It is guaranteed that any merges started prior to calling this method will have completed
     /// once this method completes.
     /// </summary>
@@ -3200,26 +3201,26 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
     /// <summary>
     /// Adds all segments from an array of indexes into this index.
-    /// 
+    ///
     /// <p>This may be used to parallelize batch indexing. A large document collection can be broken
     /// into sub-collections. Each sub-collection can be indexed in parallel, on a different thread,
     /// process or machine. The complete index can then be created by merging sub-collection indexes
     /// with this method.
-    /// 
+    ///
     /// <p><b>NOTE:</b> this method acquires the write lock in each directory, to ensure that no {@code
     /// IndexWriter} is currently open or tries to open while this is running.
-    /// 
+    ///
     /// <p>This method is transactional in how Exceptions are handled: it does not commit a new
     /// segments_N file until all indexes are added. This means if an Exception occurs (for example
     /// disk full), then either no indexes will have been added or they all will have been.
-    /// 
+    ///
     /// <p>Note that this requires temporary free space in the {@link Directory} up to 2X the sum of
     /// all input indexes (including the starting index). If readers/searchers are open against the
     /// starting index, then temporary free space required will be higher by the size of the starting
     /// index (see {@link #forceMerge(int)} for details).
-    /// 
+    ///
     /// <p>This requires this index not be among those to be added.
-    /// 
+    ///
     /// <p>All added indexes must have been created by the same Lucene version as this index.
     /// </summary>
     /// <returns>The <a href="#sequence_number">sequence number</a> for this operation</returns>
@@ -3378,14 +3379,14 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
     /// <summary>
     /// Merges the provided indexes into this index.
-    /// 
+    ///
     /// <p>The provided IndexReaders are not closed.
-    /// 
+    ///
     /// <p>See {@link #addIndexes} for details on transactional semantics, temporary free space
     /// required in the Directory, and non-CFS segments on an Exception.
-    /// 
+    ///
     /// <p><b>NOTE:</b> empty segments are dropped by this method and not added to this index.
-    /// 
+    ///
     /// <p><b>NOTE:</b> provided {@link LeafReader}s are merged as specified by the {@link
     /// MergePolicy#findMerges(CodecReader...)} API. Default behavior is to merge all provided readers
     /// into a single segment. You can modify this by overriding the <code>findMerge</code> API in your
@@ -3683,7 +3684,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
     /// <summary>
     /// Runs a single merge operation for {@link IndexWriter#addIndexes(CodecReader...)}.
-    /// 
+    ///
     /// <p>Merges and creates a SegmentInfo, for the readers grouped together in provided OneMerge.
     /// </summary>
     /// <param name = "merge">OneMerge object initialized from readers.</param>
@@ -3731,7 +3732,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         // Don't reorder if an explicit sort is configured.
         bool hasIndexSort = config.GetIndexSort() != null;
         // Don't reorder if blocks can't be identified using the parent field.
-        bool hasBlocksButNoParentField = readers.Stream().Map(v=>v.GetMetaData()).AnyMatch(v=>v.hasBlocks) && readers.Stream().Map(v=>v.GetFieldInfos()).Map(v=>v.GetParentField()).AnyMatch(Objects.IsNull);
+        bool hasBlocksButNoParentField = readers.Stream().Map(v => v.GetMetaData()).AnyMatch(v => v.hasBlocks) && readers.Stream().Map(v => v.GetFieldInfos()).Map(v => v.GetParentField()).AnyMatch(Objects.IsNull);
         Executor intraMergeExecutor = mergeScheduler.GetIntraMergeExecutor(merge);
         if (hasIndexSort == false && hasBlocksButNoParentField == false && readers.IsEmpty() == false)
         {
@@ -3809,8 +3810,8 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         // above:
         codec.SegmentInfoFormat().Write(trackingDir, merge.GetMergeInfo().info, context);
         merge.GetMergeInfo().info.AddFiles(trackingDir.GetCreatedFiles()); // Return without registering the segment files with IndexWriter.
-    // We do this together for all merges triggered by an addIndexes API,
-    // to keep the API transactional.
+                                                                           // We do this together for all merges triggered by an addIndexes API,
+                                                                           // to keep the API transactional.
     }
 
     /// <summary>
@@ -3878,7 +3879,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// deleted docs, syncs the index files, writes most of next segments_N file. After calling this
     /// you must call either {@link #commit()} to finish the commit, or {@link #rollback()} to revert
     /// the commit and undo all changes done since the writer was opened.
-    /// 
+    ///
     /// <p>You can also just call {@link #commit()} directly without prepareCommit first in which case
     /// that method will internally call prepareCommit.
     /// </summary>
@@ -3903,7 +3904,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// non-pending writer per thread buffer in the calling thread. This can be used to flush documents
     /// to disk outside of an indexing thread. In contrast to {@link #flush()} this won't mark all
     /// currently active indexing buffers as flush-pending.
-    /// 
+    ///
     /// <p>Note: this method is best-effort and might not flush any segments to disk. If there is a
     /// full flush happening concurrently multiple segments might have been flushed. Users of this API
     /// can access the IndexWriters current memory consumption via {@link #ramBytesUsed()}
@@ -4423,7 +4424,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// considered a committable change and will be {@link #commit() committed} even if there are no
     /// other changes this writer. Note that you must call this method before {@link #prepareCommit()}.
     /// Otherwise it won't be included in the follow-on {@link #commit()}.
-    /// 
+    ///
     /// <p><b>NOTE:</b> the iterator is late-binding: it is only visited once all documents for the
     /// commit have been written to their segments, before the next segments_N file is written
     /// </summary>
@@ -4471,14 +4472,14 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
     // Used only by commit and prepareCommit, below; lock
     // order is commitLock -> IW
-    private readonly object commitLock = new object ();
+    private readonly object commitLock = new object();
     /// <summary>
     /// Commits all pending changes (added and deleted documents, segment merges, added indexes, etc.)
     /// to the index, and syncs all referenced index files, such that a reader will see the changes and
     /// the index updates will survive an OS or machine crash or power loss. Note that this does not
     /// wait for any running background merges to finish. This may be a costly operation, so you should
     /// test the cost in your application and do it only when really necessary.
-    /// 
+    ///
     /// <p>Note that this operation calls {@link Directory#sync} on the index files. That call should
     /// not return until the file contents and metadata are on stable storage. For FSDirectory, this
     /// calls the OS's fsync. But, beware: some hardware devices may in fact cache writes even during
@@ -4486,7 +4487,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// faster performance. If you have such a device, and it does not have a battery backup (for
     /// example) then on power loss it may still lose data. Lucene cannot guarantee consistency on such
     /// devices.
-    /// 
+    ///
     /// <p>If nothing was committed, because there were no pending changes, this returns -1. Otherwise,
     /// it returns the sequence number such that all indexing operations prior to this sequence will be
     /// included in the commit point, and all other operations will not.
@@ -4661,7 +4662,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
     // Ensures only one flush() is actually flushing segments
     // at a time:
-    private readonly object fullFlushLock = new object ();
+    private readonly object fullFlushLock = new object();
     /// <summary>
     /// Moves all in-memory segments to the {@link Directory}, but does not commit (fsync) them (call
     /// {@link #commit} for that).
@@ -5072,7 +5073,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             case DocValuesType.SORTED_NUMERIC:
                 AddSortedNumericDiskDiffToPacket(fi, baseline, current, segDocMap, diskDelGen, mergedMaxDoc, byGen);
                 break;
-                // $CASES-OMITTED$
+            // $CASES-OMITTED$
             default:
                 throw new InvalidOperationException("unexpected doc-values type for update carry-over: " + fi.GetDocValuesType());
         }
@@ -5108,7 +5109,6 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             {
                 p.Add(md, curVal);
             }
-
         }
     }
 
@@ -5506,7 +5506,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 }
                 catch (Exception t)
                 {
-                   HandleMergeException(t, merge);
+                    HandleMergeException(t, merge);
                 }
             }
             finally
@@ -6469,7 +6469,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             // Don't reorder if an explicit sort is configured.
             bool hasIndexSort = config.GetIndexSort() != null;
             // Don't reorder if blocks can't be identified using the parent field.
-            bool hasBlocksButNoParentField = mergeReaders.Stream().Map(v=>v.GetMetaData()).AnyMatch(v=>v.hasBlocks) && mergeReaders.Stream().Map(v=>v.GetFieldInfos()).Map(v=>v.GetParentField()).AnyMatch(Objects.IsNull);
+            bool hasBlocksButNoParentField = mergeReaders.Stream().Map(v => v.GetMetaData()).AnyMatch(v => v.hasBlocks) && mergeReaders.Stream().Map(v => v.GetFieldInfos()).Map(v => v.GetParentField()).AnyMatch(Objects.IsNull);
             if (hasIndexSort == false && hasBlocksButNoParentField == false)
             {
                 // Create a merged view of the input segments. This effectively does the merge.
@@ -6941,7 +6941,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// <summary>
     /// This method should be called on a tragic event ie. if a downstream class of the writer hits an
     /// unrecoverable exception. This method does not rethrow the tragic event exception.
-    /// 
+    ///
     /// <p>Note: This method will not close the writer but can be called from any location without
     /// respecting any lock order
     /// </summary>
@@ -7074,16 +7074,16 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
     /// <summary>
     /// Expert: remove any index files that are no longer used.
-    /// 
+    ///
     /// <p>IndexWriter normally deletes unused files itself, during indexing. However, on Windows,
     /// which disallows deletion of open files, if there is a reader open on the index then those files
     /// cannot be deleted. This is fine, because IndexWriter will periodically retry the deletion.
-    /// 
+    ///
     /// <p>However, IndexWriter doesn't try that often: only on open, close, flushing a new segment,
     /// and finishing a merge. If you don't do any of these actions with your IndexWriter, you'll see
     /// the unused files linger. If that's a problem, call this method to delete them (once you've
     /// closed the open readers that were preventing their deletion).
-    /// 
+    ///
     /// <p>In addition, you can call this method to delete unreferenced index commits. This might be
     /// useful if you are using an {@link IndexDeletionPolicy} which holds onto index commits until
     /// some criteria are met, but those commits are no longer needed. Otherwise, those commits will be
@@ -7884,6 +7884,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         {
             this.pclass = pclass;
         }
+
         internal virtual bool AreEnabled()
         {
             if (Asserts.Enabled && !(ThreadingUtils.HoldsLock(this.pclass)))
@@ -7999,6 +8000,5 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         {
             CheckIndex.CheckImpacts(impacts, max);
         }
-
     }
 }

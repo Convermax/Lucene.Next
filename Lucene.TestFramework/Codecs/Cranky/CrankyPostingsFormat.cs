@@ -3,6 +3,7 @@ using Lucene.Codecs;
 using Lucene.Index;
 
 namespace Lucene.Tests.Codecs.Cranky;
+
 internal class CrankyPostingsFormat : PostingsFormat
 {
     internal readonly PostingsFormat @delegate;

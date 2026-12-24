@@ -7,6 +7,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Codecs;
+
 public class TestCodecUtil : LuceneTestCase
 {
     public virtual void TestHeaderLength()

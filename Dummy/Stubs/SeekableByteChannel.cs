@@ -1,5 +1,6 @@
 namespace System;
-public abstract class SeekableByteChannel:IDisposable
+
+public abstract class SeekableByteChannel : IDisposable
 {
     public abstract void Dispose();
 

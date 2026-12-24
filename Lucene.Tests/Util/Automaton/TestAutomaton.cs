@@ -10,6 +10,7 @@ using static Lucene.Util.Automaton.Operations;
 using TestUtil = Lucene.Tests.Util.TestUtil;
 
 namespace Lucene.Util.Automaton;
+
 public class TestAutomaton : LuceneTestCase
 {
     public virtual void TestBasic()
@@ -898,54 +899,54 @@ public class TestAutomaton : LuceneTestCase
             switch (Random().NextInt(15))
             {
                 case 0:
-                // concatenate prefix
-                {
-                    if (VERBOSE)
+                    // concatenate prefix
                     {
-                        DummySystem.@out.Println("  op=concat prefix");
-                    }
+                        if (VERBOSE)
+                        {
+                            DummySystem.@out.Println("  op=concat prefix");
+                        }
 
-                    HashSet<BytesRef> newTerms = new HashSet<BytesRef>();
-                    BytesRef prefix = NewBytesRef(GetRandomString());
-                    BytesRefBuilder newTerm = new BytesRefBuilder();
-                    foreach (BytesRef term in terms)
-                    {
-                        newTerm.CopyBytes(prefix);
-                        newTerm.Append(term);
-                        newTerms.Add(newTerm.ToBytesRef());
-                    }
+                        HashSet<BytesRef> newTerms = new HashSet<BytesRef>();
+                        BytesRef prefix = NewBytesRef(GetRandomString());
+                        BytesRefBuilder newTerm = new BytesRefBuilder();
+                        foreach (BytesRef term in terms)
+                        {
+                            newTerm.CopyBytes(prefix);
+                            newTerm.Append(term);
+                            newTerms.Add(newTerm.ToBytesRef());
+                        }
 
-                    terms = newTerms;
-                    bool wasDeterministic = a.IsDeterministic();
-                    a = Operations.Concatenate(ListUtils.Of(Automata.MakeString(prefix.Utf8ToString()), a));
-                    if (wasDeterministic)
-                    {
-                        AssertEquals(wasDeterministic, a.IsDeterministic());
+                        terms = newTerms;
+                        bool wasDeterministic = a.IsDeterministic();
+                        a = Operations.Concatenate(ListUtils.Of(Automata.MakeString(prefix.Utf8ToString()), a));
+                        if (wasDeterministic)
+                        {
+                            AssertEquals(wasDeterministic, a.IsDeterministic());
+                        }
                     }
-                }
 
                     break;
                 case 1:
-                // concatenate suffix
-                {
-                    BytesRef suffix = NewBytesRef(GetRandomString());
-                    if (VERBOSE)
+                    // concatenate suffix
                     {
-                        DummySystem.@out.Println("  op=concat suffix " + suffix);
-                    }
+                        BytesRef suffix = NewBytesRef(GetRandomString());
+                        if (VERBOSE)
+                        {
+                            DummySystem.@out.Println("  op=concat suffix " + suffix);
+                        }
 
-                    HashSet<BytesRef> newTerms = new HashSet<BytesRef>();
-                    BytesRefBuilder newTerm = new BytesRefBuilder();
-                    foreach (BytesRef term in terms)
-                    {
-                        newTerm.CopyBytes(term);
-                        newTerm.Append(suffix);
-                        newTerms.Add(newTerm.ToBytesRef());
-                    }
+                        HashSet<BytesRef> newTerms = new HashSet<BytesRef>();
+                        BytesRefBuilder newTerm = new BytesRefBuilder();
+                        foreach (BytesRef term in terms)
+                        {
+                            newTerm.CopyBytes(term);
+                            newTerm.Append(suffix);
+                            newTerms.Add(newTerm.ToBytesRef());
+                        }
 
-                    terms = newTerms;
-                    a = Operations.Concatenate(ListUtils.Of(a, Automata.MakeString(suffix.Utf8ToString())));
-                }
+                        terms = newTerms;
+                        a = Operations.Concatenate(ListUtils.Of(a, Automata.MakeString(suffix.Utf8ToString())));
+                    }
 
                     break;
                 case 2:
@@ -976,218 +977,218 @@ public class TestAutomaton : LuceneTestCase
 
                     break;
                 case 4:
-                // union
-                {
-                    if (VERBOSE)
+                    // union
                     {
-                        DummySystem.@out.Println("  op=union");
-                    }
+                        if (VERBOSE)
+                        {
+                            DummySystem.@out.Println("  op=union");
+                        }
 
-                    HashSet<BytesRef> newTerms = new HashSet<BytesRef>();
-                    int numNewTerms = Random().NextInt(5);
-                    while (newTerms.Count < numNewTerms)
-                    {
-                        newTerms.Add(NewBytesRef(GetRandomString()));
-                    }
+                        HashSet<BytesRef> newTerms = new HashSet<BytesRef>();
+                        int numNewTerms = Random().NextInt(5);
+                        while (newTerms.Count < numNewTerms)
+                        {
+                            newTerms.Add(NewBytesRef(GetRandomString()));
+                        }
 
-                    terms.AddAll(newTerms);
-                    Lucene.Util.Automaton.Automaton newA = UnionTerms(newTerms);
-                    a = Operations.Union(ListUtils.Of(a, newA));
-                }
+                        terms.AddAll(newTerms);
+                        Lucene.Util.Automaton.Automaton newA = UnionTerms(newTerms);
+                        a = Operations.Union(ListUtils.Of(a, newA));
+                    }
 
                     break;
                 case 5:
-                // optional
-                {
-                    if (VERBOSE)
+                    // optional
                     {
-                        DummySystem.@out.Println("  op=optional");
-                    }
+                        if (VERBOSE)
+                        {
+                            DummySystem.@out.Println("  op=optional");
+                        }
 
-                    // NOTE: This can add a dead state:
-                    a = Operations.Optional(a);
-                    terms.Add(NewBytesRef());
-                }
+                        // NOTE: This can add a dead state:
+                        a = Operations.Optional(a);
+                        terms.Add(NewBytesRef());
+                    }
 
                     break;
                 case 6:
-                // minus finite
-                {
-                    if (VERBOSE)
+                    // minus finite
                     {
-                        DummySystem.@out.Println("  op=minus finite");
-                    }
-
-                    if (terms.Count > 0)
-                    {
-                        RandomAcceptedStrings rasl = new RandomAcceptedStrings(Operations.RemoveDeadStates(a));
-                        HashSet<BytesRef> toRemove = new HashSet<BytesRef>();
-                        int numToRemove = TestUtil.NextInt(Random(), 1, (terms.Count + 1) / 2);
-                        while (toRemove.Count < numToRemove)
+                        if (VERBOSE)
                         {
-                            int[] ints = rasl.GetRandomAcceptedString(Random());
-                            BytesRef term = NewBytesRef(UnicodeUtil.NewString(ints, 0, ints.Length));
-                            if (toRemove.Contains(term) == false)
+                            DummySystem.@out.Println("  op=minus finite");
+                        }
+
+                        if (terms.Count > 0)
+                        {
+                            RandomAcceptedStrings rasl = new RandomAcceptedStrings(Operations.RemoveDeadStates(a));
+                            HashSet<BytesRef> toRemove = new HashSet<BytesRef>();
+                            int numToRemove = TestUtil.NextInt(Random(), 1, (terms.Count + 1) / 2);
+                            while (toRemove.Count < numToRemove)
                             {
-                                toRemove.Add(term);
+                                int[] ints = rasl.GetRandomAcceptedString(Random());
+                                BytesRef term = NewBytesRef(UnicodeUtil.NewString(ints, 0, ints.Length));
+                                if (toRemove.Contains(term) == false)
+                                {
+                                    toRemove.Add(term);
+                                }
                             }
-                        }
 
-                        foreach (BytesRef term in toRemove)
-                        {
-                            bool removed = terms.Remove(term);
-                            AssertTrue(removed);
-                        }
+                            foreach (BytesRef term in toRemove)
+                            {
+                                bool removed = terms.Remove(term);
+                                AssertTrue(removed);
+                            }
 
-                        Lucene.Util.Automaton.Automaton a2 = UnionTerms(toRemove);
-                        a = AutomatonTestUtil.Minus(a, a2, int.MaxValue);
+                            Lucene.Util.Automaton.Automaton a2 = UnionTerms(toRemove);
+                            a = AutomatonTestUtil.Minus(a, a2, int.MaxValue);
+                        }
                     }
-                }
 
                     break;
                 case 7:
-                {
-                    // minus infinite
-                    IList<Lucene.Util.Automaton.Automaton> @as = new List<Automaton>();
-                    int count = TestUtil.NextInt(Random(), 1, 5);
-                    HashSet<int> prefixes = new HashSet<int>();
-                    while (prefixes.Count < count)
                     {
-                        // prefix is a leading ascii byte; we remove <prefix>* from a
-                        int prefix = Random().NextInt(128);
-                        prefixes.Add(prefix);
+                        // minus infinite
+                        IList<Lucene.Util.Automaton.Automaton> @as = new List<Automaton>();
+                        int count = TestUtil.NextInt(Random(), 1, 5);
+                        HashSet<int> prefixes = new HashSet<int>();
+                        while (prefixes.Count < count)
+                        {
+                            // prefix is a leading ascii byte; we remove <prefix>* from a
+                            int prefix = Random().NextInt(128);
+                            prefixes.Add(prefix);
+                        }
+
+                        if (VERBOSE)
+                        {
+                            DummySystem.@out.Println("  op=minus infinite prefixes=" + prefixes);
+                        }
+
+                        foreach (int prefix in prefixes)
+                        {
+                            // prefix is a leading ascii byte; we remove <prefix>* from a
+                            Lucene.Util.Automaton.Automaton suba2 = new Lucene.Util.Automaton.Automaton();
+                            int init = suba2.CreateState();
+                            int state = suba2.CreateState();
+                            suba2.AddTransition(init, state, prefix);
+                            suba2.SetAccept(state, true);
+                            suba2.AddTransition(state, state, Character.MinCodePoint, Character.MaxCodePoint);
+                            suba2.FinishState();
+                            @as.Add(suba2);
+                            IEnumerator<BytesRef> it = terms.GetEnumerator();
+                            List<BytesRef> toRemove = new List<BytesRef>();
+                            while (it.MoveNext())
+                            {
+                                BytesRef term = it.Current;
+                                if (term.length > 0 && (term.bytes[term.offset] & 0xFF) == prefix)
+                                {
+                                    //it.Remove();
+                                    toRemove.Add(term);
+                                }
+                            }
+                            foreach (var term in toRemove)
+                            {
+                                terms.Remove(term);
+                            }
+                        }
+
+                        Lucene.Util.Automaton.Automaton a2 = RandomNoOp(Operations.Union(@as));
+                        a = AutomatonTestUtil.Minus(a, a2, DEFAULT_DETERMINIZE_WORK_LIMIT);
                     }
 
-                    if (VERBOSE)
+                    break;
+                case 8:
                     {
-                        DummySystem.@out.Println("  op=minus infinite prefixes=" + prefixes);
-                    }
+                        int count = TestUtil.NextInt(Random(), 10, 20);
+                        if (VERBOSE)
+                        {
+                            DummySystem.@out.Println("  op=intersect infinite count=" + count);
+                        }
 
-                    foreach (int prefix in prefixes)
-                    {
-                        // prefix is a leading ascii byte; we remove <prefix>* from a
-                        Lucene.Util.Automaton.Automaton suba2 = new Lucene.Util.Automaton.Automaton();
-                        int init = suba2.CreateState();
-                        int state = suba2.CreateState();
-                        suba2.AddTransition(init, state, prefix);
-                        suba2.SetAccept(state, true);
-                        suba2.AddTransition(state, state, Character.MinCodePoint, Character.MaxCodePoint);
-                        suba2.FinishState();
-                        @as.Add(suba2);
+                        // intersect infinite
+                        IList<Lucene.Util.Automaton.Automaton> @as = new List<Automaton>();
+                        HashSet<int> prefixes = new HashSet<int>();
+                        while (prefixes.Count < count)
+                        {
+                            int prefix = Random().NextInt(128);
+                            prefixes.Add(prefix);
+                        }
+
+                        if (VERBOSE)
+                        {
+                            DummySystem.@out.Println("  prefixes=" + prefixes);
+                        }
+
+                        foreach (int prefix in prefixes.Stream().MapToInt(v => v).ToArray())
+                        {
+                            // prefix is a leading ascii byte; we retain <prefix>* in a
+                            Lucene.Util.Automaton.Automaton suba2 = new Lucene.Util.Automaton.Automaton();
+                            int init = suba2.CreateState();
+                            int state = suba2.CreateState();
+                            suba2.AddTransition(init, state, prefix);
+                            suba2.SetAccept(state, true);
+                            suba2.AddTransition(state, state, Character.MinCodePoint, Character.MaxCodePoint);
+                            suba2.FinishState();
+                            @as.Add(suba2);
+                            prefixes.Add(prefix);
+                        }
+
+                        Lucene.Util.Automaton.Automaton a2 = Operations.Union(@as);
+                        if (Random().NextBoolean())
+                        {
+                            a2 = Operations.Determinize(a2, DEFAULT_DETERMINIZE_WORK_LIMIT);
+                        }
+                        else if (Random().NextBoolean())
+                        {
+                            a2 = MinimizationOperations.Minimize(a2, DEFAULT_DETERMINIZE_WORK_LIMIT);
+                        }
+
+                        a = Operations.Intersection(a, a2);
                         IEnumerator<BytesRef> it = terms.GetEnumerator();
                         List<BytesRef> toRemove = new List<BytesRef>();
                         while (it.MoveNext())
                         {
                             BytesRef term = it.Current;
-                            if (term.length > 0 && (term.bytes[term.offset] & 0xFF) == prefix)
+                            if (term.length == 0 || prefixes.Contains(term.bytes[term.offset] & 0xff) == false)
                             {
-                                //it.Remove();
-                                toRemove.Add(term);
+                                if (VERBOSE)
+                                {
+                                    DummySystem.@out.Println("  drop term=" + term);
+                                }
+                                toRemove.Add(it.Current);
+                            }
+                            else
+                            {
+                                if (VERBOSE)
+                                {
+                                    DummySystem.@out.Println("  keep term=" + term);
+                                }
                             }
                         }
-                        foreach(var term in toRemove)
+                        foreach (var item in toRemove)
                         {
-                            terms.Remove(term);
+                            terms.Remove(item);
                         }
                     }
-
-                    Lucene.Util.Automaton.Automaton a2 = RandomNoOp(Operations.Union(@as));
-                    a = AutomatonTestUtil.Minus(a, a2, DEFAULT_DETERMINIZE_WORK_LIMIT);
-                }
-
-                    break;
-                case 8:
-                {
-                    int count = TestUtil.NextInt(Random(), 10, 20);
-                    if (VERBOSE)
-                    {
-                        DummySystem.@out.Println("  op=intersect infinite count=" + count);
-                    }
-
-                    // intersect infinite
-                    IList<Lucene.Util.Automaton.Automaton> @as = new List<Automaton>();
-                    HashSet<int> prefixes = new HashSet<int>();
-                    while (prefixes.Count < count)
-                    {
-                        int prefix = Random().NextInt(128);
-                        prefixes.Add(prefix);
-                    }
-
-                    if (VERBOSE)
-                    {
-                        DummySystem.@out.Println("  prefixes=" + prefixes);
-                    }
-
-                    foreach (int prefix in prefixes.Stream().MapToInt(v=>v).ToArray())
-                    {
-                        // prefix is a leading ascii byte; we retain <prefix>* in a
-                        Lucene.Util.Automaton.Automaton suba2 = new Lucene.Util.Automaton.Automaton();
-                        int init = suba2.CreateState();
-                        int state = suba2.CreateState();
-                        suba2.AddTransition(init, state, prefix);
-                        suba2.SetAccept(state, true);
-                        suba2.AddTransition(state, state, Character.MinCodePoint, Character.MaxCodePoint);
-                        suba2.FinishState();
-                        @as.Add(suba2);
-                        prefixes.Add(prefix);
-                    }
-
-                    Lucene.Util.Automaton.Automaton a2 = Operations.Union(@as);
-                    if (Random().NextBoolean())
-                    {
-                        a2 = Operations.Determinize(a2, DEFAULT_DETERMINIZE_WORK_LIMIT);
-                    }
-                    else if (Random().NextBoolean())
-                    {
-                        a2 = MinimizationOperations.Minimize(a2, DEFAULT_DETERMINIZE_WORK_LIMIT);
-                    }
-
-                    a = Operations.Intersection(a, a2);
-                    IEnumerator<BytesRef> it = terms.GetEnumerator();
-                    List<BytesRef> toRemove = new List<BytesRef>();
-                    while (it.MoveNext())
-                    {
-                        BytesRef term = it.Current;
-                        if (term.length == 0 || prefixes.Contains(term.bytes[term.offset] & 0xff) == false)
-                        {
-                            if (VERBOSE)
-                            {
-                                DummySystem.@out.Println("  drop term=" + term);
-                            }
-                            toRemove.Add(it.Current);
-                        }
-                        else
-                        {
-                            if (VERBOSE)
-                            {
-                                DummySystem.@out.Println("  keep term=" + term);
-                            }
-                        }
-                    }
-                    foreach(var item in toRemove)
-                    {
-                         terms.Remove(item);
-                    }
-                }
 
                     break;
                 case 9:
-                // reverse
-                {
-                    if (VERBOSE)
+                    // reverse
                     {
-                        DummySystem.@out.Println("  op=reverse");
-                    }
+                        if (VERBOSE)
+                        {
+                            DummySystem.@out.Println("  op=reverse");
+                        }
 
-                    a = Operations.Reverse(a);
-                    HashSet<BytesRef> newTerms = new HashSet<BytesRef>();
-                    foreach (BytesRef term in terms)
-                    {
-                        newTerms.Add(NewBytesRef(new StringBuilder(term.Utf8ToString()).Reverse().ToString()));
-                    }
+                        a = Operations.Reverse(a);
+                        HashSet<BytesRef> newTerms = new HashSet<BytesRef>();
+                        foreach (BytesRef term in terms)
+                        {
+                            newTerms.Add(NewBytesRef(new StringBuilder(term.Utf8ToString()).Reverse().ToString()));
+                        }
 
-                    terms = newTerms;
-                }
+                        terms = newTerms;
+                    }
 
                     break;
                 case 10:
@@ -1199,37 +1200,37 @@ public class TestAutomaton : LuceneTestCase
                     a = RandomNoOp(a);
                     break;
                 case 11:
-                // interval
-                {
-                    int min = Random().NextInt(1000);
-                    int max = min + Random().NextInt(50);
-                    // digits must be non-zero else we make cycle
-                    int digits = Convert.ToString(max).Length;
-                    if (VERBOSE)
+                    // interval
                     {
-                        DummySystem.@out.Println("  op=union interval min=" + min + " max=" + max + " digits=" + digits);
-                    }
-
-                    a = Operations.Union(ListUtils.Of(a, Automata.MakeDecimalInterval(min, max, digits)));
-                    StringBuilder b = new StringBuilder();
-                    for (int i = 0; i < digits; i++)
-                    {
-                        b.Append('0');
-                    }
-
-                    string prefix = b.ToString();
-                    for (int i = min; i <= max; i++)
-                    {
-                        string s = Convert.ToString(i);
-                        if (s.Length < digits)
+                        int min = Random().NextInt(1000);
+                        int max = min + Random().NextInt(50);
+                        // digits must be non-zero else we make cycle
+                        int digits = Convert.ToString(max).Length;
+                        if (VERBOSE)
                         {
-                            // Left-fill with 0s
-                            s = prefix.Substring(s.Length) + s;
+                            DummySystem.@out.Println("  op=union interval min=" + min + " max=" + max + " digits=" + digits);
                         }
 
-                        terms.Add(NewBytesRef(s));
+                        a = Operations.Union(ListUtils.Of(a, Automata.MakeDecimalInterval(min, max, digits)));
+                        StringBuilder b = new StringBuilder();
+                        for (int i = 0; i < digits; i++)
+                        {
+                            b.Append('0');
+                        }
+
+                        string prefix = b.ToString();
+                        for (int i = min; i <= max; i++)
+                        {
+                            string s = Convert.ToString(i);
+                            if (s.Length < digits)
+                            {
+                                // Left-fill with 0s
+                                s = prefix.Substring(s.Length) + s;
+                            }
+
+                            terms.Add(NewBytesRef(s));
+                        }
                     }
-                }
 
                     break;
                 case 12:

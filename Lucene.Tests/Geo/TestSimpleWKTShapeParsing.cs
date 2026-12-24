@@ -4,6 +4,7 @@ using Lucene.Tests.Util;
 using static Lucene.Geo.SimpleWKTShapeParser;
 
 namespace Lucene.Geo;
+
 public class TestSimpleWKTShapeParsing : LuceneTestCase
 {
     /// <summary>

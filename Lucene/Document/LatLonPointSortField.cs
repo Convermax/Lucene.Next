@@ -4,6 +4,7 @@ using Lucene.Geo;
 using Lucene.Search;
 
 namespace Lucene.Document;
+
 internal sealed class LatLonPointSortField : SortField
 {
     internal readonly double latitude;

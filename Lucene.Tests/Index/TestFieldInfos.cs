@@ -3,6 +3,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 
 namespace Lucene.Index;
+
 public class TestFieldInfos : LuceneTestCase
 {
     public virtual void DoTestFieldInfos()

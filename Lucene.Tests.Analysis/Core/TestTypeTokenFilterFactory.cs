@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Core;
+
 public class TestTypeTokenFilterFactory : BaseTokenStreamFactoryTestCase
 {
     public virtual void TestInform()

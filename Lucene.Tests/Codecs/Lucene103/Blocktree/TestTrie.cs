@@ -5,6 +5,7 @@ using Lucene.Util;
 using static Lucene.Codecs.Lucene103.Blocktree.TrieBuilder;
 
 namespace Lucene.Codecs.Lucene103.Blocktree;
+
 public class TestTrie : LuceneTestCase
 {
     public virtual void TestStrategyChoose()

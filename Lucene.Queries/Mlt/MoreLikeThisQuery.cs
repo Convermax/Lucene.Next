@@ -3,6 +3,7 @@ using Lucene.Analysis;
 using Lucene.Search;
 
 namespace Lucene.Queries.Mlt;
+
 public class MoreLikeThisQuery : Query
 {
     private string likeText;

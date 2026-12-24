@@ -1,5 +1,3 @@
-﻿
-
 namespace System.Collections.Generic
 {
     internal class Sublist<TK> : IList<TK>
@@ -47,7 +45,7 @@ namespace System.Collections.Generic
             var len = last - start;
             for (var i = 0; i < len; i++)
             {
-                array[arrayIndex+i] = list[i+start];
+                array[arrayIndex + i] = list[i + start];
             }
         }
 

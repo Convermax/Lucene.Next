@@ -1,4 +1,5 @@
 namespace J2N;
+
 public class ProviderMismatchException : Exception
 {
     private object value;

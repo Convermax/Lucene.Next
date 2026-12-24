@@ -4,6 +4,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Simpletext;
+
 internal class SimpleTextFieldsWriter : FieldsConsumer
 {
     private Lucene.Store.IndexOutput @out;

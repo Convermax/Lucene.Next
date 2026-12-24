@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Runtime.CompilerServices;
 
 namespace J2N;
@@ -10,6 +10,7 @@ public class DummySystem
     static DummySystem()
     {
     }
+
     public static void ClearProperty(string key)
     {
         Environment.SetEnvironmentVariable(key, null);
@@ -41,6 +42,7 @@ public class DummySystem
     {
         return GetProperty(name) ?? value;
     }
+
     public static string GetProperty(string name)
     {
         return Environment.GetEnvironmentVariable(name) ?? (name == "java.io.tmpdir" ? Path.GetTempPath() : null);

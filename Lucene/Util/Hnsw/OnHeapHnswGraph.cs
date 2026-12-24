@@ -4,6 +4,7 @@ using Lucene.Internal.Hppc;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Util.Hnsw;
+
 public sealed class OnHeapHnswGraph : HnswGraph, Accountable
 {
     // shallow estimate of the statically used on-heap memory.
@@ -100,7 +101,7 @@ public sealed class OnHeapHnswGraph : HnswGraph, Accountable
     /// <summary>
     /// Add node on the given level. Nodes can be inserted out of order, but it requires that the nodes
     /// preceded by the node inserted out of order are eventually added.
-    /// 
+    ///
     /// <p>NOTE: You must add a node starting from the node's top level
     /// </summary>
     /// <param name = "level">level to add a node on</param>
@@ -232,7 +233,7 @@ public sealed class OnHeapHnswGraph : HnswGraph, Accountable
     /// not getting node at level 0), we have built some caching mechanism such that if graph is not
     /// changed only the first non-zero level call will pay the cost. So it is highly NOT recommended
     /// to call this method while the graph is still building.
-    /// 
+    ///
     /// <p>NOTE: calling this method while the graph is still building is prohibited
     /// </summary>
     public override Lucene.Util.Hnsw.HnswGraph.NodesIterator GetNodesOnLevel(int level)

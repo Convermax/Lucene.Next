@@ -4,6 +4,7 @@ using Snowball;
 using J2N;
 
 namespace Lucene.Analysis.Snowball;
+
 public sealed class SnowballFilter : TokenFilter
 {
     private readonly Stemmer stemmer;
@@ -18,7 +19,7 @@ public sealed class SnowballFilter : TokenFilter
 
     /// <summary>
     /// Construct the named stemming filter.
-    /// 
+    ///
     /// <p>Available stemmers are listed in {@link org.tartarus.snowball.ext}. The name of a stemmer is
     /// the part of the class name before "Stemmer", e.g., the stemmer in {@link
     /// org.tartarus.snowball.ext.EnglishStemmer} is named "English".

@@ -4,6 +4,7 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Search;
+
 public class TestPrefixInBooleanQuery : LuceneTestCase, IDisposable
 {
     private static readonly string FIELD = "name";

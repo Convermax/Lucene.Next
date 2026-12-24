@@ -3,6 +3,7 @@ using Lucene.Search;
 using Lucene.Store;
 
 namespace Lucene.Util.Bkd;
+
 internal sealed class DocIdsWriter
 {
     private const byte CONTINUOUS_IDS = unchecked((byte)(-2));
@@ -18,7 +19,7 @@ internal sealed class DocIdsWriter
     /// <summary>
     /// IntsRef to be used to iterate over the scratch buffer. A single instance is reused to avoid
     /// re-allocating the object. The ints and length fields need to be reset each use.
-    /// 
+    ///
     /// <p>The main reason for existing is to be able to call the {@link
     /// IntersectVisitor#visit(IntsRef)} method rather than the {@link IntersectVisitor#visit(int)}
     /// method. This seems to make a difference in performance, probably due to fewer virtual calls

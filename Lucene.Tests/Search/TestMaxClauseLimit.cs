@@ -3,7 +3,9 @@ using Lucene.Index;
 using Lucene.Tests.Util;
 
 using static System.MatcherAssert.Matchers;
+
 namespace Lucene.Search;
+
 public class TestMaxClauseLimit : LuceneTestCase
 {
     public virtual void TestIllegalArgumentExceptionOnZero()

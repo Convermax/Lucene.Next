@@ -23,6 +23,7 @@ using static System.MatcherAssert.Matchers;
 using static Lucene.Codecs.Lucene99.Lucene99HnswVectorsFormat;
 
 namespace Lucene.Tests.Util;
+
 public sealed class TestUtil
 {
     private TestUtil()
@@ -41,7 +42,7 @@ public sealed class TestUtil
     /// <summary>
     /// A comparator that compares UTF-16 strings / char sequences according to Unicode code point
     /// order. This can be used to verify {@link BytesRef} order.
-    /// 
+    ///
     /// <p><b>Warning:</b> This comparator is rather inefficient, because it converts the strings to a
     /// {@code int[]} array on each invocation.
     /// </summary>
@@ -65,7 +66,7 @@ public sealed class TestUtil
     });
     /// <summary>
     /// Convenience method unzipping zipName into destDir. You must pass it a clean destDir.
-    /// 
+    ///
     /// <p>Closes the given InputStream after extracting!
     /// </summary>
     public static void Unzip(System.IO.Stream @in, System.IO.FileSystemInfo destDir)
@@ -100,7 +101,7 @@ public sealed class TestUtil
 
     /// <summary>
     /// Checks that the provided iterator is well-formed.
-    /// 
+    ///
     /// <ul>
     ///   <li>is read-only: does not allow {@code remove}
     ///   <li>returns {@code expectedSize} number of elements
@@ -135,7 +136,7 @@ public sealed class TestUtil
 
     /// <summary>
     /// Checks that the provided iterator is well-formed.
-    /// 
+    ///
     /// <ul>
     ///   <li>is read-only: does not allow {@code remove}
     ///   <li>does not return null elements.
@@ -403,13 +404,13 @@ public sealed class TestUtil
     /// <summary>
     /// Returns true if the arguments are equal or within the range of allowed error (inclusive).
     /// Returns {@code false} if either of the arguments is NaN.
-    /// 
+    ///
     /// <p>Two float numbers are considered equal if there are {@code (maxUlps - 1)} (or fewer)
     /// floating point numbers between them, i.e. two adjacent floating point numbers are considered
     /// equal.
-    /// 
+    ///
     /// <p>Adapted from commons.numbers.core.Precision
-    /// 
+    ///
     /// <p>github: https://github.com/apache/commons-numbers release 1.2
     /// </summary>
     /// <param name = "x">first value</param>
@@ -443,13 +444,13 @@ public sealed class TestUtil
     /// <summary>
     /// Returns true if the arguments are equal or within the range of allowed error (inclusive).
     /// Returns {@code false} if either of the arguments is NaN.
-    /// 
+    ///
     /// <p>Two double numbers are considered equal if there are {@code (maxUlps - 1)} (or fewer)
     /// floating point numbers between them, i.e. two adjacent floating point numbers are considered
     /// equal.
-    /// 
+    ///
     /// <p>Adapted from commons.numbers.core.Precision
-    /// 
+    ///
     /// <p>github: https://github.com/apache/commons-numbers release 1.2
     /// </summary>
     /// <param name = "x">first value</param>
@@ -495,7 +496,7 @@ public sealed class TestUtil
     {
         if (Asserts.Enabled && !(end >= start))
             throw new InvalidOperationException("start=" + start + ",end=" + end);
-        BigInteger range = new BigInteger(end) +new BigInteger(1) - new BigInteger(start);
+        BigInteger range = new BigInteger(end) + new BigInteger(1) - new BigInteger(start);
         if (range.CompareTo(new BigInteger(int.MaxValue)) <= 0)
         {
             return start + r.NextInt(range.IntValue());
@@ -544,7 +545,7 @@ public sealed class TestUtil
             buffer[i] = (char)(TestUtil.NextInt(r, 'a', 'z'));
         }
 
-        return new string (buffer, 0, end);
+        return new string(buffer, 0, end);
     }
 
     public static string RandomSimpleStringRange(Random r, char minChar, char maxChar, int maxLength)
@@ -562,7 +563,7 @@ public sealed class TestUtil
             buffer[i] = (char)(TestUtil.NextInt(r, minChar, maxChar));
         }
 
-        return new string (buffer, 0, end);
+        return new string(buffer, 0, end);
     }
 
     public static string RandomSimpleString(Random r)
@@ -592,7 +593,7 @@ public sealed class TestUtil
 
         char[] buffer = new char[end];
         RandomFixedLengthUnicodeString(r, buffer, 0, buffer.Length);
-        return new string (buffer, 0, end);
+        return new string(buffer, 0, end);
     }
 
     /// <summary>
@@ -653,7 +654,7 @@ public sealed class TestUtil
     /// <summary>
     /// Returns a String that's "regexpish" (contains lots of operators typically found in regular
     /// expressions) If you call this enough times, you might get a valid regex!
-    /// 
+    ///
     /// <p>Note: to avoid practically endless backtracking patterns we replace asterisk and plus
     /// operators with bounded repetitions. See LUCENE-4111 for more info.
     /// </summary>
@@ -958,37 +959,37 @@ public sealed class TestUtil
                     sb.Append("<p>");
                     break;
                 case 1:
-                {
-                    sb.Append("<");
-                    sb.Append("    ".Substring(NextInt(random, 0, 4)));
-                    sb.Append(RandomSimpleString(random));
-                    for (int j = 0; j < NextInt(random, 0, 10); ++j)
                     {
-                        sb.Append(' ');
+                        sb.Append("<");
+                        sb.Append("    ".Substring(NextInt(random, 0, 4)));
                         sb.Append(RandomSimpleString(random));
-                        sb.Append(" ".Substring(NextInt(random, 0, 1)));
-                        sb.Append('=');
-                        sb.Append(" ".Substring(NextInt(random, 0, 1)));
-                        sb.Append("\"".Substring(NextInt(random, 0, 1)));
-                        sb.Append(RandomSimpleString(random));
-                        sb.Append("\"".Substring(NextInt(random, 0, 1)));
+                        for (int j = 0; j < NextInt(random, 0, 10); ++j)
+                        {
+                            sb.Append(' ');
+                            sb.Append(RandomSimpleString(random));
+                            sb.Append(" ".Substring(NextInt(random, 0, 1)));
+                            sb.Append('=');
+                            sb.Append(" ".Substring(NextInt(random, 0, 1)));
+                            sb.Append("\"".Substring(NextInt(random, 0, 1)));
+                            sb.Append(RandomSimpleString(random));
+                            sb.Append("\"".Substring(NextInt(random, 0, 1)));
+                        }
+
+                        sb.Append("    ".Substring(NextInt(random, 0, 4)));
+                        sb.Append("/".Substring(NextInt(random, 0, 1)));
+                        sb.Append(">".Substring(NextInt(random, 0, 1)));
+                        break;
                     }
 
-                    sb.Append("    ".Substring(NextInt(random, 0, 4)));
-                    sb.Append("/".Substring(NextInt(random, 0, 1)));
-                    sb.Append(">".Substring(NextInt(random, 0, 1)));
-                    break;
-                }
-
                 case 2:
-                {
-                    sb.Append("</");
-                    sb.Append("    ".Substring(NextInt(random, 0, 4)));
-                    sb.Append(RandomSimpleString(random));
-                    sb.Append("    ".Substring(NextInt(random, 0, 4)));
-                    sb.Append(">".Substring(NextInt(random, 0, 1)));
-                    break;
-                }
+                    {
+                        sb.Append("</");
+                        sb.Append("    ".Substring(NextInt(random, 0, 4)));
+                        sb.Append(RandomSimpleString(random));
+                        sb.Append("    ".Substring(NextInt(random, 0, 4)));
+                        sb.Append(">".Substring(NextInt(random, 0, 1)));
+                        break;
+                    }
 
                 case 3:
                     sb.Append(">");
@@ -1030,45 +1031,45 @@ public sealed class TestUtil
                     sb.Append("-->");
                     break;
                 case 16:
-                {
-                    sb.Append("&");
-                    switch (NextInt(random, 0, 2))
                     {
-                        case 0:
-                            sb.Append(RandomSimpleString(random));
-                            break;
-                        case 1:
-                            sb.Append(HTML_CHAR_ENTITIES[random.NextInt(HTML_CHAR_ENTITIES.Length)]);
-                            break;
-                    }
+                        sb.Append("&");
+                        switch (NextInt(random, 0, 2))
+                        {
+                            case 0:
+                                sb.Append(RandomSimpleString(random));
+                                break;
+                            case 1:
+                                sb.Append(HTML_CHAR_ENTITIES[random.NextInt(HTML_CHAR_ENTITIES.Length)]);
+                                break;
+                        }
 
-                    sb.Append(";".Substring(NextInt(random, 0, 1)));
-                    break;
-                }
+                        sb.Append(";".Substring(NextInt(random, 0, 1)));
+                        break;
+                    }
 
                 case 17:
-                {
-                    sb.Append("&#");
-                    if (0 == NextInt(random, 0, 1))
                     {
-                        sb.Append(NextInt(random, 0, int.MaxValue - 1));
-                        sb.Append(";".Substring(NextInt(random, 0, 1)));
-                    }
+                        sb.Append("&#");
+                        if (0 == NextInt(random, 0, 1))
+                        {
+                            sb.Append(NextInt(random, 0, int.MaxValue - 1));
+                            sb.Append(";".Substring(NextInt(random, 0, 1)));
+                        }
 
-                    break;
-                }
+                        break;
+                    }
 
                 case 18:
-                {
-                    sb.Append("&#x");
-                    if (0 == NextInt(random, 0, 1))
                     {
-                        sb.Append(Convert.ToString(NextInt(random, 0, int.MaxValue - 1), 16));
-                        sb.Append(";".Substring(NextInt(random, 0, 1)));
-                    }
+                        sb.Append("&#x");
+                        if (0 == NextInt(random, 0, 1))
+                        {
+                            sb.Append(Convert.ToString(NextInt(random, 0, int.MaxValue - 1), 16));
+                            sb.Append(";".Substring(NextInt(random, 0, 1)));
+                        }
 
-                    break;
-                }
+                        break;
+                    }
 
                 case 19:
                     sb.Append(";");
@@ -1083,38 +1084,38 @@ public sealed class TestUtil
                     sb.Append("          ".Substring(NextInt(random, 0, 10)));
                     break;
                 case 23:
-                {
-                    sb.Append("<");
-                    if (0 == NextInt(random, 0, 3))
                     {
-                        sb.Append("          ".Substring(NextInt(random, 1, 10)));
-                    }
-
-                    if (0 == NextInt(random, 0, 1))
-                    {
-                        sb.Append("/");
+                        sb.Append("<");
                         if (0 == NextInt(random, 0, 3))
                         {
                             sb.Append("          ".Substring(NextInt(random, 1, 10)));
                         }
-                    }
 
-                    switch (NextInt(random, 0, 3))
-                    {
-                        case 0:
-                            sb.Append(RandomlyRecaseCodePoints(random, "script"));
-                            break;
-                        case 1:
-                            sb.Append(RandomlyRecaseCodePoints(random, "style"));
-                            break;
-                        case 2:
-                            sb.Append(RandomlyRecaseCodePoints(random, "br"));
-                            break;
-                    }
+                        if (0 == NextInt(random, 0, 1))
+                        {
+                            sb.Append("/");
+                            if (0 == NextInt(random, 0, 3))
+                            {
+                                sb.Append("          ".Substring(NextInt(random, 1, 10)));
+                            }
+                        }
 
-                    sb.Append(">".Substring(NextInt(random, 0, 1)));
-                    break;
-                }
+                        switch (NextInt(random, 0, 3))
+                        {
+                            case 0:
+                                sb.Append(RandomlyRecaseCodePoints(random, "script"));
+                                break;
+                            case 1:
+                                sb.Append(RandomlyRecaseCodePoints(random, "style"));
+                                break;
+                            case 2:
+                                sb.Append(RandomlyRecaseCodePoints(random, "br"));
+                                break;
+                        }
+
+                        sb.Append(">".Substring(NextInt(random, 0, 1)));
+                        break;
+                    }
 
                 default:
                     sb.Append(RandomSimpleString(random));
@@ -1639,7 +1640,7 @@ public sealed class TestUtil
             }
         }
 
-        return new string (buffer, 0, i);
+        return new string(buffer, 0, i);
     }
 
     /// <summary>
@@ -1935,10 +1936,10 @@ public sealed class TestUtil
     /// </summary>
     /// <param name = "reflectedValues">contains a map with "AttributeClass#key" as values</param>
     public static void AssertAttributeReflection<T>(AttributeImpl att, IDictionary<string, T> reflectedValues)
-        where T: class
+        where T : class
     {
         IDictionary<string, T> map = new Dictionary<string, T>();
-        att.ReflectWith(((attClass, key, value) => map.Put(attClass.GetName() + '#' + key,(T) value)));
+        att.ReflectWith(((attClass, key, value) => map.Put(attClass.GetName() + '#' + key, (T)value)));
         DummyAssert.AssertEquals("Reflection does not produce same map", reflectedValues, map);
     }  /// <summary>
        /// Checks some basic behaviour of an AttributeImpl
@@ -1958,7 +1959,7 @@ public sealed class TestUtil
     public static void AssertConsistent(TopDocs expected, TopDocs actual)
     {
         DummyAssert.AssertEquals("wrong total hits", expected.totalHits.value == 0, actual.totalHits.value == 0);
-        if (expected.totalHits.relation== TotalHits.Relation.EQUAL_TO)
+        if (expected.totalHits.relation == TotalHits.Relation.EQUAL_TO)
         {
             if (actual.totalHits.relation == TotalHits.Relation.EQUAL_TO)
             {

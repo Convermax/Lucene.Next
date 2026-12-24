@@ -3,6 +3,7 @@ using Lucene.Search;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Util.Hnsw;
+
 public class FilteredHnswGraphSearcher : HnswGraphSearcher
 {
     // How many filtered candidates must be found to consider N-hop neighbors
@@ -164,7 +165,7 @@ public class FilteredHnswGraphSearcher : HnswGraphSearcher
                         if (acceptOrds[friendOfAFriendOrd])
                         {
                             toScore.Add(friendOfAFriendOrd); // If we have YET to find a minimum of number candidates, we will continue to explore
-                        // until our max
+                                                             // until our max
                         }
                         else if (totalExplored < maxAdditionalToExploreCount && toScore.Count() < minToScore)
                         {

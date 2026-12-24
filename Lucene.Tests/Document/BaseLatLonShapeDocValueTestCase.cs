@@ -3,6 +3,7 @@ using Lucene.Geo;
 using Lucene.Search;
 
 namespace Lucene.Document;
+
 public abstract class BaseLatLonShapeDocValueTestCase : BaseLatLonSpatialTestCase
 {
     protected override ShapeField.QueryRelation[] GetSupportedQueryRelations()

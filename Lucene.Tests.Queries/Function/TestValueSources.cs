@@ -13,6 +13,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Queries.Function;
+
 public class TestValueSources : LuceneTestCase
 {
     internal static Lucene.Store.Directory dir;
@@ -396,8 +397,8 @@ public class TestValueSources : LuceneTestCase
     {
         AssertHits(new FunctionQuery(new RangeMapFloatFunction(new FloatFieldSource("float"), 5, 6, 1, 0F)), new float[] { 1F, 0F });
         AssertHits(new FunctionQuery(new RangeMapFloatFunction(new FloatFieldSource("float"), 5, 6, new SumFloatFunction(new ValueSource[] { new ConstValueSource(1F), new ConstValueSource(2F) }), new ConstValueSource(11F))), new float[] { 3F, 11F }); // TODO: what *should* the rules be for exist() ?
-    // ((source exists && source in range && target exists) OR (source not in range && default
-    // exists)) ?
+                                                                                                                                                                                                                                                           // ((source exists && source in range && target exists) OR (source not in range && default
+                                                                                                                                                                                                                                                           // exists)) ?
     }
 
     public virtual void TestReciprocal()

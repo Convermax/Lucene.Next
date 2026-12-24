@@ -1,5 +1,6 @@
 namespace Lucene.Geo;
-public abstract class Geometry: IEquatable<object>
+
+public abstract class Geometry : IEquatable<object>
 {
     /// <summary>
     /// get a Component2D from the geometry object

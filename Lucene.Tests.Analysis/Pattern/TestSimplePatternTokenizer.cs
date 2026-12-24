@@ -9,6 +9,7 @@ using Lucene.Util;
 using Lucene.Util.Automaton;
 
 namespace Lucene.Analysis.Pattern;
+
 public class TestSimplePatternTokenizer : BaseTokenStreamTestCase
 {
     public virtual void TestGreedy()

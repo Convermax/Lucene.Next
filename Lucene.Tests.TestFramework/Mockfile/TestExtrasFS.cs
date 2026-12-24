@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Tests.Mockfile;
+
 public class TestExtrasFS : MockFileSystemTestCase
 {
     protected override System.IO.FileSystemInfo Wrap(System.IO.FileSystemInfo path)

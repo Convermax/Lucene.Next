@@ -22,6 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Standard.Nodes.Intervalfn;
+
 public class Phrase : IntervalFunction
 {
     private readonly IList<IntervalFunction> sources;

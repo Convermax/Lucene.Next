@@ -6,12 +6,13 @@ using Lucene.Util;
 using Number = System.DummyNumber;
 
 namespace Lucene.Document;
+
 public sealed class LongPoint : Lucene.Document.Field
 {
     private static FieldType GetType(int numDims)
     {
         FieldType type = new FieldType();
-        type.SetDimensions(numDims, sizeof(long) );
+        type.SetDimensions(numDims, sizeof(long));
         type.Freeze();
         return type;
     }
@@ -47,7 +48,7 @@ public sealed class LongPoint : Lucene.Document.Field
         }
 
         BytesRef bytes = (BytesRef)(fieldsData);
-        if (Asserts.Enabled && !(bytes.length == sizeof(long) ))
+        if (Asserts.Enabled && !(bytes.length == sizeof(long)))
             throw new InvalidOperationException("bytes.length==sizeof(long) ");
         return DecodeDimension(bytes.bytes, bytes.offset);
     }
@@ -69,10 +70,10 @@ public sealed class LongPoint : Lucene.Document.Field
             throw new ArgumentException("point must not be 0 dimensions");
         }
 
-        byte[] packed = new byte[point.Length * sizeof(long) ];
+        byte[] packed = new byte[point.Length * sizeof(long)];
         for (int dim = 0; dim < point.Length; dim++)
         {
-            EncodeDimension(point[dim], packed, dim * sizeof(long) );
+            EncodeDimension(point[dim], packed, dim * sizeof(long));
         }
 
         return new BytesRef(packed);
@@ -93,7 +94,7 @@ public sealed class LongPoint : Lucene.Document.Field
             throw new ArgumentException("bytesRef and buf must not be null");
         }
 
-        for (int i = 0, offset = start; i < buf.Length; i++, offset += sizeof(long) )
+        for (int i = 0, offset = start; i < buf.Length; i++, offset += sizeof(long))
         {
             buf[i] = LongPoint.DecodeDimension(bytesRef.bytes, offset);
         }
@@ -108,6 +109,7 @@ public sealed class LongPoint : Lucene.Document.Field
     public LongPoint(string name, params long[] point) : base(name, Pack(point), GetType(point.Length))
     {
     }
+
     public LongPoint(string name, long[] point, FieldType type) : base(name, Pack(point), type)
     {
     }
@@ -127,7 +129,7 @@ public sealed class LongPoint : Lucene.Document.Field
                 result.Append(',');
             }
 
-            result.Append(DecodeDimension(bytes.bytes, bytes.offset + dim * sizeof(long) ));
+            result.Append(DecodeDimension(bytes.bytes, bytes.offset + dim * sizeof(long)));
         }
 
         result.Append('>');
@@ -154,7 +156,7 @@ public sealed class LongPoint : Lucene.Document.Field
     // static methods for generating queries
     /// <summary>
     /// Create a query for matching an exact long value.
-    /// 
+    ///
     /// <p>This is for simple one-dimension points, for multidimensional points use {@link
     /// #newRangeQuery(String, long[], long[])} instead.
     /// </summary>
@@ -169,13 +171,13 @@ public sealed class LongPoint : Lucene.Document.Field
 
     /// <summary>
     /// Create a range query for long values.
-    /// 
+    ///
     /// <p>This is for simple one-dimension ranges, for multidimensional ranges use {@link
     /// #newRangeQuery(String, long[], long[])} instead.
-    /// 
+    ///
     /// <p>You can have half-open ranges (which are in fact &lt;/&le; or &gt;/&ge; queries) by setting
     /// {@code lowerValue = long.MinValue} or {@code upperValue = long.MaxValue}.
-    /// 
+    ///
     /// <p>Ranges are inclusive. For exclusive ranges, pass {@code Math.addExact(lowerValue, 1)} or
     /// {@code Math.addExact(upperValue, -1)}.
     /// </summary>
@@ -191,10 +193,10 @@ public sealed class LongPoint : Lucene.Document.Field
 
     /// <summary>
     /// Create a range query for n-dimensional long values.
-    /// 
+    ///
     /// <p>You can have half-open ranges (which are in fact &lt;/&le; or &gt;/&ge; queries) by setting
     /// {@code lowerValue[i] = long.MinValue} or {@code upperValue[i] = long.MaxValue}.
-    /// 
+    ///
     /// <p>Ranges are inclusive. For exclusive ranges, pass {@code Math.addExact(lowerValue[i], 1)} or
     /// {@code Math.addExact(upperValue[i], -1)}.
     /// </summary>
@@ -233,8 +235,8 @@ public sealed class LongPoint : Lucene.Document.Field
         // Don't unexpectedly change the user's incoming values array:
         long[] sortedValues = (long[])values.Clone();
         DummyArrays.Sort(sortedValues);
-        BytesRef encoded = new BytesRef(new byte[sizeof(long) ]);
-        return new AnonymousPointInSetQuery(field, 1, sizeof(long) , new AnonymousStream(sortedValues, encoded));
+        BytesRef encoded = new BytesRef(new byte[sizeof(long)]);
+        return new AnonymousPointInSetQuery(field, 1, sizeof(long), new AnonymousStream(sortedValues, encoded));
     }
 
     private sealed class AnonymousPointInSetQuery : PointInSetQuery
@@ -245,7 +247,7 @@ public sealed class LongPoint : Lucene.Document.Field
 
         protected override string ToString(byte[] value)
         {
-            if (Asserts.Enabled && !(value.Length == sizeof(long) ))
+            if (Asserts.Enabled && !(value.Length == sizeof(long)))
                 throw new InvalidOperationException("value.length==sizeof(long) ");
             return Convert.ToString(DecodeDimension(value, 0), CultureInfo.InvariantCulture);
         }

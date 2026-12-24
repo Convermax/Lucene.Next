@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util;
+
 public class TestLongBitSet : LuceneTestCase
 {
     internal virtual void DoGet(System.BitSet a, LongBitSet b)
@@ -198,7 +199,7 @@ public class TestLongBitSet : LuceneTestCase
         }
 
         // try different type of object
-        AssertFalse(b1.Equals(new object ()));
+        AssertFalse(b1.Equals(new object()));
     }
 
     public virtual void TestHashCodeEquals()

@@ -10,6 +10,7 @@ using static Lucene.Analysis.Miscellaneous.WordDelimiterGraphFilter;
 using static Lucene.Analysis.Miscellaneous.WordDelimiterIterator;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
 {
     public virtual void TestOffsets()
@@ -124,9 +125,9 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
         private PositionIncrementAttribute posIncAtt;
         public LargePosIncTokenFilter(TokenStream input) : base(input)
         {
-			termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-			posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-		}
+            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        }
 
         public override bool IncrementToken()
         {
@@ -251,8 +252,8 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
 
         public AnonymousKeywordMarkerFilter(TokenStream @in) : base(@in)
         {
-			term = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-		}
+            term = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        }
 
         protected override bool IsKeyword()
         {
@@ -346,16 +347,16 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
      public void testFuzz() throws IOException {
      //System.out.println(getGraphStrings(getAnalyzer(GENERATE_WORD_PARTS | CATENATE_WORDS), "H-H")); // orig:[H H, HH H] orig; fixed posInc:"[HH H H]"
      //System.out.println(getGraphStrings(getAnalyzer(CATENATE_WORDS | CATENATE_ALL), "H-4")); // fixPos:[H H4] final:"[H4 H]"
-     
+
      StringBuilder input = new StringBuilder("000000"); // fill with arbitrary chars; not too long or too short
-     
+
      for (int flags = 0; flags < IGNORE_KEYWORDS; flags++) { // all interesting bit flags precede IGNORE_KEYWORDS
      System.out.println("Flags: " + flags + " " + WordDelimiterGraphFilter.flagsToString(flags));
      final Analyzer analyzer = getAnalyzer(flags);
      fuzzLoop(input, 0, analyzer);
      }
      }
-     
+
      public void fuzzLoop(StringBuilder input, int inputPrefixLenFuzzed, Analyzer analyzer) throws IOException {
      if (inputPrefixLenFuzzed < input.length()) {
      for (char c : fuzzDict) {
@@ -364,10 +365,10 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
      }
      return;
      }
-     
+
      fuzzDoCheck(input.toString(), analyzer);
      }
-     
+
      private void fuzzDoCheck(String input, Analyzer analyzer) throws IOException {
      try (TokenStream ts1 = analyzer.tokenStream("fieldName", input)) {
      ts1.reset();

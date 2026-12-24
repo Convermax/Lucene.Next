@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Search;
+
 public abstract class SimpleFieldComparator<T> : FieldComparator<T>, LeafFieldComparator
 {
     /// <summary>

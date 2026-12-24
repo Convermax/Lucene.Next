@@ -1,9 +1,7 @@
-
-
-
 using System.Diagnostics;
 
 namespace J2N;
+
 public class ProcessBuilder
 {
     public ProcessBuilder(IList<string> args)

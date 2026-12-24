@@ -4,6 +4,7 @@ using Lucene.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Tests.Mockfile;
+
 public class VirusCheckingFS : FilterFileSystemProvider
 {
     private volatile bool enabled = true;
@@ -30,6 +31,7 @@ public class VirusCheckingFS : FilterFileSystemProvider
     {
         enabled = false;
     }
+
     public override void Delete(System.IO.FileSystemInfo path)
     {
         // Fake but deterministic and hopefully portable like-randomness:

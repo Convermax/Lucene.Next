@@ -23,6 +23,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Precedence.Processors;
+
 public class PrecedenceQueryNodeProcessorPipeline : StandardQueryNodeProcessorPipeline
 {
     /// <summary>

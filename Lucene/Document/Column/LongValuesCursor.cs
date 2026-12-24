@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Document.Column;
+
 public abstract class LongValuesCursor
 {
     private readonly int size;
@@ -8,7 +9,7 @@ public abstract class LongValuesCursor
     /// Creates a cursor that will produce exactly {@code size} values, one per batch-local doc-id in
     /// {@code [0, size)}. {@code size} is fixed for the cursor's lifetime and must equal the dense
     /// column's {@code numDocs}.
-    /// 
+    ///
     /// <p>Lucene's internal indexing paths will not consume past {@code size} across {@link
     /// #nextLong()}, {@link #fillDocValues}, and the {@code fillPoints} variants. Defensive throws on
     /// overrun are still encouraged to catch misuse from external callers.
@@ -34,7 +35,7 @@ public abstract class LongValuesCursor
     /// Bulk-fill {@code length} values into {@code dst} starting at {@code offset}, advancing the
     /// cursor by {@code length}. Combined {@link #nextLong()} and {@code fill} calls must not consume
     /// more than {@link #size()} values; implementations must throw if they do.
-    /// 
+    ///
     /// <p>The default implementation calls {@link #nextLong()} in a loop. Override to provide a more
     /// efficient bulk fill (for example a {@link System#arraycopy} from a backing array).
     /// </summary>
@@ -51,13 +52,13 @@ public abstract class LongValuesCursor
     /// negatives sort before positives) into {@code dst} starting at byte {@code offset}, advancing
     /// the cursor by {@code length}. Combined consumption across {@link #nextLong()}, {@link
     /// #fillDocValues}, and the {@code fillPoints} variants must not exceed {@link #size()}.
-    /// 
+    ///
     /// <p>Values are read in doc-values orientation: callers using this for {@link
     /// Lucene.document.column.LongColumn.NumericKind#DOUBLE DOUBLE} columns are responsible
     /// for ensuring the cursor's longs are already {@link
     /// Lucene.util.NumericUtils#doubleToSortableLong sortable-long} encoded, which is the
     /// documented {@link LongColumn} contract.
-    /// 
+    ///
     /// <p>The default implementation calls {@link #nextLong()} per value. Override for a tight
     /// indexable loop over a backing array.
     /// </summary>
@@ -75,13 +76,13 @@ public abstract class LongValuesCursor
     /// the cursor by {@code length}. Each value is narrowed via {@code (int) nextLong()}. Combined
     /// consumption across {@link #nextLong()}, {@link #fillDocValues}, and the {@code fillPoints}
     /// variants must not exceed {@link #size()}.
-    /// 
+    ///
     /// <p>Values are read in doc-values orientation: callers using this for {@link
     /// Lucene.document.column.LongColumn.NumericKind#FLOAT FLOAT} columns are responsible
     /// for ensuring the cursor's longs are already {@link
     /// Lucene.util.NumericUtils#floatToSortableInt sortable-int} encoded (in the low 32
     /// bits), which is the documented {@link LongColumn} contract.
-    /// 
+    ///
     /// <p>The default implementation calls {@link #nextLong()} per value. Override for a tight
     /// indexable loop over a backing array.
     /// </summary>

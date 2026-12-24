@@ -25,6 +25,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Standard.Processors;
+
 public class MultiFieldQueryNodeProcessor : QueryNodeProcessorImpl
 {
     private bool processChildren = true;

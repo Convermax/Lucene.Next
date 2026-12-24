@@ -4,6 +4,7 @@ using Lucene.Util;
 using Number = System.DummyNumber;
 
 namespace Lucene.Search;
+
 public abstract class QueryRescorer : Rescorer
 {
     private readonly Query query;

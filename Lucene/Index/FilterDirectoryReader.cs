@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Index;
+
 public abstract class FilterDirectoryReader : Lucene.Index.DirectoryReader
 {
     /// <summary>
@@ -76,7 +77,7 @@ public abstract class FilterDirectoryReader : Lucene.Index.DirectoryReader
 
     /// <summary>
     /// Called by the doOpenIfChanged() methods to return a new wrapped DirectoryReader.
-    /// 
+    ///
     /// <p>Implementations should just return an instantiation of themselves, wrapping the passed in
     /// DirectoryReader.
     /// </summary>

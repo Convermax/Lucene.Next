@@ -10,6 +10,7 @@ using static Lucene.Queryparser.Simple.SimpleQueryParser;
 using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Queryparser.Simple;
+
 public class TestSimpleQueryParser : LuceneTestCase
 {
     /// <summary>

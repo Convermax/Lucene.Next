@@ -8,6 +8,7 @@ using Lucene.Tests.Util;
 using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Index;
+
 public class TestFieldsReader : LuceneTestCase
 {
     private static Lucene.Store.Directory dir;

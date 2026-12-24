@@ -8,6 +8,7 @@ using Lucene.Util;
 using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Queryparser.Classic;
+
 public class TestMultiFieldQueryParser : LuceneTestCase
 {
     /// <summary>

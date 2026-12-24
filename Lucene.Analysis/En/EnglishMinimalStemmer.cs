@@ -1,4 +1,5 @@
 namespace Lucene.Analysis.En;
+
 internal class EnglishMinimalStemmer
 {
     internal virtual int Stem(char[] s, int len)

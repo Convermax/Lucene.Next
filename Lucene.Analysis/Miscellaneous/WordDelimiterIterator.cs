@@ -2,6 +2,7 @@ using J2N;
 using static System.Globalization.UnicodeCategory;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public sealed class WordDelimiterIterator
 {
     internal const byte LOWER = 0x01;
@@ -48,7 +49,7 @@ public sealed class WordDelimiterIterator
     internal readonly bool splitOnNumerics;
     /// <summary>
     /// If true, causes trailing "'s" to be removed for each subword. (Defaults to true)
-    /// 
+    ///
     /// <p>"O'Neil's" =&gt; "O", "Neil"
     /// </summary>
     internal readonly bool stemEnglishPossessive;
@@ -114,7 +115,7 @@ public sealed class WordDelimiterIterator
             return "DONE";
         }
 
-        return new string (text, current, end - current) + " [" + current + "-" + end + "]" + " type=" + String.Format(Locale.ROOT, "0x{0:x}", Type());
+        return new string(text, current, end - current) + " [" + current + "-" + end + "]" + " type=" + String.Format(Locale.ROOT, "0x{0:x}", Type());
     }
 
     /// <summary>

@@ -15,7 +15,9 @@ using static Lucene.Util.Quantization.QuantizedByteVectorValues;
 using static Lucene.Util.Quantization.QuantizedByteVectorValues.ScalarEncoding;
 
 using static System.MatcherAssert.Matchers;
+
 namespace Lucene.Codecs.Lucene104;
+
 public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTestCase
 {
     private ScalarEncoding encoding;

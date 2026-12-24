@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Fa;
+
 public class TestPersianNormalizationFilterFactory : BaseTokenStreamFactoryTestCase
 {
     /// <summary>

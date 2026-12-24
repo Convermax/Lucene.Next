@@ -6,6 +6,7 @@ using Lucene.Util;
 using static Lucene.Index.FrozenBufferedUpdates;
 
 namespace Lucene.Index;
+
 public class TestFrozenBufferedUpdates : LuceneTestCase
 {
     private class PreferSeekExactLeafReader : FilterLeafReader

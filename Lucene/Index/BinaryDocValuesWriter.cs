@@ -5,6 +5,7 @@ using Lucene.Util.Packed;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Index;
+
 internal class BinaryDocValuesWriter : DocValuesWriter<BinaryDocValues>
 {
     /// <summary>
@@ -62,7 +63,7 @@ internal class BinaryDocValuesWriter : DocValuesWriter<BinaryDocValues>
         catch (System.IO.IOException ioe)
         {
             // Should never happen!
-            throw new Exception(nameof(IOException),ioe);
+            throw new Exception(nameof(IOException), ioe);
         }
 
         docsWithField.Add(docID);

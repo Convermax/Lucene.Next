@@ -4,6 +4,7 @@ using Lucene.Util;
 using Lucene.Util.Automaton;
 
 namespace Lucene.Analysis;
+
 public class TokenStreamToAutomaton
 {
     private bool preservePositionIncrements;
@@ -57,7 +58,7 @@ public class TokenStreamToAutomaton
 
     private class Positions : RollingBuffer<Position>
     {
-        public Positions() : base(() =>new Position())
+        public Positions() : base(() => new Position())
         {
         }
     }

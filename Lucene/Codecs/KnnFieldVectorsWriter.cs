@@ -2,6 +2,7 @@ using Lucene.Document.Column;
 using Lucene.Util;
 
 namespace Lucene.Codecs;
+
 public abstract class KnnFieldVectorsWriter<T> : KnnFieldVectorsWriter, Accountable
 {
     /// <summary>
@@ -54,5 +55,4 @@ public abstract class KnnFieldVectorsWriter<T> : KnnFieldVectorsWriter, Accounta
 
 public interface KnnFieldVectorsWriter
 {
-
 }

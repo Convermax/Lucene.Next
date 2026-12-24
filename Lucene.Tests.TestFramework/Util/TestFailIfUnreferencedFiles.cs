@@ -26,6 +26,7 @@ using static Lucene.Util.Fst.Util;
 using Result = Special.Result;
 
 namespace Lucene.Tests.Util;
+
 public class TestFailIfUnreferencedFiles : WithNestedTests
 {
     public TestFailIfUnreferencedFiles() : base(true)

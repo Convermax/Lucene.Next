@@ -5,6 +5,7 @@ using Lucene.Search.Knn;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public class TestPatienceFloatVectorQuery : BaseKnnVectorQueryTestCase
 {
     private bool wrapSeeded;

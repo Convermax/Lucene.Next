@@ -6,6 +6,7 @@ using Lucene.Tests.Search;
 using Lucene.Tests.Util;
 
 namespace Lucene.Search;
+
 public class TestLogOddsFusionQuery : LuceneTestCase
 {
     private static readonly float BSQ_ALPHA = 0.5F;

@@ -9,6 +9,7 @@ using Lucene.Util.Packed;
 using static System.MatcherAssert.Matchers;
 
 namespace Lucene.Tests.Store;
+
 public abstract class BaseDirectoryTestCase : LuceneTestCase
 {
     /// <summary>
@@ -193,7 +194,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             int length = TestUtil.NextInt(Random(), 1, 16);
             using (Lucene.Store.IndexOutput @out = dir.CreateOutput("littleEndianLongs", NewIOContext(Random())))
             {
-                byte[] b = new byte[offset + length * sizeof(long)  - TestUtil.NextInt(Random(), 1, sizeof(long) )];
+                byte[] b = new byte[offset + length * sizeof(long) - TestUtil.NextInt(Random(), 1, sizeof(long))];
                 Random().NextBytes(b);
                 @out.WriteBytes(b, b.Length);
             }
@@ -746,7 +747,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             // Seeking exactly to EOF should never throw any exception.
             i.Seek(len);
             // But any read following the seek(len) should throw an EOFException.
-            ExpectThrows<System.IO.EndOfStreamException>(typeof(System.IO.EndOfStreamException),()=> i.ReadByte());
+            ExpectThrows<System.IO.EndOfStreamException>(typeof(System.IO.EndOfStreamException), () => i.ReadByte());
             ExpectThrows<System.IO.EndOfStreamException>(typeof(System.IO.EndOfStreamException), (() =>
             {
                 i.ReadBytes(new byte[1], 0, 1);
@@ -1578,7 +1579,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             DoTestGroupVInt(dir, 5, 1, 6, 8);
             // use more iterations to covers all bpv
             DoTestGroupVInt(dir, AtLeast(100), 1, 31, 128); // we use BaseChunkedDirectoryTestCase#testGroupVIntMultiBlocks cover multiple blocks for
-        // ByteBuffersDataInput and MMapDirectory
+                                                            // ByteBuffersDataInput and MMapDirectory
         }
     }
 
@@ -1674,7 +1675,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                             AssertEquals(arr[startOffset + offset], @in.ReadByte());
                             break;
                         case 1:
-                            if (@in.Length() - offset >= sizeof(long) )
+                            if (@in.Length() - offset >= sizeof(long))
                             {
                                 AssertEquals((long)(BitUtil.VH_LE_LONG.Get(arr, startOffset + offset)), @in.ReadLong());
                             }

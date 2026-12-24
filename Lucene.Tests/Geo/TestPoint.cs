@@ -3,6 +3,7 @@ using Lucene.Tests.Geo;
 using Lucene.Tests.Util;
 
 namespace Lucene.Geo;
+
 public class TestPoint : LuceneTestCase
 {
     public virtual void TestInvalidLat()

@@ -10,6 +10,7 @@ using static Lucene.Document.ShapeField;
 using static Lucene.Document.ShapeField.DecodedTriangle.TYPE;
 
 namespace Lucene.Document;
+
 public abstract class BaseSpatialTestCase<T> : LuceneTestCase
 {
     /// <summary>
@@ -147,7 +148,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
 
     /// <summary>
     /// return a semi-random line used for queries
-    /// 
+    ///
     /// <p>note: shapes parameter may be used to ensure some queries intersect indexed shapes
     /// </summary>
     protected virtual object RandomQueryLine(params object[] shapes)
@@ -817,37 +818,37 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
                 switch (decodedTriangle.type)
                 {
                     case POINT:
-                    {
-                        double y = encoder.DecodeY(decodedTriangle.aY);
-                        double x = encoder.DecodeX(decodedTriangle.aX);
-                        intersects = query.Contains(x, y);
-                        contains = intersects;
-                        break;
-                    }
+                        {
+                            double y = encoder.DecodeY(decodedTriangle.aY);
+                            double x = encoder.DecodeX(decodedTriangle.aX);
+                            intersects = query.Contains(x, y);
+                            contains = intersects;
+                            break;
+                        }
 
                     case LINE:
-                    {
-                        double aY = encoder.DecodeY(decodedTriangle.aY);
-                        double aX = encoder.DecodeX(decodedTriangle.aX);
-                        double bY = encoder.DecodeY(decodedTriangle.bY);
-                        double bX = encoder.DecodeX(decodedTriangle.bX);
-                        intersects = query.IntersectsLine(aX, aY, bX, bY);
-                        contains = query.ContainsLine(aX, aY, bX, bY);
-                        break;
-                    }
+                        {
+                            double aY = encoder.DecodeY(decodedTriangle.aY);
+                            double aX = encoder.DecodeX(decodedTriangle.aX);
+                            double bY = encoder.DecodeY(decodedTriangle.bY);
+                            double bX = encoder.DecodeX(decodedTriangle.bX);
+                            intersects = query.IntersectsLine(aX, aY, bX, bY);
+                            contains = query.ContainsLine(aX, aY, bX, bY);
+                            break;
+                        }
 
                     case TRIANGLE:
-                    {
-                        double aY = encoder.DecodeY(decodedTriangle.aY);
-                        double aX = encoder.DecodeX(decodedTriangle.aX);
-                        double bY = encoder.DecodeY(decodedTriangle.bY);
-                        double bX = encoder.DecodeX(decodedTriangle.bX);
-                        double cY = encoder.DecodeY(decodedTriangle.cY);
-                        double cX = encoder.DecodeX(decodedTriangle.cX);
-                        intersects = query.IntersectsTriangle(aX, aY, bX, bY, cX, cY);
-                        contains = query.ContainsTriangle(aX, aY, bX, bY, cX, cY);
-                        break;
-                    }
+                        {
+                            double aY = encoder.DecodeY(decodedTriangle.aY);
+                            double aX = encoder.DecodeX(decodedTriangle.aX);
+                            double bY = encoder.DecodeY(decodedTriangle.bY);
+                            double bX = encoder.DecodeX(decodedTriangle.bX);
+                            double cY = encoder.DecodeY(decodedTriangle.cY);
+                            double cX = encoder.DecodeX(decodedTriangle.cX);
+                            intersects = query.IntersectsTriangle(aX, aY, bX, bY, cX, cY);
+                            contains = query.ContainsTriangle(aX, aY, bX, bY, cX, cY);
+                            break;
+                        }
 
                     default:
                         throw new ArgumentException("Unsupported triangle type :[" + decodedTriangle.type + "]");
@@ -883,34 +884,34 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
                 switch (decodedTriangle.type)
                 {
                     case POINT:
-                    {
-                        double y = encoder.DecodeY(decodedTriangle.aY);
-                        double x = encoder.DecodeX(decodedTriangle.aX);
-                        relation = query.WithinPoint(x, y);
-                        break;
-                    }
+                        {
+                            double y = encoder.DecodeY(decodedTriangle.aY);
+                            double x = encoder.DecodeX(decodedTriangle.aX);
+                            relation = query.WithinPoint(x, y);
+                            break;
+                        }
 
                     case LINE:
-                    {
-                        double aY = encoder.DecodeY(decodedTriangle.aY);
-                        double aX = encoder.DecodeX(decodedTriangle.aX);
-                        double bY = encoder.DecodeY(decodedTriangle.bY);
-                        double bX = encoder.DecodeX(decodedTriangle.bX);
-                        relation = query.WithinLine(aX, aY, decodedTriangle.ab, bX, bY);
-                        break;
-                    }
+                        {
+                            double aY = encoder.DecodeY(decodedTriangle.aY);
+                            double aX = encoder.DecodeX(decodedTriangle.aX);
+                            double bY = encoder.DecodeY(decodedTriangle.bY);
+                            double bX = encoder.DecodeX(decodedTriangle.bX);
+                            relation = query.WithinLine(aX, aY, decodedTriangle.ab, bX, bY);
+                            break;
+                        }
 
                     case TRIANGLE:
-                    {
-                        double aY = encoder.DecodeY(decodedTriangle.aY);
-                        double aX = encoder.DecodeX(decodedTriangle.aX);
-                        double bY = encoder.DecodeY(decodedTriangle.bY);
-                        double bX = encoder.DecodeX(decodedTriangle.bX);
-                        double cY = encoder.DecodeY(decodedTriangle.cY);
-                        double cX = encoder.DecodeX(decodedTriangle.cX);
-                        relation = query.WithinTriangle(aX, aY, decodedTriangle.ab, bX, bY, decodedTriangle.bc, cX, cY, decodedTriangle.ca);
-                        break;
-                    }
+                        {
+                            double aY = encoder.DecodeY(decodedTriangle.aY);
+                            double aX = encoder.DecodeX(decodedTriangle.aX);
+                            double bY = encoder.DecodeY(decodedTriangle.bY);
+                            double bX = encoder.DecodeX(decodedTriangle.bX);
+                            double cY = encoder.DecodeY(decodedTriangle.cY);
+                            double cX = encoder.DecodeX(decodedTriangle.cX);
+                            relation = query.WithinTriangle(aX, aY, decodedTriangle.ab, bX, bY, decodedTriangle.bc, cX, cY, decodedTriangle.ca);
+                            break;
+                        }
 
                     default:
                         throw new ArgumentException("Unsupported triangle type :[" + decodedTriangle.type + "]");

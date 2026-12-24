@@ -1,4 +1,5 @@
 namespace Lucene.Util;
+
 public abstract class InPlaceMergeSorter : Lucene.Util.Sorter
 {
     /// <summary>

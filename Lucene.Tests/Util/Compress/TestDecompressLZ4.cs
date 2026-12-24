@@ -3,6 +3,7 @@ using Lucene.Store;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util.Compress;
+
 public class TestDecompressLZ4 : LuceneTestCase
 {
     /// <summary>

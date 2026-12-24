@@ -3,6 +3,7 @@ using Lucene.Tests.Util;
 using static Lucene.Tests.Index.AssertingLeafReader;
 
 namespace Lucene.Search;
+
 public abstract class BaseDocValuesSkipperTests : LuceneTestCase
 {
     // Dense up to 1024+64=1088, sparse (even docs only) from 1088 onward.
@@ -41,7 +42,7 @@ public abstract class BaseDocValuesSkipperTests : LuceneTestCase
     /// [128,256) is above queryMax, [256,512) is below queryMin, [512,1024) is a mix). Docs 0 through
     /// {@link #DENSE_END}-1 are dense (all have values); docs from {@link #DENSE_END} onward are
     /// sparse (only even docs have a value).
-    /// 
+    ///
     /// <p>The returned instance is wrapped in {@link AssertingNumericDocValues}, which enforces the
     /// forward-only iteration contracts like real sparse implementations rely on.
     /// </summary>
@@ -99,7 +100,8 @@ public abstract class BaseDocValuesSkipperTests : LuceneTestCase
                     0 => queryMin - 1,
                     1 => queryMax + 1,
                     2 => (queryMin + queryMax) >> 1,
-                    _ => throw new InvalidOperationException()};
+                    _ => throw new InvalidOperationException()
+                };
             }
         }
 

@@ -6,6 +6,7 @@ using Lucene.Util;
 using static Lucene.Search.Knn.KnnSearchStrategy.Hnsw;
 
 namespace Lucene.Search;
+
 /// <summary>
 /// Uses {@link KnnVectorsReader#search(String, short[], KnnCollector, AcceptDocs)} to perform
 /// nearest neighbour search.

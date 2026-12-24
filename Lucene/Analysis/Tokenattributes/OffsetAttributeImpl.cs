@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Analysis.Tokenattributes;
+
 public class OffsetAttributeImpl : AttributeImpl, OffsetAttribute
 {
     private int startOffset;

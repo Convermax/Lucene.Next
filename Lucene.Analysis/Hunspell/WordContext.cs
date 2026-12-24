@@ -1,4 +1,5 @@
 namespace Lucene.Analysis.Hunspell;
+
 internal enum WordContext
 {
     /// <summary>
@@ -30,6 +31,7 @@ internal static class WordContextUtils
     {
         return c != WordContext.SIMPLE_WORD;
     }
+
     public static bool IsAffixAllowedWithoutSpecialPermit(this WordContext c, bool isPrefix)
     {
         if (isPrefix)
@@ -38,6 +40,7 @@ internal static class WordContextUtils
         }
         return c == WordContext.COMPOUND_END || c == WordContext.COMPOUND_RULE_END;
     }
+
     public static char RequiredFlag(this WordContext c, Dictionary dictionary)
     {
         switch (c)

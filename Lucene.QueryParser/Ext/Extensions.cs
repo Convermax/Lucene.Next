@@ -2,6 +2,7 @@ using System.Text;
 using Lucene.Queryparser.Classic;
 
 namespace Lucene.Queryparser.Ext;
+
 public class Extensions
 {
     private readonly IDictionary<string, ParserExtension> extensions = new J2N.Collections.Generic.Dictionary<string, ParserExtension>();
@@ -97,7 +98,7 @@ public class Extensions
     /// method makes no assumption about the order of the extension key and the field. By default the
     /// extension key is appended to the end of the returned string while the field is added to the
     /// beginning. Special Query characters are escaped in the result.
-    /// 
+    ///
     /// <p>Note: {@link Extensions} subclasses must maintain the contract between {@link
     /// #buildExtensionField(String)} and {@link #splitExtensionField(String, String)} where the latter
     /// inverts the former.
@@ -113,7 +114,7 @@ public class Extensions
     /// assumption about the order of the extension key and the field. By default the extension key is
     /// appended to the end of the returned string while the field is added to the beginning. Special
     /// Query characters are escaped in the result.
-    /// 
+    ///
     /// <p>Note: {@link Extensions} subclasses must maintain the contract between {@link
     /// #buildExtensionField(String, String)} and {@link #splitExtensionField(String, String)} where
     /// the latter inverts the former.

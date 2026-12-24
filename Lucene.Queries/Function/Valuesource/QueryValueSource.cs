@@ -5,6 +5,7 @@ using Lucene.Search;
 using Lucene.Util.Mutable;
 
 namespace Lucene.Queries.Function.Valuesource;
+
 public class QueryValueSource : ValueSource
 {
     internal readonly Query q;

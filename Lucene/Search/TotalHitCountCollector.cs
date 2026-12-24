@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Search;
+
 public class TotalHitCountCollector : Collector
 {
     private Weight weight;

@@ -1,6 +1,7 @@
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Id;
+
 public class TestIndonesianAnalyzer : BaseTokenStreamTestCase
 {
     /// <summary>

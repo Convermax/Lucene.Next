@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Util;
+
 public sealed class RecyclingIntBlockAllocator : Lucene.Util.IntBlockPool.Allocator
 {
     private int[][] freeByteBlocks;

@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Codecs;
+
 public class TestCompoundFormat : LuceneTestCase
 {
     /// <summary>
@@ -36,9 +37,9 @@ public class TestCompoundFormat : LuceneTestCase
 
     /// <summary>
     /// Tests that the default thresholds work correctly for different merge policies.
-    /// 
+    ///
     /// <p>Verifies:
-    /// 
+    ///
     /// <ul>
     ///   <li>Default document threshold (65536) for LogDocMergePolicy
     ///   <li>Default byte threshold (64MB) for other merge policies
@@ -66,7 +67,7 @@ public class TestCompoundFormat : LuceneTestCase
 
     /// <summary>
     /// Tests that compound files can be globally disabled.
-    /// 
+    ///
     /// <p>When compound files are disabled, no segments should use compound files regardless of their
     /// size or the configured thresholds.
     /// </summary>
@@ -82,7 +83,7 @@ public class TestCompoundFormat : LuceneTestCase
 
     /// <summary>
     /// Tests the maximum compound file segment size limit.
-    /// 
+    ///
     /// <p>Segments larger than the configured maximum size should not use compound files, even if they
     /// would otherwise be eligible based on the threshold settings.
     /// </summary>
@@ -100,7 +101,7 @@ public class TestCompoundFormat : LuceneTestCase
 
     /// <summary>
     /// Tests that custom threshold values can be configured and work correctly.
-    /// 
+    ///
     /// <p>Verifies that both document count and byte size thresholds can be customized and that the
     /// boundary conditions work properly with the new values.
     /// </summary>

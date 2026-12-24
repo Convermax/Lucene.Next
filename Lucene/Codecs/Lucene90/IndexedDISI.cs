@@ -6,6 +6,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Lucene90;
+
 public sealed class IndexedDISI : AbstractDocIdSetIterator
 {
     internal static readonly int BLOCK_SIZE = 65536; // The number of docIDs that a single block represents
@@ -512,7 +513,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
     internal enum Method
     {
         // SPARSE {
-        // 
+        //
         //     @Override
         //     boolean advanceWithinBlock(IndexedDISI disi, int target) throws IOException {
         //         final int targetInBlock = target & 0xFFFF;
@@ -529,7 +530,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
         //         }
         //         return false;
         //     }
-        // 
+        //
         //     @Override
         //     boolean advanceExactWithinBlock(IndexedDISI disi, int target) throws IOException {
         //         final int targetInBlock = target & 0xFFFF;
@@ -558,12 +559,12 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
         //         disi.exists = false;
         //         return false;
         //     }
-        // 
+        //
         // }
-        // 
+        //
         SPARSE,
         // DENSE {
-        // 
+        //
         //     @Override
         //     boolean advanceWithinBlock(IndexedDISI disi, int target) throws IOException {
         //         final int targetInBlock = target & 0xFFFF;
@@ -601,7 +602,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
         //         // No set bits in the block at or after the wanted position.
         //         return false;
         //     }
-        // 
+        //
         //     @Override
         //     boolean advanceExactWithinBlock(IndexedDISI disi, int target) throws IOException {
         //         final int targetInBlock = target & 0xFFFF;
@@ -621,34 +622,33 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
         //         disi.index = disi.numberOfOnes - Long.bitCount(leftBits);
         //         return (leftBits & 1L) != 0;
         //     }
-        // 
+        //
         // }
-        // 
+        //
         DENSE,
         // ALL {
-        // 
+        //
         //     @Override
         //     boolean advanceWithinBlock(IndexedDISI disi, int target) {
         //         disi.doc = target;
         //         disi.index = target - disi.gap;
         //         return true;
         //     }
-        // 
+        //
         //     @Override
         //     boolean advanceExactWithinBlock(IndexedDISI disi, int target) {
         //         disi.index = target - disi.gap;
         //         return true;
         //     }
-        // 
-        // 
+        //
+        //
         // }
-        // 
+        //
         ALL
-    // --------------------
-    // TODO enum body members
-    // --------------------
+        // --------------------
+        // TODO enum body members
+        // --------------------
     }
-
 
     /// <summary>
     /// If the distance between the current position and the target is > 8 words, the rank cache will
@@ -677,7 +677,6 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
         disi.numberOfOnes = disi.denseOrigoIndex + denseNOO;
     }
 }
-
 
 internal static class MethodUitls
 {
@@ -744,7 +743,6 @@ internal static class MethodUitls
                     }
                     // No set bits in the block at or after the wanted position.
                     return false;
-
                 }
             case IndexedDISI.Method.ALL:
                 {
@@ -822,10 +820,9 @@ internal static class MethodUitls
                 }
             default:
                 throw new NotImplementedException();
-
-
         }
     }
+
     public static bool IntoBitSetWithinBlock(this IndexedDISI.Method method, IndexedDISI disi, int upTo, FixedBitSet bitSet, int offset)
     {
         switch (method)
@@ -851,32 +848,37 @@ internal static class MethodUitls
                 }
             case IndexedDISI.Method.DENSE:
                 {
-                     if (disi.bitSet == null) {
-                         disi.bitSet = new FixedBitSet(IndexedDISI.BLOCK_SIZE);
-                     }
-                     int destFrom = disi.doc - offset;
-                     int destTo = MathUtil.UnsignedMin(upTo, offset + bitSet.Length());
-                     int sourceFrom = disi.doc & 0xFFFF;
-                     int sourceTo = Math.Min(destTo - disi.block, IndexedDISI.BLOCK_SIZE);
-                     long fp = disi.slice.GetFilePointer();
-                     // seek back a long to include current word (disi.word).
-                     disi.slice.Seek(fp - sizeof(long) );
-                     int numWords = FixedBitSet.Bits2words(sourceTo) - disi.wordIndex;
-                     disi.slice.ReadLongs(disi.bitSet.GetBits(), disi.wordIndex, numWords);
-                     FixedBitSet.OrRange(disi.bitSet, sourceFrom, bitSet, destFrom, sourceTo - sourceFrom);
-                     int blockEnd = disi.block | 0xFFFF;
-                     if (destTo > blockEnd) {
-                         disi.slice.Seek(disi.blockEnd);
-                         disi.index += disi.bitSet.Cardinality(sourceFrom, sourceTo);
-                         return false;
-                     } else {
-                         disi.slice.Seek(fp);
-                         bool found = method.AdvanceWithinBlock(disi, destTo);
-                         if (found && disi.doc < upTo) {
-                             throw new InvalidOperationException("There are bits set in the source bitset that are not accounted for." + " doc=" + disi.doc + " upTo=" + upTo + " disi.block=" + disi.block);
-                         }
-                         return found;
-                     }
+                    if (disi.bitSet == null)
+                    {
+                        disi.bitSet = new FixedBitSet(IndexedDISI.BLOCK_SIZE);
+                    }
+                    int destFrom = disi.doc - offset;
+                    int destTo = MathUtil.UnsignedMin(upTo, offset + bitSet.Length());
+                    int sourceFrom = disi.doc & 0xFFFF;
+                    int sourceTo = Math.Min(destTo - disi.block, IndexedDISI.BLOCK_SIZE);
+                    long fp = disi.slice.GetFilePointer();
+                    // seek back a long to include current word (disi.word).
+                    disi.slice.Seek(fp - sizeof(long));
+                    int numWords = FixedBitSet.Bits2words(sourceTo) - disi.wordIndex;
+                    disi.slice.ReadLongs(disi.bitSet.GetBits(), disi.wordIndex, numWords);
+                    FixedBitSet.OrRange(disi.bitSet, sourceFrom, bitSet, destFrom, sourceTo - sourceFrom);
+                    int blockEnd = disi.block | 0xFFFF;
+                    if (destTo > blockEnd)
+                    {
+                        disi.slice.Seek(disi.blockEnd);
+                        disi.index += disi.bitSet.Cardinality(sourceFrom, sourceTo);
+                        return false;
+                    }
+                    else
+                    {
+                        disi.slice.Seek(fp);
+                        bool found = method.AdvanceWithinBlock(disi, destTo);
+                        if (found && disi.doc < upTo)
+                        {
+                            throw new InvalidOperationException("There are bits set in the source bitset that are not accounted for." + " doc=" + disi.doc + " upTo=" + upTo + " disi.block=" + disi.block);
+                        }
+                        return found;
+                    }
                 }
             case IndexedDISI.Method.ALL:
                 {
@@ -895,8 +897,6 @@ internal static class MethodUitls
                 }
             default:
                 throw new NotImplementedException();
-
-
         }
     }
 
@@ -922,8 +922,6 @@ internal static class MethodUitls
                 }
             default:
                 throw new NotImplementedException();
-
-
         }
     }
 }

@@ -7,6 +7,7 @@ using Lucene.Tests.Util;
 using Lucene.Tests.Util.Automaton;
 
 namespace Lucene.Util.Automaton;
+
 public class TestNFARunAutomaton : LuceneTestCase
 {
     private static readonly string FIELD = "field";

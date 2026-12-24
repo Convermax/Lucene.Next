@@ -5,6 +5,7 @@ using Lucene.Analysis.Standard;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Ckb;
+
 public sealed class SoraniAnalyzer : StopwordAnalyzerBase
 {
     private readonly CharArraySet stemExclusionSet;

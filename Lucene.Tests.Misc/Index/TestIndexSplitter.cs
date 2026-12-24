@@ -7,6 +7,7 @@ using Lucene.Tests.Util;
 using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Misc.Index;
+
 public class TestIndexSplitter : LuceneTestCase
 {
     public virtual void Test()

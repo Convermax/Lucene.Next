@@ -6,6 +6,7 @@ using Lucene.Tests.Search;
 using Lucene.Tests.Util;
 
 namespace Lucene.Search;
+
 public class TestBlendedTermQuery : LuceneTestCase
 {
     public virtual void TestEquals()

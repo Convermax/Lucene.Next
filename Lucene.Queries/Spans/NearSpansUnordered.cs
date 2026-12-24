@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Queries.Spans;
+
 public class NearSpansUnordered : ConjunctionSpans
 {
     private readonly int allowedSlop;

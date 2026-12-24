@@ -14,6 +14,7 @@ using static Lucene.Document.DateTools;
 using static Lucene.Queryparser.Classic.QueryParser;
 
 namespace Lucene.Queryparser.Classic;
+
 public class TestQueryParser : QueryParserTestBase
 {
     protected bool splitOnWhitespace = QueryParser.DEFAULT_SPLIT_ON_WHITESPACE;

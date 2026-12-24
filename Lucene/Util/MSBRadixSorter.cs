@@ -2,6 +2,7 @@ using System.Globalization;
 using J2N;
 
 namespace Lucene.Util;
+
 public abstract class MSBRadixSorter : Lucene.Util.Sorter
 {
     // after that many levels of recursion we fall back to introsort anyway
@@ -268,25 +269,25 @@ public abstract class MSBRadixSorter : Lucene.Util.Sorter
     {
         int[] commonPrefix = this.commonPrefix;
         int i;
-            for (i = from + 1; i < to; ++i)
+        for (i = from + 1; i < to; ++i)
+        {
+            for (int j = 0; j < commonPrefixLength; ++j)
             {
-                for (int j = 0; j < commonPrefixLength; ++j)
+                int b = ByteAt(i, k + j);
+                if (b != commonPrefix[j])
                 {
-                    int b = ByteAt(i, k + j);
-                    if (b != commonPrefix[j])
+                    commonPrefixLength = j;
+                    if (commonPrefixLength == 0)
                     {
-                        commonPrefixLength = j;
-                        if (commonPrefixLength == 0)
-                        {
-                            // we have no common prefix
-                            goto outer;
-                        }
-
-                        break;
+                        // we have no common prefix
+                        goto outer;
                     }
+
+                    break;
                 }
             }
-        outer:
+        }
+    outer:
 
         return ComputeCommonPrefixLengthAndBuildHistogramPart2(from, to, k, histogram, commonPrefixLength, i);
     }

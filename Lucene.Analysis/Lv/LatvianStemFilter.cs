@@ -1,6 +1,7 @@
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.Lv;
+
 public sealed class LatvianStemFilter : TokenFilter
 {
     private readonly LatvianStemmer stemmer = new LatvianStemmer();

@@ -2,7 +2,8 @@ using J2N;
 using Lucene.Search;
 
 namespace Lucene.Index;
-public record LeafMetaData(int createdVersionMajor, Lucene.Util.Version minVersion, Sort sort, bool hasBlocks):ValidatedRecord
+
+public record LeafMetaData(int createdVersionMajor, Lucene.Util.Version minVersion, Sort sort, bool hasBlocks) : ValidatedRecord
 {
     /// <summary>
     /// Expert: Sole constructor. Public for use by custom {@link LeafReader} impls.

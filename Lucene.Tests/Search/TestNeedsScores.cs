@@ -6,6 +6,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public class TestNeedsScores : LuceneTestCase, IDisposable
 {
     internal Lucene.Store.Directory dir;
@@ -150,7 +151,6 @@ public class TestNeedsScores : LuceneTestCase, IDisposable
             private readonly Lucene.Search.Weight w;
             private readonly ScoreMode scoreMode;
             private readonly AssertNeedsScores pclass;
-
 
             public AnonymousFilterWeight(AssertNeedsScores pclass, Lucene.Search.Weight w, ScoreMode scoreMode) : base(w)
             {

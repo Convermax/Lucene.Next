@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Store;
+
 public abstract class Directory : IDisposable
 {
     /// <summary>
@@ -13,7 +14,7 @@ public abstract class Directory : IDisposable
     public abstract string[] ListAll();
     /// <summary>
     /// Removes an existing file in the directory.
-    /// 
+    ///
     /// <p>This method must throw either {@link NoSuchFileException} or {@link FileNotFoundException}
     /// if {@code name} points to a non-existing file.
     /// </summary>
@@ -22,7 +23,7 @@ public abstract class Directory : IDisposable
     public abstract void DeleteFile(string name);
     /// <summary>
     /// Returns the byte length of a file in the directory.
-    /// 
+    ///
     /// <p>This method must throw either {@link NoSuchFileException} or {@link FileNotFoundException}
     /// if {@code name} points to a non-existing file.
     /// </summary>
@@ -32,7 +33,7 @@ public abstract class Directory : IDisposable
     /// <summary>
     /// Creates a new, empty file in the directory and returns an {@link IndexOutput} instance for
     /// appending data to this file.
-    /// 
+    ///
     /// <p>This method must throw {@link java.nio.file.FileAlreadyExistsException} if the file already
     /// exists.
     /// </summary>
@@ -42,14 +43,14 @@ public abstract class Directory : IDisposable
     /// <summary>
     /// Creates a new, empty, temporary file in the directory and returns an {@link IndexOutput}
     /// instance for appending data to this file.
-    /// 
+    ///
     /// <p>The temporary file name (accessible via {@link IndexOutput#getName()}) will start with
     /// {@code prefix}, end with {@code suffix} and have a reserved file extension {@code .tmp}.
     /// </summary>
     public abstract Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Lucene.Store.IOContext context);
     /// <summary>
     /// Ensures that any writes to these files are moved to stable storage (made durable).
-    /// 
+    ///
     /// <p>Lucene uses this to properly commit changes to the index, to prevent a machine/OS crash from
     /// corrupting the index.
     /// </summary>
@@ -63,19 +64,19 @@ public abstract class Directory : IDisposable
     /// <summary>
     /// Renames {@code source} file to {@code dest} file where {@code dest} must not already exist in
     /// the directory.
-    /// 
+    ///
     /// <p>It is permitted for this operation to not be truly atomic, for example both {@code source}
     /// and {@code dest} can be visible temporarily in {@link #listAll()}. However, the implementation
     /// of this method must ensure the content of {@code dest} appears as the entire {@code source}
     /// atomically. So once {@code dest} is visible for readers, the entire content of previous {@code
     /// source} is visible.
-    /// 
+    ///
     /// <p>This method is used by IndexWriter to publish commits.
     /// </summary>
     public abstract void Rename(string source, string dest);
     /// <summary>
     /// Opens a stream for reading an existing file.
-    /// 
+    ///
     /// <p>This method must throw either {@link NoSuchFileException} or {@link FileNotFoundException}
     /// if {@code name} points to a non-existing file.
     /// </summary>
@@ -84,7 +85,7 @@ public abstract class Directory : IDisposable
     public abstract IndexInput OpenInput(string name, Lucene.Store.IOContext context);
     /// <summary>
     /// Opens a checksum-computing stream for reading an existing file.
-    /// 
+    ///
     /// <p>This method must throw either {@link NoSuchFileException} or {@link FileNotFoundException}
     /// if {@code name} points to a non-existing file.
     /// </summary>

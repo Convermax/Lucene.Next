@@ -6,6 +6,7 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Queries.Spans;
+
 public class TestSpanCollection : LuceneTestCase
 {
     protected IndexSearcher searcher;
@@ -17,6 +18,7 @@ public class TestSpanCollection : LuceneTestCase
     {
         OFFSETS.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
     }
+
     public override void Dispose()
     {
         reader.Dispose();

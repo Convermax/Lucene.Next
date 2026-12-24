@@ -12,6 +12,7 @@ using Lucene.Util;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Index;
+
 public class TestBinaryDocValuesUpdates : LuceneTestCase
 {
     internal static long GetValue(BinaryDocValues bdv)
@@ -895,7 +896,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
                 // might also delete an already deleted document, ok!
                 int deleteDoc = random.NextInt(docID);
                 writer.DeleteDocuments(new Term("id", "doc-" + deleteDoc)); //        System.out.println("[" + Thread.currentThread().getName() + "]: deleted document:
-            // doc-" + deleteDoc);
+                                                                            // doc-" + deleteDoc);
             }
 
             // verify reader

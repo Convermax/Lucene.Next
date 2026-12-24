@@ -4,6 +4,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Blockterms;
+
 public class BlockTermsReader : FieldsProducer
 {
     // Open input to the main terms dict file (_X.tis)
@@ -337,7 +338,7 @@ public class BlockTermsReader : FieldsProducer
                             // same term block we are now in; skip seeking
                             // (but do scanning):
                             doSeek = false; // System.out.println("  skip seek: nextIndexTerm=" + (nextIndexTerm == null ? "null"
-                        // : nextIndexTerm.utf8ToString()));
+                                            // : nextIndexTerm.utf8ToString()));
                         }
                     }
                 }

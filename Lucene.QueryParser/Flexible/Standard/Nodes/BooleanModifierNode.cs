@@ -22,6 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Standard.Nodes;
+
 public class BooleanModifierNode : ModifierQueryNode
 {
     public BooleanModifierNode(QueryNode node, Modifier mod) : base(node, mod)

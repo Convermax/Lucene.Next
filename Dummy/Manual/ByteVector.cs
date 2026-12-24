@@ -1,7 +1,7 @@
-
 using System.Numerics;
 
 namespace J2N;
+
 public class ByteVector
 {
     public static VectorSpecies<byte> SPECIES_64 { get; set; }
@@ -38,6 +38,7 @@ public class ByteVector
     {
         throw new NotImplementedException();
     }
+
     public ByteVector And(byte b)
     {
         throw new NotImplementedException();

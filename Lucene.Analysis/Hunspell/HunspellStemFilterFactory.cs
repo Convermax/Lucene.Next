@@ -4,6 +4,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Hunspell;
+
 public class HunspellStemFilterFactory : TokenFilterFactory, ResourceLoaderAware
 {
     /// <summary>

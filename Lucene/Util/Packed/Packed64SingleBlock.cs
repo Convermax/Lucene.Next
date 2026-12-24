@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Util.Packed;
+
 internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
 {
     public static readonly int MAX_SUPPORTED_BITS_PER_VALUE = 32;

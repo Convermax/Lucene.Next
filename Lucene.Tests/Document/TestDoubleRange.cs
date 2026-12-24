@@ -1,6 +1,7 @@
 using Lucene.Tests.Util;
 
 namespace Lucene.Document;
+
 public class TestDoubleRange : LuceneTestCase
 {
     public virtual void TestToString()

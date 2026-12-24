@@ -1,4 +1,4 @@
-﻿using J2N.IO;
+using J2N.IO;
 using J2N.Numerics;
 using J2N.Text;
 
@@ -10,6 +10,7 @@ public static class J2NUtils
     {
         return number.ToInt64();
     }
+
     public static int IntValue(this Number number)
     {
         return number.ToInt32();
@@ -27,6 +28,7 @@ public static class J2NUtils
         }
         return left.Length - right.Length;
     }
+
     public static Special.ByteBuffer Order(this Special.ByteBuffer buf, ByteOrder order)
     {
         buf.Order = order;

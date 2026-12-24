@@ -22,6 +22,7 @@ using static Lucene.Search.DocIdSetIterator;
 using Version = Lucene.Util.Version;
 
 namespace Lucene.Tests.Index;
+
 public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 {
     private VectorEncoding vectorEncoding;
@@ -188,7 +189,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         {
             Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig();
             Codec codec = GetCodec();
-            if (codec.KnnVectorsFormat()is PerFieldKnnVectorsFormat perFieldKnnVectorsFormat)
+            if (codec.KnnVectorsFormat() is PerFieldKnnVectorsFormat perFieldKnnVectorsFormat)
             {
                 KnnVectorsFormat format = perFieldKnnVectorsFormat.GetKnnVectorsFormatForField("field");
                 iwc.SetCodec(new AnonymousFilterCodec(codec.GetName(), codec, format));
@@ -242,7 +243,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         {
             Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig();
             Codec codec = GetCodec();
-            if (codec.KnnVectorsFormat()is PerFieldKnnVectorsFormat perFieldKnnVectorsFormat)
+            if (codec.KnnVectorsFormat() is PerFieldKnnVectorsFormat perFieldKnnVectorsFormat)
             {
                 KnnVectorsFormat format = perFieldKnnVectorsFormat.GetKnnVectorsFormatForField("field");
                 iwc.SetCodec(new AnonymousFilterCodec1(codec.GetName(), codec, format));
@@ -853,12 +854,12 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                         switch (fieldVectorEncodings[field])
                         {
                             case BYTE:
-                            {
-                                byte[] b = RandomVector8(fieldDims[field]);
-                                doc.Add(new KnnByteVectorField(fieldName, b, fieldSimilarityFunctions[field]));
-                                fieldTotals[field] += b[0];
-                                break;
-                            }
+                                {
+                                    byte[] b = RandomVector8(fieldDims[field]);
+                                    doc.Add(new KnnByteVectorField(fieldName, b, fieldSimilarityFunctions[field]));
+                                    fieldTotals[field] += b[0];
+                                    break;
+                                }
 
                             case FLOAT16:
                                 {
@@ -869,12 +870,12 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
                                 break;
                             case FLOAT32:
-                            {
-                                float[] v = RandomNormalizedVector(fieldDims[field]);
-                                doc.Add(new KnnFloatVectorField(fieldName, v, fieldSimilarityFunctions[field]));
-                                fieldTotals[field] += v[0];
-                                break;
-                            }
+                                {
+                                    float[] v = RandomNormalizedVector(fieldDims[field]);
+                                    doc.Add(new KnnFloatVectorField(fieldName, v, fieldSimilarityFunctions[field]));
+                                    fieldTotals[field] += v[0];
+                                    break;
+                                }
                         }
 
                         fieldDocCounts[field]++;
@@ -894,64 +895,64 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                     switch (fieldVectorEncodings[field])
                     {
                         case BYTE:
-                        {
-                            foreach (LeafReaderContext ctx in r.Leaves())
                             {
-                                ByteVectorValues byteVectorValues = ctx.Reader().GetByteVectorValues(fieldName);
-                                if (byteVectorValues != null)
+                                foreach (LeafReaderContext ctx in r.Leaves())
                                 {
-                                    docCount += byteVectorValues.Size();
-                                    KnnVectorValues.DocIndexIterator iterator = byteVectorValues.GetEnumerator();
-                                    while (true)
+                                    ByteVectorValues byteVectorValues = ctx.Reader().GetByteVectorValues(fieldName);
+                                    if (byteVectorValues != null)
                                     {
-                                        if (!(iterator.NextDoc() != NO_MORE_DOCS))
-                                            break;
-                                        checksum += byteVectorValues.VectorValue(iterator.Index())[0];
+                                        docCount += byteVectorValues.Size();
+                                        KnnVectorValues.DocIndexIterator iterator = byteVectorValues.GetEnumerator();
+                                        while (true)
+                                        {
+                                            if (!(iterator.NextDoc() != NO_MORE_DOCS))
+                                                break;
+                                            checksum += byteVectorValues.VectorValue(iterator.Index())[0];
+                                        }
                                     }
                                 }
                             }
-                        }
 
-                        break;
-                    case FLOAT16:
-                        {
-                            foreach (LeafReaderContext ctx in r.Leaves())
+                            break;
+                        case FLOAT16:
                             {
-                                Float16VectorValues vectorValues = ctx.Reader().GetFloat16VectorValues(fieldName);
-                                if (vectorValues != null)
+                                foreach (LeafReaderContext ctx in r.Leaves())
                                 {
-                                    docCount += vectorValues.Size();
-                                    KnnVectorValues.DocIndexIterator iterator = vectorValues.GetEnumerator();
-                                    while (true)
+                                    Float16VectorValues vectorValues = ctx.Reader().GetFloat16VectorValues(fieldName);
+                                    if (vectorValues != null)
                                     {
-                                        if (!(iterator.NextDoc() != NO_MORE_DOCS))
-                                            break;
-                                        checksum += vectorValues.VectorValue(iterator.Index())[0];
+                                        docCount += vectorValues.Size();
+                                        KnnVectorValues.DocIndexIterator iterator = vectorValues.GetEnumerator();
+                                        while (true)
+                                        {
+                                            if (!(iterator.NextDoc() != NO_MORE_DOCS))
+                                                break;
+                                            checksum += vectorValues.VectorValue(iterator.Index())[0];
+                                        }
                                     }
                                 }
+                                break;
                             }
-                            break;
-                        }
 
                         case FLOAT32:
-                        {
-                            foreach (LeafReaderContext ctx in r.Leaves())
                             {
-                                FloatVectorValues vectorValues = ctx.Reader().GetFloatVectorValues(fieldName);
-                                if (vectorValues != null)
+                                foreach (LeafReaderContext ctx in r.Leaves())
                                 {
-                                    docCount += vectorValues.Size();
-                                    KnnVectorValues.DocIndexIterator iterator = vectorValues.GetEnumerator();
-                                    while (true)
+                                    FloatVectorValues vectorValues = ctx.Reader().GetFloatVectorValues(fieldName);
+                                    if (vectorValues != null)
                                     {
-                                        if (!(iterator.NextDoc() != NO_MORE_DOCS))
-                                            break;
-                                        checksum += vectorValues.VectorValue(iterator.Index())[0];
+                                        docCount += vectorValues.Size();
+                                        KnnVectorValues.DocIndexIterator iterator = vectorValues.GetEnumerator();
+                                        while (true)
+                                        {
+                                            if (!(iterator.NextDoc() != NO_MORE_DOCS))
+                                                break;
+                                            checksum += vectorValues.VectorValue(iterator.Index())[0];
+                                        }
                                     }
                                 }
+                                break;
                             }
-                            break;
-                        }
                     }
 
                     AssertEquals(fieldDocCounts[field], docCount);
@@ -1373,7 +1374,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
     protected virtual VectorSimilarityFunction RandomSimilarity()
     {
-        return Enum.GetValues < VectorSimilarityFunction>()[Random().NextInt(Enum.GetValues < VectorSimilarityFunction>().Length)];
+        return Enum.GetValues<VectorSimilarityFunction>()[Random().NextInt(Enum.GetValues<VectorSimilarityFunction>().Length)];
     }
 
     /// <summary>
@@ -1382,7 +1383,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
     /// </summary>
     protected virtual VectorEncoding RandomVectorEncoding()
     {
-        return Enum.GetValues <VectorEncoding>()[Random().NextInt(Enum.GetValues<VectorEncoding>().Length)];
+        return Enum.GetValues<VectorEncoding>()[Random().NextInt(Enum.GetValues<VectorEncoding>().Length)];
     }
 
     public virtual void TestIndexedValueNotAliased()
@@ -2235,12 +2236,12 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                     switch (vectorEncoding)
                     {
                         case BYTE:
-                        {
-                            byte[] b = RandomVector8(dim);
-                            fieldValuesCheckSum += b[0];
-                            doc.Add(new KnnByteVectorField("knn_vector", b, similarityFunction));
-                            break;
-                        }
+                            {
+                                byte[] b = RandomVector8(dim);
+                                fieldValuesCheckSum += b[0];
+                                doc.Add(new KnnByteVectorField("knn_vector", b, similarityFunction));
+                                break;
+                            }
 
                         case FLOAT16:
                             {
@@ -2251,12 +2252,12 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
                             break;
                         case FLOAT32:
-                        {
-                            float[] v = RandomNormalizedVector(dim);
-                            fieldValuesCheckSum += v[0];
-                            doc.Add(new KnnFloatVectorField("knn_vector", v, similarityFunction));
-                            break;
-                        }
+                            {
+                                float[] v = RandomNormalizedVector(dim);
+                                fieldValuesCheckSum += v[0];
+                                doc.Add(new KnnFloatVectorField("knn_vector", v, similarityFunction));
+                                break;
+                            }
                     }
 
                     fieldDocCount++;
@@ -2280,94 +2281,94 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 switch (vectorEncoding)
                 {
                     case BYTE:
-                    {
-                        foreach (LeafReaderContext ctx in r.Leaves())
                         {
-                            ByteVectorValues byteVectorValues = ctx.Reader().GetByteVectorValues("knn_vector");
-                            if (byteVectorValues != null)
+                            foreach (LeafReaderContext ctx in r.Leaves())
                             {
-                                docCount += byteVectorValues.Size();
-                                StoredFields storedFields = ctx.Reader().StoredFields();
-                                KnnVectorValues.DocIndexIterator iter = byteVectorValues.GetEnumerator();
-                                for (iter.NextDoc(); iter.DocID() != NO_MORE_DOCS; iter.NextDoc())
+                                ByteVectorValues byteVectorValues = ctx.Reader().GetByteVectorValues("knn_vector");
+                                if (byteVectorValues != null)
                                 {
-                                    int ord = iter.Index();
-                                    checksum += byteVectorValues.VectorValue(ord)[0];
-                                    Lucene.Document.Document doc = storedFields.Document(iter.DocID(), Set.Of("id"));
-                                    sumDocIds += int.Parse(doc["id"]);
-                                }
+                                    docCount += byteVectorValues.Size();
+                                    StoredFields storedFields = ctx.Reader().StoredFields();
+                                    KnnVectorValues.DocIndexIterator iter = byteVectorValues.GetEnumerator();
+                                    for (iter.NextDoc(); iter.DocID() != NO_MORE_DOCS; iter.NextDoc())
+                                    {
+                                        int ord = iter.Index();
+                                        checksum += byteVectorValues.VectorValue(ord)[0];
+                                        Lucene.Document.Document doc = storedFields.Document(iter.DocID(), Set.Of("id"));
+                                        sumDocIds += int.Parse(doc["id"]);
+                                    }
 
-                                for (int ord = 0; ord < byteVectorValues.Size(); ord++)
-                                {
-                                    Lucene.Document.Document doc = storedFields.Document(byteVectorValues.OrdToDoc(ord), Set.Of("id"));
-                                    sumOrdToDocIds += int.Parse(doc.Get("id"));
-                                }
+                                    for (int ord = 0; ord < byteVectorValues.Size(); ord++)
+                                    {
+                                        Lucene.Document.Document doc = storedFields.Document(byteVectorValues.OrdToDoc(ord), Set.Of("id"));
+                                        sumOrdToDocIds += int.Parse(doc.Get("id"));
+                                    }
 
-                                AssertOffHeapByteSize(ctx.Reader(), "knn_vector");
+                                    AssertOffHeapByteSize(ctx.Reader(), "knn_vector");
+                                }
                             }
                         }
-                    }
 
-                    break;
-                case FLOAT16:
-                    {
-                        foreach (LeafReaderContext ctx in r.Leaves())
-                        {
-                            Float16VectorValues vectorValues = ctx.Reader().GetFloat16VectorValues("knn_vector");
-                            if (vectorValues != null)
-                            {
-                                docCount += vectorValues.Size();
-                                StoredFields storedFields = ctx.Reader().StoredFields();
-                                KnnVectorValues.DocIndexIterator iter = vectorValues.GetEnumerator();
-                                for (iter.NextDoc(); iter.DocID() != NO_MORE_DOCS; iter.NextDoc())
-                                {
-                                    int ord = iter.Index();
-                                    checksum += vectorValues.VectorValue(ord)[0];
-                                    Lucene.Document.Document doc = storedFields.Document(iter.DocID(), Set.Of("id"));
-                                    sumDocIds += int.Parse(doc.Get("id"));
-                                }
-
-                                for (int ord = 0; ord < vectorValues.Size(); ord++)
-                                {
-                                    Lucene.Document.Document doc = storedFields.Document(vectorValues.OrdToDoc(ord), Set.Of("id"));
-                                    sumOrdToDocIds += int.Parse(doc["id"]);
-                                }
-
-                                AssertOffHeapByteSize(ctx.Reader(), "knn_vector");
-                            }
-                        }
                         break;
-                    }
+                    case FLOAT16:
+                        {
+                            foreach (LeafReaderContext ctx in r.Leaves())
+                            {
+                                Float16VectorValues vectorValues = ctx.Reader().GetFloat16VectorValues("knn_vector");
+                                if (vectorValues != null)
+                                {
+                                    docCount += vectorValues.Size();
+                                    StoredFields storedFields = ctx.Reader().StoredFields();
+                                    KnnVectorValues.DocIndexIterator iter = vectorValues.GetEnumerator();
+                                    for (iter.NextDoc(); iter.DocID() != NO_MORE_DOCS; iter.NextDoc())
+                                    {
+                                        int ord = iter.Index();
+                                        checksum += vectorValues.VectorValue(ord)[0];
+                                        Lucene.Document.Document doc = storedFields.Document(iter.DocID(), Set.Of("id"));
+                                        sumDocIds += int.Parse(doc.Get("id"));
+                                    }
+
+                                    for (int ord = 0; ord < vectorValues.Size(); ord++)
+                                    {
+                                        Lucene.Document.Document doc = storedFields.Document(vectorValues.OrdToDoc(ord), Set.Of("id"));
+                                        sumOrdToDocIds += int.Parse(doc["id"]);
+                                    }
+
+                                    AssertOffHeapByteSize(ctx.Reader(), "knn_vector");
+                                }
+                            }
+                            break;
+                        }
 
                     case FLOAT32:
-                    {
-                        foreach (LeafReaderContext ctx in r.Leaves())
                         {
-                            FloatVectorValues vectorValues = ctx.Reader().GetFloatVectorValues("knn_vector");
-                            if (vectorValues != null)
+                            foreach (LeafReaderContext ctx in r.Leaves())
                             {
-                                docCount += vectorValues.Size();
-                                StoredFields storedFields = ctx.Reader().StoredFields();
-                                KnnVectorValues.DocIndexIterator iter = vectorValues.GetEnumerator();
-                                for (iter.NextDoc(); iter.DocID() != NO_MORE_DOCS; iter.NextDoc())
+                                FloatVectorValues vectorValues = ctx.Reader().GetFloatVectorValues("knn_vector");
+                                if (vectorValues != null)
                                 {
-                                    int ord = iter.Index();
-                                    checksum += vectorValues.VectorValue(ord)[0];
-                                    Lucene.Document.Document doc = storedFields.Document(iter.DocID(), Set.Of("id"));
-                                    sumDocIds += int.Parse(doc["id"]);
-                                }
+                                    docCount += vectorValues.Size();
+                                    StoredFields storedFields = ctx.Reader().StoredFields();
+                                    KnnVectorValues.DocIndexIterator iter = vectorValues.GetEnumerator();
+                                    for (iter.NextDoc(); iter.DocID() != NO_MORE_DOCS; iter.NextDoc())
+                                    {
+                                        int ord = iter.Index();
+                                        checksum += vectorValues.VectorValue(ord)[0];
+                                        Lucene.Document.Document doc = storedFields.Document(iter.DocID(), Set.Of("id"));
+                                        sumDocIds += int.Parse(doc["id"]);
+                                    }
 
-                                for (int ord = 0; ord < vectorValues.Size(); ord++)
-                                {
-                                    Lucene.Document.Document doc = storedFields.Document(vectorValues.OrdToDoc(ord), Set.Of("id"));
-                                    sumOrdToDocIds += int.Parse(doc["id"]);
-                                }
+                                    for (int ord = 0; ord < vectorValues.Size(); ord++)
+                                    {
+                                        Lucene.Document.Document doc = storedFields.Document(vectorValues.OrdToDoc(ord), Set.Of("id"));
+                                        sumOrdToDocIds += int.Parse(doc["id"]);
+                                    }
 
-                                AssertOffHeapByteSize(ctx.Reader(), "knn_vector");
+                                    AssertOffHeapByteSize(ctx.Reader(), "knn_vector");
+                                }
                             }
+                            break;
                         }
-                        break;
-                    }
                 }
 
                 AssertEquals("encoding=" + vectorEncoding, fieldValuesCheckSum, checksum, vectorEncoding == VectorEncoding.BYTE ? numDocs * 0.2 : 1E-5);
@@ -2609,7 +2610,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
     /// <summary>
     /// Test that the query is a viable approximation to exact search. This test is designed to uncover
     /// gross failures only, not to represent the true expected recall.
-    /// 
+    ///
     /// <p>TODO: this test is incredibly slow
     /// </summary>
     [Nightly]

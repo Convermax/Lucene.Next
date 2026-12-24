@@ -12,6 +12,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Queries.Payloads;
+
 public class TestPayloadScoreQuery : LuceneTestCase
 {
     private static void CheckQuery(SpanQuery query, PayloadFunction function, int[] expectedDocs, float[] expectedScores)
@@ -219,6 +220,7 @@ public class TestPayloadScoreQuery : LuceneTestCase
         searcher = NewSearcher(reader);
         searcher.SetSimilarity(new JustScorePayloadSimilarity());
     }
+
     public override void Dispose()
     {
         base.Dispose();

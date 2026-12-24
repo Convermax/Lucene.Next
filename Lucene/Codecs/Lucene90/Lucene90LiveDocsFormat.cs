@@ -5,6 +5,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Lucene90;
+
 public sealed class Lucene90LiveDocsFormat : LiveDocsFormat
 {
     /// <summary>

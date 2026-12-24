@@ -6,6 +6,7 @@ using Lucene.Util.Automaton;
 using static Lucene.Index.ExitableDirectoryReader;
 
 namespace Lucene.Codecs.Lucene103.Blocktree;
+
 internal sealed class IntersectTermsEnum : BaseTermsEnum
 {
     internal readonly IndexInput @in;
@@ -360,30 +361,68 @@ internal sealed class IntersectTermsEnum : BaseTermsEnum
     private BytesRef _next()
     {
         bool isSubBlock = PopPushNext();
-            while (true)
+        while (true)
+        {
+            if (queryTimeout != null && (++scanSteps & NUM_SCAN_STEPS_PER_TIMEOUT_CHECK_MASK) == 0 && queryTimeout())
             {
-                if (queryTimeout != null && (++scanSteps & NUM_SCAN_STEPS_PER_TIMEOUT_CHECK_MASK) == 0 && queryTimeout())
+                throw new ExitingReaderException("The request took too long to intersect terms. Timeout: " + queryTimeout);
+            }
+
+            if (Asserts.Enabled && !(currentFrame.transition == currentTransition))
+                throw new InvalidOperationException("currentFrame.transition==currentTransition");
+            int state;
+            int lastState;
+            // NOTE: suffix == 0 can only happen on the first term in a block, when
+            // there is a term exactly matching a prefix in the index.  If we
+            // could somehow re-org the code so we only checked this case immediately
+            // after pushing a frame...
+            if (currentFrame.suffixLength != 0)
+            {
+                byte[] suffixBytes = currentFrame.suffixBytes;
+                // This is the first byte of the suffix of the term we are now on:
+                int label = suffixBytes[currentFrame.startBytePos] & 0xff;
+                if (label < currentTransition.min)
                 {
-                    throw new ExitingReaderException("The request took too long to intersect terms. Timeout: " + queryTimeout);
+                    // Common case: we are scanning terms in this block to "catch up" to
+                    // current transition in the automaton:
+                    int minTrans = currentTransition.min;
+                    while (currentFrame.nextEnt < currentFrame.entCount)
+                    {
+                        isSubBlock = currentFrame.Next();
+                        if ((suffixBytes[currentFrame.startBytePos] & 0xff) >= minTrans)
+                        {
+                            goto nextTerm;
+                        }
+                    }
+
+                    // End of frame:
+                    isSubBlock = PopPushNext();
+                    goto nextTerm;
                 }
 
-                if (Asserts.Enabled && !(currentFrame.transition == currentTransition))
-                    throw new InvalidOperationException("currentFrame.transition==currentTransition");
-                int state;
-                int lastState;
-                // NOTE: suffix == 0 can only happen on the first term in a block, when
-                // there is a term exactly matching a prefix in the index.  If we
-                // could somehow re-org the code so we only checked this case immediately
-                // after pushing a frame...
-                if (currentFrame.suffixLength != 0)
+                while (label > currentTransition.max)
                 {
-                    byte[] suffixBytes = currentFrame.suffixBytes;
-                    // This is the first byte of the suffix of the term we are now on:
-                    int label = suffixBytes[currentFrame.startBytePos] & 0xff;
+                    if (currentFrame.transitionIndex >= currentFrame.transitionCount - 1)
+                    {
+                        // Pop this frame: no further matches are possible because
+                        // we've moved beyond what the max transition will allow
+                        if (currentFrame.ord == 0)
+                        {
+                            // Provoke NPE if we are (illegally!) called again:
+                            currentFrame = null;
+                            return null;
+                        }
+
+                        currentFrame = stack[currentFrame.ord - 1];
+                        currentTransition = currentFrame.transition;
+                        isSubBlock = PopPushNext();
+                        goto nextTerm;
+                    }
+
+                    currentFrame.transitionIndex++;
+                    automaton.GetNextTransition(currentTransition);
                     if (label < currentTransition.min)
                     {
-                        // Common case: we are scanning terms in this block to "catch up" to
-                        // current transition in the automaton:
                         int minTrans = currentTransition.min;
                         while (currentFrame.nextEnt < currentFrame.entCount)
                         {
@@ -398,154 +437,114 @@ internal sealed class IntersectTermsEnum : BaseTermsEnum
                         isSubBlock = PopPushNext();
                         goto nextTerm;
                     }
+                }
 
-                    while (label > currentTransition.max)
+                if (commonSuffix != null && !isSubBlock)
+                {
+                    int termLen = currentFrame.prefixLength + currentFrame.suffixLength;
+                    if (termLen < commonSuffix.length)
                     {
-                        if (currentFrame.transitionIndex >= currentFrame.transitionCount - 1)
-                        {
-                            // Pop this frame: no further matches are possible because
-                            // we've moved beyond what the max transition will allow
-                            if (currentFrame.ord == 0)
-                            {
-                                // Provoke NPE if we are (illegally!) called again:
-                                currentFrame = null;
-                                return null;
-                            }
-
-                            currentFrame = stack[currentFrame.ord - 1];
-                            currentTransition = currentFrame.transition;
-                            isSubBlock = PopPushNext();
-                            goto nextTerm;
-                        }
-
-                        currentFrame.transitionIndex++;
-                        automaton.GetNextTransition(currentTransition);
-                        if (label < currentTransition.min)
-                        {
-                            int minTrans = currentTransition.min;
-                            while (currentFrame.nextEnt < currentFrame.entCount)
-                            {
-                                isSubBlock = currentFrame.Next();
-                                if ((suffixBytes[currentFrame.startBytePos] & 0xff) >= minTrans)
-                                {
-                                    goto nextTerm;
-                                }
-                            }
-
-                            // End of frame:
-                            isSubBlock = PopPushNext();
-                            goto nextTerm;
-                        }
+                        // No match
+                        isSubBlock = PopPushNext();
+                        goto nextTerm;
                     }
 
-                    if (commonSuffix != null && !isSubBlock)
+                    byte[] commonSuffixBytes = commonSuffix.bytes;
+                    int lenInPrefix = commonSuffix.length - currentFrame.suffixLength;
+                    if (Asserts.Enabled && !(commonSuffix.offset == 0))
+                        throw new InvalidOperationException("commonSuffix.offset==0");
+                    int suffixBytesPos;
+                    int commonSuffixBytesPos = 0;
+                    if (lenInPrefix > 0)
                     {
-                        int termLen = currentFrame.prefixLength + currentFrame.suffixLength;
-                        if (termLen < commonSuffix.length)
+                        // A prefix of the common suffix overlaps with
+                        // the suffix of the block prefix so we first
+                        // test whether the prefix part matches:
+                        byte[] termBytes = term.bytes;
+                        int termBytesPos = currentFrame.prefixLength - lenInPrefix;
+                        if (Asserts.Enabled && !(termBytesPos >= 0))
+                            throw new InvalidOperationException("termBytesPos>=0");
+                        int termBytesPosEnd = currentFrame.prefixLength;
+                        while (termBytesPos < termBytesPosEnd)
                         {
-                            // No match
-                            isSubBlock = PopPushNext();
-                            goto nextTerm;
-                        }
-
-                        byte[] commonSuffixBytes = commonSuffix.bytes;
-                        int lenInPrefix = commonSuffix.length - currentFrame.suffixLength;
-                        if (Asserts.Enabled && !(commonSuffix.offset == 0))
-                            throw new InvalidOperationException("commonSuffix.offset==0");
-                        int suffixBytesPos;
-                        int commonSuffixBytesPos = 0;
-                        if (lenInPrefix > 0)
-                        {
-                            // A prefix of the common suffix overlaps with
-                            // the suffix of the block prefix so we first
-                            // test whether the prefix part matches:
-                            byte[] termBytes = term.bytes;
-                            int termBytesPos = currentFrame.prefixLength - lenInPrefix;
-                            if (Asserts.Enabled && !(termBytesPos >= 0))
-                                throw new InvalidOperationException("termBytesPos>=0");
-                            int termBytesPosEnd = currentFrame.prefixLength;
-                            while (termBytesPos < termBytesPosEnd)
-                            {
-                                if (termBytes[termBytesPos++] != commonSuffixBytes[commonSuffixBytesPos++])
-                                {
-                                    isSubBlock = PopPushNext();
-                                    goto nextTerm;
-                                }
-                            }
-
-                            suffixBytesPos = currentFrame.startBytePos;
-                        }
-                        else
-                        {
-                            suffixBytesPos = currentFrame.startBytePos + currentFrame.suffixLength - commonSuffix.length;
-                        }
-
-                        // Test overlapping suffix part:
-                        int commonSuffixBytesPosEnd = commonSuffix.length;
-                        while (commonSuffixBytesPos < commonSuffixBytesPosEnd)
-                        {
-                            if (suffixBytes[suffixBytesPos++] != commonSuffixBytes[commonSuffixBytesPos++])
+                            if (termBytes[termBytesPos++] != commonSuffixBytes[commonSuffixBytesPos++])
                             {
                                 isSubBlock = PopPushNext();
                                 goto nextTerm;
                             }
                         }
+
+                        suffixBytesPos = currentFrame.startBytePos;
+                    }
+                    else
+                    {
+                        suffixBytesPos = currentFrame.startBytePos + currentFrame.suffixLength - commonSuffix.length;
                     }
 
-                    // TODO: maybe we should do the same linear test
-                    // that AutomatonTermsEnum does, so that if we
-                    // reach a part of the automaton where .* is
-                    // "temporarily" accepted, we just blindly .next()
-                    // until the limit
-                    // See if the term suffix matches the automaton:
-                    // We know from above that the first byte in our suffix (label) matches
-                    // the current transition, so we step from the 2nd byte
-                    // in the suffix:
-                    lastState = currentFrame.state;
-                    state = currentTransition.dest;
-                    int end = currentFrame.startBytePos + currentFrame.suffixLength;
-                    for (int idx = currentFrame.startBytePos + 1; idx < end; idx++)
+                    // Test overlapping suffix part:
+                    int commonSuffixBytesPosEnd = commonSuffix.length;
+                    while (commonSuffixBytesPos < commonSuffixBytesPosEnd)
                     {
-                        lastState = state;
-                        state = runAutomaton.Step(state, suffixBytes[idx] & 0xff);
-                        if (state == -1)
+                        if (suffixBytes[suffixBytesPos++] != commonSuffixBytes[commonSuffixBytesPos++])
                         {
-                            // No match
                             isSubBlock = PopPushNext();
                             goto nextTerm;
                         }
                     }
                 }
-                else
-                {
-                    state = currentFrame.state;
-                    lastState = currentFrame.lastState;
-                }
 
-                if (isSubBlock)
+                // TODO: maybe we should do the same linear test
+                // that AutomatonTermsEnum does, so that if we
+                // reach a part of the automaton where .* is
+                // "temporarily" accepted, we just blindly .next()
+                // until the limit
+                // See if the term suffix matches the automaton:
+                // We know from above that the first byte in our suffix (label) matches
+                // the current transition, so we step from the 2nd byte
+                // in the suffix:
+                lastState = currentFrame.state;
+                state = currentTransition.dest;
+                int end = currentFrame.startBytePos + currentFrame.suffixLength;
+                for (int idx = currentFrame.startBytePos + 1; idx < end; idx++)
                 {
-                    // Match!  Recurse:
-                    CopyTerm();
-                    currentFrame = PushFrame(state);
-                    currentTransition = currentFrame.transition;
-                    currentFrame.lastState = lastState;
+                    lastState = state;
+                    state = runAutomaton.Step(state, suffixBytes[idx] & 0xff);
+                    if (state == -1)
+                    {
+                        // No match
+                        isSubBlock = PopPushNext();
+                        goto nextTerm;
+                    }
                 }
-                else if (runAutomaton.IsAccept(state))
-                {
-                    CopyTerm();
-                    if (Asserts.Enabled && !(savedStartTerm == null || term.CompareTo(savedStartTerm) > 0))
-                        throw new InvalidOperationException("saveStartTerm=" + savedStartTerm.Utf8ToString() + " term=" + term.Utf8ToString());
-                    return term;
-                }
-                else
-                {
-                }
-
-                isSubBlock = PopPushNext();
-        nextTerm:;
-
-
             }
+            else
+            {
+                state = currentFrame.state;
+                lastState = currentFrame.lastState;
+            }
+
+            if (isSubBlock)
+            {
+                // Match!  Recurse:
+                CopyTerm();
+                currentFrame = PushFrame(state);
+                currentTransition = currentFrame.transition;
+                currentFrame.lastState = lastState;
+            }
+            else if (runAutomaton.IsAccept(state))
+            {
+                CopyTerm();
+                if (Asserts.Enabled && !(savedStartTerm == null || term.CompareTo(savedStartTerm) > 0))
+                    throw new InvalidOperationException("saveStartTerm=" + savedStartTerm.Utf8ToString() + " term=" + term.Utf8ToString());
+                return term;
+            }
+            else
+            {
+            }
+
+            isSubBlock = PopPushNext();
+        nextTerm:;
+        }
     }
 
     private void CopyTerm()

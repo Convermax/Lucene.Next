@@ -1,6 +1,5 @@
-
-
 namespace J2N;
+
 public class ListIterator
 {
     private System.Collections.IList list;

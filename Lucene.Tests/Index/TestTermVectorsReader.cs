@@ -10,6 +10,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public class TestTermVectorsReader : LuceneTestCase
 {
     // Must be lexicographically sorted, will do in setup, versus trying to maintain here
@@ -187,6 +188,7 @@ public class TestTermVectorsReader : LuceneTestCase
         {
             return new TokenStreamComponents(new MyTokenizer(pclass));
         }
+
         private readonly TestTermVectorsReader pclass;
 
         public MyAnalyzer(TestTermVectorsReader pclass)

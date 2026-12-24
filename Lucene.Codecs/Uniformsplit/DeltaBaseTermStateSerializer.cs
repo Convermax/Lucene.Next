@@ -4,6 +4,7 @@ using Lucene.Util;
 using static Lucene.Codecs.Lucene104.Lucene104PostingsFormat;
 
 namespace Lucene.Codecs.Uniformsplit;
+
 public class DeltaBaseTermStateSerializer : Accountable
 {
     private static readonly long RAM_USAGE = RamUsageEstimator.ShallowSizeOfInstance(typeof(DeltaBaseTermStateSerializer));
@@ -56,7 +57,7 @@ public class DeltaBaseTermStateSerializer : Accountable
 
     /// <summary>
     /// Writes a {@link BlockTermState} to the provided {@link DataOutput}.
-    /// 
+    ///
     /// <p>Simpler variant of {@link Lucene104PostingsWriter#encodeTerm(DataOutput, FieldInfo,
     /// BlockTermState, boolean)}.
     /// </summary>
@@ -117,7 +118,7 @@ public class DeltaBaseTermStateSerializer : Accountable
 
     /// <summary>
     /// Reads a {@link BlockTermState} from the provided {@link DataInput}.
-    /// 
+    ///
     /// <p>Simpler variant of {@link Lucene104PostingsReader#decodeTerm(DataInput, FieldInfo,
     /// BlockTermState, boolean)}.
     /// </summary>

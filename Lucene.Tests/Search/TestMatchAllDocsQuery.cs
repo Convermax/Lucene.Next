@@ -5,6 +5,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 
 namespace Lucene.Search;
+
 public class TestMatchAllDocsQuery : LuceneTestCase
 {
     private Analyzer analyzer;

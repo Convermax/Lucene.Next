@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Search;
+
 /// <summary>
 /// Tests for {@link Sort#getPrimarySortField(LeafReader)}, which returns the effective primary sort
 /// field for a segment, skipping fields that are no-ops because they have no values in the segment

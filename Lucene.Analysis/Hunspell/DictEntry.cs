@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Analysis.Hunspell;
+
 public abstract class DictEntry
 {
     private readonly string stem;

@@ -1,6 +1,7 @@
 using System.Text;
 
 namespace Lucene.Tests.Util;
+
 public sealed class English
 {
     // no instance

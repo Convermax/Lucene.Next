@@ -7,25 +7,26 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Misc.Index;
+
 public class TestIndexRearranger : LuceneTestCase
 {
     /// <summary>
     /// Use {@link LiveToLiveSelector} and {@link DeleteToLiveSelector} to rearrange the index into 2
     /// segments:
-    /// 
+    ///
     /// <p>segment 0: (ord = 0, live = true), (ord = 2, live = true)
-    /// 
+    ///
     /// <p>segment 1: (ord = 3, live = true), (ord = 5, live = true)
-    /// 
+    ///
     /// <p>The documents with ord 1 and 4 have now been lost, since they were not selected to be in the
     /// rearranged index. All documents that were selected are now considered live.
-    /// 
+    ///
     /// <p>Next, we apply the deletions specified by {@link DeleteSelector}:
-    /// 
+    ///
     /// <p>segment 0: (ord = 0, live = true), (ord = 2, live = false)
-    /// 
+    ///
     /// <p>segment 1: (ord = 3, live = true), (ord = 5, live = false)
-    /// 
+    ///
     /// <p>The documents with ord 2 and 5 have been marked for deletion. Documents 1 and 4 would have
     /// also been marked if they were present.
     /// </summary>

@@ -4,6 +4,7 @@ using Lucene.Util;
 using System.Text;
 
 namespace Lucene.Document;
+
 public sealed class Document : IEnumerable<IndexableField>
 {
     private readonly List<IndexableField> fields = new List<IndexableField>();
@@ -22,7 +23,7 @@ public sealed class Document : IEnumerable<IndexableField>
     /// <summary>
     /// Adds a field to a document. Several fields may be added with the same name. In this case, if
     /// the fields are indexed, their text is treated as though appended for the purposes of search.
-    /// 
+    ///
     /// <p>Note that add like the removeField(s) methods only makes sense prior to adding a document to
     /// an index. These methods cannot be used to change the content of an existing index! In order to
     /// achieve this, a document has to be deleted from an index and a new changed version of that
@@ -37,7 +38,7 @@ public sealed class Document : IEnumerable<IndexableField>
     /// Removes field with the specified name from the document. If multiple fields exist with this
     /// name, this method removes the first field that has been added. If there is no field with the
     /// specified name, the document remains unchanged.
-    /// 
+    ///
     /// <p>Note that the removeField(s) methods like the add method only make sense prior to adding a
     /// document to an index. These methods cannot be used to change the content of an existing index!
     /// In order to achieve this, a document has to be deleted from an index and a new changed version
@@ -61,7 +62,7 @@ public sealed class Document : IEnumerable<IndexableField>
     /// <summary>
     /// Removes all fields with the given name from the document. If there is no field with the
     /// specified name, the document remains unchanged.
-    /// 
+    ///
     /// <p>Note that the removeField(s) methods like the add method only make sense prior to adding a
     /// document to an index. These methods cannot be used to change the content of an existing index!
     /// In order to achieve this, a document has to be deleted from an index and a new changed version
@@ -160,7 +161,7 @@ public sealed class Document : IEnumerable<IndexableField>
 
     /// <summary>
     /// Returns a List of all the fields in a document.
-    /// 
+    ///
     /// <p>Note that fields which are <i>not</i> stored are <i>not</i> available in documents retrieved
     /// from the index, e.g. {@link StoredFields#document(int)}.
     /// </summary>

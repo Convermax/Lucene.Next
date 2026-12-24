@@ -9,6 +9,7 @@ using static Lucene.Util.Quantization.QuantizedByteVectorValues;
 using static Lucene.Util.Quantization.QuantizedByteVectorValues.ScalarEncoding;
 
 namespace Lucene.Codecs.Lucene104;
+
 public class Lucene104ScalarQuantizedVectorScorer : FlatVectorsScorer
 {
     private readonly FlatVectorsScorer nonQuantizedDelegate;
@@ -228,21 +229,21 @@ public class Lucene104ScalarQuantizedVectorScorer : FlatVectorsScorer
                         targetVector = rawTargetVector;
                         break;
                     case PACKED_NIBBLE:
-                    {
-                        if (targetVector == null)
                         {
-                            targetVector = new byte[OptimizedScalarQuantizer.Discretize(this.pclass.values.Dimension(), 2)];
-                        }
+                            if (targetVector == null)
+                            {
+                                targetVector = new byte[OptimizedScalarQuantizer.Discretize(this.pclass.values.Dimension(), 2)];
+                            }
 
-                        OffHeapScalarQuantizedVectorValues.UnpackNibbles(rawTargetVector, targetVector);
-                        break;
-                    }
+                            OffHeapScalarQuantizedVectorValues.UnpackNibbles(rawTargetVector, targetVector);
+                            break;
+                        }
 
                     case SINGLE_BIT_QUERY_NIBBLE:
                     case DIBIT_QUERY_NIBBLE:
-                    {
-                        throw new InvalidOperationException(this.pclass.values.GetScalarEncoding().Name() + " encoding is not supported for symmetric quantization");
-                    }
+                        {
+                            throw new InvalidOperationException(this.pclass.values.GetScalarEncoding().Name() + " encoding is not supported for symmetric quantization");
+                        }
                 }
 
                 targetCorrectiveTerms = this.pclass.targetValues.GetCorrectiveTerms(node);
@@ -284,7 +285,8 @@ public class Lucene104ScalarQuantizedVectorScorer : FlatVectorsScorer
             SEVEN_BIT => VectorUtil.DotProduct(quantizedQuery, quantizedDoc),
             PACKED_NIBBLE => VectorUtil.Int4DotProductSinglePacked(quantizedQuery, quantizedDoc),
             SINGLE_BIT_QUERY_NIBBLE => VectorUtil.Int4BitDotProduct(quantizedQuery, quantizedDoc),
-            DIBIT_QUERY_NIBBLE => VectorUtil.Int4DibitDotProduct(quantizedQuery, quantizedDoc)};
+            DIBIT_QUERY_NIBBLE => VectorUtil.Int4DibitDotProduct(quantizedQuery, quantizedDoc)
+        };
         OptimizedScalarQuantizer.QuantizationResult indexCorrections = targetVectors.GetCorrectiveTerms(targetOrd);
         float queryScale = SCALE_LUT[scalarEncoding.GetQueryBits() - 1];
         float scale = SCALE_LUT[scalarEncoding.GetBits() - 1];

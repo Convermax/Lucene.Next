@@ -5,6 +5,7 @@ using Lucene.Util;
 using Number = System.DummyNumber;
 
 namespace Lucene.Document;
+
 public sealed class DoublePoint : Lucene.Document.Field
 {
     /// <summary>
@@ -161,7 +162,7 @@ public sealed class DoublePoint : Lucene.Document.Field
     // static methods for generating queries
     /// <summary>
     /// Create a query for matching an exact double value.
-    /// 
+    ///
     /// <p>This is for simple one-dimension points, for multidimensional points use {@link
     /// #newRangeQuery(String, double[], double[])} instead.
     /// </summary>
@@ -176,16 +177,16 @@ public sealed class DoublePoint : Lucene.Document.Field
 
     /// <summary>
     /// Create a range query for double values.
-    /// 
+    ///
     /// <p>This is for simple one-dimension ranges, for multidimensional ranges use {@link
     /// #newRangeQuery(String, double[], double[])} instead.
-    /// 
+    ///
     /// <p>You can have half-open ranges (which are in fact &lt;/&le; or &gt;/&ge; queries) by setting
     /// {@code lowerValue = double.NegativeInfinity} or {@code upperValue = double.PositiveInfinity}.
-    /// 
+    ///
     /// <p>Ranges are inclusive. For exclusive ranges, pass {@link #nextUp(double) nextUp(lowerValue)}
     /// or {@link #nextDown(double) nextDown(upperValue)}.
-    /// 
+    ///
     /// <p>Range comparisons are consistent with {@link Double#compareTo(Double)}.
     /// </summary>
     /// <param name = "field">field name. must not be {@code null}.</param>
@@ -200,14 +201,14 @@ public sealed class DoublePoint : Lucene.Document.Field
 
     /// <summary>
     /// Create a range query for n-dimensional double values.
-    /// 
+    ///
     /// <p>You can have half-open ranges (which are in fact &lt;/&le; or &gt;/&ge; queries) by setting
     /// {@code lowerValue[i] = double.NegativeInfinity} or {@code upperValue[i] =
     /// double.PositiveInfinity}.
-    /// 
+    ///
     /// <p>Ranges are inclusive. For exclusive ranges, pass {@code Math#nextUp(lowerValue[i])} or
     /// {@code Math.nextDown(upperValue[i])}.
-    /// 
+    ///
     /// <p>Range comparisons are consistent with {@link Double#compareTo(Double)}.
     /// </summary>
     /// <param name = "field">field name. must not be {@code null}.</param>

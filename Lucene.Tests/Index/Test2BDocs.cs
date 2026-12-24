@@ -6,6 +6,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 [SuppressCodecs("SimpleText", "Direct")]
 [TimeoutSuite(millis: 80 * TimeUnits.HOUR)]
 [Monster("Takes ~30min")]
@@ -57,7 +58,7 @@ public class Test2BDocs : LuceneTestCase
                 AssertTrue(te.SeekExact(term));
                 PostingsEnum docs = te.Postings(null);
                 // skip randomly through the term
-                for (int target = -1;;)
+                for (int target = -1; ;)
                 {
                     int maxSkipSize = lim - target + 1;
                     // do a smaller skip half of the time

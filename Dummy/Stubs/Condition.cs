@@ -1,10 +1,9 @@
-
-
 using System.Diagnostics;
 
 namespace J2N;
+
 //TODO: figure out if this right implementation
-public class Condition: IDisposable
+public class Condition : IDisposable
 {
     private Lock @lock;
     private SemaphoreSlim sem;

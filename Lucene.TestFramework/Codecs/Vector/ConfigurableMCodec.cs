@@ -3,6 +3,7 @@ using Lucene.Codecs.Lucene99;
 using Lucene.Tests.Util;
 
 namespace Lucene.Tests.Codecs.Vector;
+
 public class ConfigurableMCodec : FilterCodec
 {
     private readonly KnnVectorsFormat knnVectorsFormat;

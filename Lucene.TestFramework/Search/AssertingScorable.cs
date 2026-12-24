@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Search;
 
 namespace Lucene.Tests.Search;
+
 public class AssertingScorable : FilterScorable
 {
     public AssertingScorable(Scorable @in) : base(@in)

@@ -3,6 +3,7 @@ using Lucene.Tests.Search;
 using Lucene.Util.Automaton;
 
 namespace Lucene.Search;
+
 public class TestFieldCacheRewriteMethod : TestRegexpRandom2
 {
     /// <summary>

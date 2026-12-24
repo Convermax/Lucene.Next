@@ -2,6 +2,7 @@ using System.Text;
 using J2N;
 
 namespace Lucene.Util;
+
 public abstract class AttributeImpl : ICloneable, Lucene.Util.Attribute
 {
     /// <summary>
@@ -12,7 +13,7 @@ public abstract class AttributeImpl : ICloneable, Lucene.Util.Attribute
     /// <summary>
     /// Clears the values in this AttributeImpl and resets it to its value at the end of the field. If
     /// this implementation implements more than one Attribute interface it clears all.
-    /// 
+    ///
     /// <p>The default implementation simply calls {@link #clear()}
     /// </summary>
     public virtual void End()
@@ -23,7 +24,7 @@ public abstract class AttributeImpl : ICloneable, Lucene.Util.Attribute
     /// <summary>
     /// This method returns the current attribute values as a string in the following format by calling
     /// the {@link #reflectWith(AttributeReflector)} method:
-    /// 
+    ///
     /// <ul>
     ///   <li><em>iff {@code prependAttClass=true}:</em> {@code
     ///       "AttributeClass#key=value,AttributeClass#key=value"}
@@ -54,16 +55,16 @@ public abstract class AttributeImpl : ICloneable, Lucene.Util.Attribute
     /// <summary>
     /// This method is for introspection of attributes, it should simply add the key/values this
     /// attribute holds to the given {@link AttributeReflector}.
-    /// 
+    ///
     /// <p>Implementations look like this (e.g. for a combined attribute implementation):
-    /// 
+    ///
     /// <pre><code class="language-java">
     ///   public void reflectWith(AttributeReflector reflector) {
     ///     reflector.reflect(CharTermAttribute.class, "term", term());
     ///     reflector.reflect(PositionIncrementAttribute.class, "positionIncrement", getPositionIncrement());
     ///   }
     /// </code></pre>
-    /// 
+    ///
     /// <p>If you implement this method, make sure that for each invocation, the same set of {@link
     /// Attribute} interfaces and keys are passed to {@link AttributeReflector#reflect} in the same
     /// order, but possibly different values. So don't automatically exclude e.g. {@code null}

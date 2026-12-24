@@ -4,6 +4,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Core;
+
 public class TestStopFilterFactory : BaseTokenStreamFactoryTestCase
 {
     public virtual void TestInform()

@@ -1,4 +1,4 @@
-﻿namespace J2N;
+namespace J2N;
 
 public class RandomPicks
 {
@@ -6,6 +6,7 @@ public class RandomPicks
     {
         return values[random.Next(0, values.Count)];
     }
+
     public static T RandomFrom<T>(Random random, ISet<T> values)
     {
         return values.ElementAt(random.Next(0, values.Count));

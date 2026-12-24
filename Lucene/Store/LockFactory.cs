@@ -1,4 +1,5 @@
 namespace Lucene.Store;
+
 public abstract class LockFactory
 {
     /// <summary>

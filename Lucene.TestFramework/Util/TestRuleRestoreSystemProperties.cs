@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Tests.Util;
+
 public class TestRuleRestoreSystemProperties : TestRuleAdapter
 {
     private readonly string[] propertyNames;

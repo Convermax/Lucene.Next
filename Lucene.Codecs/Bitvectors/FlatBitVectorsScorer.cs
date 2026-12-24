@@ -4,6 +4,7 @@ using Lucene.Util;
 using Lucene.Util.Hnsw;
 
 namespace Lucene.Codecs.Bitvectors;
+
 public class FlatBitVectorsScorer : FlatVectorsScorer
 {
     public virtual RandomVectorScorerSupplier GetRandomVectorScorerSupplier(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues)

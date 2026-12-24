@@ -6,6 +6,7 @@ using Lucene.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util.Hnsw;
+
 /// <summary>
 /// Tests which source graph {@link IncrementalHnswGraphMerger} picks as the base graph when some
 /// candidates carry deletions.

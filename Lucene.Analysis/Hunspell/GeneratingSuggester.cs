@@ -6,6 +6,7 @@ using Lucene.Util.Fst;
 using static Lucene.Analysis.Hunspell.Dictionary;
 
 namespace Lucene.Analysis.Hunspell;
+
 internal class GeneratingSuggester
 {
     private static readonly int MAX_ROOTS = 100;
@@ -123,7 +124,7 @@ internal class GeneratingSuggester
                 mw[k] = '*';
             }
 
-            thresh += AnyMismatchNgram(word.Length, word, new string (mw), false);
+            thresh += AnyMismatchNgram(word.Length, word, new string(mw), false);
         }
 
         return thresh / 3 - 1;
@@ -171,7 +172,7 @@ internal class GeneratingSuggester
                 int stemLength = suffixed.Length - stripLength;
                 if (CheckAffixCondition(prefixId, suffixed, stripLength, stemLength))
                 {
-                    result.Add(prefix + new string (suffixed, stripLength, stemLength));
+                    result.Add(prefix + new string(suffixed, stripLength, stemLength));
                 }
             }
         }));
@@ -271,7 +272,7 @@ internal class GeneratingSuggester
             }
 
             int re = AnyMismatchNgram(2, word, lower, true) + AnyMismatchNgram(2, lower, word, true);
-            int score = 2 * Lcs(word, lower) - Math.Abs(word.Length - lower.Length) + CommonCharacterPositionScore(word, lower) + CommonPrefix(CharBuffer.Wrap(word),CharBuffer.Wrap(lower)) + AnyMismatchNgram(4, word, lower, false) + re + (re < (word.Length + lower.Length) * fact ? -1000 : 0);
+            int score = 2 * Lcs(word, lower) - Math.Abs(word.Length - lower.Length) + CommonCharacterPositionScore(word, lower) + CommonPrefix(CharBuffer.Wrap(word), CharBuffer.Wrap(lower)) + AnyMismatchNgram(4, word, lower, false) + re + (re < (word.Length + lower.Length) * fact ? -1000 : 0);
             bySimilarity.Add(new Weighted<string>(guess, score));
         }
 
@@ -451,7 +452,7 @@ internal class GeneratingSuggester
     }
 
     private record Weighted<T>(T word, int score) : IComparable<Weighted<T>>
-        where T: IComparable<T>
+        where T : IComparable<T>
     {
         public override string ToString()
         {

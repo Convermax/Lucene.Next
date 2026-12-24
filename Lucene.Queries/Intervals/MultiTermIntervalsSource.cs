@@ -5,6 +5,7 @@ using Lucene.Util;
 using Lucene.Util.Automaton;
 
 namespace Lucene.Queries.Intervals;
+
 internal class MultiTermIntervalsSource : IntervalsSource
 {
     private readonly CompiledAutomaton automaton;

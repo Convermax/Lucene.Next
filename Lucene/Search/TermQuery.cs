@@ -5,6 +5,7 @@ using Lucene.Search.Similarities;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public class TermQuery : Query
 {
     private readonly Term term;

@@ -1,4 +1,5 @@
 namespace Lucene.Analysis.Tokenattributes;
+
 public interface TermFrequencyAttribute : Lucene.Util.Attribute
 {
     /// <summary>

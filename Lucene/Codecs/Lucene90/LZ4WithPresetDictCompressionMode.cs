@@ -5,6 +5,7 @@ using Lucene.Util;
 using Lucene.Util.Compress;
 
 namespace Lucene.Codecs.Lucene90;
+
 public sealed class LZ4WithPresetDictCompressionMode : CompressionMode
 {
     // Shoot for 10 sub blocks

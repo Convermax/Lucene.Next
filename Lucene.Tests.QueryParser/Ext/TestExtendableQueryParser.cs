@@ -5,6 +5,7 @@ using Lucene.Search;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Queryparser.Ext;
+
 public class TestExtendableQueryParser : TestQueryParser
 {
     private static readonly char[] DELIMITERS = new char[]

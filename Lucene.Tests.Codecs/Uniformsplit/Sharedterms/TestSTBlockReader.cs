@@ -6,6 +6,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Uniformsplit.Sharedterms;
+
 public class TestSTBlockReader : LuceneTestCase
 {
     private static readonly string MOCK_BLOCK_OUTPUT_NAME = "TestSTBlockReader.tmp";

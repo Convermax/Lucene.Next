@@ -1,6 +1,7 @@
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.El;
+
 public sealed class GreekStemFilter : TokenFilter
 {
     private readonly GreekStemmer stemmer = new GreekStemmer();

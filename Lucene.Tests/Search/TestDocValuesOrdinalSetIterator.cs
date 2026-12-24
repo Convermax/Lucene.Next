@@ -5,6 +5,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public class TestDocValuesOrdinalSetIterator : BaseDocValuesSkipperTests
 {
     private static readonly long QUERY_MIN = 10;
@@ -177,7 +178,8 @@ public class TestDocValuesOrdinalSetIterator : BaseDocValuesSkipperTests
                 0 => (int)QUERY_MAX,
                 1 => (int)((QUERY_MAX + 1)),
                 2 => (int)(GAP_ORD),
-                _ => throw new InvalidOperationException()};
+                _ => throw new InvalidOperationException()
+            };
         }
     }
 
@@ -443,7 +445,7 @@ public class TestDocValuesOrdinalSetIterator : BaseDocValuesSkipperTests
     // ==========================================================================
     /// <summary>
     /// Two sorted ordinals per doc. In the mixed region:
-    /// 
+    ///
     /// <ul>
     ///   <li>Case 0: [9, 21] — both outside set → no match
     ///   <li>Case 1: [10, 21] — first ordinal 10 is in set → match
@@ -493,7 +495,8 @@ public class TestDocValuesOrdinalSetIterator : BaseDocValuesSkipperTests
                     QUERY_MIN - 1,
                     GAP_ORD
                 },
-                _ => throw new InvalidOperationException()};
+                _ => throw new InvalidOperationException()
+            };
         }
     }
 

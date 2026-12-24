@@ -7,6 +7,7 @@ using Lucene.Util;
 using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Index;
+
 public class TestParallelLeafReader : LuceneTestCase
 {
     private IndexSearcher parallel, single;

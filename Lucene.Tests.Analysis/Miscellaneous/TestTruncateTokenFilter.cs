@@ -4,6 +4,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public class TestTruncateTokenFilter : BaseTokenStreamTestCase
 {
     public virtual void TestLegacyTruncating()

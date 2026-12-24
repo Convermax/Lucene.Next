@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
@@ -10,7 +10,7 @@
     <ProjectReference Include="..\Lucene\Lucene.csproj" />
   </ItemGroup>
 
-	<ItemGroup>
-		<InternalsVisibleTo Include="Lucene.Tests.Codecs" />
-	</ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Lucene.Tests.Codecs" />
+  </ItemGroup>
 </Project>

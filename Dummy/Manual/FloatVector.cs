@@ -1,7 +1,7 @@
-
 using J2N.IO;
 
 namespace J2N;
+
 public class FloatVector
 {
     public static VectorSpecies<float> SPECIES_PREFERRED { get; set; }
@@ -35,6 +35,7 @@ public class FloatVector
     {
         throw new NotImplementedException();
     }
+
     public FloatVector Fma(FloatVector vf, FloatVector vf2)
     {
         throw new NotImplementedException();

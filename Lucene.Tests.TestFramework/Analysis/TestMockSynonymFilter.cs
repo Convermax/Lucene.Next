@@ -1,6 +1,7 @@
 using Lucene.Analysis;
 
 namespace Lucene.Tests.Analysis;
+
 public class TestMockSynonymFilter : BaseTokenStreamTestCase
 {
     /// <summary>

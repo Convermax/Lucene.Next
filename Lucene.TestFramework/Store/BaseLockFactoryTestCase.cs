@@ -11,6 +11,7 @@ using Lucene.Util;
 using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Tests.Store;
+
 public abstract class BaseLockFactoryTestCase : LuceneTestCase
 {
     /// <summary>
@@ -241,7 +242,7 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
                 System.IO.StreamWriter printStream;
                 try
                 {
-                    printStream = new System.IO.StreamWriter(baos,Encoding.UTF8);
+                    printStream = new System.IO.StreamWriter(baos, Encoding.UTF8);
                     printStream.AutoFlush = true;
                 }
                 catch (UnsupportedEncodingException uee)

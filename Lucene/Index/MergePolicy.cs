@@ -5,6 +5,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public abstract class MergePolicy
 {
     /// <summary>
@@ -98,7 +99,7 @@ public abstract class MergePolicy
         /// Pauses the calling thread for at least <code>pauseNanos</code> nanoseconds unless the merge
         /// is aborted or the external condition returns <code>false</code>, in which case control
         /// returns immediately.
-        /// 
+        ///
         /// <p>The external condition is required so that other threads can terminate the pausing
         /// immediately, before <code>pauseNanos</code> expires. We can't rely on just {@link
         /// Condition#awaitNanos(long)} alone because it can return due to spurious wakeups too.
@@ -148,7 +149,7 @@ public abstract class MergePolicy
         public virtual Dictionary<PauseReason, long> GetPauseTimes()
         {
             IEnumerable<KeyValuePair<PauseReason, AtomicInt64>> entries = pauseTimesNS.EntrySet();
-            return entries.Stream().Collect<Dictionary<PauseReason, long>>(Collectors.ToMap<KeyValuePair<PauseReason, AtomicInt64>, PauseReason, long>(kv=>kv.GetKey(), ((e) => e.GetValue().Get())));
+            return entries.Stream().Collect<Dictionary<PauseReason, long>>(Collectors.ToMap<KeyValuePair<PauseReason, AtomicInt64>, PauseReason, long>(kv => kv.GetKey(), ((e) => e.GetValue().Get())));
         }
 
         internal void SetMergeThread(ThreadWrapper owner)
@@ -333,7 +334,7 @@ public abstract class MergePolicy
 
         /// <summary>
         /// Wrap a reader prior to merging in order to add/remove fields or documents.
-        /// 
+        ///
         /// <p><b>NOTE:</b> It is illegal to reorder doc IDs here, use {@link
         /// #reorder(CodecReader,Directory,Executor)} instead.
         /// </summary>
@@ -346,7 +347,7 @@ public abstract class MergePolicy
         /// Extend this method if you wish to renumber doc IDs. This method will be called when index
         /// sorting is disabled on a merged view of the {@link OneMerge}. A {@code null} return value
         /// indicates that doc IDs should not be reordered.
-        /// 
+        ///
         /// <p><b>NOTE:</b> Returning a non-null value here disables several optimizations and increases
         /// the merging overhead.
         /// </summary>
@@ -888,7 +889,7 @@ public abstract class MergePolicy
     /// <summary>
     /// Define the set of merge operations to perform on provided codec readers in {@link
     /// IndexWriter#addIndexes(CodecReader...)}.
-    /// 
+    ///
     /// <p>The merge operation is required to convert provided readers into segments that can be added
     /// to the writer. This API can be overridden in custom merge policies to control the concurrency
     /// for addIndexes. Default implementation creates a single merge operation for all provided
@@ -904,7 +905,7 @@ public abstract class MergePolicy
     }
 
     /// <summary>
-    /// Determine what set of merge operations is necessary in order to merge to {@code <  =  } the  ///specified  segment  count. { @ link  IndexWriter } calls  this  when  its { @ link  IndexWriter # forceMerge } ///method  is  called.  This  call  is  always  synchronized  on  the { @ link  IndexWriter } instance  so  only  ///one  thread  at  a  time  will  call  this  method. 
+    /// Determine what set of merge operations is necessary in order to merge to {@code <  =  } the  ///specified  segment  count. { @ link  IndexWriter } calls  this  when  its { @ link  IndexWriter # forceMerge } ///method  is  called.  This  call  is  always  synchronized  on  the { @ link  IndexWriter } instance  so  only  ///one  thread  at  a  time  will  call  this  method.
     /// </summary>
     /// <param name = "segmentInfos">the total set of segments in the index</param>
     /// <param name = "maxSegmentCount">requested maximum number of segments in the index</param>
@@ -925,7 +926,7 @@ public abstract class MergePolicy
     /// Identifies merges that we want to execute (synchronously) on commit. By default, this will
     /// return {@link #findMerges natural merges} whose segments are all less than the {@link
     /// #maxFullFlushMergeSize() max segment size for full flushes}.
-    /// 
+    ///
     /// <p>Any merges returned here will make {@link IndexWriter#commit()}, {@link
     /// IndexWriter#prepareCommit()} or {@link IndexWriter#getReader(boolean, boolean)} block until the
     /// merges complete or until {@link IndexWriterConfig#getMaxFullFlushMergeWaitMillis()} has
@@ -933,7 +934,7 @@ public abstract class MergePolicy
     /// number of segments in the point in time snapshot. If a merge does not complete in the allotted
     /// time, it will continue to execute, and eventually finish and apply to future point in time
     /// snapshot, but will not be reflected in the current one.
-    /// 
+    ///
     /// <p>If a {@link OneMerge} in the returned {@link MergeSpecification} includes a segment already
     /// included in a registered merge, then {@link IndexWriter#commit()} or {@link
     /// IndexWriter#prepareCommit()} will throw a {@link IllegalStateException}. Use {@link
@@ -1047,7 +1048,7 @@ public abstract class MergePolicy
     /// by default return the sum of the del count on disk and the pending delete count. Yet,
     /// subclasses that wrap merge readers might modify this to reflect deletes that are carried over
     /// to the target segment in the case of soft deletes.
-    /// 
+    ///
     /// <p>Soft deletes all deletes to survive across merges in order to control when the soft-deleted
     /// data is claimed.
     /// </summary>
@@ -1151,7 +1152,7 @@ public abstract class MergePolicy
     /// <summary>
     /// Observer for merge operations returned by {@link IndexWriter#forceMergeDeletes(boolean)}.
     /// Provides methods to query merge status and wait for completion.
-    /// 
+    ///
     /// <p>When no merges are needed, {@link #numMerges()} returns 0. In this case, {@link #await()}
     /// returns {@code true} immediately since there is nothing to wait for.
     /// </summary>

@@ -4,6 +4,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Document;
+
 internal abstract class BinaryRangeFieldRangeQuery : Query
 {
     private readonly string field;

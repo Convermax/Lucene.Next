@@ -6,6 +6,7 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Queries.Spans;
+
 public class TestQueryRescorerWithSpans : LuceneTestCase
 {
     private IndexSearcher GetSearcher(IndexReader r)

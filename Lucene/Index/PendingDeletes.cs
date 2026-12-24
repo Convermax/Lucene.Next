@@ -5,6 +5,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public class PendingDeletes
 {
     internal readonly SegmentCommitInfo info;

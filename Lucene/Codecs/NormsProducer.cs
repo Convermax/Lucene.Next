@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Codecs;
+
 public abstract class NormsProducer : IDisposable
 {
     /// <summary>
@@ -18,7 +19,7 @@ public abstract class NormsProducer : IDisposable
     public abstract NumericDocValues GetNorms(FieldInfo field);
     /// <summary>
     /// Checks consistency of this producer
-    /// 
+    ///
     /// <p>Note that this may be costly in terms of I/O, e.g. may involve computing a checksum value
     /// against large data files. A {@code OneMerge} can be provided so that expensive checksum
     /// computations can be periodically interrupted when the merge is aborted.
@@ -28,7 +29,7 @@ public abstract class NormsProducer : IDisposable
     /// <summary>
     /// Returns an instance optimized for merging. This instance may only be used from the thread that
     /// acquires it.
-    /// 
+    ///
     /// <p>The default implementation returns {@code this}
     /// </summary>
     public virtual NormsProducer GetMergeInstance()

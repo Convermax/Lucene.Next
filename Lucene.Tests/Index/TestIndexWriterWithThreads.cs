@@ -11,6 +11,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 [LuceneTestCase.SuppressCodecs("SimpleText")]
 [HandleLimitFS.MaxOpenHandlesAttribute(limit: HandleLimitFS.MaxOpenHandlesAttribute.MAX_OPEN_FILES * 4)]
 public class TestIndexWriterWithThreads : LuceneTestCase

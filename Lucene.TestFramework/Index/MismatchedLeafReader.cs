@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Index;
 
 namespace Lucene.Tests.Index;
+
 public class MismatchedLeafReader : FilterLeafReader
 {
     internal readonly FieldInfos shuffled;

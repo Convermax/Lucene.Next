@@ -6,6 +6,7 @@ using Lucene.Util.Packed;
 using static Lucene.Index.IndexWriter;
 
 namespace Lucene.Index;
+
 public class MergeState
 {
     /// <summary>
@@ -264,11 +265,10 @@ public class MergeState
     /// A map of doc IDs.
     /// </summary>
 
-        /// <summary>
-        /// Return the mapped docID or -1 if the given doc is not mapped.
-        /// </summary>
-        public delegate int DocMap(int docID);
-      
+    /// <summary>
+    /// Return the mapped docID or -1 if the given doc is not mapped.
+    /// </summary>
+    public delegate int DocMap(int docID);
 
     internal static PackedLongValues RemoveDeletes(int maxDoc, Bits liveDocs)
     {

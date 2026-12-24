@@ -11,6 +11,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Queries.Mlt;
+
 public class TestMoreLikeThis : LuceneTestCase
 {
     private static readonly string SHOP_TYPE = "type";
@@ -60,6 +61,7 @@ public class TestMoreLikeThis : LuceneTestCase
         mlt.SetMinWordLen(MIN_WORD_LEN);
         return mlt;
     }
+
     public override void Dispose()
     {
         analyzer.Dispose();
@@ -498,8 +500,8 @@ public class TestMoreLikeThis : LuceneTestCase
         mlt.SetAnalyzer(analyzer);
         mlt.SetFieldNames(new string[] { "text" });
         mlt.SetBoost(true);
-        double boost10 = ((BooleanQuery)(mlt.Like("text", new System.IO.StringReader("lucene|10 release|1")))).Clauses().Stream().Map(v=>v.query).Map(v=>(BoostQuery)v).Filter(((x) => ((TermQuery)(x.GetQuery())).GetTerm().Text().Equals("lucene"))).MapToDouble(v=>v.GetBoost()).Sum();
-        double boost1 = ((BooleanQuery)(mlt.Like("text", new System.IO.StringReader("lucene|1 release|1")))).Clauses().Stream().Map(v=>v.query).Map(v=>(BoostQuery)v).Filter(((x) => ((TermQuery)(x.GetQuery())).GetTerm().Text().Equals("lucene"))).MapToDouble(v=>v.GetBoost()).Sum();
+        double boost10 = ((BooleanQuery)(mlt.Like("text", new System.IO.StringReader("lucene|10 release|1")))).Clauses().Stream().Map(v => v.query).Map(v => (BoostQuery)v).Filter(((x) => ((TermQuery)(x.GetQuery())).GetTerm().Text().Equals("lucene"))).MapToDouble(v => v.GetBoost()).Sum();
+        double boost1 = ((BooleanQuery)(mlt.Like("text", new System.IO.StringReader("lucene|1 release|1")))).Clauses().Stream().Map(v => v.query).Map(v => (BoostQuery)v).Filter(((x) => ((TermQuery)(x.GetQuery())).GetTerm().Text().Equals("lucene"))).MapToDouble(v => v.GetBoost()).Sum();
         // mlt should use the custom frequencies provided by the analyzer so "lucene|10" should be
         // boosted more than "lucene|1"
         AssertTrue(String.Format(Locale.ROOT, "{0} should be grater than {1}", boost10, boost1), boost10 > boost1);

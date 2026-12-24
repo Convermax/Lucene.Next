@@ -1,4 +1,5 @@
 namespace Lucene.Index;
+
 public class SegmentReadState
 {
     /// <summary>

@@ -3,6 +3,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Document;
+
 internal sealed class RangeBulkScorer : BulkScorer
 {
     private readonly int minDocID;

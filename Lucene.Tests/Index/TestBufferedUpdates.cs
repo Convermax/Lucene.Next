@@ -4,6 +4,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public class TestBufferedUpdates : LuceneTestCase
 {
     public virtual void TestRamBytesUsed()
@@ -71,7 +72,7 @@ public class TestBufferedUpdates : LuceneTestCase
                 AssertEquals(entry.GetValue(), actual[entry.GetKey()]);
             }
 
-            IList<KeyValuePair<Term, int>> expectedSorted = expected.EntrySet().Stream().Sorted(Map.Entry.ComparingByKey<Term,int>()).ToList();
+            IList<KeyValuePair<Term, int>> expectedSorted = expected.EntrySet().Stream().Sorted(Map.Entry.ComparingByKey<Term, int>()).ToList();
             IList<KeyValuePair<Term, int>> actualSorted = new List<KeyValuePair<Term, int>>();
             actual.ForEachOrdered<Exception>((((term, docId) =>
             {

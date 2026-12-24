@@ -1,4 +1,5 @@
 namespace J2N;
+
 public class Tag : Attribute
 {
     private readonly string value;

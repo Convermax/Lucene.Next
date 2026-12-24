@@ -10,6 +10,7 @@ using static Lucene.Document.Column.ColumnBatchTestUtil;
 using static Lucene.Util.Quantization.QuantizedByteVectorValues;
 
 namespace Lucene.Document.Column;
+
 public class TestColumnBatchVectorColumn : LuceneTestCase
 {
     public virtual void TestDenseFloatVectorColumn()

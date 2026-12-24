@@ -3,6 +3,7 @@ using J2N;
 using static Lucene.Queries.Spans.FilterSpans;
 
 namespace Lucene.Queries.Spans;
+
 public class SpanFirstQuery : SpanPositionRangeQuery
 {
     /// <summary>

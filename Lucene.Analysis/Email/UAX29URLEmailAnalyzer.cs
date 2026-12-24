@@ -2,6 +2,7 @@ using Lucene.Analysis.En;
 using Lucene.Analysis.Standard;
 
 namespace Lucene.Analysis.Email;
+
 public sealed class UAX29URLEmailAnalyzer : StopwordAnalyzerBase
 {
     /// <summary>

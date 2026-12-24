@@ -6,6 +6,7 @@ using Lucene.Tests.Search.Similarities;
 using Lucene.Tests.Util;
 
 namespace Lucene.Search.Similarities;
+
 public class TestBooleanSimilarity : BaseSimilarityTestCase
 {
     public virtual void TestTermScoreIsEqualToBoost()

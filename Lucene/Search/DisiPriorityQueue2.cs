@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Search;
+
 internal sealed class DisiPriorityQueue2 : DisiPriorityQueue
 {
     private DisiWrapper top, top2;

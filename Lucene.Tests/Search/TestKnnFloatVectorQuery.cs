@@ -9,6 +9,7 @@ using static Lucene.Index.VectorSimilarityFunction;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Search;
+
 public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
 {
     internal override KnnFloatVectorQuery GetKnnVectorQuery(string field, float[] query, int k, Query queryFilter)

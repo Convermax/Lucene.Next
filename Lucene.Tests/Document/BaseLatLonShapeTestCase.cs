@@ -9,6 +9,7 @@ using Lucene.Util;
 using static Lucene.Document.ShapeField;
 
 namespace Lucene.Document;
+
 public abstract class BaseLatLonShapeTestCase : BaseLatLonSpatialTestCase
 {
     protected override Query NewRectQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, double minLon, double maxLon, double minLat, double maxLat)

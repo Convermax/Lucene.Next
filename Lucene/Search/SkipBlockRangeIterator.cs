@@ -2,6 +2,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public class SkipBlockRangeIterator : AbstractDocIdSetIterator
 {
     /// <summary>
@@ -96,7 +97,7 @@ public class SkipBlockRangeIterator : AbstractDocIdSetIterator
 
     /// <summary>
     /// Returns the match state of the current positioned block
-    /// 
+    ///
     /// <p>Should only be called when the iterator is positioned
     /// </summary>
     public virtual Match GetMatch()

@@ -7,6 +7,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Classic;
+
 public class TestClassicAnalyzer : BaseTokenStreamTestCase
 {
     private Analyzer a;
@@ -44,7 +45,7 @@ public class TestClassicAnalyzer : BaseTokenStreamTestCase
         char[] chars = new char[255];
         for (int i = 0; i < 255; i++)
             chars[i] = 'a';
-        string longTerm = new string (chars, 0, 255);
+        string longTerm = new string(chars, 0, 255);
         AssertAnalyzesTo(a, "ab cd " + longTerm + " xy z", new string[] { "ab", "cd", longTerm, "xy", "z" });
         AssertAnalyzesTo(a, "ab cd " + longTerm + "a xy z", new string[] { "ab", "cd", "xy", "z" });
     }
@@ -237,7 +238,7 @@ public class TestClassicAnalyzer : BaseTokenStreamTestCase
         char[] chars = new char[IndexWriter.MAX_TERM_LENGTH];
         DummyArrays.Fill(chars, 'x');
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        string bigTerm = new string (chars);
+        string bigTerm = new string(chars);
         // This produces a too-long term:
         string contents = "abc xyz x" + bigTerm + " another term";
         doc.Add(new TextField("content", contents, Field.Store.NO));

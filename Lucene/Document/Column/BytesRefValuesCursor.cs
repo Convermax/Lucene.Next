@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Document.Column;
+
 public abstract class BytesRefValuesCursor
 {
     private readonly int size;
@@ -8,7 +9,7 @@ public abstract class BytesRefValuesCursor
     /// Creates a cursor that will produce exactly {@code size} values, one per batch-local doc-id in
     /// {@code [0, size)}. {@code size} is fixed for the cursor's lifetime and must equal the dense
     /// column's {@code numDocs}.
-    /// 
+    ///
     /// <p>Lucene's internal indexing paths will not consume past {@code size} across {@link
     /// #nextValue()} and {@link #fillPackedPoints}. Defensive throws on overrun are still encouraged
     /// to catch misuse from external callers.
@@ -35,7 +36,7 @@ public abstract class BytesRefValuesCursor
     /// {@code offset}, advancing the cursor by {@code length}. Each value must be exactly {@code
     /// width} bytes and is passed through unchanged (no sortable encoding). Combined consumption
     /// across {@link #nextValue()} and this method must not exceed {@link #size()}.
-    /// 
+    ///
     /// <p>The default implementation calls {@link #nextValue()} per value and validates each length.
     /// Override when the backing data is optimizable (e.g. a contiguous packed array); such overrides
     /// take responsibility for the width contract.

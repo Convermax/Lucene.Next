@@ -4,6 +4,7 @@ using Lucene.Tests.Store;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util;
+
 public class TestPagedBytes : LuceneTestCase
 {
     // Writes random byte/s to "normal" file in dir, then

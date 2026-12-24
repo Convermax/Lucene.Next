@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Codecs;
+
 public class TestCompetitiveFreqNormAccumulator : LuceneTestCase
 {
     public virtual void TestBasics()

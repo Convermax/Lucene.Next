@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Ru;
+
 public class TestRussianLightStemFilterFactory : BaseTokenStreamFactoryTestCase
 {
     public virtual void TestStemming()

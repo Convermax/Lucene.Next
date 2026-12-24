@@ -11,6 +11,7 @@ using static Lucene.Analysis.Hunspell.AffixKind;
 using static Lucene.Analysis.Hunspell.SortingStrategy;
 
 namespace Lucene.Analysis.Hunspell;
+
 public class Dictionary
 {
     // Derived from woorm/LibreOffice dictionaries.
@@ -353,19 +354,19 @@ public class Dictionary
                     break;
                 case "ICONV":
                 case "OCONV":
-                {
-                    int num = ParseNum(reader, line);
-                    ConvTable res = ParseConversions(reader, num);
-                    if (line.StartsWith("I", StringComparison.Ordinal))
                     {
-                        iconv = res;
+                        int num = ParseNum(reader, line);
+                        ConvTable res = ParseConversions(reader, num);
+                        if (line.StartsWith("I", StringComparison.Ordinal))
+                        {
+                            iconv = res;
+                        }
+                        else
+                        {
+                            oconv = res;
+                        }
+                        break;
                     }
-                    else
-                    {
-                        oconv = res;
-                    }
-                    break;
-                }
                 case "FULLSTRIP":
                     fullStrip = true;
                     break;
@@ -403,14 +404,14 @@ public class Dictionary
                     }
                     break;
                 case "MAP":
-                {
-                    int count = ParseNum(reader, line);
-                    for (int i = 0; i < count; i++)
                     {
-                        mapTable.Add(ParseMapEntry(reader, reader.ReadLine()));
+                        int count = ParseNum(reader, line);
+                        for (int i = 0; i < count; i++)
+                        {
+                            mapTable.Add(ParseMapEntry(reader, reader.ReadLine()));
+                        }
+                        break;
                     }
-                    break;
-                }
                 case "KEY":
                     neighborKeyGroups = SingleArgument(reader, line).SplitRegex("\\|");
                     break;
@@ -421,16 +422,16 @@ public class Dictionary
                     maxNGramSuggestions = int.Parse(SingleArgument(reader, line), CultureInfo.InvariantCulture);
                     break;
                 case "MAXDIFF":
-                {
-                    int i = int.Parse(SingleArgument(reader, line), CultureInfo.InvariantCulture);
-                    if (i < 0 || i > 10)
                     {
-                        throw new ParseException("MAXDIFF should be between 0 and 10", reader.GetLineNumber());
-                    }
+                        int i = int.Parse(SingleArgument(reader, line), CultureInfo.InvariantCulture);
+                        if (i < 0 || i > 10)
+                        {
+                            throw new ParseException("MAXDIFF should be between 0 and 10", reader.GetLineNumber());
+                        }
 
-                    maxDiff = i;
-                    break;
-                }
+                        maxDiff = i;
+                        break;
+                    }
                 case "ONLYMAXDIFF":
                     onlyMaxDiff = true;
                     break;
@@ -486,23 +487,23 @@ public class Dictionary
                     simplifiedTriple = true;
                     break;
                 case "CHECKCOMPOUNDPATTERN":
-                {
-                    int count = ParseNum(reader, line);
-                    for (int i = 0; i < count; i++)
                     {
-                        checkCompoundPatterns.Add(new CheckCompoundPattern(reader.ReadLine(), flagParsingStrategy, this));
+                        int count = ParseNum(reader, line);
+                        for (int i = 0; i < count; i++)
+                        {
+                            checkCompoundPatterns.Add(new CheckCompoundPattern(reader.ReadLine(), flagParsingStrategy, this));
+                        }
+                        break;
                     }
-                    break;
-                }
                 case "SET":
                     CheckCriticalDirectiveSame("SET", reader, decoder.Charset(), GetDecoder(SingleArgument(reader, line)).Charset());
                     break;
                 case "FLAG":
-                {
-                    FlagParsingStrategy strategy = GetFlagParsingStrategy(line, decoder.Charset());
-                    CheckCriticalDirectiveSame("FLAG", reader, flagParsingStrategy.GetType(), strategy.GetType());
-                    break;
-                }
+                    {
+                        FlagParsingStrategy strategy = GetFlagParsingStrategy(line, decoder.Charset());
+                        CheckCriticalDirectiveSame("FLAG", reader, flagParsingStrategy.GetType(), strategy.GetType());
+                        break;
+                    }
                 default:
                     break;
             }
@@ -1249,7 +1250,7 @@ public class Dictionary
             chars[i] = CaseFold(word.CharAt(i));
         }
 
-        return new string (chars);
+        return new string(chars);
     }
 
     internal virtual string ToTitleCase(string word)
@@ -1261,7 +1262,7 @@ public class Dictionary
             chars[i] = CaseFold(word.CharAt(i));
         }
 
-        return new string (chars);
+        return new string(chars);
     }
 
     private WordStorage ReadSortedDictionaries(FlagEnumerator flags, EntrySupplier sorted)
@@ -1706,7 +1707,7 @@ public class Dictionary
                     if (group.Length > 0)
                     {
                         // ignoring empty flags (this happens in danish, for example)
-                        int flag =  Convert.ToInt32(group.ToString(), 10);
+                        int flag = Convert.ToInt32(group.ToString(), 10);
                         if (flag >= DEFAULT_FLAGS)
                         {
                             // accept 0 due to https://github.com/hunspell/hunspell/issues/708
@@ -1763,7 +1764,7 @@ public class Dictionary
 
         internal override string PrintFlag(char flag)
         {
-            return new string (new char[] { (char)(((flag & 0xff00) >>> 8)), (char)((flag & 0xff)) });
+            return new string(new char[] { (char)(((flag & 0xff00) >>> 8)), (char)((flag & 0xff)) });
         }
     }
 

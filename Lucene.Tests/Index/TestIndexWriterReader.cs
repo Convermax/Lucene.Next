@@ -11,6 +11,7 @@ using Lucene.Util;
 using static Lucene.Tests.Store.MockDirectoryWrapper;
 
 namespace Lucene.Index;
+
 [SuppressCodecs("SimpleText")]
 public class TestIndexWriterReader : LuceneTestCase
 {
@@ -444,10 +445,10 @@ public class TestIndexWriterReader : LuceneTestCase
                         this.pclass.// only do addIndexes
                         DoBody(x, dirs);
                     } // if (numIter > 0 && j == numIter)
-                //  break;
-                // doBody(j++, dirs);
-                // doBody(5, dirs);
-                // }
+                      //  break;
+                      // doBody(j++, dirs);
+                      // doBody(5, dirs);
+                      // }
                 }
                 catch (Exception t)
                 {
@@ -1305,7 +1306,7 @@ public class TestIndexWriterReader : LuceneTestCase
     // provided leafSorter
     private static void AssertLeavesSorted(Lucene.Index.DirectoryReader reader, IComparer<LeafReader> leafSorter)
     {
-        IList<LeafReader> lrs = reader.Leaves().Stream().Map(v=>v.Reader()).ToList();
+        IList<LeafReader> lrs = reader.Leaves().Stream().Map(v => v.Reader()).ToList();
         IList<LeafReader> expectedSortedlrs = reader.Leaves().Stream().Map(v => v.Reader()).Sorted(leafSorter).ToList();
         AssertEquals(expectedSortedlrs, lrs);
     }

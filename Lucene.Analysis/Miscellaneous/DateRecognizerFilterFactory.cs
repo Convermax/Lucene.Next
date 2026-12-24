@@ -21,6 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public class DateRecognizerFilterFactory : TokenFilterFactory
 {
     /// <summary>

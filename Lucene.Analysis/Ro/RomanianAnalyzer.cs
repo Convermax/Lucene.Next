@@ -6,6 +6,7 @@ using Lucene.Util;
 using Snowball;
 
 namespace Lucene.Analysis.Ro;
+
 public sealed class RomanianAnalyzer : StopwordAnalyzerBase
 {
     private readonly CharArraySet stemExclusionSet;

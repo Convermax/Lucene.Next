@@ -8,6 +8,7 @@ using Lucene.Util;
 using Lucene.Util.Packed;
 
 namespace Lucene.Index;
+
 public class TestSegmentMerger : LuceneTestCase
 {
     // The variables for the new merged segment

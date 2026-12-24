@@ -9,6 +9,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Tests.Index;
+
 public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
 {
     // test that empty CFS is empty
@@ -393,7 +394,6 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         IndexInput[] ins = new IndexInput[FILE_COUNT];
         for (int fileIdx = 0; fileIdx < FILE_COUNT; fileIdx++)
         {
-
             ins[fileIdx] = cfs.OpenInput("_123." + fileIdx, NewIOContext(Random()));
             CodecUtil.CheckIndexHeader(ins[fileIdx], "Foo", 0, 0, si.GetId(), "suffix");
         }
@@ -619,7 +619,7 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
     protected static Lucene.Index.SegmentInfo NewSegmentInfo(Lucene.Store.Directory dir, string name)
     {
         Lucene.Util.Version minVersion = Random().NextBoolean() ? null : Lucene.Util.Version.LATEST;
-        return new Lucene.Index.SegmentInfo(dir, Lucene.Util.Version.LATEST, minVersion, name, 10000, false, false, Codec.GetDefault(), Collections.EmptyMap<string,string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), null);
+        return new Lucene.Index.SegmentInfo(dir, Lucene.Util.Version.LATEST, minVersion, name, 10000, false, false, Codec.GetDefault(), Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), null);
     }
 
     /// <summary>

@@ -3,6 +3,7 @@ using Lucene.Analysis.Miscellaneous;
 using Lucene.Analysis.Standard;
 
 namespace Lucene.Analysis.En;
+
 public sealed class EnglishAnalyzer : StopwordAnalyzerBase
 {
     /// <summary>

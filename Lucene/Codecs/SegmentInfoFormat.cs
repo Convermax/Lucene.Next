@@ -1,4 +1,5 @@
 namespace Lucene.Codecs;
+
 public abstract class SegmentInfoFormat
 {
     /// <summary>

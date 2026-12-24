@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.Ngram;
+
 public sealed class NGramTokenFilter : TokenFilter
 {
     public static readonly bool DEFAULT_PRESERVE_ORIGINAL = false;
@@ -21,7 +22,7 @@ public sealed class NGramTokenFilter : TokenFilter
     /// Creates an NGramTokenFilter that, for a given input term, produces all contained n-grams with
     /// lengths &gt;= minGram and &lt;= maxGram. Will optionally preserve the original term when its
     /// length is outside of the defined range.
-    /// 
+    ///
     /// <p>Note: Care must be taken when choosing minGram and maxGram; depending on the input token
     /// size, this filter potentially produces a huge number of terms.
     /// </summary>

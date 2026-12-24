@@ -4,6 +4,7 @@ using Lucene.Store;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util.Bkd;
+
 [TimeoutSuite(millis: int.MaxValue)]
 [Monster("takes at least 4 hours and consumes many GB of temp disk space")]
 public class Test4BBKDPoints : LuceneTestCase
@@ -12,9 +13,9 @@ public class Test4BBKDPoints : LuceneTestCase
     {
         Lucene.Store.Directory dir = FSDirectory.Open(CreateTempDir("4BBKDPoints1D"));
         int numDocs = (int.MaxValue / 13) + 100;
-        BKDWriter w = new BKDWriter(numDocs, dir, "_0", new BKDConfig(1, 1, sizeof(long) , BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE), BKDWriter.DEFAULT_MAX_MB_SORT_IN_HEAP, 26L * numDocs);
+        BKDWriter w = new BKDWriter(numDocs, dir, "_0", new BKDConfig(1, 1, sizeof(long), BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE), BKDWriter.DEFAULT_MAX_MB_SORT_IN_HEAP, 26L * numDocs);
         int counter = 0;
-        byte[] packedBytes = new byte[sizeof(long) ];
+        byte[] packedBytes = new byte[sizeof(long)];
         for (int docID = 0; docID < numDocs; docID++)
         {
             for (int j = 0; j < 26; j++)
@@ -53,9 +54,9 @@ public class Test4BBKDPoints : LuceneTestCase
     {
         Lucene.Store.Directory dir = FSDirectory.Open(CreateTempDir("4BBKDPoints2D"));
         int numDocs = (int.MaxValue / 13) + 100;
-        BKDWriter w = new BKDWriter(numDocs, dir, "_0", new BKDConfig(2, 2, sizeof(long) , BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE), BKDWriter.DEFAULT_MAX_MB_SORT_IN_HEAP, 26L * numDocs);
+        BKDWriter w = new BKDWriter(numDocs, dir, "_0", new BKDConfig(2, 2, sizeof(long), BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE), BKDWriter.DEFAULT_MAX_MB_SORT_IN_HEAP, 26L * numDocs);
         int counter = 0;
-        byte[] packedBytes = new byte[2 * sizeof(long) ];
+        byte[] packedBytes = new byte[2 * sizeof(long)];
         for (int docID = 0; docID < numDocs; docID++)
         {
             for (int j = 0; j < 26; j++)
@@ -65,8 +66,8 @@ public class Test4BBKDPoints : LuceneTestCase
                 // then our counter, which will overflow a bit in the end:
                 NumericUtils.IntToSortableBytes(counter, packedBytes, sizeof(int));
                 // then two random ints for the 2nd dimension:
-                NumericUtils.IntToSortableBytes(Random().NextInt(), packedBytes, sizeof(long) );
-                NumericUtils.IntToSortableBytes(Random().NextInt(), packedBytes, sizeof(long)  + sizeof(int));
+                NumericUtils.IntToSortableBytes(Random().NextInt(), packedBytes, sizeof(long));
+                NumericUtils.IntToSortableBytes(Random().NextInt(), packedBytes, sizeof(long) + sizeof(int));
                 w.Add(packedBytes, docID);
                 counter++;
             }

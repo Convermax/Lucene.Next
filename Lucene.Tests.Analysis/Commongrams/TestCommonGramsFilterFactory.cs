@@ -4,6 +4,7 @@ using Lucene.Util;
 using Version = Lucene.Util.Version;
 
 namespace Lucene.Analysis.Commongrams;
+
 public class TestCommonGramsFilterFactory : BaseTokenStreamFactoryTestCase
 {
     public virtual void TestInform()

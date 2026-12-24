@@ -1,6 +1,7 @@
 using Lucene.Tests.Util;
 
 namespace Lucene.Util;
+
 public class TestBytesRef : LuceneTestCase
 {
     public virtual void TestEmpty()

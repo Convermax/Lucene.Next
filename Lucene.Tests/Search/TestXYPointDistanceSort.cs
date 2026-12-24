@@ -6,6 +6,7 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Search;
+
 public class TestXYPointDistanceSort : LuceneTestCase
 {
     private double CartesianDistance(double x1, double y1, double x2, double y2)

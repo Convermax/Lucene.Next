@@ -1,6 +1,7 @@
 using J2N.Threading.Atomic;
 
 namespace Lucene.Util;
+
 public sealed class SetOnce
 {
     /// <summary>
@@ -13,6 +14,7 @@ public sealed class SetOnce
         }
     }
 }
+
 public sealed class SetOnce<T> : ICloneable
     where T : notnull
 {
@@ -73,13 +75,14 @@ public sealed class SetOnce<T> : ICloneable
     /// Returns the object set by {@link #set(Object)}.
     /// </summary>
     public K? TryGet<K>(out K? val)
-        where K: struct, T
+        where K : struct, T
     {
         val = set.Value is null
             ? null
             : (K)set.Value.@object;
         return val;
     }
+
     public K? TryGet<K>(out K? val)
         where K : class, T
     {

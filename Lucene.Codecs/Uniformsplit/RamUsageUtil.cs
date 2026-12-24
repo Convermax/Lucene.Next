@@ -3,6 +3,7 @@ using Lucene.Util;
 using static Lucene.Util.RamUsageEstimator;
 
 namespace Lucene.Codecs.Uniformsplit;
+
 public class RamUsageUtil
 {
     private static readonly long BYTES_REF_BASE_RAM_USAGE = ShallowSizeOfInstance(typeof(BytesRef));

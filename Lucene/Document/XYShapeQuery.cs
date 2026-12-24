@@ -4,6 +4,7 @@ using static Lucene.Document.ShapeField;
 using static Lucene.Geo.XYEncodingUtils;
 
 namespace Lucene.Document;
+
 internal sealed class XYShapeQuery : SpatialQuery
 {
     /// <summary>
@@ -44,31 +45,31 @@ internal sealed class XYShapeQuery : SpatialQuery
                 switch (scratchTriangle.type)
                 {
                     case DecodedTriangle.TYPE.POINT:
-                    {
-                        double y = Decode(scratchTriangle.aY);
-                        double x = Decode(scratchTriangle.aX);
-                        return component2D.Contains(x, y);
-                    }
+                        {
+                            double y = Decode(scratchTriangle.aY);
+                            double x = Decode(scratchTriangle.aX);
+                            return component2D.Contains(x, y);
+                        }
 
                     case DecodedTriangle.TYPE.LINE:
-                    {
-                        double aY = Decode(scratchTriangle.aY);
-                        double aX = Decode(scratchTriangle.aX);
-                        double bY = Decode(scratchTriangle.bY);
-                        double bX = Decode(scratchTriangle.bX);
-                        return component2D.IntersectsLine(aX, aY, bX, bY);
-                    }
+                        {
+                            double aY = Decode(scratchTriangle.aY);
+                            double aX = Decode(scratchTriangle.aX);
+                            double bY = Decode(scratchTriangle.bY);
+                            double bX = Decode(scratchTriangle.bX);
+                            return component2D.IntersectsLine(aX, aY, bX, bY);
+                        }
 
                     case DecodedTriangle.TYPE.TRIANGLE:
-                    {
-                        double aY = Decode(scratchTriangle.aY);
-                        double aX = Decode(scratchTriangle.aX);
-                        double bY = Decode(scratchTriangle.bY);
-                        double bX = Decode(scratchTriangle.bX);
-                        double cY = Decode(scratchTriangle.cY);
-                        double cX = Decode(scratchTriangle.cX);
-                        return component2D.IntersectsTriangle(aX, aY, bX, bY, cX, cY);
-                    }
+                        {
+                            double aY = Decode(scratchTriangle.aY);
+                            double aX = Decode(scratchTriangle.aX);
+                            double bY = Decode(scratchTriangle.bY);
+                            double bX = Decode(scratchTriangle.bX);
+                            double cY = Decode(scratchTriangle.cY);
+                            double cX = Decode(scratchTriangle.cX);
+                            return component2D.IntersectsTriangle(aX, aY, bX, bY, cX, cY);
+                        }
 
                     default:
                         throw new ArgumentException("Unsupported triangle type :[" + scratchTriangle.type + "]");
@@ -86,31 +87,31 @@ internal sealed class XYShapeQuery : SpatialQuery
                 switch (scratchTriangle.type)
                 {
                     case DecodedTriangle.TYPE.POINT:
-                    {
-                        double y = Decode(scratchTriangle.aY);
-                        double x = Decode(scratchTriangle.aX);
-                        return component2D.Contains(x, y);
-                    }
+                        {
+                            double y = Decode(scratchTriangle.aY);
+                            double x = Decode(scratchTriangle.aX);
+                            return component2D.Contains(x, y);
+                        }
 
                     case DecodedTriangle.TYPE.LINE:
-                    {
-                        double aY = Decode(scratchTriangle.aY);
-                        double aX = Decode(scratchTriangle.aX);
-                        double bY = Decode(scratchTriangle.bY);
-                        double bX = Decode(scratchTriangle.bX);
-                        return component2D.ContainsLine(aX, aY, bX, bY);
-                    }
+                        {
+                            double aY = Decode(scratchTriangle.aY);
+                            double aX = Decode(scratchTriangle.aX);
+                            double bY = Decode(scratchTriangle.bY);
+                            double bX = Decode(scratchTriangle.bX);
+                            return component2D.ContainsLine(aX, aY, bX, bY);
+                        }
 
                     case DecodedTriangle.TYPE.TRIANGLE:
-                    {
-                        double aY = Decode(scratchTriangle.aY);
-                        double aX = Decode(scratchTriangle.aX);
-                        double bY = Decode(scratchTriangle.bY);
-                        double bX = Decode(scratchTriangle.bX);
-                        double cY = Decode(scratchTriangle.cY);
-                        double cX = Decode(scratchTriangle.cX);
-                        return component2D.ContainsTriangle(aX, aY, bX, bY, cX, cY);
-                    }
+                        {
+                            double aY = Decode(scratchTriangle.aY);
+                            double aX = Decode(scratchTriangle.aX);
+                            double bY = Decode(scratchTriangle.bY);
+                            double bX = Decode(scratchTriangle.bX);
+                            double cY = Decode(scratchTriangle.cY);
+                            double cX = Decode(scratchTriangle.cX);
+                            return component2D.ContainsTriangle(aX, aY, bX, bY, cX, cY);
+                        }
 
                     default:
                         throw new ArgumentException("Unsupported triangle type :[" + scratchTriangle.type + "]");
@@ -128,31 +129,31 @@ internal sealed class XYShapeQuery : SpatialQuery
                 switch (scratchTriangle.type)
                 {
                     case DecodedTriangle.TYPE.POINT:
-                    {
-                        double y = Decode(scratchTriangle.aY);
-                        double x = Decode(scratchTriangle.aX);
-                        return component2D.WithinPoint(x, y);
-                    }
+                        {
+                            double y = Decode(scratchTriangle.aY);
+                            double x = Decode(scratchTriangle.aX);
+                            return component2D.WithinPoint(x, y);
+                        }
 
                     case DecodedTriangle.TYPE.LINE:
-                    {
-                        double aY = Decode(scratchTriangle.aY);
-                        double aX = Decode(scratchTriangle.aX);
-                        double bY = Decode(scratchTriangle.bY);
-                        double bX = Decode(scratchTriangle.bX);
-                        return component2D.WithinLine(aX, aY, scratchTriangle.ab, bX, bY);
-                    }
+                        {
+                            double aY = Decode(scratchTriangle.aY);
+                            double aX = Decode(scratchTriangle.aX);
+                            double bY = Decode(scratchTriangle.bY);
+                            double bX = Decode(scratchTriangle.bX);
+                            return component2D.WithinLine(aX, aY, scratchTriangle.ab, bX, bY);
+                        }
 
                     case DecodedTriangle.TYPE.TRIANGLE:
-                    {
-                        double aY = Decode(scratchTriangle.aY);
-                        double aX = Decode(scratchTriangle.aX);
-                        double bY = Decode(scratchTriangle.bY);
-                        double bX = Decode(scratchTriangle.bX);
-                        double cY = Decode(scratchTriangle.cY);
-                        double cX = Decode(scratchTriangle.cX);
-                        return component2D.WithinTriangle(aX, aY, scratchTriangle.ab, bX, bY, scratchTriangle.bc, cX, cY, scratchTriangle.ca);
-                    }
+                        {
+                            double aY = Decode(scratchTriangle.aY);
+                            double aX = Decode(scratchTriangle.aX);
+                            double bY = Decode(scratchTriangle.bY);
+                            double bX = Decode(scratchTriangle.bX);
+                            double cY = Decode(scratchTriangle.cY);
+                            double cX = Decode(scratchTriangle.cX);
+                            return component2D.WithinTriangle(aX, aY, scratchTriangle.ab, bX, bY, scratchTriangle.bc, cX, cY, scratchTriangle.ca);
+                        }
 
                     default:
                         throw new ArgumentException("Unsupported triangle type :[" + scratchTriangle.type + "]");

@@ -5,6 +5,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Queries.Spans;
+
 public sealed class SpanOrQuery : SpanQuery
 {
     private IList<SpanQuery> clauses;

@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Index;
+
 public class OrdTermState : TermState
 {
     /// <summary>

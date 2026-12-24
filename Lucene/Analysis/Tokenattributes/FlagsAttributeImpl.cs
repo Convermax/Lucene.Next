@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Analysis.Tokenattributes;
+
 public class FlagsAttributeImpl : AttributeImpl, Lucene.Analysis.Tokenattributes.FlagsAttribute
 {
     private int flags = 0;

@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Globalization;
 
@@ -17,16 +17,19 @@ public class LongUtils
     {
         return unchecked((ulong)norm1).CompareTo(unchecked((ulong)norm2));
     }
+
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int NumberOfLeadingZeros(int weight)
     {
         return BitOperations.LeadingZeroCount((uint)weight);
     }
+
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int NumberOfLeadingZeros(long weight)
     {
         return BitOperations.LeadingZeroCount((ulong)weight);
     }
+
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int NumberOfTrailingZeros(long v)
     {
@@ -55,7 +58,7 @@ public class LongUtils
 
     public static string ToString(long i, int radix)
     {
-         return i.ToString(radix);
+        return i.ToString(radix);
     }
 
     public static string ToUnsignedString(long norm)

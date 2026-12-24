@@ -7,6 +7,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Standard;
+
 public class TestStandardAnalyzer : BaseTokenStreamTestCase, IDisposable
 {
     // LUCENE-5897: slow tokenization of strings of the form

@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 internal sealed class BlockMaxConjunctionBulkScorer : BulkScorer
 {
     private static readonly int MAX_WINDOW_SIZE = 65536;
@@ -24,7 +25,7 @@ internal sealed class BlockMaxConjunctionBulkScorer : BulkScorer
         this.scorers = scorers.ToArray();
         DummyArrays.Sort(this.scorers, Comparator.ComparingLong<Scorer>(((scorer) => scorer.GetEnumerator().Cost())));
         this.scorables = DummyArrays.Stream(this.scorers).Map(ScorerUtil.LikelyTermScorer).ToArray();
-        this.iterators = DummyArrays.Stream(this.scorers).Map(v=>v.GetEnumerator()).Map(ScorerUtil.LikelyImpactsEnum).ToArray();
+        this.iterators = DummyArrays.Stream(this.scorers).Map(v => v.GetEnumerator()).Map(ScorerUtil.LikelyImpactsEnum).ToArray();
         lead = iterators[0];
         this.sumOfOtherClauses = new double[this.scorers.Length];
         DummyArrays.Fill(sumOfOtherClauses, double.PositiveInfinity);
@@ -92,43 +93,43 @@ internal sealed class BlockMaxConjunctionBulkScorer : BulkScorer
             doc = lead.Advance(min);
         }
 
-            while (doc < max)
+        while (doc < max)
+        {
+            if (acceptDocs == null || acceptDocs[doc])
             {
-                if (acceptDocs == null || acceptDocs[doc])
+                for (int i = 1; i < iterators.Length; ++i)
                 {
-                    for (int i = 1; i < iterators.Length; ++i)
+                    DocIdSetIterator iterator = iterators[i];
+                    int otherDoc = iterator.DocID();
+                    if (otherDoc < doc)
                     {
-                        DocIdSetIterator iterator = iterators[i];
-                        int otherDoc = iterator.DocID();
-                        if (otherDoc < doc)
-                        {
-                            otherDoc = iterator.Advance(doc);
-                        }
-
-                        if (doc != otherDoc)
-                        {
-                            doc = lead.Advance(otherDoc);
-                            goto continueOuter;
-                        }
+                        otherDoc = iterator.Advance(doc);
                     }
 
-                    double score = 0;
-                    foreach (Scorable scorable in scorables)
+                    if (doc != otherDoc)
                     {
-                        score += scorable.Score();
-                    }
-
-                    scorable.score = (float)(score);
-                    collector.Collect(doc);
-                    if (scorable.minCompetitiveScore > 0)
-                    {
-                        return lead.NextDoc();
+                        doc = lead.Advance(otherDoc);
+                        goto continueOuter;
                     }
                 }
 
-                doc = lead.NextDoc();
-                continueOuter:;
+                double score = 0;
+                foreach (Scorable scorable in scorables)
+                {
+                    score += scorable.Score();
+                }
+
+                scorable.score = (float)(score);
+                collector.Collect(doc);
+                if (scorable.minCompetitiveScore > 0)
+                {
+                    return lead.NextDoc();
+                }
             }
+
+            doc = lead.NextDoc();
+        continueOuter:;
+        }
 
         return doc;
     }

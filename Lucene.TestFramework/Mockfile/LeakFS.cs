@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using J2N;
 
 namespace Lucene.Tests.Mockfile;
+
 public class LeakFS : HandleTrackingFS
 {
     // we explicitly use reference hashcode/equality in our keys

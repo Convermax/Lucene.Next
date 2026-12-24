@@ -8,6 +8,7 @@ using static Lucene.Index.IndexWriterConfig;
 using Version = Lucene.Util.Version;
 
 namespace Lucene.Index;
+
 public class TestDeletionPolicy : LuceneTestCase
 {
     private void VerifyCommitOrder(IReadOnlyList<IndexCommit> commits)
@@ -72,6 +73,7 @@ public class TestDeletionPolicy : LuceneTestCase
         {
             this.pclass = pclass;
         }
+
         public override void OnInit(IReadOnlyList<IndexCommit> commits)
         {
             this.pclass.VerifyCommitOrder(commits);

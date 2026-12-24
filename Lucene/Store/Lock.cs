@@ -1,13 +1,14 @@
 namespace Lucene.Store;
+
 public abstract class Lock : IDisposable
 {
     /// <summary>
     /// Releases exclusive access.
-    /// 
+    ///
     /// <p>Note that exceptions thrown from close may require human intervention, as it may mean the
     /// lock was no longer valid, or that fs permissions prevent removal of the lock file, or other
     /// reasons.
-    /// 
+    ///
     /// <p>{@inheritDoc}
     /// </summary>
     /// <exception cref = "LockReleaseFailedException">optional specific exception) if the lock could not be

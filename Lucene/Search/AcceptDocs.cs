@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public abstract class AcceptDocs
 {
     /// <summary>
@@ -12,7 +13,7 @@ public abstract class AcceptDocs
     public abstract Bits Bits();
     /// <summary>
     /// Create a new iterator of accepted docs. There accepted docs already ignore deleted docs.
-    /// 
+    ///
     /// <p><b>NOTE</b>: If you also plan on calling {@link #bits()} or {@link #cost()}, it is
     /// recommended to call these methods before {@link #iterator()} for better performance.
     /// </summary>
@@ -23,7 +24,7 @@ public abstract class AcceptDocs
     /// Return an approximation of the number of accepted documents. This is typically useful to decide
     /// whether to consume these accept docs using random access ({@link #bits()}) or sequential access
     /// ({@link #iterator()}).
-    /// 
+    ///
     /// <p><b>NOTE</b>: This must not be called after {@link #iterator()}.
     /// </summary>
     /// <returns>approximate cost</returns>

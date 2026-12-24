@@ -7,6 +7,7 @@ using Lucene.Util.Fst;
 using static Lucene.Codecs.Blocktreeords.FSTOrdsOutputs;
 
 namespace Lucene.Codecs.Blocktreeords;
+
 internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
 {
     internal readonly IndexInput @in;
@@ -309,181 +310,181 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
 
     public override BytesRef Next()
     {
-            while (true)
+        while (true)
+        {
+        nextTerm:
+            // Pop finished frames
+            while (currentFrame.nextEnt == currentFrame.entCount)
             {
-            nextTerm:
-                // Pop finished frames
-                while (currentFrame.nextEnt == currentFrame.entCount)
+                if (!currentFrame.isLastInFloor)
                 {
-                    if (!currentFrame.isLastInFloor)
-                    {
-                        // if (DEBUG) System.out.println("    next-floor-block");
-                        currentFrame.LoadNextFloorBlock(); // if (DEBUG) System.out.println("\n  frame ord=" + currentFrame.ord + " prefix=" +
-                    // ToStringUtils.bytesRefToString(new BytesRef(term.bytes, term.offset,
-                    // currentFrame.prefix)) +
-                    // " state=" + currentFrame.state + " lastInFloor?=" + currentFrame.isLastInFloor +
-                    // " fp=" + currentFrame.fp + " trans=" + (currentFrame.transitions.length == 0 ? "n/a" :
-                    // currentFrame.transitions[currentFrame.transitionIndex]) + " outputPrefix=" +
-                    // currentFrame.outputPrefix);
-                    }
-                    else
-                    {
-                        // if (DEBUG) System.out.println("  pop frame");
-                        if (currentFrame.ord == 0)
-                        {
-                            return null;
-                        }
-
-                        long lastFP = currentFrame.fpOrig;
-                        currentFrame = stack[currentFrame.ord - 1];
-                        if (Asserts.Enabled && !(currentFrame.lastSubFP == lastFP))
-                            throw new InvalidOperationException("currentFrame.lastSubFP==lastFP"); // if (DEBUG) System.out.println("\n  frame ord=" + currentFrame.ord + " prefix=" +
-                    // ToStringUtils.bytesRefToString(new BytesRef(term.bytes, term.offset,
-                    // currentFrame.prefix)) +
-                    // " state=" + currentFrame.state + " lastInFloor?=" + currentFrame.isLastInFloor +
-                    // " fp=" + currentFrame.fp + " trans=" + (currentFrame.transitions.length == 0 ? "n/a" :
-                    // currentFrame.transitions[currentFrame.transitionIndex]) + " outputPrefix=" +
-                    // currentFrame.outputPrefix);
-                    }
+                    // if (DEBUG) System.out.println("    next-floor-block");
+                    currentFrame.LoadNextFloorBlock(); // if (DEBUG) System.out.println("\n  frame ord=" + currentFrame.ord + " prefix=" +
+                                                       // ToStringUtils.bytesRefToString(new BytesRef(term.bytes, term.offset,
+                                                       // currentFrame.prefix)) +
+                                                       // " state=" + currentFrame.state + " lastInFloor?=" + currentFrame.isLastInFloor +
+                                                       // " fp=" + currentFrame.fp + " trans=" + (currentFrame.transitions.length == 0 ? "n/a" :
+                                                       // currentFrame.transitions[currentFrame.transitionIndex]) + " outputPrefix=" +
+                                                       // currentFrame.outputPrefix);
                 }
-
-                bool isSubBlock = currentFrame.Next();
-                if (currentFrame.suffix != 0)
+                else
                 {
-                    int label = currentFrame.suffixBytes[currentFrame.startBytePos] & 0xff;
-                    while (label > currentFrame.curTransitionMax)
+                    // if (DEBUG) System.out.println("  pop frame");
+                    if (currentFrame.ord == 0)
                     {
-                        if (currentFrame.transitionIndex >= currentFrame.transitionCount - 1)
-                        {
-                            // Stop processing this frame -- no further
-                            // matches are possible because we've moved
-                            // beyond what the max transition will allow
-                            // if (DEBUG) System.out.println("      break: trans=" +
-                            // (currentFrame.transitions.length == 0 ? "n/a" :
-                            // currentFrame.transitions[currentFrame.transitionIndex]));
-                            // sneaky!  forces a pop above
-                            currentFrame.isLastInFloor = true;
-                            currentFrame.nextEnt = currentFrame.entCount;
-                            goto nextTerm;
-                        }
-
-                        currentFrame.transitionIndex++;
-                        transitionAccessor.GetNextTransition(currentFrame.transition);
-                        currentFrame.curTransitionMax = currentFrame.transition.max; // if (DEBUG) System.out.println("      next trans=" +
-                    // currentFrame.transitions[currentFrame.transitionIndex]);
+                        return null;
                     }
-                }
 
-                // First test the common suffix, if set:
-                if (commonSuffixRef != null && !isSubBlock)
+                    long lastFP = currentFrame.fpOrig;
+                    currentFrame = stack[currentFrame.ord - 1];
+                    if (Asserts.Enabled && !(currentFrame.lastSubFP == lastFP))
+                        throw new InvalidOperationException("currentFrame.lastSubFP==lastFP"); // if (DEBUG) System.out.println("\n  frame ord=" + currentFrame.ord + " prefix=" +
+                                                                                               // ToStringUtils.bytesRefToString(new BytesRef(term.bytes, term.offset,
+                                                                                               // currentFrame.prefix)) +
+                                                                                               // " state=" + currentFrame.state + " lastInFloor?=" + currentFrame.isLastInFloor +
+                                                                                               // " fp=" + currentFrame.fp + " trans=" + (currentFrame.transitions.length == 0 ? "n/a" :
+                                                                                               // currentFrame.transitions[currentFrame.transitionIndex]) + " outputPrefix=" +
+                                                                                               // currentFrame.outputPrefix);
+                }
+            }
+
+            bool isSubBlock = currentFrame.Next();
+            if (currentFrame.suffix != 0)
+            {
+                int label = currentFrame.suffixBytes[currentFrame.startBytePos] & 0xff;
+                while (label > currentFrame.curTransitionMax)
                 {
-                    int termLen = currentFrame.prefix + currentFrame.suffix;
-                    if (termLen < commonSuffixRef.length)
+                    if (currentFrame.transitionIndex >= currentFrame.transitionCount - 1)
                     {
-                        // No match
-                        // if (DEBUG) {
-                        //   System.out.println("      skip: common suffix length");
-                        // }
+                        // Stop processing this frame -- no further
+                        // matches are possible because we've moved
+                        // beyond what the max transition will allow
+                        // if (DEBUG) System.out.println("      break: trans=" +
+                        // (currentFrame.transitions.length == 0 ? "n/a" :
+                        // currentFrame.transitions[currentFrame.transitionIndex]));
+                        // sneaky!  forces a pop above
+                        currentFrame.isLastInFloor = true;
+                        currentFrame.nextEnt = currentFrame.entCount;
                         goto nextTerm;
                     }
 
-                    byte[] suffixBytes = currentFrame.suffixBytes;
-                    byte[] commonSuffixBytes = commonSuffixRef.bytes;
-                    int lenInPrefix = commonSuffixRef.length - currentFrame.suffix;
-                    if (Asserts.Enabled && !(commonSuffixRef.offset == 0))
-                        throw new InvalidOperationException("commonSuffixRef.offset==0");
-                    int suffixBytesPos;
-                    int commonSuffixBytesPos = 0;
-                    if (lenInPrefix > 0)
-                    {
-                        // A prefix of the common suffix overlaps with
-                        // the suffix of the block prefix so we first
-                        // test whether the prefix part matches:
-                        byte[] termBytes = term.bytes;
-                        int termBytesPos = currentFrame.prefix - lenInPrefix;
-                        if (Asserts.Enabled && !(termBytesPos >= 0))
-                            throw new InvalidOperationException("termBytesPos>=0");
-                        int termBytesPosEnd = currentFrame.prefix;
-                        while (termBytesPos < termBytesPosEnd)
-                        {
-                            if (termBytes[termBytesPos++] != commonSuffixBytes[commonSuffixBytesPos++])
-                            {
-                                // if (DEBUG) {
-                                //   System.out.println("      skip: common suffix mismatch (in prefix)");
-                                // }
-                                goto nextTerm;
-                            }
-                        }
+                    currentFrame.transitionIndex++;
+                    transitionAccessor.GetNextTransition(currentFrame.transition);
+                    currentFrame.curTransitionMax = currentFrame.transition.max; // if (DEBUG) System.out.println("      next trans=" +
+                                                                                 // currentFrame.transitions[currentFrame.transitionIndex]);
+                }
+            }
 
-                        suffixBytesPos = currentFrame.startBytePos;
-                    }
-                    else
-                    {
-                        suffixBytesPos = currentFrame.startBytePos + currentFrame.suffix - commonSuffixRef.length;
-                    }
+            // First test the common suffix, if set:
+            if (commonSuffixRef != null && !isSubBlock)
+            {
+                int termLen = currentFrame.prefix + currentFrame.suffix;
+                if (termLen < commonSuffixRef.length)
+                {
+                    // No match
+                    // if (DEBUG) {
+                    //   System.out.println("      skip: common suffix length");
+                    // }
+                    goto nextTerm;
+                }
 
-                    // Test overlapping suffix part:
-                    int commonSuffixBytesPosEnd = commonSuffixRef.length;
-                    while (commonSuffixBytesPos < commonSuffixBytesPosEnd)
+                byte[] suffixBytes = currentFrame.suffixBytes;
+                byte[] commonSuffixBytes = commonSuffixRef.bytes;
+                int lenInPrefix = commonSuffixRef.length - currentFrame.suffix;
+                if (Asserts.Enabled && !(commonSuffixRef.offset == 0))
+                    throw new InvalidOperationException("commonSuffixRef.offset==0");
+                int suffixBytesPos;
+                int commonSuffixBytesPos = 0;
+                if (lenInPrefix > 0)
+                {
+                    // A prefix of the common suffix overlaps with
+                    // the suffix of the block prefix so we first
+                    // test whether the prefix part matches:
+                    byte[] termBytes = term.bytes;
+                    int termBytesPos = currentFrame.prefix - lenInPrefix;
+                    if (Asserts.Enabled && !(termBytesPos >= 0))
+                        throw new InvalidOperationException("termBytesPos>=0");
+                    int termBytesPosEnd = currentFrame.prefix;
+                    while (termBytesPos < termBytesPosEnd)
                     {
-                        if (suffixBytes[suffixBytesPos++] != commonSuffixBytes[commonSuffixBytesPos++])
+                        if (termBytes[termBytesPos++] != commonSuffixBytes[commonSuffixBytesPos++])
                         {
                             // if (DEBUG) {
-                            //   System.out.println("      skip: common suffix mismatch");
+                            //   System.out.println("      skip: common suffix mismatch (in prefix)");
                             // }
                             goto nextTerm;
                         }
                     }
+
+                    suffixBytesPos = currentFrame.startBytePos;
+                }
+                else
+                {
+                    suffixBytesPos = currentFrame.startBytePos + currentFrame.suffix - commonSuffixRef.length;
                 }
 
-                // TODO: maybe we should do the same linear test
-                // that AutomatonTermsEnum does, so that if we
-                // reach a part of the automaton where .* is
-                // "temporarily" accepted, we just blindly .next()
-                // until the limit
-                // See if the term prefix matches the automaton:
-                int state = currentFrame.state;
-                for (int idx = 0; idx < currentFrame.suffix; idx++)
+                // Test overlapping suffix part:
+                int commonSuffixBytesPosEnd = commonSuffixRef.length;
+                while (commonSuffixBytesPos < commonSuffixBytesPosEnd)
                 {
-                    state = byteRunnable.Step(state, currentFrame.suffixBytes[currentFrame.startBytePos + idx] & 0xff);
-                    if (state == -1)
+                    if (suffixBytes[suffixBytesPos++] != commonSuffixBytes[commonSuffixBytesPos++])
                     {
-                        // No match
-                        // System.out.println("    no s=" + state);
+                        // if (DEBUG) {
+                        //   System.out.println("      skip: common suffix mismatch");
+                        // }
                         goto nextTerm;
                     }
-                    else
-                    {
-                    }
                 }
+            }
 
-                if (isSubBlock)
+            // TODO: maybe we should do the same linear test
+            // that AutomatonTermsEnum does, so that if we
+            // reach a part of the automaton where .* is
+            // "temporarily" accepted, we just blindly .next()
+            // until the limit
+            // See if the term prefix matches the automaton:
+            int state = currentFrame.state;
+            for (int idx = 0; idx < currentFrame.suffix; idx++)
+            {
+                state = byteRunnable.Step(state, currentFrame.suffixBytes[currentFrame.startBytePos + idx] & 0xff);
+                if (state == -1)
                 {
-                    // Match!  Recurse:
-                    // if (DEBUG) System.out.println("      sub-block match to state=" + state + "; recurse fp="
-                    // + currentFrame.lastSubFP);
-                    CopyTerm();
-                    currentFrame = PushFrame(state); // if (DEBUG) System.out.println("\n  frame ord=" + currentFrame.ord + " prefix=" +
-                // ToStringUtils.bytesRefToString(new BytesRef(term.bytes, term.offset,
-                // currentFrame.prefix)) +
-                // " state=" + currentFrame.state + " lastInFloor?=" + currentFrame.isLastInFloor + " fp=" +
-                // currentFrame.fp + " trans=" + (currentFrame.transitions.length == 0 ? "n/a" :
-                // currentFrame.transitions[currentFrame.transitionIndex]) + " outputPrefix=" +
-                // currentFrame.outputPrefix);
-                }
-                else if (byteRunnable.IsAccept(state))
-                {
-                    CopyTerm();
-                    // if (DEBUG) System.out.println("      term match to state=" + state + "; return term=" +
-                    // ToStringUtils.bytesRefToString(term));
-                    if (Asserts.Enabled && !(savedStartTerm == null || term.CompareTo(savedStartTerm) > 0))
-                        throw new InvalidOperationException("saveStartTerm=" + savedStartTerm.Utf8ToString() + " term=" + term.Utf8ToString());
-                    return term;
+                    // No match
+                    // System.out.println("    no s=" + state);
+                    goto nextTerm;
                 }
                 else
                 {
                 }
             }
+
+            if (isSubBlock)
+            {
+                // Match!  Recurse:
+                // if (DEBUG) System.out.println("      sub-block match to state=" + state + "; recurse fp="
+                // + currentFrame.lastSubFP);
+                CopyTerm();
+                currentFrame = PushFrame(state); // if (DEBUG) System.out.println("\n  frame ord=" + currentFrame.ord + " prefix=" +
+                                                 // ToStringUtils.bytesRefToString(new BytesRef(term.bytes, term.offset,
+                                                 // currentFrame.prefix)) +
+                                                 // " state=" + currentFrame.state + " lastInFloor?=" + currentFrame.isLastInFloor + " fp=" +
+                                                 // currentFrame.fp + " trans=" + (currentFrame.transitions.length == 0 ? "n/a" :
+                                                 // currentFrame.transitions[currentFrame.transitionIndex]) + " outputPrefix=" +
+                                                 // currentFrame.outputPrefix);
+            }
+            else if (byteRunnable.IsAccept(state))
+            {
+                CopyTerm();
+                // if (DEBUG) System.out.println("      term match to state=" + state + "; return term=" +
+                // ToStringUtils.bytesRefToString(term));
+                if (Asserts.Enabled && !(savedStartTerm == null || term.CompareTo(savedStartTerm) > 0))
+                    throw new InvalidOperationException("saveStartTerm=" + savedStartTerm.Utf8ToString() + " term=" + term.Utf8ToString());
+                return term;
+            }
+            else
+            {
+            }
+        }
     }
 
     private void CopyTerm()

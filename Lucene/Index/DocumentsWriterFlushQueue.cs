@@ -3,6 +3,7 @@ using J2N.Threading.Atomic;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 internal sealed class DocumentsWriterFlushQueue
 {
     private readonly Queue<FlushTicket> queue = new Queue<FlushTicket>();

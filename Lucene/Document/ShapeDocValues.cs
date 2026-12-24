@@ -7,6 +7,7 @@ using static Lucene.Document.ShapeField.DecodedTriangle;
 using static Lucene.Index.PointValues;
 
 namespace Lucene.Document;
+
 public abstract class ShapeDocValues
 {
     /// <summary>
@@ -163,7 +164,7 @@ public abstract class ShapeDocValues
     public static Query NewGeometryQuery(string field, ShapeField.QueryRelation relation, params object[] geometries)
     {
         return null; // TODO
-    //  return new ShapeDocValuesQuery(field, relation, geometries);
+                     //  return new ShapeDocValuesQuery(field, relation, geometries);
     }
 
     public virtual Lucene.Index.PointValues.Relation Relate(Component2D component)
@@ -410,7 +411,7 @@ public abstract class ShapeDocValues
     /// Builds an in memory binary tree of tessellated triangles. This logic comes from {@code
     /// lucene.geo.ComponentTree} which originated from {@code
     /// lucene.geo.EdgeTree}
-    /// 
+    ///
     /// <p>The tree is serialized on disk in a variable format which becomes a compressed
     /// representation of the doc value format for the Geometry Component Tree
     /// </summary>

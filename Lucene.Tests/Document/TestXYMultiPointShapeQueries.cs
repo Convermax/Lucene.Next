@@ -4,6 +4,7 @@ using Lucene.Tests.Geo;
 using static Lucene.Document.ShapeField;
 
 namespace Lucene.Document;
+
 public class TestXYMultiPointShapeQueries : BaseXYShapeTestCase
 {
     protected override ShapeType GetShapeType()

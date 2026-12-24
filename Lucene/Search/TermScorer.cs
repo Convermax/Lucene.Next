@@ -4,6 +4,7 @@ using Lucene.Util;
 using static Lucene.Search.Similarities.Similarity;
 
 namespace Lucene.Search;
+
 public sealed class TermScorer : Scorer
 {
     private readonly PostingsEnum postingsEnum;
@@ -114,7 +115,7 @@ public sealed class TermScorer : Scorer
 
     public override void NextDocsAndScores(int upTo, Bits liveDocs, DocAndFloatFeatureBuffer buffer)
     {
-        for (;;)
+        for (; ; )
         {
             if (impactsDisi != null)
             {
@@ -141,7 +142,7 @@ public sealed class TermScorer : Scorer
         int size = buffer.size;
         if (normValues.Length < size)
         {
-            normValues = new long[ArrayUtil.Oversize(size, sizeof(long) )];
+            normValues = new long[ArrayUtil.Oversize(size, sizeof(long))];
             if (norms == null)
             {
                 DummyArrays.Fill(normValues, 1L);

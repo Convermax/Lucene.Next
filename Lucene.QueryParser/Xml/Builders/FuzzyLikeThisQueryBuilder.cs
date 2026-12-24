@@ -25,6 +25,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Xml.Builders;
+
 public class FuzzyLikeThisQueryBuilder : QueryBuilder
 {
     private static readonly int DEFAULT_MAX_NUM_TERMS = 50;

@@ -5,7 +5,9 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 
 using static System.MatcherAssert.Matchers;
+
 namespace Lucene.Search;
+
 public class TestSort : LuceneTestCase
 {
     private void AssertEquals(Sort a, Sort b)

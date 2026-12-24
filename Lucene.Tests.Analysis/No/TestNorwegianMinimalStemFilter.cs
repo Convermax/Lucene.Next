@@ -6,6 +6,7 @@ using static Lucene.Analysis.No.NorwegianLightStemmer;
 using static Lucene.Tests.Analysis.VocabularyAssert;
 
 namespace Lucene.Analysis.No;
+
 public class TestNorwegianMinimalStemFilter : BaseTokenStreamTestCase
 {
     private Analyzer analyzer;

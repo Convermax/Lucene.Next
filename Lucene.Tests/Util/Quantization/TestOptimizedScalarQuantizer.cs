@@ -4,6 +4,7 @@ using Lucene.Tests.Util;
 using static Lucene.Util.Quantization.OptimizedScalarQuantizer;
 
 namespace Lucene.Util.Quantization;
+
 public class TestOptimizedScalarQuantizer : LuceneTestCase
 {
     internal static readonly byte[] ALL_BITS = new byte[]
@@ -291,12 +292,12 @@ public class TestOptimizedScalarQuantizer : LuceneTestCase
                 {
                     byte[] multiLow = new byte[dims];
                     byte[] multiHigh = new byte[dims];
-                    OptimizedScalarQuantizer.QuantizationResult[] multi = osq.MultiScalarQuantize(((float[]) scratch.Clone()), new byte[][] { multiLow, multiHigh }, bits, centroidCopy);
+                    OptimizedScalarQuantizer.QuantizationResult[] multi = osq.MultiScalarQuantize(((float[])scratch.Clone()), new byte[][] { multiLow, multiHigh }, bits, centroidCopy);
                     byte[] singleLow = new byte[dims];
                     byte[] singleHigh = new byte[dims];
                     // each single-width call gets its own copy: both center the vector in place
-                    OptimizedScalarQuantizer.QuantizationResult low = osq.ScalarQuantize(((float[]) scratch.Clone()), singleLow, bits[0], centroidCopy);
-                    OptimizedScalarQuantizer.QuantizationResult high = osq.ScalarQuantize(((float[]) scratch.Clone()), singleHigh, bits[1], centroidCopy);
+                    OptimizedScalarQuantizer.QuantizationResult low = osq.ScalarQuantize(((float[])scratch.Clone()), singleLow, bits[0], centroidCopy);
+                    OptimizedScalarQuantizer.QuantizationResult high = osq.ScalarQuantize(((float[])scratch.Clone()), singleHigh, bits[1], centroidCopy);
                     string where = similarityFunction + " dims=" + dims + " bits=" + bits[0] + "/" + bits[1];
                     AssertArrayEquals(where, singleLow, multiLow);
                     AssertArrayEquals(where, singleHigh, multiHigh);

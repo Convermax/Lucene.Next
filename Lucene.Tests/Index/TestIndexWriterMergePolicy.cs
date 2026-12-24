@@ -11,6 +11,7 @@ using Lucene.Util;
 using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Index;
+
 [HandleLimitFS.MaxOpenHandlesAttribute(limit: HandleLimitFS.MaxOpenHandlesAttribute.MAX_OPEN_FILES * 2)]
 [LuceneTestCase.SuppressCodecs("SimpleText")]
 public class TestIndexWriterMergePolicy : LuceneTestCase

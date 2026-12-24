@@ -5,6 +5,7 @@ using J2N.Threading.Atomic;
 using Lucene.Index;
 
 namespace Lucene.Store;
+
 public sealed class ByteBuffersDirectory : BaseDirectory
 {
     public static readonly Func<string, ByteBuffersDataOutput, IndexInput> OUTPUT_AS_MANY_BUFFERS = ((fileName, output) =>
@@ -44,7 +45,7 @@ public sealed class ByteBuffersDirectory : BaseDirectory
     {
     }
 
-    public ByteBuffersDirectory(LockFactory lockFactory) : this(lockFactory, () =>new ByteBuffersDataOutput(), OUTPUT_AS_MANY_BUFFERS)
+    public ByteBuffersDirectory(LockFactory lockFactory) : this(lockFactory, () => new ByteBuffersDataOutput(), OUTPUT_AS_MANY_BUFFERS)
     {
     }
 
@@ -127,7 +128,7 @@ public sealed class ByteBuffersDirectory : BaseDirectory
             throw new FileAlreadyExistsException(dest);
         }
 
-        if (!files.Remove(source,out file))
+        if (!files.Remove(source, out file))
         {
             throw new InvalidOperationException("File was unexpectedly replaced: " + source);
         }
@@ -210,7 +211,7 @@ public sealed class ByteBuffersDirectory : BaseDirectory
             return new ByteBuffersIndexOutput(this.pclass.bbOutputSupplier(), outputName, fileName, new CRC32(), ((output) =>
             {
                 content = outputToInput.Apply(fileName, output);
-               Volatile.Write(ref cachedLength, output.Size());
+                Volatile.Write(ref cachedLength, output.Size());
             }));
         }
 

@@ -1,6 +1,7 @@
 using static Lucene.Analysis.Util.StemmerUtil;
 
 namespace Lucene.Analysis.Id;
+
 internal class IndonesianStemmer
 {
     private int numSyllables;
@@ -14,7 +15,7 @@ internal class IndonesianStemmer
     private static readonly int REMOVED_PE = 64;
     /// <summary>
     /// Stem a term (returning its new length).
-    /// 
+    ///
     /// <p>Use <code>stemDerivational</code> to control whether full stemming or only light
     /// inflectional stemming is done.
     /// </summary>

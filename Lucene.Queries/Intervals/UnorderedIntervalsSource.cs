@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Queries.Intervals;
+
 internal class UnorderedIntervalsSource : MinimizingConjunctionIntervalsSource
 {
     internal static IntervalsSource Build(IList<IntervalsSource> sources)
@@ -95,7 +96,7 @@ internal class UnorderedIntervalsSource : MinimizingConjunctionIntervalsSource
 
     public override string ToString()
     {
-        return "UNORDERED(" + subSources.Stream().Map(v=>v.ToString()).Collect(Collectors.Joining(",")) + ")";
+        return "UNORDERED(" + subSources.Stream().Map(v => v.ToString()).Collect(Collectors.Joining(",")) + ")";
     }
 
     private class UnorderedIntervalIterator : ConjunctionIntervalIterator

@@ -13,6 +13,7 @@ using static Lucene.Search.DocIdSetIterator;
 using static Lucene.Util.Quantization.QuantizedByteVectorValues;
 
 namespace Lucene.Codecs.Lucene104;
+
 public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, QuantizedVectorsReader
 {
     private static readonly long SHALLOW_SIZE = RamUsageEstimator.ShallowSizeOfInstance(typeof(Lucene104ScalarQuantizedVectorsReader));
@@ -412,7 +413,6 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
 
     private OffHeapScalarQuantizedVectorValues LoadQuantizedVectorValues(FieldEntry fi)
     {
-
         return OffHeapScalarQuantizedVectorValues.Load(fi.ordToDocDISIReaderConfiguration, fi.dimension, fi.size, new OptimizedScalarQuantizer(fi.similarityFunction), fi.scalarEncoding, fi.similarityFunction, vectorScorer, fi.centroid, fi.centroidDP, fi.vectorDataOffset, fi.vectorDataLength, quantizedVectorData);
     }
 
@@ -433,7 +433,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
         if (fi.scalarEncoding.IsAsymmetric() == false)
         {
             RandomVectorScorerSupplier supplier = vectorScorer.GetRandomVectorScorerSupplier(fieldInfo.GetVectorSimilarityFunction(), vectorValues);
-            return CloseableRandomVectorScorerSupplier.Create(supplier, vectorValues.Size(), WrapperUtils.Create (() =>
+            return CloseableRandomVectorScorerSupplier.Create(supplier, vectorValues.Size(), WrapperUtils.Create(() =>
             {
             }));
         }

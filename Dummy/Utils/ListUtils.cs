@@ -1,4 +1,4 @@
-﻿namespace J2N;
+namespace J2N;
 
 public class ListUtils
 {
@@ -22,5 +22,4 @@ public class ListUtils
     {
         internal static readonly Nothing INSTANCE = new Nothing();
     }
-
 }

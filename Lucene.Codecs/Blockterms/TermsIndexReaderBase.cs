@@ -2,6 +2,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Blockterms;
+
 public abstract class TermsIndexReaderBase : IDisposable
 {
     public abstract FieldIndexEnum GetFieldEnum(FieldInfo fieldInfo);

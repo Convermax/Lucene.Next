@@ -11,6 +11,7 @@ using Lucene.Tests.Util;
 using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Codecs.Perfield;
+
 [LuceneTestCase.SuppressCodecs("SimpleText")]
 public class TestPerFieldPostingsFormat2 : LuceneTestCase
 {

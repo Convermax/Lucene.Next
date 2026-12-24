@@ -5,6 +5,7 @@ using Lucene.Tests.Util;
 using static Lucene.Util.Quantization.ScalarQuantizer;
 
 namespace Lucene.Util.Quantization;
+
 public class TestScalarQuantizer : LuceneTestCase
 {
     public virtual void TestTinyVectors()

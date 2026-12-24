@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Numerics;
 
 namespace J2N;
@@ -9,38 +9,47 @@ public static class NumberUtils
     {
         return num.ToString($"x{radix}", CultureInfo.InvariantCulture);
     }
+
     public static long LongValue(this BigInteger num)
     {
         return unchecked((long)(ulong)(num & ulong.MaxValue));
     }
+
     public static long BitCount(this BigInteger num)
     {
         return num.GetBitLength();
     }
+
     public static int IntValue(this BigInteger num)
     {
         return unchecked((int)(uint)(num & uint.MaxValue));
     }
+
     public static int IntValue(this long num)
     {
         return (int)num;
     }
+
     public static float FloatValue(this double num)
     {
         return (float)num;
     }
+
     public static int IntValue(this int? num)
     {
         return num.Value;
     }
+
     public static BigInteger Negate(this BigInteger bi)
     {
         return -bi;
     }
+
     public static BigInteger Gcd(this BigInteger l, BigInteger r)
     {
         return BigInteger.GreatestCommonDivisor(l, r);
     }
+
     public static BigInteger CreateBigInteger(int sign, byte[] val)
     {
         if (sign == 0)
@@ -49,6 +58,7 @@ public static class NumberUtils
             return -CreateBigInteger(val);
         else return new BigInteger(val, true, isBigEndian: true);
     }
+
     public static BigInteger CreateBigInteger(byte[] val)
     {
         int firstNonNull = 0;
@@ -76,17 +86,18 @@ public static class NumberUtils
         //        break;
         //}
 
-        var res = new BigInteger(val.AsSpan(firstNonNull), isUnsigned:false, isBigEndian: true);
+        var res = new BigInteger(val.AsSpan(firstNonNull), isUnsigned: false, isBigEndian: true);
 
         return res;
     }
+
     public static BigInteger CreateBigInteger(int numBits, System.Random rnd)
     {
         var result = BigInteger.Zero;
         while (result.BitCount() != numBits)
         {
             result |= rnd.Next(0, 2);
-            result=  result << 1;
+            result = result << 1;
         }
         return result;
     }

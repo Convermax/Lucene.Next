@@ -8,6 +8,7 @@ using Lucene.Util;
 using static Lucene.Tests.Util.LuceneTestCaseParent;
 
 namespace Lucene.Tests.Util;
+
 record TestEnvInfo(string codec, string similarity, string locale, string timeZone)
 {
     internal static readonly string TEST_ENV_LEAD = "NOTE: test environment is:";

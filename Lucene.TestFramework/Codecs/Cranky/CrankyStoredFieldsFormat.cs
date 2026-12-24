@@ -4,6 +4,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Tests.Codecs.Cranky;
+
 internal class CrankyStoredFieldsFormat : StoredFieldsFormat
 {
     internal readonly StoredFieldsFormat @delegate;

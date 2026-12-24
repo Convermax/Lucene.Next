@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Index;
+
 public class IndexFormatTooOldException : System.IO.IOException
 {
     private readonly string resourceDescription;

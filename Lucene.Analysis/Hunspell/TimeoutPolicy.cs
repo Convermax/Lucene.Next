@@ -1,4 +1,5 @@
 namespace Lucene.Analysis.Hunspell;
+
 public enum TimeoutPolicy
 {
     /// <summary>

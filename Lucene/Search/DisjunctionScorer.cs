@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 internal abstract class DisjunctionScorer : Scorer
 {
     private readonly int numClauses;

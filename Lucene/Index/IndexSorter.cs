@@ -5,6 +5,7 @@ using Lucene.Util.Packed;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Index;
+
 public interface IndexSorter
 {
     /// <summary>
@@ -18,7 +19,7 @@ public interface IndexSorter
 
     /// <summary>
     /// Caches the sort value of the current document of every segment being merged, and compares them.
-    /// 
+    ///
     /// <p>This is the merge-sort counterpart of {@link DocComparator}. Most sorts reduce a document to
     /// a single sortable {@code long} and should implement {@link #getComparableProviders(List)}
     /// instead; the {@link #fromComparableProviders} adapter exposes them through this interface with
@@ -30,7 +31,7 @@ public interface IndexSorter
         /// <summary>
         /// Reads the value of the current document of the given segment so that it can later be compared
         /// by {@link #compare(int, int)}.
-        /// 
+        ///
         /// <p>The merge sort visits the documents of each segment in increasing docID order, so {@code
         /// docID} is non-decreasing for a given {@code readerIndex} between consecutive calls.
         /// </summary>
@@ -55,9 +56,9 @@ public interface IndexSorter
 
         class AnonymousComparableValues(long[] values, ComparableProvider[] providers) : ComparableValues
         {
-            public void SetTopValue(int readerIndex, int docID) 
+            public void SetTopValue(int readerIndex, int docID)
             {
-                values [readerIndex] = providers [readerIndex](docID);
+                values[readerIndex] = providers[readerIndex](docID);
             }
 
             public int Compare(int readerIndexA, int readerIndexB)
@@ -79,7 +80,7 @@ public interface IndexSorter
     /// <summary>
     /// Get an array of {@link ComparableProvider}, one per segment, for merge sorting documents in
     /// different segments.
-    /// 
+    ///
     /// <p>Implementations whose sort value is a {@code long} should implement this method; it is
     /// exposed to the merger through the default {@link #getComparableValues(List)}. Implementations
     /// that override {@link #getComparableValues(List)} directly need not implement this method.
@@ -92,7 +93,7 @@ public interface IndexSorter
 
     /// <summary>
     /// Get a {@link ComparableValues}, used for merge sorting documents across the given segments.
-    /// 
+    ///
     /// <p>The default implementation adapts {@link #getComparableProviders(List)} and is appropriate
     /// for any sort whose value can be represented as a {@code long}.
     /// </summary>
@@ -104,7 +105,7 @@ public interface IndexSorter
 
     /// <summary>
     /// Get a comparator that determines the sort order of docs within a single Reader.
-    /// 
+    ///
     /// <p>NB We cannot simply use the {@link FieldComparator} API because it requires docIDs to be
     /// sent in-order. The default implementations allocate array[maxDoc] to hold native values for
     /// comparison, but 1) they are transient (only alive while sorting this one segment) and 2) in the
@@ -126,7 +127,6 @@ public interface IndexSorter
     /// Returns the NumericDocValues instance for this LeafReader
     /// </summary>
     public delegate NumericDocValues NumericDocValuesProvider(LeafReader reader);
-       
 
     /// <summary>
     /// Provide a SortedDocValues instance for a LeafReader
@@ -554,7 +554,7 @@ public interface IndexSorter
 
     /// <summary>
     /// Sorts documents by the bytes of a {@link BinaryDocValues} instance, using the given comparator.
-    /// 
+    ///
     /// <p>Unlike {@link StringSorter} there is no global ordinal map: values are compared directly, so
     /// the merge reads each (already sorted) segment strictly sequentially via {@link
     /// BinaryDocValues#nextDoc()}, which stays linear and efficient even for block-compressed formats.
@@ -628,14 +628,14 @@ public interface IndexSorter
             private readonly int[] lastDoc;
             private readonly BinaryDocValues[] values;
             private readonly // The current sort key of each segment's head, or null if the head document has no value. We
- // keep the BytesRef without copying: it stays valid until this segment's cursor advances
-            // again
-            // (its next setTopValue), which is exactly the window during which the head is compared.
+                             // keep the BytesRef without copying: it stays valid until this segment's cursor advances
+                             // again
+                             // (its next setTopValue), which is exactly the window during which the head is compared.
             BytesRef[] heads;
             public AnonymousComparableValues1(BinarySorter pclass, int[] lastDoc, BinaryDocValues[] values, // The current sort key of each segment's head, or null if the head document has no value. We
- // keep the BytesRef without copying: it stays valid until this segment's cursor advances
-            // again
-            // (its next setTopValue), which is exactly the window during which the head is compared.
+                                                                                                            // keep the BytesRef without copying: it stays valid until this segment's cursor advances
+                                                                                                            // again
+                                                                                                            // (its next setTopValue), which is exactly the window during which the head is compared.
             BytesRef[] heads)
             {
                 this.pclass = pclass;

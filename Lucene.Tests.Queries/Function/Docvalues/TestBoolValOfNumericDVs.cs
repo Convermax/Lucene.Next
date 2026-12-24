@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Queries.Function.Docvalues;
+
 public class TestBoolValOfNumericDVs : LuceneTestCase
 {
     public virtual void Test()

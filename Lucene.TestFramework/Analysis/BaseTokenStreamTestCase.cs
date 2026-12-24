@@ -11,6 +11,7 @@ using Lucene.Tests.Util.Automaton;
 using Lucene.Util;
 
 namespace Lucene.Tests.Analysis;
+
 public abstract class BaseTokenStreamTestCase : LuceneTestCase
 {
     // some helpers to test Analyzers and TokenStreams:
@@ -170,7 +171,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
             if (keywordAtt != null)
                 keywordAtt.SetKeyword((i & 1) == 0);
             if (payloadAtt != null)
-                payloadAtt.SetPayload(new BytesRef(new byte[] { 0x00,unchecked((byte)-0x21), 0x12, unchecked((byte)-0x43), 0x24 }));
+                payloadAtt.SetPayload(new BytesRef(new byte[] { 0x00, unchecked((byte)-0x21), 0x12, unchecked((byte)-0x43), 0x24 }));
             // all 1's
             if (flagsAtt != null)
                 flagsAtt.SetFlags(~0);
@@ -892,7 +893,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
         System.IO.TextReader reader = new System.IO.StringReader(text);
         TokenStream ts = a.TokenStream("dummy", useCharFilter ? new MockCharFilter(reader, remainder) : reader);
         CharTermAttribute termAtt = ts.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        OffsetAttribute offsetAtt = ts.GetAttribute< OffsetAttribute>(typeof(OffsetAttribute));
+        OffsetAttribute offsetAtt = ts.GetAttribute<OffsetAttribute>(typeof(OffsetAttribute));
         PositionIncrementAttribute posIncAtt = ts.GetAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
         PositionLengthAttribute posLengthAtt = ts.GetAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
         TypeAttribute typeAtt = ts.GetAttribute<TypeAttribute>(typeof(TypeAttribute));
@@ -1113,7 +1114,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
 
     private static int[] ToIntArray(IList<int> list)
     {
-        return list.Stream().MapToInt(v=>v).ToArray();
+        return list.Stream().MapToInt(v => v).ToArray();
     }
 
     protected static MockTokenizer WhitespaceMockTokenizer(System.IO.TextReader input)

@@ -2,6 +2,7 @@ using Lucene.Internal.Vectorization;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Lucene104;
+
 public sealed class ForUtil
 {
     /// <summary>

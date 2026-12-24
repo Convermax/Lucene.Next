@@ -1,6 +1,7 @@
 using Lucene.Tests.Util;
 
 namespace Lucene.Util;
+
 public class TestFixedBitDocIdSet : BaseDocIdSetTestCase<BitDocIdSet>
 {
     public override BitDocIdSet CopyOf(System.BitSet bs, int length)

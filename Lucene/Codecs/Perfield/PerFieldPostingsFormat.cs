@@ -4,6 +4,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Perfield;
+
 public abstract class PerFieldPostingsFormat : PostingsFormat
 {
     /// <summary>
@@ -131,7 +132,7 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
 
         public override void Merge(MergeState mergeState, NormsProducer norms)
         {
-            IEnumerable<string> indexedFieldNames = WrapperUtils.Create(() => new MergedIterator<string>(true, DummyArrays.Stream(mergeState.fieldsProducers).Filter(Objects.NonNull).Map(v=>v.GetEnumerator().AsPeekable()).ToArray()));
+            IEnumerable<string> indexedFieldNames = WrapperUtils.Create(() => new MergedIterator<string>(true, DummyArrays.Stream(mergeState.fieldsProducers).Filter(Objects.NonNull).Map(v => v.GetEnumerator().AsPeekable()).ToArray()));
             Dictionary<PostingsFormat, FieldsGroup> formatToGroups = BuildFieldsGroupMapping(indexedFieldNames);
             // Merge postings
             try
@@ -339,7 +340,7 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
 
     /// <summary>
     /// Returns the postings format that should be used for writing new segments of <code>field</code>.
-    /// 
+    ///
     /// <p>The field to format mapping is written to the index, so this method is only invoked when
     /// writing, not when reading.
     /// </summary>

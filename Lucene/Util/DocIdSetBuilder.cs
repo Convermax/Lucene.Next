@@ -4,6 +4,7 @@ using Lucene.Search;
 using Lucene.Util.Packed;
 
 namespace Lucene.Util;
+
 public sealed class DocIdSetBuilder
 {
     /// <summary>

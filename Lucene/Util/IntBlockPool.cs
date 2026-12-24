@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Util;
+
 public class IntBlockPool
 {
     public static readonly int INT_BLOCK_SHIFT = 13;

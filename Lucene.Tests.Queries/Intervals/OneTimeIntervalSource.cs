@@ -2,6 +2,7 @@ using Lucene.Index;
 using Lucene.Search;
 
 namespace Lucene.Queries.Intervals;
+
 public class OneTimeIntervalSource : IntervalsSource
 {
     public override IntervalIterator Intervals(string field, LeafReaderContext ctx)

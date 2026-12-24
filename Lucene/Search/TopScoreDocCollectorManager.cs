@@ -1,4 +1,5 @@
 namespace Lucene.Search;
+
 public class TopScoreDocCollectorManager : CollectorManager<TopScoreDocCollector, TopDocs>
 {
     private readonly int numHits;
@@ -9,13 +10,13 @@ public class TopScoreDocCollectorManager : CollectorManager<TopScoreDocCollector
     /// <summary>
     /// Creates a new {@link TopScoreDocCollectorManager} given the number of hits to collect and the
     /// number of hits to count accurately, with thread-safe internal states.
-    /// 
+    ///
     /// <p><b>NOTE</b>: If the total hit count of the top docs is less than or exactly {@code
     /// totalHitsThreshold} then this value is accurate. On the other hand, if the {@link
     /// TopDocs#totalHits} value is greater than {@code totalHitsThreshold} then its value is a lower
     /// bound of the hit count. A value of {@link Integer#MAX_VALUE} will make the hit count accurate
     /// but will also likely make query processing slower.
-    /// 
+    ///
     /// <p><b>NOTE</b>: The instances returned by this method pre-allocate a full array of length
     /// <code>numHits</code>, and fill the array with sentinel objects.
     /// </summary>
@@ -47,13 +48,13 @@ public class TopScoreDocCollectorManager : CollectorManager<TopScoreDocCollector
     /// <summary>
     /// Creates a new {@link TopScoreDocCollectorManager} given the number of hits to collect and the
     /// number of hits to count accurately, with thread-safe internal states.
-    /// 
+    ///
     /// <p><b>NOTE</b>: If the total hit count of the top docs is less than or exactly {@code
     /// totalHitsThreshold} then this value is accurate. On the other hand, if the {@link
     /// TopDocs#totalHits} value is greater than {@code totalHitsThreshold} then its value is a lower
     /// bound of the hit count. A value of {@link Integer#MAX_VALUE} will make the hit count accurate
     /// but will also likely make query processing slower.
-    /// 
+    ///
     /// <p><b>NOTE</b>: The instances returned by this method pre-allocate a full array of length
     /// <code>numHits</code>, and fill the array with sentinel objects.
     /// </summary>

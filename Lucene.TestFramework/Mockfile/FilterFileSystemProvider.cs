@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Tests.Mockfile;
+
 public abstract class FilterFileSystemProvider : FileSystemProvider
 {
     /// <summary>
@@ -240,7 +241,7 @@ public abstract class FilterFileSystemProvider : FileSystemProvider
 
     /// <summary>
     /// Override to trigger some behavior when the filesystem is closed.
-    /// 
+    ///
     /// <p>This is always called for each FilterFileSystemProvider in the chain.
     /// </summary>
     internal virtual void OnClose()
@@ -251,5 +252,4 @@ public abstract class FilterFileSystemProvider : FileSystemProvider
     {
         return GetType().GetSimpleName() + "(" + @delegate + ")";
     }
-
 }

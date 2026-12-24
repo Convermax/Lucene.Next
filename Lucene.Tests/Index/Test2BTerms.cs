@@ -9,6 +9,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 [SuppressCodecs("SimpleText", "Direct")]
 [Monster("very slow, use 5g minimum heap")]
 [TimeoutSuite(millis: 80 * TimeUnits.HOUR)]

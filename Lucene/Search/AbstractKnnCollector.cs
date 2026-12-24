@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Search.Knn;
 
 namespace Lucene.Search;
+
 public abstract class AbstractKnnCollector : KnnCollector
 {
     protected long visitedCount;

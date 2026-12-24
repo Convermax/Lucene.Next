@@ -3,6 +3,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Uniformsplit;
+
 public class TestTermBytes : LuceneTestCase
 {
     public virtual void TestMDPA()
@@ -54,9 +55,9 @@ public class TestTermBytes : LuceneTestCase
 
     private void ValidateExpectedSuffix(Dictionary<string, string> vocab)
     {
-        IList<BytesRef> src = vocab.KeySet().Stream().Sorted().Map(v=> new BytesRef(v)).ToList();
+        IList<BytesRef> src = vocab.KeySet().Stream().Sorted().Map(v => new BytesRef(v)).ToList();
         IList<TermBytes> output = CompressPrefixes(src);
-        ValidateMapList(vocab, src.Stream().Map(v=>v.Utf8ToString()).ToList(), output.Stream().Map(((e) => e.GetSuffixOffset() + CreateSuffixBytes(e).Utf8ToString())).ToList());
+        ValidateMapList(vocab, src.Stream().Map(v => v.Utf8ToString()).ToList(), output.Stream().Map(((e) => e.GetSuffixOffset() + CreateSuffixBytes(e).Utf8ToString())).ToList());
     }
 
     private BytesRef CreateSuffixBytes(TermBytes termBytes)
@@ -73,15 +74,15 @@ public class TestTermBytes : LuceneTestCase
 
     private void ValidateExpectedMDP(Dictionary<string, string> vocab)
     {
-        IList<BytesRef> src = vocab.KeySet().Stream().Sorted().Map(v=>new BytesRef(v)).ToList();
+        IList<BytesRef> src = vocab.KeySet().Stream().Sorted().Map(v => new BytesRef(v)).ToList();
         IList<TermBytes> output = CompressPrefixes(src);
-        ValidateMapList(vocab, src.Stream().Map(v=>v.Utf8ToString()).ToList(), output.Stream().Map(((e) => new BytesRef(e.GetTerm().bytes, 0, e.GetMdpLength()).Utf8ToString())).ToList());
+        ValidateMapList(vocab, src.Stream().Map(v => v.Utf8ToString()).ToList(), output.Stream().Map(((e) => new BytesRef(e.GetTerm().bytes, 0, e.GetMdpLength()).Utf8ToString())).ToList());
     }
 
     private void ValidateIncrementalDecoding(Dictionary<string, string> vocab)
     {
         BytesRef previous = new BytesRef(80);
-        IList<BytesRef> src = vocab.KeySet().Stream().Sorted().Map(v=>new BytesRef(v)).ToList();
+        IList<BytesRef> src = vocab.KeySet().Stream().Sorted().Map(v => new BytesRef(v)).ToList();
         IList<TermBytes> output = CompressPrefixes(src);
         for (int i = 0; i < src.Count; i++)
         {

@@ -5,6 +5,7 @@ using Lucene.Util;
 using Lucene.Util.Packed;
 
 namespace Lucene.Codecs.Blockterms;
+
 public class FixedGapTermsIndexReader : TermsIndexReaderBase
 {
     // NOTE: long is overkill here, but we use this in a

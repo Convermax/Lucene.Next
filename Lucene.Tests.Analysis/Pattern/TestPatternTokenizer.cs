@@ -5,6 +5,7 @@ using Lucene.Analysis.Tokenattributes;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Pattern;
+
 public class TestPatternTokenizer : BaseTokenStreamTestCase
 {
     public virtual void TestSplitting()
@@ -76,16 +77,16 @@ public class TestPatternTokenizer : BaseTokenStreamTestCase
             stream.SetReader(new System.IO.StringReader(test[2]));
             string @out = TsToString(stream);
             AssertEquals("pattern: " + test[1] + " with input: " + test[2], test[3], @out); // Make sure it is the same as if we called 'split'
-        // test disabled, as we remove empty tokens
-        /*if( "-1".equals( test[0] ) ) {
-        String[] split = test[2].split( test[1] );
-        stream = tokenizer.create( new StringReader( test[2] ) );
-        int i=0;
-        for( Token t = stream.next(); null != t; t = stream.next() )
-        {
-          assertEquals( "split: "+test[1] + " "+i, split[i++], new String(t.termBuffer(), 0, t.termLength()) );
-        }
-      }*/
+                                                                                            // test disabled, as we remove empty tokens
+            /*if( "-1".equals( test[0] ) ) {
+            String[] split = test[2].split( test[1] );
+            stream = tokenizer.create( new StringReader( test[2] ) );
+            int i=0;
+            for( Token t = stream.next(); null != t; t = stream.next() )
+            {
+              assertEquals( "split: "+test[1] + " "+i, split[i++], new String(t.termBuffer(), 0, t.termLength()) );
+            }
+          }*/
         }
     }
 

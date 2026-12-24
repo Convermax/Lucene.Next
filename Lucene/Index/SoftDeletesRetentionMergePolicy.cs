@@ -3,6 +3,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public sealed class SoftDeletesRetentionMergePolicy : OneMergeWrappingMergePolicy
 {
     private readonly string field;

@@ -3,6 +3,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Hunspell;
+
 internal class FlagEnumerator
 {
     private readonly StringBuilder builder = new StringBuilder();
@@ -16,7 +17,7 @@ internal class FlagEnumerator
     internal virtual int Add(char[] chars)
     {
         DummyArrays.Sort(chars);
-        string key = new string (chars);
+        string key = new string(chars);
         if (key.Length > char.MaxValue)
         {
             throw new ArgumentException("Too many flags: " + key);

@@ -4,6 +4,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Document;
+
 public sealed class DoubleField : Lucene.Document.Field
 {
     private static readonly FieldType FIELD_TYPE = new FieldType();
@@ -91,10 +92,10 @@ public sealed class DoubleField : Lucene.Document.Field
 
     /// <summary>
     /// Create a range query for double values.
-    /// 
+    ///
     /// <p>You can have half-open ranges (which are in fact &lt;/&le; or &gt;/&ge; queries) by setting
     /// {@code lowerValue = double.NegativeInfinity} or {@code upperValue = double.PositiveInfinity}.
-    /// 
+    ///
     /// <p>Range comparisons are consistent with {@link Double#compareTo(Double)}.
     /// </summary>
     /// <param name = "field">field name. must not be {@code null}.</param>
@@ -128,7 +129,7 @@ public sealed class DoubleField : Lucene.Document.Field
             points[i] = NumericUtils.DoubleToSortableLong(values[i]);
         }
 
-        return new IndexOrDocValuesQuery(DoublePoint.NewSetQuery(field,(double[]) values.Clone()), SortedNumericDocValuesField.NewSlowSetQuery(field, points));
+        return new IndexOrDocValuesQuery(DoublePoint.NewSetQuery(field, (double[])values.Clone()), SortedNumericDocValuesField.NewSlowSetQuery(field, points));
     }
 
     /// <summary>

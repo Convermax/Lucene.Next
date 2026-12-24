@@ -3,6 +3,7 @@ using J2N.Text;
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.Compound;
+
 public abstract class CompoundWordTokenFilterBase : TokenFilter
 {
     /// <summary>

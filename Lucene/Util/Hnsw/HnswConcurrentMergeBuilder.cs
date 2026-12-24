@@ -6,6 +6,7 @@ using static Lucene.Search.DocIdSetIterator;
 using static Lucene.Util.Hnsw.HnswGraphBuilder;
 
 namespace Lucene.Util.Hnsw;
+
 public class HnswConcurrentMergeBuilder : HnswBuilder
 {
     // Number of vectors the worker handles sequentially at one batch.

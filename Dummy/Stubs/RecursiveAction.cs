@@ -1,4 +1,5 @@
 namespace J2N;
+
 public class RecursiveAction
 {
     public static int GetSurplusQueuedTaskCount() => 0;

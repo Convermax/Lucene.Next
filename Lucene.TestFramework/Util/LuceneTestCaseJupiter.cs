@@ -6,6 +6,7 @@ using Lucene.Util;
 using Xunit;
 
 namespace Lucene.Tests.Util;
+
 [Randomized]
 [DetectThreadLeaks(scope: DetectThreadLeaks.Scope.SUITE)]
 [DetectThreadLeaks.LingerTime(millis: 20000)]
@@ -529,7 +530,7 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
     /// <summary>
     /// Unfortunately there is no easy way to implement custom test providers in jupiter so we just
     /// enforce annotations on {@code test*} methods (so that they're not silently ignored).
-    /// 
+    ///
     /// <p>A dynamic test factory would <em>almost</em> work but dynamic tests skip all the
     /// before-after hooks so they're not a direct substitute.
     /// </summary>

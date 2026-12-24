@@ -2,6 +2,7 @@ using Lucene.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Tests.Index;
+
 public class TestMockRandomMergePolicy : LuceneTestCase
 {
     public virtual void TestReverseWithParents()

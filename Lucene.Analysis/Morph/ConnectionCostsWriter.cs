@@ -3,6 +3,7 @@ using Lucene.Codecs;
 using Lucene.Store;
 
 namespace Lucene.Analysis.Morph;
+
 public sealed class ConnectionCostsWriter<T>
 {
     private readonly Type implClazz;

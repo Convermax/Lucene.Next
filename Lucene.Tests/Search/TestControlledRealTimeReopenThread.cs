@@ -10,6 +10,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 [SuppressCodecs("SimpleText", "Direct")]
 public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTestCase
 {
@@ -624,6 +625,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
                 throw new Exception(nameof(Exception), e);
             }
         }
+
         private readonly Lucene.Store.Directory dir;
         private SnapshotDeletionPolicy sdp;
         private IndexWriter iw;

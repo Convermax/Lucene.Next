@@ -5,6 +5,7 @@ using Lucene.Util;
 using static Lucene.Tests.Analysis.LookaheadTokenFilter;
 
 namespace Lucene.Tests.Analysis;
+
 public abstract partial class LookaheadTokenFilter<T> : TokenFilter
     where T : LookaheadTokenFilter.Position
 {
@@ -21,6 +22,7 @@ public abstract partial class LookaheadTokenFilter<T> : TokenFilter
     private bool tokenPending;
     private bool insertPending;
 }
+
 public abstract partial class LookaheadTokenFilter
 {
     /// <summary>
@@ -57,6 +59,7 @@ public abstract partial class LookaheadTokenFilter
         }
     }
 }
+
 public abstract partial class LookaheadTokenFilter<T> : TokenFilter
     where T : LookaheadTokenFilter.Position
 {

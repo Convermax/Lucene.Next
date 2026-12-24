@@ -4,6 +4,7 @@ using J2N.IO;
 using J2N.Text;
 
 namespace Lucene.Analysis.Hunspell;
+
 public class NGramFragmentChecker : FragmentChecker
 {
     private readonly int n;
@@ -166,14 +167,14 @@ public class NGramFragmentChecker : FragmentChecker
 
             return lastEntryCase != WordCase.MIXED && lastEntryCase != WordCase.NEUTRAL;
         }
-
     }
 
     /// <summary>
     /// A callback for n-gram ranges in words
     /// </summary>
-        public  delegate void NGramConsumer(ICharSequence word, int start, int end);
+    public delegate void NGramConsumer(ICharSequence word, int start, int end);
 }
+
 public static class NGramConsumerHelper
 {
     /// <summary>

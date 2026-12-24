@@ -1,4 +1,5 @@
 namespace Lucene.Search;
+
 public class TopFieldDocs : TopDocs
 {
     /// <summary>

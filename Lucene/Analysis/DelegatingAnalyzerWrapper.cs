@@ -1,4 +1,5 @@
 namespace Lucene.Analysis;
+
 public abstract class DelegatingAnalyzerWrapper : AnalyzerWrapper
 {
     /// <summary>

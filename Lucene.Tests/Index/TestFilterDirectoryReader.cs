@@ -4,6 +4,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public class TestFilterDirectoryReader : LuceneTestCase
 {
     private class DummySubReaderWrapper : Lucene.Index.FilterDirectoryReader.SubReaderWrapper

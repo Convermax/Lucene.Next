@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 internal sealed class FieldUpdatesBuffer
 {
     private static readonly long SELF_SHALLOW_SIZE = RamUsageEstimator.ShallowSizeOfInstance(typeof(FieldUpdatesBuffer));

@@ -6,6 +6,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 /// <summary>
 /// Tests in-place updates of SORTED_NUMERIC doc-values. An update sets a single value per matched
 /// document, replacing whatever value(s) that document had; the field itself may be single- or

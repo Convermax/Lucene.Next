@@ -8,6 +8,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Core;
+
 public class TestKeywordAnalyzer : BaseTokenStreamTestCase
 {
     private Lucene.Store.Directory directory;

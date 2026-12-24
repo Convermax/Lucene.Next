@@ -22,6 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Core.Processors;
+
 public class RemoveDeletedQueryNodesProcessor : QueryNodeProcessorImpl
 {
     public RemoveDeletedQueryNodesProcessor()

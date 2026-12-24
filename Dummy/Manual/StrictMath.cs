@@ -1,4 +1,4 @@
-﻿namespace J2N;
+namespace J2N;
 
 public class StrictMath
 {
@@ -10,6 +10,7 @@ public class StrictMath
             return float.PositiveInfinity;
         return float.Abs(v);
     }
+
     public static double Abs(double v)
     {
         if (double.IsNaN(v))
@@ -44,6 +45,7 @@ public class StrictMath
             return 0;
         return Math.Max(aY, bY);
     }
+
     public static double Max(double aY, double bY)
     {
         if (double.IsNaN(aY) || double.IsNaN(bY))
@@ -59,6 +61,7 @@ public class StrictMath
     {
         return Math.Min(aY, bY);
     }
+
     public static float Min(float aY, float bY)
     {
         if (float.IsNaN(aY) || float.IsNaN(bY))
@@ -69,7 +72,6 @@ public class StrictMath
             return float.NegativeZero;
         return Math.Min(aY, bY);
     }
-
 
     public static double Min(double aY, double bY)
     {

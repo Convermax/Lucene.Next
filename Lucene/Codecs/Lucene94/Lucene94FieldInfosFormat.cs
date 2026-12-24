@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Store;
 
 namespace Lucene.Codecs.Lucene94;
+
 public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
 {
     /// <summary>
@@ -255,7 +256,6 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
 
         throw new ArgumentException("invalid distance function: " + func);
     }
-
 
     private static byte IndexOptionsByte(IndexOptions indexOptions)
     {

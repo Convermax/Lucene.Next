@@ -10,6 +10,7 @@ using Nito.Collections;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Codecs.Lucene90.Compressing;
+
 public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, Accountable
 {
     internal static readonly string VECTORS_EXTENSION = "tvd";
@@ -73,6 +74,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, Ac
             fields.Add(field);
             return field;
         }
+
         private readonly Lucene90CompressingTermVectorsWriter pclass;
     }
 
@@ -476,24 +478,24 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, Ac
         bool nonChangingFlags = true;
         int[] fieldFlags = new int[fieldNums.Length];
         DummyArrays.Fill(fieldFlags, -1);
-            foreach (DocData dd in pendingDocs)
+        foreach (DocData dd in pendingDocs)
+        {
+            foreach (FieldData fd in dd.fields)
             {
-                foreach (FieldData fd in dd.fields)
+                int fieldNumOff = DummyArrays.BinarySearch(fieldNums, fd.fieldNum);
+                if (Asserts.Enabled && !(fieldNumOff >= 0))
+                    throw new InvalidOperationException("fieldNumOff>=0");
+                if (fieldFlags[fieldNumOff] == -1)
                 {
-                    int fieldNumOff = DummyArrays.BinarySearch(fieldNums, fd.fieldNum);
-                    if (Asserts.Enabled && !(fieldNumOff >= 0))
-                        throw new InvalidOperationException("fieldNumOff>=0");
-                    if (fieldFlags[fieldNumOff] == -1)
-                    {
-                        fieldFlags[fieldNumOff] = fd.flags;
-                    }
-                    else if (fieldFlags[fieldNumOff] != fd.flags)
-                    {
-                        nonChangingFlags = false;
-                        goto outer;
-                    }
+                    fieldFlags[fieldNumOff] = fd.flags;
+                }
+                else if (fieldFlags[fieldNumOff] != fd.flags)
+                {
+                    nonChangingFlags = false;
+                    goto outer;
                 }
             }
+        }
     outer:
 
         if (nonChangingFlags)
@@ -1034,7 +1036,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, Ac
     /// <summary>
     /// Returns true if we should recompress this reader, even though we could bulk merge compressed
     /// data
-    /// 
+    ///
     /// <p>The last chunk written for a segment is typically incomplete, so without recompressing, in
     /// some worst-case situations (e.g. frequent reopen with tiny flushes), over time the compression
     /// ratio can degrade. This is a safety switch.

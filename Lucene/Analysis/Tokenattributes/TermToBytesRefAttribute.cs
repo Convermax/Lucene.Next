@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Analysis.Tokenattributes;
+
 public interface TermToBytesRefAttribute : Lucene.Util.Attribute
 {
     /// <summary>

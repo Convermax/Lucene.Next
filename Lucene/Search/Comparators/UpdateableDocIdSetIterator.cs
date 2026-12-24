@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Search.Comparators;
+
 internal sealed class UpdateableDocIdSetIterator : AbstractDocIdSetIterator
 {
     private DocIdSetIterator @in = DocIdSetIterator.Empty();

@@ -4,6 +4,7 @@ using Lucene.Tests.Store;
 using Lucene.Tests.Util;
 
 namespace Lucene.Codecs;
+
 public class TestMinimalCodec : LuceneTestCase
 {
     public virtual void DoTestMinimalCodec()

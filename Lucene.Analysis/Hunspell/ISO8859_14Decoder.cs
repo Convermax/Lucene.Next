@@ -20,6 +20,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Analysis.Hunspell;
+
 internal sealed class ISO8859_14Decoder : CharsetDecoder
 {
     internal static readonly char[] TABLE = new char[]

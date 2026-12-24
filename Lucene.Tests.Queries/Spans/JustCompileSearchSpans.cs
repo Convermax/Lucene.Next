@@ -1,6 +1,7 @@
 using Lucene.Search;
 
 namespace Lucene.Queries.Spans;
+
 internal sealed class JustCompileSearchSpans
 {
     private static readonly string UNSUPPORTED_MSG = "unsupported: used for back-compat testing only !";

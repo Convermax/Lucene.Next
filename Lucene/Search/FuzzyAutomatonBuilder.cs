@@ -3,6 +3,7 @@ using Lucene.Util;
 using Lucene.Util.Automaton;
 
 namespace Lucene.Search;
+
 internal class FuzzyAutomatonBuilder
 {
     private readonly string term;

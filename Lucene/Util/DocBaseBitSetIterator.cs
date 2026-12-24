@@ -1,6 +1,7 @@
 using Lucene.Search;
 
 namespace Lucene.Util;
+
 public class DocBaseBitSetIterator : AbstractDocIdSetIterator
 {
     private readonly FixedBitSet bits;

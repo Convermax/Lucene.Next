@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Index;
 
 namespace Lucene.Search;
+
 public class FieldExistsQuery : Query
 {
     private readonly string field;
@@ -175,7 +176,8 @@ public class FieldExistsQuery : Query
                 {
                     VectorEncoding.BYTE => context.Reader().GetByteVectorValues(this.pclass.field).GetEnumerator(),
                     VectorEncoding.FLOAT16 => context.Reader().GetFloat16VectorValues(this.pclass.field).GetEnumerator(),
-                    VectorEncoding.FLOAT32 => context.Reader().GetFloatVectorValues(this.pclass.field).GetEnumerator()};
+                    VectorEncoding.FLOAT32 => context.Reader().GetFloatVectorValues(this.pclass.field).GetEnumerator()
+                };
             }
             else if (fieldInfo.GetDocValuesType() != DocValuesType.NONE)
             {
@@ -332,6 +334,7 @@ public class FieldExistsQuery : Query
                 if (Asserts.Enabled && !(floatVectorValues != null))
                     throw new InvalidOperationException("unexpected null float vector values");
                 return floatVectorValues.Size();
-            }))()};
+            }))()
+        };
     }
 }

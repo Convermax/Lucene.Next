@@ -2,6 +2,7 @@ using System.Text;
 using J2N;
 
 namespace Lucene.Util;
+
 public class Accountables
 {
     private Accountables()
@@ -45,9 +46,9 @@ public class Accountables
 
     /// <summary>
     /// Augments an existing accountable with the provided description.
-    /// 
+    ///
     /// <p>The resource description is constructed in this format: {@code description [toString()]}
-    /// 
+    ///
     /// <p>This is a point-in-time type safe view: consumers will not be able to cast or manipulate the
     /// resource in any way.
     /// </summary>
@@ -66,14 +67,14 @@ public class Accountables
 
     /// <summary>
     /// Converts a map of resources to a collection.
-    /// 
+    ///
     /// <p>The resource descriptions are constructed in this format: {@code prefix 'key' [toString()]}
-    /// 
+    ///
     /// <p>This is a point-in-time type safe view: consumers will not be able to cast or manipulate the
     /// resources in any way.
     /// </summary>
     public static ICollection<Accountable> NamedAccountables<T, TV>(string prefix, IReadOnlyDictionary<T, TV> @in)
-        where TV: Accountable
+        where TV : Accountable
     {
         IList<Accountable> resources = new List<Accountable>(@in.Count);
         foreach (KeyValuePair<T, TV> kv in @in.EntrySet())
@@ -81,15 +82,15 @@ public class Accountables
             resources.Add(NamedAccountable(prefix + " '" + kv.GetKey() + "'", kv.GetValue()));
         }
 
-        resources.Sort(Comparator.Comparing<Accountable, string>(v=>v.ToString()));
+        resources.Sort(Comparator.Comparing<Accountable, string>(v => v.ToString()));
         return Collections.UnmodifiableList(resources);
     }
 
     /// <summary>
     /// Returns an accountable with the provided description, children and bytes.
-    /// 
+    ///
     /// <p>The resource descriptions are constructed in this format: {@code description [toString()]}
-    /// 
+    ///
     /// <p>This is a point-in-time type safe view: consumers will not be able to cast or manipulate the
     /// resources in any way, provided that the passed in children Accountables (and all their
     /// descendants) were created with one of the namedAccountable functions.

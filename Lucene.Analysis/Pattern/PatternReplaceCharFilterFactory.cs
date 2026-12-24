@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using J2N;
 
 namespace Lucene.Analysis.Pattern;
+
 public class PatternReplaceCharFilterFactory : CharFilterFactory
 {
     /// <summary>

@@ -6,6 +6,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Uniformsplit;
+
 public class TestBlockWriter : LuceneTestCase
 {
     private BlockWriter blockWriter;

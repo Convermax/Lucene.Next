@@ -6,6 +6,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 
 namespace Lucene.Analysis.Core;
+
 public class TestTypeTokenFilter : BaseTokenStreamTestCase
 {
     public virtual void TestTypeFilter()

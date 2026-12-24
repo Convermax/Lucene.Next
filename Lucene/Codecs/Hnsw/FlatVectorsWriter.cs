@@ -4,6 +4,7 @@ using Lucene.Util;
 using Lucene.Util.Hnsw;
 
 namespace Lucene.Codecs.Hnsw;
+
 public abstract class FlatVectorsWriter : KnnVectorsWriter
 {
     /// <summary>

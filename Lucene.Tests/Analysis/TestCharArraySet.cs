@@ -4,6 +4,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Analysis;
+
 public class TestCharArraySet : LuceneTestCase
 {
     internal static readonly string[] TEST_STOP_WORDS = new[]
@@ -72,11 +73,11 @@ public class TestCharArraySet : LuceneTestCase
         CharArraySet set = new CharArraySet(10, true);
         set.AddAll(DummyArrays.AsList(words));
         AssertTrue(set.Contains(findme, 1, 4));
-        AssertTrue(set.Contains(new string (findme, 1, 4)));
+        AssertTrue(set.Contains(new string(findme, 1, 4)));
         // test unmodifiable
         set = CharArraySet.UnmodifiableSet(set);
         AssertTrue(set.Contains(findme, 1, 4));
-        AssertTrue(set.Contains(new string (findme, 1, 4)));
+        AssertTrue(set.Contains(new string(findme, 1, 4)));
     }
 
     [SuppressForbidden(reason: "Explicitly checking new Integers")]

@@ -9,6 +9,7 @@ using Lucene.Util;
 using static Lucene.Codecs.Simpletext.SimpleTextKnnVectorsWriter;
 
 namespace Lucene.Codecs.Simpletext;
+
 public class SimpleTextKnnVectorsReader : KnnVectorsReader
 {
     private static readonly BytesRef EMPTY = new BytesRef("");
@@ -325,7 +326,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
             this.entry = entry;
             this.@in = @in;
             values = new float[entry.Size()][];
-            for(var i = 0; i < values.Length; i++)
+            for (var i = 0; i < values.Length; i++)
             {
                 values[i] = new float[entry.dimension];
             }

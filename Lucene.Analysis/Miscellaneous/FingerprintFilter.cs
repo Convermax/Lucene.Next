@@ -4,6 +4,7 @@ using Lucene.Analysis.Tokenattributes;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public class FingerprintFilter : TokenFilter
 {
     public static readonly int DEFAULT_MAX_OUTPUT_TOKEN_SIZE = 1024;
@@ -117,7 +118,7 @@ public class FingerprintFilter : TokenFilter
         // Special case - faster option when we have a single token
         if (uniqueTerms.Count() == 1)
         {
-            termAttribute.SetEmpty().Append(new string (clonedLastTerm));
+            termAttribute.SetEmpty().Append(new string(clonedLastTerm));
             uniqueTerms.Clear();
             return true;
         }

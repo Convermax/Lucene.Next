@@ -1,4 +1,5 @@
 namespace Lucene.Index;
+
 public sealed class NoDeletionPolicy : IndexDeletionPolicy
 {
     /// <summary>

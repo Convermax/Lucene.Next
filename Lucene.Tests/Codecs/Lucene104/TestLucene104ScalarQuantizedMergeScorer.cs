@@ -14,6 +14,7 @@ using static Lucene.Codecs.Hnsw.FlatVectorsWriter;
 using static Lucene.Util.Quantization.QuantizedByteVectorValues;
 
 namespace Lucene.Codecs.Lucene104;
+
 /// <summary>
 /// Tests writer-produced merge scorer data for asymmetric scalar encodings. The writer creates
 /// query-side records while writing merged vectors, avoiding the reader's second quantization pass.

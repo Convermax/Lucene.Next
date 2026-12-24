@@ -8,6 +8,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public class TestMultiPhraseQuery : LuceneTestCase
 {
     public virtual void TestPhrasePrefix()

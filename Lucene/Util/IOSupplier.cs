@@ -1,6 +1,6 @@
 namespace Lucene.Util;
 
-    /// <summary>
+/// <summary>
 /// Gets the result.
 /// </summary>
 /// <returns>the result</returns>

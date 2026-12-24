@@ -4,6 +4,7 @@ using Lucene.Tests.Util;
 using Int64 = J2N.Numerics.Int64;
 
 namespace Lucene.Util.Fst;
+
 [SkippableFact("Requires tons of heap to run (30 GB hits OOME but 35 GB passes after ~4.5 hours)")]
 [SuppressSysoutChecks(bugUrl: "test prints helpful progress reports with time")]
 [TimeoutSuite(millis: 100 * TimeUnits.HOUR)]

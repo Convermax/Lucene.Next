@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Search.Similarities;
 
 namespace Lucene.Search;
+
 public abstract class PhraseWeight : Weight
 {
     internal readonly ScoreMode scoreMode;
@@ -21,6 +22,7 @@ public abstract class PhraseWeight : Weight
         this.field = field;
         this.searcher = searcher;
     }
+
     protected void Init()
     {
         this.similarity = searcher.GetSimilarity();
@@ -156,6 +158,7 @@ public abstract class PhraseWeight : Weight
             this.matcher = matcher;
             this.pclass = pclass;
         }
+
         private readonly PhraseWeight pclass;
     }
 

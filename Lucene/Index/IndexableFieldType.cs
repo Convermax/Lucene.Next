@@ -1,4 +1,5 @@
 namespace Lucene.Index;
+
 public interface IndexableFieldType
 {
     /// <summary>
@@ -8,7 +9,7 @@ public interface IndexableFieldType
 
     /// <summary>
     /// True if this field's value should be analyzed by the {@link Analyzer}.
-    /// 
+    ///
     /// <p>This has no effect if {@link #indexOptions()} returns IndexOptions.NONE.
     /// </summary>
     // TODO: shouldn't we remove this?  Whether/how a field is
@@ -17,24 +18,24 @@ public interface IndexableFieldType
 
     /// <summary>
     /// True if this field's indexed form should be also stored into term vectors.
-    /// 
+    ///
     /// <p>This builds a miniature inverted-index for this field which can be accessed in a
     /// document-oriented way from {@link TermVectors#get(int,String)}.
-    /// 
+    ///
     /// <p>This option is illegal if {@link #indexOptions()} returns IndexOptions.NONE.
     /// </summary>
     bool StoreTermVectors { get; }
 
     /// <summary>
     /// True if this field's token character offsets should also be stored into term vectors.
-    /// 
+    ///
     /// <p>This option is illegal if term vectors are not enabled for the field ({@link
     /// #storeTermVectors()} is false)
     /// </summary>
     bool StoreTermVectorOffsets();
     /// <summary>
     /// True if this field's token positions should also be stored into the term vectors.
-    /// 
+    ///
     /// <p>This option is illegal if term vectors are not enabled for the field ({@link
     /// #storeTermVectors()} is false).
     /// </summary>
@@ -42,14 +43,14 @@ public interface IndexableFieldType
 
     /// <summary>
     /// True if this field's token payloads should also be stored into the term vectors.
-    /// 
+    ///
     /// <p>This option is illegal if term vector positions are not enabled for the field ({@link
     /// #storeTermVectors()} is false).
     /// </summary>
     bool StoreTermVectorPayloads();
     /// <summary>
     /// True if normalization values should be omitted for the field.
-    /// 
+    ///
     /// <p>This saves memory, but at the expense of scoring quality (length normalization will be
     /// disabled), and if you omit norms, you cannot use index-time boosts.
     /// </summary>
@@ -95,7 +96,7 @@ public interface IndexableFieldType
     VectorSimilarityFunction VectorSimilarityFunction();
     /// <summary>
     /// Attributes for the field type.
-    /// 
+    ///
     /// <p>Attributes are not thread-safe, user must not add attributes while other threads are
     /// indexing documents with this field type.
     /// </summary>

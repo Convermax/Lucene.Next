@@ -1,6 +1,7 @@
 using System.Text;
 
 namespace Lucene.Queryparser.Surround.Query;
+
 public class FieldsQuery : SrndQuery
 {
     /* mostly untested */

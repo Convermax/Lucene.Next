@@ -2,6 +2,7 @@ using System.Text;
 using J2N;
 
 namespace Lucene.Analysis.Hunspell;
+
 /// <summary>
 /// A spelling suggestion with its raw and final output forms.
 /// </summary>

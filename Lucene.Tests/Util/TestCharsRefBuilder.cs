@@ -3,6 +3,7 @@ using J2N.Text;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util;
+
 public class TestCharsRefBuilder : LuceneTestCase
 {
     public virtual void TestAppend()

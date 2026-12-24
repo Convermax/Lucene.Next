@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Search;
+
 public sealed class Multiset<T> : AbstractCollection<T>
 {
     private readonly Dictionary<T, int> map = new Dictionary<T, int>();

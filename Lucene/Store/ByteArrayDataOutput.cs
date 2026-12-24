@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Store;
+
 public class ByteArrayDataOutput : Lucene.Store.DataOutput
 {
     private byte[] bytes;
@@ -72,9 +73,9 @@ public class ByteArrayDataOutput : Lucene.Store.DataOutput
 
     public override void WriteLong(long i)
     {
-        if (Asserts.Enabled && !(pos + sizeof(long)  <= limit))
+        if (Asserts.Enabled && !(pos + sizeof(long) <= limit))
             throw new InvalidOperationException("pos+sizeof(long) <=limit");
         BitUtil.VH_LE_LONG.Set(bytes, pos, i);
-        pos += sizeof(long) ;
+        pos += sizeof(long);
     }
 }

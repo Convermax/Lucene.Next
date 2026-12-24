@@ -2,6 +2,7 @@ using Lucene.Index;
 // javadocs
 
 namespace Lucene.Search;
+
 public class SearcherFactory
 {
     /// <summary>

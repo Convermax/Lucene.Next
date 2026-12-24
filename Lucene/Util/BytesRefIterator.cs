@@ -1,4 +1,5 @@
 namespace Lucene.Util;
+
 public interface BytesRefIterator
 {
     /// <summary>
@@ -31,4 +32,3 @@ public interface BytesRefIterator
     }
     static BytesRefIterator Create(Func<BytesRef> callback) => new AnonymousBytesRefIterator(callback);
 }
-

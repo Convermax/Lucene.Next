@@ -3,6 +3,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 internal sealed class FrozenBufferedUpdates
 {
     /* NOTE: we now apply this frozen packet immediately on creation, yet this process is heavy, and runs

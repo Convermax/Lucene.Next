@@ -1,10 +1,10 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-	  <LangVersion>preview</LangVersion>
+    <LangVersion>preview</LangVersion>
   </PropertyGroup>
 
   <ItemGroup>
@@ -25,7 +25,7 @@
     <Compile Remove="Internal\Vectorization\PanamaVectorUtilSupport.cs" />
     <Compile Remove="Store\LockStressTest.cs" />
     <Compile Remove="Store\LockVerifyServer.cs" />
-	  <Compile Remove="Util\VirtualMethod.cs" />
+    <Compile Remove="Util\VirtualMethod.cs" />
   </ItemGroup>
 
   <ItemGroup>
@@ -53,7 +53,7 @@
     <None Include="Internal\Vectorization\NativeVectorUtilSupport.cs" />
     <None Include="Store\LockStressTest.cs" />
     <None Include="Store\LockVerifyServer.cs" />
-	  <None Include="Util\VirtualMethod.cs" />
+    <None Include="Util\VirtualMethod.cs" />
   </ItemGroup>
 
   <ItemGroup>
@@ -65,9 +65,8 @@
   <ItemGroup>
     <ProjectReference Include="..\Dummy\Dummy.csproj" />
   </ItemGroup>
-	<ItemGroup>
-		<InternalsVisibleTo Include="Lucene.Tests" />
-		<InternalsVisibleTo Include="Lucene.TestFramework" />
-	</ItemGroup>
-
+  <ItemGroup>
+    <InternalsVisibleTo Include="Lucene.Tests" />
+    <InternalsVisibleTo Include="Lucene.TestFramework" />
+  </ItemGroup>
 </Project>

@@ -2,6 +2,7 @@ using J2N;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Search;
+
 internal class ReqOptSumScorer : Scorer
 {
     private readonly Scorer reqScorer;
@@ -127,62 +128,62 @@ internal class ReqOptSumScorer : Scorer
             }
 
             int reqDoc = target;
-                for (;;)
+            for (; ; )
+            {
+                if (this.pclass.minScore != 0)
                 {
-                    if (this.pclass.minScore != 0)
+                    reqDoc = AdvanceImpacts(reqDoc);
+                }
+
+                if (this.pclass.reqApproximation.DocID() < reqDoc)
+                {
+                    reqDoc = this.pclass.reqApproximation.Advance(reqDoc);
+                }
+
+                if (reqDoc == NO_MORE_DOCS || this.pclass.optIsRequired == false)
+                {
+                    return reqDoc;
+                }
+
+                int upperBound = this.pclass.reqMaxScore < this.pclass.minScore ? NO_MORE_DOCS : upTo;
+                if (reqDoc > upperBound)
+                {
+                    continue;
+                }
+
+                // Find the next common doc within the current block
+                for (; ; )
+                {
+                    // invariant: reqDoc >= optDoc
+                    int optDoc = this.pclass.optApproximation.DocID();
+                    if (optDoc < reqDoc)
                     {
-                        reqDoc = AdvanceImpacts(reqDoc);
+                        optDoc = this.pclass.optApproximation.Advance(reqDoc);
                     }
 
-                    if (this.pclass.reqApproximation.DocID() < reqDoc)
+                    if (optDoc > upperBound)
                     {
-                        reqDoc = this.pclass.reqApproximation.Advance(reqDoc);
+                        reqDoc = upperBound + 1;
+                        goto continueAdvanceHead;
                     }
 
-                    if (reqDoc == NO_MORE_DOCS || this.pclass.optIsRequired == false)
+                    if (optDoc != reqDoc)
+                    {
+                        reqDoc = this.pclass.reqApproximation.Advance(optDoc);
+                        if (reqDoc > upperBound)
+                        {
+                            goto continueAdvanceHead;
+                        }
+                    }
+
+                    if (reqDoc == NO_MORE_DOCS || optDoc == reqDoc)
                     {
                         return reqDoc;
                     }
-
-                    int upperBound = this.pclass.reqMaxScore < this.pclass.minScore ? NO_MORE_DOCS : upTo;
-                    if (reqDoc > upperBound)
-                    {
-                        continue;
-                    }
-
-                    // Find the next common doc within the current block
-                    for (;;)
-                    {
-                        // invariant: reqDoc >= optDoc
-                        int optDoc = this.pclass.optApproximation.DocID();
-                        if (optDoc < reqDoc)
-                        {
-                            optDoc = this.pclass.optApproximation.Advance(reqDoc);
-                        }
-
-                        if (optDoc > upperBound)
-                        {
-                            reqDoc = upperBound + 1;
-                            goto continueAdvanceHead;
-                        }
-
-                        if (optDoc != reqDoc)
-                        {
-                            reqDoc = this.pclass.reqApproximation.Advance(optDoc);
-                            if (reqDoc > upperBound)
-                            {
-                                goto continueAdvanceHead;
-                            }
-                        }
-
-                        if (reqDoc == NO_MORE_DOCS || optDoc == reqDoc)
-                        {
-                            return reqDoc;
-                        }
-                    }
-
-                    continueAdvanceHead:;
                 }
+
+            continueAdvanceHead:;
+            }
         }
 
         private readonly Lucene.Search.DocIdSetIterator reqApproximation;

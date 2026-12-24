@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Util;
+
 public class IntsRefBuilder
 {
     private readonly IntsRef @ref;
@@ -71,7 +72,7 @@ public class IntsRefBuilder
 
     /// <summary>
     /// Used to grow the reference array.
-    /// 
+    ///
     /// <p>In general this should not be used as it does not take the offset into account.
     /// </summary>
     /// <remarks>@lucene.internal</remarks>

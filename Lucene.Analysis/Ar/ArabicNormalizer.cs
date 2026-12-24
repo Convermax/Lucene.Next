@@ -1,6 +1,7 @@
 using static Lucene.Analysis.Util.StemmerUtil;
 
 namespace Lucene.Analysis.Ar;
+
 internal class ArabicNormalizer
 {
     internal const char ALEF = 'ا';

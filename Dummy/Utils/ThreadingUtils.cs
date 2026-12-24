@@ -1,4 +1,4 @@
-﻿using System.Collections.Concurrent;
+using System.Collections.Concurrent;
 using System.Text;
 using J2N.Threading.Atomic;
 
@@ -12,10 +12,12 @@ public static class ThreadingUtils
     {
         @lock.Enter();
     }
+
     public static void LockInterruptibly(this Lock @lock)
     {
         @lock.Enter();
     }
+
     public static bool IsWriteLockHeldByCurrentThread(this ReaderWriterLockSlim @lock)
     {
         //TODO: find a way to check
@@ -31,14 +33,17 @@ public static class ThreadingUtils
     {
         return null;
     }
+
     public static bool TryLock(this Lock @lock)
     {
         return @lock.TryEnter();
     }
+
     public static Condition NewCondition(this Lock @lock)
     {
         return new Condition(@lock);
     }
+
     public static bool TryLock(this Lock @lock, long time, TimeUnit unit)
     {
         ArgumentNullException.ThrowIfNull(unit);
@@ -58,35 +63,42 @@ public static class ThreadingUtils
                 return true;
         }
     }
+
     public static bool IsHeldByCurrentThread(this Lock @lock)
     {
         return @lock.IsHeldByCurrentThread;
     }
+
     public static void Unlock(this Lock @lock)
     {
         @lock.Exit();
     }
+
     public static bool TryAcquire(this Semaphore sem)
     {
         return sem.WaitOne(0);
     }
+
     public static bool TryAcquire(this Semaphore sem, long sleep, TimeUnit timeout)
     {
         throw new NotImplementedException();
     }
+
     public static void Acquire(this Semaphore sem, int val)
     {
         throw new NotImplementedException();
     }
-    
+
     public static int AvailablePermits(this Semaphore sem)
     {
         throw new NotImplementedException();
     }
+
     public static void DrainPermits(this Semaphore sem)
     {
         throw new NotImplementedException();
     }
+
     public static void Acquire(this BlockingCollection<int> sem, int val)
     {
         foreach (var item in Enumerable.Range(0, val))
@@ -94,10 +106,12 @@ public static class ThreadingUtils
             sem.Take();
         }
     }
+
     public static bool TryAcquire(this BlockingCollection<int> sem)
     {
         return sem.TryTake(out var item);
     }
+
     public static void Release(this BlockingCollection<int> sem, int val)
     {
         foreach (var item in Enumerable.Range(0, val))
@@ -105,15 +119,16 @@ public static class ThreadingUtils
             sem.Add(0);
         }
     }
+
     public static void Release(this BlockingCollection<int> sem)
     {
         sem.Add(0);
     }
+
     public static void Acquire(this Semaphore sem)
     {
         sem.WaitOne();
     }
-
 
     public static void OnSpinWait()
     {
@@ -134,14 +149,17 @@ public static class ThreadingUtils
     {
         writer.Length = length;
     }
+
     public static void TrimToSize(this StringBuilder writer)
     {
         writer.Capacity = writer.Length;
     }
+
     public static void Set<T>(this ThreadLocal<T> th, T val)
     {
         th.Value = val;
     }
+
     public static T GetAndUpdate<T>(this AtomicReference<T> r, Func<T, T> update)
         where T : class
     {

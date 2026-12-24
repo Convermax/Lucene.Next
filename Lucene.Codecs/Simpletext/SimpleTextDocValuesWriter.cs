@@ -8,6 +8,7 @@ using Lucene.Util;
 using Number = System.DummyNumber;
 
 namespace Lucene.Codecs.Simpletext;
+
 internal class SimpleTextDocValuesWriter : DocValuesConsumer
 {
     internal static readonly BytesRef END = new BytesRef("END");
@@ -133,7 +134,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
         // format
         BigInteger maxBig = new BigInteger(maxValue);
         BigInteger minBig = new BigInteger(minValue);
-        BigInteger diffBig = maxBig- minBig;
+        BigInteger diffBig = maxBig - minBig;
         int maxBytesPerValue = diffBig.ToString(CultureInfo.InvariantCulture).Length;
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < maxBytesPerValue; i++)

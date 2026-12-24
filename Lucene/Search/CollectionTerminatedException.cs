@@ -1,4 +1,5 @@
 namespace Lucene.Search;
+
 public sealed class CollectionTerminatedException : Exception
 {
     /// <summary>

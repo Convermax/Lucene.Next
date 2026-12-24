@@ -4,6 +4,7 @@ using Lucene.Search.Similarities;
 using Lucene.Tests.Search;
 
 namespace Lucene.Queries.Function;
+
 public class TestFunctionScoreExplanations : BaseExplanationTestCase
 {
     public virtual void TestOneTerm()

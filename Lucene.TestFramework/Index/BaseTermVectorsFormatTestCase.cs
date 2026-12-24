@@ -12,6 +12,7 @@ using static Lucene.Index.PostingsEnum;
 using static Lucene.Index.TermsEnum;
 
 namespace Lucene.Tests.Index;
+
 public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCase
 {
     /// <summary>
@@ -31,17 +32,16 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         POSITIONS_AND_PAYLOADS,
         // POSITIONS_AND_OFFSETS_AND_PAYLOADS(true, true, true)
         POSITIONS_AND_OFFSETS_AND_PAYLOADS
-    // --------------------
-    // TODO enum body members
-    // final boolean positions, offsets, payloads;
-    // private Options(boolean positions, boolean offsets, boolean payloads) {
-    //     this.positions = positions;
-    //     this.offsets = offsets;
-    //     this.payloads = payloads;
-    // }
-    // --------------------
+        // --------------------
+        // TODO enum body members
+        // final boolean positions, offsets, payloads;
+        // private Options(boolean positions, boolean offsets, boolean payloads) {
+        //     this.positions = positions;
+        //     this.offsets = offsets;
+        //     this.payloads = payloads;
+        // }
+        // --------------------
     }
-    
 
     protected virtual HashSet<Options> ValidOptions()
     {
@@ -219,7 +219,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
             freqs = new Dictionary<string, int>();
             foreach (string term in terms)
             {
-                freqs.Merge(term, 1, (l, r)=>l+r);
+                freqs.Merge(term, 1, (l, r) => l + r);
             }
 
             AddAttributeImpl(new PermissiveOffsetAttributeImpl());
@@ -1939,7 +1939,6 @@ public static class OptionsUtils
 {
     static Dictionary<BaseTermVectorsFormatTestCase.Options, (bool positions, bool offsets, bool payloads)> Map = new Dictionary<BaseTermVectorsFormatTestCase.Options, (bool, bool, bool)>()
         {
-
             { BaseTermVectorsFormatTestCase.Options.NONE, (false, false, false) },
             { BaseTermVectorsFormatTestCase.Options.POSITIONS, (true, false, false) },
             { BaseTermVectorsFormatTestCase.Options.OFFSETS, (false, true, false) },
@@ -1951,10 +1950,12 @@ public static class OptionsUtils
     {
         return Map[op].positions;
     }
+
     public static bool Offsets(this BaseTermVectorsFormatTestCase.Options op)
     {
         return Map[op].offsets;
     }
+
     public static bool Payloads(this BaseTermVectorsFormatTestCase.Options op)
     {
         return Map[op].positions;

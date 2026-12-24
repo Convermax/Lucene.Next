@@ -1,7 +1,8 @@
 using System.Collections;
 
 namespace J2N;
-public abstract class AbstractSet<T1>: ISet<T1>, IReadOnlySet<T1>
+
+public abstract class AbstractSet<T1> : ISet<T1>, IReadOnlySet<T1>
 {
     public int Count => Size();
 
@@ -11,7 +12,7 @@ public abstract class AbstractSet<T1>: ISet<T1>, IReadOnlySet<T1>
     public abstract bool Add(T1 o);
     public void AddAll(IEnumerable<T1> coll)
     {
-        foreach(var item in coll)
+        foreach (var item in coll)
         {
             this.Add(item);
         }

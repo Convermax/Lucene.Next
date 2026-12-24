@@ -14,6 +14,7 @@ using Lucene.Util.Automaton;
 using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Queryparser.Util;
+
 public abstract class QueryParserTestBase : LuceneTestCase
 {
     public static Analyzer qpAnalyzer;
@@ -21,8 +22,6 @@ public abstract class QueryParserTestBase : LuceneTestCase
     {
         qpAnalyzer = new QPTestAnalyzer();
     }
-
-
 
     public sealed class QPTestFilter : TokenFilter
     {
@@ -554,7 +553,7 @@ public abstract class QueryParserTestBase : LuceneTestCase
         AssertQueryEquals("[A TO B}", a, "[a TO b}");
         AssertQueryEquals("{A TO B]", a, "{a TO b]");
         AssertQueryEquals("[A TO B]", a, "[a TO b]");
-        if(this is TestQueryParser)
+        if (this is TestQueryParser)
         {
             TestRangeQueryRequiresTOExceptions<Lucene.Queryparser.Classic.ParseException>(typeof(Lucene.Queryparser.Classic.ParseException));
         }
@@ -564,10 +563,10 @@ public abstract class QueryParserTestBase : LuceneTestCase
             //TestRangeQueryRequiresTOExceptions<Lucene.Queryparser.Classic.ParseException>(typeof(Lucene.Queryparser.Flexible.Standard.ParseException));
         }
     }
-    public void TestRangeQueryRequiresTOExceptions<T>(Type exceptionClass)
-        where T: Exception
-    {
 
+    public void TestRangeQueryRequiresTOExceptions<T>(Type exceptionClass)
+        where T : Exception
+    {
         ExpectThrows<T>(exceptionClass, (() => GetQuery("[A B}")));
         ExpectThrows<T>(exceptionClass, (() => GetQuery("{A B]")));
         ExpectThrows<T>(exceptionClass, (() => GetQuery("[A B]")));

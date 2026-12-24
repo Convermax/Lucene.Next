@@ -9,6 +9,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene;
+
 public class TestDemo : LuceneTestCase
 {
     public virtual void DoTestDemo()

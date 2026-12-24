@@ -1,6 +1,7 @@
 using Lucene.Tests.Util;
 
 namespace Lucene.Misc.Util;
+
 public class TestCollectorMemoryTracker : LuceneTestCase
 {
     public virtual void TestAdditionsAndDeletions()

@@ -9,6 +9,7 @@ using Lucene.Util;
 using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Tests.Analysis;
+
 public abstract class CollationTestBase : LuceneTestCase
 {
     protected string firstRangeBeginningOriginal = "د";

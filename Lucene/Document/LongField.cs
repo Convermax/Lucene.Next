@@ -4,13 +4,14 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Document;
+
 public sealed class LongField : Lucene.Document.Field
 {
     private static readonly FieldType FIELD_TYPE = new FieldType();
     private static readonly FieldType FIELD_TYPE_STORED;
     static LongField()
     {
-        FIELD_TYPE.SetDimensions(1, sizeof(long) );
+        FIELD_TYPE.SetDimensions(1, sizeof(long));
         FIELD_TYPE.SetDocValuesType(DocValuesType.SORTED_NUMERIC);
         FIELD_TYPE.Freeze();
         FIELD_TYPE_STORED = new FieldType(FIELD_TYPE);
@@ -42,7 +43,7 @@ public sealed class LongField : Lucene.Document.Field
 
     public override BytesRef BinaryValue()
     {
-        var bytes = new byte[sizeof(long) ];
+        var bytes = new byte[sizeof(long)];
         NumericUtils.LongToSortableBytes((long)(fieldsData), bytes, 0);
         return new BytesRef(bytes);
     }
@@ -80,10 +81,10 @@ public sealed class LongField : Lucene.Document.Field
 
     /// <summary>
     /// Create a range query for long values.
-    /// 
+    ///
     /// <p>You can have half-open ranges (which are in fact &lt;/&le; or &gt;/&ge; queries) by setting
     /// {@code lowerValue = long.MinValue} or {@code upperValue = long.MaxValue}.
-    /// 
+    ///
     /// <p>Ranges are inclusive. For exclusive ranges, pass {@code Math.addExact(lowerValue, 1)} or
     /// {@code Math.addExact(upperValue, -1)}.
     /// </summary>

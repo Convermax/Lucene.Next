@@ -1,4 +1,5 @@
 namespace Lucene.Search;
+
 internal class ReqExclScorer : Scorer
 {
     private readonly Scorer reqScorer;

@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Codecs;
+
 public abstract class MutablePointTree : Lucene.Index.PointValues.PointTree
 {
     /// <summary>

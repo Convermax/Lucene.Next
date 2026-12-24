@@ -4,6 +4,7 @@ using Lucene.Util;
 using static Lucene.Internal.Hppc.HashContainers;
 
 namespace Lucene.Internal.Hppc;
+
 public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, Accountable, ICloneable
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(IntDoubleHashMap));
@@ -137,7 +138,7 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
     /// <summary>
     /// <a href="http://trove4j.sourceforge.net">Trove</a>-inspired API method. An equivalent of the
     /// following code:
-    /// 
+    ///
     /// <pre>
     /// if (!map.containsKey(key)) map.put(value);
     /// </pre>
@@ -608,6 +609,7 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
         {
             return GetEnumerator();
         }
+
         private readonly IntDoubleHashMap pclass;
 
         public KeysContainer(IntDoubleHashMap pclass)
@@ -702,6 +704,7 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
         {
             return GetEnumerator();
         }
+
         private readonly IntDoubleHashMap pclass;
 
         public ValuesContainer(IntDoubleHashMap pclass)
@@ -770,7 +773,7 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
         }
         catch (CloneNotSupportedException e)
         {
-            throw new Exception(nameof(CloneNotSupportedException),e);
+            throw new Exception(nameof(CloneNotSupportedException), e);
         }
     }
 
@@ -820,7 +823,7 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
 
     /// <summary>
     /// Returns a hash code for the given key.
-    /// 
+    ///
     /// <p>The output from this function should evenly distribute keys across the entire integer range.
     /// </summary>
     protected virtual int HashKey(int key)
@@ -904,7 +907,7 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
     /// <summary>
     /// This method is invoked when there is a new key/ value pair to be inserted into the buffers but
     /// there is not enough empty slots to do so.
-    /// 
+    ///
     /// <p>New buffers are allocated. If this succeeds, we know we can proceed with rehashing so we
     /// assign the pending element to the previous buffer (possibly violating the invariant of having
     /// at least one empty slot) and rehash all keys, substituting new buffers at the end.

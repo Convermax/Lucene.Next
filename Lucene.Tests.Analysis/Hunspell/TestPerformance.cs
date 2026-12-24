@@ -5,6 +5,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Hunspell;
+
 //[TestCaseOrdering(typeof(TestCaseOrdering.AlphabeticOrder))]
 public class TestPerformance : LuceneTestCase
 {
@@ -280,11 +281,11 @@ public class TestPerformance : LuceneTestCase
             times.Add(TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - start));
         }
 
-        double average = times.Stream().MapToLong(v=>v).Average().OrElseThrow();
+        double average = times.Stream().MapToLong(v => v).Average().OrElseThrow();
         DummySystem.@out.Println(what + (": average " + average) + (" (" + (average / wordCount) + " per word)") + (", all times = " + times));
     }
 
-        private delegate void Iteration(Action<object> blackHole);
+    private delegate void Iteration(Action<object> blackHole);
 
     internal static string StripPunctuation(string token)
     {

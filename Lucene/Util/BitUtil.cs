@@ -2,6 +2,7 @@ using J2N;
 using J2N.IO;
 
 namespace Lucene.Util;
+
 public sealed class BitUtil
 {
     // no instance
@@ -11,7 +12,7 @@ public sealed class BitUtil
 
     /// <summary>
     /// Native byte order.
-    /// 
+    ///
     /// <p>Warning: This constant is {@link ByteOrder#nativeOrder()} only in production environments,
     /// during testing we randomize it. If you need to communicate with native APIs (e.g., Java's
     /// Panama API), use {@link ByteOrder#nativeOrder()}.
@@ -64,7 +65,7 @@ public sealed class BitUtil
     /// A {@link VarHandle} to read/write native endian {@code short} from/to a byte array. Shape:
     /// {@code short vh.get(byte[] arr, int ofs)} and {@code void vh.set(byte[] arr, int ofs, short
     /// val)}
-    /// 
+    ///
     /// <p>Warning: This handle uses default order only in production environments, during testing we
     /// randomize it. If you need to communicate with native APIs (e.g., Java's Panama API), use {@link
     /// ByteOrder#nativeOrder()}.
@@ -73,7 +74,7 @@ public sealed class BitUtil
     /// <summary>
     /// A {@link VarHandle} to read/write native endian {@code int} from a byte array. Shape: {@code
     /// int vh.get(byte[] arr, int ofs)} and {@code void vh.set(byte[] arr, int ofs, int val)}
-    /// 
+    ///
     /// <p>Warning: This handle uses default order only in production environments, during testing we
     /// randomize it. If you need to communicate with native APIs (e.g., Java's Panama API), use {@link
     /// ByteOrder#nativeOrder()}.
@@ -82,7 +83,7 @@ public sealed class BitUtil
     /// <summary>
     /// A {@link VarHandle} to read/write native endian {@code long} from a byte array. Shape: {@code
     /// long vh.get(byte[] arr, int ofs)} and {@code void vh.set(byte[] arr, int ofs, long val)}
-    /// 
+    ///
     /// <p>Warning: This handle uses default order only in production environments, during testing we
     /// randomize it. If you need to communicate with native APIs (e.g., Java's Panama API), use {@link
     /// ByteOrder#nativeOrder()}.
@@ -91,7 +92,7 @@ public sealed class BitUtil
     /// <summary>
     /// A {@link VarHandle} to read/write native endian {@code float} from a byte array. Shape: {@code
     /// float vh.get(byte[] arr, int ofs)} and {@code void vh.set(byte[] arr, int ofs, float val)}
-    /// 
+    ///
     /// <p>Warning: This handle uses default order only in production environments, during testing we
     /// randomize it. If you need to communicate with native APIs (e.g., Java's Panama API), use {@link
     /// ByteOrder#nativeOrder()}.
@@ -100,7 +101,7 @@ public sealed class BitUtil
     /// <summary>
     /// A {@link VarHandle} to read/write native endian {@code double} from a byte array. Shape: {@code
     /// double vh.get(byte[] arr, int ofs)} and {@code void vh.set(byte[] arr, int ofs, double val)}
-    /// 
+    ///
     /// <p>Warning: This handle uses default order only in production environments, during testing we
     /// randomize it. If you need to communicate with native APIs (e.g., Java's Panama API), use {@link
     /// ByteOrder#nativeOrder()}.
@@ -185,7 +186,7 @@ public sealed class BitUtil
     private static readonly int SHIFT4 = 16;
     /// <summary>
     /// Interleaves the first 32 bits of each long value
-    /// 
+    ///
     /// <p>Adapted from: http://graphics.stanford.edu/~seander/bithacks.html#InterleaveBMN
     /// </summary>
     public static long Interleave(int even, int odd)

@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 
 namespace J2N;
 
@@ -8,22 +8,27 @@ public class WrapperUtils
     {
         return new ThreadPoolExecutor(action);
     }
+
     public static IDisposable Create(Action action)
     {
         return new DispClass(action);
     }
+
     public static IEnumerable<T> Create<T>(Func<IEnumerator<T>> action)
     {
         return new IEnumClass<T>(action);
     }
-    public static IComparer<T> Create<T>(Func<T,T, int> func)
+
+    public static IComparer<T> Create<T>(Func<T, T, int> func)
     {
         return new CompClass<T>(func);
     }
+
     public static IComparer<T> Create<T>(Func<T, T, bool> func)
     {
-        return new CompClass<T>((l, r) => func(l,r).CompareTo(false));
+        return new CompClass<T>((l, r) => func(l, r).CompareTo(false));
     }
+
     public static IComparer<T> Create<T>(Func<T, long> func)
     {
         return new ComparableClass<T>(func);
@@ -43,6 +48,7 @@ public class WrapperUtils
             action();
         }
     }
+
     internal class CompClass<T> : IComparer<T>
     {
         private Func<T, T, int> func;
@@ -57,6 +63,7 @@ public class WrapperUtils
             return func(x, y);
         }
     }
+
     internal class IEnumClass<T> : IEnumerable<T>
     {
         private Func<IEnumerator<T>> action;
@@ -77,6 +84,7 @@ public class WrapperUtils
             return GetEnumerator();
         }
     }
+
     internal class ComparableClass<T> : IComparer<T>
     {
         private Func<T, long> func;
@@ -90,6 +98,5 @@ public class WrapperUtils
         {
             return func(x).CompareTo(func(y));
         }
-
     }
 }

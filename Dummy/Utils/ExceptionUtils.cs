@@ -1,4 +1,4 @@
-﻿namespace J2N;
+namespace J2N;
 
 public static class ExceptionUtils
 {
@@ -8,15 +8,17 @@ public static class ExceptionUtils
     {
         return ex.InnerException ?? ex.Data[CauseKey] as Exception;
     }
+
     public static string GetMessage(this Exception ex)
     {
         return ex.Message;
     }
+
     public static void AddSuppressed(this Exception ex, Exception suppressed)
     {
         if (suppressed is NotImplementedException)
-            throw new Exception("Suppessed",suppressed);
-        if(ex.Data["lucene"] is List<Exception> list)
+            throw new Exception("Suppessed", suppressed);
+        if (ex.Data["lucene"] is List<Exception> list)
         {
             list.Add(suppressed);
         }
@@ -25,6 +27,7 @@ public static class ExceptionUtils
             ex.Data["lucene"] = new List<Exception> { suppressed };
         }
     }
+
     public static Exception[] GetSuppressed(this Exception ex)
     {
         if (ex.Data["lucene"] is List<Exception> list)
@@ -36,16 +39,19 @@ public static class ExceptionUtils
             return new Exception[0];
         }
     }
+
     public static void PrintStackTrace<T>(this T ex, TextWriter stream)
-        where T: Exception
+        where T : Exception
     {
         stream.WriteLine(ex.ToString());
     }
+
     public static void PrintStackTrace<T>(this T ex)
         where T : Exception
     {
         DummySystem.@err.Print(ex.ToString());
     }
+
     public static void InitCause(this Exception ex, Exception cause)
     {
         if (ReferenceEquals(cause, ex))

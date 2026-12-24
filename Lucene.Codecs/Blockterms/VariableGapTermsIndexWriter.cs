@@ -5,6 +5,7 @@ using Lucene.Util.Fst;
 using Int64 = J2N.Numerics.Int64;
 
 namespace Lucene.Codecs.Blockterms;
+
 public class VariableGapTermsIndexWriter : TermsIndexWriterBase
 {
     protected Lucene.Store.IndexOutput metaOut;
@@ -25,7 +26,7 @@ public class VariableGapTermsIndexWriter : TermsIndexWriterBase
     private readonly IndexTermSelector policy;
     /// <summary>
     /// Hook for selecting which terms should be placed in the terms index.
-    /// 
+    ///
     /// <p>{@link #newField} is called at the start of each new field, and {@link #isIndexTerm} for
     /// each term in that field.
     /// </summary>

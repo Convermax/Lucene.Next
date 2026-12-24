@@ -1,4 +1,5 @@
 namespace Lucene.Analysis.Tokenattributes;
+
 public interface SentenceAttribute : Lucene.Util.Attribute
 {
     /// <summary>

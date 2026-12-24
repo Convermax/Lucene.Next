@@ -4,6 +4,7 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Store;
 
 namespace Lucene.Index;
+
 [SuppressCodecs("SimpleText", "Direct")]
 public class TestNRTThreads : ThreadedIndexingAndSearchingTestCase
 {

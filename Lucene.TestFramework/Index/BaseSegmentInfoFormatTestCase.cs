@@ -11,13 +11,14 @@ using Xunit;
 using static Lucene.Tests.Store.MockDirectoryWrapper;
 using Failure = Lucene.Tests.Store.MockDirectoryWrapper.Failure;
 
-
 namespace Lucene.Tests.Index;
+
 public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCase
 {
     public BaseSegmentInfoFormatTestCase(ITestOutputHelper? helper = default) : base(helper)
     {
     }
+
     /// <summary>
     /// Whether this format records min versions.
     /// </summary>
@@ -211,7 +212,8 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
             {
                 Fail();
                 return null;
-            }))()};
+            }))()
+        };
     }
 
     /// <summary>

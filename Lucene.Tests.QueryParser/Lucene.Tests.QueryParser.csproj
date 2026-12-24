@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
@@ -13,7 +13,6 @@
     <Compile Remove="Xml\**" />
     <Compile Remove="Flexible\**" />
   </ItemGroup>
-
 
   <ItemGroup>
     <None Remove="xunit.runner.json" />
@@ -30,8 +29,7 @@
     <None Include="Flexible\**" />
   </ItemGroup>
 
-
-   <ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\Lucene.QueryParser\Lucene.QueryParser.csproj" />
     <ProjectReference Include="..\Lucene.TestFramework\Lucene.TestFramework.csproj" />
     <ProjectReference Include="..\Lucene\Lucene.csproj" />
@@ -40,13 +38,13 @@
     <PackageReference Include="coverlet.collector" Version="6.0.0" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.0.0-pre.49">
-       <PrivateAssets>all</PrivateAssets>
-       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <PackageReference Include="xunit.v3" Version="0.7.0-pre.15" />
-   </ItemGroup>
+  </ItemGroup>
 
-   <ItemGroup>
-     <Using Include="Xunit" />
-   </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
 </Project>

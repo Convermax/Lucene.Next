@@ -3,6 +3,7 @@ using Lucene.Tests.Util;
 using static Lucene.Queries.Intervals.Intervals;
 
 namespace Lucene.Queries.Intervals;
+
 public class TestDisjunctionRewrites : LuceneTestCase
 {
     public virtual void TestDisjunctionSuffix()

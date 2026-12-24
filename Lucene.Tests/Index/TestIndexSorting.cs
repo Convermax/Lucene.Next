@@ -14,6 +14,7 @@ using static System.MatcherAssert.Matchers;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Index;
+
 public class TestIndexSorting : LuceneTestCase
 {
     internal class AssertingNeedsIndexSortCodec : FilterCodec
@@ -2649,7 +2650,8 @@ public class TestIndexSorting : LuceneTestCase
             {
                 Fail();
                 return null;
-            }))()};
+            }))()
+        };
     }
 
     private static Sort RandomSort()

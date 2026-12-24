@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Index;
 
 namespace Lucene.Misc.Index;
+
 public interface IndexReorderer
 {
     /// <summary>

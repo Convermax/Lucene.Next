@@ -4,6 +4,7 @@ using Lucene.Index;
 using Lucene.Search.Knn;
 
 namespace Lucene.Search;
+
 public class SeededKnnVectorQuery : AbstractKnnVectorQuery
 {
     internal readonly Query seed;

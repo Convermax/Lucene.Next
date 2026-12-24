@@ -21,6 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Internal.Vectorization;
+
 internal sealed class NativeVectorUtilSupport : VectorUtilSupport
 {
     private readonly VectorUtilSupport delegateVectorUtilSupport;
@@ -254,7 +255,7 @@ internal sealed class NativeVectorUtilSupport : VectorUtilSupport
     {
         return (cosine $
         MH != null ) ?
-        Cosine(MemorySegment.OfArray(a), b) : 
+        Cosine(MemorySegment.OfArray(a), b) :
         PanamaVectorUtilSupport.Cosine(a, b);
     }
 
@@ -262,7 +263,7 @@ internal sealed class NativeVectorUtilSupport : VectorUtilSupport
     {
         return (cosine $
         MH != null ) ?
-        InvokeIntMethodHandle(cosine $MH, a, b) : 
+        InvokeIntMethodHandle(cosine $MH, a, b) :
         PanamaVectorUtilSupport.Cosine(a, b);
     }
 
@@ -270,7 +271,7 @@ internal sealed class NativeVectorUtilSupport : VectorUtilSupport
     {
         return (dotProduct $
         MH != null ) ?
-        DotProduct(MemorySegment.OfArray(a), b) : 
+        DotProduct(MemorySegment.OfArray(a), b) :
         PanamaVectorUtilSupport.DotProduct(a, b);
     }
 
@@ -278,7 +279,7 @@ internal sealed class NativeVectorUtilSupport : VectorUtilSupport
     {
         return (dotProduct $
         MH != null ) ?
-        InvokeIntMethodHandle(dotProduct $MH, a, b) : 
+        InvokeIntMethodHandle(dotProduct $MH, a, b) :
         PanamaVectorUtilSupport.DotProduct(a, b);
     }
 
@@ -286,7 +287,7 @@ internal sealed class NativeVectorUtilSupport : VectorUtilSupport
     {
         return (squareDistance $
         MH != null ) ?
-        SquareDistance(MemorySegment.OfArray(a), b) : 
+        SquareDistance(MemorySegment.OfArray(a), b) :
         PanamaVectorUtilSupport.SquareDistance(a, b);
     }
 
@@ -294,7 +295,7 @@ internal sealed class NativeVectorUtilSupport : VectorUtilSupport
     {
         return (squareDistance $
         MH != null ) ?
-        InvokeIntMethodHandle(squareDistance $MH, a, b) : 
+        InvokeIntMethodHandle(squareDistance $MH, a, b) :
         PanamaVectorUtilSupport.SquareDistance(a, b);
     }
 
@@ -302,7 +303,7 @@ internal sealed class NativeVectorUtilSupport : VectorUtilSupport
     {
         return (int4SquareDistance $
         MH != null ) ?
-        Int4SquareDistance(MemorySegment.OfArray(a), b) : 
+        Int4SquareDistance(MemorySegment.OfArray(a), b) :
         PanamaVectorUtilSupport.Int4SquareDistance(a, b);
     }
 
@@ -310,7 +311,7 @@ internal sealed class NativeVectorUtilSupport : VectorUtilSupport
     {
         return (int4SquareDistance $
         MH != null ) ?
-        InvokeIntMethodHandle(int4SquareDistance $MH, a, b) : 
+        InvokeIntMethodHandle(int4SquareDistance $MH, a, b) :
         PanamaVectorUtilSupport.Int4SquareDistance(a, b);
     }
 
@@ -318,7 +319,7 @@ internal sealed class NativeVectorUtilSupport : VectorUtilSupport
     {
         return (int4SquareDistanceSinglePacked $
         MH != null ) ?
-        InvokeIntMethodHandle(int4SquareDistanceSinglePacked $MH, MemorySegment.OfArray(a), b) : 
+        InvokeIntMethodHandle(int4SquareDistanceSinglePacked $MH, MemorySegment.OfArray(a), b) :
         PanamaVectorUtilSupport.Int4SquareDistanceSinglePacked(a, b);
     }
 
@@ -326,7 +327,7 @@ internal sealed class NativeVectorUtilSupport : VectorUtilSupport
     {
         return (uint8SquareDistance $
         MH != null ) ?
-        Uint8SquareDistance(MemorySegment.OfArray(a), b) : 
+        Uint8SquareDistance(MemorySegment.OfArray(a), b) :
         PanamaVectorUtilSupport.Uint8SquareDistance(a, b);
     }
 
@@ -334,7 +335,7 @@ internal sealed class NativeVectorUtilSupport : VectorUtilSupport
     {
         return (uint8SquareDistance $
         MH != null ) ?
-        InvokeIntMethodHandle(uint8SquareDistance $MH, a, b) : 
+        InvokeIntMethodHandle(uint8SquareDistance $MH, a, b) :
         PanamaVectorUtilSupport.Uint8SquareDistance(a, b);
     }
 
@@ -342,7 +343,7 @@ internal sealed class NativeVectorUtilSupport : VectorUtilSupport
     {
         return (uint8DotProduct $
         MH != null ) ?
-        Uint8DotProduct(MemorySegment.OfArray(a), b) : 
+        Uint8DotProduct(MemorySegment.OfArray(a), b) :
         PanamaVectorUtilSupport.Uint8DotProduct(a, b);
     }
 
@@ -350,7 +351,7 @@ internal sealed class NativeVectorUtilSupport : VectorUtilSupport
     {
         return (uint8DotProduct $
         MH != null ) ?
-        InvokeIntMethodHandle(uint8DotProduct $MH, a, b) : 
+        InvokeIntMethodHandle(uint8DotProduct $MH, a, b) :
         PanamaVectorUtilSupport.Uint8DotProduct(a, b);
     }
 
@@ -358,7 +359,7 @@ internal sealed class NativeVectorUtilSupport : VectorUtilSupport
     {
         return (int4DotProduct $
         MH != null ) ?
-        Int4DotProduct(MemorySegment.OfArray(a), b) : 
+        Int4DotProduct(MemorySegment.OfArray(a), b) :
         PanamaVectorUtilSupport.Int4DotProduct(a, b);
     }
 
@@ -366,7 +367,7 @@ internal sealed class NativeVectorUtilSupport : VectorUtilSupport
     {
         return (int4DotProduct $
         MH != null ) ?
-        InvokeIntMethodHandle(int4DotProduct $MH, a, b) : 
+        InvokeIntMethodHandle(int4DotProduct $MH, a, b) :
         PanamaVectorUtilSupport.Int4DotProduct(a, b);
     }
 
@@ -374,7 +375,7 @@ internal sealed class NativeVectorUtilSupport : VectorUtilSupport
     {
         return (int4DotProductSinglePacked $
         MH != null ) ?
-        InvokeIntMethodHandle(int4DotProductSinglePacked $MH, MemorySegment.OfArray(unpacked), packed) : 
+        InvokeIntMethodHandle(int4DotProductSinglePacked $MH, MemorySegment.OfArray(unpacked), packed) :
         PanamaVectorUtilSupport.Int4DotProductSinglePacked(unpacked, packed);
     }
 
@@ -382,7 +383,7 @@ internal sealed class NativeVectorUtilSupport : VectorUtilSupport
     {
         return (int4SquareDistanceBothPacked $
         MH != null ) ?
-        InvokeIntMethodHandle(int4SquareDistanceBothPacked $MH, a, b) : 
+        InvokeIntMethodHandle(int4SquareDistanceBothPacked $MH, a, b) :
         PanamaVectorUtilSupport.Int4SquareDistanceBothPacked(a, b);
     }
 
@@ -390,7 +391,7 @@ internal sealed class NativeVectorUtilSupport : VectorUtilSupport
     {
         return (int4DotProductBothPacked $
         MH != null ) ?
-        InvokeIntMethodHandle(int4DotProductBothPacked $MH, a, b) : 
+        InvokeIntMethodHandle(int4DotProductBothPacked $MH, a, b) :
         PanamaVectorUtilSupport.Int4DotProductBothPacked(a, b);
     }
 
@@ -398,7 +399,7 @@ internal sealed class NativeVectorUtilSupport : VectorUtilSupport
     {
         return (dotProductFloat $
         MH != null ) ?
-        InvokeFloatMethodHandle(dotProductFloat $MH, MemorySegment.OfArray(a), MemorySegment.OfArray(b)) : 
+        InvokeFloatMethodHandle(dotProductFloat $MH, MemorySegment.OfArray(a), MemorySegment.OfArray(b)) :
         delegateVectorUtilSupport.DotProduct(a, b);
     }
 
@@ -406,7 +407,7 @@ internal sealed class NativeVectorUtilSupport : VectorUtilSupport
     {
         return (cosineFloat $
         MH != null ) ?
-        InvokeFloatMethodHandle(cosineFloat $MH, MemorySegment.OfArray(v1), MemorySegment.OfArray(v2)) : 
+        InvokeFloatMethodHandle(cosineFloat $MH, MemorySegment.OfArray(v1), MemorySegment.OfArray(v2)) :
         delegateVectorUtilSupport.Cosine(v1, v2);
     }
 
@@ -414,7 +415,7 @@ internal sealed class NativeVectorUtilSupport : VectorUtilSupport
     {
         return (squareDistanceFloat $
         MH != null ) ?
-        InvokeFloatMethodHandle(squareDistanceFloat $MH, MemorySegment.OfArray(a), MemorySegment.OfArray(b)) : 
+        InvokeFloatMethodHandle(squareDistanceFloat $MH, MemorySegment.OfArray(a), MemorySegment.OfArray(b)) :
         delegateVectorUtilSupport.SquareDistance(a, b);
     }
 
@@ -422,7 +423,7 @@ internal sealed class NativeVectorUtilSupport : VectorUtilSupport
     {
         return (dotProduct $
         MH != null ) ?
-        DotProduct(MemorySegment.OfArray(a), MemorySegment.OfArray(b)) : 
+        DotProduct(MemorySegment.OfArray(a), MemorySegment.OfArray(b)) :
         delegateVectorUtilSupport.DotProduct(a, b);
     }
 
@@ -430,7 +431,7 @@ internal sealed class NativeVectorUtilSupport : VectorUtilSupport
     {
         return (int4DotProduct $
         MH != null ) ?
-        Int4DotProduct(MemorySegment.OfArray(a), MemorySegment.OfArray(b)) : 
+        Int4DotProduct(MemorySegment.OfArray(a), MemorySegment.OfArray(b)) :
         delegateVectorUtilSupport.Int4DotProduct(a, b);
     }
 
@@ -444,7 +445,7 @@ internal sealed class NativeVectorUtilSupport : VectorUtilSupport
     {
         return (int4DotProductBothPacked $
         MH != null ) ?
-        Int4DotProductBothPacked(MemorySegment.OfArray(a), MemorySegment.OfArray(b)) : 
+        Int4DotProductBothPacked(MemorySegment.OfArray(a), MemorySegment.OfArray(b)) :
         delegateVectorUtilSupport.Int4DotProductBothPacked(a, b);
     }
 
@@ -452,7 +453,7 @@ internal sealed class NativeVectorUtilSupport : VectorUtilSupport
     {
         return (uint8DotProduct $
         MH != null ) ?
-        Uint8DotProduct(MemorySegment.OfArray(a), MemorySegment.OfArray(b)) : 
+        Uint8DotProduct(MemorySegment.OfArray(a), MemorySegment.OfArray(b)) :
         delegateVectorUtilSupport.Uint8DotProduct(a, b);
     }
 
@@ -460,7 +461,7 @@ internal sealed class NativeVectorUtilSupport : VectorUtilSupport
     {
         return (cosine $
         MH != null ) ?
-        Cosine(MemorySegment.OfArray(a), MemorySegment.OfArray(b)) : 
+        Cosine(MemorySegment.OfArray(a), MemorySegment.OfArray(b)) :
         delegateVectorUtilSupport.Cosine(a, b);
     }
 
@@ -468,7 +469,7 @@ internal sealed class NativeVectorUtilSupport : VectorUtilSupport
     {
         return (squareDistance $
         MH != null ) ?
-        SquareDistance(MemorySegment.OfArray(a), MemorySegment.OfArray(b)) : 
+        SquareDistance(MemorySegment.OfArray(a), MemorySegment.OfArray(b)) :
         delegateVectorUtilSupport.SquareDistance(a, b);
     }
 
@@ -476,7 +477,7 @@ internal sealed class NativeVectorUtilSupport : VectorUtilSupport
     {
         return (int4SquareDistance $
         MH != null ) ?
-        Int4SquareDistance(MemorySegment.OfArray(a), MemorySegment.OfArray(b)) : 
+        Int4SquareDistance(MemorySegment.OfArray(a), MemorySegment.OfArray(b)) :
         delegateVectorUtilSupport.Int4SquareDistance(a, b);
     }
 
@@ -484,7 +485,7 @@ internal sealed class NativeVectorUtilSupport : VectorUtilSupport
     {
         return (int4SquareDistanceSinglePacked $
         MH != null ) ?
-        Int4SquareDistanceSinglePacked(unpacked, MemorySegment.OfArray(packed)) : 
+        Int4SquareDistanceSinglePacked(unpacked, MemorySegment.OfArray(packed)) :
         delegateVectorUtilSupport.Int4SquareDistanceSinglePacked(unpacked, packed);
     }
 
@@ -492,7 +493,7 @@ internal sealed class NativeVectorUtilSupport : VectorUtilSupport
     {
         return (int4SquareDistanceBothPacked $
         MH != null ) ?
-        Int4SquareDistanceBothPacked(MemorySegment.OfArray(a), MemorySegment.OfArray(b)) : 
+        Int4SquareDistanceBothPacked(MemorySegment.OfArray(a), MemorySegment.OfArray(b)) :
         delegateVectorUtilSupport.Int4SquareDistanceBothPacked(a, b);
     }
 
@@ -500,7 +501,7 @@ internal sealed class NativeVectorUtilSupport : VectorUtilSupport
     {
         return (uint8SquareDistance $
         MH != null ) ?
-        Uint8SquareDistance(MemorySegment.OfArray(a), MemorySegment.OfArray(b)) : 
+        Uint8SquareDistance(MemorySegment.OfArray(a), MemorySegment.OfArray(b)) :
         delegateVectorUtilSupport.Uint8SquareDistance(a, b);
     }
 

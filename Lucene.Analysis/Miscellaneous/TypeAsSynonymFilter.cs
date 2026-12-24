@@ -2,6 +2,7 @@ using Lucene.Analysis.Tokenattributes;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public sealed class TypeAsSynonymFilter : TokenFilter
 {
     private readonly CharTermAttribute termAtt;

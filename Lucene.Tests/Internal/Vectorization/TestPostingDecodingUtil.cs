@@ -4,6 +4,7 @@ using Lucene.Store;
 using Lucene.Tests.Util;
 
 namespace Lucene.Internal.Vectorization;
+
 public class TestPostingDecodingUtil : LuceneTestCase
 {
     public virtual void TestDuelSplitInts()
@@ -49,7 +50,7 @@ public class TestPostingDecodingUtil : LuceneTestCase
                     // Work on a slice that has just the right number of bytes to make the test fail with an
                     // index-out-of-bounds in case the implementation reads more than the allowed number of
                     // padding bytes.
-                    IndexInput slice = @in.Slice("test", 0, startFP + count * sizeof(long) );
+                    IndexInput slice = @in.Slice("test", 0, startFP + count * sizeof(long));
                     PostingDecodingUtil defaultUtil = new PostingDecodingUtil(slice);
                     PostingDecodingUtil optimizedUtil = vectorizationProvider.NewPostingDecodingUtil(slice);
                     slice.Seek(startFP);

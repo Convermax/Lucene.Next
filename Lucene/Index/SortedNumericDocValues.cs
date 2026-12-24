@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public abstract class SortedNumericDocValues : DocValuesIterator
 {
     /// <summary>
@@ -23,11 +24,11 @@ public abstract class SortedNumericDocValues : DocValuesIterator
     /// <summary>
     /// Fills a {@link FixedBitSet} with the doc IDs in {@code [fromDoc, toDoc)} whose sorted numeric
     /// values contain at least one value in {@code [minValue, maxValue]}.
-    /// 
+    ///
     /// <p>The default implementation falls back to per-doc evaluation via {@link #advanceExact(int)},
     /// {@link #docValueCount()}, and {@link #nextValue()}. Subclasses with random-access storage can
     /// override this to avoid per-doc virtual dispatch.
-    /// 
+    ///
     /// <p>Callers should not rely on the final iterator position after this method returns.
     /// Implementations may advance through some or all of the requested range.
     /// </summary>

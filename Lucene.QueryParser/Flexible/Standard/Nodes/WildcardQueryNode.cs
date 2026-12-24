@@ -22,6 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Standard.Nodes;
+
 public class WildcardQueryNode : FieldQueryNode
 {
     /// <summary>

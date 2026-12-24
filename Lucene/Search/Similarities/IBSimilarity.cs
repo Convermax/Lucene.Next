@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Search.Similarities;
+
 public class IBSimilarity : SimilarityBase
 {
     /// <summary>
@@ -17,7 +18,7 @@ public class IBSimilarity : SimilarityBase
     protected readonly Normalization normalization;
     /// <summary>
     /// Creates IBSimilarity from the three components and using default discountOverlaps value.
-    /// 
+    ///
     /// <p>Note that <code>null</code> values are not allowed: if you want no normalization, instead
     /// pass {@link NoNormalization}.
     /// </summary>
@@ -30,7 +31,7 @@ public class IBSimilarity : SimilarityBase
 
     /// <summary>
     /// Creates IBSimilarity from the three components and with the specified discountOverlaps value.
-    /// 
+    ///
     /// <p>Note that <code>null</code> values are not allowed: if you want no normalization, instead
     /// pass {@link NoNormalization}.
     /// </summary>

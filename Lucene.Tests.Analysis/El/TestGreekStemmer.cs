@@ -2,6 +2,7 @@ using Lucene.Analysis.Core;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.El;
+
 public class TestGreekStemmer : BaseTokenStreamTestCase
 {
     private Analyzer a;

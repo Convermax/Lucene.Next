@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Store;
 
 namespace Lucene.Util;
+
 public sealed class Constants
 {
     // can't construct

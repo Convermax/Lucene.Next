@@ -1,4 +1,5 @@
 namespace Lucene.Store;
+
 /// <summary>
 /// A hint that a file is not worth keeping in memory. It may be read often; what it lacks is reuse
 /// worth caching for, because its reads repeat in no pattern a cache can exploit, or because it is

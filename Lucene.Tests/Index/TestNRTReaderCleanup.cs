@@ -6,6 +6,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 [SuppressFileSystems("WindowsFS")]
 public class TestNRTReaderCleanup : LuceneTestCase
 {

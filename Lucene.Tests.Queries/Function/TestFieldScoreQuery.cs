@@ -4,6 +4,7 @@ using Lucene.Search;
 using Lucene.Tests.Search;
 
 namespace Lucene.Queries.Function;
+
 public class TestFieldScoreQuery : FunctionTestSetup
 {
     [BeforeClass]

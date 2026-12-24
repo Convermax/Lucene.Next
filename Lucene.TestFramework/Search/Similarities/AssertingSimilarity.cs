@@ -4,6 +4,7 @@ using Lucene.Search;
 using Lucene.Search.Similarities;
 
 namespace Lucene.Tests.Search.Similarities;
+
 public class AssertingSimilarity : Similarity
 {
     private readonly Similarity @delegate;

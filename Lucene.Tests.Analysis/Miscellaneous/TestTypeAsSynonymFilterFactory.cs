@@ -1,6 +1,7 @@
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public class TestTypeAsSynonymFilterFactory : BaseTokenStreamFactoryTestCase
 {
     private static readonly Token[] TOKENS = new[]

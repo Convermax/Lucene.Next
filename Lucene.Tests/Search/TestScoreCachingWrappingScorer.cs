@@ -3,6 +3,7 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Search;
+
 public class TestScoreCachingWrappingScorer : LuceneTestCase
 {
     private sealed class SimpleScorer : Scorer
@@ -105,6 +106,7 @@ public class TestScoreCachingWrappingScorer : LuceneTestCase
                 this.pclass.mscores[this.pclass.idx] = this.pclass.scorer.Score();
                 ++this.pclass.idx;
             }
+
             private readonly ScoreCachingCollector pclass;
         }
 
@@ -112,7 +114,6 @@ public class TestScoreCachingWrappingScorer : LuceneTestCase
         {
             return Lucene.Search.ScoreMode.COMPLETE;
         }
-
     }
 
     private static readonly float[] scores = new float[]

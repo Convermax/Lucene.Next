@@ -5,6 +5,7 @@ using Lucene.Search.Similarities;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public sealed class CombinedFieldQuery : Query, Accountable
 {
     private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(CombinedFieldQuery));
@@ -124,6 +125,7 @@ public sealed class CombinedFieldQuery : Query, Accountable
         builder.Append("))");
         return builder.ToString();
     }
+
     public override bool Equals(Query o)
     {
         if (SameClassAs(o) == false)
@@ -239,7 +241,7 @@ public sealed class CombinedFieldQuery : Query, Accountable
                 {
                     TermStats termStats = searcher.TermStats(this.pclass.fieldTerms[i], ts.DocFreq(), ts.TotalTermFreq());
                     docFreq = Math.Max(termStats.docFreq, docFreq);
-                    totalTermFreq +=((long) (double)(field.weight) * termStats.totalTermFreq);
+                    totalTermFreq += ((long)(double)(field.weight) * termStats.totalTermFreq);
                 }
             }
 
@@ -269,7 +271,7 @@ public sealed class CombinedFieldQuery : Query, Accountable
                     maxDoc = Math.Max(fieldStats.maxDoc, maxDoc);
                     docCount = Math.Max(fieldStats.docCount, docCount);
                     sumDocFreq = Math.Max(fieldStats.sumDocFreq, sumDocFreq);
-                    sumTotalTermFreq +=(long)((double)(fieldWeight.weight) * fieldStats.sumTotalTermFreq);
+                    sumTotalTermFreq += (long)((double)(fieldWeight.weight) * fieldStats.sumTotalTermFreq);
                 }
             }
 

@@ -1,6 +1,7 @@
 using Lucene.Analysis.Standard;
 
 namespace Lucene.Analysis.Shingle;
+
 public sealed class ShingleAnalyzerWrapper : AnalyzerWrapper
 {
     private readonly Analyzer @delegate;

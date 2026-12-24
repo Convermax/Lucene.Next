@@ -3,6 +3,7 @@ using Lucene.Codecs;
 using Lucene.Internal.Hppc;
 
 namespace Lucene.Index;
+
 internal class SegmentDocValuesProducer : DocValuesProducer
 {
     // one entry per field: the producers for that field, newest generation first, authoritative base

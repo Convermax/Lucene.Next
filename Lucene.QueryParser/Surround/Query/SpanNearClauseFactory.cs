@@ -4,6 +4,7 @@ using Lucene.Queries.Spans;
 using Lucene.Search;
 
 namespace Lucene.Queryparser.Surround.Query;
+
 public class SpanNearClauseFactory
 {
     public SpanNearClauseFactory(IndexReader reader, string fieldName, BasicQueryFactory qf)

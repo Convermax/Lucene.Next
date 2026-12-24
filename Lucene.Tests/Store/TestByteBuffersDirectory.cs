@@ -6,6 +6,7 @@ using Lucene.Tests.Util;
 using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Store;
+
 public abstract class TestByteBuffersDirectoryBase : BaseDirectoryTestCase
 {
     private Func<ByteBuffersDirectory> implSupplier;
@@ -37,25 +38,24 @@ public abstract class TestByteBuffersDirectoryBase : BaseDirectoryTestCase
         }
     }
 }
-public class TestByteBuffersDirectoryByteArray: TestByteBuffersDirectoryBase
+
+public class TestByteBuffersDirectoryByteArray : TestByteBuffersDirectoryBase
 {
     public TestByteBuffersDirectoryByteArray() : base((Func<ByteBuffersDirectory>)((() => new ByteBuffersDirectory(new SingleInstanceLockFactory(), () => new ByteBuffersDataOutput(), ByteBuffersDirectory.OUTPUT_AS_BYTE_ARRAY))), "byte array (heap)")
     {
-
     }
 }
-public class TestByteBuffersDirectoryOneBuffer: TestByteBuffersDirectoryBase
+
+public class TestByteBuffersDirectoryOneBuffer : TestByteBuffersDirectoryBase
 {
     public TestByteBuffersDirectoryOneBuffer() : base((Func<ByteBuffersDirectory>)((() => new ByteBuffersDirectory(new SingleInstanceLockFactory(), () => new ByteBuffersDataOutput(), ByteBuffersDirectory.OUTPUT_AS_ONE_BUFFER))), "one buffer (heap)")
     {
-
     }
 }
+
 public class TestByteBuffersDirectoryManyBuffers : TestByteBuffersDirectoryBase
 {
-
     public TestByteBuffersDirectoryManyBuffers() : base((Func<ByteBuffersDirectory>)((() => new ByteBuffersDirectory(new SingleInstanceLockFactory(), () => new ByteBuffersDataOutput(), ByteBuffersDirectory.OUTPUT_AS_MANY_BUFFERS))), "many buffers (heap)")
     {
-
     }
 }

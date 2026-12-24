@@ -1,10 +1,10 @@
-
 using System.Globalization;
 using System.Numerics;
 using J2N.Text;
 
 namespace J2N;
-public class DecimalFormat:NumberFormat
+
+public class DecimalFormat : NumberFormat
 {
     private string format;
     private bool parseBigDecimal;
@@ -18,24 +18,25 @@ public class DecimalFormat:NumberFormat
     {
         return v.ToString(format, CultureInfo.InvariantCulture);
     }
+
     public override string Format(float v)
     {
         return v.ToString(format, CultureInfo.InvariantCulture);
     }
+
     public override string Format(int v)
     {
         return v.ToString(format, CultureInfo.InvariantCulture);
     }
+
     public override string Format(long v)
     {
         return v.ToString(format, CultureInfo.InvariantCulture);
     }
 
-
-
     public string Format(DummyNumber delta)
     {
-        switch(delta.Value)
+        switch (delta.Value)
         {
             case int i:
                 return i.ToString(format, CultureInfo.InvariantCulture);

@@ -1,4 +1,5 @@
 namespace Lucene.Util.Hnsw;
+
 public sealed class FloatHeap
 {
     private readonly int maxSize;
@@ -13,7 +14,7 @@ public sealed class FloatHeap
 
     /// <summary>
     /// Inserts a value into this heap.
-    /// 
+    ///
     /// <p>If the number of values would exceed the heap's maxSize, the least value is discarded
     /// </summary>
     /// <param name = "value">the value to add</param>

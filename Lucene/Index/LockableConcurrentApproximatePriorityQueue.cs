@@ -2,6 +2,7 @@ using J2N;
 using J2N.Threading.Atomic;
 
 namespace Lucene.Index;
+
 internal sealed class LockableConcurrentApproximatePriorityQueue<T>
     where T : class, IDummyLockLike
 {
@@ -27,7 +28,7 @@ internal sealed class LockableConcurrentApproximatePriorityQueue<T>
         do
         {
             addAndUnlockCount = addAndUnlockCounter.Get();
-            T? entry = (T?)queue.Poll(v=>v.TryLock());
+            T? entry = (T?)queue.Poll(v => v.TryLock());
             if (entry != null)
             {
                 return entry;
@@ -61,6 +62,7 @@ internal sealed class LockableConcurrentApproximatePriorityQueue<T>
         addAndUnlockCounter.IncrementAndGet();
     }
 }
+
 public interface IDummyLockLike
 {
     void Unlock();

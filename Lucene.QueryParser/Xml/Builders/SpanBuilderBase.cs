@@ -24,6 +24,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Xml.Builders;
+
 public abstract class SpanBuilderBase : SpanQueryBuilder
 {
     public virtual Query GetQuery(Element e)

@@ -9,6 +9,7 @@ using Lucene.Search.Similarities;
 using Lucene.Util;
 
 namespace Lucene.Queries.Mlt;
+
 public sealed class MoreLikeThis
 {
     /// <summary>
@@ -277,7 +278,7 @@ public sealed class MoreLikeThis
     /// <summary>
     /// Set the maximum percentage in which words may still appear. Words that appear in more than this
     /// many percent of all docs will be ignored.
-    /// 
+    ///
     /// <p>This method calls {@link #setMaxDocFreq(int)} internally (both conditions cannot be used at
     /// the same time).
     /// </summary>
@@ -809,7 +810,7 @@ public sealed class MoreLikeThis
     /// <summary>
     /// Find words for a more-like-this query former. The result is a priority queue of arrays with one
     /// entry for <b>every word</b> in the document. Each array has 6 elements. The elements are:
-    /// 
+    ///
     /// <ol>
     ///   <li>The word (String)
     ///   <li>The top field that this word comes from (String)
@@ -818,7 +819,7 @@ public sealed class MoreLikeThis
     ///   <li>The frequency of this word in the index (Integer)
     ///   <li>The frequency of this word in the source document (Integer)
     /// </ol>
-    /// 
+    ///
     /// This is a somewhat "advanced" routine, and in general only the 1st entry in the array is of
     /// interest. This method is exposed so that you can identify the "interesting words" in a
     /// document. For an easier method to call see {@link #retrieveInterestingTerms

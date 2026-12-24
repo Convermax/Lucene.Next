@@ -1,8 +1,8 @@
-﻿using System.Collections;
+using System.Collections;
 
 namespace J2N;
 
-internal class FrozenViewSet<T>: ISet<T>
+internal class FrozenViewSet<T> : ISet<T>
 {
     private ISet<T> hashSet;
 

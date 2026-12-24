@@ -1,4 +1,5 @@
 namespace Lucene.Index;
+
 public abstract class IndexReaderContext
 {
     /// <summary>
@@ -21,7 +22,7 @@ public abstract class IndexReaderContext
     // An object that uniquely identifies this context without referencing
     // segments. The goal is to make it fine to have references to this
     // identity object, even after the index reader has been closed
-    internal readonly object identity = new object ();
+    internal readonly object identity = new object();
     internal IndexReaderContext(CompositeReaderContext parent, int ordInParent, int docBaseInParent)
     {
         this.parent = parent;
@@ -48,7 +49,7 @@ public abstract class IndexReaderContext
     /// Returns the context's leaves if this context is a top-level context. For convenience, if this
     /// is an {@link LeafReaderContext} this returns itself as the only leaf, and it will never return
     /// a null value.
-    /// 
+    ///
     /// <p>Note: this is convenience method since leaves can always be obtained by walking the context
     /// tree using {@link #children()}.
     /// </summary>

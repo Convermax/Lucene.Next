@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Search.Comparators;
+
 public class TestNumericComparator : LuceneTestCase
 {
     public virtual void TestEmptyCompetitiveIteratorOptimization()

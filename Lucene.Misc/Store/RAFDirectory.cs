@@ -22,6 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Misc.Store;
+
 [SuppressForbidden(reason: "java.io.File: RAFDirectory is legacy API")]
 public class RAFDirectory : FSDirectory
 {

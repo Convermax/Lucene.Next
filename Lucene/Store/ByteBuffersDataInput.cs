@@ -3,6 +3,7 @@ using J2N.IO;
 using Lucene.Util;
 
 namespace Lucene.Store;
+
 public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, RandomAccessInput
 {
     private readonly Special.ByteBuffer[] blocks;
@@ -87,7 +88,7 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
     /// <summary>
     /// Reads exactly {@code len} bytes into the given buffer. The buffer must have enough remaining
     /// limit.
-    /// 
+    ///
     /// <p>If there are fewer than {@code len} bytes in the input, {@link EOFException} is thrown.
     /// </summary>
     public void ReadBytes(Special.ByteBuffer buffer, int len)

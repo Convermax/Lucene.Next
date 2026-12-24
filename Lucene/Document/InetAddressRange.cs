@@ -5,6 +5,7 @@ using Lucene.Util;
 using static Lucene.Document.RangeFieldQuery;
 
 namespace Lucene.Document;
+
 public class InetAddressRange : Lucene.Document.Field
 {
     /// <summary>

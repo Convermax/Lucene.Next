@@ -8,6 +8,7 @@ using Lucene.Util.Automaton;
 using static Lucene.Util.Automaton.Operations;
 
 namespace Lucene.Analysis;
+
 public class TestGraphTokenizers : BaseTokenStreamTestCase
 {
     public sealed class GraphTokenizer : Tokenizer

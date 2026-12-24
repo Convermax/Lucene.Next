@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Internal.Vectorization;
+
 internal sealed class DefaultDocValuesRangeSupport : DocValuesRangeSupport
 {
     internal static readonly DefaultDocValuesRangeSupport INSTANCE = new DefaultDocValuesRangeSupport();

@@ -2,6 +2,7 @@ using Lucene.Analysis.Core;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Lv;
+
 public class TestLatvianStemmer : BaseTokenStreamTestCase
 {
     private Analyzer a;

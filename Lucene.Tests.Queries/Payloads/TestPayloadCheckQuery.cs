@@ -13,6 +13,7 @@ using Lucene.Util;
 using static Lucene.Queries.Payloads.SpanPayloadCheckQuery;
 
 namespace Lucene.Queries.Payloads;
+
 public class TestPayloadCheckQuery : LuceneTestCase
 {
     private static IndexSearcher searcher;
@@ -44,6 +45,7 @@ public class TestPayloadCheckQuery : LuceneTestCase
             return new TokenStreamComponents(tokenizer, new SimplePayloadFilter(tokenizer));
         }
     }
+
     public override void Dispose()
     {
         base.Dispose();
@@ -138,15 +140,15 @@ public class TestPayloadCheckQuery : LuceneTestCase
         CheckHits(stringLT2, new int[] { 55 });
         SpanQuery stringLTE2 = new SpanPayloadCheckQuery(new SpanNearQuery(new SpanQuery[] { termFifty, termFive }, 0, true), DummyArrays.AsList(payloadTwo, payloadThree), SpanPayloadCheckQuery.PayloadType.STRING, MatchOperation.LTE);
         CheckHits(stringLTE2, new int[] { 55, 155, 255, 355, 455, 555, 655, 755, 855, 955, 1055 }); // note: I can imagine support for SpanOrQuery might be interesting but that's for some other
-    // time, currently such support is  made intractable by the fact that reset() gets called and
-    // sets "upto" back to zero between SpanOrQuery subclauses.
+                                                                                                    // time, currently such support is  made intractable by the fact that reset() gets called and
+                                                                                                    // sets "upto" back to zero between SpanOrQuery subclauses.
     }
 
     /// <summary>
     /// Parses a comma-separated array of integers, ignoring white space around them. This allows for
     /// arbitrary alignment of integers in the source string to convey additional information about
     /// their mutual relations. For example:
-    /// 
+    ///
     /// <pre>{@code
     /// var ints =
     /// """
@@ -157,7 +159,7 @@ public class TestPayloadCheckQuery : LuceneTestCase
     /// </summary>
     private static int[] AlignedIntArray(string ints)
     {
-        return DummyArrays.Stream(ints.Split(",")).Map(v=>v.Trim()).MapToInt(int.Parse).ToArray();
+        return DummyArrays.Stream(ints.Split(",")).Map(v => v.Trim()).MapToInt(int.Parse).ToArray();
     }
 
     public virtual void TestUnorderedPayloadChecks()

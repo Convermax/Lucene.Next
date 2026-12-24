@@ -1,4 +1,5 @@
 namespace Lucene.Analysis.Tokenattributes;
+
 public interface TypeAttribute : Lucene.Util.Attribute
 {
     /// <summary>

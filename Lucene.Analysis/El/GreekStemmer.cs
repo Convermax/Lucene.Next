@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Analysis.El;
+
 internal class GreekStemmer
 {
     /// <summary>

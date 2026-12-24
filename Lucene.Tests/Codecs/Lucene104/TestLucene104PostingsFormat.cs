@@ -8,6 +8,7 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Codecs.Lucene104;
+
 public class TestLucene104PostingsFormat : BasePostingsFormatTestCase
 {
     protected override Codec GetCodec()

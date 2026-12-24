@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 /// <summary>
 /// Shared schema description used by {@link RandomIndexBuilder} (write side) and {@link
 /// RandomLuceneQueryGenerator} (query side).

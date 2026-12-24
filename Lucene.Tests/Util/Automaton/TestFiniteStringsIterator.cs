@@ -5,6 +5,7 @@ using static Lucene.Util.Automaton.Operations;
 using TestUtil = Lucene.Tests.Util.TestUtil;
 
 namespace Lucene.Util.Automaton;
+
 public class TestFiniteStringsIterator : LuceneTestCase
 {
     public virtual void TestRandomFiniteStrings1()
@@ -106,9 +107,9 @@ public class TestFiniteStringsIterator : LuceneTestCase
     {
         char[] chars = new char[50000];
         TestUtil.RandomFixedLengthUnicodeString(Random(), chars, 0, chars.Length);
-        string bigString1 = new string (chars);
+        string bigString1 = new string(chars);
         TestUtil.RandomFixedLengthUnicodeString(Random(), chars, 0, chars.Length);
-        string bigString2 = new string (chars);
+        string bigString2 = new string(chars);
         Lucene.Util.Automaton.Automaton a = Operations.Union(ListUtils.Of(Automata.MakeString(bigString1), Automata.MakeString(bigString2)));
         FiniteStringsIterator iterator = new FiniteStringsIterator(a);
         IList<IntsRef> actual = GetFiniteStrings(iterator);

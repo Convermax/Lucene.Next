@@ -3,6 +3,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Synonym.Word2vec;
+
 public class TestWord2VecSynonymFilterFactory : BaseTokenStreamFactoryTestCase
 {
     public static readonly string FACTORY_NAME = "Word2VecSynonym";

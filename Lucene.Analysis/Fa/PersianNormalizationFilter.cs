@@ -1,6 +1,7 @@
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.Fa;
+
 public sealed class PersianNormalizationFilter : TokenFilter
 {
     private readonly PersianNormalizer normalizer = new PersianNormalizer();

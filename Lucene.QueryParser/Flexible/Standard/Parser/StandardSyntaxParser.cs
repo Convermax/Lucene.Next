@@ -32,6 +32,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Standard.Parser;
+
 public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
 {
     public StandardSyntaxParser() : this(new FastCharStream(Reader.NullReader()))
@@ -93,34 +94,34 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
     {
         List<QueryNode> clauses = new List();
         QueryNode node;
-            while (true)
+        while (true)
+        {
+            node = DisjQuery(field);
+            clauses.Add(node);
+            switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
             {
-                node = DisjQuery(field);
-                clauses.Add(node);
-                switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
-                {
-                    case NOT:
-                    case FN_PREFIX:
-                    case PLUS:
-                    case MINUS:
-                    case QUOTED:
-                    case NUMBER:
-                    case TERM:
-                    case REGEXPTERM:
-                    case RANGEIN_START:
-                    case RANGEEX_START:
-                    case LPAREN:
+                case NOT:
+                case FN_PREFIX:
+                case PLUS:
+                case MINUS:
+                case QUOTED:
+                case NUMBER:
+                case TERM:
+                case REGEXPTERM:
+                case RANGEIN_START:
+                case RANGEEX_START:
+                case LPAREN:
                     {
                         break;
                     }
 
-                    default:
-                        jj_la1[0] = jj_gen;
-                        goto breakLabel1;
-                }
+                default:
+                    jj_la1[0] = jj_gen;
+                    goto breakLabel1;
             }
+        }
 
-        breakLabel1:;
+    breakLabel1:;
 
         // Handle the case of a "pure" negation query which
         // needs to be wrapped as a boolean query, otherwise
@@ -148,26 +149,26 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         QueryNode node;
         node = ConjQuery(field);
         clauses.Add(node);
-            while (true)
+        while (true)
+        {
+            switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
             {
-                switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
-                {
-                    case OR:
+                case OR:
                     {
                         break;
                     }
 
-                    default:
-                        jj_la1[1] = jj_gen;
-                        goto breakLabel2;
-                }
-
-                Jj_consume_token(OR);
-                node = ConjQuery(field);
-                clauses.Add(node);
+                default:
+                    jj_la1[1] = jj_gen;
+                    goto breakLabel2;
             }
 
-        breakLabel2:;
+            Jj_consume_token(OR);
+            node = ConjQuery(field);
+            clauses.Add(node);
+        }
+
+    breakLabel2:;
 
         {
             if ("" != null)
@@ -183,26 +184,26 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         QueryNode node;
         node = ModClause(field);
         clauses.Add(node);
-            while (true)
+        while (true)
+        {
+            switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
             {
-                switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
-                {
-                    case AND:
+                case AND:
                     {
                         break;
                     }
 
-                    default:
-                        jj_la1[2] = jj_gen;
-                        goto breakLabel3;
-                }
-
-                Jj_consume_token(AND);
-                node = ModClause(field);
-                clauses.Add(node);
+                default:
+                    jj_la1[2] = jj_gen;
+                    goto breakLabel3;
             }
 
-        breakLabel3:;
+            Jj_consume_token(AND);
+            node = ModClause(field);
+            clauses.Add(node);
+        }
+
+    breakLabel3:;
 
         {
             if ("" != null)
@@ -221,53 +222,53 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
             case NOT:
             case PLUS:
             case MINUS:
-            {
-                switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
                 {
-                    case PLUS:
+                    switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
                     {
-                        Jj_consume_token(PLUS);
-                        modifier = ModifierQueryNode.Modifier.MOD_REQ;
-                        break;
-                    }
-
-                    case NOT:
-                    case MINUS:
-                    {
-                        switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
-                        {
-                            case MINUS:
+                        case PLUS:
                             {
-                                Jj_consume_token(MINUS);
+                                Jj_consume_token(PLUS);
+                                modifier = ModifierQueryNode.Modifier.MOD_REQ;
                                 break;
                             }
 
-                            case NOT:
+                        case NOT:
+                        case MINUS:
                             {
-                                Jj_consume_token(NOT);
+                                switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
+                                {
+                                    case MINUS:
+                                        {
+                                            Jj_consume_token(MINUS);
+                                            break;
+                                        }
+
+                                    case NOT:
+                                        {
+                                            Jj_consume_token(NOT);
+                                            break;
+                                        }
+
+                                    default:
+                                        jj_la1[3] = jj_gen;
+                                        Jj_consume_token(-1);
+                                        throw new ParseException();
+                                        break;
+                                }
+
+                                modifier = ModifierQueryNode.Modifier.MOD_NOT;
                                 break;
                             }
 
-                            default:
-                                jj_la1[3] = jj_gen;
-                                Jj_consume_token(-1);
-                                throw new ParseException();
-                                break;
-                        }
-
-                        modifier = ModifierQueryNode.Modifier.MOD_NOT;
-                        break;
+                        default:
+                            jj_la1[4] = jj_gen;
+                            Jj_consume_token(-1);
+                            throw new ParseException();
+                            break;
                     }
 
-                    default:
-                        jj_la1[4] = jj_gen;
-                        Jj_consume_token(-1);
-                        throw new ParseException();
-                        break;
+                    break;
                 }
-
-                break;
-            }
 
             default:
                 jj_la1[5] = jj_gen;
@@ -307,68 +308,68 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
                 case RANGEIN_START:
                 case RANGEEX_START:
                 case LPAREN:
-                {
-                    if (Jj_2_1(2))
                     {
-                        field = FieldName();
-                        switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
+                        if (Jj_2_1(2))
                         {
-                            case OP_COLON:
+                            field = FieldName();
+                            switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
                             {
-                                Jj_consume_token(OP_COLON);
-                                break;
-                            }
+                                case OP_COLON:
+                                    {
+                                        Jj_consume_token(OP_COLON);
+                                        break;
+                                    }
 
-                            case OP_EQUAL:
-                            {
-                                Jj_consume_token(OP_EQUAL);
-                                break;
-                            }
+                                case OP_EQUAL:
+                                    {
+                                        Jj_consume_token(OP_EQUAL);
+                                        break;
+                                    }
 
-                            default:
-                                jj_la1[6] = jj_gen;
-                                Jj_consume_token(-1);
-                                throw new ParseException();
-                                break;
+                                default:
+                                    jj_la1[6] = jj_gen;
+                                    Jj_consume_token(-1);
+                                    throw new ParseException();
+                                    break;
+                            }
                         }
-                    }
-                    else
-                    {
-                    }
-
-                    if (Jj_2_2(2))
-                    {
-                        q = Term(field);
-                    }
-                    else
-                    {
-                        switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
+                        else
                         {
-                            case LPAREN:
-                            {
-                                q = GroupingExpr(field);
-                                break;
-                            }
-
-                            case FN_PREFIX:
-                            case QUOTED:
-                            case NUMBER:
-                            case TERM:
-                            {
-                                q = IntervalExpr(field);
-                                break;
-                            }
-
-                            default:
-                                jj_la1[7] = jj_gen;
-                                Jj_consume_token(-1);
-                                throw new ParseException();
-                                break;
                         }
-                    }
 
-                    break;
-                }
+                        if (Jj_2_2(2))
+                        {
+                            q = Term(field);
+                        }
+                        else
+                        {
+                            switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
+                            {
+                                case LPAREN:
+                                    {
+                                        q = GroupingExpr(field);
+                                        break;
+                                    }
+
+                                case FN_PREFIX:
+                                case QUOTED:
+                                case NUMBER:
+                                case TERM:
+                                    {
+                                        q = IntervalExpr(field);
+                                        break;
+                                    }
+
+                                default:
+                                    jj_la1[7] = jj_gen;
+                                    Jj_consume_token(-1);
+                                    throw new ParseException();
+                                    break;
+                            }
+                        }
+
+                        break;
+                    }
 
                 default:
                     jj_la1[8] = jj_gen;
@@ -408,10 +409,10 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
         {
             case CARAT:
-            {
-                q = Boost(q);
-                break;
-            }
+                {
+                    q = Boost(q);
+                    break;
+                }
 
             default:
                 jj_la1[9] = jj_gen;
@@ -421,11 +422,11 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
         {
             case 56:
-            {
-                Jj_consume_token(56);
-                minShouldMatch = Jj_consume_token(NUMBER);
-                break;
-            }
+                {
+                    Jj_consume_token(56);
+                    minShouldMatch = Jj_consume_token(NUMBER);
+                    break;
+                }
 
             default:
                 jj_la1[10] = jj_gen;
@@ -658,27 +659,27 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         Jj_consume_token(ATLEAST);
         Jj_consume_token(LPAREN);
         minShouldMatch = Jj_consume_token(NUMBER);
-            while (true)
+        while (true)
+        {
+            source = IntervalFun();
+            sources.Add(source);
+            switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
             {
-                source = IntervalFun();
-                sources.Add(source);
-                switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
-                {
-                    case FN_PREFIX:
-                    case QUOTED:
-                    case NUMBER:
-                    case TERM:
+                case FN_PREFIX:
+                case QUOTED:
+                case NUMBER:
+                case TERM:
                     {
                         break;
                     }
 
-                    default:
-                        jj_la1[11] = jj_gen;
-                        goto breakLabel4;
-                }
+                default:
+                    jj_la1[11] = jj_gen;
+                    goto breakLabel4;
             }
+        }
 
-        breakLabel4:;
+    breakLabel4:;
 
         Jj_consume_token(RPAREN);
         {
@@ -732,27 +733,27 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         Jj_consume_token(FN_PREFIX);
         Jj_consume_token(UNORDERED);
         Jj_consume_token(LPAREN);
-            while (true)
+        while (true)
+        {
+            source = IntervalFun();
+            sources.Add(source);
+            switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
             {
-                source = IntervalFun();
-                sources.Add(source);
-                switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
-                {
-                    case FN_PREFIX:
-                    case QUOTED:
-                    case NUMBER:
-                    case TERM:
+                case FN_PREFIX:
+                case QUOTED:
+                case NUMBER:
+                case TERM:
                     {
                         break;
                     }
 
-                    default:
-                        jj_la1[12] = jj_gen;
-                        goto breakLabel5;
-                }
+                default:
+                    jj_la1[12] = jj_gen;
+                    goto breakLabel5;
             }
+        }
 
-        breakLabel5:;
+    breakLabel5:;
 
         Jj_consume_token(RPAREN);
         {
@@ -787,27 +788,27 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         Jj_consume_token(FN_PREFIX);
         Jj_consume_token(ORDERED);
         Jj_consume_token(LPAREN);
-            while (true)
+        while (true)
+        {
+            source = IntervalFun();
+            sources.Add(source);
+            switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
             {
-                source = IntervalFun();
-                sources.Add(source);
-                switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
-                {
-                    case FN_PREFIX:
-                    case QUOTED:
-                    case NUMBER:
-                    case TERM:
+                case FN_PREFIX:
+                case QUOTED:
+                case NUMBER:
+                case TERM:
                     {
                         break;
                     }
 
-                    default:
-                        jj_la1[13] = jj_gen;
-                        goto breakLabel6;
-                }
+                default:
+                    jj_la1[13] = jj_gen;
+                    goto breakLabel6;
             }
+        }
 
-        breakLabel6:;
+    breakLabel6:;
 
         Jj_consume_token(RPAREN);
         {
@@ -825,27 +826,27 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         Jj_consume_token(FN_PREFIX);
         Jj_consume_token(FN_OR);
         Jj_consume_token(LPAREN);
-            while (true)
+        while (true)
+        {
+            source = IntervalFun();
+            sources.Add(source);
+            switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
             {
-                source = IntervalFun();
-                sources.Add(source);
-                switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
-                {
-                    case FN_PREFIX:
-                    case QUOTED:
-                    case NUMBER:
-                    case TERM:
+                case FN_PREFIX:
+                case QUOTED:
+                case NUMBER:
+                case TERM:
                     {
                         break;
                     }
 
-                    default:
-                        jj_la1[14] = jj_gen;
-                        goto breakLabel7;
-                }
+                default:
+                    jj_la1[14] = jj_gen;
+                    goto breakLabel7;
             }
+        }
 
-        breakLabel7:;
+    breakLabel7:;
 
         Jj_consume_token(RPAREN);
         {
@@ -863,27 +864,27 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         Jj_consume_token(FN_PREFIX);
         Jj_consume_token(PHRASE);
         Jj_consume_token(LPAREN);
-            while (true)
+        while (true)
+        {
+            source = IntervalFun();
+            sources.Add(source);
+            switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
             {
-                source = IntervalFun();
-                sources.Add(source);
-                switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
-                {
-                    case FN_PREFIX:
-                    case QUOTED:
-                    case NUMBER:
-                    case TERM:
+                case FN_PREFIX:
+                case QUOTED:
+                case NUMBER:
+                case TERM:
                     {
                         break;
                     }
 
-                    default:
-                        jj_la1[15] = jj_gen;
-                        goto breakLabel8;
-                }
+                default:
+                    jj_la1[15] = jj_gen;
+                    goto breakLabel8;
             }
+        }
 
-        breakLabel8:;
+    breakLabel8:;
 
         Jj_consume_token(RPAREN);
         {
@@ -1104,38 +1105,38 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         {
             case NUMBER:
             case TERM:
-            {
-                switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
                 {
-                    case TERM:
+                    switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
                     {
-                        Jj_consume_token(TERM);
-                        break;
+                        case TERM:
+                            {
+                                Jj_consume_token(TERM);
+                                break;
+                            }
+
+                        case NUMBER:
+                            {
+                                Jj_consume_token(NUMBER);
+                                break;
+                            }
+
+                        default:
+                            jj_la1[16] = jj_gen;
+                            Jj_consume_token(-1);
+                            throw new ParseException();
+                            break;
                     }
 
-                    case NUMBER:
-                    {
-                        Jj_consume_token(NUMBER);
-                        break;
-                    }
-
-                    default:
-                        jj_la1[16] = jj_gen;
-                        Jj_consume_token(-1);
-                        throw new ParseException();
-                        break;
+                    wildcard = token.image;
+                    break;
                 }
 
-                wildcard = token.image;
-                break;
-            }
-
             case QUOTED:
-            {
-                Jj_consume_token(QUOTED);
-                wildcard = token.image.Substring(1, token.image.Length() - 1);
-                break;
-            }
+                {
+                    Jj_consume_token(QUOTED);
+                    wildcard = token.image.Substring(1, token.image.Length() - 1);
+                    break;
+                }
 
             default:
                 jj_la1[17] = jj_gen;
@@ -1147,10 +1148,10 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
         {
             case NUMBER:
-            {
-                maxExpansions = Jj_consume_token(NUMBER);
-                break;
-            }
+                {
+                    maxExpansions = Jj_consume_token(NUMBER);
+                    break;
+                }
 
             default:
                 jj_la1[18] = jj_gen;
@@ -1178,38 +1179,38 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         {
             case NUMBER:
             case TERM:
-            {
-                switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
                 {
-                    case TERM:
+                    switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
                     {
-                        Jj_consume_token(TERM);
-                        break;
+                        case TERM:
+                            {
+                                Jj_consume_token(TERM);
+                                break;
+                            }
+
+                        case NUMBER:
+                            {
+                                Jj_consume_token(NUMBER);
+                                break;
+                            }
+
+                        default:
+                            jj_la1[19] = jj_gen;
+                            Jj_consume_token(-1);
+                            throw new ParseException();
+                            break;
                     }
 
-                    case NUMBER:
-                    {
-                        Jj_consume_token(NUMBER);
-                        break;
-                    }
-
-                    default:
-                        jj_la1[19] = jj_gen;
-                        Jj_consume_token(-1);
-                        throw new ParseException();
-                        break;
+                    term = token.image;
+                    break;
                 }
 
-                term = token.image;
-                break;
-            }
-
             case QUOTED:
-            {
-                Jj_consume_token(QUOTED);
-                term = token.image.Substring(1, token.image.Length() - 1);
-                break;
-            }
+                {
+                    Jj_consume_token(QUOTED);
+                    term = token.image.Substring(1, token.image.Length() - 1);
+                    break;
+                }
 
             default:
                 jj_la1[20] = jj_gen;
@@ -1248,47 +1249,47 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
         {
             case QUOTED:
-            {
-                Jj_consume_token(QUOTED);
                 {
-                    if ("" != null)
-                        return new AnalyzedText(token.image.Substring(1, token.image.Length() - 1));
-                }
+                    Jj_consume_token(QUOTED);
+                    {
+                        if ("" != null)
+                            return new AnalyzedText(token.image.Substring(1, token.image.Length() - 1));
+                    }
 
-                break;
-            }
+                    break;
+                }
 
             case NUMBER:
             case TERM:
-            {
-                switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
                 {
-                    case TERM:
+                    switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
                     {
-                        Jj_consume_token(TERM);
-                        break;
+                        case TERM:
+                            {
+                                Jj_consume_token(TERM);
+                                break;
+                            }
+
+                        case NUMBER:
+                            {
+                                Jj_consume_token(NUMBER);
+                                break;
+                            }
+
+                        default:
+                            jj_la1[21] = jj_gen;
+                            Jj_consume_token(-1);
+                            throw new ParseException();
+                            break;
                     }
 
-                    case NUMBER:
                     {
-                        Jj_consume_token(NUMBER);
-                        break;
+                        if ("" != null)
+                            return new AnalyzedText(token.image);
                     }
 
-                    default:
-                        jj_la1[21] = jj_gen;
-                        Jj_consume_token(-1);
-                        throw new ParseException();
-                        break;
+                    break;
                 }
-
-                {
-                    if ("" != null)
-                        return new AnalyzedText(token.image);
-                }
-
-                break;
-            }
 
             default:
                 jj_la1[22] = jj_gen;
@@ -1362,28 +1363,28 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
         {
             case OP_LESSTHAN:
-            {
-                Jj_consume_token(OP_LESSTHAN);
-                break;
-            }
+                {
+                    Jj_consume_token(OP_LESSTHAN);
+                    break;
+                }
 
             case OP_LESSTHANEQ:
-            {
-                Jj_consume_token(OP_LESSTHANEQ);
-                break;
-            }
+                {
+                    Jj_consume_token(OP_LESSTHANEQ);
+                    break;
+                }
 
             case OP_MORETHAN:
-            {
-                Jj_consume_token(OP_MORETHAN);
-                break;
-            }
+                {
+                    Jj_consume_token(OP_MORETHAN);
+                    break;
+                }
 
             case OP_MORETHANEQ:
-            {
-                Jj_consume_token(OP_MORETHANEQ);
-                break;
-            }
+                {
+                    Jj_consume_token(OP_MORETHANEQ);
+                    break;
+                }
 
             default:
                 jj_la1[23] = jj_gen;
@@ -1396,22 +1397,22 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
         {
             case TERM:
-            {
-                Jj_consume_token(TERM);
-                break;
-            }
+                {
+                    Jj_consume_token(TERM);
+                    break;
+                }
 
             case QUOTED:
-            {
-                Jj_consume_token(QUOTED);
-                break;
-            }
+                {
+                    Jj_consume_token(QUOTED);
+                    break;
+                }
 
             case NUMBER:
-            {
-                Jj_consume_token(NUMBER);
-                break;
-            }
+                {
+                    Jj_consume_token(NUMBER);
+                    break;
+                }
 
             default:
                 jj_la1[24] = jj_gen;
@@ -1453,10 +1454,10 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
                 qUpper = new FieldQueryNode(field, "*", term.beginColumn, term.endColumn);
                 break;
             default:
-            {
-                if (true)
-                    throw new Exception("Unhandled case, operator=" + @operator);
-            }
+                {
+                    if (true)
+                        throw new Exception("Unhandled case, operator=" + @operator);
+                }
 
                 break;
         }
@@ -1476,66 +1477,66 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
         {
             case REGEXPTERM:
-            {
-                term = Jj_consume_token(REGEXPTERM);
-                string v = term.image.Substring(1, term.image.Length() - 1);
-                q = new RegexpQueryNode(field, v, 0, v.Length());
-                break;
-            }
+                {
+                    term = Jj_consume_token(REGEXPTERM);
+                    string v = term.image.Substring(1, term.image.Length() - 1);
+                    q = new RegexpQueryNode(field, v, 0, v.Length());
+                    break;
+                }
 
             case NUMBER:
             case TERM:
-            {
-                switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
                 {
-                    case TERM:
+                    switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
                     {
-                        term = Jj_consume_token(TERM);
-                        break;
+                        case TERM:
+                            {
+                                term = Jj_consume_token(TERM);
+                                break;
+                            }
+
+                        case NUMBER:
+                            {
+                                term = Jj_consume_token(NUMBER);
+                                break;
+                            }
+
+                        default:
+                            jj_la1[25] = jj_gen;
+                            Jj_consume_token(-1);
+                            throw new ParseException();
+                            break;
                     }
 
-                    case NUMBER:
+                    q = new FieldQueryNode(field, DiscardEscapeChar(term.image), term.beginColumn, term.endColumn);
+                    switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
                     {
-                        term = Jj_consume_token(NUMBER);
-                        break;
+                        case TILDE:
+                            {
+                                q = FuzzyOp(field, term, q);
+                                break;
+                            }
+
+                        default:
+                            jj_la1[26] = jj_gen;
+                            break;
                     }
 
-                    default:
-                        jj_la1[25] = jj_gen;
-                        Jj_consume_token(-1);
-                        throw new ParseException();
-                        break;
+                    break;
                 }
-
-                q = new FieldQueryNode(field, DiscardEscapeChar(term.image), term.beginColumn, term.endColumn);
-                switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
-                {
-                    case TILDE:
-                    {
-                        q = FuzzyOp(field, term, q);
-                        break;
-                    }
-
-                    default:
-                        jj_la1[26] = jj_gen;
-                        break;
-                }
-
-                break;
-            }
 
             case RANGEIN_START:
             case RANGEEX_START:
-            {
-                q = TermRangeExpr(field);
-                break;
-            }
+                {
+                    q = TermRangeExpr(field);
+                    break;
+                }
 
             case QUOTED:
-            {
-                q = QuotedTerm(field);
-                break;
-            }
+                {
+                    q = QuotedTerm(field);
+                    break;
+                }
 
             default:
                 jj_la1[27] = jj_gen;
@@ -1547,10 +1548,10 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
         {
             case CARAT:
-            {
-                q = Boost(q);
-                break;
-            }
+                {
+                    q = Boost(q);
+                    break;
+                }
 
             default:
                 jj_la1[28] = jj_gen;
@@ -1575,12 +1576,12 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
         {
             case TILDE:
-            {
-                Jj_consume_token(TILDE);
-                slop = Jj_consume_token(NUMBER);
-                q = new SlopQueryNode(q, ParseInt(slop));
-                break;
-            }
+                {
+                    Jj_consume_token(TILDE);
+                    slop = Jj_consume_token(NUMBER);
+                    q = new SlopQueryNode(q, ParseInt(slop));
+                    break;
+                }
 
             default:
                 jj_la1[29] = jj_gen;
@@ -1603,17 +1604,17 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
         {
             case RANGEIN_START:
-            {
-                Jj_consume_token(RANGEIN_START);
-                leftInclusive = true;
-                break;
-            }
+                {
+                    Jj_consume_token(RANGEIN_START);
+                    leftInclusive = true;
+                    break;
+                }
 
             case RANGEEX_START:
-            {
-                Jj_consume_token(RANGEEX_START);
-                break;
-            }
+                {
+                    Jj_consume_token(RANGEEX_START);
+                    break;
+                }
 
             default:
                 jj_la1[30] = jj_gen;
@@ -1625,22 +1626,22 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
         {
             case RANGE_GOOP:
-            {
-                Jj_consume_token(RANGE_GOOP);
-                break;
-            }
+                {
+                    Jj_consume_token(RANGE_GOOP);
+                    break;
+                }
 
             case RANGE_QUOTED:
-            {
-                Jj_consume_token(RANGE_QUOTED);
-                break;
-            }
+                {
+                    Jj_consume_token(RANGE_QUOTED);
+                    break;
+                }
 
             case RANGE_TO:
-            {
-                Jj_consume_token(RANGE_TO);
-                break;
-            }
+                {
+                    Jj_consume_token(RANGE_TO);
+                    break;
+                }
 
             default:
                 jj_la1[31] = jj_gen;
@@ -1654,22 +1655,22 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
         {
             case RANGE_GOOP:
-            {
-                Jj_consume_token(RANGE_GOOP);
-                break;
-            }
+                {
+                    Jj_consume_token(RANGE_GOOP);
+                    break;
+                }
 
             case RANGE_QUOTED:
-            {
-                Jj_consume_token(RANGE_QUOTED);
-                break;
-            }
+                {
+                    Jj_consume_token(RANGE_QUOTED);
+                    break;
+                }
 
             case RANGE_TO:
-            {
-                Jj_consume_token(RANGE_TO);
-                break;
-            }
+                {
+                    Jj_consume_token(RANGE_TO);
+                    break;
+                }
 
             default:
                 jj_la1[32] = jj_gen;
@@ -1682,17 +1683,17 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
         {
             case RANGEIN_END:
-            {
-                Jj_consume_token(RANGEIN_END);
-                rightInclusive = true;
-                break;
-            }
+                {
+                    Jj_consume_token(RANGEIN_END);
+                    rightInclusive = true;
+                    break;
+                }
 
             case RANGEEX_END:
-            {
-                Jj_consume_token(RANGEEX_END);
-                break;
-            }
+                {
+                    Jj_consume_token(RANGEEX_END);
+                    break;
+                }
 
             default:
                 jj_la1[33] = jj_gen;

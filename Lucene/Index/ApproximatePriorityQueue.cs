@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Index;
+
 internal sealed class ApproximatePriorityQueue<T>
 {
     // Indexes between 0 and 63 are sparsely populated, and indexes that are

@@ -4,6 +4,7 @@ using Lucene.Index;
 using Lucene.Queries.Function.Docvalues;
 
 namespace Lucene.Queries.Function.Valuesource;
+
 public class EnumFieldSource : FieldCacheSource
 {
     internal static readonly int DEFAULT_VALUE = -1;

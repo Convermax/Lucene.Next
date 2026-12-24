@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 internal class CachingMergeContext : MergePolicy.MergeContext
 {
     internal readonly MergePolicy.MergeContext mergeContext;

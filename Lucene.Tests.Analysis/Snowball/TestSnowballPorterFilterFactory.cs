@@ -5,6 +5,7 @@ using Snowball;
 using Version = Lucene.Util.Version;
 
 namespace Lucene.Analysis.Snowball;
+
 public class TestSnowballPorterFilterFactory : BaseTokenStreamFactoryTestCase
 {
     public virtual void Test()

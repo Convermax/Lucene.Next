@@ -3,6 +3,7 @@ using Lucene.Store;
 using Lucene.Tests.Util;
 
 namespace Lucene.Index;
+
 public class TestIndexInput : LuceneTestCase
 {
     internal static readonly byte[] READ_TEST_BYTES = new byte[]

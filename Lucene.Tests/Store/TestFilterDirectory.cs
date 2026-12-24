@@ -3,6 +3,7 @@ using J2N;
 using Lucene.Tests.Store;
 
 namespace Lucene.Store;
+
 public class TestFilterDirectory : BaseDirectoryTestCase
 {
     protected override Lucene.Store.Directory GetDirectory(System.IO.FileSystemInfo path)
@@ -72,5 +73,4 @@ public class TestFilterDirectory : BaseDirectoryTestCase
         AssertEquals(dir, FilterDirectory.Unwrap(dir2));
         dir2.Dispose();
     }
-
 }

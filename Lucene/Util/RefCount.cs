@@ -2,6 +2,7 @@ using J2N;
 using J2N.Threading.Atomic;
 
 namespace Lucene.Util;
+
 public class RefCount<T>
 {
     private readonly AtomicInt32 refCount = new AtomicInt32(1);

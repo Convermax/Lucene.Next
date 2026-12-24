@@ -25,6 +25,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Spans;
+
 public class SpanTermQueryNodeBuilder : StandardQueryBuilder
 {
     public virtual SpanTermQuery Build(QueryNode node)

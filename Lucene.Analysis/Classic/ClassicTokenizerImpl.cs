@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.Classic;
+
 internal class ClassicTokenizerImpl
 {
     /// <summary>
@@ -273,7 +274,7 @@ internal class ClassicTokenizerImpl
     private bool zzAtEOF;
     /// <summary>
     /// The number of occupied positions in {@link #zzBuffer} beyond {@link #zzEndRead}.
-    /// 
+    ///
     /// <p>When a lead/high surrogate has been read from the input stream into the final {@link
     /// #zzBuffer} position, this will have a value of 1; otherwise, it will have a value of 0.
     /// </summary>
@@ -455,12 +456,12 @@ internal class ClassicTokenizerImpl
 
     /// <summary>
     /// Resets the scanner to read from a new input stream.
-    /// 
+    ///
     /// <p>Does not close the old reader.
-    /// 
+    ///
     /// <p>All internal variables are reset, the old input stream <b>cannot</b> be reused (internal
     /// buffer is discarded and lost). Lexical state is set to {@code YYINITIAL}.
-    /// 
+    ///
     /// <p>Internal scan buffer is resized down to its initial length, if it has grown.
     /// </summary>
     /// <param name = "reader">The new input stream.</param>
@@ -526,12 +527,12 @@ internal class ClassicTokenizerImpl
     /// <returns>the matched text.</returns>
     public string Yytext()
     {
-        return new string (zzBuffer, zzStartRead, zzMarkedPos - zzStartRead);
+        return new string(zzBuffer, zzStartRead, zzMarkedPos - zzStartRead);
     }
 
     /// <summary>
     /// Returns the character at the given position from the matched text.
-    /// 
+    ///
     /// <p>It is equivalent to {@code yytext().charAt(pos)}, but faster.
     /// </summary>
     /// <param name = "position">the position of the character to fetch. A value from 0 to {@code yylength()-1}.</param>
@@ -552,14 +553,14 @@ internal class ClassicTokenizerImpl
 
     /// <summary>
     /// Reports an error that occurred while scanning.
-    /// 
+    ///
     /// <p>In a well-formed scanner (no or only correct usage of {@code yypushback(int)} and a
     /// match-all fallback rule) this method will only be called with things that "Can't Possibly
     /// Happen".
-    /// 
+    ///
     /// <p>If this method is called, something is seriously wrong (e.g. a JFlex bug producing a faulty
     /// scanner etc.).
-    /// 
+    ///
     /// <p>Usual syntax/scanner level error handling should be done in error fallback rules.
     /// </summary>
     /// <param name = "errorCode">the code of the error message to display.</param>
@@ -580,7 +581,7 @@ internal class ClassicTokenizerImpl
 
     /// <summary>
     /// Pushes the specified amount of characters back into the input stream.
-    /// 
+    ///
     /// <p>They will be read again by then next call of the scanning method.
     /// </summary>
     /// <param name = "number">the number of characters to be read again. This number must not be greater than
@@ -624,7 +625,7 @@ internal class ClassicTokenizerImpl
                 zzAction = zzState;
             }
 
-            zzForAction:
+        zzForAction:
             {
                 while (true)
                 {
@@ -688,72 +689,72 @@ internal class ClassicTokenizerImpl
                 switch (zzAction < 0 ? zzAction : ZZ_ACTION[zzAction])
                 {
                     case 1:
-                    {
-                        break; /* ignore */
-                    }
+                        {
+                            break; /* ignore */
+                        }
 
                     case 11:
                         break;
                     case 2:
-                    {
-                        return ALPHANUM;
-                    }
+                        {
+                            return ALPHANUM;
+                        }
 
                     case 12:
                         break;
                     case 3:
-                    {
-                        return CJ;
-                    }
+                        {
+                            return CJ;
+                        }
 
                     case 13:
                         break;
                     case 4:
-                    {
-                        return NUM;
-                    }
+                        {
+                            return NUM;
+                        }
 
                     case 14:
                         break;
                     case 5:
-                    {
-                        return HOST;
-                    }
+                        {
+                            return HOST;
+                        }
 
                     case 15:
                         break;
                     case 6:
-                    {
-                        return COMPANY;
-                    }
+                        {
+                            return COMPANY;
+                        }
 
                     case 16:
                         break;
                     case 7:
-                    {
-                        return APOSTROPHE;
-                    }
+                        {
+                            return APOSTROPHE;
+                        }
 
                     case 17:
                         break;
                     case 8:
-                    {
-                        return ACRONYM_DEP;
-                    }
+                        {
+                            return ACRONYM_DEP;
+                        }
 
                     case 18:
                         break;
                     case 9:
-                    {
-                        return ACRONYM;
-                    }
+                        {
+                            return ACRONYM;
+                        }
 
                     case 19:
                         break;
                     case 10:
-                    {
-                        return EMAIL;
-                    }
+                        {
+                            return EMAIL;
+                        }
 
                     case 20:
                         break;

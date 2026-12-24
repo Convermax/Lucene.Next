@@ -3,6 +3,7 @@ using Lucene.Analysis.Compound.Hyphenation;
 using Org.Xml.Sax;
 
 namespace Lucene.Analysis.Compound;
+
 public class HyphenationCompoundWordTokenFilter : CompoundWordTokenFilterBase
 {
     private readonly HyphenationTree hyphenator;
@@ -55,7 +56,7 @@ public class HyphenationCompoundWordTokenFilter : CompoundWordTokenFilterBase
 
     /// <summary>
     /// Create a HyphenationCompoundWordTokenFilter with no dictionary.
-    /// 
+    ///
     /// <p>Calls {@link #HyphenationCompoundWordTokenFilter(org.apache.lucene.analysis.TokenStream,
     /// org.apache.lucene.analysis.compound.hyphenation.HyphenationTree,
     /// org.apache.lucene.analysis.CharArraySet, int, int, int, boolean)
@@ -68,7 +69,7 @@ public class HyphenationCompoundWordTokenFilter : CompoundWordTokenFilterBase
 
     /// <summary>
     /// Create a HyphenationCompoundWordTokenFilter with no dictionary.
-    /// 
+    ///
     /// <p>Calls {@link #HyphenationCompoundWordTokenFilter(org.apache.lucene.analysis.TokenStream,
     /// org.apache.lucene.analysis.compound.hyphenation.HyphenationTree, int, int, int)
     /// HyphenationCompoundWordTokenFilter(matchVersion, input, hyphenator, DEFAULT_MIN_WORD_SIZE,

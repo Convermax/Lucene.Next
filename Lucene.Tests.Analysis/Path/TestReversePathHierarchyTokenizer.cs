@@ -2,6 +2,7 @@ using Lucene.Tests.Analysis;
 using static Lucene.Analysis.Path.ReversePathHierarchyTokenizer;
 
 namespace Lucene.Analysis.Path;
+
 public class TestReversePathHierarchyTokenizer : BaseTokenStreamTestCase
 {
     public virtual void TestBasicReverse()

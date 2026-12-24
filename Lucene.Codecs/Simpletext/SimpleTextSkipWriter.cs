@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Simpletext;
+
 internal class SimpleTextSkipWriter : MultiLevelSkipListWriter
 {
     internal static readonly int skipMultiplier = 3;

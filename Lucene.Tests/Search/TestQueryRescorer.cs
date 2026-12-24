@@ -10,7 +10,9 @@ using Lucene.Util;
 using static Lucene.Search.BooleanClause;
 
 using static System.MatcherAssert.Matchers;
+
 namespace Lucene.Search;
+
 public class TestQueryRescorer : LuceneTestCase
 {
     private IndexSearcher GetSearcher(IndexReader r)

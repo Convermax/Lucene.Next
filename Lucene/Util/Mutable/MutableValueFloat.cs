@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Util.Mutable;
+
 public class MutableValueFloat : MutableValue
 {
     public float value;

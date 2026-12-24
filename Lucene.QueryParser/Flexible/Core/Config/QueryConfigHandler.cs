@@ -22,6 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Core.Config;
+
 public abstract class QueryConfigHandler : AbstractQueryConfig
 {
     private readonly Collection<FieldConfigListener> listeners = new List();

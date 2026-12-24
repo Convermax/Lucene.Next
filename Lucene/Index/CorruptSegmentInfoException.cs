@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Store;
 
 namespace Lucene.Index;
+
 /// <summary>
 /// Thrown when a single segment's {@code _N.si} file cannot be read, because it is missing or
 /// corrupt, while the commit point that references it parsed far enough to name the segment.

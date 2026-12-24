@@ -5,6 +5,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Misc;
+
 public class HighFreqTerms
 {
     // The top numTerms will be displayed

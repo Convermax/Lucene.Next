@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Search;
+
 public class TestDisjunctionDISIApproximation : LuceneTestCase
 {
     public virtual void TestDocIDRunEnd()

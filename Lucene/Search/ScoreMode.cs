@@ -1,4 +1,5 @@
 namespace Lucene.Search;
+
 public enum ScoreMode
 {
     /// <summary>
@@ -47,28 +48,28 @@ public enum ScoreMode
     //  */
     // TOP_DOCS_WITH_SCORES(false, true)
     TOP_DOCS_WITH_SCORES
-// --------------------
-// TODO enum body members
-// private final boolean needsScores;
-// private final boolean isExhaustive;
-// ScoreMode(boolean isExhaustive, boolean needsScores) {
-//     this.isExhaustive = isExhaustive;
-//     this.needsScores = needsScores;
-// }
-// /**
-//  * Whether this {@link ScoreMode} needs to compute scores.
-//  */
-// public boolean needsScores() {
-//     return needsScores;
-// }
-// /**
-//  * Returns {@code true} if for this {@link ScoreMode} it is necessary to process all documents, or
-//  * {@code false} if is enough to go through top documents only.
-//  */
-// public boolean isExhaustive() {
-//     return isExhaustive;
-// }
-// --------------------
+    // --------------------
+    // TODO enum body members
+    // private final boolean needsScores;
+    // private final boolean isExhaustive;
+    // ScoreMode(boolean isExhaustive, boolean needsScores) {
+    //     this.isExhaustive = isExhaustive;
+    //     this.needsScores = needsScores;
+    // }
+    // /**
+    //  * Whether this {@link ScoreMode} needs to compute scores.
+    //  */
+    // public boolean needsScores() {
+    //     return needsScores;
+    // }
+    // /**
+    //  * Returns {@code true} if for this {@link ScoreMode} it is necessary to process all documents, or
+    //  * {@code false} if is enough to go through top documents only.
+    //  */
+    // public boolean isExhaustive() {
+    //     return isExhaustive;
+    // }
+    // --------------------
 }
 
 public static class ScoreModeUtils
@@ -96,5 +97,4 @@ public static class ScoreModeUtils
     {
         return PropMap[mode].isExhaustive;
     }
-
 }

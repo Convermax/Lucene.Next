@@ -16,6 +16,7 @@ using static Lucene.Index.PointValues;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Index;
+
 public sealed class CheckIndex : IDisposable
 {
     private readonly Lucene.Store.Directory dir;
@@ -633,10 +634,10 @@ public sealed class CheckIndex : IDisposable
 
     /// <summary>
     /// Returns a {@link Status} instance detailing the state of the index.
-    /// 
+    ///
     /// <p>As this method checks every byte in the index, on a large index it can take quite a long
     /// time to run.
-    /// 
+    ///
     /// <p><b>WARNING</b>: make sure you only call this when the index is not opened by any writer.
     /// </summary>
     public Status DoCheckIndex()
@@ -690,9 +691,9 @@ public sealed class CheckIndex : IDisposable
 
     /// <summary>
     /// Returns a {@link Status} instance detailing the state of the index.
-    /// 
+    ///
     /// <p>This method allows caller to pass in customized ExecutorService to speed up the check.
-    /// 
+    ///
     /// <p><b>WARNING</b>: make sure you only call this when the index is not opened by any writer.
     /// </summary>
     public Status DoCheckIndex(IList<string> onlySegments, ExecutorService executorService)
@@ -1426,7 +1427,7 @@ public sealed class CheckIndex : IDisposable
 
     /// <summary>
     /// Returns the cardinality of the given {@code Bits}.
-    /// 
+    ///
     /// <p>This method processes bits in batches of 1024 using {@link Bits#applyMask} and {@link
     /// FixedBitSet#cardinality}, which is faster than checking bits one by one.
     /// </summary>
@@ -2116,7 +2117,7 @@ public sealed class CheckIndex : IDisposable
                         int maxImpFreq = 0;
                         ImpactsEnum termimpactsEnum = termsEnum.Impacts(PostingsEnum.FREQS);
                         postings = termsEnum.Postings(postings, PostingsEnum.FREQS);
-                        for (int doc = termimpactsEnum.NextDoc();; doc = termimpactsEnum.NextDoc())
+                        for (int doc = termimpactsEnum.NextDoc(); ; doc = termimpactsEnum.NextDoc())
                         {
                             if (postings.NextDoc() != doc)
                             {
@@ -2149,96 +2150,96 @@ public sealed class CheckIndex : IDisposable
                             }
                         }
                     }
-                    { 
-                    // Now check advancing
-                    ImpactsEnum impactsEnum = termsEnum.Impacts(PostingsEnum.FREQS);
-                    postings = termsEnum.Postings(postings, PostingsEnum.FREQS);
-                    int max = -1;
-                    int maxFreq = 0;
-                    while (true)
                     {
-                        int doc = impactsEnum.DocID();
-                        bool advance;
-                        int target;
-                        if (((field.GetHashCode() + doc) & 1) == 1)
+                        // Now check advancing
+                        ImpactsEnum impactsEnum = termsEnum.Impacts(PostingsEnum.FREQS);
+                        postings = termsEnum.Postings(postings, PostingsEnum.FREQS);
+                        int max = -1;
+                        int maxFreq = 0;
+                        while (true)
                         {
-                            advance = false;
-                            target = doc + 1;
-                        }
-                        else
-                        {
-                            advance = true;
-                            int delta = Math.Min(1 + ((31 * field.GetHashCode() + doc) & 0x1ff), DocIdSetIterator.NO_MORE_DOCS - doc);
-                            target = impactsEnum.DocID() + delta;
-                        }
-
-                        if (target > max && target % 2 == 1)
-                        {
-                            int delta = Math.Min((31 * field.GetHashCode() + target) & 0x1ff, DocIdSetIterator.NO_MORE_DOCS - target);
-                            max = target + delta;
-                            impactsEnum.AdvanceShallow(target);
-                            Impacts impacts = impactsEnum.GetImpacts();
-                            CheckImpacts(impacts, doc);
-                            maxFreq = int.MaxValue;
-                            for (int impactsLevel = 0; impactsLevel < impacts.NumLevels(); ++impactsLevel)
+                            int doc = impactsEnum.DocID();
+                            bool advance;
+                            int target;
+                            if (((field.GetHashCode() + doc) & 1) == 1)
                             {
-                                if (impacts.GetDocIdUpTo(impactsLevel) >= max)
+                                advance = false;
+                                target = doc + 1;
+                            }
+                            else
+                            {
+                                advance = true;
+                                int delta = Math.Min(1 + ((31 * field.GetHashCode() + doc) & 0x1ff), DocIdSetIterator.NO_MORE_DOCS - doc);
+                                target = impactsEnum.DocID() + delta;
+                            }
+
+                            if (target > max && target % 2 == 1)
+                            {
+                                int delta = Math.Min((31 * field.GetHashCode() + target) & 0x1ff, DocIdSetIterator.NO_MORE_DOCS - target);
+                                max = target + delta;
+                                impactsEnum.AdvanceShallow(target);
+                                Impacts impacts = impactsEnum.GetImpacts();
+                                CheckImpacts(impacts, doc);
+                                maxFreq = int.MaxValue;
+                                for (int impactsLevel = 0; impactsLevel < impacts.NumLevels(); ++impactsLevel)
                                 {
-                                    FreqAndNormBuffer perLevelImpacts = impacts.GetImpacts(impactsLevel);
-                                    maxFreq = perLevelImpacts.freqs[perLevelImpacts.size - 1];
-                                    break;
+                                    if (impacts.GetDocIdUpTo(impactsLevel) >= max)
+                                    {
+                                        FreqAndNormBuffer perLevelImpacts = impacts.GetImpacts(impactsLevel);
+                                        maxFreq = perLevelImpacts.freqs[perLevelImpacts.size - 1];
+                                        break;
+                                    }
                                 }
                             }
-                        }
 
-                        if (advance)
-                        {
-                            doc = impactsEnum.Advance(target);
-                        }
-                        else
-                        {
-                            doc = impactsEnum.NextDoc();
-                        }
-
-                        if (postings.Advance(target) != doc)
-                        {
-                            throw new CheckIndexException("Impacts do not advance to the same document as postings for target " + target + ", postings: " + postings.DocID() + ", impacts: " + doc);
-                        }
-
-                        if (doc == DocIdSetIterator.NO_MORE_DOCS)
-                        {
-                            break;
-                        }
-
-                        if (postings.Freq() != impactsEnum.Freq())
-                        {
-                            throw new CheckIndexException("Wrong freq, expected " + postings.Freq() + ", but got " + impactsEnum.Freq());
-                        }
-
-                        if (doc >= max)
-                        {
-                            int delta = Math.Min((31 * field.GetHashCode() + target & 0x1ff), DocIdSetIterator.NO_MORE_DOCS - doc);
-                            max = doc + delta;
-                            impactsEnum.AdvanceShallow(doc);
-                            Impacts impacts = impactsEnum.GetImpacts();
-                            CheckImpacts(impacts, doc);
-                            maxFreq = int.MaxValue;
-                            for (int impactsLevel = 0; impactsLevel < impacts.NumLevels(); ++impactsLevel)
+                            if (advance)
                             {
-                                if (impacts.GetDocIdUpTo(impactsLevel) >= max)
+                                doc = impactsEnum.Advance(target);
+                            }
+                            else
+                            {
+                                doc = impactsEnum.NextDoc();
+                            }
+
+                            if (postings.Advance(target) != doc)
+                            {
+                                throw new CheckIndexException("Impacts do not advance to the same document as postings for target " + target + ", postings: " + postings.DocID() + ", impacts: " + doc);
+                            }
+
+                            if (doc == DocIdSetIterator.NO_MORE_DOCS)
+                            {
+                                break;
+                            }
+
+                            if (postings.Freq() != impactsEnum.Freq())
+                            {
+                                throw new CheckIndexException("Wrong freq, expected " + postings.Freq() + ", but got " + impactsEnum.Freq());
+                            }
+
+                            if (doc >= max)
+                            {
+                                int delta = Math.Min((31 * field.GetHashCode() + target & 0x1ff), DocIdSetIterator.NO_MORE_DOCS - doc);
+                                max = doc + delta;
+                                impactsEnum.AdvanceShallow(doc);
+                                Impacts impacts = impactsEnum.GetImpacts();
+                                CheckImpacts(impacts, doc);
+                                maxFreq = int.MaxValue;
+                                for (int impactsLevel = 0; impactsLevel < impacts.NumLevels(); ++impactsLevel)
                                 {
-                                    FreqAndNormBuffer perLevelImpacts = impacts.GetImpacts(impactsLevel);
-                                    maxFreq = perLevelImpacts.freqs[perLevelImpacts.size - 1];
-                                    break;
+                                    if (impacts.GetDocIdUpTo(impactsLevel) >= max)
+                                    {
+                                        FreqAndNormBuffer perLevelImpacts = impacts.GetImpacts(impactsLevel);
+                                        maxFreq = perLevelImpacts.freqs[perLevelImpacts.size - 1];
+                                        break;
+                                    }
                                 }
                             }
-                        }
 
-                        if (impactsEnum.Freq() > maxFreq)
-                        {
-                            throw new CheckIndexException("Term frequency " + impactsEnum.Freq() + " is greater than the max freq according to impacts " + maxFreq);
+                            if (impactsEnum.Freq() > maxFreq)
+                            {
+                                throw new CheckIndexException("Term frequency " + impactsEnum.Freq() + " is greater than the max freq according to impacts " + maxFreq);
+                            }
                         }
-                    }
                     }
                 }
             }
@@ -3559,7 +3560,7 @@ public sealed class CheckIndex : IDisposable
         DocValuesIterator it1 = producer(fi);
         DocValuesIterator it2 = producer(fi);
         int i = 0;
-        for (int doc = it1.NextDoc();; doc = it1.NextDoc())
+        for (int doc = it1.NextDoc(); ; doc = it1.NextDoc())
         {
             if (i++ % 10 == 1)
             {
@@ -4269,7 +4270,7 @@ public sealed class CheckIndex : IDisposable
     /// Repairs the index using previously returned result from {@link #checkIndex}. Note that this
     /// does not remove any of the unreferenced files after it's done; you must separately open an
     /// {@link IndexWriter}, which deletes unreferenced files when it's created.
-    /// 
+    ///
     /// <p><b>WARNING</b>: this writes a new segments file into the index, effectively removing all
     /// documents in broken segments from the index. BE CAREFUL.
     /// </summary>
@@ -4305,13 +4306,13 @@ public sealed class CheckIndex : IDisposable
 
     /// <summary>
     /// Command-line interface to check and exorcise corrupt segments from an index.
-    /// 
+    ///
     /// <p>Run it like this:
-    /// 
+    ///
     /// <pre>
     /// java -ea:lucene... lucene.index.CheckIndex pathToIndex [-exorcise] [-verbose] [-segment X] [-segment Y]
     /// </pre>
-    /// 
+    ///
     /// <ul>
     ///   <li><code>-exorcise</code>: actually write a new segments_N file, removing any problematic
     ///       segments. *LOSES DATA*
@@ -4319,17 +4320,17 @@ public sealed class CheckIndex : IDisposable
     ///       multiple times, to check more than one segment: <code>-segment _2 * -segment _a</code>.
     ///       You can't use this with the -exorcise option.
     /// </ul>
-    /// 
+    ///
     /// <p><b>WARNING</b>: <code>-exorcise</code> should only be used on an emergency basis as it will
     /// cause documents (perhaps many) to be permanently removed from the index. Always make a backup
     /// copy of your index before running this! Do not run this tool on an index that is actively being
     /// written to. You have been warned!
-    /// 
+    ///
     /// <p>Run without -exorcise, this tool will open the index, report version information and report
     /// any exceptions it hits and what action it would take if -exorcise were specified. With
     /// -exorcise, this tool will remove any segments that have issues and write a new segments_N file.
     /// This means all documents contained in the affected segments will be removed.
-    /// 
+    ///
     /// <p>This tool exits with exit code 1 if the index cannot be opened or has any corruption, else
     /// 0.
     /// </summary>

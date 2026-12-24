@@ -2,6 +2,7 @@ using Lucene.Analysis.Tokenattributes;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Payloads;
+
 public class TestNumericPayloadTokenFilter : BaseTokenStreamTestCase
 {
     public virtual void Test()

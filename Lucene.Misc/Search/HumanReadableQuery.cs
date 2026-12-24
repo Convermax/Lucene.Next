@@ -1,6 +1,7 @@
 using Lucene.Search;
 
 namespace Lucene.Misc.Search;
+
 public sealed class HumanReadableQuery : Query
 {
     private readonly Query @in;

@@ -1,6 +1,7 @@
 using System.Text;
 
 namespace J2N;
+
 public class CharsetDecoder
 {
     public object Decode(Special.ByteBuffer byteBuffer)
@@ -12,6 +13,7 @@ public class CharsetDecoder
     {
         throw new NotImplementedException();
     }
+
     public CharsetDecoder OnUnmappableCharacter(CodingErrorAction rEPORT)
     {
         throw new NotImplementedException();
@@ -22,6 +24,7 @@ public class CharsetDecoder
         throw new NotImplementedException();
     }
 }
+
 public enum CodingErrorAction
 {
     REPORT

@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 internal class IntArrayDocIdSet : DocIdSet
 {
     private readonly int[] docs;

@@ -12,6 +12,7 @@ using static Lucene.Index.TermsEnum;
 using static Lucene.Util.Automaton.Operations;
 
 namespace Lucene.Index;
+
 public class TestTermsEnum2 : LuceneTestCase
 {
     private Lucene.Store.Directory dir;

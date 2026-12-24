@@ -1,6 +1,7 @@
 using Lucene.Search;
 
 namespace Lucene.Queryparser.Surround.Query;
+
 internal class SrndBooleanQuery
 {
     public static void AddQueriesToBoolean(BooleanQuery.Builder bq, IList<Lucene.Search.Query> queries, BooleanClause.Occur occur)

@@ -6,6 +6,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public class TestStressAdvance : LuceneTestCase
 {
     public virtual void DoTestStressAdvance()

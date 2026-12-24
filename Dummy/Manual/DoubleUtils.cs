@@ -1,4 +1,4 @@
-﻿namespace J2N;
+namespace J2N;
 
 public class DoubleUtils
 {
@@ -18,6 +18,7 @@ public class DoubleUtils
 
         return DoubleToRawInt64Bits(value);
     }
+
     public static long DoubleToRawInt64Bits(double value)
     {
         return BitConverter.DoubleToInt64Bits(value);

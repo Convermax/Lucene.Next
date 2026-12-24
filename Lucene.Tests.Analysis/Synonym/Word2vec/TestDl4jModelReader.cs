@@ -5,6 +5,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Synonym.Word2vec;
+
 public class TestDl4jModelReader : LuceneTestCase
 {
     private static readonly string MODEL_FILE = "word2vec-model.zip";
@@ -16,6 +17,7 @@ public class TestDl4jModelReader : LuceneTestCase
     {
         unit = new Dl4jModelReader(stream);
     }
+
     [Fact]
     public virtual void Read_zipFileWithMetadata_shouldReturnDictionarySize()
     {

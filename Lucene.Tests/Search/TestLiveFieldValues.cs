@@ -5,6 +5,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 
 namespace Lucene.Search;
+
 public class TestLiveFieldValues : LuceneTestCase
 {
     public virtual void Test()

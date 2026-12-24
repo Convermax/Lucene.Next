@@ -4,6 +4,7 @@ using J2N.Text;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util;
+
 public class TestVersion : LuceneTestCase
 {
     public virtual void TestOnOrAfter()

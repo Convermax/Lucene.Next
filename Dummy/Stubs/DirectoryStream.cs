@@ -1,7 +1,8 @@
 using System.Collections;
 
 namespace System;
-public class DirectoryStream<T1> :IEnumerable<T1>, IDisposable
+
+public class DirectoryStream<T1> : IEnumerable<T1>, IDisposable
 {
     private List<T1>.Enumerator entries;
 
@@ -9,10 +10,10 @@ public class DirectoryStream<T1> :IEnumerable<T1>, IDisposable
     {
         this.entries = entries.GetEnumerator();
     }
+
     public DirectoryStream()
     {
     }
-
 
     public virtual void Dispose()
     {

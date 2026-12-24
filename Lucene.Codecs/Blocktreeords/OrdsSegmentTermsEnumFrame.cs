@@ -6,6 +6,7 @@ using Lucene.Util.Fst;
 using static Lucene.Index.TermsEnum;
 
 namespace Lucene.Codecs.Blocktreeords;
+
 internal sealed class OrdsSegmentTermsEnumFrame
 {
     // Our index in stack[]:
@@ -80,12 +81,12 @@ internal sealed class OrdsSegmentTermsEnumFrame
         numFollowFloorBlocks = floorDataReader.ReadVInt();
         nextFloorLabel = floorDataReader.ReadByte() & 0xff;
         nextFloorTermOrd = termOrdOrig + floorDataReader.ReadVLong(); // System.out.println("  setFloorData ord=" + ord + " nextFloorTermOrd=" + nextFloorTermOrd +
-    // " shift=" + (nextFloorTermOrd-termOrdOrig));
-    // if (DEBUG) {
-    // System.out.println("    setFloorData fpOrig=" + fpOrig + " bytes=" + new
-    // BytesRef(source.bytes, source.offset + in.getPosition(), numBytes) + " numFollowFloorBlocks="
-    // + numFollowFloorBlocks + " nextFloorLabel=" + toHex(nextFloorLabel));
-    // }
+                                                                      // " shift=" + (nextFloorTermOrd-termOrdOrig));
+                                                                      // if (DEBUG) {
+                                                                      // System.out.println("    setFloorData fpOrig=" + fpOrig + " bytes=" + new
+                                                                      // BytesRef(source.bytes, source.offset + in.getPosition(), numBytes) + " numFollowFloorBlocks="
+                                                                      // + numFollowFloorBlocks + " nextFloorLabel=" + toHex(nextFloorLabel));
+                                                                      // }
     }
 
     public int GetTermBlockOrd()
@@ -190,8 +191,8 @@ internal sealed class OrdsSegmentTermsEnumFrame
         // Sub-blocks of a single floor block are always
         // written one after another -- tail recurse:
         fpEnd = ste.@in.GetFilePointer(); // if (DEBUG) {
-    //   System.out.println("      fpEnd=" + fpEnd);
-    // }
+                                          //   System.out.println("      fpEnd=" + fpEnd);
+                                          // }
     }
 
     internal void Rewind()
@@ -707,7 +708,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
             }
         }
 
-        breakNextTerm:
+    breakNextTerm:
         // It is possible (and OK) that terms index pointed us
         // at this block, but, we scanned the entire block and
         // did not find the term to position to.  This happens

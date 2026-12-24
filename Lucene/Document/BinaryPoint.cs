@@ -5,6 +5,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Document;
+
 public sealed class BinaryPoint : Lucene.Document.Field
 {
     private static FieldType GetType(byte[][] point)
@@ -128,7 +129,7 @@ public sealed class BinaryPoint : Lucene.Document.Field
     // static methods for generating queries
     /// <summary>
     /// Create a query for matching an exact binary value.
-    /// 
+    ///
     /// <p>This is for simple one-dimension points, for multidimensional points use {@link
     /// #newRangeQuery(String, byte[][], byte[][])} instead.
     /// </summary>
@@ -143,7 +144,7 @@ public sealed class BinaryPoint : Lucene.Document.Field
 
     /// <summary>
     /// Create a range query for binary values.
-    /// 
+    ///
     /// <p>This is for simple one-dimension ranges, for multidimensional ranges use {@link
     /// #newRangeQuery(String, byte[][], byte[][])} instead.
     /// </summary>

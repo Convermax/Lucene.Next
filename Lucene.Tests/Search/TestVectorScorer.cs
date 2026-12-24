@@ -7,6 +7,7 @@ using Lucene.Util;
 using static Lucene.Index.VectorSimilarityFunction;
 
 namespace Lucene.Search;
+
 public class TestVectorScorer : LuceneTestCase
 {
     public virtual void TestFindAll()

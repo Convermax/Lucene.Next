@@ -7,6 +7,7 @@ using Lucene.Util;
 using Number = System.DummyNumber;
 
 namespace Lucene.Misc.Document;
+
 public class LazyDocument
 {
     private readonly IndexReader reader;
@@ -23,11 +24,11 @@ public class LazyDocument
 
     /// <summary>
     /// Creates a StorableField whose value will be lazy loaded if and when it is used.
-    /// 
+    ///
     /// <p><b>NOTE:</b> This method must be called once for each value of the field name specified in
     /// sequence that the values exist. This method may not be used to generate multiple, lazy,
     /// StorableField instances referring to the same underlying StorableField instance.
-    /// 
+    ///
     /// <p>The lazy loading of field values from all instances of StorableField objects returned by
     /// this method are all backed by a single StoredDocument per LazyDocument instance.
     /// </summary>

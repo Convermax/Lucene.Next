@@ -5,6 +5,7 @@ using Lucene.Analysis.Tokenattributes;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Minhash;
+
 public class MinHashFilter : TokenFilter
 {
     private static readonly int HASH_CACHE_SIZE = 512;
@@ -26,7 +27,7 @@ public class MinHashFilter : TokenFilter
     private int endOffset;
     private bool exhausted = false;
     private readonly CharTermAttribute termAttribute;
-    private readonly OffsetAttribute offsetAttribute ;
+    private readonly OffsetAttribute offsetAttribute;
     private readonly TypeAttribute typeAttribute;
     private readonly PositionIncrementAttribute posIncAttribute;
     private readonly PositionLengthAttribute posLenAttribute;
@@ -112,7 +113,7 @@ public class MinHashFilter : TokenFilter
             while (input.IncrementToken())
             {
                 found = true;
-                string current = new string (termAttribute.Buffer, 0, termAttribute.Length);
+                string current = new string(termAttribute.Buffer, 0, termAttribute.Length);
                 for (int i = 0; i < hashCount; i++)
                 {
                     byte[] bytes = current.GetBytes(Encoding.Unicode);
@@ -305,7 +306,7 @@ public class MinHashFilter : TokenFilter
     }
 
     internal class FixedSizeTreeSet<E> : TreeSet<E>
-        where E: IComparable<E>
+        where E : IComparable<E>
     {
         /// <summary>
         /// </summary>

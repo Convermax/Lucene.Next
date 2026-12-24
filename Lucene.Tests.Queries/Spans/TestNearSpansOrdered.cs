@@ -8,6 +8,7 @@ using Lucene.Tests.Util;
 using static Lucene.Queries.Spans.SpanTestUtil;
 
 namespace Lucene.Queries.Spans;
+
 public class TestNearSpansOrdered : LuceneTestCase
 {
     protected IndexSearcher searcher;

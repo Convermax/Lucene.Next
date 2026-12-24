@@ -2,6 +2,7 @@ using J2N;
 using static Lucene.Analysis.Hunspell.Dictionary;
 
 namespace Lucene.Analysis.Hunspell;
+
 public sealed class AffixedWord
 {
     private readonly string word;

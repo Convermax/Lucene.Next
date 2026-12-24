@@ -2,7 +2,9 @@ using J2N;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 using Version = Lucene.Util.Version;
+
 public class TestTruncateTokenFilterFactory : BaseTokenStreamFactoryTestCase
 {
     public virtual void TestCharTruncating()

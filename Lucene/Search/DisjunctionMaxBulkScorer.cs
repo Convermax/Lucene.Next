@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 internal sealed class DisjunctionMaxBulkScorer : BulkScorer
 {
     // Same window size as BooleanScorer

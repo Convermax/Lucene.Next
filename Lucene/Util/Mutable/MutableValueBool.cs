@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Util.Mutable;
+
 public class MutableValueBool : MutableValue
 {
     public bool value;

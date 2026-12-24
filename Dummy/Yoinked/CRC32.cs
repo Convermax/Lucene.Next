@@ -1,6 +1,6 @@
-﻿namespace J2N;
+namespace J2N;
 
-public class CRC32: Checksum
+public class CRC32 : Checksum
 {
     private static readonly uint[] crcTable = InitializeCRCTable();
 

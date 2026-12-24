@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Index;
 
 namespace Lucene.Codecs.Simpletext;
+
 public class SimpleTextNormsFormat : NormsFormat
 {
     private static readonly string NORMS_SEG_EXTENSION = "len";
@@ -17,7 +18,7 @@ public class SimpleTextNormsFormat : NormsFormat
 
     /// <summary>
     /// Reads plain-text norms.
-    /// 
+    ///
     /// <p><b>FOR RECREATIONAL USE ONLY</b>
     /// </summary>
     /// <remarks>@lucene.experimental</remarks>
@@ -54,7 +55,7 @@ public class SimpleTextNormsFormat : NormsFormat
 
     /// <summary>
     /// Writes plain-text norms.
-    /// 
+    ///
     /// <p><b>FOR RECREATIONAL USE ONLY</b>
     /// </summary>
     /// <remarks>@lucene.experimental</remarks>

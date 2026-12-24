@@ -9,6 +9,7 @@ using static Lucene.Codecs.Lucene104.Lucene104PostingsFormat;
 using static Lucene.Codecs.Lucene104.Lucene104PostingsReader.BlockPostingsEnum.DeltaEncoding;
 
 namespace Lucene.Codecs.Lucene104;
+
 public sealed class Lucene104PostingsReader : PostingsReaderBase
 {
     internal static readonly VectorizationProvider VECTORIZATION_PROVIDER = VectorizationProvider.GetInstance();
@@ -564,7 +565,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                     // 0 is used to record that all 256 docs in the block are consecutive
                     // 2
                     numLongs = BLOCK_SIZE / (sizeof(long) * 8);
-                    docBitSet.Set(0 , BLOCK_SIZE);
+                    docBitSet.Set(0, BLOCK_SIZE);
                 }
                 else
                 {
@@ -993,35 +994,35 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
             switch (encoding)
             {
                 case PACKED:
-                {
-                    int next = VectorUtil.FindNextGEQ(docBuffer, target, docBufferUpto, docBufferSize);
-                    this.doc = docBuffer[next];
-                    docBufferUpto = next + 1;
-                }
+                    {
+                        int next = VectorUtil.FindNextGEQ(docBuffer, target, docBufferUpto, docBufferSize);
+                        this.doc = docBuffer[next];
+                        docBufferUpto = next + 1;
+                    }
 
                     break;
                 case UNARY:
-                {
-                    int next = docBitSet.NextSetBit(target - docBitSetBase);
-                    if (Asserts.Enabled && !(next != NO_MORE_DOCS))
-                        throw new InvalidOperationException("next!=NO_MORE_DOCS");
-                    this.doc = docBitSetBase + next;
-                    if (needsFreq)
                     {
-                        int wordIndex = next >> 6;
-                        // Take the cumulative pop count for the given word, and subtract bits on the left of
-                        // the current doc.
-                        docBufferUpto = 1 + docCumulativeWordPopCounts[wordIndex] - LongUtils.BitCount(docBitSet.GetBits()[wordIndex] >>> next);
+                        int next = docBitSet.NextSetBit(target - docBitSetBase);
+                        if (Asserts.Enabled && !(next != NO_MORE_DOCS))
+                            throw new InvalidOperationException("next!=NO_MORE_DOCS");
+                        this.doc = docBitSetBase + next;
+                        if (needsFreq)
+                        {
+                            int wordIndex = next >> 6;
+                            // Take the cumulative pop count for the given word, and subtract bits on the left of
+                            // the current doc.
+                            docBufferUpto = 1 + docCumulativeWordPopCounts[wordIndex] - LongUtils.BitCount(docBitSet.GetBits()[wordIndex] >>> next);
+                        }
+                        else
+                        {
+                            // When only docs needed and block is UNARY encoded, we do not need to maintain
+                            // docBufferUpTo to record the iteration position in the block.
+                            // docBufferUpTo == 0 means the block has not been iterated.
+                            // docBufferUpTo != 0 means the block has been iterated.
+                            docBufferUpto = 1;
+                        }
                     }
-                    else
-                    {
-                        // When only docs needed and block is UNARY encoded, we do not need to maintain
-                        // docBufferUpTo to record the iteration position in the block.
-                        // docBufferUpTo == 0 means the block has not been iterated.
-                        // docBufferUpTo != 0 means the block has been iterated.
-                        docBufferUpto = 1;
-                    }
-                }
 
                     break;
             }
@@ -1038,7 +1039,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
 
             // Handle the current doc separately, it may be on the previous docBuffer.
             bitSet.Set(doc - offset);
-            for (;;)
+            for (; ; )
             {
                 if (doc == level0LastDocID)
                 {
@@ -1049,61 +1050,61 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                 switch (encoding)
                 {
                     case PACKED:
-                    {
-                        int start = docBufferUpto;
-                        int end = ComputeBufferEndBoundary(upTo);
-                        if (end != 0)
                         {
-                            BufferIntoBitSet(start, end, bitSet, offset);
-                            doc = docBuffer[end - 1];
-                        }
+                            int start = docBufferUpto;
+                            int end = ComputeBufferEndBoundary(upTo);
+                            if (end != 0)
+                            {
+                                BufferIntoBitSet(start, end, bitSet, offset);
+                                doc = docBuffer[end - 1];
+                            }
 
-                        docBufferUpto = end;
-                        if (end != BLOCK_SIZE)
-                        {
-                            // Either the block is a tail block, or the block did not fully match, we're done.
-                            NextDoc();
-                            if (Asserts.Enabled && !(doc >= upTo))
-                                throw new InvalidOperationException("doc>=upTo");
-                            return;
+                            docBufferUpto = end;
+                            if (end != BLOCK_SIZE)
+                            {
+                                // Either the block is a tail block, or the block did not fully match, we're done.
+                                NextDoc();
+                                if (Asserts.Enabled && !(doc >= upTo))
+                                    throw new InvalidOperationException("doc>=upTo");
+                                return;
+                            }
                         }
-                    }
 
                         break;
                     case DeltaEncoding.UNARY:
-                    {
-                        int sourceFrom;
-                        if (docBufferUpto == 0)
                         {
-                            // start from beginning
-                            sourceFrom = 0;
-                        }
-                        else
-                        {
-                            // start after the current doc
-                            sourceFrom = doc - docBitSetBase + 1;
-                        }
+                            int sourceFrom;
+                            if (docBufferUpto == 0)
+                            {
+                                // start from beginning
+                                sourceFrom = 0;
+                            }
+                            else
+                            {
+                                // start after the current doc
+                                sourceFrom = doc - docBitSetBase + 1;
+                            }
 
-                        int destFrom = docBitSetBase - offset + sourceFrom;
-                        if (Asserts.Enabled && !(level0LastDocID != NO_MORE_DOCS))
-                            throw new InvalidOperationException("level0LastDocID!=NO_MORE_DOCS");
-                        int sourceTo = Math.Min(upTo, level0LastDocID + 1) - docBitSetBase;
-                        if (sourceTo > sourceFrom)
-                        {
-                            FixedBitSet.OrRange(docBitSet, sourceFrom, bitSet, destFrom, sourceTo - sourceFrom);
-                        }
+                            int destFrom = docBitSetBase - offset + sourceFrom;
+                            if (Asserts.Enabled && !(level0LastDocID != NO_MORE_DOCS))
+                                throw new InvalidOperationException("level0LastDocID!=NO_MORE_DOCS");
+                            int sourceTo = Math.Min(upTo, level0LastDocID + 1) - docBitSetBase;
+                            if (sourceTo > sourceFrom)
+                            {
+                                FixedBitSet.OrRange(docBitSet, sourceFrom, bitSet, destFrom, sourceTo - sourceFrom);
+                            }
 
-                        if (docBitSetBase + sourceTo <= level0LastDocID)
-                        {
-                            // We stopped before the end of the current bit set, which means that we're done.
-                            // Set the current doc before returning.
-                            Advance(docBitSetBase + sourceTo);
-                            return;
-                        }
+                            if (docBitSetBase + sourceTo <= level0LastDocID)
+                            {
+                                // We stopped before the end of the current bit set, which means that we're done.
+                                // Set the current doc before returning.
+                                Advance(docBitSetBase + sourceTo);
+                                return;
+                            }
 
-                        doc = level0LastDocID;
-                        docBufferUpto = BLOCK_SIZE;
-                    }
+                            doc = level0LastDocID;
+                            docBufferUpto = BLOCK_SIZE;
+                        }
 
                         break;
                 }

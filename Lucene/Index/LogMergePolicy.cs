@@ -2,6 +2,7 @@ using System.Text;
 using J2N;
 
 namespace Lucene.Index;
+
 public abstract class LogMergePolicy : MergePolicy
 {
     /// <summary>
@@ -103,7 +104,7 @@ public abstract class LogMergePolicy : MergePolicy
     /// Sets the target search concurrency. This prevents creating segments that are bigger than
     /// maxDoc/targetSearchConcurrency, which in turn makes the work parallelizable into
     /// targetSearchConcurrency slices of similar doc counts.
-    /// 
+    ///
     /// <p><b>NOTE:</b> Configuring a value greater than 1 will increase the number of segments in the
     /// index linearly with the value of {@code targetSearchConcurrency} and also increase write
     /// amplification.
@@ -712,9 +713,9 @@ public abstract class LogMergePolicy : MergePolicy
     /// segments. Small values (e.g., less than 10,000) are best for interactive indexing, as this
     /// limits the length of pauses while indexing to a few seconds. Larger values are best for batched
     /// indexing and speedier searches.
-    /// 
+    ///
     /// <p>The default value is {@link Integer#MAX_VALUE}.
-    /// 
+    ///
     /// <p>The default merge policy ({@link LogByteSizeMergePolicy}) also allows you to set this limit
     /// by net size (in MB) of the segment, using {@link LogByteSizeMergePolicy#setMaxMergeMB}.
     /// </summary>

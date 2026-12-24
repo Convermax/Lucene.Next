@@ -25,6 +25,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Core.Builders;
+
 public class QueryTreeBuilder : QueryBuilder
 {
     /// <summary>

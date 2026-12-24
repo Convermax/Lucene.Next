@@ -4,6 +4,7 @@ using Lucene.Queries.Function.Docvalues;
 using Lucene.Search;
 
 namespace Lucene.Queries.Function.Valuesource;
+
 public class SumTotalTermFreqValueSource : ValueSource
 {
     protected readonly string indexedField;
@@ -24,7 +25,7 @@ public class SumTotalTermFreqValueSource : ValueSource
 
     public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
-        return (FunctionValues)(context[this ]);
+        return (FunctionValues)(context[this]);
     }
 
     public override void CreateWeight(IDictionary<object, object> context, IndexSearcher searcher)

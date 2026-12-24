@@ -3,6 +3,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Synonym;
+
 public class TestSynonymMap : LuceneTestCase
 {
     public virtual void TestCompareCodePointsMatchesUTF8Order()

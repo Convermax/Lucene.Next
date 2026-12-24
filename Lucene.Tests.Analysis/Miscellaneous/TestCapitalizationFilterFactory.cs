@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public class TestCapitalizationFilterFactory : BaseTokenStreamFactoryTestCase
 {
     public virtual void TestCapitalization()
@@ -143,7 +144,7 @@ public class TestCapitalizationFilterFactory : BaseTokenStreamFactoryTestCase
 
     /// <summary>
     /// Test CapitalizationFilterFactory's minWordLength option.
-    /// 
+    ///
     /// <p>This is very weird when combined with ONLY_FIRST_WORD!!!
     /// </summary>
     public virtual void TestMinWordLength()
@@ -179,7 +180,7 @@ public class TestCapitalizationFilterFactory : BaseTokenStreamFactoryTestCase
 
     /// <summary>
     /// Test CapitalizationFilterFactory's maxTokenLength option when exceeded
-    /// 
+    ///
     /// <p>This is weird, it is not really a max, but inclusive (look at 'is')
     /// </summary>
     public virtual void TestMaxTokenLength()

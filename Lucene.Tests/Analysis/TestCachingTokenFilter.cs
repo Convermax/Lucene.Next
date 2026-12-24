@@ -9,6 +9,7 @@ using Lucene.Tests.Index;
 using Lucene.Util;
 
 namespace Lucene.Analysis;
+
 public class TestCachingTokenFilter : BaseTokenStreamTestCase
 {
     private string[] tokens = new string[]

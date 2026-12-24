@@ -3,6 +3,7 @@ using Lucene.Tests.Util;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Util;
+
 public class TestBitSetIterator : LuceneTestCase
 {
     public virtual void TestDocIDRunEndContiguous()

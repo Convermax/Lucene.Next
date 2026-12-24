@@ -12,6 +12,7 @@ using Lucene.Util;
 using static System.Text.Encoding;
 
 namespace Lucene.Index;
+
 [SuppressCodecs("SimpleText")]
 public class TestIndexWriterExceptions2 : LuceneTestCase
 {

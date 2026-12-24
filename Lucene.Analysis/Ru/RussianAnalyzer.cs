@@ -5,6 +5,7 @@ using Lucene.Analysis.Standard;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Ru;
+
 public sealed class RussianAnalyzer : StopwordAnalyzerBase
 {
     /// <summary>

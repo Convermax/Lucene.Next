@@ -13,11 +13,11 @@ using Lucene.Util;
 using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Index;
+
 public class TestAddIndexes : LuceneTestCase
 {
-    public TestAddIndexes(ITestOutputHelper helper): base(helper)
+    public TestAddIndexes(ITestOutputHelper helper) : base(helper)
     {
-
     }
 
     public virtual void TestSimpleCase()

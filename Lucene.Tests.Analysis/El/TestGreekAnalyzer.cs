@@ -1,6 +1,7 @@
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.El;
+
 public class TestGreekAnalyzer : BaseTokenStreamTestCase
 {
     /// <summary>

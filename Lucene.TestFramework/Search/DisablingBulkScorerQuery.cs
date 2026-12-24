@@ -2,6 +2,7 @@ using Lucene.Index;
 using Lucene.Search;
 
 namespace Lucene.Tests.Search;
+
 public class DisablingBulkScorerQuery : Query
 {
     private readonly Query query;

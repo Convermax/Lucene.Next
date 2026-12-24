@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Search;
+
 public class TestCachingCollector : LuceneTestCase
 {
     // 1 byte out of MB

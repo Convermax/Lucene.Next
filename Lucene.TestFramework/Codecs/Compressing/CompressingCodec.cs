@@ -7,6 +7,7 @@ using Lucene.Tests.Util;
 using Lucene.Util.Packed;
 
 namespace Lucene.Tests.Codecs.Compressing;
+
 public abstract class CompressingCodec : FilterCodec
 {
     /// <summary>

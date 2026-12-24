@@ -4,6 +4,7 @@ using Lucene.Analysis.Tokenattributes;
 using Lucene.Util;
 
 namespace Lucene.Tests.Analysis;
+
 public sealed class MockVariableLengthPayloadFilter : TokenFilter
 {
     private static readonly int MAXLENGTH = 129;

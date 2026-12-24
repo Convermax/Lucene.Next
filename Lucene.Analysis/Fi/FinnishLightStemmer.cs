@@ -1,6 +1,7 @@
 using static Lucene.Analysis.Util.StemmerUtil;
 
 namespace Lucene.Analysis.Fi;
+
 internal class FinnishLightStemmer
 {
     internal virtual int Stem(char[] s, int len)

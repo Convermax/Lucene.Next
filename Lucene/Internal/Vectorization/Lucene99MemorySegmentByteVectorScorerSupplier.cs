@@ -24,6 +24,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Internal.Vectorization;
+
 public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : RandomVectorScorerSupplier
 {
     internal readonly int vectorByteSize;
@@ -52,7 +53,8 @@ public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : RandomVect
             VectorSimilarityFunction.COSINE => Optional<RandomVectorScorerSupplier>.Of(new CosineSupplier(msInput, values)),
             VectorSimilarityFunction.DOT_PRODUCT => Optional<RandomVectorScorerSupplier>.Of(new DotProductSupplier(msInput, values)),
             VectorSimilarityFunction.EUCLIDEAN => Optional<RandomVectorScorerSupplier>.Of(new EuclideanSupplier(msInput, values)),
-            VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT => Optional<RandomVectorScorerSupplier>.Of(new MaxInnerProductSupplier(msInput, values))};
+            VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT => Optional<RandomVectorScorerSupplier>.Of(new MaxInnerProductSupplier(msInput, values))
+        };
     }
 
     internal Lucene99MemorySegmentByteVectorScorerSupplier(MemorySegmentAccessInput input, KnnVectorValues values)
@@ -323,7 +325,6 @@ public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : RandomVect
         {
             return new MaxInnerProductSupplier(input.Clone(), values);
         }
-
     }
 
     public abstract Lucene.Util.Hnsw.UpdateableRandomVectorScorer Scorer();

@@ -11,6 +11,7 @@ using static Lucene.Tests.Store.MockDirectoryWrapper;
 using Failure = Lucene.Tests.Store.MockDirectoryWrapper.Failure;
 
 namespace Lucene.Tests.Index;
+
 public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
 {
     private static readonly IndexPackageAccess INDEX_PACKAGE_ACCESS = TestSecrets.GetIndexPackageAccess();
@@ -321,7 +322,7 @@ public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
         if (r.NextBoolean() && GetVectorsMaxDimensions(fieldName) > 0)
         {
             int dimension = 1 + r.NextInt(GetVectorsMaxDimensions(fieldName));
-            VectorSimilarityFunction similarityFunction = RandomPicks.RandomFrom(r, Enum.GetValues <VectorSimilarityFunction>());
+            VectorSimilarityFunction similarityFunction = RandomPicks.RandomFrom(r, Enum.GetValues<VectorSimilarityFunction>());
             VectorEncoding encoding = RandomPicks.RandomFrom(r, Enum.GetValues<VectorEncoding>());
             type.SetVectorAttributes(dimension, encoding, similarityFunction);
         }

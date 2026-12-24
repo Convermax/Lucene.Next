@@ -4,6 +4,7 @@ using Lucene.Tests.Util;
 using static Lucene.Index.PointValues;
 
 namespace Lucene.Geo;
+
 public class TestPoint2D : LuceneTestCase
 {
     public virtual void TestTriangleDisjoint()

@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 internal sealed class ConjunctionBulkScorer : BulkScorer
 {
     private readonly Scorable[] scoringScorers;
@@ -26,7 +27,7 @@ internal sealed class ConjunctionBulkScorer : BulkScorer
             iterators.Add(scorer.GetEnumerator());
         }
 
-        Collections.Sort(iterators, Comparator.ComparingLong< DocIdSetIterator>(v=>v.Cost()));
+        Collections.Sort(iterators, Comparator.ComparingLong<DocIdSetIterator>(v => v.Cost()));
         lead1 = iterators[0];
         lead2 = iterators[1];
         others = ListUtils.CopyOf(iterators.SubList(2, iterators.Count));
@@ -128,59 +129,59 @@ internal sealed class ConjunctionBulkScorer : BulkScorer
             }
         }
 
-            for (int doc = lead1.DocID(); doc < max;)
+        for (int doc = lead1.DocID(); doc < max;)
+        {
+            if (Asserts.Enabled && !(lead2.DocID() < doc))
+                throw new InvalidOperationException("lead2.DocID()<doc");
+            if (acceptDocs != null && acceptDocs[doc] == false)
             {
-                if (Asserts.Enabled && !(lead2.DocID() < doc))
-                    throw new InvalidOperationException("lead2.DocID()<doc");
-                if (acceptDocs != null && acceptDocs[doc] == false)
+                doc = lead1.NextDoc();
+                continue;
+            }
+
+            // We maintain the invariant that lead2.docID() < lead1.docID() so that we don't need to check
+            // if lead2 is already on the same doc as lead1 here.
+            int next2 = lead2.Advance(doc);
+            if (next2 != doc)
+            {
+                doc = lead1.Advance(next2);
+                if (doc != next2)
+                {
+                    continue;
+                }
+                else if (doc >= max)
+                {
+                    break;
+                }
+                else if (acceptDocs != null && acceptDocs[doc] == false)
                 {
                     doc = lead1.NextDoc();
                     continue;
                 }
-
-                // We maintain the invariant that lead2.docID() < lead1.docID() so that we don't need to check
-                // if lead2 is already on the same doc as lead1 here.
-                int next2 = lead2.Advance(doc);
-                if (next2 != doc)
-                {
-                    doc = lead1.Advance(next2);
-                    if (doc != next2)
-                    {
-                        continue;
-                    }
-                    else if (doc >= max)
-                    {
-                        break;
-                    }
-                    else if (acceptDocs != null && acceptDocs[doc] == false)
-                    {
-                        doc = lead1.NextDoc();
-                        continue;
-                    }
-                }
-
-                if (Asserts.Enabled && !(lead2.DocID() == doc))
-                    throw new InvalidOperationException("lead2.DocID()==doc");
-                foreach (DocIdSetIterator it in others)
-                {
-                    if (it.DocID() < doc)
-                    {
-                        int next = it.Advance(doc);
-                        if (next != doc)
-                        {
-                            doc = lead1.Advance(next);
-                            goto continueAdvanceHead;
-                        }
-                    }
-
-                    if (Asserts.Enabled && !(it.DocID() == doc))
-                        throw new InvalidOperationException("it.DocID()==doc");
-                }
-
-                collector.Collect(doc);
-                doc = lead1.NextDoc();
-                continueAdvanceHead:;
             }
+
+            if (Asserts.Enabled && !(lead2.DocID() == doc))
+                throw new InvalidOperationException("lead2.DocID()==doc");
+            foreach (DocIdSetIterator it in others)
+            {
+                if (it.DocID() < doc)
+                {
+                    int next = it.Advance(doc);
+                    if (next != doc)
+                    {
+                        doc = lead1.Advance(next);
+                        goto continueAdvanceHead;
+                    }
+                }
+
+                if (Asserts.Enabled && !(it.DocID() == doc))
+                    throw new InvalidOperationException("it.DocID()==doc");
+            }
+
+            collector.Collect(doc);
+            doc = lead1.NextDoc();
+        continueAdvanceHead:;
+        }
 
         return lead1.DocID();
     }

@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Analysis.Sv;
+
 public class SwedishMinimalStemFilterFactory : TokenFilterFactory
 {
     /// <summary>

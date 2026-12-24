@@ -5,6 +5,7 @@ using Lucene.Search;
 using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Queries.Spans;
+
 public class TestSpanExplanations : BaseSpanExplanationTestCase
 {
     private static readonly string FIELD_CONTENT = "content";

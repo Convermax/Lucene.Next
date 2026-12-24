@@ -1,4 +1,5 @@
 namespace Lucene.Util;
+
 /// <summary>
 /// This method gets called for every property in an {@link AttributeImpl}/{@link AttributeSource}
 /// passing the class name of the {@link Attribute}, a key and the actual value. E.g., an

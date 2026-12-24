@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public sealed class MultiTermsEnum : BaseTermsEnum
 {
     private readonly TermMergeQueue queue;

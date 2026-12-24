@@ -20,6 +20,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Core.Config;
+
 public abstract class AbstractQueryConfig
 {
     private readonly Dictionary<ConfigurationKey<object>, object> configMap = new Dictionary();

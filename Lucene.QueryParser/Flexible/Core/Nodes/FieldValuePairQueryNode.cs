@@ -20,6 +20,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Core.Nodes;
+
 public interface FieldValuePairQueryNode<T> : FieldableNode, ValueQueryNode<T>
 {
 }

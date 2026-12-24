@@ -4,6 +4,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Document;
+
 public class TestRangeFilteredBulkScorer : LuceneTestCase
 {
     public virtual void TestCollectRangeClipsToQueryInterval()

@@ -22,6 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Xml;
+
 public class QueryBuilderFactory : QueryBuilder
 {
     internal Dictionary<string, QueryBuilder> builders = new Dictionary();

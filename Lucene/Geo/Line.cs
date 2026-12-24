@@ -2,6 +2,7 @@ using System.Text;
 using J2N;
 
 namespace Lucene.Geo;
+
 public class Line : LatLonGeometry
 {
     /// <summary>

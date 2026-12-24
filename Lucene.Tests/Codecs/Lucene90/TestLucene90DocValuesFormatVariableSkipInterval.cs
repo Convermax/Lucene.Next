@@ -7,6 +7,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Lucene90;
+
 public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesFormatTestCase
 {
     protected override Codec GetCodec()

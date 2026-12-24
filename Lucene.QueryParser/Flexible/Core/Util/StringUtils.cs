@@ -20,6 +20,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Core.Util;
+
 public sealed class StringUtils
 {
     public static string ToString(object obj)

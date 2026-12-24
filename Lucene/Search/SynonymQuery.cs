@@ -6,6 +6,7 @@ using Lucene.Search.Similarities;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public sealed class SynonymQuery : Query
 {
     private readonly TermAndBoost[] terms;
@@ -80,7 +81,7 @@ public sealed class SynonymQuery : Query
 
     /// <summary>
     /// Creates a new SynonymQuery, matching any of the supplied terms.
-    /// 
+    ///
     /// <p>The terms must all have the same field.
     /// </summary>
     private SynonymQuery(TermAndBoost[] terms, string field)
@@ -605,7 +606,6 @@ public sealed class SynonymQuery : Query
             this.impacts = impacts;
             this.lead = lead;
         }
-
     }
 
     private sealed class AnonymousImpactsSource : ImpactsSource
@@ -815,7 +815,7 @@ public sealed class SynonymQuery : Query
         }
     }
 
-    private record TermAndBoost(BytesRef term, float boost): IEquatable<TermAndBoost>, IEquatable<object>
+    private record TermAndBoost(BytesRef term, float boost) : IEquatable<TermAndBoost>, IEquatable<object>
     {
     }
 }

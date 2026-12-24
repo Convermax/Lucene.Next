@@ -7,6 +7,7 @@ using Lucene.Tests.Util;
 using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Search;
+
 public class TestTermRangeQuery : LuceneTestCase
 {
     private int docCount = 0;

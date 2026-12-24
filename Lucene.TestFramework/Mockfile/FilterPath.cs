@@ -4,6 +4,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Tests.Mockfile;
+
 public class FilterPath : DummyFileSystemInfo, /*System.IO.FileSystemInfo,*/ Unwrappable<System.IO.FileSystemInfo>
 {
     /// <summary>
@@ -167,6 +168,7 @@ public class FilterPath : DummyFileSystemInfo, /*System.IO.FileSystemInfo,*/ Unw
     {
         return Wrap(@delegate.ToRealPath(options));
     }
+
     [SuppressForbidden(reason: "Abstract API requires to use java.io.File")]
     public override FileInfo ToFile()
     {
@@ -254,7 +256,7 @@ public class FilterPath : DummyFileSystemInfo, /*System.IO.FileSystemInfo,*/ Unw
 
     /// <summary>
     /// Unwraps all {@code FilterPath}s, returning the innermost {@code Path}.
-    /// 
+    ///
     /// <p>WARNING: this is exposed for testing only!
     /// </summary>
     /// <param name = "path">specified path.</param>

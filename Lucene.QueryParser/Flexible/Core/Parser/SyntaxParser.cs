@@ -22,6 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Core.Parser;
+
 public interface SyntaxParser
 {
     /// <summary>

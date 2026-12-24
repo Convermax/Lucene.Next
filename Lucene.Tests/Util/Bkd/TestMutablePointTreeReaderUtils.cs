@@ -4,6 +4,7 @@ using Lucene.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util.Bkd;
+
 public class TestMutablePointTreeReaderUtils : LuceneTestCase
 {
     public virtual void TestSort()

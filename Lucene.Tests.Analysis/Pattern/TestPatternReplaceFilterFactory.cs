@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Pattern;
+
 public class TestPatternReplaceFilterFactory : BaseTokenStreamFactoryTestCase
 {
     public virtual void TestReplaceAll()

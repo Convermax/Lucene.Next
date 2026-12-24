@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Search;
+
 /// <summary>
 /// A {@link CollectorManager} that wraps a delegate {@link CollectorManager} and caches all
 /// collected documents (and optionally scores) per slice, so they can be replayed to a second-pass

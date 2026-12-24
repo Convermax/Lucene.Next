@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using J2N;
 
 namespace Lucene.Util;
+
 public sealed class JavaLoggingInfoStream : InfoStream
 {
     private readonly ConcurrentDictionary<string, Logger> cache = new ConcurrentDictionary<string, Logger>();
@@ -23,7 +24,7 @@ public sealed class JavaLoggingInfoStream : InfoStream
     /// <param name = "namePrefix">Prefix to be applied to all component names. It must be empty or include a
     ///     final dot</param>
     /// <param name = "level">Requested log level to be used while logging</param>
-    public JavaLoggingInfoStream(string namePrefix, Level level) : this(s=>Objects.RequireNonNull(namePrefix, "namePrefix")+s, level)
+    public JavaLoggingInfoStream(string namePrefix, Level level) : this(s => Objects.RequireNonNull(namePrefix, "namePrefix") + s, level)
     {
     }
 

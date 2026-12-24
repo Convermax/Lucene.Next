@@ -22,6 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Xml;
+
 public class TestCorePlusQueriesParser : TestCoreParser
 {
     protected override CoreParser NewCoreParser(string defaultField, Analyzer analyzer)

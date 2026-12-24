@@ -7,6 +7,7 @@ using Lucene.Util;
 using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Misc;
+
 [SuppressForbidden(reason: "System.out required: command line tool")]
 public class IndexMergeTool
 {

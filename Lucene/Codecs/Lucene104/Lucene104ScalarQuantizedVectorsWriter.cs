@@ -20,6 +20,7 @@ using static Lucene.Util.Quantization.QuantizedByteVectorValues.ScalarEncoding;
 using static Lucene.Util.RamUsageEstimator;
 
 namespace Lucene.Codecs.Lucene104;
+
 public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
 {
     private static readonly long SHALLOW_RAM_BYTES_USED = ShallowSizeOfInstance(typeof(Lucene104ScalarQuantizedVectorsWriter));
@@ -771,7 +772,6 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
 
                 break;
         }
-
     }
 
     public override void Dispose()
@@ -1351,5 +1351,4 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
             return new Float16AsFloatVectorValues(values.Copy());
         }
     }
-
 }

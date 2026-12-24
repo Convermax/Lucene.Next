@@ -7,6 +7,7 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Index;
+
 public class TestUniqueTermCount : LuceneTestCase
 {
     internal Lucene.Store.Directory dir;

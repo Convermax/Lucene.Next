@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Search;
 
 namespace Lucene.Util;
+
 public sealed class DenseLiveDocs : LiveDocs
 {
     private readonly FixedBitSet liveDocs;

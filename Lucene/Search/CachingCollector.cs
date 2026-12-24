@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public abstract class CachingCollector : FilterCollector
 {
     private static readonly int INITIAL_ARRAY_SIZE = 128;

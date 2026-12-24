@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 /// <summary>
 /// Binary counterpart of {@link OverlayNumericDocValues}; see it for the layering and invariant.
 /// </summary>

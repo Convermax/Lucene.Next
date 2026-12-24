@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Search;
+
 internal sealed class MaxScoreAccumulator
 {
     // we use 2^10-1 to check the remainder with a bitwise operation

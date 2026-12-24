@@ -8,6 +8,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Synonym;
+
 [Obsolete("Obsolete")]
 public class TestSynonymMapFilter : BaseTokenStreamTestCase
 {
@@ -228,7 +229,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
             s[2 * charIDX + 1] = ' ';
         }
 
-        return new string (s);
+        return new string(s);
     }
 
     public class OneSyn
@@ -550,7 +551,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
      }
      final SynonymMap map = b.build();
      final boolean ignoreCase = random.nextBoolean();
-     
+
      final Analyzer analyzer = new Analyzer() {
      @Override
      protected TokenStreamComponents createComponents(String fieldName) {
@@ -559,7 +560,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
      return new TokenStreamComponents(tokenizer, new SynonymFilter(graph, map, ignoreCase));
      }
      };
-     
+
      checkRandomData(random, analyzer, 200*RANDOM_MULTIPLIER);
      }
      }

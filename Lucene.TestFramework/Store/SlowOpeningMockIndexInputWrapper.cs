@@ -2,6 +2,7 @@ using Lucene.Internal.Tests;
 using Lucene.Store;
 
 namespace Lucene.Tests.Store;
+
 internal class SlowOpeningMockIndexInputWrapper : MockIndexInputWrapper
 {
     static SlowOpeningMockIndexInputWrapper()

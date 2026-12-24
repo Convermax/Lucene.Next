@@ -22,6 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public class DateRecognizerFilter : FilteringTokenFilter
 {
     public static readonly string DATE_TYPE = "date";

@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Index;
 
 namespace Lucene.Search;
+
 internal class ByteVectorSimilarityValuesSource : VectorSimilarityValuesSource
 {
     private readonly byte[] queryVector;

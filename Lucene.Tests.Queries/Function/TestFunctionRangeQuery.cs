@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Search;
 
 namespace Lucene.Queries.Function;
+
 public class TestFunctionRangeQuery : FunctionTestSetup
 {
     internal IndexReader indexReader;
@@ -24,6 +25,7 @@ public class TestFunctionRangeQuery : FunctionTestSetup
         indexReader = DirectoryReader.Open(dir);
         indexSearcher = NewSearcher(indexReader);
     }
+
     public override void Dispose()
     {
         indexReader.Dispose();

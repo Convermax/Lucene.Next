@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Util.Packed;
+
 internal sealed class PackedReaderIterator : PackedInts.ReaderIteratorImpl
 {
     internal readonly int packedIntsVersion;

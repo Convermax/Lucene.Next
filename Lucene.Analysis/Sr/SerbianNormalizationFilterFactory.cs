@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Analysis.Sr;
+
 public class SerbianNormalizationFilterFactory : TokenFilterFactory
 {
     /// <summary>

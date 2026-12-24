@@ -3,11 +3,12 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 internal sealed class DisjunctionMatchesIterator : MatchesIterator
 {
     /// <summary>
     /// Create a {@link DisjunctionMatchesIterator} over a list of terms
-    /// 
+    ///
     /// <p>Only terms that have at least one match in the given document will be included
     /// </summary>
     internal static MatchesIterator FromTerms(LeafReaderContext context, int doc, Query query, string field, IList<Term> terms)
@@ -49,7 +50,7 @@ internal sealed class DisjunctionMatchesIterator : MatchesIterator
     /// <summary>
     /// Create a {@link DisjunctionMatchesIterator} over a list of terms extracted from a {@link
     /// BytesRefIterator}
-    /// 
+    ///
     /// <p>Only terms that have at least one match in the given document will be included
     /// </summary>
     internal static MatchesIterator FromTermsEnum(LeafReaderContext context, int doc, Query query, string field, BytesRefIterator terms)

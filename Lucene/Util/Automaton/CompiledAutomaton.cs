@@ -4,6 +4,7 @@ using Lucene.Internal.Hppc;
 using Lucene.Search;
 
 namespace Lucene.Util.Automaton;
+
 public class CompiledAutomaton : Accountable
 {
     private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(CompiledAutomaton));
@@ -53,7 +54,7 @@ public class CompiledAutomaton : Accountable
     /// <summary>
     /// Matcher directly run on a NFA, it will determinize the state on need and caches it, note that
     /// this field and {@link #runAutomaton} will not be non-null at the same time
-    /// 
+    ///
     /// <p>TODO: merge this with runAutomaton
     /// </summary>
     internal readonly NFARunAutomaton nfaRunAutomaton;

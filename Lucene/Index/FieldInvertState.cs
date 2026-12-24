@@ -2,6 +2,7 @@ using Lucene.Analysis.Tokenattributes;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public sealed class FieldInvertState
 {
     internal readonly int indexCreatedVersionMajor;

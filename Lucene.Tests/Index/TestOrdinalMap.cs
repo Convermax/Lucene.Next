@@ -7,6 +7,7 @@ using Lucene.Util;
 using Lucene.Util.Packed;
 
 namespace Lucene.Index;
+
 public class TestOrdinalMap : LuceneTestCase
 {
     private static readonly System.Reflection.FieldInfo ORDINAL_MAP_OWNER_FIELD;

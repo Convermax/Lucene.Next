@@ -1,6 +1,7 @@
 using System.Reflection;
 
 namespace Lucene.Store;
+
 public class TestFilterIndexOutput : BaseDataOutputTestCase<FilterIndexOutput>
 {
     protected override FilterIndexOutput NewInstance()

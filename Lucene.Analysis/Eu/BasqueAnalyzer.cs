@@ -6,6 +6,7 @@ using Lucene.Util;
 using Snowball;
 
 namespace Lucene.Analysis.Eu;
+
 public sealed class BasqueAnalyzer : StopwordAnalyzerBase
 {
     private readonly CharArraySet stemExclusionSet;

@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Analysis.Payloads;
+
 public class PayloadHelper
 {
     public static byte[] EncodeFloat(float payload)

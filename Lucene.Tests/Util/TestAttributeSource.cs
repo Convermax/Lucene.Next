@@ -5,6 +5,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util;
+
 public class TestAttributeSource : LuceneTestCase
 {
     public virtual void TestCaptureState()

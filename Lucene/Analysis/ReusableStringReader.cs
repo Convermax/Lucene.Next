@@ -2,6 +2,7 @@ using System.Text;
 using J2N;
 
 namespace Lucene.Analysis;
+
 internal sealed class ReusableStringReader : System.IO.TextReader
 {
     private int pos = 0, size = 0;

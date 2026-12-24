@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Search;
+
 internal sealed class PhrasePositions
 {
     // position in doc

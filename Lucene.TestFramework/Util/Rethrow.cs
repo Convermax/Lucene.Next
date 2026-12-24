@@ -1,4 +1,5 @@
 namespace Lucene.Tests.Util;
+
 public sealed class Rethrow
 {
     private Rethrow()

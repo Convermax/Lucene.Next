@@ -3,6 +3,7 @@ using Lucene.Analysis.Tokenattributes;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Core;
+
 public class TestStopAnalyzer : BaseTokenStreamTestCase
 {
     private StopAnalyzer stop;

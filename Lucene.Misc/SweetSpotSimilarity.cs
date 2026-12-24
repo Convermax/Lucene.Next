@@ -3,6 +3,7 @@ using J2N;
 using Lucene.Search.Similarities;
 
 namespace Lucene.Misc;
+
 public class SweetSpotSimilarity : ClassicSimilarity
 {
     private int ln_min = 1;
@@ -71,9 +72,9 @@ public class SweetSpotSimilarity : ClassicSimilarity
     /// Implemented as: <code>
     /// 1/sqrt( steepness * (abs(x-min) + abs(x-max) - (max-min)) + 1 )
     /// </code>.
-    /// 
+    ///
     /// <p>This degrades to <code>1/sqrt(x)</code> when min and max are both 1 and steepness is 0.5
-    /// 
+    ///
     /// <p>:TODO: potential optimization is to just flat out return 1.0f if numTerms is between min and
     /// max.
     /// </summary>
@@ -102,7 +103,7 @@ public class SweetSpotSimilarity : ClassicSimilarity
     /// Implemented as: <code>
     ///  (x &lt;= min) &#63; base : sqrt(x+(base**2)-min)
     /// </code> ...but with a special case check for 0.
-    /// 
+    ///
     /// <p>This degrades to <code>sqrt(x)</code> when min and base are both 0
     /// </summary>
     /// <remarks>
@@ -120,7 +121,7 @@ public class SweetSpotSimilarity : ClassicSimilarity
     /// Uses a hyperbolic tangent function that allows for a hard max... <code>
     /// tf(x)=min+(max-min)/2*(((base**(x-xoffset)-base**-(x-xoffset))/(base**(x-xoffset)+base**-(x-xoffset)))+1)
     /// </code>
-    /// 
+    ///
     /// <p>This code is provided as a convenience for subclasses that want to use a hyperbolic tf
     /// function.
     /// </summary>

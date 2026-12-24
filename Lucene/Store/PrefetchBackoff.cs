@@ -2,6 +2,7 @@ using J2N;
 using J2N.Threading.Atomic;
 
 namespace Lucene.Store;
+
 /// <summary>
 /// Decides whether {@link MemorySegmentIndexInput#prefetch} should check the page cache before
 /// calling madvise. One instance is shared by all clones and slices of an input.

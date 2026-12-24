@@ -5,6 +5,7 @@ using Lucene.Internal.Hppc;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Perfield;
+
 public abstract class PerFieldDocValuesFormat : DocValuesFormat
 {
     /// <summary>
@@ -359,7 +360,7 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
     /// <summary>
     /// Returns the doc values format that should be used for writing new segments of <code>field
     /// </code>.
-    /// 
+    ///
     /// <p>The field to format mapping is written to the index, so this method is only invoked when
     /// writing, not when reading.
     /// </summary>

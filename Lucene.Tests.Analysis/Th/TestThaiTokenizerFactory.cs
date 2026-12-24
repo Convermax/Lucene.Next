@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Th;
+
 public class TestThaiTokenizerFactory : BaseTokenStreamFactoryTestCase
 {
     /// <summary>

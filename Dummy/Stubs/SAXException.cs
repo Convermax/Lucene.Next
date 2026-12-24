@@ -1,4 +1,5 @@
 namespace Org.Xml.Sax;
+
 public class SAXException : Exception
 {
     public SAXException()

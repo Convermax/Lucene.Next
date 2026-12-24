@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Util.Hnsw;
+
 public class NeighborArray
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(NeighborArray));
@@ -102,7 +103,7 @@ public class NeighborArray
     /// <summary>
     /// In addition to {@link #addOutOfOrder(int, float)}, this function will also remove the
     /// least-diverse node if the node array is full after insertion
-    /// 
+    ///
     /// <p>In multi-threading environment, this method need to be locked as it will be called by
     /// multiple threads while other add method is only supposed to be called by one thread.
     /// </summary>

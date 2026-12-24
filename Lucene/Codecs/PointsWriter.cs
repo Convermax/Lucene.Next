@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Codecs;
+
 public abstract class PointsWriter : IDisposable
 {
     /// <summary>
@@ -167,7 +168,7 @@ public abstract class PointsWriter : IDisposable
                 }
 
                 MergeState.DocMap docMap = mergeState.docMaps[i];
-                values.GetPointTree().VisitDocValues(new AnonymousLuceneIndexPointValuesIntersectVisitor(docMap,mergedVisitor));
+                values.GetPointTree().VisitDocValues(new AnonymousLuceneIndexPointValuesIntersectVisitor(docMap, mergedVisitor));
             }
         }
 

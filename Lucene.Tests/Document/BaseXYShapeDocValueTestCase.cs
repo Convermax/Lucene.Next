@@ -3,6 +3,7 @@ using Lucene.Geo;
 using Lucene.Search;
 
 namespace Lucene.Document;
+
 public abstract class BaseXYShapeDocValueTestCase : BaseXYShapeTestCase
 {
     protected override ShapeField.QueryRelation[] GetSupportedQueryRelations()

@@ -5,6 +5,7 @@ using Lucene.Index;
 using Lucene.Search;
 
 namespace Lucene.Document;
+
 public class XYDocValuesPointInGeometryQuery : Query
 {
     private readonly string field;
@@ -35,7 +36,7 @@ public class XYDocValuesPointInGeometryQuery : Query
         }
 
         this.field = field;
-        this.geometries = (XYGeometry[]) geometries.Clone();
+        this.geometries = (XYGeometry[])geometries.Clone();
     }
 
     public override string ToString(string field)

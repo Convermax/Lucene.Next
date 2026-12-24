@@ -7,6 +7,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 [SuppressCodecs("SimpleText", "Direct")]
 [TimeoutSuite(millis: 80 * TimeUnits.HOUR)]
 [Monster("takes ~ 6 hours if the heap is 5gb")]

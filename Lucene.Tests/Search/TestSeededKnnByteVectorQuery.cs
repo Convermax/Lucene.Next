@@ -11,6 +11,7 @@ using static Lucene.Codecs.Lucene99.Lucene99HnswVectorsFormat;
 using static Lucene.Search.TestKnnByteVectorQuery;
 
 namespace Lucene.Search;
+
 public class TestSeededKnnByteVectorQuery : BaseKnnVectorQueryTestCase
 {
     private static readonly Query MATCH_NONE = MatchNoDocsQuery.INSTANCE;
@@ -241,7 +242,7 @@ public class TestSeededKnnByteVectorQuery : BaseKnnVectorQueryTestCase
             public override KnnCollector NewCollector(int numVisited, KnnSearchStrategy searchStrategy, LeafReaderContext context)
             {
                 KnnCollector knnCollector = knnCollectorManager.NewCollector(numVisited, searchStrategy, context);
-                if (knnCollector.GetSearchStrategy()is KnnSearchStrategy.Seeded seeded)
+                if (knnCollector.GetSearchStrategy() is KnnSearchStrategy.Seeded seeded)
                 {
                     if (this.pclass.seedCalls is null && seeded.NumberOfEntryPoints() > 0)
                     {

@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Util.Fst;
+
 public sealed class NoOutputs : Outputs<object>
 {
     internal static readonly object NO_OUTPUT = new Anonymousobject();

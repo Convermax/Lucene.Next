@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Internal.Hppc;
 
 namespace Lucene.Util.Automaton;
+
 public sealed class MinimizationOperations
 {
     private MinimizationOperations()

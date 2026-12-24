@@ -8,6 +8,7 @@ using Lucene.Util;
 using static Lucene.Document.Column.ColumnBatchTestUtil;
 
 namespace Lucene.Index;
+
 public class TestColumnBatchIndexing : LuceneTestCase
 {
     public virtual void TestMultipleColumns()
@@ -1569,7 +1570,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         binStoredType.SetStored(true);
         binStoredType.Freeze();
         FieldType lpointType = new FieldType();
-        lpointType.SetDimensions(1, sizeof(long) );
+        lpointType.SetDimensions(1, sizeof(long));
         lpointType.Freeze();
         FieldType tagType = StringField.TYPE_NOT_STORED;
         FieldType vecType = new FieldType();

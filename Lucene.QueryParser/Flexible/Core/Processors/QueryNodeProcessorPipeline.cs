@@ -23,6 +23,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Core.Processors;
+
 public class QueryNodeProcessorPipeline : QueryNodeProcessor, IList<QueryNodeProcessor>
 {
     private IList<QueryNodeProcessor> processors = new List();

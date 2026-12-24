@@ -1,4 +1,5 @@
 namespace Lucene.Util.Packed;
+
 internal sealed class BulkOperationPacked4 : BulkOperationPacked
 {
     public BulkOperationPacked4() : base(4)

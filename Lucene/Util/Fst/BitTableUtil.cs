@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Util.Fst;
+
 internal class BitTableUtil
 {
     /// <summary>
@@ -37,7 +38,7 @@ internal class BitTableUtil
         }
 
         int numRemainingBytes;
-        if ((numRemainingBytes = bitTableBytes & (sizeof(long)  - 1)) != 0)
+        if ((numRemainingBytes = bitTableBytes & (sizeof(long) - 1)) != 0)
         {
             bitCount += LongUtils.BitCount(ReadUpTo8Bytes(numRemainingBytes, reader));
         }

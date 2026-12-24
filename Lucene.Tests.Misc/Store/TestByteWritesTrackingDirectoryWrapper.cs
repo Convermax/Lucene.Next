@@ -3,6 +3,7 @@ using Lucene.Store;
 using Lucene.Tests.Store;
 
 namespace Lucene.Misc.Store;
+
 public class TestByteWritesTrackingDirectoryWrapper : BaseDirectoryTestCase
 {
     public virtual void TestEmptyDir()

@@ -2,6 +2,7 @@ using Lucene.Analysis;
 using Lucene.Util;
 
 namespace Lucene.Tests.Analysis;
+
 public sealed class MockBytesAnalyzer : Analyzer
 {
     public override TokenStreamComponents CreateComponents(string fieldName)

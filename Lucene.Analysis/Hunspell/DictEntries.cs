@@ -1,4 +1,5 @@
 namespace Lucene.Analysis.Hunspell;
+
 public interface DictEntries : IReadOnlyList<DictEntry>
 {
     /// <summary>

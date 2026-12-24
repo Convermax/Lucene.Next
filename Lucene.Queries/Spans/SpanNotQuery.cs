@@ -5,6 +5,7 @@ using Lucene.Index;
 using Lucene.Search;
 
 namespace Lucene.Queries.Spans;
+
 public sealed class SpanNotQuery : SpanQuery
 {
     private SpanQuery include;

@@ -2,6 +2,7 @@ using Lucene.Geo;
 using Lucene.Index;
 
 namespace Lucene.Document;
+
 public class TestLatLonLineShapeDVQueries : BaseLatLonShapeDocValueTestCase
 {
     protected override ShapeType GetShapeType()

@@ -10,6 +10,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Queryparser.ComplexPhrase;
+
 public class TestComplexPhraseQuery : LuceneTestCaseJupiter
 {
     internal Lucene.Store.Directory rd;
@@ -233,7 +234,6 @@ public class TestComplexPhraseQuery : LuceneTestCaseJupiter
         reader = DirectoryReader.Open(rd);
         searcher = NewSearcher(reader);
     }
-
 
     public override void TearDown()
     {

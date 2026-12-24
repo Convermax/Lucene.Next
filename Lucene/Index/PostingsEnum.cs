@@ -2,6 +2,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public abstract class PostingsEnum : DocIdSetIterator
 {
     /// <summary>
@@ -53,7 +54,7 @@ public abstract class PostingsEnum : DocIdSetIterator
     /// Returns term frequency in the current document, or 1 if the field was indexed with {@link
     /// IndexOptions#DOCS}. Do not call this before {@link #nextDoc} is first called, nor after {@link
     /// #nextDoc} returns {@link DocIdSetIterator#NO_MORE_DOCS}.
-    /// 
+    ///
     /// <p><b>NOTE:</b> if the {@link PostingsEnum} was obtain with {@link #NONE}, the result of this
     /// method is undefined.
     /// </summary>
@@ -81,16 +82,16 @@ public abstract class PostingsEnum : DocIdSetIterator
     /// frequencies, starting at the current doc ID, and ending before {@code upTo}. Because it starts
     /// on the current doc ID, it is illegal to call this method if the {@link #docID() current doc ID}
     /// is {@code -1}.
-    /// 
+    ///
     /// <p>An empty buffer after this method returns indicates that there are no postings left between
     /// the current doc ID and {@code upTo}.
-    /// 
+    ///
     /// <p>Implementations should ideally fill the buffer with a number of entries comprised between 8
     /// and a couple hundreds, to keep heap requirements contained, while still being large enough to
     /// enable operations on the buffer to auto-vectorize efficiently.
-    /// 
+    ///
     /// <p>The default implementation is provided below:
-    /// 
+    ///
     /// <pre><code class="language-java">
     /// int batchSize = 16; // arbitrary
     /// buffer.growNoCopy(batchSize);
@@ -102,7 +103,7 @@ public abstract class PostingsEnum : DocIdSetIterator
     /// }
     /// buffer.size = size;
     /// </code></pre>
-    /// 
+    ///
     /// <p><b>NOTE</b>: The provided {@link DocAndFloatFeatureBuffer} should not hold references to
     /// internal data structures.
     /// </summary>

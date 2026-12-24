@@ -4,9 +4,10 @@ using Lucene.Util;
 using Lucene.Util.Automaton;
 
 namespace Lucene.Analysis.Pattern;
+
 public sealed class SimplePatternTokenizer : Tokenizer
 {
-    private readonly CharTermAttribute termAtt ;
+    private readonly CharTermAttribute termAtt;
     private readonly OffsetAttribute offsetAtt;
     private readonly CharacterRunAutomaton runDFA;
     private readonly NFARunAutomaton runNFA;

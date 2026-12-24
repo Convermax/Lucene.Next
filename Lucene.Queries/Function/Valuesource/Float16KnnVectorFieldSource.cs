@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Search;
 
 namespace Lucene.Queries.Function.Valuesource;
+
 /// <summary>
 /// An implementation for retrieving {@link FunctionValues} instances for float16 knn vectors fields.
 /// </summary>

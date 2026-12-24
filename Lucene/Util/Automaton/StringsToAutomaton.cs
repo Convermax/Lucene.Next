@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Util.Automaton;
+
 internal sealed class StringsToAutomaton
 {
     /// <summary>
@@ -48,7 +49,7 @@ internal sealed class StringsToAutomaton
 
         /// <summary>
         /// Two states are equal if:
-        /// 
+        ///
         /// <ul>
         ///   <li>they have an identical number of outgoing transitions, labeled with the same labels
         ///   <li>corresponding outgoing transitions lead to the same states (to states with an identical

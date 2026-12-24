@@ -1,6 +1,7 @@
 using Lucene.Search;
 
 namespace Lucene.Queries.Spans;
+
 public abstract class ConjunctionSpans : Spans
 {
     // in query order

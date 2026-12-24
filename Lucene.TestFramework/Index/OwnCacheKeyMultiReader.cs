@@ -4,6 +4,7 @@ using Lucene.Internal.Tests;
 using Lucene.Util;
 
 namespace Lucene.Tests.Index;
+
 public sealed class OwnCacheKeyMultiReader : MultiReader
 {
     private static readonly IndexPackageAccess INDEX_PACKAGE_ACCESS = TestSecrets.GetIndexPackageAccess();

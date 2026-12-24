@@ -4,6 +4,7 @@ using static Lucene.Util.Packed.AbstractBlockPackedWriter;
 using static Lucene.Util.Packed.PackedInts;
 
 namespace Lucene.Util.Packed;
+
 public class MonotonicBlockPackedReader : Lucene.Util.LongValues, Accountable
 {
     internal static long Expected(long origin, float average, int index)

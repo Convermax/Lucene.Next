@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Internal.Vectorization;
+
 public interface DocValuesRangeSupport
 {
     /// <summary>
@@ -23,7 +24,7 @@ public interface DocValuesRangeSupport
     /// <summary>
     /// Fills {@code bitSet} with docs in {@code [fromDoc, toDoc)} whose sorted numeric values contain
     /// at least one value in {@code [minValue, maxValue]}.
-    /// 
+    ///
     /// <p>This method only supports <b>fixed-cardinality</b> fields where every document has exactly
     /// {@code cardinality} values stored contiguously starting at index {@code doc * cardinality}.
     ///

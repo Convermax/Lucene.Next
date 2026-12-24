@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Search;
 
 namespace Lucene.Misc.Search;
+
 public class DocValuesStatsCollectorManager<T, S> : CollectorManager<DocValuesStatsCollector, S>
     where S : DocValuesStats<T>
 {

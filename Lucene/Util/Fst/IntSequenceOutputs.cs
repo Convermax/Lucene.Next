@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Util.Fst;
+
 public sealed class IntSequenceOutputs : Outputs<IntsRef>
 {
     private static readonly IntsRef NO_OUTPUT = new IntsRef();

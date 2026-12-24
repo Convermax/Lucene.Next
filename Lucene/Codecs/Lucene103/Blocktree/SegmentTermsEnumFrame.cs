@@ -5,6 +5,7 @@ using Lucene.Util;
 using static Lucene.Index.TermsEnum;
 
 namespace Lucene.Codecs.Lucene103.Blocktree;
+
 internal sealed class SegmentTermsEnumFrame
 {
     // Our index in stack[]:
@@ -74,10 +75,10 @@ internal sealed class SegmentTermsEnumFrame
         numFollowFloorBlocks = @in.ReadVInt();
         nextFloorLabel = @in.ReadByte() & 0xff;
         floorDataPos = @in.GetFilePointer(); // if (DEBUG) {
-    // System.out.println("    setFloorData fpOrig=" + fpOrig + " bytes=" + new
-    // BytesRef(source.bytes, source.offset + in.getPosition(), numBytes) + " numFollowFloorBlocks="
-    // + numFollowFloorBlocks + " nextFloorLabel=" + toHex(nextFloorLabel));
-    // }
+                                             // System.out.println("    setFloorData fpOrig=" + fpOrig + " bytes=" + new
+                                             // BytesRef(source.bytes, source.offset + in.getPosition(), numBytes) + " numFollowFloorBlocks="
+                                             // + numFollowFloorBlocks + " nextFloorLabel=" + toHex(nextFloorLabel));
+                                             // }
     }
 
     public int GetTermBlockOrd()

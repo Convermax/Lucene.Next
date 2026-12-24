@@ -4,6 +4,7 @@ using Lucene.Index;
 using Lucene.Util.Automaton;
 
 namespace Lucene.Search;
+
 public class WildcardQuery : AutomatonQuery
 {
     /// <summary>

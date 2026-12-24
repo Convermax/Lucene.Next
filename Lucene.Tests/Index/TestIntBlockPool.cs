@@ -4,6 +4,7 @@ using Lucene.Util;
 using static Lucene.Util.IntBlockPool;
 
 namespace Lucene.Index;
+
 public class TestIntBlockPool : LuceneTestCase
 {
     public virtual void TestWriteReadReset()

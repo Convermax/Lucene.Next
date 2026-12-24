@@ -9,6 +9,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Lucene99;
+
 /// <summary>
 /// Raw vectors read at random are opened again for merges and sequential values, which share an
 /// input when it is efficient for both, closed with the reader.
@@ -225,7 +226,6 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
 
             AssertTrue("closed with the reader", sequential[0].closed);
         }
-
     }
 
     public virtual void TestNoSecondInputOnceClosed()
@@ -514,7 +514,7 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
     /// </summary>
     private static IList<Open> SequentialOpens(IList<Open> opens)
     {
-            // integrity checks read a file once, front to back, and say so with READONCE
+        // integrity checks read a file once, front to back, and say so with READONCE
         return opens.Stream().Filter(o => o.name.EndsWith(".vec")).Filter(o => o.context.Hints().Contains(DataAccessHint.SEQUENTIAL)).Filter(o => o.context.Hints().Contains(ReadOnceHint.INSTANCE) == false).ToList();
     }
 

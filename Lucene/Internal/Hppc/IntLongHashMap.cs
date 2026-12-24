@@ -4,6 +4,7 @@ using Lucene.Util;
 using static Lucene.Internal.Hppc.HashContainers;
 
 namespace Lucene.Internal.Hppc;
+
 public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Accountable, ICloneable
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(IntLongHashMap));
@@ -562,7 +563,6 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
 
             return Done();
         }
-
     }
 
     public virtual IEnumerator<IntLongCursor> GetEnumerator()
@@ -587,6 +587,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
         {
             this.pclass = pclass;
         }
+
         public IEnumerator<IntCursor> GetEnumerator()
         {
             return new KeysIterator(pclass);
@@ -613,6 +614,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
         {
             return GetEnumerator();
         }
+
         private readonly IntLongHashMap pclass;
     }
 
@@ -679,6 +681,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
         {
             this.pclass = pclass;
         }
+
         public IEnumerator<LongCursor> GetEnumerator()
         {
             return new ValuesIterator(pclass);
@@ -812,7 +815,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
 
     /// <summary>
     /// Returns a hash code for the given key.
-    /// 
+    ///
     /// <p>The output from this function should evenly distribute keys across the entire integer range.
     /// </summary>
     protected virtual int HashKey(int key)
@@ -896,7 +899,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
     /// <summary>
     /// This method is invoked when there is a new key/ value pair to be inserted into the buffers but
     /// there is not enough empty slots to do so.
-    /// 
+    ///
     /// <p>New buffers are allocated. If this succeeds, we know we can proceed with rehashing so we
     /// assign the pending element to the previous buffer (possibly violating the invariant of having
     /// at least one empty slot) and rehash all keys, substituting new buffers at the end.

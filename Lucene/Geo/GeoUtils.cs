@@ -5,6 +5,7 @@ using static Lucene.Index.PointValues;
 using static Lucene.Util.SloppyMath;
 
 namespace Lucene.Geo;
+
 public sealed class GeoUtils
 {
     /// <summary>
@@ -206,9 +207,9 @@ public sealed class GeoUtils
     /// <summary>
     /// uses orient method to compute whether two line segments cross; boundaries included - returning
     /// true for lines that terminate on each other.
-    /// 
+    ///
     /// <p>e.g., (plus sign) + == true, and (capital 't') T == true
-    /// 
+    ///
     /// <p>Use {@link #lineCrossesLine} to exclude lines that terminate on each other from the truth
     /// table
     /// </summary>
@@ -233,24 +234,24 @@ public sealed class GeoUtils
         COLINEAR = 0,
         // CCW(1)
         CCW = 1
-    // --------------------
-    // TODO enum body members
-    // private final int sign;
-    // WindingOrder(int sign) {
-    //     this.sign = sign;
-    // }
-    // public int sign() {
-    //     return sign;
-    // }
-    // public static WindingOrder fromSign(final int sign) {
-    //     if (sign == CW.sign)
-    //         return CW;
-    //     if (sign == COLLINEAR.sign)
-    //         return COLLINEAR;
-    //     if (sign == CCW.sign)
-    //         return CCW;
-    //     throw new IllegalArgumentException("Invalid WindingOrder sign: " + sign);
-    // }
-    // --------------------
+        // --------------------
+        // TODO enum body members
+        // private final int sign;
+        // WindingOrder(int sign) {
+        //     this.sign = sign;
+        // }
+        // public int sign() {
+        //     return sign;
+        // }
+        // public static WindingOrder fromSign(final int sign) {
+        //     if (sign == CW.sign)
+        //         return CW;
+        //     if (sign == COLLINEAR.sign)
+        //         return COLLINEAR;
+        //     if (sign == CCW.sign)
+        //         return CCW;
+        //     throw new IllegalArgumentException("Invalid WindingOrder sign: " + sign);
+        // }
+        // --------------------
     }
 }

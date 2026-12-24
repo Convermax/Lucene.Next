@@ -3,6 +3,7 @@ using Lucene.Search.Knn;
 using static Lucene.Search.AbstractVectorSimilarityQuery;
 
 namespace Lucene.Search;
+
 internal class VectorSimilarityCollector : AbstractKnnCollector
 {
     private readonly float resultSimilarity, decay;

@@ -1,4 +1,5 @@
 namespace Lucene.Store;
+
 public class AlreadyClosedException : InvalidOperationException
 {
     public AlreadyClosedException(string message) : base(message)

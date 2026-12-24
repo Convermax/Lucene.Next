@@ -4,6 +4,7 @@ using Lucene.Internal.Hppc;
 using Lucene.Util.Automaton;
 
 namespace Lucene.Analysis;
+
 public class AutomatonToTokenStream
 {
     private AutomatonToTokenStream()

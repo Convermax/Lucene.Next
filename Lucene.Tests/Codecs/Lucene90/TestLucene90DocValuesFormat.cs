@@ -13,6 +13,7 @@ using Lucene.Util;
 using static Lucene.Index.TermsEnum;
 
 namespace Lucene.Codecs.Lucene90;
+
 public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCase
 {
     private readonly Codec codec = TestUtil.GetDefaultCodec();
@@ -107,7 +108,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
                     chars[Random().NextInt(chars.Length)] = 'b';
                 }
 
-                return new string (chars);
+                return new string(chars);
             }));
         }
     }
@@ -1334,7 +1335,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
                 (char)((termA + 1 + n / 25)),
                 (char)((termA + 1 + n % 25))
             };
-            return new string (chars);
+            return new string(chars);
         });
         SortedDocValuesField field = new SortedDocValuesField("field", new BytesRef(stringSupplier.Apply(0)));
         doc.Add(field);

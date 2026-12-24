@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Queries.Intervals;
+
 internal class BlockIntervalsSource : ConjunctionIntervalsSource
 {
     internal static IntervalsSource Build(IList<IntervalsSource> subSources)
@@ -71,7 +72,7 @@ internal class BlockIntervalsSource : ConjunctionIntervalsSource
 
     public override int GetHashCode()
     {
-        return Objects.Hash(subSources.Select(v=>v.GetHashCode()));
+        return Objects.Hash(subSources.Select(v => v.GetHashCode()));
     }
 
     public override bool Equals(object other)
@@ -86,7 +87,7 @@ internal class BlockIntervalsSource : ConjunctionIntervalsSource
 
     public override string ToString()
     {
-        return "BLOCK(" + subSources.Stream().Map(v=>v.ToString()).Collect(Collectors.Joining(",")) + ")";
+        return "BLOCK(" + subSources.Stream().Map(v => v.ToString()).Collect(Collectors.Joining(",")) + ")";
     }
 
     private class BlockIntervalIterator : ConjunctionIntervalIterator

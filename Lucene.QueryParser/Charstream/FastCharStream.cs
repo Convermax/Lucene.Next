@@ -1,4 +1,5 @@
 namespace Lucene.Queryparser.Charstream;
+
 public sealed class FastCharStream : CharStream
 {
     // See SOLR-11314
@@ -80,7 +81,7 @@ public sealed class FastCharStream : CharStream
 
     public string GetImage()
     {
-        return new string (buffer, tokenStart, bufferPosition - tokenStart);
+        return new string(buffer, tokenStart, bufferPosition - tokenStart);
     }
 
     public char[] GetSuffix(int len)

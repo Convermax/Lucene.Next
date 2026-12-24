@@ -1,4 +1,5 @@
 namespace Lucene.Util;
+
 [AttributeUsage(AttributeTargets.Constructor | AttributeTargets.Field | AttributeTargets.Method | AttributeTargets.Class)]
 public class SuppressForbiddenAttribute : System.Attribute
 {

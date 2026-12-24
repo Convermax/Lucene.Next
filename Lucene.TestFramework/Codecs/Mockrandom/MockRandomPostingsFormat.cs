@@ -10,6 +10,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Tests.Codecs.Mockrandom;
+
 public sealed class MockRandomPostingsFormat : PostingsFormat
 {
     private readonly Random seedRandom;

@@ -3,6 +3,7 @@ using static Lucene.Geo.Component2D;
 using static Lucene.Geo.GeoUtils;
 
 namespace Lucene.Geo;
+
 internal sealed class Point2D : Component2D
 {
     private readonly double x;

@@ -1,6 +1,7 @@
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.Reverse;
+
 public sealed class ReverseStringFilter : TokenFilter
 {
     private readonly CharTermAttribute termAtt;
@@ -24,7 +25,7 @@ public sealed class ReverseStringFilter : TokenFilter
     public static readonly char RTL_DIRECTION_MARKER = '‏';
     /// <summary>
     /// Create a new ReverseStringFilter that reverses all tokens in the supplied {@link TokenStream}.
-    /// 
+    ///
     /// <p>The reversed tokens will not be marked.
     /// </summary>
     /// <param name = "in">{@link TokenStream} to filter</param>
@@ -35,7 +36,7 @@ public sealed class ReverseStringFilter : TokenFilter
     /// <summary>
     /// Create a new ReverseStringFilter that reverses and marks all tokens in the supplied {@link
     /// TokenStream}.
-    /// 
+    ///
     /// <p>The reversed tokens will be prepended (marked) by the <code>marker</code> character.
     /// </summary>
     /// <param name = "in">{@link TokenStream} to filter</param>
@@ -55,7 +56,7 @@ public sealed class ReverseStringFilter : TokenFilter
             {
                 len++;
                 termAtt.ResizeBuffer(len);
-                termAtt.                Buffer[len - 1] = marker;
+                termAtt.Buffer[len - 1] = marker;
             }
 
             Reverse(termAtt.Buffer, 0, len);
@@ -77,7 +78,7 @@ public sealed class ReverseStringFilter : TokenFilter
     {
         char[] charInput = input.ToCharArray();
         Reverse(charInput, 0, charInput.Length);
-        return new string (charInput);
+        return new string(charInput);
     }
 
     /// <summary>

@@ -3,6 +3,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public class TestAcceptDocs : LuceneTestCase
 {
     public virtual void TestValidation()
@@ -113,7 +114,7 @@ public class TestAcceptDocs : LuceneTestCase
             }
 
             int filterCardinality = filter.Cardinality();
-            AssertTrue(filterCardinality >(maxDoc >> 7));
+            AssertTrue(filterCardinality > (maxDoc >> 7));
 
             // A segment that has deletions, ie. a non-null liveDocs: none, one, or many deleted docs.
             FixedBitSet liveDocs = new FixedBitSet(maxDoc);

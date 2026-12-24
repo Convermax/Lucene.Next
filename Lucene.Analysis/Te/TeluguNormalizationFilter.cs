@@ -1,6 +1,7 @@
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.Te;
+
 public sealed class TeluguNormalizationFilter : TokenFilter
 {
     private readonly TeluguNormalizer normalizer = new TeluguNormalizer();

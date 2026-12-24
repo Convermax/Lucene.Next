@@ -7,6 +7,7 @@ using J2N.Threading.Atomic;
 using Lucene.Util;
 
 namespace Lucene.Tests.Util;
+
 public sealed class RamUsageTester
 {
     /// <summary>
@@ -38,7 +39,7 @@ public sealed class RamUsageTester
     /// <summary>
     /// Estimates the RAM usage by the given object. It will walk the object tree and sum up all
     /// referenced objects.
-    /// 
+    ///
     /// <p><b>Resource Usage:</b> This method internally uses a set of every object seen during
     /// traversals so it does allocate memory (it isn't side effect free). After the method exits, this
     /// memory should be GCed.
@@ -107,7 +108,7 @@ public sealed class RamUsageTester
             }
 
             totalSize += obSize; // Dump size of each object for comparisons across JVMs and flags.
-        // System.out.println("  += " + obClazz + " | " + obSize);
+                                 // System.out.println("  += " + obClazz + " | " + obSize);
         }
 
         // Help the GC (?).
@@ -132,49 +133,49 @@ public sealed class RamUsageTester
          */
         //try
         //{
-            long alignedShallowInstanceSize = RamUsageEstimator.ShallowSizeOf(ob);
-            Predicate<Type> isSystemModule = ((clazz) => clazz.GetName().StartsWith("System.", StringComparison.Ordinal));
-            // Java 9+: Best guess for some known types, as we cannot precisely look into runtime
-            // classes:
-            if (SIMPLE_TYPES.TryGetValue(obClazz, out ToLongFunction<object>? func))
-            {
-                // some simple type like String where the size is easy to get from public
-                // properties
-                return accumulator.AccumulateObject(ob, alignedShallowInstanceSize + func(ob), Collections.EmptyMap<FieldInfo, object>(), stack);
-            }
-            else if (ob is Enum)
-            {
-                return alignedShallowInstanceSize;
-            }
-            else if (ob is Special.ByteBuffer)
-            {
-                // Approximate ByteBuffers with their underlying storage (ignores field overhead).
-                return ByteArraySize(((Special.ByteBuffer)(ob)).Capacity);
-            }
-            else if (isSystemModule.Test(obClazz) && ob is System.Collections.IDictionary dic)
-            {
-                IReadOnlyList<object> values = dic.Keys.Cast<object>().Concat(dic.Values.Cast<object>()).ToList();
-                return accumulator.AccumulateArray(ob, alignedShallowInstanceSize + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER, values, stack) + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER;
-            }
-            else if (isSystemModule.Test(obClazz) && ob is System.Collections.ICollection)
-            {
-                IReadOnlyList<object> values = ((System.Collections.ICollection)(ob)).Cast<object>().ToHashSet().ToList();
-                return accumulator.AccumulateArray(ob, alignedShallowInstanceSize + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER, values, stack) + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER;
-            }
+        long alignedShallowInstanceSize = RamUsageEstimator.ShallowSizeOf(ob);
+        Predicate<Type> isSystemModule = ((clazz) => clazz.GetName().StartsWith("System.", StringComparison.Ordinal));
+        // Java 9+: Best guess for some known types, as we cannot precisely look into runtime
+        // classes:
+        if (SIMPLE_TYPES.TryGetValue(obClazz, out ToLongFunction<object>? func))
+        {
+            // some simple type like String where the size is easy to get from public
+            // properties
+            return accumulator.AccumulateObject(ob, alignedShallowInstanceSize + func(ob), Collections.EmptyMap<FieldInfo, object>(), stack);
+        }
+        else if (ob is Enum)
+        {
+            return alignedShallowInstanceSize;
+        }
+        else if (ob is Special.ByteBuffer)
+        {
+            // Approximate ByteBuffers with their underlying storage (ignores field overhead).
+            return ByteArraySize(((Special.ByteBuffer)(ob)).Capacity);
+        }
+        else if (isSystemModule.Test(obClazz) && ob is System.Collections.IDictionary dic)
+        {
+            IReadOnlyList<object> values = dic.Keys.Cast<object>().Concat(dic.Values.Cast<object>()).ToList();
+            return accumulator.AccumulateArray(ob, alignedShallowInstanceSize + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER, values, stack) + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER;
+        }
+        else if (isSystemModule.Test(obClazz) && ob is System.Collections.ICollection)
+        {
+            IReadOnlyList<object> values = ((System.Collections.ICollection)(ob)).Cast<object>().ToHashSet().ToList();
+            return accumulator.AccumulateArray(ob, alignedShallowInstanceSize + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER, values, stack) + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER;
+        }
 
-            ClassCache? cachedInfo = classCache.GetValueOrDefault(obClazz);
-            if (cachedInfo == null)
-            {
-                classCache.Put(obClazz, cachedInfo = CreateCacheEntry(obClazz));
-            }
+        ClassCache? cachedInfo = classCache.GetValueOrDefault(obClazz);
+        if (cachedInfo == null)
+        {
+            classCache.Put(obClazz, cachedInfo = CreateCacheEntry(obClazz));
+        }
 
-            Dictionary<System.Reflection.FieldInfo, object> fieldValues = new Dictionary<System.Reflection.FieldInfo, object>();
-            foreach (System.Reflection.FieldInfo f in cachedInfo.referenceFields)
-            {
-                fieldValues.Put(f, f.GetValue(ob));
-            }
+        Dictionary<System.Reflection.FieldInfo, object> fieldValues = new Dictionary<System.Reflection.FieldInfo, object>();
+        foreach (System.Reflection.FieldInfo f in cachedInfo.referenceFields)
+        {
+            fieldValues.Put(f, f.GetValue(ob));
+        }
 
-            return accumulator.AccumulateObject(ob, cachedInfo.alignedShallowInstanceSize, fieldValues, stack);
+        return accumulator.AccumulateObject(ob, cachedInfo.alignedShallowInstanceSize, fieldValues, stack);
         //}
         //catch (IllegalAccessException e)
         //{
@@ -266,7 +267,7 @@ public sealed class RamUsageTester
 
         private void A<T>(Type clazz, ToLongFunction<T> func)
         {
-            base.Add(clazz, v=>(func((T)v)));
+            base.Add(clazz, v => (func((T)v)));
         }
 
         private long CharArraySize(int len)
@@ -299,30 +300,30 @@ public sealed class RamUsageTester
                 continue;
             }
 
-                System.Reflection.FieldInfo[] fields = c.GetFields(BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Public | BindingFlags.Static);
-                foreach (System.Reflection.FieldInfo f in fields)
-                {
-                    if (f.DeclaringType != c)
-                        continue;
+            System.Reflection.FieldInfo[] fields = c.GetFields(BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Public | BindingFlags.Static);
+            foreach (System.Reflection.FieldInfo f in fields)
+            {
+                if (f.DeclaringType != c)
+                    continue;
 
-                    if (!f.IsStatic)
+                if (!f.IsStatic)
+                {
+                    shallowInstanceSize = RamUsageEstimator.AdjustForField(shallowInstanceSize, f);
+                    if (!f.FieldType.IsPrimitive)
                     {
-                        shallowInstanceSize = RamUsageEstimator.AdjustForField(shallowInstanceSize, f);
-                        if (!f.FieldType.IsPrimitive)
-                        {
-                            //try
-                            //{
-                            //    f.SetAccessible(true);
-                                referenceFields.Add(f);
-                            //}
-                            //catch (Exception re)
-                            //{
-                            //    throw new Exception(String.Format(Locale.ROOT, "Can't access field '{0}' of class '{1}' for RAM estimation.", f.GetName(), clazz.GetName()), re);
-                            //}
-                        }
+                        //try
+                        //{
+                        //    f.SetAccessible(true);
+                        referenceFields.Add(f);
+                        //}
+                        //catch (Exception re)
+                        //{
+                        //    throw new Exception(String.Format(Locale.ROOT, "Can't access field '{0}' of class '{1}' for RAM estimation.", f.GetName(), clazz.GetName()), re);
+                        //}
                     }
                 }
             }
+        }
 
         cachedInfo = new ClassCache(RamUsageEstimator.AlignObjectSize(shallowInstanceSize), referenceFields.ToArray());
         return cachedInfo;

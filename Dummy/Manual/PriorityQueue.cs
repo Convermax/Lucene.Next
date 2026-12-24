@@ -1,4 +1,4 @@
-﻿namespace Special;
+namespace Special;
 
 public class PriorityQueue<T>
 {
@@ -10,11 +10,11 @@ public class PriorityQueue<T>
     {
         holder = new PriorityQueue<T, T>();
     }
+
     public PriorityQueue(IComparer<T> anonymousIComparer)
     {
         holder = new PriorityQueue<T, T>(anonymousIComparer);
     }
-
 
     public PriorityQueue(int n, IComparer<T> anonymousIComparer)
     {
@@ -28,7 +28,7 @@ public class PriorityQueue<T>
 
     public void Offer(T cell)
     {
-        holder.Enqueue(cell,cell);
+        holder.Enqueue(cell, cell);
     }
 
     public T Peek()
@@ -58,6 +58,6 @@ public class PriorityQueue<T>
 
     public T[] ToArray()
     {
-        return holder.UnorderedItems.Select(v=>v.Element).ToArray();
+        return holder.UnorderedItems.Select(v => v.Element).ToArray();
     }
 }

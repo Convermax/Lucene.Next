@@ -2,14 +2,15 @@ using J2N;
 using static Lucene.Util.RamUsageEstimator;
 
 namespace Lucene.Util;
+
 public sealed class ByteBlockPool : Accountable
 {
     private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(ByteBlockPool));
     /// <summary>
     /// Use this to find the index of the buffer containing a byte, given an offset to that byte.
-    /// 
+    ///
     /// <p>bufferUpto = globalOffset &gt; &gt; BYTE_BLOCK_SHIFT
-    /// 
+    ///
     /// <p>bufferUpto = globalOffset / BYTE_BLOCK_SIZE
     /// </summary>
     public static readonly int BYTE_BLOCK_SHIFT = 15;
@@ -19,9 +20,9 @@ public sealed class ByteBlockPool : Accountable
     public static readonly int BYTE_BLOCK_SIZE = 1 << BYTE_BLOCK_SHIFT;
     /// <summary>
     /// Use this to find the position of a global offset in a particular buffer.
-    /// 
+    ///
     /// <p>positionInCurrentBuffer = globalOffset &amp; BYTE_BLOCK_MASK
-    /// 
+    ///
     /// <p>positionInCurrentBuffer = globalOffset % BYTE_BLOCK_SIZE
     /// </summary>
     public static readonly int BYTE_BLOCK_MASK = BYTE_BLOCK_SIZE - 1;
@@ -57,7 +58,6 @@ public sealed class ByteBlockPool : Accountable
         public override void RecycleByteBlocks(byte[][] blocks, int start, int end)
         {
         }
-
     }
 
     /// <summary>
@@ -325,7 +325,7 @@ public sealed class ByteBlockPool : Accountable
     /// <summary>
     /// Reads bytes out of the pool starting at the given offset with the given length into the given
     /// byte array at offset <code>off</code>.
-    /// 
+    ///
     /// <p>Note: this method allows to copy across block boundaries.
     /// </summary>
     public void ReadBytes(long offset, byte[] bytes, int bytesOffset, int bytesLength)

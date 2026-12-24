@@ -27,6 +27,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Standard.Processors;
+
 public class OpenRangeQueryNodeProcessor : QueryNodeProcessorImpl
 {
     public static readonly string OPEN_RANGE_TOKEN = "*";

@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 internal sealed class MultiTermQueryConstantScoreWrapper<Q> : AbstractMultiTermQueryConstantScoreWrapper<Q>
     where Q : MultiTermQuery
 {

@@ -2,6 +2,7 @@ using Lucene.Analysis.Tokenattributes;
 using static Lucene.Analysis.Miscellaneous.ScandinavianNormalizer;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public sealed class ScandinavianNormalizationFilter : TokenFilter
 {
     private readonly ScandinavianNormalizer normalizer;

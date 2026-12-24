@@ -3,6 +3,7 @@ using Lucene.Index;
 using static Lucene.Geo.GeoUtils;
 
 namespace Lucene.Geo;
+
 public interface Component2D
 {
     /// <summary>

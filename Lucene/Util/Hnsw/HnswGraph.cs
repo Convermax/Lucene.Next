@@ -3,6 +3,7 @@ using Lucene.Internal.Hppc;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Util.Hnsw;
+
 public abstract class HnswGraph
 {
     public static readonly int UNKNOWN_MAX_CONN = -1;

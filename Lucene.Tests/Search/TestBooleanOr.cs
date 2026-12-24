@@ -9,6 +9,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public class TestBooleanOr : LuceneTestCase
 {
     private static readonly string FIELD_T = "T";

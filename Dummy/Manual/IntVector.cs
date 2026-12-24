@@ -1,7 +1,7 @@
-
 using System.Numerics;
 
 namespace J2N;
+
 public class IntVector
 {
     public static VectorSpecies<int> SPECIES_256 { get; set; }
@@ -22,6 +22,7 @@ public class IntVector
     {
         throw new NotImplementedException();
     }
+
     public IntVector Add(Vector<int> value)
     {
         throw new NotImplementedException();

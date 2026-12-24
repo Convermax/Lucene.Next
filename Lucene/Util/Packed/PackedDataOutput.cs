@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Util.Packed;
+
 public sealed class PackedDataOutput
 {
     internal readonly Lucene.Store.DataOutput @out;

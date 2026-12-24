@@ -32,6 +32,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Precedence;
+
 public class TestPrecedenceQueryParser : LuceneTestCase
 {
     public static Analyzer qpAnalyzer;

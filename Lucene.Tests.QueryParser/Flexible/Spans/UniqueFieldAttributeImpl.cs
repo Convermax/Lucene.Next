@@ -22,6 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Spans;
+
 public class UniqueFieldAttributeImpl : AttributeImpl, UniqueFieldAttribute
 {
     private CharSequence uniqueField;

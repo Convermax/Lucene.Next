@@ -1,4 +1,5 @@
 namespace Lucene.Search;
+
 public class TopFieldCollectorManager : CollectorManager<TopFieldCollector, TopFieldDocs>
 {
     private readonly Sort sort;
@@ -9,12 +10,12 @@ public class TopFieldCollectorManager : CollectorManager<TopFieldCollector, TopF
 
     /// <summary>
     /// Creates a new {@link TopFieldCollectorManager} from the given arguments.
-    /// 
+    ///
     /// <p>Thread safety is guaranteed for the shared internal states (hit counting, minimum score
     /// propagation) across collectors created by {@link #newCollector()}. Note that {@link
     /// #newCollector()} itself is designed to be called from a single thread; {@link IndexSearcher}
     /// handles this by calling it sequentially before parallel slice execution.
-    /// 
+    ///
     /// <p><b>NOTE</b>: The instances returned by this method pre-allocate a full array of length
     /// <code>numHits</code>.
     /// </summary>
@@ -65,7 +66,7 @@ public class TopFieldCollectorManager : CollectorManager<TopFieldCollector, TopF
 
     /// <summary>
     /// Creates a new {@link TopFieldCollectorManager} from the given arguments.
-    /// 
+    ///
     /// <p><b>NOTE</b>: The instances returned by this method pre-allocate a full array of length
     /// <code>numHits</code>.
     /// </summary>
@@ -82,11 +83,10 @@ public class TopFieldCollectorManager : CollectorManager<TopFieldCollector, TopF
 
     public virtual TopFieldCollector NewCollector()
     {
-        FieldValueHitQueue<FieldValueHitQueue.Entry> queue = FieldValueHitQueue <FieldValueHitQueue.Entry>.Create <FieldValueHitQueue.Entry>(sort.GetSort(), numHits);
+        FieldValueHitQueue<FieldValueHitQueue.Entry> queue = FieldValueHitQueue<FieldValueHitQueue.Entry>.Create<FieldValueHitQueue.Entry>(sort.GetSort(), numHits);
         TopFieldCollector collector;
         if (after == null)
         {
-
             collector = new TopFieldCollector.SimpleFieldCollector(sort, queue, numHits, totalHitsThreshold, minScoreAcc);
         }
         else

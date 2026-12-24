@@ -7,6 +7,7 @@ using Lucene.Util;
 using static Lucene.Codecs.Simpletext.SimpleTextPointsWriter;
 
 namespace Lucene.Codecs.Simpletext;
+
 internal class SimpleTextPointsReader : PointsReader
 {
     private readonly IndexInput dataIn;

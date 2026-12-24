@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Index;
 
 namespace Lucene.Codecs.Lucene90;
+
 public sealed class Lucene90CompoundFormat : CompoundFormat
 {
     /// <summary>
@@ -61,7 +62,7 @@ public sealed class Lucene90CompoundFormat : CompoundFormat
             files.Add(new SizedFile(filename, dir.FileLength(filename)));
         }
 
-        files.Sort(Comparator.ComparingLong<SizedFile>(v=>v.length));
+        files.Sort(Comparator.ComparingLong<SizedFile>(v => v.length));
         foreach (SizedFile sizedFile in files)
         {
             string file = sizedFile.name;

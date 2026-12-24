@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.Ga;
+
 public sealed class IrishLowerCaseFilter : TokenFilter
 {
     private readonly CharTermAttribute termAtt;

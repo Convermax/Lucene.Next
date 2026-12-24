@@ -1,6 +1,7 @@
 using Lucene.Tests.Util;
 
 namespace Lucene.Search;
+
 public class TestMaxScoreAccumulator : LuceneTestCase
 {
     public virtual void TestSimple()

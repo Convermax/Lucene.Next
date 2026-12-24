@@ -7,6 +7,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public class TestNeverDelete : LuceneTestCase
 {
     [SuppressForbidden(reason: "Thread sleep")]

@@ -6,6 +6,7 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Queries.Spans;
+
 public class TestSpanSimilarity : LuceneTestCase
 {
     private IList<Similarity> sims;

@@ -7,6 +7,7 @@ using Lucene.Tests.Util;
 using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Index;
+
 public class TestTryDelete : LuceneTestCase
 {
     private static Lucene.Index.IndexWriter GetWriter(Lucene.Store.Directory directory)

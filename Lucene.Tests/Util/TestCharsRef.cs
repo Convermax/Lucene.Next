@@ -4,9 +4,9 @@ using J2N.Text;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util;
+
 public class TestCharsRef : LuceneTestCase
 {
-
     public virtual void TestAppend()
     {
         CharsRefBuilder @ref = new CharsRefBuilder();
@@ -33,7 +33,7 @@ public class TestCharsRef : LuceneTestCase
             char[] charArray = TestUtil.RandomRealisticUnicodeString(Random(), 1, 100).ToCharArray();
             int offset = Random().NextInt(charArray.Length);
             int length = charArray.Length - offset;
-            string str = new string (charArray, offset, length);
+            string str = new string(charArray, offset, length);
             @ref.CopyChars(charArray, offset, length);
             AssertEquals(str, @ref.ToString());
         }

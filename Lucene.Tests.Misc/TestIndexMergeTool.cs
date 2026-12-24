@@ -5,6 +5,7 @@ using Lucene.Util;
 using static Lucene.Misc.IndexMergeTool;
 
 namespace Lucene.Misc;
+
 public class TestIndexMergeTool : LuceneTestCase
 {
     public virtual void TestNoParameters()

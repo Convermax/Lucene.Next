@@ -3,6 +3,7 @@ using Lucene.Util;
 using static Lucene.Index.TermsEnum;
 
 namespace Lucene.Index;
+
 public class TermsEnumIndex
 {
     /// <summary>
@@ -14,7 +15,7 @@ public class TermsEnumIndex
     internal static long Prefix8ToComparableUnsignedLong(BytesRef term)
     {
         // Use Big Endian so that longs are comparable
-        if (term.length >= sizeof(long) )
+        if (term.length >= sizeof(long))
         {
             return (long)(BitUtil.VH_BE_LONG.Get(term.bytes, term.offset));
         }
@@ -44,7 +45,7 @@ public class TermsEnumIndex
                 l = (l << (sizeof(byte) * 8)) | (long)(ulong)(term.bytes[term.offset + o]);
             }
 
-            l <<= (sizeof(long)  - term.length) << 3;
+            l <<= (sizeof(long) - term.length) << 3;
             return l;
         }
     }

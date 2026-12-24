@@ -4,6 +4,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Internal.Hppc;
+
 public class TestIntObjectHashMap : LuceneTestCase
 {
     private readonly int keyE = 0;

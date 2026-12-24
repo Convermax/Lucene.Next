@@ -25,6 +25,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Internal.Vectorization;
+
 public class Lucene99MemorySegmentFlatVectorsScorer : FlatVectorsScorer
 {
     public static readonly Lucene99MemorySegmentFlatVectorsScorer INSTANCE = new Lucene99MemorySegmentFlatVectorsScorer(DefaultFlatVectorScorer.INSTANCE);
@@ -39,7 +40,8 @@ public class Lucene99MemorySegmentFlatVectorsScorer : FlatVectorsScorer
         return vectorValues.GetEncoding() switch
         {
             FLOAT32 => GetFloatScoringSupplier((FloatVectorValues)(vectorValues), similarityType),
-            BYTE => GetByteScorerSupplier((ByteVectorValues)(vectorValues), similarityType)};
+            BYTE => GetByteScorerSupplier((ByteVectorValues)(vectorValues), similarityType)
+        };
     }
 
     private RandomVectorScorerSupplier GetFloatScoringSupplier(FloatVectorValues vectorValues, VectorSimilarityFunction similarityType)

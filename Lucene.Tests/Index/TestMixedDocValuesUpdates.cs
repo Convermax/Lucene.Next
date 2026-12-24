@@ -8,6 +8,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 // Doc-values updates keep one producer (up to three open files) per live generation of each updated
 // field, so open handles scale with segments x updated fields x generations x stale readers.
 [HandleLimitFS.MaxOpenHandlesAttribute(limit: HandleLimitFS.MaxOpenHandlesAttribute.MAX_OPEN_FILES * 4)]
@@ -90,7 +91,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
                 // might also delete an already deleted document, ok!
                 int deleteDoc = random.NextInt(docID);
                 writer.DeleteDocuments(new Term("id", "doc-" + deleteDoc)); //        System.out.println("[" + Thread.currentThread().getName() + "]: deleted document:
-            // doc-" + deleteDoc);
+                                                                            // doc-" + deleteDoc);
             }
 
             // verify reader

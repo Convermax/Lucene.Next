@@ -1,9 +1,9 @@
-
 using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.ExceptionServices;
 
 namespace J2N;
+
 public class RandomizedContext
 {
     private static readonly object InitLock = new();
@@ -132,7 +132,7 @@ public class RandomizedContext
         if (targetClass is not null)
             return targetClass;
         var stackTrace = new StackTrace();
-        var types = stackTrace.GetFrames().Select(t => t.GetMethod()?.DeclaringType).Where(t=>!t?.Assembly.FullName?.StartsWith("System", StringComparison.Ordinal) ?? false).ToArray();
+        var types = stackTrace.GetFrames().Select(t => t.GetMethod()?.DeclaringType).Where(t => !t?.Assembly.FullName?.StartsWith("System", StringComparison.Ordinal) ?? false).ToArray();
         var callStack = types.TakeWhile(t => !t.Assembly.FullName.StartsWith("xunit", StringComparison.Ordinal)).ToArray();
         var testType = callStack.Last();
         return testType;

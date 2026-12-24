@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Store;
 
 namespace Lucene.Util.Packed;
+
 public class DirectReader
 {
     internal static readonly int MERGE_BUFFER_SHIFT = 7;
@@ -133,7 +134,7 @@ public class DirectReader
                     }
                     else if (bitsPerValue > (sizeof(byte) * 8))
                     {
-                        buffer[i] =(long) ShortUtils.ToUnsignedLong(slice.ReadShort(offset));
+                        buffer[i] = (long)ShortUtils.ToUnsignedLong(slice.ReadShort(offset));
                     }
                     else
                     {

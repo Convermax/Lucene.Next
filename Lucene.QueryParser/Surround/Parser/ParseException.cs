@@ -2,6 +2,7 @@ using System.Text;
 using J2N;
 
 namespace Lucene.Queryparser.Surround.Parser;
+
 public class ParseException : Exception
 {
     /// <summary>

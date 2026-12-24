@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Util.Bkd;
+
 public sealed class HeapPointWriter : PointWriter
 {
     private readonly byte[] block;

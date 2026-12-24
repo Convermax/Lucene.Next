@@ -3,6 +3,7 @@ using Lucene.Store;
 using Lucene.Tests.Util;
 
 namespace Lucene.Tests.Store;
+
 public class MockIndexOutputWrapper : FilterIndexOutput
 {
     private MockDirectoryWrapper dir;

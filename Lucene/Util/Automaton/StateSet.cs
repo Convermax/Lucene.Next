@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Internal.Hppc;
 
 namespace Lucene.Util.Automaton;
+
 internal sealed class StateSet : IntSet
 {
     private readonly IntIntHashMap inner;

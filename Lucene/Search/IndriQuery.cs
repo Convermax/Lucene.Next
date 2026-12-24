@@ -2,6 +2,7 @@ using System.Text;
 using J2N;
 
 namespace Lucene.Search;
+
 public abstract class IndriQuery : Query, IEnumerable<BooleanClause>
 {
     private IList<BooleanClause> clauses;
@@ -59,7 +60,7 @@ public abstract class IndriQuery : Query, IEnumerable<BooleanClause>
 
     public override int GetHashCode()
     {
-        int hashCode = Objects.Hash(clauses.Select(v=>v.GetHashCode()));
+        int hashCode = Objects.Hash(clauses.Select(v => v.GetHashCode()));
         if (hashCode == 0)
         {
             hashCode = 1;

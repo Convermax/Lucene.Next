@@ -5,6 +5,7 @@ using Lucene.Analysis.Tokenattributes;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Pattern;
+
 public sealed class PatternTokenizer : Tokenizer
 {
     private readonly CharTermAttribute termAtt;

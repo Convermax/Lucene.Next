@@ -4,6 +4,7 @@ using Lucene.Search;
 using Number = System.DummyNumber;
 
 namespace Lucene.Queries.Function;
+
 public class FunctionRangeQuery : Query
 {
     private readonly ValueSource valueSource;

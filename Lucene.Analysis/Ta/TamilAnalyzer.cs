@@ -8,12 +8,13 @@ using Lucene.Util;
 using Snowball;
 
 namespace Lucene.Analysis.Ta;
+
 public sealed class TamilAnalyzer : StopwordAnalyzerBase
 {
     private readonly CharArraySet stemExclusionSet;
     /// <summary>
     /// File containing default Tamil stopwords.
-    /// 
+    ///
     /// <p>Default stopword list is from https://github.com/AshokR/TamilNLP (Apache 2 License)
     /// </summary>
     public static readonly string DEFAULT_STOPWORD_FILE = "Lucene.Analysis.Ta.stopwords.txt";

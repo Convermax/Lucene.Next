@@ -6,6 +6,7 @@ using static Lucene.Index.PointValues;
 using static Lucene.Index.PointValues.Relation;
 
 namespace Lucene.Search;
+
 public abstract class PointRangeQuery : Query
 {
     internal readonly string field;
@@ -638,7 +639,8 @@ public abstract class PointRangeQuery : Query
                 }
             }))(),
             CELL_OUTSIDE_QUERY => MatchNoDocsQuery.INSTANCE,
-            CELL_CROSSES_QUERY => base.Rewrite(searcher)};
+            CELL_CROSSES_QUERY => base.Rewrite(searcher)
+        };
     }
 
     private bool CanRewriteToMatchAllQuery(IndexReader reader)

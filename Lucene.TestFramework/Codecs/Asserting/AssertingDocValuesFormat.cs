@@ -7,6 +7,7 @@ using Lucene.Util;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Tests.Codecs.Asserting;
+
 public class AssertingDocValuesFormat : DocValuesFormat
 {
     private readonly DocValuesFormat @delegate;

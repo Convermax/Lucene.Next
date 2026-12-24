@@ -1,4 +1,5 @@
 namespace Lucene.Queries.Function.Valuesource;
+
 public class DivFloatFunction : DualFloatFunction
 {
     /// <summary>

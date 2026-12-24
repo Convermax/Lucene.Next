@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Cjk;
+
 public class TestCJKWidthFilterFactory : BaseTokenStreamFactoryTestCase
 {
     public virtual void Test()

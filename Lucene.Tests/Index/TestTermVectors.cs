@@ -6,6 +6,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public class TestTermVectors : LuceneTestCase
 {
     private Lucene.Index.IndexWriter CreateWriter(Lucene.Store.Directory dir)

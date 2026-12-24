@@ -1,12 +1,13 @@
 using J2N;
 
 namespace Lucene.Util;
+
 public class SloppyMath
 {
     /// <summary>
     /// Returns the Haversine distance in meters between two points specified in decimal degrees
     /// (latitude/longitude). This works correctly even if the dateline is between the two points.
-    /// 
+    ///
     /// <p>Error is at most 4E-1 (40cm) from the actual haversine distance, but is typically much
     /// smaller for reasonable distances: around 1E-5 (0.01mm) for distances less than 1000km.
     /// </summary>
@@ -49,11 +50,11 @@ public class SloppyMath
 
     /// <summary>
     /// Returns the trigonometric cosine of an angle.
-    /// 
+    ///
     /// <p>Error is around 1E-15.
-    /// 
+    ///
     /// <p>Special cases:
-    /// 
+    ///
     /// <ul>
     ///   <li>If the argument is {@code NaN} or an infinity, then the result is {@code NaN}.
     /// </ul>
@@ -88,11 +89,11 @@ public class SloppyMath
 
     /// <summary>
     /// Returns the arc sine of a value.
-    /// 
+    ///
     /// <p>The returned angle is in the range <i>-pi</i>/2 through <i>pi</i>/2. Error is around 1E-7.
-    /// 
+    ///
     /// <p>Special cases:
-    /// 
+    ///
     /// <ul>
     ///   <li>If the argument is {@code NaN} or its absolute value is greater than 1, then the result
     ///       is {@code NaN}.
@@ -160,13 +161,13 @@ public class SloppyMath
     private static readonly double PIO2 = Math.PI / 2D;
     /// <summary>
     /// Returns the trigonometric sine of an angle converted as a cos operation.
-    /// 
+    ///
     /// <p>Error is around 1E-12.
-    /// 
+    ///
     /// <p>Note that this is not quite right... e.g. sin(0) != 0
-    /// 
+    ///
     /// <p>Special cases:
-    /// 
+    ///
     /// <ul>
     ///   <li>If the argument is {@code NaN} or an infinity, then the result is {@code NaN}.
     /// </ul>

@@ -4,6 +4,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Document;
+
 internal class FeatureDoubleValuesSource : DoubleValuesSource
 {
     private readonly BytesRef featureName;

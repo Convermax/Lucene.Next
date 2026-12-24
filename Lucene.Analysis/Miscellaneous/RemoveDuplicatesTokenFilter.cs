@@ -1,6 +1,7 @@
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public sealed class RemoveDuplicatesTokenFilter : TokenFilter
 {
     private readonly CharTermAttribute termAttribute;

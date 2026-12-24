@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Queries.Intervals;
+
 internal sealed class DisiPriorityQueue : IEnumerable<DisiWrapper>
 {
     internal static int LeftNode(int node)

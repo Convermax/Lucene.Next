@@ -3,6 +3,7 @@ using Lucene.Tests.Util;
 using static Lucene.Search.AbstractVectorSimilarityQuery;
 
 namespace Lucene.Search;
+
 public class TestVectorSimilarityCollector : LuceneTestCase
 {
     public virtual void TestResultCollection()

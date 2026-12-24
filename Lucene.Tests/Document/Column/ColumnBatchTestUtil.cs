@@ -6,6 +6,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Document.Column;
+
 public class ColumnBatchTestUtil
 {
     private ColumnBatchTestUtil()

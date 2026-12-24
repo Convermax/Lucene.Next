@@ -3,12 +3,13 @@ using J2N;
 using J2N.Text;
 
 namespace Lucene.Util;
+
 public sealed class UnicodeUtil
 {
     /// <summary>
     /// A binary term consisting of a number of 0xff bytes, likely to be bigger than other terms (e.g.
     /// collation keys) one would normally encounter, and definitely bigger than any UTF-8 terms.
-    /// 
+    ///
     /// <p>WARNING: This is not a valid UTF8 Term
     /// </summary>
     public static readonly BytesRef BIG_TERM = new BytesRef(Enumerable.Repeat(byte.MaxValue, 10).ToArray());
@@ -105,7 +106,7 @@ public sealed class UnicodeUtil
     /// Encode characters from this String, starting at offset for length characters. Output to the
     /// destination array will begin at {@code outOffset}. It is the responsibility of the caller to
     /// make sure that the destination array is large enough.
-    /// 
+    ///
     /// <p>note this method returns the final output offset (outOffset + number of bytes written)
     /// </summary>
     public static int UTF16toUTF8(ICharSequence s, int offset, int length, byte[] @out, int outOffset)
@@ -217,12 +218,12 @@ public sealed class UnicodeUtil
      //System.out.println("s2 len=" + s2.length());
      //for(int i=0;i<s2.length();i++)
      //  System.out.println("    " + i + ": " + (int) s2.charAt(i));
-     
+
      // If the input string was invalid, then the
      // difference is OK
      if (!validUTF16String(s1))
      return true;
-     
+
      return false;
      }
      return s1.equals(s2);
@@ -230,7 +231,7 @@ public sealed class UnicodeUtil
      return false;
      }
      }
-     
+
      // Only called from assert
      private static boolean matches(String source, int offset, int length, byte[] result, int upto) {
      try {
@@ -238,19 +239,19 @@ public sealed class UnicodeUtil
      String s2 = new String(result, 0, upto, StandardCharsets.UTF_8);
      if (!s1.equals(s2)) {
      // Allow a difference if s1 is not valid UTF-16
-     
+
      //System.out.println("DIFF: s1 len=" + s1.length());
      //for(int i=0;i<s1.length();i++)
      //  System.out.println("    " + i + ": " + (int) s1.charAt(i));
      //System.out.println("  s2 len=" + s2.length());
      //for(int i=0;i<s2.length();i++)
      //  System.out.println("    " + i + ": " + (int) s2.charAt(i));
-     
+
      // If the input string was invalid, then the
      // difference is OK
      if (!validUTF16String(s1))
      return true;
-     
+
      return false;
      }
      return s1.equals(s2);
@@ -342,7 +343,7 @@ public sealed class UnicodeUtil
 
     /// <summary>
     /// Returns the number of code points in this UTF8 sequence.
-    /// 
+    ///
     /// <p>This method assumes valid UTF8 input. This method <strong>does not perform</strong> full
     /// UTF8 validation, it will check only the first byte of each codepoint (for multi-byte sequences
     /// any bytes after the head are skipped).
@@ -442,10 +443,10 @@ public sealed class UnicodeUtil
         switch (numBytes)
         {
             case 1:
-            {
-                reuse.codePoint = leadByte;
-                return reuse;
-            }
+                {
+                    reuse.codePoint = leadByte;
+                    return reuse;
+                }
 
             case 2:
                 v = leadByte & 31;
@@ -560,7 +561,7 @@ public sealed class UnicodeUtil
             }
         }
 
-        return new string (chars, 0, w);
+        return new string(chars, 0, w);
     }
 
     // for debugging
@@ -611,7 +612,7 @@ public sealed class UnicodeUtil
     /// <summary>
     /// Interprets the given byte array as UTF-8 and converts to UTF-16. It is the responsibility of
     /// the caller to make sure that the destination array is large enough.
-    /// 
+    ///
     /// <p>NOTE: Full characters are read, even if this reads past the length passed (and can result in
     /// an ArrayOutOfBoundsException if invalid UTF-8 is passed). Explicit checks for valid UTF-8 are
     /// not performed.
@@ -666,7 +667,7 @@ public sealed class UnicodeUtil
     /// </summary>
     public static int MaxUTF8Length(int utf16Length)
     {
-        return checked(utf16Length* MAX_UTF8_BYTES_PER_CHAR);
+        return checked(utf16Length * MAX_UTF8_BYTES_PER_CHAR);
     }
 
     /// <summary>

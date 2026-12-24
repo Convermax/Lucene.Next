@@ -3,24 +3,25 @@ using Lucene.Document;
 using Lucene.Search;
 
 namespace Lucene.Queryparser.Flexible.Standard;
+
 public interface CommonQueryParserConfiguration
 {
     /// <summary>
     /// Set to <code>true</code> to allow leading wildcard characters.
-    /// 
+    ///
     /// <p>When set, <code>*</code> or <code>?</code> are allowed as the first character of a
     /// PrefixQuery and WildcardQuery. Note that this can produce very slow queries on big indexes.
-    /// 
+    ///
     /// <p>Default: false.
     /// </summary>
     void SetAllowLeadingWildcard(bool allowLeadingWildcard);
     /// <summary>
     /// Set to <code>true</code> to enable position increments in result query.
-    /// 
+    ///
     /// <p>When set, result phrase and multi-phrase queries will be aware of position increments.
     /// Useful when e.g. a StopFilter increases the position increment of the token that follows an
     /// omitted token.
-    /// 
+    ///
     /// <p>Default: false.
     /// </summary>
     void SetEnablePositionIncrements(bool enabled);

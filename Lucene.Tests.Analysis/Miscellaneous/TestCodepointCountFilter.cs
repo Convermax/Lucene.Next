@@ -4,6 +4,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public class TestCodepointCountFilter : BaseTokenStreamTestCase
 {
     public virtual void TestFilterWithPosIncr()

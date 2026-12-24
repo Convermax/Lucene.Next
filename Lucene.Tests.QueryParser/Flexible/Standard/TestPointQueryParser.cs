@@ -23,6 +23,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Standard;
+
 public class TestPointQueryParser : LuceneTestCase
 {
     public virtual void TestIntegers()

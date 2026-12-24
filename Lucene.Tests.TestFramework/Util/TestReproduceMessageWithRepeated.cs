@@ -20,6 +20,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Tests.Util;
+
 public class TestReproduceMessageWithRepeated : WithNestedTests
 {
     public class Nested : AbstractNestedTest

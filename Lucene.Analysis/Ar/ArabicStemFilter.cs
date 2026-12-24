@@ -1,6 +1,7 @@
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.Ar;
+
 public sealed class ArabicStemFilter : TokenFilter
 {
     private readonly ArabicStemmer stemmer = new ArabicStemmer();

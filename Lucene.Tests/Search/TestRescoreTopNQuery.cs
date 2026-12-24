@@ -6,6 +6,7 @@ using Lucene.Store;
 using Lucene.Tests.Util;
 
 namespace Lucene.Search;
+
 public class TestRescoreTopNQuery : LuceneTestCase
 {
     private static readonly string FIELD = "vector";

@@ -1,6 +1,7 @@
 using Lucene.Tests.Util;
 
 namespace Lucene.Analysis.Util;
+
 public class TestCSVUtil : LuceneTestCase
 {
     public virtual void TestQuoteEscapeQuotes()

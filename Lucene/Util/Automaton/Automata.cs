@@ -4,6 +4,7 @@ using J2N;
 using Lucene.Internal.Hppc;
 
 namespace Lucene.Util.Automaton;
+
 public sealed class Automata
 {
     /// <summary>
@@ -794,7 +795,7 @@ public sealed class Automata
 
     /// <summary>
     /// This function handles uses the Unicode spec for generating case-insensitive alternates.
-    /// 
+    ///
     /// <p>See the {@link RegExp#CASE_INSENSITIVE} flag for details on case folding within the Unicode
     /// spec.
     /// </summary>

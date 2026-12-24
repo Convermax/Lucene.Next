@@ -7,6 +7,7 @@ using static Lucene.Codecs.Simpletext.SimpleTextPointsWriter;
 using static Lucene.Index.PointValues;
 
 namespace Lucene.Codecs.Simpletext;
+
 internal sealed class SimpleTextBKDWriter : IDisposable
 {
     public static readonly string CODEC_NAME = "BKD";
@@ -527,7 +528,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
         // step of the recursion to recompute the split dim:
         // Indexed by nodeID, but first (root) nodeID is 1.  We do 1+ because the lead byte at each
         // recursion says which dim we split on.
-        byte[] splitPackedValues = new byte[checked(numLeaves *( 1 + config.bytesPerDim))];
+        byte[] splitPackedValues = new byte[checked(numLeaves * (1 + config.bytesPerDim))];
         // +1 because leaf count is power of 2 (e.g. 8), and innerNodeCount is power of 2 minus 1 (e.g.
         // 7)
         long[] leafBlockFPs = new long[numLeaves];
@@ -542,7 +543,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
             // If no exception, we should have cleaned everything up:
             if (Asserts.Enabled && !(tempDir.GetCreatedFiles().IsEmpty()))
                 throw new InvalidOperationException("tempDir.GetCreatedFiles().IsEmpty()"); // System.out.println("write time: " + ((System.nanoTime() - t1) / (double)
-        // TimeUnit.MILLISECONDS.toNanos(1)) + " ms");
+                                                                                            // TimeUnit.MILLISECONDS.toNanos(1)) + " ms");
         }
         catch (Exception t)
         {

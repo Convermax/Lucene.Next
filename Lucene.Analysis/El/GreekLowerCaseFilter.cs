@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.El;
+
 public sealed class GreekLowerCaseFilter : TokenFilter
 {
     private readonly CharTermAttribute termAtt;

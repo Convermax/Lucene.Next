@@ -3,6 +3,7 @@ using Lucene.Queries.Function.Docvalues;
 using Lucene.Search;
 
 namespace Lucene.Queries.Function.Valuesource;
+
 public abstract class DualFloatFunction : ValueSource
 {
     protected readonly ValueSource a;

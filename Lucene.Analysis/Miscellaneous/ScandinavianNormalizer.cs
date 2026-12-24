@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Analysis.Util;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public sealed class ScandinavianNormalizer
 {
     /// <summary>

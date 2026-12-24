@@ -5,6 +5,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public class TestSegmentToThreadMapping : LuceneTestCase
 {
     private static LeafReader DummyIndexReader(int maxDoc)

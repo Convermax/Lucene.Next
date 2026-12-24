@@ -5,6 +5,7 @@ using Lucene.Util.Automaton;
 using Nito.Collections;
 
 namespace Lucene.Tests.Util.Automaton;
+
 public class AutomatonTestUtil : DummyAssert
 {
     /// <summary>
@@ -17,7 +18,7 @@ public class AutomatonTestUtil : DummyAssert
     public static readonly int MAX_RECURSION_LEVEL = 1000;
     /// <summary>
     /// Returns an automaton that accepts the difference of the languages of the given automata.
-    /// 
+    ///
     /// <p>This is a test utility method that wraps {@link Operations#intersection} and {@link
     /// Operations#complement}. It is provided here for testing purposes as the minus operation can be
     /// slow and is not recommended for production use.
@@ -114,7 +115,7 @@ public class AutomatonTestUtil : DummyAssert
                 buffer[i] = '|';
         }
 
-        return new string (buffer, 0, end);
+        return new string(buffer, 0, end);
     }
 
     /// <summary>
@@ -176,7 +177,7 @@ public class AutomatonTestUtil : DummyAssert
 
     /// <summary>
     /// Lets you retrieve random strings accepted by an Automaton.
-    /// 
+    ///
     /// <p>Once created, call {@link #getRandomAcceptedString(Random)} to get a new string (in UTF-32
     /// codepoints).
     /// </summary>
@@ -573,11 +574,11 @@ public class AutomatonTestUtil : DummyAssert
 
     /// <summary>
     /// Simple, original implementation of getFiniteStrings.
-    /// 
+    ///
     /// <p>Returns the set of accepted strings, assuming that at most <code>limit</code> strings are
     /// accepted. If more than <code>limit</code> strings are accepted, the first limit strings found
     /// are returned. If <code>limit</code>&lt;0, then the limit is infinite.
-    /// 
+    ///
     /// <p>This implementation is recursive: it uses one stack frame for each digit in the returned
     /// strings (ie, max is the max length returned string).
     /// </summary>
@@ -734,7 +735,7 @@ public class AutomatonTestUtil : DummyAssert
     /// <summary>
     /// Returns true if the language of <code>a1</code> is a subset of the language of <code>a2</code>.
     /// Both automata must be determinized and must have no dead states.
-    /// 
+    ///
     /// <p>Complexity: quadratic in number of states.
     /// </summary>
     public static bool SubsetOf(Lucene.Util.Automaton.Automaton a1, Lucene.Util.Automaton.Automaton a2)

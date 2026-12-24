@@ -7,6 +7,7 @@ using Lucene.Util;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Index;
+
 public class TestMultiDocValues : LuceneTestCase
 {
     public virtual void TestNumerics()

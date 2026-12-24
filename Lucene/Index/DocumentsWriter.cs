@@ -5,6 +5,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 internal sealed class DocumentsWriter : IDisposable, Accountable
 {
     private readonly AtomicInt64 pendingNumDocs;
@@ -394,7 +395,7 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
             EnsureOpen();
             try
             {
-                seqNo = dwpt.UpdateDocuments(docs, delNode, flushNotifications,() => numDocsInRAM.IncrementAndGet());
+                seqNo = dwpt.UpdateDocuments(docs, delNode, flushNotifications, () => numDocsInRAM.IncrementAndGet());
             }
             finally
             {
@@ -556,7 +557,7 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
                             flushNotifications.FlushFailed(flushingDWPT.GetSegmentInfo());
                         }
                     } // flush was successful once we reached this point - new seg. has been assigned to the
-                // ticket!
+                      // ticket!
                 }
                 catch (Exception t)
                 {
@@ -752,7 +753,7 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
             if (Asserts.Enabled && !(flushingDeleteQueue == currentFullFlushDelQueue))
                 throw new InvalidOperationException("flushingDeleteQueue==currentFullFlushDelQueue");
             flushingDeleteQueue.Dispose(); // all DWPT have been processed and this queue has been fully flushed to the
-        // ticket-queue
+                                           // ticket-queue
         }
 
         if (anythingFlushed)
@@ -813,7 +814,7 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
 
     /// <summary>
     /// Returns the number of bytes currently being flushed
-    /// 
+    ///
     /// <p>This is a subset of the value returned by {@link #ramBytesUsed()}
     /// </summary>
     internal long GetFlushingBytes()

@@ -1,6 +1,7 @@
 using Lucene.Analysis.En;
 
 namespace Lucene.Analysis.Commongrams;
+
 public class CommonGramsFilterFactory : AbstractWordsFileFilterFactory
 {
     /// <summary>

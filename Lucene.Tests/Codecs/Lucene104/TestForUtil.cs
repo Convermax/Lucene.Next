@@ -6,6 +6,7 @@ using Lucene.Util;
 using Lucene.Util.Packed;
 
 namespace Lucene.Codecs.Lucene104;
+
 public class TestForUtil : LuceneTestCase
 {
     public virtual void TestEncodeDecode()

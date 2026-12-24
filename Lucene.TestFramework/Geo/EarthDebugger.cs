@@ -4,6 +4,7 @@ using Lucene.Geo;
 using Lucene.Util;
 
 namespace Lucene.Tests.Geo;
+
 public class EarthDebugger
 {
     internal readonly StringBuilder b = new StringBuilder();
@@ -205,76 +206,76 @@ public class EarthDebugger
     {
         double angle = 0;
         int steps = 100;
-            while (angle < 360)
+        while (angle < 360)
+        {
+            double x = Math.Cos(MathUtils.ToRadians(angle));
+            double y = Math.Sin(MathUtils.ToRadians(angle));
+            double factor = 2.0;
+            double step = 1.0;
+            int last = 0;
+            double lastDistanceMeters = 0.0;
+            // System.out.println("angle " + angle + " slope=" + slope);
+            while (true)
             {
-                double x = Math.Cos(MathUtils.ToRadians(angle));
-                double y = Math.Sin(MathUtils.ToRadians(angle));
-                double factor = 2.0;
-                double step = 1.0;
-                int last = 0;
-                double lastDistanceMeters = 0.0;
-                // System.out.println("angle " + angle + " slope=" + slope);
-                while (true)
+                double lat = WrapLat(centerLat + y * factor);
+                double lon = WrapLon(centerLon + x * factor);
+                double distanceMeters = SloppyMath.HaversinMeters(centerLat, centerLon, lat, lon);
+                if (last == 1 && distanceMeters < lastDistanceMeters)
                 {
-                    double lat = WrapLat(centerLat + y * factor);
-                    double lon = WrapLon(centerLon + x * factor);
-                    double distanceMeters = SloppyMath.HaversinMeters(centerLat, centerLon, lat, lon);
-                    if (last == 1 && distanceMeters < lastDistanceMeters)
-                    {
-                        // For large enough circles, some angles are not possible:
-                        // System.out.println("  done: give up on angle " + angle);
-                        angle += 360.0 / steps;
-                        goto continueNewAngle;
-                    }
-
-                    if (last == -1 && distanceMeters > lastDistanceMeters)
-                    {
-                        // For large enough circles, some angles are not possible:
-                        // System.out.println("  done: give up on angle " + angle);
-                        angle += 360.0 / steps;
-                        goto continueNewAngle;
-                    }
-
-                    lastDistanceMeters = distanceMeters;
-                    // System.out.println("  iter lat=" + lat + " lon=" + lon + " distance=" + distanceMeters +
-                    // " vs " + radiusMeters);
-                    if (Math.Abs(distanceMeters - radiusMeters) < 0.1)
-                    {
-                        b.Append("          [").Append(lat).Append(", ").Append(lon).Append("],\n");
-                        break;
-                    }
-
-                    if (distanceMeters > radiusMeters)
-                    {
-                        // too big
-                        // System.out.println("    smaller");
-                        factor -= step;
-                        if (last == 1)
-                        {
-                            // System.out.println("      half-step");
-                            step /= 2.0;
-                        }
-
-                        last = -1;
-                    }
-                    else if (distanceMeters < radiusMeters)
-                    {
-                        // too small
-                        // System.out.println("    bigger");
-                        factor += step;
-                        if (last == -1)
-                        {
-                            // System.out.println("      half-step");
-                            step /= 2.0;
-                        }
-
-                        last = 1;
-                    }
+                    // For large enough circles, some angles are not possible:
+                    // System.out.println("  done: give up on angle " + angle);
+                    angle += 360.0 / steps;
+                    goto continueNewAngle;
                 }
 
-                angle += 360.0 / steps;
-                continueNewAngle:;
+                if (last == -1 && distanceMeters > lastDistanceMeters)
+                {
+                    // For large enough circles, some angles are not possible:
+                    // System.out.println("  done: give up on angle " + angle);
+                    angle += 360.0 / steps;
+                    goto continueNewAngle;
+                }
+
+                lastDistanceMeters = distanceMeters;
+                // System.out.println("  iter lat=" + lat + " lon=" + lon + " distance=" + distanceMeters +
+                // " vs " + radiusMeters);
+                if (Math.Abs(distanceMeters - radiusMeters) < 0.1)
+                {
+                    b.Append("          [").Append(lat).Append(", ").Append(lon).Append("],\n");
+                    break;
+                }
+
+                if (distanceMeters > radiusMeters)
+                {
+                    // too big
+                    // System.out.println("    smaller");
+                    factor -= step;
+                    if (last == 1)
+                    {
+                        // System.out.println("      half-step");
+                        step /= 2.0;
+                    }
+
+                    last = -1;
+                }
+                else if (distanceMeters < radiusMeters)
+                {
+                    // too small
+                    // System.out.println("    bigger");
+                    factor += step;
+                    if (last == -1)
+                    {
+                        // System.out.println("      half-step");
+                        step /= 2.0;
+                    }
+
+                    last = 1;
+                }
             }
+
+            angle += 360.0 / steps;
+        continueNewAngle:;
+        }
     }
 
     private static double WrapLat(double lat)

@@ -5,6 +5,7 @@ using Lucene.Util;
 using Lucene.Util.Automaton;
 
 namespace Lucene.Index;
+
 public class ExitableDirectoryReader : FilterDirectoryReader
 {
     private readonly QueryTimeout queryTimeout;
@@ -762,7 +763,6 @@ public class ExitableDirectoryReader : FilterDirectoryReader
 
             private readonly ExitableFilterAtomicReader pclass;
         }
-
     }
 
     private static KnnVectorValues.DocIndexIterator CreateExitableIterator(KnnVectorValues.DocIndexIterator @delegate, QueryTimeout queryTimeout)

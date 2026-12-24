@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public abstract class FilteredTermsEnum : Lucene.Index.TermsEnum
 {
     private BytesRef initialSeekTerm;
@@ -74,7 +75,7 @@ public abstract class FilteredTermsEnum : Lucene.Index.TermsEnum
     /// Use this method to set the initial {@link BytesRef} to seek before iterating. This is a
     /// convenience method for subclasses that do not override {@link #nextSeekTerm}. If the initial
     /// seek term is {@code null} (default), the enum is empty.
-    /// 
+    ///
     /// <p>You can only use this method, if you keep the default implementation of {@link
     /// #nextSeekTerm}.
     /// </summary>
@@ -90,10 +91,10 @@ public abstract class FilteredTermsEnum : Lucene.Index.TermsEnum
     /// currentTerm} will be {@code null}, later calls will provide the term the underlying enum is
     /// positioned at. This method returns per default only one time the initial seek term and then
     /// {@code null}, so no repositioning is ever done.
-    /// 
+    ///
     /// <p>Override this method, if you want a more sophisticated TermsEnum, that repositions the
     /// iterator during enumeration. If this method always returns {@code null} the enum is empty.
-    /// 
+    ///
     /// <p><em>Please note:</em> This method should always provide a greater term than the last
     /// enumerated term, else the behaviour of this enum violates the contract for TermsEnums.
     /// </summary>
@@ -202,7 +203,7 @@ public abstract class FilteredTermsEnum : Lucene.Index.TermsEnum
     {
         // System.out.println("FTE.next doSeek=" + doSeek);
         // new Throwable().printStackTrace(System.out);
-        for (;;)
+        for (; ; )
         {
             // Seek or forward the iterator
             if (doSeek)

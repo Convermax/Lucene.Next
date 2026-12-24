@@ -1,4 +1,5 @@
 namespace Lucene.Search;
+
 public class MultiCollectorManager : CollectorManager<Collector, object[]>
 {
     private readonly CollectorManager<Collector, object>[] collectorManagers;

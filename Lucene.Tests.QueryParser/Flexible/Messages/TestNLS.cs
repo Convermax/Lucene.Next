@@ -21,6 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Messages;
+
 public class TestNLS : LuceneTestCase
 {
     public virtual void TestMessageLoading()

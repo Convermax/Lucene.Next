@@ -1,10 +1,11 @@
 namespace Lucene.Index;
+
 public class MultiReader : BaseCompositeReader<IndexReader>
 {
     private readonly bool closeSubReaders;
     /// <summary>
     /// Construct a MultiReader aggregating the named set of (sub)readers.
-    /// 
+    ///
     /// <p>Note that all subreaders are closed if this Multireader is closed.
     /// </summary>
     /// <param name = "subReaders">set of (sub)readers</param>

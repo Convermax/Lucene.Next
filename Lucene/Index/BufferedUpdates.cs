@@ -4,6 +4,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public class BufferedUpdates : Accountable
 {
     /* Rough logic: HashMap has an array[Entry] w/ varying
@@ -219,7 +220,7 @@ public class BufferedUpdates : Accountable
 
         /// <summary>
         /// Consume all terms in a sorted order.
-        /// 
+        ///
         /// <p>Note: This is a destructive operation as it calls {@link BytesRefHash#sort()}.
         /// </summary>
         /// <remarks>@seeBytesRefHash#sort</remarks>

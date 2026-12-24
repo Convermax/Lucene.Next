@@ -5,6 +5,7 @@ using Lucene.Util;
 using static Lucene.Codecs.Simpletext.SimpleTextTermVectorsWriter;
 
 namespace Lucene.Codecs.Simpletext;
+
 public class SimpleTextTermVectorsReader : TermVectorsReader
 {
     private long[] offsets;

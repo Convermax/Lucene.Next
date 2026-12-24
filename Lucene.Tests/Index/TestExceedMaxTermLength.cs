@@ -5,6 +5,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public class TestExceedMaxTermLength : LuceneTestCase
 {
     private static readonly int minTestTermLength = IndexWriter.MAX_TERM_LENGTH + 1;
@@ -21,7 +22,6 @@ public class TestExceedMaxTermLength : LuceneTestCase
         dir.Dispose();
         dir = null;
     }
-
 
     public virtual void TestTokenStream()
     {

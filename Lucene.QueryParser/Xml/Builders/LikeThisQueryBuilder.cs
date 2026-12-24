@@ -26,6 +26,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Xml.Builders;
+
 public class LikeThisQueryBuilder : QueryBuilder
 {
     private static readonly int DEFAULT_MAX_QUERY_TERMS = 20;

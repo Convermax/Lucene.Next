@@ -4,6 +4,7 @@ using Lucene.Codecs.Lucene104;
 using Lucene.Index;
 
 namespace Lucene.Tests.Codecs.Blockterms;
+
 public sealed class LuceneVarGapFixedInterval : PostingsFormat
 {
     internal readonly int termIndexInterval;

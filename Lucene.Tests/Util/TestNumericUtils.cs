@@ -3,6 +3,7 @@ using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util;
+
 public class TestNumericUtils : LuceneTestCase
 {
     /// <summary>
@@ -12,13 +13,13 @@ public class TestNumericUtils : LuceneTestCase
     public virtual void TestLongConversionAndOrdering()
     {
         BytesRef previous = null;
-        BytesRef current = new BytesRef(new byte[sizeof(long) ]);
+        BytesRef current = new BytesRef(new byte[sizeof(long)]);
         for (long value = -100000L; value < 100000L; value++)
         {
             NumericUtils.LongToSortableBytes(value, current.bytes, current.offset);
             if (previous == null)
             {
-                previous = new BytesRef(new byte[sizeof(long) ]);
+                previous = new BytesRef(new byte[sizeof(long)]);
             }
             else
             {
@@ -120,7 +121,7 @@ public class TestNumericUtils : LuceneTestCase
         BytesRef[] encoded = new BytesRef[values.Length];
         for (int i = 0; i < values.Length; i++)
         {
-            encoded[i] = new BytesRef(new byte[sizeof(long) ]);
+            encoded[i] = new BytesRef(new byte[sizeof(long)]);
             NumericUtils.LongToSortableBytes(values[i], encoded[i].bytes, encoded[i].offset);
             // check forward and back conversion
             AssertEquals("forward and back conversion should generate same long", values[i], NumericUtils.SortableBytesToLong(encoded[i].bytes, encoded[i].offset));
@@ -437,7 +438,7 @@ public class TestNumericUtils : LuceneTestCase
     /// </summary>
     public virtual void TestLongsRoundTrip()
     {
-        byte[] encoded = new byte[sizeof(long) ];
+        byte[] encoded = new byte[sizeof(long)];
         for (int i = 0; i < 10000; i++)
         {
             long value = TestUtil.NextLong(Random(), long.MinValue, long.MaxValue);
@@ -515,8 +516,8 @@ public class TestNumericUtils : LuceneTestCase
     /// </summary>
     public virtual void TestLongsCompare()
     {
-        BytesRef left = new BytesRef(new byte[sizeof(long) ]);
-        BytesRef right = new BytesRef(new byte[sizeof(long) ]);
+        BytesRef left = new BytesRef(new byte[sizeof(long)]);
+        BytesRef right = new BytesRef(new byte[sizeof(long)]);
         for (int i = 0; i < 10000; i++)
         {
             long leftValue = TestUtil.NextLong(Random(), long.MinValue, long.MaxValue);

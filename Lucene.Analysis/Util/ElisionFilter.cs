@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.Util;
+
 public sealed class ElisionFilter : TokenFilter
 {
     private readonly CharArraySet articles;

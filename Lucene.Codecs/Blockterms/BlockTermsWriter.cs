@@ -4,6 +4,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Blockterms;
+
 public class BlockTermsWriter : FieldsConsumer
 {
     internal static readonly string CODEC_NAME = "BlockTermsWriter";
@@ -20,7 +21,7 @@ public class BlockTermsWriter : FieldsConsumer
     internal FieldInfo currentField;
     private readonly TermsIndexWriterBase termsIndexWriter;
     private readonly int maxDoc;
-    private record FieldMetaData(FieldInfo fieldInfo, long numTerms, long termsStartPointer, long sumTotalTermFreq, long sumDocFreq, int docCount): ValidatedRecord
+    private record FieldMetaData(FieldInfo fieldInfo, long numTerms, long termsStartPointer, long sumTotalTermFreq, long sumDocFreq, int docCount) : ValidatedRecord
     {
         protected override void Validate()
         {

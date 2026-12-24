@@ -8,6 +8,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 /// <summary>
 /// Tests the incremental doc-values update path ({@link IndexWriterConfig#setMaxDocValuesOverlays}),
 /// where a set-only update is stored as a sparse delta overlaid on the base column at read time and

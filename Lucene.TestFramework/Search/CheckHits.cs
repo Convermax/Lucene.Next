@@ -6,7 +6,8 @@ using Lucene.Search;
 using Lucene.Tests.Util;
 
 namespace Lucene.Tests.Search;
-public class CheckHits:DummyAssert
+
+public class CheckHits : DummyAssert
 {
     /// <summary>
     /// Tests that all documents up to maxDoc which are *not* in the expected result set, have an
@@ -34,7 +35,7 @@ public class CheckHits:DummyAssert
 
     /// <summary>
     /// Tests that a query matches the an expected set of documents using a HitCollector.
-    /// 
+    ///
     /// <p>Note that when using the HitCollector API, documents will be collected if they "match"
     /// regardless of what their score is.
     /// </summary>
@@ -116,7 +117,7 @@ public class CheckHits:DummyAssert
 
     /// <summary>
     /// Tests that a query matches the expected set of documents using Hits.
-    /// 
+    ///
     /// <p>Note that when using the Hits API, documents will only be returned if they have a positive
     /// normalized score.
     /// </summary>
@@ -531,7 +532,7 @@ public class CheckHits:DummyAssert
         }
 
         public override T Search<C, T>(Query query, CollectorManager<C, T> collectorManager)
-            //where C : Collector
+        //where C : Collector
         {
             CheckExplanations(query);
             return base.Search(query, collectorManager);
@@ -547,7 +548,7 @@ public class CheckHits:DummyAssert
     /// <summary>
     /// Asserts that the score explanation for every document matching a query corresponds with the
     /// true score.
-    /// 
+    ///
     /// <p>NOTE: this HitCollector should only be used with the Query and Searcher specified at when it
     /// is constructed.
     /// </summary>
@@ -612,7 +613,7 @@ public class CheckHits:DummyAssert
     /// <summary>
     /// Asserts that the {@link Matches} from a query is non-null whenever the document its created for
     /// is a hit.
-    /// 
+    ///
     /// <p>Also checks that the previous non-matching document has a {@code null} {@link Matches}
     /// </summary>
     public class MatchesAsserter : SimpleCollector
@@ -713,7 +714,7 @@ public class CheckHits:DummyAssert
             int upTo = -1;
             float maxScore = 0;
             float minScore = 0;
-            for (int doc2 = approx2.NextDoc();; doc2 = approx2.NextDoc())
+            for (int doc2 = approx2.NextDoc(); ; doc2 = approx2.NextDoc())
             {
                 int doc1;
                 for (doc1 = approx1.NextDoc(); doc1 < doc2; doc1 = approx1.NextDoc())

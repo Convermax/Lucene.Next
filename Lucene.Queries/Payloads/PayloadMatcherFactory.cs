@@ -4,6 +4,7 @@ using Lucene.Util;
 using static Lucene.Queries.Payloads.SpanPayloadCheckQuery;
 
 namespace Lucene.Queries.Payloads;
+
 public class PayloadMatcherFactory
 {
     private static readonly IDictionary<PayloadType, IDictionary<MatchOperation, PayloadMatcher>> payloadCheckerOpTypeMap;

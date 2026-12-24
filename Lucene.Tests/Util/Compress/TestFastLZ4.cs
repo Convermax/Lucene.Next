@@ -1,4 +1,5 @@
 namespace Lucene.Util.Compress;
+
 public class TestFastLZ4 : LZ4TestCase
 {
     protected override Lucene.Util.Compress.LZ4.HashTable NewHashTable()

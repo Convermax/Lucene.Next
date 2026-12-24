@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Index;
 
 namespace Lucene.Codecs.Uniformsplit.Sharedterms;
+
 public class STBlockLine : BlockLine
 {
     /// <summary>
@@ -29,7 +30,7 @@ public class STBlockLine : BlockLine
 
     /// <summary>
     /// Reads block lines encoded incrementally, with all fields corresponding to the term of the line.
-    /// 
+    ///
     /// <p>This class extends {@link lucene.codecs.uniformsplit.BlockLine.Serializer}, so it
     /// keeps a state of the previous term read to decode the next term.
     /// </summary>

@@ -5,6 +5,7 @@ using Lucene.Util;
 using Lucene.Util.Compress;
 
 namespace Lucene.Codecs.Compressing;
+
 public abstract class CompressionMode
 {
     /// <summary>
@@ -264,7 +265,7 @@ public abstract class CompressionMode
             }
 
             int totalCount = 0;
-            for (;;)
+            for (; ; )
             {
                 int count = compressor.Deflate(compressed, totalCount, compressed.Length - totalCount);
                 totalCount += count;

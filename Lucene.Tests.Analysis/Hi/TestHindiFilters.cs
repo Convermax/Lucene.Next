@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Hi;
+
 public class TestHindiFilters : BaseTokenStreamFactoryTestCase
 {
     /// <summary>

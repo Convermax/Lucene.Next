@@ -5,6 +5,7 @@ using Lucene.Util;
 using Lucene.Util.Automaton;
 
 namespace Lucene.Analysis.Core;
+
 public class TestFlattenGraphFilter : BaseTokenStreamTestCase
 {
     private static Token Token(string term, int posInc, int posLength, int startOffset, int endOffset)

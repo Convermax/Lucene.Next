@@ -3,6 +3,7 @@ using Lucene.Tests.Util;
 using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Index;
+
 public class TestIndexWriterLockRelease : LuceneTestCase
 {
     public virtual void DoTestIndexWriterLockRelease()

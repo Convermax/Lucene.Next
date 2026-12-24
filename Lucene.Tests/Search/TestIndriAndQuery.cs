@@ -8,6 +8,7 @@ using Lucene.Tests.Util;
 using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Search;
+
 public class TestIndriAndQuery : LuceneTestCase
 {
     /// <summary>

@@ -4,6 +4,7 @@ using Lucene.Util;
 using static Lucene.Internal.Hppc.HashContainers;
 
 namespace Lucene.Internal.Hppc;
+
 public class LongFloatHashMap : IEnumerable<LongFloatHashMap.LongFloatCursor>, Accountable, ICloneable
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(LongFloatHashMap));
@@ -137,7 +138,7 @@ public class LongFloatHashMap : IEnumerable<LongFloatHashMap.LongFloatCursor>, A
     /// <summary>
     /// <a href="http://trove4j.sourceforge.net">Trove</a>-inspired API method. An equivalent of the
     /// following code:
-    /// 
+    ///
     /// <pre>
     /// if (!map.containsKey(key)) map.put(value);
     /// </pre>
@@ -445,7 +446,7 @@ public class LongFloatHashMap : IEnumerable<LongFloatHashMap.LongFloatCursor>, A
 
     public override int GetHashCode()
     {
-        int h = hasEmptyKey ? unchecked((int) 0xDEADBEEF) : 0;
+        int h = hasEmptyKey ? unchecked((int)0xDEADBEEF) : 0;
         foreach (LongFloatCursor c in this)
         {
             h += BitMixer.Mix(c.key) + BitMixer.Mix(c.value);
@@ -764,7 +765,7 @@ public class LongFloatHashMap : IEnumerable<LongFloatHashMap.LongFloatCursor>, A
         {
             /*  */
             LongFloatHashMap cloned = (LongFloatHashMap)(base.MemberwiseClone());
-            cloned.keys = (long[]) keys.Clone();
+            cloned.keys = (long[])keys.Clone();
             cloned.values = (float[])values.Clone();
             cloned.hasEmptyKey = hasEmptyKey;
             cloned.iterationSeed = ITERATION_SEED.IncrementAndGet();
@@ -772,7 +773,7 @@ public class LongFloatHashMap : IEnumerable<LongFloatHashMap.LongFloatCursor>, A
         }
         catch (CloneNotSupportedException e)
         {
-            throw new Exception(nameof(CloneNotSupportedException),e);
+            throw new Exception(nameof(CloneNotSupportedException), e);
         }
     }
 
@@ -822,7 +823,7 @@ public class LongFloatHashMap : IEnumerable<LongFloatHashMap.LongFloatCursor>, A
 
     /// <summary>
     /// Returns a hash code for the given key.
-    /// 
+    ///
     /// <p>The output from this function should evenly distribute keys across the entire integer range.
     /// </summary>
     protected virtual int HashKey(long key)
@@ -906,7 +907,7 @@ public class LongFloatHashMap : IEnumerable<LongFloatHashMap.LongFloatCursor>, A
     /// <summary>
     /// This method is invoked when there is a new key/ value pair to be inserted into the buffers but
     /// there is not enough empty slots to do so.
-    /// 
+    ///
     /// <p>New buffers are allocated. If this succeeds, we know we can proceed with rehashing so we
     /// assign the pending element to the previous buffer (possibly violating the invariant of having
     /// at least one empty slot) and rehash all keys, substituting new buffers at the end.

@@ -4,6 +4,7 @@ using J2N.Text;
 using Lucene.Internal.Hppc;
 
 namespace Lucene.Util.Automaton;
+
 public class Automaton : Accountable, TransitionAccessor
 {
     /// <summary>
@@ -103,7 +104,7 @@ public class Automaton : Accountable, TransitionAccessor
 
     /// <summary>
     /// Returns accept states. If the bit is set then that state is an accept state.
-    /// 
+    ///
     /// <p>expert: Use {@link #isAccept(int)} instead, unless you really need to scan bits.
     /// </summary>
     /// <remarks>@lucene.internal This method signature may change in the future</remarks>
@@ -403,6 +404,7 @@ public class Automaton : Accountable, TransitionAccessor
             transitions = this.pclass.transitions;
             base.Sort(from, to);
         }
+
         private void SwapOne(int i, int j)
         {
             int x = this.pclass.transitions[i];
@@ -792,7 +794,7 @@ public class Automaton : Accountable, TransitionAccessor
 
     /// <summary>
     /// Looks for the next transition that matches the provided label, assuming determinism.
-    /// 
+    ///
     /// <p>This method is similar to {@link #step(int, int)} but is used more efficiently when
     /// iterating over multiple transitions from the same source state. It keeps the latest reached
     /// transition index in {@code transition.transitionUpto} so the next call to this method can
@@ -1013,9 +1015,9 @@ public class Automaton : Accountable, TransitionAccessor
                  )
                     = (
                     transitions[jStart], transitions[iStart],
-                    transitions[jStart+1], transitions[iStart+1],
-                    transitions[jStart+2], transitions[iStart+2],
-                    transitions[jStart+3], transitions[iStart+3]
+                    transitions[jStart + 1], transitions[iStart + 1],
+                    transitions[jStart + 2], transitions[iStart + 2],
+                    transitions[jStart + 3], transitions[iStart + 3]
                 );
                 //SwapOne(iStart, jStart);
                 //SwapOne(iStart + 1, jStart + 1);

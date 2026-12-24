@@ -1,4 +1,5 @@
 namespace Lucene.Analysis.Compound.Hyphenation;
+
 public class CharVector : ICloneable
 {
     /// <summary>

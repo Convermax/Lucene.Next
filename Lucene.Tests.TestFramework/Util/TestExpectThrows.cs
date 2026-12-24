@@ -2,6 +2,7 @@ using J2N;
 using J2N.Threading.Atomic;
 
 namespace Lucene.Tests.Util;
+
 public class TestExpectThrows : LuceneTestCase
 {
     private class HuperDuperException : System.IO.IOException

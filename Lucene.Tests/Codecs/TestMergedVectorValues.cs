@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Codecs;
+
 public class TestMergedVectorValues : LuceneTestCase
 {
     /// <summary>

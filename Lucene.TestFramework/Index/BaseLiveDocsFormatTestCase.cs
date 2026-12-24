@@ -7,6 +7,7 @@ using Lucene.Util;
 using Version = Lucene.Util.Version;
 
 namespace Lucene.Tests.Index;
+
 public abstract class BaseLiveDocsFormatTestCase : LuceneTestCase
 {
     /// <summary>

@@ -1,4 +1,5 @@
 namespace Lucene.Store;
+
 public class OutputStreamDataOutput : Lucene.Store.DataOutput, IDisposable
 {
     private readonly System.IO.Stream os;

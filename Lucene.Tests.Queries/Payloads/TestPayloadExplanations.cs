@@ -4,6 +4,7 @@ using Lucene.Queries.Spans;
 using Lucene.Tests.Search;
 
 namespace Lucene.Queries.Payloads;
+
 public class TestPayloadExplanations : BaseExplanationTestCase
 {
     private static readonly PayloadFunction[] functions = new PayloadFunction[]

@@ -4,6 +4,7 @@ using static Lucene.Search.BooleanClause;
 using static Lucene.Search.Weight;
 
 namespace Lucene.Search;
+
 internal sealed class BooleanScorerSupplier : ScorerSupplier
 {
     private readonly Dictionary<BooleanClause.Occur, ICollection<ScorerSupplier>> subs;
@@ -464,7 +465,7 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
             requiredScoring.Add(ss[leadCost]);
         }
 
-        if (scoreMode == ScoreMode.TOP_SCORES && requiredScoring.Count > 1 && requiredNoScoring.Stream().Map(v=>v.TwoPhaseIterator()).AllMatch(Objects.IsNull) && requiredScoring.Stream().Map(v=>v.TwoPhaseIterator()).AllMatch(Objects.IsNull))
+        if (scoreMode == ScoreMode.TOP_SCORES && requiredScoring.Count > 1 && requiredNoScoring.Stream().Map(v => v.TwoPhaseIterator()).AllMatch(Objects.IsNull) && requiredScoring.Stream().Map(v => v.TwoPhaseIterator()).AllMatch(Objects.IsNull))
         {
             // Turn all filters into scoring clauses with a score of zero, so that
             // BlockMaxConjunctionBulkScorer is applicable.
@@ -476,13 +477,13 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
             return new BlockMaxConjunctionBulkScorer(maxDoc, requiredScoring);
         }
 
-        if (scoreMode != ScoreMode.TOP_SCORES && requiredScoring.Count + requiredNoScoring.Count >= 2 && requiredScoring.Stream().Map(v=>v.TwoPhaseIterator()).AllMatch(Objects.IsNull))
+        if (scoreMode != ScoreMode.TOP_SCORES && requiredScoring.Count + requiredNoScoring.Count >= 2 && requiredScoring.Stream().Map(v => v.TwoPhaseIterator()).AllMatch(Objects.IsNull))
         {
             if (requiredScoring.IsEmpty() && maxDoc >= DenseConjunctionBulkScorer.WINDOW_SIZE && leadCost >= maxDoc / DenseConjunctionBulkScorer.DENSITY_THRESHOLD_INVERSE)
             {
                 return DenseConjunctionBulkScorer.Of(requiredNoScoring, maxDoc, 0F);
             }
-            else if (requiredNoScoring.Stream().Map(v=>v.TwoPhaseIterator()).AllMatch(Objects.IsNull))
+            else if (requiredNoScoring.Stream().Map(v => v.TwoPhaseIterator()).AllMatch(Objects.IsNull))
             {
                 return new ConjunctionBulkScorer(requiredScoring, requiredNoScoring);
             }

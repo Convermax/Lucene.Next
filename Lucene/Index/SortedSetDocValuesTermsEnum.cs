@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 internal class SortedSetDocValuesTermsEnum : BaseTermsEnum
 {
     private readonly SortedSetDocValues values;

@@ -5,13 +5,13 @@ using Lucene.Util;
 
 namespace Lucene.Misc.Search;
 
-
 public partial interface IDocValuesStats
 {
     void Accumulate(int doc);
     void AddMissing();
     bool Init(LeafReaderContext context);
 }
+
 public abstract partial class DocValuesStats<T> : IDocValuesStats
 {
     protected int missing = 0;
@@ -213,6 +213,7 @@ public abstract partial class DocValuesStats<T> : IDocValuesStats
         }
     }
 }
+
 public partial interface IDocValuesStats
 {
     /// <summary>
@@ -300,6 +301,7 @@ public partial interface IDocValuesStats
         }
     }
 }
+
 public abstract partial class DocValuesStats<T> : IDocValuesStats
 {
     /// <summary>
@@ -403,8 +405,8 @@ public abstract partial class DocValuesStats<T> : IDocValuesStats
             }
         }
     }
-
 }
+
 public partial interface IDocValuesStats
 {
     /// <summary>
@@ -507,6 +509,7 @@ public partial interface IDocValuesStats
             this.sum += ((SortedNumericDocValuesStats<double>)(other)).Sum();
         }
     }
+
     private static BytesRef CopyFrom(BytesRef src, BytesRef dest)
     {
         if (dest == null)

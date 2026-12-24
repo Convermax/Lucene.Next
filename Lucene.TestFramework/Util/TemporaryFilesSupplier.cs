@@ -6,6 +6,7 @@ using Lucene.Util;
 using static Lucene.Tests.Util.LuceneTestCase;
 
 namespace Lucene.Tests.Util;
+
 public sealed class TemporaryFilesSupplier : BeforeAfterCallback
 {
     private readonly Func<Random> randomSupplier;

@@ -1,4 +1,5 @@
 namespace Lucene.Analysis.Standard;
+
 public sealed class StandardAnalyzer : StopwordAnalyzerBase
 {
     /// <summary>

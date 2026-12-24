@@ -5,6 +5,7 @@ using Lucene.Util;
 using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Search;
+
 public sealed class BlendedTermQuery : Query
 {
     /// <summary>

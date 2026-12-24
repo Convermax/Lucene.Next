@@ -1,9 +1,9 @@
 using Lucene.Util;
 
 namespace Lucene.Analysis.Synonym.Word2vec;
+
 public record TermAndBoost
 {
-
     public BytesRef term;
     public float boost;
     /// <summary>

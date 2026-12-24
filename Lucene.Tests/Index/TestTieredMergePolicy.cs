@@ -8,6 +8,7 @@ using Lucene.Util;
 using static Lucene.Index.MergePolicy;
 
 namespace Lucene.Index;
+
 public class TestTieredMergePolicy : BaseMergePolicyTestCase
 {
     private record DocCountAndSizeInBytes(int docCount, long sizeInBytes)
@@ -81,7 +82,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
             }
 
             allowedSegCount += tmp.GetSegmentsPerTier();
-            bytesLeft -=(long)(tmp.GetSegmentsPerTier() * levelSizeBytes);
+            bytesLeft -= (long)(tmp.GetSegmentsPerTier() * levelSizeBytes);
             levelSizeBytes = Math.Min(levelSizeBytes * mergeFactor, maxMergedSegmentBytes / 2);
         }
 

@@ -5,6 +5,7 @@ using Lucene.Document;
 using Lucene.Tests.Util;
 
 namespace Lucene.Index;
+
 public class TestMultiIndexMergeScheduler : LuceneTestCase
 {
     public virtual void TestCloseSingle()
@@ -111,7 +112,7 @@ public class TestMultiIndexMergeScheduler : LuceneTestCase
         // Write documents to each index and force some merges.
         AtomicBoolean stop = new AtomicBoolean();
         List<ThreadWrapper> threads = new List<ThreadWrapper>();
-        object @lock = new object ();
+        object @lock = new object();
         for (int schedulerIndex = 0; schedulerIndex < schedulers.Count; schedulerIndex++)
         {
             int threadID = schedulerIndex;

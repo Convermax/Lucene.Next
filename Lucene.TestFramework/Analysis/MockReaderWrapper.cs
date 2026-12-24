@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Tests.Analysis;
+
 public class MockReaderWrapper : System.IO.TextReader, IDisposable
 {
     private readonly System.IO.TextReader @in;
@@ -36,6 +37,7 @@ public class MockReaderWrapper : System.IO.TextReader, IDisposable
         base.Dispose();
         @in.Dispose();
     }
+
     public override int Read()
     {
         if (throwExcNext || (excAtChar != -1 && readSoFar >= excAtChar))
@@ -47,7 +49,6 @@ public class MockReaderWrapper : System.IO.TextReader, IDisposable
         readSoFar += 1;
         return c;
     }
-
 
     public override int Read(char[] cbuf, int off, int len)
     {

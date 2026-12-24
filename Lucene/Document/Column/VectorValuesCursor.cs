@@ -1,4 +1,5 @@
 namespace Lucene.Document.Column;
+
 /// <summary>
 /// A values cursor over a dense {@link VectorColumn}. The cursor produces exactly {@link #size()}
 /// vectors of {@link #dimension()} elements each, for consecutive batch-local doc-ids starting at 0.

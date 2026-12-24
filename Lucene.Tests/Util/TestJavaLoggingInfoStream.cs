@@ -21,6 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Util;
+
 public class TestJavaLoggingInfoStream : LuceneTestCase
 {
     public virtual void Test()

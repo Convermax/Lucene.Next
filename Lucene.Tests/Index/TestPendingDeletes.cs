@@ -6,6 +6,7 @@ using Lucene.Util;
 using Version = Lucene.Util.Version;
 
 namespace Lucene.Index;
+
 public class TestPendingDeletes : LuceneTestCase
 {
     protected virtual PendingDeletes NewPendingDeletes(SegmentCommitInfo commitInfo)

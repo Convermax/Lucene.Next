@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Index;
+
 public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
 {
     /// <summary>
@@ -172,11 +173,11 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// If the index has changed since the provided reader was opened, open and return a new reader;
     /// else, return null. The new reader, if not null, will be the same type of reader as the previous
     /// one, ie an NRT reader will open a new NRT reader etc.
-    /// 
+    ///
     /// <p>This method is typically far less costly than opening a fully new <code>DirectoryReader
     /// </code> as it shares resources (for example sub-readers) with the provided <code>
     /// DirectoryReader</code>, when possible.
-    /// 
+    ///
     /// <p>The provided reader is not closed (you are responsible for doing so); if a new reader is
     /// returned you also must eventually close it. Be sure to never close a reader while other threads
     /// are still using it; see {@link SearcherManager} to simplify managing this.
@@ -197,11 +198,11 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// If the index has changed since the provided reader was opened, open and return a new reader;
     /// else, return null. The new reader, if not null, will be the same type of reader as the previous
     /// one, ie an NRT reader will open a new NRT reader etc.
-    /// 
+    ///
     /// <p>This method is typically far less costly than opening a fully new <code>DirectoryReader
     /// </code> as it shares resources (for example sub-readers) with the provided <code>
     /// DirectoryReader</code>, when possible.
-    /// 
+    ///
     /// <p>The provided reader is not closed (you are responsible for doing so); if a new reader is
     /// returned you also must eventually close it. Be sure to never close a reader while other threads
     /// are still using it; see {@link SearcherManager} to simplify managing this.
@@ -249,28 +250,28 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// reader is searching, then open and return a new IndexReader searching both committed and
     /// uncommitted changes from the writer; else, return null (though, the current implementation
     /// never returns null).
-    /// 
+    ///
     /// <p>This provides "near real-time" searching, in that changes made during an {@link IndexWriter}
     /// session can be quickly made available for searching without closing the writer or calling
     /// {@link IndexWriter#commit}.
-    /// 
+    ///
     /// <p>It's <i>near</i> real-time because there is no hard guarantee on how quickly you can get a
     /// new reader after making changes with IndexWriter. You'll have to experiment in your situation
     /// to determine if it's fast enough. As this is a new and experimental feature, please report back
     /// on your findings so we can learn, improve and iterate.
-    /// 
+    ///
     /// <p>The very first time this method is called, this writer instance will make every effort to
     /// pool the readers that it opens for doing merges, applying deletes, etc. This means additional
     /// resources (RAM, file descriptors, CPU time) will be consumed.
-    /// 
+    ///
     /// <p>For lower latency on reopening a reader, you should call {@link
     /// IndexWriterConfig#setMergedSegmentWarmer} to pre-warm a newly merged segment before it's
     /// committed to the index. This is important for minimizing index-to-search delay after a large
     /// merge.
-    /// 
+    ///
     /// <p>If an addIndexes* call is running in another thread, then this reader will only search those
     /// segments from the foreign index that have been successfully copied over, so far.
-    /// 
+    ///
     /// <p><b>NOTE</b>: Once the writer is closed, any outstanding readers may continue to be used.
     /// However, if you attempt to reopen any of those readers, you'll hit an {@link
     /// lucene.store.AlreadyClosedException}.
@@ -290,28 +291,28 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// reader is searching, then open and return a new IndexReader searching both committed and
     /// uncommitted changes from the writer; else, return null (though, the current implementation
     /// never returns null).
-    /// 
+    ///
     /// <p>This provides "near real-time" searching, in that changes made during an {@link IndexWriter}
     /// session can be quickly made available for searching without closing the writer or calling
     /// {@link IndexWriter#commit}.
-    /// 
+    ///
     /// <p>It's <i>near</i> real-time because there is no hard guarantee on how quickly you can get a
     /// new reader after making changes with IndexWriter. You'll have to experiment in your situation
     /// to determine if it's fast enough. As this is a new and experimental feature, please report back
     /// on your findings so we can learn, improve and iterate.
-    /// 
+    ///
     /// <p>The very first time this method is called, this writer instance will make every effort to
     /// pool the readers that it opens for doing merges, applying deletes, etc. This means additional
     /// resources (RAM, file descriptors, CPU time) will be consumed.
-    /// 
+    ///
     /// <p>For lower latency on reopening a reader, you should call {@link
     /// IndexWriterConfig#setMergedSegmentWarmer} to pre-warm a newly merged segment before it's
     /// committed to the index. This is important for minimizing index-to-search delay after a large
     /// merge.
-    /// 
+    ///
     /// <p>If an addIndexes* call is running in another thread, then this reader will only search those
     /// segments from the foreign index that have been successfully copied over, so far.
-    /// 
+    ///
     /// <p><b>NOTE</b>: Once the writer is closed, any outstanding readers may continue to be used.
     /// However, if you attempt to reopen any of those readers, you'll hit an {@link
     /// Lucene.store.AlreadyClosedException}.
@@ -531,23 +532,23 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     internal abstract Lucene.Index.DirectoryReader DoOpenIfChanged(Lucene.Index.IndexWriter writer, bool applyAllDeletes, ExecutorService executorService);
     /// <summary>
     /// Version number when this IndexReader was opened.
-    /// 
+    ///
     /// <p>This method returns the version recorded in the commit that the reader opened. This version
     /// is advanced every time a change is made with {@link IndexWriter}.
     /// </summary>
     public abstract long GetVersion();
     /// <summary>
     /// Check whether any new changes have occurred to the index since this reader was opened.
-    /// 
+    ///
     /// <p>If this reader was created by calling {@link #open}, then this method checks if any further
     /// commits (see {@link IndexWriter#commit}) have occurred in the directory.
-    /// 
+    ///
     /// <p>If instead this reader is a near real-time reader (ie, obtained by a call to {@link
     /// DirectoryReader#open(IndexWriter)}, or by calling {@link #openIfChanged} on a near real-time
     /// reader), then this method checks if either a new commit has occurred, or any new uncommitted
     /// changes have taken place via the writer. Note that even if the writer has only performed
     /// merging, this method will still return false.
-    /// 
+    ///
     /// <p>In any event, if this returns false, you should call {@link #openIfChanged} to get a new
     /// reader that sees the changes.
     /// </summary>

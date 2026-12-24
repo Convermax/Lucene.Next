@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Index;
 
 namespace Lucene.Search;
+
 public abstract class FilterCollector : Collector
 {
     internal readonly Collector @in;

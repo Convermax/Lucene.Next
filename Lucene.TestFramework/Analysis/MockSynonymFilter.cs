@@ -3,6 +3,7 @@ using Lucene.Analysis.Tokenattributes;
 using Lucene.Util;
 
 namespace Lucene.Tests.Analysis;
+
 public class MockSynonymFilter : TokenFilter
 {
     internal CharTermAttribute termAtt;

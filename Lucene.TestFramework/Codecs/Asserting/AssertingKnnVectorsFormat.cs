@@ -11,6 +11,7 @@ using Lucene.Util;
 using Lucene.Util.Hnsw;
 
 namespace Lucene.Tests.Codecs.Asserting;
+
 public class AssertingKnnVectorsFormat : KnnVectorsFormat
 {
     private readonly KnnVectorsFormat @delegate;

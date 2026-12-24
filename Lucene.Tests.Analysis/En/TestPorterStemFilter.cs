@@ -4,6 +4,7 @@ using Lucene.Tests.Analysis;
 using static Lucene.Tests.Analysis.VocabularyAssert;
 
 namespace Lucene.Analysis.En;
+
 public class TestPorterStemFilter : BaseTokenStreamTestCase
 {
     private Analyzer a;

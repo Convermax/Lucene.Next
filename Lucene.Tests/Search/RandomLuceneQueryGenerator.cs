@@ -5,6 +5,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 /// <summary>
 /// Generates random {@link Query} trees over a {@link FieldSpec} schema for differential oracle
 /// testing. Driven by a caller-supplied {@link Random}; a failing seed replays exactly.

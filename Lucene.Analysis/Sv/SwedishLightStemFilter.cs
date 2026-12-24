@@ -1,6 +1,7 @@
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.Sv;
+
 public sealed class SwedishLightStemFilter : TokenFilter
 {
     private readonly SwedishLightStemmer stemmer = new SwedishLightStemmer();

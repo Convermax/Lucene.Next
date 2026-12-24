@@ -1,6 +1,7 @@
 using Lucene.Store;
 
 namespace Lucene.Codecs.Compressing;
+
 public abstract class Compressor : IDisposable
 {
     /// <summary>

@@ -7,6 +7,7 @@ using static Lucene.Geo.GeoEncodingUtils;
 using static Lucene.Index.PointValues;
 
 namespace Lucene.Document;
+
 internal sealed class LatLonPointQuery : SpatialQuery
 {
     /// <summary>

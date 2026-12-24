@@ -21,6 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Standard.Parser;
+
 public class StandardSyntaxParserTokenManager : StandardSyntaxParserConstants
 {
     // Debug output.
@@ -197,7 +198,7 @@ public class StandardSyntaxParserTokenManager : StandardSyntaxParserConstants
         int i = 1;
         jjstateSet[0] = startState;
         int kind = 0x7fffffff;
-        for (;;)
+        for (; ; )
         {
             if (++jjround == 0x7fffffff)
                 ReInitRounds();
@@ -214,9 +215,9 @@ public class StandardSyntaxParserTokenManager : StandardSyntaxParserConstants
                                 break;
                             if (kind > 25)
                                 kind = 25;
-                        {
-                            JjCheckNAddTwoStates(23, 24);
-                        }
+                            {
+                                JjCheckNAddTwoStates(23, 24);
+                            }
 
                             break;
                         case 0:
@@ -285,9 +286,9 @@ public class StandardSyntaxParserTokenManager : StandardSyntaxParserConstants
 
                             break;
                         case 17:
-                        {
-                            JjCheckNAddStates(3, 5);
-                        }
+                            {
+                                JjCheckNAddStates(3, 5);
+                            }
 
                             break;
                         case 18:
@@ -299,9 +300,9 @@ public class StandardSyntaxParserTokenManager : StandardSyntaxParserConstants
                                 break;
                             if (kind > 24)
                                 kind = 24;
-                        {
-                            JjCheckNAddTwoStates(19, 20);
-                        }
+                            {
+                                JjCheckNAddTwoStates(19, 20);
+                            }
 
                             break;
                         case 20:
@@ -316,9 +317,9 @@ public class StandardSyntaxParserTokenManager : StandardSyntaxParserConstants
                                 break;
                             if (kind > 24)
                                 kind = 24;
-                        {
-                            JjCheckNAdd(21);
-                        }
+                            {
+                                JjCheckNAdd(21);
+                            }
 
                             break;
                         case 22:
@@ -326,17 +327,17 @@ public class StandardSyntaxParserTokenManager : StandardSyntaxParserConstants
                                 break;
                             if (kind > 25)
                                 kind = 25;
-                        {
-                            JjCheckNAddTwoStates(23, 24);
-                        }
+                            {
+                                JjCheckNAddTwoStates(23, 24);
+                            }
 
                             break;
                         case 25:
                             if (kind > 25)
                                 kind = 25;
-                        {
-                            JjCheckNAddTwoStates(23, 24);
-                        }
+                            {
+                                JjCheckNAddTwoStates(23, 24);
+                            }
 
                             break;
                         case 27:
@@ -461,9 +462,9 @@ public class StandardSyntaxParserTokenManager : StandardSyntaxParserConstants
                                 jjstateSet[jjnewStateCnt++] = 17;
                             break;
                         case 17:
-                        {
-                            JjCheckNAddStates(3, 5);
-                        }
+                            {
+                                JjCheckNAddStates(3, 5);
+                            }
 
                             break;
                         case 22:
@@ -471,9 +472,9 @@ public class StandardSyntaxParserTokenManager : StandardSyntaxParserConstants
                                 break;
                             if (kind > 25)
                                 kind = 25;
-                        {
-                            JjCheckNAddTwoStates(23, 24);
-                        }
+                            {
+                                JjCheckNAddTwoStates(23, 24);
+                            }
 
                             break;
                         case 23:
@@ -481,9 +482,9 @@ public class StandardSyntaxParserTokenManager : StandardSyntaxParserConstants
                                 break;
                             if (kind > 25)
                                 kind = 25;
-                        {
-                            JjCheckNAddTwoStates(23, 24);
-                        }
+                            {
+                                JjCheckNAddTwoStates(23, 24);
+                            }
 
                             break;
                         case 24:
@@ -496,9 +497,9 @@ public class StandardSyntaxParserTokenManager : StandardSyntaxParserConstants
                         case 25:
                             if (kind > 25)
                                 kind = 25;
-                        {
-                            JjCheckNAddTwoStates(23, 24);
-                        }
+                            {
+                                JjCheckNAddTwoStates(23, 24);
+                            }
 
                             break;
                         case 26:
@@ -509,9 +510,9 @@ public class StandardSyntaxParserTokenManager : StandardSyntaxParserConstants
 
                             break;
                         case 28:
-                        {
-                            JjAddStates(0, 2);
-                        }
+                            {
+                                JjAddStates(0, 2);
+                            }
 
                             break;
                         case 30:
@@ -541,9 +542,9 @@ public class StandardSyntaxParserTokenManager : StandardSyntaxParserConstants
                                 break;
                             if (kind > 25)
                                 kind = 25;
-                        {
-                            JjCheckNAddTwoStates(23, 24);
-                        }
+                            {
+                                JjCheckNAddTwoStates(23, 24);
+                            }
 
                             break;
                         case 0:
@@ -576,9 +577,9 @@ public class StandardSyntaxParserTokenManager : StandardSyntaxParserConstants
                                 break;
                             if (kind > 25)
                                 kind = 25;
-                        {
-                            JjCheckNAddTwoStates(23, 24);
-                        }
+                            {
+                                JjCheckNAddTwoStates(23, 24);
+                            }
 
                             break;
                         case 25:
@@ -586,9 +587,9 @@ public class StandardSyntaxParserTokenManager : StandardSyntaxParserConstants
                                 break;
                             if (kind > 25)
                                 kind = 25;
-                        {
-                            JjCheckNAddTwoStates(23, 24);
-                        }
+                            {
+                                JjCheckNAddTwoStates(23, 24);
+                            }
 
                             break;
                         case 28:
@@ -1104,7 +1105,7 @@ public class StandardSyntaxParserTokenManager : StandardSyntaxParserConstants
         int i = 1;
         jjstateSet[0] = startState;
         int kind = 0x7fffffff;
-        for (;;)
+        for (; ; )
         {
             if (++jjround == 0x7fffffff)
                 ReInitRounds();
@@ -2155,7 +2156,7 @@ public class StandardSyntaxParserTokenManager : StandardSyntaxParserConstants
         int i = 1;
         jjstateSet[0] = startState;
         int kind = 0x7fffffff;
-        for (;;)
+        for (; ; )
         {
             if (++jjround == 0x7fffffff)
                 ReInitRounds();
@@ -2217,9 +2218,9 @@ public class StandardSyntaxParserTokenManager : StandardSyntaxParserConstants
                                 break;
                             if (kind > 55)
                                 kind = 55;
-                        {
-                            JjCheckNAdd(6);
-                        }
+                            {
+                                JjCheckNAdd(6);
+                            }
 
                             break;
                         default:
@@ -2241,15 +2242,15 @@ public class StandardSyntaxParserTokenManager : StandardSyntaxParserConstants
                                 break;
                             if (kind > 55)
                                 kind = 55;
-                        {
-                            JjCheckNAdd(6);
-                        }
+                            {
+                                JjCheckNAdd(6);
+                            }
 
                             break;
                         case 2:
-                        {
-                            JjAddStates(26, 28);
-                        }
+                            {
+                                JjAddStates(26, 28);
+                            }
 
                             break;
                         case 4:
@@ -2302,9 +2303,9 @@ public class StandardSyntaxParserTokenManager : StandardSyntaxParserConstants
                                 break;
                             if (kind > 55)
                                 kind = 55;
-                        {
-                            JjCheckNAdd(6);
-                        }
+                            {
+                                JjCheckNAdd(6);
+                            }
 
                             break;
                         default:
@@ -2511,89 +2512,89 @@ public class StandardSyntaxParserTokenManager : StandardSyntaxParserConstants
     {
         Token matchedToken;
         int curPos = 0;
-        EOFLoop:
-            for (;;)
+    EOFLoop:
+        for (; ; )
+        {
+            try
             {
-                try
+                curChar = input_stream.BeginToken();
+            }
+            catch (Exception e)
+            {
+                jjmatchedKind = 0;
+                jjmatchedPos = -1;
+                matchedToken = JjFillToken();
+                return matchedToken;
+            }
+
+            switch (curLexState)
+            {
+                case 0:
+                    jjmatchedKind = 0x7fffffff;
+                    jjmatchedPos = 0;
+                    curPos = JjMoveStringLiteralDfa0_0();
+                    break;
+                case 1:
+                    jjmatchedKind = 0x7fffffff;
+                    jjmatchedPos = 0;
+                    curPos = JjMoveStringLiteralDfa0_1();
+                    break;
+                case 2:
+                    jjmatchedKind = 0x7fffffff;
+                    jjmatchedPos = 0;
+                    curPos = JjMoveStringLiteralDfa0_2();
+                    break;
+            }
+
+            if (jjmatchedKind != 0x7fffffff)
+            {
+                if (jjmatchedPos + 1 < curPos)
+                    input_stream.Backup(curPos - jjmatchedPos - 1);
+                if ((jjtoToken[jjmatchedKind >> 6] & (1L << (jjmatchedKind & 63))) != 0L)
                 {
-                    curChar = input_stream.BeginToken();
-                }
-                catch (Exception e)
-                {
-                    jjmatchedKind = 0;
-                    jjmatchedPos = -1;
                     matchedToken = JjFillToken();
+                    if (jjnewLexState[jjmatchedKind] != -1)
+                        curLexState = jjnewLexState[jjmatchedKind];
                     return matchedToken;
                 }
-
-                switch (curLexState)
+                else
                 {
-                    case 0:
-                        jjmatchedKind = 0x7fffffff;
-                        jjmatchedPos = 0;
-                        curPos = JjMoveStringLiteralDfa0_0();
-                        break;
-                    case 1:
-                        jjmatchedKind = 0x7fffffff;
-                        jjmatchedPos = 0;
-                        curPos = JjMoveStringLiteralDfa0_1();
-                        break;
-                    case 2:
-                        jjmatchedKind = 0x7fffffff;
-                        jjmatchedPos = 0;
-                        curPos = JjMoveStringLiteralDfa0_2();
-                        break;
+                    if (jjnewLexState[jjmatchedKind] != -1)
+                        curLexState = jjnewLexState[jjmatchedKind];
+                    continue;
                 }
-
-                if (jjmatchedKind != 0x7fffffff)
-                {
-                    if (jjmatchedPos + 1 < curPos)
-                        input_stream.Backup(curPos - jjmatchedPos - 1);
-                    if ((jjtoToken[jjmatchedKind >> 6] & (1L << (jjmatchedKind & 63))) != 0L)
-                    {
-                        matchedToken = JjFillToken();
-                        if (jjnewLexState[jjmatchedKind] != -1)
-                            curLexState = jjnewLexState[jjmatchedKind];
-                        return matchedToken;
-                    }
-                    else
-                    {
-                        if (jjnewLexState[jjmatchedKind] != -1)
-                            curLexState = jjnewLexState[jjmatchedKind];
-                        continue;
-                    }
-                }
-
-                int error_line = input_stream.GetEndLine();
-                int error_column = input_stream.GetEndColumn();
-                string error_after = null;
-                bool EOFSeen = false;
-                try
-                {
-                    input_stream.ReadChar();
-                    input_stream.Backup(1);
-                }
-                catch (java.io.IOException e1)
-                {
-                    EOFSeen = true;
-                    error_after = curPos <= 1 ? "" : input_stream.GetImage();
-                    if (curChar == '\n' || curChar == '\r')
-                    {
-                        error_line++;
-                        error_column = 0;
-                    }
-                    else
-                        error_column++;
-                }
-
-                if (!EOFSeen)
-                {
-                    input_stream.Backup(1);
-                    error_after = curPos <= 1 ? "" : input_stream.GetImage();
-                }
-
-                throw new TokenMgrError(EOFSeen, curLexState, error_line, error_column, error_after, curChar, TokenMgrError.LEXICAL_ERROR);
             }
+
+            int error_line = input_stream.GetEndLine();
+            int error_column = input_stream.GetEndColumn();
+            string error_after = null;
+            bool EOFSeen = false;
+            try
+            {
+                input_stream.ReadChar();
+                input_stream.Backup(1);
+            }
+            catch (java.io.IOException e1)
+            {
+                EOFSeen = true;
+                error_after = curPos <= 1 ? "" : input_stream.GetImage();
+                if (curChar == '\n' || curChar == '\r')
+                {
+                    error_line++;
+                    error_column = 0;
+                }
+                else
+                    error_column++;
+            }
+
+            if (!EOFSeen)
+            {
+                input_stream.Backup(1);
+                error_after = curPos <= 1 ? "" : input_stream.GetImage();
+            }
+
+            throw new TokenMgrError(EOFSeen, curLexState, error_line, error_column, error_after, curChar, TokenMgrError.LEXICAL_ERROR);
+        }
     }
 
     internal virtual void SkipLexicalActions(Token matchedToken)

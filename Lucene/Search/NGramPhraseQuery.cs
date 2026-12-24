@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Index;
 
 namespace Lucene.Search;
+
 public class NGramPhraseQuery : Query
 {
     private readonly int n;

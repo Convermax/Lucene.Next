@@ -5,6 +5,7 @@ using Lucene.Codecs.Lucene99;
 using Lucene.Codecs.Perfield;
 
 namespace Lucene.Codecs.Lucene104;
+
 public class Lucene104Codec : Codec
 {
     /// <summary>
@@ -28,13 +29,13 @@ public class Lucene104Codec : Codec
         //  */
         // BEST_COMPRESSION(Lucene90StoredFieldsFormat.Mode.BEST_COMPRESSION)
         BEST_COMPRESSION
-    // --------------------
-    // TODO enum body members
-    // private final Lucene90StoredFieldsFormat.Mode storedMode;
-    // private Mode(Lucene90StoredFieldsFormat.Mode storedMode) {
-    //     this.storedMode = Objects.requireNonNull(storedMode);
-    // }
-    // --------------------
+        // --------------------
+        // TODO enum body members
+        // private final Lucene90StoredFieldsFormat.Mode storedMode;
+        // private Mode(Lucene90StoredFieldsFormat.Mode storedMode) {
+        //     this.storedMode = Objects.requireNonNull(storedMode);
+        // }
+        // --------------------
     }
 
     private readonly TermVectorsFormat vectorsFormat = new Lucene90TermVectorsFormat();
@@ -51,6 +52,7 @@ public class Lucene104Codec : Codec
         {
             return this.pclass.GetPostingsFormatForField(field);
         }
+
         private readonly Lucene104Codec pclass;
         public AnonymousPerFieldPostingsFormat(Lucene104Codec pclass)
         {
@@ -66,6 +68,7 @@ public class Lucene104Codec : Codec
         {
             return this.pclass.GetDocValuesFormatForField(field);
         }
+
         private readonly Lucene104Codec pclass;
         public AnonymousPerFieldDocValuesFormat(Lucene104Codec pclass)
         {
@@ -81,6 +84,7 @@ public class Lucene104Codec : Codec
         {
             return this.pclass.GetKnnVectorsFormatForField(field);
         }
+
         private readonly Lucene104Codec pclass;
         public AnonymousPerFieldKnnVectorsFormat(Lucene104Codec pclass)
         {
@@ -158,9 +162,9 @@ public class Lucene104Codec : Codec
 
     /// <summary>
     /// Returns the postings format that should be used for writing new segments of <code>field</code>.
-    /// 
+    ///
     /// <p>The default implementation always returns "Lucene104".
-    /// 
+    ///
     /// <p><b>WARNING:</b> if you subclass, you are responsible for index backwards compatibility:
     /// future version of Lucene are only guaranteed to be able to read the default implementation,
     /// </summary>
@@ -172,9 +176,9 @@ public class Lucene104Codec : Codec
     /// <summary>
     /// Returns the docvalues format that should be used for writing new segments of <code>field</code>
     /// .
-    /// 
+    ///
     /// <p>The default implementation always returns "Lucene90".
-    /// 
+    ///
     /// <p><b>WARNING:</b> if you subclass, you are responsible for index backwards compatibility:
     /// future version of Lucene are only guaranteed to be able to read the default implementation.
     /// </summary>
@@ -185,9 +189,9 @@ public class Lucene104Codec : Codec
 
     /// <summary>
     /// Returns the vectors format that should be used for writing new segments of <code>field</code>
-    /// 
+    ///
     /// <p>The default implementation always returns "Lucene99HnswVectorsFormat".
-    /// 
+    ///
     /// <p><b>WARNING:</b> if you subclass, you are responsible for index backwards compatibility:
     /// future version of Lucene are only guaranteed to be able to read the default implementation.
     /// </summary>

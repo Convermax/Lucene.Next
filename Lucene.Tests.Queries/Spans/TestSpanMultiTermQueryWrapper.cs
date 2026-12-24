@@ -8,6 +8,7 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Queries.Spans;
+
 public class TestSpanMultiTermQueryWrapper : LuceneTestCase
 {
     private Lucene.Store.Directory directory;
@@ -31,6 +32,7 @@ public class TestSpanMultiTermQueryWrapper : LuceneTestCase
         iw.Dispose();
         searcher = NewSearcher(reader);
     }
+
     public override void Dispose()
     {
         reader.Dispose();

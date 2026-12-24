@@ -4,6 +4,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 
 namespace Lucene.Index;
+
 public class TestForceMergeForever : LuceneTestCase
 {
     // Just counts how many merges are done

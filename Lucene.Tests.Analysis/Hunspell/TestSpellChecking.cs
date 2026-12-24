@@ -5,6 +5,7 @@ using Lucene.Util;
 using static Lucene.Analysis.Hunspell.Dictionary;
 
 namespace Lucene.Analysis.Hunspell;
+
 public class TestSpellChecking : LuceneTestCase
 {
     public virtual void TestEmpty()
@@ -404,12 +405,12 @@ public class TestSpellChecking : LuceneTestCase
         HashSet<string> goodWords = new HashSet<string>();
         if (Files.Exists(good))
         {
-            Files.ReadAllLines(good).Stream().Map(v=>v.Trim()).ForEach((v) =>goodWords.Add(v));
+            Files.ReadAllLines(good).Stream().Map(v => v.Trim()).ForEach((v) => goodWords.Add(v));
         }
 
         if (Files.Exists(sug))
         {
-            Files.ReadAllLines(sug).Stream().FlatMap(((line) => Stream<string>.Of(line.Split(", ")))).Map(v=>v.Trim()).Filter(((s) => !s.Contains(" "))).ForEach((v) => goodWords.Add(v));
+            Files.ReadAllLines(sug).Stream().FlatMap(((line) => Stream<string>.Of(line.Split(", ")))).Map(v => v.Trim()).Filter(((s) => !s.Contains(" "))).ForEach((v) => goodWords.Add(v));
         }
 
         goodWords.RemoveAll(everythingGenerated);
@@ -437,7 +438,7 @@ public class TestSpellChecking : LuceneTestCase
 
         if (expanded.Stream().AnyMatch(((e) => e.GetWord().Equals(stem))))
         {
-            EntrySuggestion suggestion = hunspell.Compress(expanded.Stream().Map(v=>v.GetWord()).ToList());
+            EntrySuggestion suggestion = hunspell.Compress(expanded.Stream().Map(v => v.GetWord()).ToList());
             if (suggestion != null)
             {
                 string message = ("Compression suggests a different stem from the original " + stem) + (" in " + baseName + ":" + suggestion);

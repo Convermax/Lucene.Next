@@ -23,6 +23,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Xml.Builders;
+
 public interface SpanQueryBuilder : QueryBuilder
 {
     SpanQuery GetSpanQuery(Element e);

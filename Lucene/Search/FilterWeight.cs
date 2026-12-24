@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Search;
+
 public abstract class FilterWeight : Weight
 {
     protected readonly Weight @in;

@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Codecs;
+
 public abstract class Codec : NamedSPILoader<Codec>.NamedSPI
 {
     /// <summary>
@@ -31,7 +32,7 @@ public abstract class Codec : NamedSPILoader<Codec>.NamedSPI
     private readonly string name;
     /// <summary>
     /// Creates a new codec.
-    /// 
+    ///
     /// <p>The provided name will be written into the index segment: in order to for the segment to be
     /// read this class should be registered with Java's SPI mechanism (registered in META-INF/ of your
     /// jar file, etc).
@@ -114,9 +115,9 @@ public abstract class Codec : NamedSPILoader<Codec>.NamedSPI
     /// <summary>
     /// Reloads the codec list from the given {@link ClassLoader}. Changes to the codecs are visible
     /// after the method ends, all iterators ({@link #availableCodecs()},...) stay consistent.
-    /// 
+    ///
     /// <p><b>NOTE:</b> Only new codecs are added, existing ones are never removed or replaced.
-    /// 
+    ///
     /// <p><em>This method is expensive and should only be called for discovery of new codecs on the
     /// given classpath/classloader!</em>
     /// </summary>

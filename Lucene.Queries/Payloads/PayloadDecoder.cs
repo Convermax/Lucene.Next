@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Queries.Payloads;
+
 public interface PayloadDecoder
 {
     /// <summary>

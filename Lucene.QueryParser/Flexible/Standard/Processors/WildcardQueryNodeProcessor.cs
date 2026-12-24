@@ -30,6 +30,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Standard.Processors;
+
 public class WildcardQueryNodeProcessor : QueryNodeProcessorImpl
 {
     private static readonly Regex WILDCARD_PATTERN = Pattern.Compile("(\\.)|([?*]+)");

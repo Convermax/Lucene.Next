@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Util;
+
 public sealed class ArrayUtil
 {
     private static readonly string PARSING_EXCEPTION_MESSAGE = "Unable to parse";
@@ -15,9 +16,9 @@ public sealed class ArrayUtil
 
     /*
      Begin Apache Harmony code
-     
+
      Revision taken on Friday, June 12. https://svn.apache.org/repos/asf/harmony/enhanced/classlib/archive/java6/modules/luni/src/main/java/java/lang/Integer.java
-     
+
      */
     /// <summary>
     /// Parses a char array into an int.
@@ -108,13 +109,13 @@ public sealed class ArrayUtil
     }
 
     /*
-     
+
      END APACHE HARMONY CODE
      */
     /// <summary>
     /// Returns an array size &gt;= minTargetSize, generally over-allocating exponentially to achieve
     /// amortized linear-time cost as the array grows.
-    /// 
+    ///
     /// <p>NOTE: this was originally borrowed from Python 2.4.2 listobject.c sources (attribution in
     /// LICENSE.txt), but has now been substantially changed based on discussions from java-dev thread
     /// with subject "Dynamic array reallocation algorithms", started on Jan 12 2010.
@@ -195,7 +196,7 @@ public sealed class ArrayUtil
     /// </summary>
     public static T[] GrowExact<T>(T[] array, int newLength)
     {
-        if(newLength < array.Length)
+        if (newLength < array.Length)
         {
             throw new IndexOutOfRangeException("Unable to grow array");
         }
@@ -712,7 +713,7 @@ public sealed class ArrayUtil
     /// Reorganize {@code arr[from:to]} so that the element at offset k is at the same position as if
     /// {@code arr[from:to]} was sorted, and all elements on its left are less than or equal to it, and
     /// all elements on its right are greater than or equal to it.
-    /// 
+    ///
     /// <p>This runs in linear time on average and in {@code n log(n)} time in the worst case.
     /// </summary>
     /// <param name = "arr">Array to be re-organized.</param>

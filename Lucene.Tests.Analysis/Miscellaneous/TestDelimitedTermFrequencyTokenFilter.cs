@@ -3,6 +3,7 @@ using Lucene.Analysis.Tokenattributes;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public class TestDelimitedTermFrequencyTokenFilter : BaseTokenStreamTestCase
 {
     public virtual void TestTermFrequency()

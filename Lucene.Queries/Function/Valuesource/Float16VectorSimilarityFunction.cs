@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Index;
 
 namespace Lucene.Queries.Function.Valuesource;
+
 /// <summary>
 /// <code>Float16VectorSimilarityFunction</code> returns a similarity function between two knn
 /// vectors with float16 elements.

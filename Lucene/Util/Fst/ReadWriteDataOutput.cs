@@ -3,6 +3,7 @@ using Lucene.Store;
 using static Lucene.Store.ByteBuffersDataOutput;
 
 namespace Lucene.Util.Fst;
+
 internal sealed class ReadWriteDataOutput : Lucene.Store.DataOutput, FSTReader
 {
     private readonly ByteBuffersDataOutput dataOutput;
@@ -46,7 +47,7 @@ internal sealed class ReadWriteDataOutput : Lucene.Store.DataOutput, FSTReader
         this.byteBuffers = dataOutput.ToWritableBufferList();
         // ensure the ByteBuffer internal array is accessible. The call to toWritableBufferList() above
         // would ensure that it is accessible.
-        if (Asserts.Enabled && !(byteBuffers.Stream().AllMatch(v=>v.HasArray)))
+        if (Asserts.Enabled && !(byteBuffers.Stream().AllMatch(v => v.HasArray)))
             throw new InvalidOperationException("byteBuffers.Stream().AllMatch(Special.ByteBuffer.HasArray())");
     }
 

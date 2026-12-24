@@ -5,6 +5,7 @@ using Lucene.Util;
 using Lucene.Util.Fst;
 
 namespace Lucene.Analysis.Synonym;
+
 [Obsolete("Obsolete")]
 public sealed class SynonymFilter : TokenFilter
 {
@@ -228,113 +229,113 @@ public sealed class SynonymFilter : TokenFilter
         if (Asserts.Enabled && !(scratchArc.Output() == fst.outputs.GetNoOutput()))
             throw new InvalidOperationException("scratchArc.Output()==fst.outputs.GetNoOutput()");
         int tokenCount = 0;
-            while (true)
+        while (true)
+        {
+            // Pull next token's chars:
+            char[] buffer;
+            int bufferLen;
+            int inputEndOffset = 0;
+            if (curNextRead == nextWrite)
             {
-                // Pull next token's chars:
-                char[] buffer;
-                int bufferLen;
-                int inputEndOffset = 0;
-                if (curNextRead == nextWrite)
+                if (finished)
                 {
-                    if (finished)
-                    {
-                        break;
-                    }
-                    else
-                    {
-                        // System.out.println("  input.incrToken");
-                        if (Asserts.Enabled && !(futureInputs[nextWrite].consumed))
-                            throw new InvalidOperationException("futureInputs[nextWrite].consumed");
-                        // Not correct: a syn match whose output is longer
-                        // than its input can set future inputs keepOrig
-                        // to true:
-                        // assert !futureInputs[nextWrite].keepOrig;
-                        if (input.IncrementToken())
-                        {
-                            buffer = termAtt.Buffer;
-                            bufferLen = termAtt.Length;
-                            PendingInput input = futureInputs[nextWrite];
-                            lastStartOffset = input.startOffset = offsetAtt.StartOffset();
-                            lastEndOffset = input.endOffset = offsetAtt.EndOffset();
-                            inputEndOffset = input.endOffset;
-                            // System.out.println("  new token=" + new String(buffer, 0, bufferLen));
-                            if (nextRead != nextWrite)
-                            {
-                                Capture();
-                            }
-                            else
-                            {
-                                input.consumed = false;
-                            }
-                        }
-                        else
-                        {
-                            // No more input tokens
-                            // System.out.println("      set end");
-                            finished = true;
-                            break;
-                        }
-                    }
-                }
-                else
-                {
-                    // Still in our lookahead
-                    buffer = futureInputs[curNextRead].term.Chars();
-                    bufferLen = futureInputs[curNextRead].term.Length();
-                    inputEndOffset = futureInputs[curNextRead].endOffset; // System.out.println("  old token=" + new String(buffer, 0, bufferLen));
-                }
-
-                tokenCount++;
-                // Run each char in this token through the FST:
-                int bufUpto = 0;
-                while (bufUpto < bufferLen)
-                {
-                    int codePoint = Character.CodePointAt(buffer, bufUpto, bufferLen);
-                    if (fst.FindTargetArc(ignoreCase ? CharUtils.ToLower(codePoint) : codePoint, scratchArc, scratchArc, fstReader) == null)
-                    {
-                        // System.out.println("    stop");
-                        goto breakByToken;
-                    }
-
-                    // Accum the output
-                    pendingOutput = fst.outputs.Add(pendingOutput, scratchArc.Output());
-                    // System.out.println("    char=" + buffer[bufUpto] + " output=" + pendingOutput + "
-                    // arc.output=" + scratchArc.output);
-                    bufUpto += Character.CharCount(codePoint);
-                }
-
-                // OK, entire token matched; now see if this is a final
-                // state:
-                if (scratchArc.IsFinal())
-                {
-                    matchOutput = fst.outputs.Add(pendingOutput, scratchArc.NextFinalOutput());
-                    matchInputLength = tokenCount;
-                    matchEndOffset = inputEndOffset; // System.out.println("  found matchLength=" + matchInputLength + " output=" + matchOutput);
-                }
-
-                // See if the FST wants to continue matching (ie, needs to
-                // see the next input token):
-                if (fst.FindTargetArc(SynonymMap.WORD_SEPARATOR, scratchArc, scratchArc, fstReader) == null)
-                {
-                    // No further rules can match here; we're done
-                    // searching for matching rules starting at the
-                    // current input position.
                     break;
                 }
                 else
                 {
-                    // More matching is possible -- accum the output (if
-                    // any) of the WORD_SEP arc:
-                    pendingOutput = fst.outputs.Add(pendingOutput, scratchArc.Output());
-                    if (nextRead == nextWrite)
+                    // System.out.println("  input.incrToken");
+                    if (Asserts.Enabled && !(futureInputs[nextWrite].consumed))
+                        throw new InvalidOperationException("futureInputs[nextWrite].consumed");
+                    // Not correct: a syn match whose output is longer
+                    // than its input can set future inputs keepOrig
+                    // to true:
+                    // assert !futureInputs[nextWrite].keepOrig;
+                    if (input.IncrementToken())
                     {
-                        Capture();
+                        buffer = termAtt.Buffer;
+                        bufferLen = termAtt.Length;
+                        PendingInput input = futureInputs[nextWrite];
+                        lastStartOffset = input.startOffset = offsetAtt.StartOffset();
+                        lastEndOffset = input.endOffset = offsetAtt.EndOffset();
+                        inputEndOffset = input.endOffset;
+                        // System.out.println("  new token=" + new String(buffer, 0, bufferLen));
+                        if (nextRead != nextWrite)
+                        {
+                            Capture();
+                        }
+                        else
+                        {
+                            input.consumed = false;
+                        }
+                    }
+                    else
+                    {
+                        // No more input tokens
+                        // System.out.println("      set end");
+                        finished = true;
+                        break;
                     }
                 }
-
-                curNextRead = RollIncr(curNextRead);
             }
-        breakByToken:;
+            else
+            {
+                // Still in our lookahead
+                buffer = futureInputs[curNextRead].term.Chars();
+                bufferLen = futureInputs[curNextRead].term.Length();
+                inputEndOffset = futureInputs[curNextRead].endOffset; // System.out.println("  old token=" + new String(buffer, 0, bufferLen));
+            }
+
+            tokenCount++;
+            // Run each char in this token through the FST:
+            int bufUpto = 0;
+            while (bufUpto < bufferLen)
+            {
+                int codePoint = Character.CodePointAt(buffer, bufUpto, bufferLen);
+                if (fst.FindTargetArc(ignoreCase ? CharUtils.ToLower(codePoint) : codePoint, scratchArc, scratchArc, fstReader) == null)
+                {
+                    // System.out.println("    stop");
+                    goto breakByToken;
+                }
+
+                // Accum the output
+                pendingOutput = fst.outputs.Add(pendingOutput, scratchArc.Output());
+                // System.out.println("    char=" + buffer[bufUpto] + " output=" + pendingOutput + "
+                // arc.output=" + scratchArc.output);
+                bufUpto += Character.CharCount(codePoint);
+            }
+
+            // OK, entire token matched; now see if this is a final
+            // state:
+            if (scratchArc.IsFinal())
+            {
+                matchOutput = fst.outputs.Add(pendingOutput, scratchArc.NextFinalOutput());
+                matchInputLength = tokenCount;
+                matchEndOffset = inputEndOffset; // System.out.println("  found matchLength=" + matchInputLength + " output=" + matchOutput);
+            }
+
+            // See if the FST wants to continue matching (ie, needs to
+            // see the next input token):
+            if (fst.FindTargetArc(SynonymMap.WORD_SEPARATOR, scratchArc, scratchArc, fstReader) == null)
+            {
+                // No further rules can match here; we're done
+                // searching for matching rules starting at the
+                // current input position.
+                break;
+            }
+            else
+            {
+                // More matching is possible -- accum the output (if
+                // any) of the WORD_SEP arc:
+                pendingOutput = fst.outputs.Add(pendingOutput, scratchArc.Output());
+                if (nextRead == nextWrite)
+                {
+                    Capture();
+                }
+            }
+
+            curNextRead = RollIncr(curNextRead);
+        }
+    breakByToken:;
 
         if (nextRead == nextWrite && !finished)
         {
@@ -360,7 +361,7 @@ public sealed class SynonymFilter : TokenFilter
             if (Asserts.Enabled && !(finished))
                 throw new InvalidOperationException("finished");
         } // System.out.println("  parse done inputSkipCount=" + inputSkipCount + " nextRead=" + nextRead
-    // + " nextWrite=" + nextWrite);
+          // + " nextWrite=" + nextWrite);
     }
 
     // Interleaves all output tokens onto the futureOutputs:

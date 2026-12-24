@@ -6,6 +6,7 @@ using Lucene.Util;
 using Number = System.DummyNumber;
 
 namespace Lucene.Document;
+
 public sealed class IntPoint : Lucene.Document.Field
 {
     private static FieldType GetType(int numDims)
@@ -87,6 +88,7 @@ public sealed class IntPoint : Lucene.Document.Field
     public IntPoint(string name, params int[] point) : this(name, point, GetType(point.Length))
     {
     }
+
     public IntPoint(string name, int[] point, FieldType type) : base(name, Pack(point), type)
     {
     }
@@ -133,7 +135,7 @@ public sealed class IntPoint : Lucene.Document.Field
     // static methods for generating queries
     /// <summary>
     /// Create a query for matching an exact integer value.
-    /// 
+    ///
     /// <p>This is for simple one-dimension points, for multidimensional points use {@link
     /// #newRangeQuery(String, int[], int[])} instead.
     /// </summary>
@@ -148,13 +150,13 @@ public sealed class IntPoint : Lucene.Document.Field
 
     /// <summary>
     /// Create a range query for integer values.
-    /// 
+    ///
     /// <p>This is for simple one-dimension ranges, for multidimensional ranges use {@link
     /// #newRangeQuery(String, int[], int[])} instead.
-    /// 
+    ///
     /// <p>You can have half-open ranges (which are in fact &lt;/&le; or &gt;/&ge; queries) by setting
     /// {@code lowerValue = int.MinValue} or {@code upperValue = int.MaxValue}.
-    /// 
+    ///
     /// <p>Ranges are inclusive. For exclusive ranges, pass {@code Math.addExact(lowerValue, 1)} or
     /// {@code Math.addExact(upperValue, -1)}.
     /// </summary>
@@ -170,10 +172,10 @@ public sealed class IntPoint : Lucene.Document.Field
 
     /// <summary>
     /// Create a range query for n-dimensional integer values.
-    /// 
+    ///
     /// <p>You can have half-open ranges (which are in fact &lt;/&le; or &gt;/&ge; queries) by setting
     /// {@code lowerValue[i] = int.MinValue} or {@code upperValue[i] = int.MaxValue}.
-    /// 
+    ///
     /// <p>Ranges are inclusive. For exclusive ranges, pass {@code Math.addExact(lowerValue[i], 1)} or
     /// {@code Math.addExact(upperValue[i], -1)}.
     /// </summary>
@@ -210,7 +212,7 @@ public sealed class IntPoint : Lucene.Document.Field
     public static Query NewSetQuery(string field, params int[] values)
     {
         // Don't unexpectedly change the user's incoming values array:
-        int[] sortedValues = (int[]) values.Clone();
+        int[] sortedValues = (int[])values.Clone();
         DummyArrays.Sort(sortedValues);
         BytesRef encoded = new BytesRef(new byte[sizeof(int)]);
         return new AnonymousPointInSetQuery(field, 1, sizeof(int), new AnonymousStream(sortedValues, encoded));

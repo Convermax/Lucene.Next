@@ -4,6 +4,7 @@ using Lucene.Codecs.Lucene90.Compressing;
 using Lucene.Index;
 
 namespace Lucene.Codecs.Lucene90;
+
 public class Lucene90StoredFieldsFormat : StoredFieldsFormat
 {
     /// <summary>

@@ -5,6 +5,7 @@ using Lucene.Queries.Function.Docvalues;
 using Lucene.Search;
 
 namespace Lucene.Queries.Function.Valuesource;
+
 public abstract class MultiFloatFunction : ValueSource
 {
     protected readonly ValueSource[] sources;
@@ -17,7 +18,7 @@ public abstract class MultiFloatFunction : ValueSource
     protected abstract float Func(int doc, FunctionValues[] valsArr);
     /// <summary>
     /// Called by {@link FunctionValues#exists} for each document.
-    /// 
+    ///
     /// <p>Default impl returns true if <em>all</em> of the specified <code>values</code> {@link
     /// FunctionValues#exists} for the specified doc, else false.
     /// </summary>

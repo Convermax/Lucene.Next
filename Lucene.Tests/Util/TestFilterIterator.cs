@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util;
+
 public class TestFilterIterator : LuceneTestCase
 {
     private static readonly ISet<string> set = Collections.UnmodifiableSet(new TreeSet<string>(DummyArrays.AsList("a", "b", "c")));

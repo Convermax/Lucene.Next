@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Util;
+
 public sealed class MathUtil
 {
     // No instance:
@@ -9,7 +10,7 @@ public sealed class MathUtil
     }
 
     /// <summary>
-    /// Returns {@code x <  =  0 ? 0 :  Math.floor ( Math.log ( x ) / Math.log ( base ) ) } 
+    /// Returns {@code x <  =  0 ? 0 :  Math.floor ( Math.log ( x ) / Math.log ( base ) ) }
     /// </summary>
     /// <param name = "base">must be {@code > 1}</param>
     public static int Log(long x, int @base)
@@ -45,7 +46,7 @@ public sealed class MathUtil
     /// <summary>
     /// Return the greatest common divisor of <code>a</code> and <code>b</code>, consistently with
     /// {@link BigInteger#gcd(BigInteger)}.
-    /// 
+    ///
     /// <p><b>NOTE</b>: A greatest common divisor must be positive, but <code>2^64</code> cannot be
     /// expressed as a long although it is the GCD of {@link Long#MIN_VALUE} and <code>0</code> and the
     /// GCD of {@link Long#MIN_VALUE} and {@link Long#MIN_VALUE}. So in these 2 cases, and only them,
@@ -96,9 +97,9 @@ public sealed class MathUtil
 
     /// <summary>
     /// Calculates inverse hyperbolic sine of a {@code double} value.
-    /// 
+    ///
     /// <p>Special cases:
-    /// 
+    ///
     /// <ul>
     ///   <li>If the argument is NaN, then the result is NaN.
     ///   <li>If the argument is zero, then the result is a zero with the same sign as the argument.
@@ -125,9 +126,9 @@ public sealed class MathUtil
 
     /// <summary>
     /// Calculates inverse hyperbolic cosine of a {@code double} value.
-    /// 
+    ///
     /// <p>Special cases:
-    /// 
+    ///
     /// <ul>
     ///   <li>If the argument is NaN, then the result is NaN.
     ///   <li>If the argument is +1, then the result is a zero.
@@ -142,9 +143,9 @@ public sealed class MathUtil
 
     /// <summary>
     /// Calculates inverse hyperbolic tangent of a {@code double} value.
-    /// 
+    ///
     /// <p>Special cases:
-    /// 
+    ///
     /// <ul>
     ///   <li>If the argument is NaN, then the result is NaN.
     ///   <li>If the argument is zero, then the result is a zero with the same sign as the argument.

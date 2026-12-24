@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Codecs;
+
 public abstract class StoredFieldsReader : StoredFields, ICloneable, IDisposable
 {
     /// <summary>
@@ -13,7 +14,7 @@ public abstract class StoredFieldsReader : StoredFields, ICloneable, IDisposable
     public abstract StoredFieldsReader Clone();
     /// <summary>
     /// Checks consistency of this reader.
-    /// 
+    ///
     /// <p>Note that this may be costly in terms of I/O, e.g. may involve computing a checksum value
     /// against large data files. A {@code OneMerge} can be provided so that expensive checksum
     /// computations can be periodically interrupted when the merge is aborted.
@@ -22,7 +23,7 @@ public abstract class StoredFieldsReader : StoredFields, ICloneable, IDisposable
     public abstract void CheckIntegrity(MergePolicy.OneMerge merge);
     /// <summary>
     /// Returns an instance optimized for merging. This instance may not be cloned.
-    /// 
+    ///
     /// <p>The default implementation returns {@code this}
     /// </summary>
     public virtual StoredFieldsReader GetMergeInstance()

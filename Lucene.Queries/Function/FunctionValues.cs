@@ -5,6 +5,7 @@ using Lucene.Util;
 using Lucene.Util.Mutable;
 
 namespace Lucene.Queries.Function;
+
 public abstract class FunctionValues
 {
     public virtual byte ByteVal(int doc)

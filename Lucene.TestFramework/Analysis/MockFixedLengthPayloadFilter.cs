@@ -3,6 +3,7 @@ using Lucene.Analysis.Tokenattributes;
 using Lucene.Util;
 
 namespace Lucene.Tests.Analysis;
+
 public sealed class MockFixedLengthPayloadFilter : TokenFilter
 {
     private readonly PayloadAttribute payloadAtt;
@@ -19,7 +20,7 @@ public sealed class MockFixedLengthPayloadFilter : TokenFilter
         this.random = random;
         this.bytes = new byte[length];
         this.payload = new BytesRef(bytes);
-        payloadAtt = AddAttribute<PayloadAttribute>(typeof(PayloadAttribute));  
+        payloadAtt = AddAttribute<PayloadAttribute>(typeof(PayloadAttribute));
     }
 
     public override bool IncrementToken()

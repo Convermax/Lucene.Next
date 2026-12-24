@@ -9,6 +9,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public class ConcurrentMergeScheduler : MergeScheduler
 {
     /// <summary>
@@ -687,7 +688,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
     /// many segments for merging to keep up, to wait until merges catch up. Applications that can take
     /// other less drastic measures, such as limiting how many threads are allowed to index, can do
     /// nothing here and throttle elsewhere.
-    /// 
+    ///
     /// <p>If this method wants to stall but the calling thread is a merge thread, it should return
     /// false to tell caller not to kick off any new merges.
     /// </summary>
@@ -698,7 +699,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
             long startStallTime = 0;
             while (mergeSource.HasPendingMerges() && MergeThreadCount() >= maxMergeCount)
             {
-                if (mergeThreads.Any(v=>v == Thread.CurrentThread))
+                if (mergeThreads.Any(v => v == Thread.CurrentThread))
                 {
                     // Never stall a merge thread since this blocks the thread from
                     // finishing and calling updateMergeThreads, and blocking it
@@ -793,7 +794,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
             }
             catch (System.IO.IOException ioe)
             {
-                throw new System.IO.IOException(nameof(IOException),ioe);
+                throw new System.IO.IOException(nameof(IOException), ioe);
             }
             finally
             {
@@ -1067,7 +1068,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
 
     static ConcurrentMergeScheduler()
     {
-        TestSecrets.SetConcurrentMergeSchedulerAccess(v=>v.SetSuppressExceptions());
+        TestSecrets.SetConcurrentMergeSchedulerAccess(v => v.SetSuppressExceptions());
     }
 
     /// <summary>

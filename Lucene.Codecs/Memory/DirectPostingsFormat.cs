@@ -5,6 +5,7 @@ using Lucene.Util;
 using Lucene.Util.Automaton;
 
 namespace Lucene.Codecs.Memory;
+
 public sealed class DirectPostingsFormat : PostingsFormat
 {
     private readonly int minSkipCount;
@@ -1032,150 +1033,150 @@ public sealed class DirectPostingsFormat : PostingsFormat
                     else
                     {
                         termOrd++;
-                            for (int i = 0; i < startTerm.length; i++)
+                        for (int i = 0; i < startTerm.length; i++)
+                        {
+                            int label = startTerm.bytes[startTerm.offset + i] & 0xFF;
+                            while (label > states[i].transitionMax)
                             {
-                                int label = startTerm.bytes[startTerm.offset + i] & 0xFF;
-                                while (label > states[i].transitionMax)
+                                states[i].transitionUpto++;
+                                if (states[i].transitionUpto >= states[i].transitionCount)
                                 {
-                                    states[i].transitionUpto++;
-                                    if (states[i].transitionUpto >= states[i].transitionCount)
-                                    {
-                                        // All transitions compare less than the required label
-                                        break;
-                                    }
-
-                                    transitionAccessor.GetNextTransition(states[i].transition);
-                                    states[i].transitionMin = states[i].transition.min;
-                                    states[i].transitionMax = states[i].transition.max;
-                                    if (Asserts.Enabled && !(states[i].transitionMin >= 0))
-                                        throw new InvalidOperationException("states[i].transitionMin>=0");
-                                    if (Asserts.Enabled && !(states[i].transitionMin <= 255))
-                                        throw new InvalidOperationException("states[i].transitionMin<=255");
-                                    if (Asserts.Enabled && !(states[i].transitionMax >= 0))
-                                        throw new InvalidOperationException("states[i].transitionMax>=0");
-                                    if (Asserts.Enabled && !(states[i].transitionMax <= 255))
-                                        throw new InvalidOperationException("states[i].transitionMax<=255");
+                                    // All transitions compare less than the required label
+                                    break;
                                 }
 
-                                // Skip forwards until we find a term matching
-                                // the label at this position:
-                                while (termOrd < this.pclass.terms.Length)
+                                transitionAccessor.GetNextTransition(states[i].transition);
+                                states[i].transitionMin = states[i].transition.min;
+                                states[i].transitionMax = states[i].transition.max;
+                                if (Asserts.Enabled && !(states[i].transitionMin >= 0))
+                                    throw new InvalidOperationException("states[i].transitionMin>=0");
+                                if (Asserts.Enabled && !(states[i].transitionMin <= 255))
+                                    throw new InvalidOperationException("states[i].transitionMin<=255");
+                                if (Asserts.Enabled && !(states[i].transitionMax >= 0))
+                                    throw new InvalidOperationException("states[i].transitionMax>=0");
+                                if (Asserts.Enabled && !(states[i].transitionMax <= 255))
+                                    throw new InvalidOperationException("states[i].transitionMax<=255");
+                            }
+
+                            // Skip forwards until we find a term matching
+                            // the label at this position:
+                            while (termOrd < this.pclass.terms.Length)
+                            {
+                                int skipOffset = this.pclass.skipOffsets[termOrd];
+                                int numSkips = this.pclass.skipOffsets[termOrd + 1] - skipOffset;
+                                int termOffset = this.pclass.termOffsets[termOrd];
+                                int termLength = this.pclass.termOffsets[1 + termOrd] - termOffset;
+                                if (termOrd == states[stateUpto].changeOrd)
                                 {
-                                    int skipOffset = this.pclass.skipOffsets[termOrd];
-                                    int numSkips = this.pclass.skipOffsets[termOrd + 1] - skipOffset;
-                                    int termOffset = this.pclass.termOffsets[termOrd];
-                                    int termLength = this.pclass.termOffsets[1 + termOrd] - termOffset;
-                                    if (termOrd == states[stateUpto].changeOrd)
-                                    {
-                                        // if (DEBUG) {
-                                        //   System.out.println("  end push return");
-                                        // }
-                                        stateUpto--;
-                                        termOrd--;
-                                        return;
-                                    }
-
-                                    if (termLength == i)
-                                    {
-                                        termOrd++;
-                                        skipUpto = 0; // if (DEBUG) {
-                                    //   System.out.println("    term too short; next term");
+                                    // if (DEBUG) {
+                                    //   System.out.println("  end push return");
                                     // }
-                                    }
-                                    else if (label < (this.pclass.termBytes[termOffset + i] & 0xFF))
-                                    {
-                                        termOrd--;
-                                        // if (DEBUG) {
-                                        //   System.out.println("  no match; already beyond; return termOrd=" + termOrd);
-                                        // }
-                                        stateUpto -= skipUpto;
-                                        if (Asserts.Enabled && !(stateUpto >= 0))
-                                            throw new InvalidOperationException("stateUpto>=0");
-                                        return;
-                                    }
-                                    else if (label == (this.pclass.termBytes[termOffset + i] & 0xFF))
-                                    {
-                                        // if (DEBUG) {
-                                        //   System.out.println("    label[" + i + "] matches");
-                                        // }
-                                        if (skipUpto < numSkips)
-                                        {
-                                            Grow();
-                                            int nextState = byteRunnable.Step(states[stateUpto].state, label);
-                                            // Automaton is required to accept startTerm:
-                                            if (Asserts.Enabled && !(nextState != -1))
-                                                throw new InvalidOperationException("nextState!=-1");
-                                            stateUpto++;
-                                            states[stateUpto].changeOrd = this.pclass.skips[skipOffset + skipUpto++];
-                                            states[stateUpto].state = nextState;
-                                            states[stateUpto].transitionCount = transitionAccessor.GetNumTransitions(nextState);
-                                            transitionAccessor.InitTransition(states[stateUpto].state, states[stateUpto].transition);
-                                            states[stateUpto].transitionUpto = -1;
-                                            states[stateUpto].transitionMax = -1;
-                                            // System.out.println("  push " + states[stateUpto].transitions.length + "
-                                            // trans");
-                                            // if (DEBUG) {
-                                            //   System.out.println("    push skip; changeOrd=" +
-                                            // states[stateUpto].changeOrd);
-                                            // }
-                                            // Match next label at this same term:
-                                            goto continueNextLabel;
-                                        }
-                                        else
-                                        {
-                                            // if (DEBUG) {
-                                            //   System.out.println("    linear scan");
-                                            // }
-                                            // Index exhausted: just scan now (the
-                                            // number of scans required will be less
-                                            // than the minSkipCount):
-                                            int startTermOrd = termOrd;
-                                            while (termOrd < this.pclass.terms.Length && this.pclass.Compare(termOrd, startTerm) <= 0)
-                                            {
-                                                if (Asserts.Enabled && !(termOrd == startTermOrd || this.pclass.skipOffsets[termOrd] == this.pclass.skipOffsets[termOrd + 1]))
-                                                    throw new InvalidOperationException("termOrd==startTermOrd||skipOffsets[termOrd]==skipOffsets[termOrd+1]");
-                                                termOrd++;
-                                            }
+                                    stateUpto--;
+                                    termOrd--;
+                                    return;
+                                }
 
-                                            if (Asserts.Enabled && !(termOrd - startTermOrd < this.pclass.minSkipCount))
-                                                throw new InvalidOperationException("termOrd-startTermOrd<minSkipCount");
-                                            termOrd--;
-                                            stateUpto -= skipUpto;
-                                            // if (DEBUG) {
-                                            //   System.out.println("  end termOrd=" + termOrd);
-                                            // }
-                                            return;
-                                        }
+                                if (termLength == i)
+                                {
+                                    termOrd++;
+                                    skipUpto = 0; // if (DEBUG) {
+                                                  //   System.out.println("    term too short; next term");
+                                                  // }
+                                }
+                                else if (label < (this.pclass.termBytes[termOffset + i] & 0xFF))
+                                {
+                                    termOrd--;
+                                    // if (DEBUG) {
+                                    //   System.out.println("  no match; already beyond; return termOrd=" + termOrd);
+                                    // }
+                                    stateUpto -= skipUpto;
+                                    if (Asserts.Enabled && !(stateUpto >= 0))
+                                        throw new InvalidOperationException("stateUpto>=0");
+                                    return;
+                                }
+                                else if (label == (this.pclass.termBytes[termOffset + i] & 0xFF))
+                                {
+                                    // if (DEBUG) {
+                                    //   System.out.println("    label[" + i + "] matches");
+                                    // }
+                                    if (skipUpto < numSkips)
+                                    {
+                                        Grow();
+                                        int nextState = byteRunnable.Step(states[stateUpto].state, label);
+                                        // Automaton is required to accept startTerm:
+                                        if (Asserts.Enabled && !(nextState != -1))
+                                            throw new InvalidOperationException("nextState!=-1");
+                                        stateUpto++;
+                                        states[stateUpto].changeOrd = this.pclass.skips[skipOffset + skipUpto++];
+                                        states[stateUpto].state = nextState;
+                                        states[stateUpto].transitionCount = transitionAccessor.GetNumTransitions(nextState);
+                                        transitionAccessor.InitTransition(states[stateUpto].state, states[stateUpto].transition);
+                                        states[stateUpto].transitionUpto = -1;
+                                        states[stateUpto].transitionMax = -1;
+                                        // System.out.println("  push " + states[stateUpto].transitions.length + "
+                                        // trans");
+                                        // if (DEBUG) {
+                                        //   System.out.println("    push skip; changeOrd=" +
+                                        // states[stateUpto].changeOrd);
+                                        // }
+                                        // Match next label at this same term:
+                                        goto continueNextLabel;
                                     }
                                     else
                                     {
-                                        if (skipUpto < numSkips)
-                                        {
-                                            termOrd = this.pclass.skips[skipOffset + skipUpto]; // if (DEBUG) {
-                                        //   System.out.println("  no match; skip to termOrd=" + termOrd);
+                                        // if (DEBUG) {
+                                        //   System.out.println("    linear scan");
                                         // }
-                                        }
-                                        else
+                                        // Index exhausted: just scan now (the
+                                        // number of scans required will be less
+                                        // than the minSkipCount):
+                                        int startTermOrd = termOrd;
+                                        while (termOrd < this.pclass.terms.Length && this.pclass.Compare(termOrd, startTerm) <= 0)
                                         {
-                                            // if (DEBUG) {
-                                            //   System.out.println("  no match; next term");
-                                            // }
+                                            if (Asserts.Enabled && !(termOrd == startTermOrd || this.pclass.skipOffsets[termOrd] == this.pclass.skipOffsets[termOrd + 1]))
+                                                throw new InvalidOperationException("termOrd==startTermOrd||skipOffsets[termOrd]==skipOffsets[termOrd+1]");
                                             termOrd++;
                                         }
 
-                                        skipUpto = 0;
+                                        if (Asserts.Enabled && !(termOrd - startTermOrd < this.pclass.minSkipCount))
+                                            throw new InvalidOperationException("termOrd-startTermOrd<minSkipCount");
+                                        termOrd--;
+                                        stateUpto -= skipUpto;
+                                        // if (DEBUG) {
+                                        //   System.out.println("  end termOrd=" + termOrd);
+                                        // }
+                                        return;
                                     }
                                 }
+                                else
+                                {
+                                    if (skipUpto < numSkips)
+                                    {
+                                        termOrd = this.pclass.skips[skipOffset + skipUpto]; // if (DEBUG) {
+                                                                                            //   System.out.println("  no match; skip to termOrd=" + termOrd);
+                                                                                            // }
+                                    }
+                                    else
+                                    {
+                                        // if (DEBUG) {
+                                        //   System.out.println("  no match; next term");
+                                        // }
+                                        termOrd++;
+                                    }
 
-                                // startTerm is >= last term so enum will not
-                                // return any terms:
-                                termOrd--;
-                                // if (DEBUG) {
-                                //   System.out.println("  beyond end; no terms will match");
-                                // }
-                                return;
-                            continueNextLabel:;
+                                    skipUpto = 0;
+                                }
                             }
+
+                            // startTerm is >= last term so enum will not
+                            // return any terms:
+                            termOrd--;
+                            // if (DEBUG) {
+                            //   System.out.println("  beyond end; no terms will match");
+                            // }
+                            return;
+                        continueNextLabel:;
+                        }
                     }
 
                     if (termOrd >= 0)
@@ -1188,9 +1189,9 @@ public sealed class DirectPostingsFormat : PostingsFormat
                             termOrd--;
                         }
                     } // if (DEBUG) {
-                //   System.out.println("  loop end; return termOrd=" + termOrd + " stateUpto=" +
-                // stateUpto);
-                // }
+                      //   System.out.println("  loop end; return termOrd=" + termOrd + " stateUpto=" +
+                      // stateUpto);
+                      // }
                 }
             }
 
@@ -1228,267 +1229,267 @@ public sealed class DirectPostingsFormat : PostingsFormat
                     termOrd++;
                 }
 
-                    while (true)
+                while (true)
+                {
+                nextTerm:
+                    // if (DEBUG) {
+                    //   System.out.println("  cycle termOrd=" + termOrd + " stateUpto=" + stateUpto + "
+                    // skipUpto=" + skipUpto);
+                    // }
+                    if (termOrd == this.pclass.terms.Length)
                     {
-                        nextTerm:
                         // if (DEBUG) {
-                        //   System.out.println("  cycle termOrd=" + termOrd + " stateUpto=" + stateUpto + "
-                        // skipUpto=" + skipUpto);
+                        //   System.out.println("  return END");
                         // }
-                        if (termOrd == this.pclass.terms.Length)
-                        {
-                            // if (DEBUG) {
-                            //   System.out.println("  return END");
-                            // }
-                            return null;
-                        }
+                        return null;
+                    }
 
-                        State state = states[stateUpto];
-                        if (termOrd == state.changeOrd)
-                        {
-                            // Pop:
-                            // if (DEBUG) {
-                            //   System.out.println("  pop stateUpto=" + stateUpto);
-                            // }
-                            stateUpto--;
-                            continue;
-                        }
+                    State state = states[stateUpto];
+                    if (termOrd == state.changeOrd)
+                    {
+                        // Pop:
+                        // if (DEBUG) {
+                        //   System.out.println("  pop stateUpto=" + stateUpto);
+                        // }
+                        stateUpto--;
+                        continue;
+                    }
 
-                        int termOffset = this.pclass.termOffsets[termOrd];
-                        int termLength = this.pclass.termOffsets[termOrd + 1] - termOffset;
-                        int skipOffset = this.pclass.skipOffsets[termOrd];
-                        int numSkips = this.pclass.skipOffsets[termOrd + 1] - skipOffset;
-                        if (Asserts.Enabled && !(termOrd < state.changeOrd))
-                            throw new InvalidOperationException("termOrd<state.changeOrd");
-                        if (Asserts.Enabled && !(stateUpto <= termLength))
-                            throw new InvalidOperationException("term.length=" + termLength + "; stateUpto=" + stateUpto);
-                        int label = this.pclass.termBytes[termOffset + stateUpto] & 0xFF;
-                        while (label > state.transitionMax)
+                    int termOffset = this.pclass.termOffsets[termOrd];
+                    int termLength = this.pclass.termOffsets[termOrd + 1] - termOffset;
+                    int skipOffset = this.pclass.skipOffsets[termOrd];
+                    int numSkips = this.pclass.skipOffsets[termOrd + 1] - skipOffset;
+                    if (Asserts.Enabled && !(termOrd < state.changeOrd))
+                        throw new InvalidOperationException("termOrd<state.changeOrd");
+                    if (Asserts.Enabled && !(stateUpto <= termLength))
+                        throw new InvalidOperationException("term.length=" + termLength + "; stateUpto=" + stateUpto);
+                    int label = this.pclass.termBytes[termOffset + stateUpto] & 0xFF;
+                    while (label > state.transitionMax)
+                    {
+                        // System.out.println("  label=" + label + " vs max=" + state.transitionMax + "
+                        // transUpto=" + state.transitionUpto + " vs " + state.transitions.length);
+                        state.transitionUpto++;
+                        if (state.transitionUpto == state.transitionCount)
                         {
-                            // System.out.println("  label=" + label + " vs max=" + state.transitionMax + "
-                            // transUpto=" + state.transitionUpto + " vs " + state.transitions.length);
-                            state.transitionUpto++;
-                            if (state.transitionUpto == state.transitionCount)
+                            // We've exhausted transitions leaving this
+                            // state; force pop+next/skip now:
+                            // System.out.println("forcepop: stateUpto=" + stateUpto);
+                            if (stateUpto == 0)
                             {
-                                // We've exhausted transitions leaving this
-                                // state; force pop+next/skip now:
-                                // System.out.println("forcepop: stateUpto=" + stateUpto);
-                                if (stateUpto == 0)
-                                {
-                                    termOrd = this.pclass.terms.Length;
-                                    return null;
-                                }
-                                else
-                                {
-                                    if (Asserts.Enabled && !(state.changeOrd > termOrd))
-                                        throw new InvalidOperationException("state.changeOrd>termOrd");
-                                    // if (DEBUG) {
-                                    //   System.out.println("  jumpend " + (state.changeOrd - termOrd));
-                                    // }
-                                    // System.out.println("  jump to termOrd=" + states[stateUpto].changeOrd + " vs " +
-                                    // termOrd);
-                                    termOrd = states[stateUpto].changeOrd;
-                                    skipUpto = 0;
-                                    stateUpto--;
-                                }
-
-                                goto nextTerm;
-                            }
-
-                            transitionAccessor.GetNextTransition(state.transition);
-                            if (Asserts.Enabled && !(state.transitionUpto < state.transitionCount))
-                                throw new InvalidOperationException(" state.transitionUpto=" + state.transitionUpto + " vs " + state.transitionCount);
-                            state.transitionMin = state.transition.min;
-                            state.transitionMax = state.transition.max;
-                            if (Asserts.Enabled && !(state.transitionMin >= 0))
-                                throw new InvalidOperationException("state.transitionMin>=0");
-                            if (Asserts.Enabled && !(state.transitionMin <= 255))
-                                throw new InvalidOperationException("state.transitionMin<=255");
-                            if (Asserts.Enabled && !(state.transitionMax >= 0))
-                                throw new InvalidOperationException("state.transitionMax>=0");
-                            if (Asserts.Enabled && !(state.transitionMax <= 255))
-                                throw new InvalidOperationException("state.transitionMax<=255");
-                        }
-
-                        int targetLabel = state.transitionMin;
-                        if ((this.pclass.termBytes[termOffset + stateUpto] & 0xFF) < targetLabel)
-                        {
-                            // if (DEBUG) {
-                            //   System.out.println("    do bin search");
-                            // }
-                            // int startTermOrd = termOrd;
-                            int low = termOrd + 1;
-                            int high = state.changeOrd - 1;
-                            while (true)
-                            {
-                                if (low > high)
-                                {
-                                    // Label not found
-                                    termOrd = low;
-                                    // if (DEBUG) {
-                                    //   System.out.println("      advanced by " + (termOrd - startTermOrd));
-                                    // }
-                                    // System.out.println("  jump " + (termOrd - startTermOrd));
-                                    skipUpto = 0;
-                                    goto nextTerm;
-                                }
-
-                                int mid = (low + high) >>> 1;
-                                int cmp = (this.pclass.termBytes[this.pclass.termOffsets[mid] + stateUpto] & 0xFF) - targetLabel;
-                                // if (DEBUG) {
-                                //   System.out.println("      bin: check label=" + (char) (termBytes[termOffsets[low]
-                                // + stateUpto] & 0xFF) + " ord=" + mid);
-                                // }
-                                if (cmp < 0)
-                                {
-                                    low = mid + 1;
-                                }
-                                else if (cmp > 0)
-                                {
-                                    high = mid - 1;
-                                }
-                                else
-                                {
-                                    // Label found; walk backwards to first
-                                    // occurrence:
-                                    while (mid > termOrd && (this.pclass.termBytes[this.pclass.termOffsets[mid - 1] + stateUpto] & 0xFF) == targetLabel)
-                                    {
-                                        mid--;
-                                    }
-
-                                    termOrd = mid;
-                                    // if (DEBUG) {
-                                    //   System.out.println("      advanced by " + (termOrd - startTermOrd));
-                                    // }
-                                    // System.out.println("  jump " + (termOrd - startTermOrd));
-                                    skipUpto = 0;
-                                    goto nextTerm;
-                                }
-                            }
-                        }
-
-                        int nextState = byteRunnable.Step(states[stateUpto].state, label);
-                        if (nextState == -1)
-                        {
-                            // Skip
-                            // if (DEBUG) {
-                            //   System.out.println("  automaton doesn't accept; skip");
-                            // }
-                            if (skipUpto < numSkips)
-                            {
-                                // if (DEBUG) {
-                                //   System.out.println("  jump " + (skips[skipOffset+skipUpto]-1 - termOrd));
-                                // }
-                                termOrd = this.pclass.skips[skipOffset + skipUpto];
+                                termOrd = this.pclass.terms.Length;
+                                return null;
                             }
                             else
                             {
-                                termOrd++;
+                                if (Asserts.Enabled && !(state.changeOrd > termOrd))
+                                    throw new InvalidOperationException("state.changeOrd>termOrd");
+                                // if (DEBUG) {
+                                //   System.out.println("  jumpend " + (state.changeOrd - termOrd));
+                                // }
+                                // System.out.println("  jump to termOrd=" + states[stateUpto].changeOrd + " vs " +
+                                // termOrd);
+                                termOrd = states[stateUpto].changeOrd;
+                                skipUpto = 0;
+                                stateUpto--;
                             }
 
-                            skipUpto = 0;
+                            goto nextTerm;
                         }
-                        else if (skipUpto < numSkips)
+
+                        transitionAccessor.GetNextTransition(state.transition);
+                        if (Asserts.Enabled && !(state.transitionUpto < state.transitionCount))
+                            throw new InvalidOperationException(" state.transitionUpto=" + state.transitionUpto + " vs " + state.transitionCount);
+                        state.transitionMin = state.transition.min;
+                        state.transitionMax = state.transition.max;
+                        if (Asserts.Enabled && !(state.transitionMin >= 0))
+                            throw new InvalidOperationException("state.transitionMin>=0");
+                        if (Asserts.Enabled && !(state.transitionMin <= 255))
+                            throw new InvalidOperationException("state.transitionMin<=255");
+                        if (Asserts.Enabled && !(state.transitionMax >= 0))
+                            throw new InvalidOperationException("state.transitionMax>=0");
+                        if (Asserts.Enabled && !(state.transitionMax <= 255))
+                            throw new InvalidOperationException("state.transitionMax<=255");
+                    }
+
+                    int targetLabel = state.transitionMin;
+                    if ((this.pclass.termBytes[termOffset + stateUpto] & 0xFF) < targetLabel)
+                    {
+                        // if (DEBUG) {
+                        //   System.out.println("    do bin search");
+                        // }
+                        // int startTermOrd = termOrd;
+                        int low = termOrd + 1;
+                        int high = state.changeOrd - 1;
+                        while (true)
                         {
-                            Grow();
-                            stateUpto++;
-                            states[stateUpto].state = nextState;
-                            states[stateUpto].changeOrd = this.pclass.skips[skipOffset + skipUpto++];
-                            states[stateUpto].transitionCount = transitionAccessor.GetNumTransitions(nextState);
-                            transitionAccessor.InitTransition(nextState, states[stateUpto].transition);
-                            states[stateUpto].transitionUpto = -1;
-                            states[stateUpto].transitionMax = -1;
-                            if (stateUpto == termLength)
+                            if (low > high)
                             {
+                                // Label not found
+                                termOrd = low;
                                 // if (DEBUG) {
-                                //   System.out.println("  term ends after push");
+                                //   System.out.println("      advanced by " + (termOrd - startTermOrd));
                                 // }
-                                if (byteRunnable.IsAccept(nextState))
-                                {
-                                    // if (DEBUG) {
-                                    //   System.out.println("  automaton accepts: return");
-                                    // }
-                                    scratch.bytes = this.pclass.termBytes;
-                                    scratch.offset = this.pclass.termOffsets[termOrd];
-                                    scratch.length = this.pclass.termOffsets[1 + termOrd] - scratch.offset;
-                                    // if (DEBUG) {
-                                    //   System.out.println("  ret " + scratch.utf8ToString());
-                                    // }
-                                    return scratch;
-                                }
-                                else
-                                {
-                                    // if (DEBUG) {
-                                    //   System.out.println("  automaton rejects: nextTerm");
-                                    // }
-                                    termOrd++;
-                                    skipUpto = 0;
-                                }
+                                // System.out.println("  jump " + (termOrd - startTermOrd));
+                                skipUpto = 0;
+                                goto nextTerm;
                             }
+
+                            int mid = (low + high) >>> 1;
+                            int cmp = (this.pclass.termBytes[this.pclass.termOffsets[mid] + stateUpto] & 0xFF) - targetLabel;
+                            // if (DEBUG) {
+                            //   System.out.println("      bin: check label=" + (char) (termBytes[termOffsets[low]
+                            // + stateUpto] & 0xFF) + " ord=" + mid);
+                            // }
+                            if (cmp < 0)
+                            {
+                                low = mid + 1;
+                            }
+                            else if (cmp > 0)
+                            {
+                                high = mid - 1;
+                            }
+                            else
+                            {
+                                // Label found; walk backwards to first
+                                // occurrence:
+                                while (mid > termOrd && (this.pclass.termBytes[this.pclass.termOffsets[mid - 1] + stateUpto] & 0xFF) == targetLabel)
+                                {
+                                    mid--;
+                                }
+
+                                termOrd = mid;
+                                // if (DEBUG) {
+                                //   System.out.println("      advanced by " + (termOrd - startTermOrd));
+                                // }
+                                // System.out.println("  jump " + (termOrd - startTermOrd));
+                                skipUpto = 0;
+                                goto nextTerm;
+                            }
+                        }
+                    }
+
+                    int nextState = byteRunnable.Step(states[stateUpto].state, label);
+                    if (nextState == -1)
+                    {
+                        // Skip
+                        // if (DEBUG) {
+                        //   System.out.println("  automaton doesn't accept; skip");
+                        // }
+                        if (skipUpto < numSkips)
+                        {
+                            // if (DEBUG) {
+                            //   System.out.println("  jump " + (skips[skipOffset+skipUpto]-1 - termOrd));
+                            // }
+                            termOrd = this.pclass.skips[skipOffset + skipUpto];
                         }
                         else
                         {
-                            if (commonSuffixRef != null)
-                            {
-                                // System.out.println("suffix " + commonSuffixRef.utf8ToString());
-                                if (Asserts.Enabled && !(commonSuffixRef.offset == 0))
-                                    throw new InvalidOperationException("commonSuffixRef.offset==0");
-                                if (termLength < commonSuffixRef.length)
-                                {
-                                    termOrd++;
-                                    skipUpto = 0;
-                                    goto nextTerm;
-                                }
+                            termOrd++;
+                        }
 
-                                int offset = termOffset + termLength - commonSuffixRef.length;
-                                for (int suffix = 0; suffix < commonSuffixRef.length; suffix++)
-                                {
-                                    if (this.pclass.termBytes[offset + suffix] != commonSuffixRef.bytes[suffix])
-                                    {
-                                        termOrd++;
-                                        skipUpto = 0;
-                                        goto nextTerm;
-                                    }
-                                }
-                            }
-
-                            int upto = stateUpto + 1;
-                            while (upto < termLength)
-                            {
-                                nextState = byteRunnable.Step(nextState, this.pclass.termBytes[termOffset + upto] & 0xFF);
-                                if (nextState == -1)
-                                {
-                                    termOrd++;
-                                    skipUpto = 0;
-                                    // if (DEBUG) {
-                                    //   System.out.println("  nomatch tail; next term");
-                                    // }
-                                    goto nextTerm;
-                                }
-
-                                upto++;
-                            }
-
+                        skipUpto = 0;
+                    }
+                    else if (skipUpto < numSkips)
+                    {
+                        Grow();
+                        stateUpto++;
+                        states[stateUpto].state = nextState;
+                        states[stateUpto].changeOrd = this.pclass.skips[skipOffset + skipUpto++];
+                        states[stateUpto].transitionCount = transitionAccessor.GetNumTransitions(nextState);
+                        transitionAccessor.InitTransition(nextState, states[stateUpto].transition);
+                        states[stateUpto].transitionUpto = -1;
+                        states[stateUpto].transitionMax = -1;
+                        if (stateUpto == termLength)
+                        {
+                            // if (DEBUG) {
+                            //   System.out.println("  term ends after push");
+                            // }
                             if (byteRunnable.IsAccept(nextState))
                             {
+                                // if (DEBUG) {
+                                //   System.out.println("  automaton accepts: return");
+                                // }
                                 scratch.bytes = this.pclass.termBytes;
                                 scratch.offset = this.pclass.termOffsets[termOrd];
                                 scratch.length = this.pclass.termOffsets[1 + termOrd] - scratch.offset;
                                 // if (DEBUG) {
-                                //   System.out.println("  match tail; return " + scratch.utf8ToString());
-                                //   System.out.println("  ret2 " + scratch.utf8ToString());
+                                //   System.out.println("  ret " + scratch.utf8ToString());
                                 // }
                                 return scratch;
                             }
                             else
                             {
+                                // if (DEBUG) {
+                                //   System.out.println("  automaton rejects: nextTerm");
+                                // }
                                 termOrd++;
-                                skipUpto = 0; // if (DEBUG) {
-                            //   System.out.println("  nomatch tail; next term");
-                            // }
+                                skipUpto = 0;
                             }
                         }
                     }
+                    else
+                    {
+                        if (commonSuffixRef != null)
+                        {
+                            // System.out.println("suffix " + commonSuffixRef.utf8ToString());
+                            if (Asserts.Enabled && !(commonSuffixRef.offset == 0))
+                                throw new InvalidOperationException("commonSuffixRef.offset==0");
+                            if (termLength < commonSuffixRef.length)
+                            {
+                                termOrd++;
+                                skipUpto = 0;
+                                goto nextTerm;
+                            }
+
+                            int offset = termOffset + termLength - commonSuffixRef.length;
+                            for (int suffix = 0; suffix < commonSuffixRef.length; suffix++)
+                            {
+                                if (this.pclass.termBytes[offset + suffix] != commonSuffixRef.bytes[suffix])
+                                {
+                                    termOrd++;
+                                    skipUpto = 0;
+                                    goto nextTerm;
+                                }
+                            }
+                        }
+
+                        int upto = stateUpto + 1;
+                        while (upto < termLength)
+                        {
+                            nextState = byteRunnable.Step(nextState, this.pclass.termBytes[termOffset + upto] & 0xFF);
+                            if (nextState == -1)
+                            {
+                                termOrd++;
+                                skipUpto = 0;
+                                // if (DEBUG) {
+                                //   System.out.println("  nomatch tail; next term");
+                                // }
+                                goto nextTerm;
+                            }
+
+                            upto++;
+                        }
+
+                        if (byteRunnable.IsAccept(nextState))
+                        {
+                            scratch.bytes = this.pclass.termBytes;
+                            scratch.offset = this.pclass.termOffsets[termOrd];
+                            scratch.length = this.pclass.termOffsets[1 + termOrd] - scratch.offset;
+                            // if (DEBUG) {
+                            //   System.out.println("  match tail; return " + scratch.utf8ToString());
+                            //   System.out.println("  ret2 " + scratch.utf8ToString());
+                            // }
+                            return scratch;
+                        }
+                        else
+                        {
+                            termOrd++;
+                            skipUpto = 0; // if (DEBUG) {
+                                          //   System.out.println("  nomatch tail; next term");
+                                          // }
+                        }
+                    }
+                }
             }
 
             public override TermState TermState()
@@ -1784,8 +1785,8 @@ public sealed class DirectPostingsFormat : PostingsFormat
         public LowFreqDocsEnum(int posMult)
         {
             this.posMult = posMult; // if (DEBUG) {
-        //   System.out.println("LowFreqDE: posMult=" + posMult);
-        // }
+                                    //   System.out.println("LowFreqDE: posMult=" + posMult);
+                                    // }
         }
 
         public bool CanReuse(int posMult)

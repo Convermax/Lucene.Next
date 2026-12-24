@@ -1,6 +1,6 @@
-﻿namespace J2N;
+namespace J2N;
 
-public class LineNumberReader: TextReader, IDisposable
+public class LineNumberReader : TextReader, IDisposable
 {
     private TextReader streamReader;
     int lineNumber = 0;
@@ -23,7 +23,6 @@ public class LineNumberReader: TextReader, IDisposable
 
         return ch;
     }
-
 
     protected override void Dispose(bool disposing)
     {

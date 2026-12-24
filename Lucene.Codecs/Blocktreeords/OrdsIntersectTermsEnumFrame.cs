@@ -6,6 +6,7 @@ using Lucene.Util.Automaton;
 using Lucene.Util.Fst;
 
 namespace Lucene.Codecs.Blocktreeords;
+
 internal sealed class OrdsIntersectTermsEnumFrame
 {
     internal readonly int ord;

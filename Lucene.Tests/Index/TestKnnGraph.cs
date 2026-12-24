@@ -12,6 +12,7 @@ using static Lucene.Search.DocIdSetIterator;
 using static Lucene.Util.Hnsw.HnswGraphBuilder;
 
 namespace Lucene.Index;
+
 public class TestKnnGraph : LuceneTestCase
 {
     private static readonly string KNN_GRAPH_FIELD = "vector";
@@ -41,6 +42,7 @@ public class TestKnnGraph : LuceneTestCase
     {
         return Enum.GetValues<VectorEncoding>()[Random().NextInt(Enum.GetValues<VectorEncoding>().Length)];
     }
+
     public override void Dispose()
     {
         base.Dispose();
@@ -475,7 +477,7 @@ public class TestKnnGraph : LuceneTestCase
                         else
                         {
                             int[] friendsCopy = new int[friends.Count];
-                            DummyArrays.SetAll(friendsCopy,(i) => friends[i]);
+                            DummyArrays.SetAll(friendsCopy, (i) => friends[i]);
                             graphOnLevel[node] = friendsCopy;
                         }
 

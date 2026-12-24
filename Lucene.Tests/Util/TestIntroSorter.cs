@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Util;
+
 public class TestIntroSorter : BaseSortTestCase
 {
     public TestIntroSorter() : base(false)

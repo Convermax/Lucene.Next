@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Search;
 
 namespace Lucene.Tests.Search;
+
 internal class AssertingMatchesIterator : MatchesIterator
 {
     private readonly MatchesIterator @in;

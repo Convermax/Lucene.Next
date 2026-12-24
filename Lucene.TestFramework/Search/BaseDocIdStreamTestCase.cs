@@ -4,6 +4,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Tests.Search;
+
 /// <summary>
 /// Base test class for {@link DocIdStream} implementations.
 ///

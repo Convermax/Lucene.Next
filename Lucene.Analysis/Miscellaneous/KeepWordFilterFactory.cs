@@ -1,6 +1,7 @@
 using Lucene.Analysis.En;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public class KeepWordFilterFactory : AbstractWordsFileFilterFactory
 {
     /// <summary>

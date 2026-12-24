@@ -5,6 +5,7 @@ using Lucene.Util.Automaton;
 using static Lucene.Codecs.Bloom.FuzzySet;
 
 namespace Lucene.Codecs.Bloom;
+
 public sealed class BloomFilteringPostingsFormat : PostingsFormat
 {
     public static readonly string BLOOM_CODEC_NAME = "BloomFilter";

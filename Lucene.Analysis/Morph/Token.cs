@@ -1,4 +1,5 @@
 namespace Lucene.Analysis.Morph;
+
 public abstract class Token
 {
     protected readonly char[] surfaceForm;
@@ -48,7 +49,7 @@ public abstract class Token
     /// <returns>surfaceForm as a String</returns>
     public virtual string GetSurfaceFormString()
     {
-        return new string (surfaceForm, offset, length);
+        return new string(surfaceForm, offset, length);
     }
 
     /// <summary>

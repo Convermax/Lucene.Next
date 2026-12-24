@@ -6,7 +6,9 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 using static System.MatcherAssert.Matchers;
+
 namespace Lucene.Search;
+
 public class TestScorerUtil : LuceneTestCase
 {
     public virtual void TestLikelyFixedBits()

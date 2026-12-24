@@ -8,6 +8,7 @@ using Lucene.Tests.Util;
 using static Lucene.Queries.Spans.SpanTestUtil;
 
 namespace Lucene.Queries.Spans;
+
 public class TestSpans : LuceneTestCase
 {
     private IndexSearcher searcher;
@@ -59,7 +60,7 @@ public class TestSpans : LuceneTestCase
     };
     private void CheckHits(Query query, int[] results)
     {
-		Lucene.Tests.Search.CheckHits.DoCheckHits(Random(), query, field, searcher, results);
+        Lucene.Tests.Search.CheckHits.DoCheckHits(Random(), query, field, searcher, results);
     }
 
     private void OrderedSlopTest3SQ(SpanQuery q1, SpanQuery q2, SpanQuery q3, int slop, int[] expectedDocs)

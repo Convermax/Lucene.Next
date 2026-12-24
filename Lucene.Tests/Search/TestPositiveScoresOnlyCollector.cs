@@ -3,6 +3,7 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Search;
+
 public class TestPositiveScoresOnlyCollector : LuceneTestCase
 {
     private sealed class SimpleScorer : Scorer

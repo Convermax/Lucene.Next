@@ -3,6 +3,7 @@ using J2N.Threading.Atomic;
 using Lucene.Tests.Util;
 
 namespace Lucene.Index;
+
 public class TestDocumentsWriterPerThreadPool : LuceneTestCase
 {
     public virtual void TestLockReleaseAndClose()

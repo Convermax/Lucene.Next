@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Search;
 
 namespace Lucene.Queries.Intervals;
+
 internal class NoMatchIntervalsSource : IntervalsSource
 {
     internal readonly string reason;

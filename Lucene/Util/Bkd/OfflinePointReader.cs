@@ -3,6 +3,7 @@ using Lucene.Codecs;
 using Lucene.Store;
 
 namespace Lucene.Util.Bkd;
+
 public sealed class OfflinePointReader : PointReader
 {
     internal long countLeft;

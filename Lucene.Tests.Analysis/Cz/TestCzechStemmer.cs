@@ -3,6 +3,7 @@ using Lucene.Analysis.Miscellaneous;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Cz;
+
 public class TestCzechStemmer : BaseTokenStreamTestCase
 {
     /// <summary>

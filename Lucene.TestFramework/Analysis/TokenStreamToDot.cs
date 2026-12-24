@@ -3,6 +3,7 @@ using Lucene.Analysis;
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Tests.Analysis;
+
 public class TokenStreamToDot
 {
     private readonly TokenStream @in;

@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util;
+
 public class TestStringSorter : LuceneTestCase
 {
     private void Test(BytesRef[] refs, int len)

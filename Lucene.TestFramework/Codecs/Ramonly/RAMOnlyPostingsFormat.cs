@@ -6,6 +6,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Tests.Codecs.Ramonly;
+
 public sealed class RAMOnlyPostingsFormat : PostingsFormat
 {
     public RAMOnlyPostingsFormat() : base("RAMOnly")

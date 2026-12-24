@@ -4,6 +4,7 @@ using Lucene.Util;
 using StandardOpenOption = J2N.OpenOption;
 
 namespace Lucene.Tests.Mockfile;
+
 public class TestVerboseFS : MockFileSystemTestCase
 {
     protected override System.IO.FileSystemInfo Wrap(System.IO.FileSystemInfo path)

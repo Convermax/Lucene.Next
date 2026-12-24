@@ -8,6 +8,7 @@ using Lucene.Util;
 using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Misc.Search;
+
 public class TestDiversifiedTopDocsCollector : LuceneTestCase
 {
     public virtual void TestNonDiversifiedResults()
@@ -429,7 +430,6 @@ public class TestDiversifiedTopDocsCollector : LuceneTestCase
         writer.Dispose();
         searcher = NewSearcher(reader);
     }
-
 
     public override void Dispose()
     {

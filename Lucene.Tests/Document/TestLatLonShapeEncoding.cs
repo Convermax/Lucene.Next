@@ -2,6 +2,7 @@ using Lucene.Geo;
 using Lucene.Tests.Geo;
 
 namespace Lucene.Document;
+
 public class TestLatLonShapeEncoding : BaseShapeEncodingTestCase
 {
     protected override int EncodeX(double x)

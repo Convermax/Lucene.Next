@@ -5,7 +5,9 @@ using Lucene.Util;
 using Lucene.Util.Packed;
 using static Lucene.Search.DocIdSetIterator;
 using Number = System.DummyNumber;
+
 namespace Lucene.Codecs;
+
 public abstract class DocValuesConsumer : IDisposable
 {
     /// <summary>
@@ -122,7 +124,7 @@ public abstract class DocValuesConsumer : IDisposable
 
     /// <summary>
     /// Merges the numeric docvalues from <code>MergeState</code>.
-    /// 
+    ///
     /// <p>The default implementation calls {@link #addNumericField}, passing a DocValuesProducer that
     /// merges and filters deleted documents on the fly.
     /// </summary>
@@ -271,7 +273,7 @@ public abstract class DocValuesConsumer : IDisposable
 
     /// <summary>
     /// Merges the binary docvalues from <code>MergeState</code>.
-    /// 
+    ///
     /// <p>The default implementation calls {@link #addBinaryField}, passing a DocValuesProducer that
     /// merges and filters deleted documents on the fly.
     /// </summary>
@@ -409,7 +411,7 @@ public abstract class DocValuesConsumer : IDisposable
 
     /// <summary>
     /// Merges the sorted docvalues from <code>toMerge</code>.
-    /// 
+    ///
     /// <p>The default implementation calls {@link #addSortedNumericField}, passing iterables that
     /// filter deleted documents.
     /// </summary>
@@ -671,7 +673,7 @@ public abstract class DocValuesConsumer : IDisposable
 
     /// <summary>
     /// Merges the sorted docvalues from <code>toMerge</code>.
-    /// 
+    ///
     /// <p>The default implementation calls {@link #addSortedField}, passing an Iterable that merges
     /// ordinals and values and filters deleted documents .
     /// </summary>
@@ -933,7 +935,7 @@ public abstract class DocValuesConsumer : IDisposable
 
     /// <summary>
     /// Merges the sortedset docvalues from <code>toMerge</code>.
-    /// 
+    ///
     /// <p>The default implementation calls {@link #addSortedSetField}, passing an Iterable that merges
     /// ordinals and values and filters deleted documents .
     /// </summary>
@@ -1303,5 +1305,4 @@ public abstract class DocValuesConsumer : IDisposable
             this.missingValue = missingValue;
         }
     }
-
 }

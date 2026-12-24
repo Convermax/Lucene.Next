@@ -1,4 +1,5 @@
 namespace J2N;
+
 public class DetectThreadLeaks : Attribute
 {
     public enum Scope

@@ -9,6 +9,7 @@ using Lucene.Util;
 using static Lucene.Document.ShapeField;
 
 namespace Lucene.Document;
+
 public class TestXYShape : LuceneTestCase
 {
     private static readonly string FIELDNAME = "field";

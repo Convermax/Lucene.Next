@@ -1,6 +1,7 @@
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Fa;
+
 public class TestPersianAnalyzer : BaseTokenStreamTestCase
 {
     /// <summary>
@@ -15,7 +16,7 @@ public class TestPersianAnalyzer : BaseTokenStreamTestCase
     /// This test shows how the combination of tokenization (breaking on zero-width non-joiner),
     /// normalization (such as treating arabic YEH and farsi YEH the same), and stopwords creates a
     /// light-stemming effect for verbs.
-    /// 
+    ///
     /// <p>These verb forms are from http://en.wikipedia.org/wiki/Persian_grammar
     /// </summary>
     public virtual void TestBehaviorVerbs()
@@ -87,11 +88,11 @@ public class TestPersianAnalyzer : BaseTokenStreamTestCase
     /// <summary>
     /// This test shows how the combination of tokenization and stopwords creates a light-stemming
     /// effect for verbs.
-    /// 
+    ///
     /// <p>In this case, these forms are presented with alternative orthography, using arabic yeh and
     /// whitespace. This yeh phenomenon is common for legacy text due to some previous bugs in
     /// Microsoft Windows.
-    /// 
+    ///
     /// <p>These verb forms are from http://en.wikipedia.org/wiki/Persian_grammar
     /// </summary>
     public virtual void TestBehaviorVerbsDefective()

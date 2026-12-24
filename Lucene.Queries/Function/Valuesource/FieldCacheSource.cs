@@ -1,4 +1,5 @@
 namespace Lucene.Queries.Function.Valuesource;
+
 public abstract class FieldCacheSource : ValueSource
 {
     protected readonly string field;

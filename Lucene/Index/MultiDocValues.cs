@@ -3,6 +3,7 @@ using Lucene.Util;
 using Lucene.Util.Packed;
 
 namespace Lucene.Index;
+
 public class MultiDocValues
 {
     /// <summary>
@@ -14,7 +15,7 @@ public class MultiDocValues
 
     /// <summary>
     /// Returns a NumericDocValues for a reader's norms (potentially merging on-the-fly).
-    /// 
+    ///
     /// <p>This is a slow way to access normalization values. Instead, access them per-segment with
     /// {@link LeafReader#getNormValues(String)}
     /// </summary>
@@ -521,7 +522,7 @@ public class MultiDocValues
 
     /// <summary>
     /// Returns a SortedNumericDocValues for a reader's docvalues (potentially merging on-the-fly)
-    /// 
+    ///
     /// <p>This is a slow way to access sorted numeric values. Instead, access them per-segment with
     /// {@link LeafReader#getSortedNumericDocValues(String)}
     /// </summary>
@@ -700,7 +701,7 @@ public class MultiDocValues
 
     /// <summary>
     /// Returns a SortedDocValues for a reader's docvalues (potentially doing extremely slow things).
-    /// 
+    ///
     /// <p>This is an extremely slow way to access sorted values. Instead, access them per-segment with
     /// {@link LeafReader#getSortedDocValues(String)}
     /// </summary>
@@ -756,7 +757,7 @@ public class MultiDocValues
     /// <summary>
     /// Returns a SortedSetDocValues for a reader's docvalues (potentially doing extremely slow
     /// things).
-    /// 
+    ///
     /// <p>This is an extremely slow way to access sorted values. Instead, access them per-segment with
     /// {@link LeafReader#getSortedSetDocValues(String)}
     /// </summary>

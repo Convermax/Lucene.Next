@@ -5,6 +5,7 @@ using Lucene.Analysis.Tokenattributes;
 using Lucene.Util;
 
 namespace Lucene.Tests.Analysis;
+
 public class Token : PackedTokenAttributeImpl, Lucene.Analysis.Tokenattributes.FlagsAttribute, PayloadAttribute
 {
     private int flags;
@@ -29,9 +30,11 @@ public class Token : PackedTokenAttributeImpl, Lucene.Analysis.Tokenattributes.F
         Append(text);
         SetOffset(start, end);
     }
-    public Token(string text, int start, int end):this(CharBuffer.Wrap(text), start, end)
+
+    public Token(string text, int start, int end) : this(CharBuffer.Wrap(text), start, end)
     {
     }
+
     /// <summary>
     /// Constructs a Token with the given term text, position increment, start and end offsets
     /// </summary>
@@ -41,6 +44,7 @@ public class Token : PackedTokenAttributeImpl, Lucene.Analysis.Tokenattributes.F
         SetOffset(start, end);
         SetPositionIncrement(posInc);
     }
+
     public Token(string text, int posInc, int start, int end) : this(CharBuffer.Wrap(text), posInc, start, end)
     {
     }
@@ -52,10 +56,10 @@ public class Token : PackedTokenAttributeImpl, Lucene.Analysis.Tokenattributes.F
         SetPositionIncrement(posInc);
         SetPositionLength(posLength);
     }
+
     public Token(string text, int posInc, int start, int end, int posLength) : this(CharBuffer.Wrap(text), posInc, start, end, posLength)
     {
     }
-
 
     /// <summary>
     /// {@inheritDoc}

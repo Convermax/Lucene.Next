@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Misc;
+
 public sealed class TermStats
 {
     public BytesRef termtext;

@@ -8,6 +8,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public class TestPostingsOffsets : LuceneTestCase
 {
     internal Lucene.Index.IndexWriterConfig iwc;
@@ -274,8 +275,8 @@ public class TestPostingsOffsets : LuceneTestCase
                 // stuff abs position into type:
                 token.SetType("" + pos);
                 offset += offIncr + tokenOffset; // System.out.println("  " + token + " posIncr=" + token.getPositionIncrement() + " pos=" +
-            // pos + " off=" + token.startOffset() + "/" + token.endOffset() + " (freq=" +
-            // postingsByDoc.get(docCount).size() + ")");
+                                                 // pos + " off=" + token.startOffset() + "/" + token.endOffset() + " (freq=" +
+                                                 // postingsByDoc.get(docCount).size() + ")");
             }
 
             doc.Add(new Lucene.Document.Field("content", new CannedTokenStream(tokens.ToArray()), ft));

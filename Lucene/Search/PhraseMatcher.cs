@@ -1,4 +1,5 @@
 namespace Lucene.Search;
+
 public abstract class PhraseMatcher
 {
     private readonly float matchCost;
@@ -17,7 +18,7 @@ public abstract class PhraseMatcher
     internal abstract ImpactsDISI ImpactsApproximation();
     /// <summary>
     /// An upper bound on the number of possible matches on this document.
-    /// 
+    ///
     /// <p>This may be called before {@link #resetPositions()} to enable early termination of
     /// non-competitive documents in {@link ScoreMode#TOP_SCORES} mode, as long as the {@link
     /// #approximation()} has been advanced to the target document. Implementations must lazily load
@@ -34,7 +35,7 @@ public abstract class PhraseMatcher
     public abstract bool NextMatch();
     /// <summary>
     /// The slop-adjusted weight of the current match
-    /// 
+    ///
     /// <p>The sum of the slop-adjusted weights is used as the freq for scoring
     /// </summary>
     internal abstract float SloppyWeight();

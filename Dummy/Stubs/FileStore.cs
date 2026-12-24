@@ -1,5 +1,5 @@
-
 namespace J2N;
+
 public abstract class FileStore
 {
     public abstract V GetFileStoreAttributeView<V>(Type type)

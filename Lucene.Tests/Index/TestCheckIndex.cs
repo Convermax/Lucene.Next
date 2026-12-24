@@ -11,6 +11,7 @@ using Lucene.Util;
 using static System.Text.Encoding;
 
 namespace Lucene.Index;
+
 public class TestCheckIndex : BaseTestCheckIndex
 {
     private Lucene.Store.Directory directory;

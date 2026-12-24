@@ -24,6 +24,7 @@ using Xunit.Abstractions;
 using System.Diagnostics;
 
 namespace Lucene.Index;
+
 public class TestIndexWriterOnJRECrash : TestNRTThreads
 {
     private System.IO.FileSystemInfo tempDir;

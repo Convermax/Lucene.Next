@@ -9,6 +9,7 @@ using static Lucene.Search.DocIdSetIterator;
 using static Lucene.Tests.Util.RandomLongValues;
 
 namespace Lucene.Tests.Index;
+
 /// <summary>
 /// Fuzzes the bulk methods of {@link NumericDocValues} and {@link SortedNumericDocValues}.
 /// </summary>
@@ -126,7 +127,7 @@ internal sealed class NumericDocValuesBulkFuzz : DocValuesBulkFuzz
                         SortedNumericDocValues sortedNumeric = reader.GetSortedNumericDocValues(FIELD);
                         return sortedNumeric == null ? null : DocValues.UnwrapSingleton(sortedNumeric);
                     }
-                    // $CASES-OMITTED$
+                // $CASES-OMITTED$
                 default:
                     throw new InvalidOperationException(outer.kind.ToString());
             }

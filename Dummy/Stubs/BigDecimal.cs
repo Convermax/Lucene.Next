@@ -1,6 +1,7 @@
 using System.Numerics;
 
 namespace J2N;
+
 public class BigDecimal
 {
     private int exponent;
@@ -53,18 +54,21 @@ public class BigDecimal
 
         throw new NotImplementedException();
     }
+
     public BigInteger ToBigInteger()
     {
         return exponent < 0
             ? mantissa / BigInteger.Pow(10, -exponent)
             : mantissa * BigInteger.Pow(10, exponent);
     }
+
     public static BigDecimal operator *(BigDecimal left, BigDecimal right)
     {
         return new BigDecimal(left.mantissa * right.mantissa, left.exponent + right.exponent);
     }
-    public static explicit operator BigDecimal(DummyNumber b) {
 
+    public static explicit operator BigDecimal(DummyNumber b)
+    {
         switch (b.Value)
         {
             case int i:

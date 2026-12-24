@@ -6,6 +6,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 
 namespace Lucene.Analysis.Pattern;
+
 public class TestPatternReplaceCharFilter : BaseTokenStreamTestCase
 {
     public virtual void TestFailingDot()
@@ -177,7 +178,7 @@ public class TestPatternReplaceCharFilter : BaseTokenStreamTestCase
     /// attacks.
     /// </summary>
     /// <remarks>
-    /// @see<a 
+    /// @see<a
     ///href="http://swtch.com/~rsc/regexp/regexp1.html">"http://swtch.com/~rsc/regexp/regexp1.html"</a>
     /// </remarks>
     [SkippableFact]

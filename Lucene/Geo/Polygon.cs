@@ -2,6 +2,7 @@ using System.Text;
 using J2N;
 
 namespace Lucene.Geo;
+
 public sealed class Polygon : LatLonGeometry
 {
     private readonly double[] polyLats;
@@ -268,7 +269,7 @@ public sealed class Polygon : LatLonGeometry
     /// Parses a standard GeoJSON polygon string. The type of the incoming GeoJSON object must be a
     /// Polygon or MultiPolygon, optionally embedded under a "type: Feature". A Polygon will return as
     /// a length 1 array, while a MultiPolygon will be 1 or more in length.
-    /// 
+    ///
     /// <p>See <a href="http://geojson.org/geojson-spec.html">the GeoJSON specification</a>.
     /// </summary>
     public static Polygon[] FromGeoJSON(string geojson)

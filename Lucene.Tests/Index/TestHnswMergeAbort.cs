@@ -9,6 +9,7 @@ using Lucene.Util;
 using static Lucene.Util.Quantization.QuantizedByteVectorValues;
 
 namespace Lucene.Index;
+
 /// <summary>
 /// Tests that aborting a merge (e.g. via {@link IndexWriter#rollback()}) interrupts HNSW graph
 /// construction instead of building the entire graph.

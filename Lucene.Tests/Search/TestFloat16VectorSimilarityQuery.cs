@@ -5,6 +5,7 @@ using Lucene.Search.Knn;
 using Lucene.Tests.Index;
 
 namespace Lucene.Search;
+
 public class TestFloat16VectorSimilarityQuery : BaseVectorSimilarityQueryTestCase<short[], KnnFloat16VectorField, Float16VectorSimilarityQuery>
 {
     public override void SetUp()

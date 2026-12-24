@@ -10,7 +10,9 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 using static Lucene.Index.MergePolicy;
 using Version = Lucene.Util.Version;
+
 namespace Lucene.Tests.Index;
+
 public abstract class BaseMergePolicyTestCase : LuceneTestCase
 {
     private static readonly IndexWriterAccess INDEX_WRITER_ACCESS = TestSecrets.GetIndexWriterAccess();
@@ -381,7 +383,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
     {
         IOStats stats = new IOStats();
         AtomicInt64 segNameGenerator = new AtomicInt64();
-        MergeContext mergeContext = new MockMergeContext(v=>v.GetDelCount());
+        MergeContext mergeContext = new MockMergeContext(v => v.GetDelCount());
         SegmentInfos segmentInfos = new SegmentInfos(Version.LATEST.major);
         // 5kB
         double avgDocSizeMB = 5.0 / 1024;
@@ -437,7 +439,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
     {
         IOStats stats = new IOStats();
         AtomicInt64 segNameGenerator = new AtomicInt64();
-        MergeContext mergeContext = new MockMergeContext(v=>v.GetDelCount());
+        MergeContext mergeContext = new MockMergeContext(v => v.GetDelCount());
         SegmentInfos segmentInfos = new SegmentInfos(Version.LATEST.major);
         // 5kB
         double avgDocSizeMB = 5.0 / 1024;
@@ -486,7 +488,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
         {
             DummySystem.@out.Println("Write amplification for update: " + (double)((stats.flushBytesWritten + stats.mergeBytesWritten)) / stats.flushBytesWritten);
             int totalDelCount = segmentInfos.AsList().Stream().MapToInt(v => v.GetDelCount()).Sum();
-            int totalMaxDoc = segmentInfos.AsList().Stream().Map(((s) => s.info)).MapToInt(v=>v.MaxDoc()).Sum();
+            int totalMaxDoc = segmentInfos.AsList().Stream().Map(((s) => s.info)).MapToInt(v => v.MaxDoc()).Sum();
             DummySystem.@out.Println("Final live ratio: " + (1 - (double)(totalDelCount) / totalMaxDoc));
         }
     }

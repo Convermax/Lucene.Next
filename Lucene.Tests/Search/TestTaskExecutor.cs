@@ -6,6 +6,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public class TestTaskExecutor : LuceneTestCase, IDisposable
 {
     private static ExecutorService executorService;

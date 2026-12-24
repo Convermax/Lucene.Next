@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 
 namespace Lucene.Analysis.Pattern;
+
 public class PatternCaptureGroupFilterFactory : TokenFilterFactory
 {
     /// <summary>

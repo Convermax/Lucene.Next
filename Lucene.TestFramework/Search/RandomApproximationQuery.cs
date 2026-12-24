@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Search;
 
 namespace Lucene.Tests.Search;
+
 public class RandomApproximationQuery : Query
 {
     private readonly Query query;

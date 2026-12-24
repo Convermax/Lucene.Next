@@ -10,6 +10,7 @@ using Lucene.Util;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Tests.Index;
+
 public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
 {
     /// <summary>
@@ -471,7 +472,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         {
             long commonValue = TestUtil.NextLong(r, byte.MinValue, byte.MaxValue);
             long uncommonValue = TestUtil.NextLong(r, byte.MinValue, byte.MaxValue);
-            DoTestNormsVersusDocValues(1, new AnonymousLongSupplier17(commonValue, uncommonValue,r).GetAsLong);
+            DoTestNormsVersusDocValues(1, new AnonymousLongSupplier17(commonValue, uncommonValue, r).GetAsLong);
         }
     }
 
@@ -543,7 +544,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
             otherValues[j] = TestUtil.NextLong(r, byte.MinValue, byte.MaxValue);
         }
 
-        DoTestNormsVersusDocValues(1, new AnonymousLongSupplier19(commonValues, numOtherValues, otherValues,r, N).GetAsLong);
+        DoTestNormsVersusDocValues(1, new AnonymousLongSupplier19(commonValues, numOtherValues, otherValues, r, N).GetAsLong);
     }
 
     private sealed class AnonymousLongSupplier19/* : LongSupplier*/

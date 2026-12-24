@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Codecs;
+
 public abstract class DocValuesProducer : IDisposable
 {
     /// <summary>
@@ -50,7 +51,7 @@ public abstract class DocValuesProducer : IDisposable
     public abstract DocValuesSkipper GetSkipper(FieldInfo field);
     /// <summary>
     /// Checks consistency of this producer
-    /// 
+    ///
     /// <p>Note that this may be costly in terms of I/O, e.g. may involve computing a checksum value
     /// against large data files. A {@code OneMerge} can be provided so that expensive checksum
     /// computations can be periodically interrupted when the merge is aborted.
@@ -60,7 +61,7 @@ public abstract class DocValuesProducer : IDisposable
     /// <summary>
     /// Returns an instance optimized for merging. This instance may only be consumed in the thread
     /// that called {@link #getMergeInstance()}.
-    /// 
+    ///
     /// <p>The default implementation returns {@code this}
     /// </summary>
     public virtual DocValuesProducer GetMergeInstance()

@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 internal sealed class MaxScoreBulkScorer : BulkScorer
 {
     internal static readonly int INNER_WINDOW_SIZE = 1 << 12;
@@ -85,75 +86,75 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
         // collect matches into a bitset and save the overhead of rebalancing the priority queue on
         // every match.
         int outerWindowMin = min;
-            while (outerWindowMin < max)
+        while (outerWindowMin < max)
+        {
+            if (filter != null)
             {
-                if (filter != null)
+                // The filter is a required clause, so there cannot be any match before its next doc ID.
+                // Advance it first so that we don't waste time computing score bounds, which requires
+                // decoding impacts, for a range of doc IDs that the filter cannot possibly match. This
+                // matters most when the filter is much sparser than the disjunction's clauses, e.g. when
+                // it correlates with the index sort.
+                if (filter.doc < outerWindowMin)
                 {
-                    // The filter is a required clause, so there cannot be any match before its next doc ID.
-                    // Advance it first so that we don't waste time computing score bounds, which requires
-                    // decoding impacts, for a range of doc IDs that the filter cannot possibly match. This
-                    // matters most when the filter is much sparser than the disjunction's clauses, e.g. when
-                    // it correlates with the index sort.
-                    if (filter.doc < outerWindowMin)
-                    {
-                        filter.doc = filter.approximation.Advance(outerWindowMin);
-                    }
-
-                    if (filter.doc > outerWindowMin)
-                    {
-                        outerWindowMin = filter.doc;
-                        if (outerWindowMin >= max)
-                        {
-                            break;
-                        }
-                    }
+                    filter.doc = filter.approximation.Advance(outerWindowMin);
                 }
 
-                int outerWindowMax = ComputeOuterWindowMax(outerWindowMin);
-                outerWindowMax = Math.Min(outerWindowMax, max);
-                while (true)
+                if (filter.doc > outerWindowMin)
                 {
-                    UpdateMaxWindowScores(outerWindowMin, outerWindowMax);
-                    if (PartitionScorers() == false)
-                    {
-                        // No matches in this window
-                        outerWindowMin = outerWindowMax;
-                        goto continueOuter;
-                    }
-
-                    int newOuterWindowMax = ComputeOuterWindowMax(outerWindowMin);
-                    if (newOuterWindowMax >= outerWindowMax)
+                    outerWindowMin = filter.doc;
+                    if (outerWindowMin >= max)
                     {
                         break;
                     }
-
-                    outerWindowMax = newOuterWindowMax;
                 }
-
-                DisiWrapper top = essentialQueue.Top();
-                while (top.doc < outerWindowMin)
-                {
-                    top.doc = top.iterator.Advance(outerWindowMin);
-                    top = essentialQueue.UpdateTop();
-                }
-
-                while (top.doc < outerWindowMax)
-                {
-                    ScoreInnerWindow(collector, acceptDocs, outerWindowMax, filter);
-                    top = essentialQueue.Top();
-                    if (scorable.minCompetitiveScore >= nextMinCompetitiveScore)
-                    {
-                        // The minimum competitive score increased substantially, so we can now partition scorers
-                        // in a more favorable way.
-                        break;
-                    }
-                }
-
-                outerWindowMin = Math.Min(top.doc, outerWindowMax);
-                ++numOuterWindows;
-            // Java's `continue outer` re-tests the loop condition, so the label ends the body.
-            continueOuter:;
             }
+
+            int outerWindowMax = ComputeOuterWindowMax(outerWindowMin);
+            outerWindowMax = Math.Min(outerWindowMax, max);
+            while (true)
+            {
+                UpdateMaxWindowScores(outerWindowMin, outerWindowMax);
+                if (PartitionScorers() == false)
+                {
+                    // No matches in this window
+                    outerWindowMin = outerWindowMax;
+                    goto continueOuter;
+                }
+
+                int newOuterWindowMax = ComputeOuterWindowMax(outerWindowMin);
+                if (newOuterWindowMax >= outerWindowMax)
+                {
+                    break;
+                }
+
+                outerWindowMax = newOuterWindowMax;
+            }
+
+            DisiWrapper top = essentialQueue.Top();
+            while (top.doc < outerWindowMin)
+            {
+                top.doc = top.iterator.Advance(outerWindowMin);
+                top = essentialQueue.UpdateTop();
+            }
+
+            while (top.doc < outerWindowMax)
+            {
+                ScoreInnerWindow(collector, acceptDocs, outerWindowMax, filter);
+                top = essentialQueue.Top();
+                if (scorable.minCompetitiveScore >= nextMinCompetitiveScore)
+                {
+                    // The minimum competitive score increased substantially, so we can now partition scorers
+                    // in a more favorable way.
+                    break;
+                }
+            }
+
+            outerWindowMin = Math.Min(top.doc, outerWindowMax);
+            ++numOuterWindows;
+            // Java's `continue outer` re-tests the loop condition, so the label ends the body.
+        continueOuter:;
+        }
 
         return NextCandidate(max);
     }

@@ -1,4 +1,5 @@
 namespace Lucene.Analysis;
+
 public abstract class CharFilter : System.IO.TextReader
 {
     /// <summary>
@@ -16,7 +17,7 @@ public abstract class CharFilter : System.IO.TextReader
 
     /// <summary>
     /// Closes the underlying input stream.
-    /// 
+    ///
     /// <p><b>NOTE:</b> The default implementation closes the input Reader, so be sure to call <code>
     /// super.close()</code> when overriding this method.
     /// </summary>
@@ -39,6 +40,7 @@ public abstract class CharFilter : System.IO.TextReader
         int corrected = Correct(currentOff);
         return (input is CharFilter charFilter) ? charFilter.CorrectOffset(corrected) : corrected;
     }
+
     public abstract override int Read(char[] buffer, int index, int count);
 
     public override int Read()

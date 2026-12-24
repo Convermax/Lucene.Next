@@ -5,6 +5,7 @@ using static Lucene.Geo.GeoEncodingUtils;
 using static Lucene.Geo.GeoUtils;
 
 namespace Lucene.Geo;
+
 public class TestGeoEncodingUtils : LuceneTestCase
 {
     /// <summary>

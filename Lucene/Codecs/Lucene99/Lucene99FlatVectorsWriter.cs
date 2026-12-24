@@ -11,6 +11,7 @@ using static Lucene.Index.VectorEncoding;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Codecs.Lucene99;
+
 public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
 {
     private static readonly long SHALLOW_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(Lucene99FlatVectorsWriter));
@@ -38,7 +39,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
     /// Constructs a writer that uses the supplied {@code strategyFactory} to build per-field vector
     /// storage. The factory is consulted on every {@link #addField(FieldInfo)} call and returns a
     /// user-defined {@link FlatFieldVectorsWriter}.
-    /// 
+    ///
     /// <p>Note: the strategy is only consulted during indexing (i.e. via {@link #addField(FieldInfo)}
     /// and the subsequent {@link #flush}). Merges write directly to the new segment via {@link
     /// #mergeOneFlatVectorField} and do not go through the strategy.
@@ -208,8 +209,8 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
                 break;
             case FLOAT32:
                 WriteSortedFloat32Vectors(fieldWriter, fieldInfo, ordMap);
-				break;
-		}
+                break;
+        }
 
         long vectorDataLength = vectorData.GetFilePointer() - vectorDataOffset;
         WriteMeta(fieldInfo, maxDoc, vectorDataOffset, vectorDataLength, newDocsWithField);
@@ -469,7 +470,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
     /// factory.
     /// </summary>
     private abstract class DefaultFieldWriter<T> : FlatFieldVectorsWriter<T>
-        where T: class
+        where T : class
     {
         private static readonly long SHALLOW_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(DefaultFieldWriter<T>));
         private readonly FieldInfo fieldInfo;
@@ -484,7 +485,8 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
             {
                 BYTE => new AnonymousDefaultFieldWriter(fieldInfo, dim),
                 FLOAT16 => new AnonymousDefaultFieldWriter1(fieldInfo, dim),
-                FLOAT32 => new AnonymousDefaultFieldWriter2(fieldInfo, dim)};
+                FLOAT32 => new AnonymousDefaultFieldWriter2(fieldInfo, dim)
+            };
         }
 
         private sealed class AnonymousDefaultFieldWriter : DefaultFieldWriter<byte[]>
@@ -641,8 +643,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
         }
     }
 
-    private interface FieldWriter: FlatFieldVectorsWriter
+    private interface FieldWriter : FlatFieldVectorsWriter
     {
-
     }
 }

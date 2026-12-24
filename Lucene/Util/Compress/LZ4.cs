@@ -4,6 +4,7 @@ using System.Runtime.Intrinsics;
 using J2N;
 
 namespace Lucene.Util.Compress;
+
 public sealed class LZ4
 {
     private LZ4()
@@ -118,7 +119,7 @@ public sealed class LZ4
 
             matchLen += MIN_MATCH;
             // copying a multiple of 8 bytes can make decompression from 5% to 10% faster
-            int fastLen = (matchLen + 7) & unchecked((int) 0xFFFFFFF8);
+            int fastLen = (matchLen + 7) & unchecked((int)0xFFFFFFF8);
             if (matchDec < matchLen || dOff + fastLen > destEnd)
             {
                 if (matchLen >= MIN_BULK_OVERLAP_LEN && matchDec < matchLen)
@@ -358,13 +359,13 @@ public sealed class LZ4
         internal abstract int Size();
         internal int this[int index]
         {
-            set{ Set(index, value); }
+            set { Set(index, value); }
         }
     }
 
     /// <summary>
     /// 16 bits per offset. This is by far the most commonly used table since it gets used whenever
-    /// compressing inputs whose size is <  =  6 4 kB.  
+    /// compressing inputs whose size is <  =  6 4 kB.
     /// </summary>
     private class Table16 : Table
     {
@@ -559,7 +560,7 @@ public sealed class LZ4
             hashTable = new int[HASH_TABLE_SIZE_HC];
             DummyArrays.Fill(hashTable, -1);
             chainTable = new short[MAX_DISTANCE];
-            DummyArrays.Fill(chainTable,unchecked( (short)(0xFFFF)));
+            DummyArrays.Fill(chainTable, unchecked((short)(0xFFFF)));
         }
 
         internal override void Reset(byte[] bytes, int off, int len)
@@ -579,8 +580,8 @@ public sealed class LZ4
                 }
                 else
                 {
-                    DummyArrays.Fill(chainTable, 0, endOffset,unchecked( (short)(0xFFFF)));
-                    DummyArrays.Fill(chainTable, startOffset, chainTable.Length,unchecked( (short)(0xFFFF)));
+                    DummyArrays.Fill(chainTable, 0, endOffset, unchecked((short)(0xFFFF)));
+                    DummyArrays.Fill(chainTable, startOffset, chainTable.Length, unchecked((short)(0xFFFF)));
                 }
             }
             else
@@ -588,7 +589,7 @@ public sealed class LZ4
                 // The last call to compress was done on a large enough amount of data
                 // that it's fine to reset both tables
                 DummyArrays.Fill(hashTable, -1);
-                DummyArrays.Fill(chainTable,unchecked( (short)(0xFFFF)));
+                DummyArrays.Fill(chainTable, unchecked((short)(0xFFFF)));
             }
 
             this.bytes = bytes;
@@ -694,7 +695,7 @@ public sealed class LZ4
     /// Compress {@code bytes[dictOff+dictLen:dictOff+dictLen+len]} into {@code out} using at most 16kB
     /// of memory. {@code bytes[dictOff:dictOff+dictLen]} will be used as a dictionary. {@code dictLen}
     /// must not be greater than {@link LZ4#MAX_DISTANCE 64kB}, the maximum window size.
-    /// 
+    ///
     /// <p>{@code ht} shouldn't be shared across threads but can safely be reused.
     /// </summary>
     public static void CompressWithDictionary(byte[] bytes, int dictOff, int dictLen, int len, Lucene.Store.DataOutput @out, Lucene.Util.Compress.LZ4.HashTable ht)
@@ -715,49 +716,49 @@ public sealed class LZ4
             int matchLimit = limit - MIN_MATCH;
             ht.Reset(bytes, dictOff, dictLen + len);
             ht.InitDictionary(dictLen);
-                while (off <= limit)
+            while (off <= limit)
+            {
+                // find a match
+                int @ref;
+                while (true)
                 {
-                    // find a match
-                    int @ref;
-                    while (true)
+                    if (off >= matchLimit)
                     {
-                        if (off >= matchLimit)
-                        {
-                            goto main;
-                        }
-
-                        @ref = ht[off];
-                        if (@ref != -1)
-                        {
-                            if (Asserts.Enabled && !(@ref >= dictOff && @ref < off))
-                                throw new InvalidOperationException("@ref>=dictOff&&@ref<off");
-                            if (Asserts.Enabled && !(ReadInt(bytes, @ref) == ReadInt(bytes, off)))
-                                throw new InvalidOperationException("ReadInt(bytes,@ref)==ReadInt(bytes,off)");
-                            break;
-                        }
-
-                        ++off;
+                        goto main;
                     }
 
-                    // compute match length
-                    int matchLen = MIN_MATCH + CommonBytes(bytes, @ref + MIN_MATCH, off + MIN_MATCH, limit);
-                    // try to find a better match
-                    for (int r = ht.Previous(@ref), min = Math.Max(off - MAX_DISTANCE + 1, dictOff); r >= min; r = ht.Previous(r))
+                    @ref = ht[off];
+                    if (@ref != -1)
                     {
-                        if (Asserts.Enabled && !(ReadInt(bytes, r) == ReadInt(bytes, off)))
-                            throw new InvalidOperationException("ReadInt(bytes,r)==ReadInt(bytes,off)");
-                        int rMatchLen = MIN_MATCH + CommonBytes(bytes, r + MIN_MATCH, off + MIN_MATCH, limit);
-                        if (rMatchLen > matchLen)
-                        {
-                            @ref = r;
-                            matchLen = rMatchLen;
-                        }
+                        if (Asserts.Enabled && !(@ref >= dictOff && @ref < off))
+                            throw new InvalidOperationException("@ref>=dictOff&&@ref<off");
+                        if (Asserts.Enabled && !(ReadInt(bytes, @ref) == ReadInt(bytes, off)))
+                            throw new InvalidOperationException("ReadInt(bytes,@ref)==ReadInt(bytes,off)");
+                        break;
                     }
 
-                    EncodeSequence(bytes, anchor, @ref, off, matchLen, @out);
-                    off += matchLen;
-                    anchor = off;
+                    ++off;
                 }
+
+                // compute match length
+                int matchLen = MIN_MATCH + CommonBytes(bytes, @ref + MIN_MATCH, off + MIN_MATCH, limit);
+                // try to find a better match
+                for (int r = ht.Previous(@ref), min = Math.Max(off - MAX_DISTANCE + 1, dictOff); r >= min; r = ht.Previous(r))
+                {
+                    if (Asserts.Enabled && !(ReadInt(bytes, r) == ReadInt(bytes, off)))
+                        throw new InvalidOperationException("ReadInt(bytes,r)==ReadInt(bytes,off)");
+                    int rMatchLen = MIN_MATCH + CommonBytes(bytes, r + MIN_MATCH, off + MIN_MATCH, limit);
+                    if (rMatchLen > matchLen)
+                    {
+                        @ref = r;
+                        matchLen = rMatchLen;
+                    }
+                }
+
+                EncodeSequence(bytes, anchor, @ref, off, matchLen, @out);
+                off += matchLen;
+                anchor = off;
+            }
         main:;
         }
 

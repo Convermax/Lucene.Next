@@ -5,6 +5,7 @@ using Lucene.Tests.Search;
 using static Lucene.Queries.Function.FunctionMatchQuery;
 
 namespace Lucene.Queries.Function;
+
 public class TestFunctionMatchQuery : FunctionTestSetup
 {
     internal static IndexReader reader;

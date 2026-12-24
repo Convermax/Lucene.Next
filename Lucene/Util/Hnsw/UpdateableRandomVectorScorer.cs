@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Util.Hnsw;
+
 public interface UpdateableRandomVectorScorer : RandomVectorScorer
 {
     /// <summary>

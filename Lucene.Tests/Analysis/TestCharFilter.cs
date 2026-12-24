@@ -1,6 +1,7 @@
 using Lucene.Tests.Util;
 
 namespace Lucene.Analysis;
+
 public class TestCharFilter : LuceneTestCase
 {
     public virtual void TestCharFilter1()

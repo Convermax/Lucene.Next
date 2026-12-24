@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Queries.Function.Valuesource;
+
 public class NumDocsValueSource : ValueSource
 {
     public virtual string Name()

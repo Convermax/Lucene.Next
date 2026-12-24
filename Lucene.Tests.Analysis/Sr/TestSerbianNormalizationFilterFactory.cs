@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Sr;
+
 public class TestSerbianNormalizationFilterFactory : BaseTokenStreamFactoryTestCase
 {
     public virtual void TestStemming()

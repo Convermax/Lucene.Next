@@ -1,4 +1,5 @@
 namespace Lucene.Util.Automaton;
+
 public class StatePair
 {
     // only mike knows what it does (do not expose)

@@ -24,6 +24,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Standard.Builders;
+
 public interface StandardQueryBuilder : QueryBuilder
 {
     Query Build(QueryNode queryNode);

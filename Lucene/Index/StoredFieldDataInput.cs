@@ -1,6 +1,7 @@
 using Lucene.Store;
 
 namespace Lucene.Index;
+
 public record StoredFieldDataInput(Lucene.Store.DataInput @in, int length)
 {
     /// <summary>

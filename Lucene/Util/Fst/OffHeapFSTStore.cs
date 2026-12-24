@@ -1,6 +1,7 @@
 using Lucene.Store;
 
 namespace Lucene.Util.Fst;
+
 public sealed class OffHeapFSTStore<T> : FSTReader
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(OffHeapFSTStore<T>));

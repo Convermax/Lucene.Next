@@ -3,6 +3,7 @@ using Lucene.Store;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util.Bkd;
+
 public class TestDocIdsWriter : LuceneTestCase
 {
     private static readonly int[] VERSIONS = new int[]

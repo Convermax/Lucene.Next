@@ -11,6 +11,7 @@ using static Lucene.Index.IndexWriterConfig;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Index;
+
 [LuceneTestCase.SuppressCodecs("SimpleText")]
 public class TestDirectoryReader : LuceneTestCase
 {

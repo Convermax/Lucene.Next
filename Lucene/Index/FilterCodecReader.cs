@@ -3,6 +3,7 @@ using Lucene.Codecs;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public abstract class FilterCodecReader : CodecReader
 {
     /// <summary>

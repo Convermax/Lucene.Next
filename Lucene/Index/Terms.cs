@@ -4,6 +4,7 @@ using Lucene.Util;
 using Lucene.Util.Automaton;
 
 namespace Lucene.Index;
+
 public abstract class Terms
 {
     /// <summary>
@@ -39,11 +40,11 @@ public abstract class Terms
     /// enum will only return terms {@code > startTerm}, but you still must call next() first to get to
     /// the first term. Note that the provided <code>startTerm</code> must be accepted by the
     /// automaton.
-    /// 
+    ///
     /// <p>This is an expert low-level API and will only work for {@code NORMAL} compiled automata. To
     /// handle any compiled automata you should instead use {@link CompiledAutomaton#getTermsEnum}
     /// instead.
-    /// 
+    ///
     /// <p><b>NOTE</b>: the returned TermsEnum cannot seek.
     /// </summary>
     public virtual Lucene.Index.TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)

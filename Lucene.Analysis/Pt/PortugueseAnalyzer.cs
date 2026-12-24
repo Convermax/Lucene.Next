@@ -5,6 +5,7 @@ using Lucene.Analysis.Standard;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Pt;
+
 public sealed class PortugueseAnalyzer : StopwordAnalyzerBase
 {
     private readonly CharArraySet stemExclusionSet;

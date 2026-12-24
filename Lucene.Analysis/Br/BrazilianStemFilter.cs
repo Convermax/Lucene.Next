@@ -1,6 +1,7 @@
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.Br;
+
 public sealed class BrazilianStemFilter : TokenFilter
 {
     /// <summary>
@@ -8,7 +9,7 @@ public sealed class BrazilianStemFilter : TokenFilter
     /// </summary>
     private BrazilianStemmer stemmer = new BrazilianStemmer();
     private HashSet<object> exclusions = null;
-    private readonly CharTermAttribute termAtt ;
+    private readonly CharTermAttribute termAtt;
     private readonly KeywordAttribute keywordAttr;
     /// <summary>
     /// Creates a new BrazilianStemFilter

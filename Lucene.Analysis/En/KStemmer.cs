@@ -4,6 +4,7 @@ using J2N.Text;
 using Lucene.Analysis.Util;
 
 namespace Lucene.Analysis.En;
+
 internal class KStemmer
 {
     private static readonly int MaxWordLen = 50;
@@ -1572,7 +1573,7 @@ internal class KStemmer
          */
         if (matchedEntry != null)
             return matchedEntry;
-        bool hasVal = dict_ht.TryGetValue(word.GetArray(), 0, word.Length(),out DictEntry? e);
+        bool hasVal = dict_ht.TryGetValue(word.GetArray(), 0, word.Length(), out DictEntry? e);
         if (hasVal && !e.exception)
         {
             // only cache if it's not an exception.
@@ -1668,7 +1669,7 @@ internal class KStemmer
     internal DictEntry? matchedEntry = null;
     private bool Lookup()
     {
-        var hasValue = dict_ht.TryGetValue(word.GetArray(), 0, word.Size(),out matchedEntry);
+        var hasValue = dict_ht.TryGetValue(word.GetArray(), 0, word.Size(), out matchedEntry);
         return hasValue;
     }
 

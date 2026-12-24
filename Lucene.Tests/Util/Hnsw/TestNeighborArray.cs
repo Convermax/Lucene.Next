@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util.Hnsw;
+
 public class TestNeighborArray : LuceneTestCase
 {
     public virtual void TestScoresDescOrder()

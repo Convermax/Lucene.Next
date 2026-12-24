@@ -5,6 +5,7 @@ using Lucene.Tests.Store;
 using Lucene.Tests.Util;
 
 namespace Lucene.Index;
+
 public class TestFlushByRamOrCountsPolicy : LuceneTestCase
 {
     private static LineFileDocs lineDocFile;

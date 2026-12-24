@@ -1,6 +1,7 @@
 using static Lucene.Analysis.Util.StemmerUtil;
 
 namespace Lucene.Analysis.Ckb;
+
 internal class SoraniStemmer
 {
     /// <summary>
@@ -51,64 +52,64 @@ internal class SoraniStemmer
             return len - 3;
         }
         else // definite singular
-        if (len > 6 && EndsWith(s, len, "ەکە"))
-        {
-            return len - 3;
-        }
-        else if (len > 5 && EndsWith(s, len, "کە"))
-        {
-            return len - 2;
-        }
-        else // definite plural
-        if (len > 7 && EndsWith(s, len, "ەکان"))
-        {
-            return len - 4;
-        }
-        else if (len > 6 && EndsWith(s, len, "کان"))
-        {
-            return len - 3;
-        }
-        else // indefinite plural ezafe
-        if (len > 7 && EndsWith(s, len, "یانی"))
-        {
-            return len - 4;
-        }
-        else if (len > 6 && EndsWith(s, len, "انی"))
-        {
-            return len - 3;
-        }
-        else // indefinite plural
-        if (len > 6 && EndsWith(s, len, "یان"))
-        {
-            return len - 3;
-        }
-        else if (len > 5 && EndsWith(s, len, "ان"))
-        {
-            return len - 2;
-        }
-        else // demonstrative plural
-        if (len > 7 && EndsWith(s, len, "یانە"))
-        {
-            return len - 4;
-        }
-        else if (len > 6 && EndsWith(s, len, "انە"))
-        {
-            return len - 3;
-        }
-        else // demonstrative singular
-        if (len > 5 && (EndsWith(s, len, "ایە") || EndsWith(s, len, "ەیە")))
-        {
-            return len - 2;
-        }
-        else if (len > 4 && EndsWith(s, len, "ە"))
-        {
-            return len - 1;
-        }
-        else // absolute singular ezafe
-        if (len > 4 && EndsWith(s, len, "ی"))
-        {
-            return len - 1;
-        }
+            if (len > 6 && EndsWith(s, len, "ەکە"))
+            {
+                return len - 3;
+            }
+            else if (len > 5 && EndsWith(s, len, "کە"))
+            {
+                return len - 2;
+            }
+            else // definite plural
+                if (len > 7 && EndsWith(s, len, "ەکان"))
+                {
+                    return len - 4;
+                }
+                else if (len > 6 && EndsWith(s, len, "کان"))
+                {
+                    return len - 3;
+                }
+                else // indefinite plural ezafe
+                    if (len > 7 && EndsWith(s, len, "یانی"))
+                    {
+                        return len - 4;
+                    }
+                    else if (len > 6 && EndsWith(s, len, "انی"))
+                    {
+                        return len - 3;
+                    }
+                    else // indefinite plural
+                        if (len > 6 && EndsWith(s, len, "یان"))
+                        {
+                            return len - 3;
+                        }
+                        else if (len > 5 && EndsWith(s, len, "ان"))
+                        {
+                            return len - 2;
+                        }
+                        else // demonstrative plural
+                            if (len > 7 && EndsWith(s, len, "یانە"))
+                            {
+                                return len - 4;
+                            }
+                            else if (len > 6 && EndsWith(s, len, "انە"))
+                            {
+                                return len - 3;
+                            }
+                            else // demonstrative singular
+                                if (len > 5 && (EndsWith(s, len, "ایە") || EndsWith(s, len, "ەیە")))
+                                {
+                                    return len - 2;
+                                }
+                                else if (len > 4 && EndsWith(s, len, "ە"))
+                                {
+                                    return len - 1;
+                                }
+                                else // absolute singular ezafe
+                                    if (len > 4 && EndsWith(s, len, "ی"))
+                                    {
+                                        return len - 1;
+                                    }
 
         return len;
     }

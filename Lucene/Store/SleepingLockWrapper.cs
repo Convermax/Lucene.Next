@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Store;
+
 public sealed class SleepingLockWrapper : FilterDirectory
 {
     /// <summary>

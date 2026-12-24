@@ -4,6 +4,7 @@ using Lucene.Util;
 using static Lucene.Util.RamUsageEstimator;
 
 namespace Lucene.Index;
+
 internal abstract class DocValuesUpdate
 {
     /* Rough logic: OBJ_HEADER + 3*PTR + INT
@@ -177,7 +178,7 @@ internal abstract class DocValuesUpdate
 
         internal override long ValueSizeInBytes()
         {
-            return sizeof(long) ;
+            return sizeof(long);
         }
 
         internal override string ValueToString()

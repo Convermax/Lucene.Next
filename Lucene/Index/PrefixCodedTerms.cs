@@ -3,6 +3,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public class PrefixCodedTerms : Accountable
 {
     private readonly IList<Special.ByteBuffer> content;
@@ -16,7 +17,7 @@ public class PrefixCodedTerms : Accountable
 
     public virtual long RamBytesUsed()
     {
-        return content.Stream().MapToLong(((buf) => buf.Capacity)).Sum() + 2 * sizeof(long) ;
+        return content.Stream().MapToLong(((buf) => buf.Capacity)).Sum() + 2 * sizeof(long);
     }
 
     /// <summary>

@@ -9,6 +9,7 @@ using Lucene.Tests.Util;
 using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Search;
+
 public class TestReqOptSumScorer : LuceneTestCase
 {
     public virtual void TestBasicsMust()
@@ -348,7 +349,6 @@ public class TestReqOptSumScorer : LuceneTestCase
             this.termFreq = termFreq;
             termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
             termFreqAtt = AddAttribute<TermFrequencyAttribute>(typeof(TermFrequencyAttribute));
-       
         }
 
         public override bool IncrementToken()

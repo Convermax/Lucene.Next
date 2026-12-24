@@ -1,4 +1,5 @@
 namespace Lucene.Search.Similarities;
+
 public class ClassicSimilarity : TFIDFSimilarity
 {
     /// <summary>

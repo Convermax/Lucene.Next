@@ -3,6 +3,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public sealed class IndexUpgrader
 {
     private static readonly string LOG_PREFIX = "IndexUpgrader";

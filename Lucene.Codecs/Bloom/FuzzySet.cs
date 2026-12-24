@@ -3,6 +3,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Bloom;
+
 public class FuzzySet : Accountable
 {
     /// <summary>
@@ -113,7 +114,7 @@ public class FuzzySet : Accountable
 
     /// <summary>
     /// Serializes the data set to file using the following format:
-    /// 
+    ///
     /// <ul>
     ///   <li>FuzzySet --&gt;hashCount,BloomSize, NumBitSetWords,BitSetWord<sup>NumBitSetWords</sup>
     ///   <li>hashCount --&gt; {@link DataOutput#writeVInt Uint32} The number of hash functions (k).

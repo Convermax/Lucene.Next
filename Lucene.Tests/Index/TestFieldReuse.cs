@@ -5,6 +5,7 @@ using Lucene.Util;
 using Number = System.DummyNumber;
 
 namespace Lucene.Index;
+
 public class TestFieldReuse : BaseTokenStreamTestCase
 {
     public virtual void TestStringField()

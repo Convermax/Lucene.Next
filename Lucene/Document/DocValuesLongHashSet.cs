@@ -3,6 +3,7 @@ using Lucene.Util;
 using Lucene.Util.Packed;
 
 namespace Lucene.Document;
+
 internal sealed class DocValuesLongHashSet : Accountable
 {
     private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(DocValuesLongHashSet));
@@ -64,7 +65,7 @@ internal sealed class DocValuesLongHashSet : Accountable
         if (Asserts.Enabled && !(l != MISSING))
             throw new InvalidOperationException("l!=MISSING");
         int slot = l.GetHashCode() & mask;
-        for (int i = slot;; i = (i + 1) & mask)
+        for (int i = slot; ; i = (i + 1) & mask)
         {
             if (table[i] == MISSING)
             {
@@ -81,7 +82,7 @@ internal sealed class DocValuesLongHashSet : Accountable
 
     /// <summary>
     /// check for membership in the set.
-    /// 
+    ///
     /// <p>You should use {@link #minValue} and {@link #maxValue} to guide/terminate iteration before
     /// calling this.
     /// </summary>
@@ -93,7 +94,7 @@ internal sealed class DocValuesLongHashSet : Accountable
         }
 
         int slot = l.GetHashCode() & mask;
-        for (int i = slot;; i = (i + 1) & mask)
+        for (int i = slot; ; i = (i + 1) & mask)
         {
             if (table[i] == MISSING)
             {

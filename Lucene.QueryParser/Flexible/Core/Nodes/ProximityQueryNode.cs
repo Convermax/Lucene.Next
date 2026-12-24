@@ -24,6 +24,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Core.Nodes;
+
 public class ProximityQueryNode : BooleanQueryNode
 {
     /// <summary>
@@ -32,36 +33,36 @@ public class ProximityQueryNode : BooleanQueryNode
     public enum Type
     {
         // PARAGRAPH {
-        // 
+        //
         //     @Override
         //     ICharSequence toQueryString() {
         //         return "WITHIN PARAGRAPH";
         //     }
         // }
-        // 
+        //
         PARAGRAPH,
         // SENTENCE {
-        // 
+        //
         //     @Override
         //     ICharSequence toQueryString() {
         //         return "WITHIN SENTENCE";
         //     }
         // }
-        // 
+        //
         SENTENCE,
         // NUMBER {
-        // 
+        //
         //     @Override
         //     ICharSequence toQueryString() {
         //         return "WITHIN";
         //     }
         // }
-        // 
+        //
         NUMBER
-    // --------------------
-    // TODO enum body members
-    // abstract ICharSequence toQueryString();
-    // --------------------
+        // --------------------
+        // TODO enum body members
+        // abstract ICharSequence toQueryString();
+        // --------------------
     }
 
     /// <summary>

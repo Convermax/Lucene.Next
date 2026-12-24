@@ -3,6 +3,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Store;
+
 public class FileSwitchDirectory : Lucene.Store.Directory
 {
     private readonly Lucene.Store.Directory secondaryDir;

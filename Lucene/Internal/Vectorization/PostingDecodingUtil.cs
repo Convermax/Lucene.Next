@@ -1,6 +1,7 @@
 using Lucene.Store;
 
 namespace Lucene.Internal.Vectorization;
+
 public class PostingDecodingUtil
 {
     /// <summary>
@@ -17,7 +18,7 @@ public class PostingDecodingUtil
 
     /// <summary>
     /// Core methods for decoding blocks of docs / freqs / positions / offsets.
-    /// 
+    ///
     /// <ul>
     ///   <li>Read {@code count} ints.
     ///   <li>For all {@code i} &gt;= 0 so that {@code bShift - i * dec} &gt; 0, apply shift {@code

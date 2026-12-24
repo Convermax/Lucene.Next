@@ -3,6 +3,7 @@ using Lucene.Tests.Search;
 using Lucene.Tests.Util;
 
 namespace Lucene.Queryparser.Surround.Query;
+
 public class TestSrndQuery : LuceneTestCase
 {
     internal virtual void CheckEqualParsings(string s1, string s2)

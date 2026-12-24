@@ -1,13 +1,15 @@
 using J2N;
 
 namespace System;
-public abstract class AsynchronousFileChannel :IDisposable
+
+public abstract class AsynchronousFileChannel : IDisposable
 {
     public static AsynchronousFileChannel Open(FileSystemInfo directoryInfo, ISet<OpenOption> opts, ExecutorService? executorService)
     {
         var optSet = opts is HashSet<OpenOption> hs ? hs : new HashSet<OpenOption>(opts);
         return Files.Provider(directoryInfo).NewAsynchronousFileChannel(directoryInfo, optSet, executorService, Array.Empty<FileAttribute<object>>());
     }
+
     public static AsynchronousFileChannel Open(FileSystemInfo directoryInfo)
     {
         return Open(directoryInfo, new HashSet<OpenOption>(), null);

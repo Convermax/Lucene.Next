@@ -1,6 +1,7 @@
 using Lucene.Search;
 
 namespace Lucene.Util.Hnsw;
+
 public sealed class OrdinalTranslatedKnnCollector : KnnCollector.Decorator
 {
     private readonly IntToIntFunction vectorOrdinalToDocId;

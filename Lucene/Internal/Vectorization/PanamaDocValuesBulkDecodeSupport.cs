@@ -20,6 +20,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Internal.Vectorization;
+
 internal sealed class PanamaDocValuesBulkDecodeSupport : DocValuesBulkDecodeSupport
 {
     internal static readonly PanamaDocValuesBulkDecodeSupport INSTANCE = new PanamaDocValuesBulkDecodeSupport();
@@ -36,17 +37,17 @@ internal sealed class PanamaDocValuesBulkDecodeSupport : DocValuesBulkDecodeSupp
             return;
         }
 
-        int valuesPerVector = BYTE_SPECIES.VectorByteSize() / sizeof(long) ;
+        int valuesPerVector = BYTE_SPECIES.VectorByteSize() / sizeof(long);
         int loopBound = count - count % valuesPerVector;
         int i = 0;
         for (; i < loopBound; i += valuesPerVector)
         {
-            ByteVector.FromArray(BYTE_SPECIES, bytes, bytesOffset + i * sizeof(long) ).ReinterpretAsLongs().IntoArray(values, valuesOffset + i);
+            ByteVector.FromArray(BYTE_SPECIES, bytes, bytesOffset + i * sizeof(long)).ReinterpretAsLongs().IntoArray(values, valuesOffset + i);
         }
 
         if (i < count)
         {
-            DefaultDocValuesBulkDecodeSupport.INSTANCE.DecodeByteAligned(bytes, bytesOffset + i * sizeof(long) , bitsPerValue, values, valuesOffset + i, count - i);
+            DefaultDocValuesBulkDecodeSupport.INSTANCE.DecodeByteAligned(bytes, bytesOffset + i * sizeof(long), bitsPerValue, values, valuesOffset + i, count - i);
         }
     }
 }

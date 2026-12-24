@@ -3,6 +3,7 @@ using Lucene.Internal.Hppc;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 internal sealed class BooleanScorer : BulkScorer
 {
     internal static readonly int SHIFT = 12;
@@ -53,7 +54,7 @@ internal sealed class BooleanScorer : BulkScorer
 
         this.leads = new DisiWrapper[scorers.Count];
         this.head = PriorityQueue<DisiWrapper>.UsingLessThan<DisiWrapper>(scorers.Count - minShouldMatch + 1, (((a, b) => a.doc < b.doc)));
-        this.tail = PriorityQueue<DisiWrapper>.UsingLessThan<DisiWrapper>(minShouldMatch - 1,((a, b) => a.cost < b.cost));
+        this.tail = PriorityQueue<DisiWrapper>.UsingLessThan<DisiWrapper>(minShouldMatch - 1, ((a, b) => a.cost < b.cost));
         this.minShouldMatch = minShouldMatch;
         this.needsScores = needsScores;
         LongArrayList costs = new LongArrayList(scorers.Count);

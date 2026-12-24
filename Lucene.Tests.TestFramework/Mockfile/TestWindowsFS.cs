@@ -3,6 +3,7 @@ using J2N.Threading.Atomic;
 using Lucene.Util;
 
 namespace Lucene.Tests.Mockfile;
+
 public class TestWindowsFS : MockFileSystemTestCase
 {
     public override void SetUp()

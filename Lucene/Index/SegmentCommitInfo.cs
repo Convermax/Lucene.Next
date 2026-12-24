@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public class SegmentCommitInfo
 {
     /// <summary>
@@ -279,7 +280,7 @@ public class SegmentCommitInfo
     /// </summary>
     public virtual long SizeInBytes()
     {
-        if (Volatile.Read(ref sizeInBytes )== -1)
+        if (Volatile.Read(ref sizeInBytes) == -1)
         {
             long sum = 0;
             foreach (string fileName in Files())

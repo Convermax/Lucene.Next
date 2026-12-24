@@ -3,6 +3,7 @@ using Lucene.Codecs;
 using Lucene.Util.Packed;
 
 namespace Lucene.Util.Bkd;
+
 public sealed class MutablePointTreeReaderUtils
 {
     internal MutablePointTreeReaderUtils()
@@ -232,7 +233,7 @@ public sealed class MutablePointTreeReaderUtils
             int dataStart = (k < dimCmpBytes) ? config.PackedIndexBytesLength() : config.PackedIndexBytesLength() + k - dimCmpBytes;
             int dataEnd = config.numDims * config.bytesPerDim;
             Lucene.Util.ArrayUtil.ByteArrayComparator dimComparator = ArrayUtil.GetUnsignedComparator(config.bytesPerDim);
-            return new AnonymousIntroSelector(k, dimComparator, dimStart, dataStart, dataEnd, reader,scratch2, scratch1, dimCmpBytes, dataCmpBytes);
+            return new AnonymousIntroSelector(k, dimComparator, dimStart, dataStart, dataEnd, reader, scratch2, scratch1, dimCmpBytes, dataCmpBytes);
         }
 
         public override void Swap(int i, int j)

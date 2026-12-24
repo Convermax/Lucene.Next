@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Util.Hnsw;
 
 namespace Lucene.Codecs.Hnsw;
+
 public class DefaultFlatVectorScorer : FlatVectorsScorer
 {
     public static readonly DefaultFlatVectorScorer INSTANCE = new DefaultFlatVectorScorer();
@@ -11,20 +12,20 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
         switch (vectorValues.GetEncoding())
         {
             case VectorEncoding.FLOAT32:
-            {
-                return new FloatScoringSupplier((FloatVectorValues)(vectorValues), similarityFunction);
-            }
+                {
+                    return new FloatScoringSupplier((FloatVectorValues)(vectorValues), similarityFunction);
+                }
 
-            break;
-        case VectorEncoding.FLOAT16:
-            {
-                return new Float16ScoringSupplier((Float16VectorValues)vectorValues, similarityFunction);
-            }
+                break;
+            case VectorEncoding.FLOAT16:
+                {
+                    return new Float16ScoringSupplier((Float16VectorValues)vectorValues, similarityFunction);
+                }
 
             case VectorEncoding.BYTE:
-            {
-                return new ByteScoringSupplier((ByteVectorValues)(vectorValues), similarityFunction);
-            }
+                {
+                    return new ByteScoringSupplier((ByteVectorValues)(vectorValues), similarityFunction);
+                }
         }
 
         throw new ArgumentException("vectorValues must be an instance of FloatVectorValues or ByteVectorValues, got a " + vectorValues.GetType().GetName());

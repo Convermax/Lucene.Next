@@ -1,4 +1,5 @@
 namespace J2N;
+
 public class ZipEntry
 {
     private readonly ICSharpCode.SharpZipLib.Zip.ZipEntry entry;

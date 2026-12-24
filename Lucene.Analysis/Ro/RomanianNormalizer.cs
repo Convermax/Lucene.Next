@@ -1,4 +1,5 @@
 namespace Lucene.Analysis.Ro;
+
 internal class RomanianNormalizer
 {
     internal const char CAPITAL_S_WITH_COMMA_BELOW = 'Ș';

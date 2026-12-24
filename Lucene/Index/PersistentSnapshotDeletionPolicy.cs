@@ -7,6 +7,7 @@ using Lucene.Util;
 using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Index;
+
 public class PersistentSnapshotDeletionPolicy : SnapshotDeletionPolicy
 {
     /// <summary>
@@ -251,7 +252,7 @@ public class PersistentSnapshotDeletionPolicy : SnapshotDeletionPolicy
 
                         genLoaded = gen;
                         refCounts.Clear();
-                        refCounts.PutAll(m.ToDictionary(kv=>kv.Key, kv=>kv.Value));
+                        refCounts.PutAll(m.ToDictionary(kv => kv.Key, kv => kv.Value));
                     }
                 }
             }

@@ -1,4 +1,5 @@
 namespace Lucene.Analysis.Miscellaneous;
+
 public sealed class DropIfFlaggedFilterFactory : TokenFilterFactory
 {
     /// <summary>

@@ -1,6 +1,7 @@
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Da;
+
 public class TestDanishAnalyzer : BaseTokenStreamTestCase
 {
     /// <summary>

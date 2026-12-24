@@ -2,6 +2,7 @@ using Lucene.Analysis.Core;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.In;
+
 public class TestIndicNormalizer : BaseTokenStreamTestCase
 {
     /// <summary>

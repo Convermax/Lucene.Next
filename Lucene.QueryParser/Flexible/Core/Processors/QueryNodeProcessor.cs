@@ -23,6 +23,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Core.Processors;
+
 public interface QueryNodeProcessor
 {
     /// <summary>

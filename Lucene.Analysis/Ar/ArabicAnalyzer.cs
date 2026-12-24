@@ -5,11 +5,12 @@ using Lucene.Analysis.Standard;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Ar;
+
 public sealed class ArabicAnalyzer : StopwordAnalyzerBase
 {
     /// <summary>
     /// File containing default Arabic stopwords.
-    /// 
+    ///
     /// <p>Default stopword list is from http://members.unine.ch/jacques.savoy/clef/index.html The
     /// stopword list is BSD-Licensed.
     /// </summary>

@@ -4,6 +4,7 @@ using Lucene.Util;
 using static Lucene.Codecs.Lucene103.Blocktree.TrieBuilder;
 
 namespace Lucene.Codecs.Lucene103.Blocktree;
+
 public class TrieBuilder
 {
     internal static readonly int SIGN_NO_CHILDREN = 0x00;
@@ -148,7 +149,7 @@ public class TrieBuilder
     /// Iterates over all non-empty-key entries: first the separately-stored minKey, then the
     /// prefix-coded buffer entries. Maintains a reusable key buffer and exposes the prefix length from
     /// the encoding, which equals the common prefix length with the preceding key.
-    /// 
+    ///
     /// <p>Supports two-phase iteration via {@link #readHeader()} and {@link #readBody()}: after
     /// readHeader(), {@link #key} still holds the previous key's bytes (the new suffix has not been
     /// written yet), and {@link #prefixLen} gives the boundary for freezing. After readBody(), {@link
@@ -187,7 +188,7 @@ public class TrieBuilder
 
         /// <summary>
         /// Phase 1: Read only the header (prefixLen and suffixLen).
-        /// 
+        ///
         /// <p>After this call, {@link #key}[0..keyLen) still contains the <em>previous</em> key's bytes
         /// because the new suffix has not been written yet. This allows the caller to use key[] safely
         /// for freezing nodes between depth keyLen and prefixLen.
@@ -210,7 +211,7 @@ public class TrieBuilder
 
         /// <summary>
         /// Phase 2: Read the suffix bytes (overwriting key[prefixLen..]) and the output.
-        /// 
+        ///
         /// <p>After this call, {@link #key}[0..keyLen) holds the <em>current</em> key and {@link
         /// #output} holds the current entry's output.
         /// </summary>
@@ -288,7 +289,7 @@ public class TrieBuilder
 
     /// <summary>
     /// Reconstruct the trie from the prefix-coded entries and serialize it to disk.
-    /// 
+    ///
     /// <p>Uses a two-phase iteration: readHeader() exposes the prefixLen (which is the common prefix
     /// length with the previous key, already encoded in the buffer at append time) while key[] still
     /// holds the previous key's content — this allows freezeFrom() to read the correct labels without
@@ -450,7 +451,7 @@ public class TrieBuilder
 
     /// <summary>
     /// Write the first (LSB order) n bytes of the given long v into the DataOutput.
-    /// 
+    ///
     /// <p>This differs from writeVLong because it can write more bytes than would be needed for vLong
     /// when the incoming int n is larger.
     /// </summary>
@@ -479,7 +480,7 @@ public class TrieBuilder
         BITS = 2,
         /// <summary>
         /// Store labels in an array and lookup with binary search.
-        /// 
+        ///
         /// <p>TODO: Can we use VectorAPI to speed up the lookup? we can check 64 labels once on AVX512!
         /// </summary>
          // /**
@@ -487,12 +488,12 @@ public class TrieBuilder
         //  *
         //  * <p>TODO: Can we use VectorAPI to speed up the lookup? we can check 64 labels once on AVX512!
         //  */
-        // 
+        //
         ARRAY = 1,
         /// <summary>
         /// Store labels that not existing within the range. E.g. store 10(max label) and 3, 5(absent
         /// label) for [1, 2, 4, 6, 7, 8, 9, 10].
-        /// 
+        ///
         /// <p>TODO: Can we use VectorAPI to speed up the lookup? we can check 64 labels once on AVX512!
         /// </summary>
          // /**
@@ -502,23 +503,23 @@ public class TrieBuilder
         //  * <p>TODO: Can we use VectorAPI to speed up the lookup? we can check 64 labels once on AVX512!
         //  */
         REVERSE_ARRAY = 0
-    // --------------------
-    // TODO enum body members
-    // static ChildSaveStrategy choose(int minLabel, int maxLabel, int labelCnt) {
-    //     ChildSaveStrategy childSaveStrategy = null;
-    //     int strategyBytes = int.MaxValue;
-    //     for (ChildSaveStrategy strategy : ChildSaveStrategy.STRATEGIES_IN_PRIORITY_ORDER) {
-    //         int strategyCost = strategy.needBytes(minLabel, maxLabel, labelCnt);
-    //         if (strategyCost < strategyBytes) {
-    //             childSaveStrategy = strategy;
-    //             strategyBytes = strategyCost;
-    //         }
-    //     }
-    //     assert childSaveStrategy != null;
-    //     assert strategyBytes > 0 && strategyBytes <= 32;
-    //     return childSaveStrategy;
-    // }
-    // --------------------
+        // --------------------
+        // TODO enum body members
+        // static ChildSaveStrategy choose(int minLabel, int maxLabel, int labelCnt) {
+        //     ChildSaveStrategy childSaveStrategy = null;
+        //     int strategyBytes = int.MaxValue;
+        //     for (ChildSaveStrategy strategy : ChildSaveStrategy.STRATEGIES_IN_PRIORITY_ORDER) {
+        //         int strategyCost = strategy.needBytes(minLabel, maxLabel, labelCnt);
+        //         if (strategyCost < strategyBytes) {
+        //             childSaveStrategy = strategy;
+        //             strategyBytes = strategyCost;
+        //         }
+        //     }
+        //     assert childSaveStrategy != null;
+        //     assert strategyBytes > 0 && strategyBytes <= 32;
+        //     return childSaveStrategy;
+        // }
+        // --------------------
     }
 
     /// <summary>
@@ -550,19 +551,20 @@ public class TrieBuilder
 
 public static class ChildSaveStrategyUtils
 {
-
     private static ChildSaveStrategy[] STRATEGIES_IN_PRIORITY_ORDER = new ChildSaveStrategy[] { ChildSaveStrategy.BITS, ChildSaveStrategy.ARRAY, ChildSaveStrategy.REVERSE_ARRAY };
     private static ChildSaveStrategy?[] STRATEGIES_BY_CODE;
     static ChildSaveStrategyUtils()
     {
         ChildSaveStrategy[] vals = Enum.GetValues<ChildSaveStrategy>();
         STRATEGIES_BY_CODE = new ChildSaveStrategy?[vals.Length];
-        foreach (ChildSaveStrategy strategy in vals) {
+        foreach (ChildSaveStrategy strategy in vals)
+        {
             if (Asserts.Enabled && !(STRATEGIES_BY_CODE[(int)strategy] == null))
                 throw new InvalidOperationException("STRATEGIES_BY_CODE[strategy.code] == null");
             STRATEGIES_BY_CODE[(int)strategy] = strategy;
         }
     }
+
     public static int NeedBytes(this ChildSaveStrategy strat, int minLabel, int maxLabel, int labelCnt)
     {
         switch (strat)
@@ -572,7 +574,7 @@ public static class ChildSaveStrategyUtils
                     int byteDistance = maxLabel - minLabel + 1;
                     return (byteDistance + 7) >>> 3;
                 }
-            case ChildSaveStrategy.ARRAY:     
+            case ChildSaveStrategy.ARRAY:
                 return labelCnt - 1;
             case ChildSaveStrategy.REVERSE_ARRAY:
                 {
@@ -583,6 +585,7 @@ public static class ChildSaveStrategyUtils
                 throw new NotImplementedException();
         }
     }
+
     public static void Save(this ChildSaveStrategy strat, int[] childLabels, int labelCnt, int strategyBytes, IndexOutput output)
     {
         switch (strat)
@@ -604,7 +607,7 @@ public static class ChildSaveStrategyUtils
                             presenceBits = 0;
                             presenceIndex -= (sizeof(byte) * 8);
                         }
-                        presenceBits |= unchecked((byte) (1 << presenceIndex));
+                        presenceBits |= unchecked((byte)(1 << presenceIndex));
                         previousLabel = label;
                     }
                     output.WriteByte(presenceBits);
@@ -633,6 +636,7 @@ public static class ChildSaveStrategyUtils
                 throw new NotImplementedException();
         }
     }
+
     public static int Lookup(this ChildSaveStrategy strat, int targetLabel, RandomAccessInput @in, long offset, int strategyBytes, int minLabel)
     {
         switch (strat)
@@ -661,7 +665,7 @@ public static class ChildSaveStrategyUtils
                     return pos;
                 }
             case ChildSaveStrategy.ARRAY:
-               {
+                {
                     int low = 0;
                     int high = strategyBytes - 1;
                     while (low <= high)
@@ -724,6 +728,7 @@ public static class ChildSaveStrategyUtils
     {
         return STRATEGIES_BY_CODE[code].Value;
     }
+
     public static ChildSaveStrategy? Choose(int minLabel, int maxLabel, int labelCnt)
     {
         ChildSaveStrategy? childSaveStrategy = null;

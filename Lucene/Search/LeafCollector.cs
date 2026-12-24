@@ -1,4 +1,5 @@
 namespace Lucene.Search;
+
 public interface LeafCollector
 {
     /// <summary>
@@ -9,12 +10,12 @@ public interface LeafCollector
     void SetScorer(Scorable scorer);
     /// <summary>
     /// Called once for every document matching a query, with the unbased document number.
-    /// 
+    ///
     /// <p>Note: The collection of the current segment can be terminated by throwing a {@link
     /// CollectionTerminatedException}. In this case, the last docs of the current {@link
     /// lucene.index.LeafReaderContext} will be skipped and {@link IndexSearcher} will
     /// swallow the exception and continue collection with the next leaf.
-    /// 
+    ///
     /// <p>Note: This is called in an inner search loop. For good search performance, implementations
     /// of this method should not call {@link StoredFields#document} on every hit. Doing so can slow
     /// searches by an order of magnitude or more.
@@ -23,13 +24,13 @@ public interface LeafCollector
     /// <summary>
     /// Collect a range of doc IDs, between {@code min} inclusive and {@code max} exclusive. {@code
     /// max} is guaranteed to be greater than {@code min}.
-    /// 
+    ///
     /// <p>Extending this method is typically useful to take advantage of pre-aggregated data exposed
     /// in a {@link DocValuesSkipper}.
-    /// 
+    ///
     /// <p>The default implementation calls {@link #collect(DocIdStream)} on a {@link DocIdStream} that
     /// matches the given range.
-    /// 
+    ///
     /// <p>The position of the {@link Scorable} set via {@link #setScorer} is undefined within this
     /// method. Overrides must not call {@link Scorable#score()}, and if the {@link Scorable} is a
     /// {@link Scorer}, must not assume {@link Scorer#docID()} corresponds to any document being
@@ -43,26 +44,26 @@ public interface LeafCollector
 
     /// <summary>
     /// Bulk-collect doc IDs.
-    /// 
+    ///
     /// <p>Note: The provided {@link DocIdStream} may be reused across calls and should be consumed
     /// immediately.
-    /// 
+    ///
     /// <p>Note: The provided {@link DocIdStream} typically only holds a small subset of query matches.
     /// This method may be called multiple times per segment.
-    /// 
+    ///
     /// <p>Like {@link #collect(int)}, it is guaranteed that doc IDs get collected in order, ie. doc
     /// IDs are collected in order within a {@link DocIdStream}, and if called twice, all doc IDs from
     /// the second {@link DocIdStream} will be greater than all doc IDs from the first {@link
     /// DocIdStream}.
-    /// 
+    ///
     /// <p>It is legal for callers to mix calls to {@link #collect(DocIdStream)} and {@link
     /// #collect(int)}.
-    /// 
+    ///
     /// <p>The position of the {@link Scorable} set via {@link #setScorer} is undefined within this
     /// method. Overrides must not call {@link Scorable#score()}, and if the {@link Scorable} is a
     /// {@link Scorer}, must not assume {@link Scorer#docID()} corresponds to any document being
     /// collected. Use {@link #collect(int)} if per-document scores are needed.
-    /// 
+    ///
     /// <p>The default implementation calls {@code stream.forEach(this::collect)}.
     /// </summary>
     void Collect(DocIdStream stream)
@@ -76,10 +77,10 @@ public interface LeafCollector
 
     /// <summary>
     /// Optionally returns an iterator over competitive documents.
-    /// 
+    ///
     /// <p>Collectors should delegate this method to their comparators if their comparators provide the
     /// skipping functionality over non-competitive docs.
-    /// 
+    ///
     /// <p>The default is to return {@code null} which is interpreted as the collector provide any
     /// competitive iterator.
     /// </summary>
@@ -94,7 +95,7 @@ public interface LeafCollector
     /// is typically useful to compile data that has been collected on this leaf, e.g. to convert facet
     /// counts on leaf ordinals to facet counts on global ordinals. The default implementation does
     /// nothing.
-    /// 
+    ///
     /// <p>Note: It can be assumed that this method will only be called once per LeafCollector
     /// instance.
     /// </summary>

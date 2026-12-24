@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Tests.Index;
+
 public class MergingCodecReader : FilterCodecReader
 {
     private readonly CloseableThreadLocal<StoredFieldsReader> fieldsReader;

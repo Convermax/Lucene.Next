@@ -4,6 +4,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
 {
     internal readonly Lucene.Index.IndexWriter writer;
@@ -117,7 +118,7 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
         {
             try
             {
-                IOUtils.ApplyToAll(readers, v=>v.DecRef());
+                IOUtils.ApplyToAll(readers, v => v.DecRef());
             }
             catch (Exception t1)
             {
@@ -545,7 +546,7 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
         {
             // try to close each reader, even if an exception is thrown
             IEnumerable<IndexReader> sequentialSubReaders = GetSequentialSubReaders();
-            IOUtils.ApplyToAll(sequentialSubReaders, v=>v.DecRef());
+            IOUtils.ApplyToAll(sequentialSubReaders, v => v.DecRef());
         }
         catch (Exception t)
         {

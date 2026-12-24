@@ -1,4 +1,5 @@
 namespace Lucene.Search;
+
 internal sealed class MultiLeafFieldComparator : LeafFieldComparator
 {
     private readonly LeafFieldComparator[] comparators;

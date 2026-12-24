@@ -2,6 +2,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Lucene104;
+
 internal sealed class PostingsUtil
 {
     /// <summary>

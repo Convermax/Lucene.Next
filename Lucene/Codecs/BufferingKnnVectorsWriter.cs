@@ -5,6 +5,7 @@ using Lucene.Util;
 using static Lucene.Index.SortingCodecReader;
 
 namespace Lucene.Codecs;
+
 public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
 {
     private readonly IList<FieldWriter> fields = new List<FieldWriter>();
@@ -259,7 +260,7 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
     /// Write the provided byte vector field
     /// </summary>
     protected abstract void WriteField(FieldInfo fieldInfo, ByteVectorValues byteVectorValues, int maxDoc);
-    private abstract class FieldWriter<T> :  KnnFieldVectorsWriter<T>, FieldWriter
+    private abstract class FieldWriter<T> : KnnFieldVectorsWriter<T>, FieldWriter
     {
         public FieldInfo fieldInfo { get; private set; }
         private readonly int dim;
@@ -300,13 +301,12 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
         }
     }
 
-    private interface FieldWriter: KnnFieldVectorsWriter
+    private interface FieldWriter : KnnFieldVectorsWriter
     {
         FieldInfo fieldInfo { get; }
         DocsWithFieldSet docsWithField { get; }
         long RamBytesUsed();
     }
-
 
     private class BufferedFloatVectorValues : FloatVectorValues
     {

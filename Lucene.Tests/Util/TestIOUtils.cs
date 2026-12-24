@@ -5,7 +5,9 @@ using Lucene.Tests.Mockfile;
 using Lucene.Tests.Util;
 
 using static System.MatcherAssert.Matchers;
+
 namespace Lucene.Util;
+
 public class TestIOUtils : LuceneTestCase
 {
     public virtual void TestDeleteFileIgnoringExceptions()
@@ -33,7 +35,7 @@ public class TestIOUtils : LuceneTestCase
         Files.CreateFile(file2);
         IOUtils.DeleteFilesIgnoringExceptions(file1, file2);
         AssertFalse(Files.Exists(file2)); // no exception
-    // actually deletes file2
+                                          // actually deletes file2
     }
 
     public virtual void TestCloseExposesErrors()
@@ -88,7 +90,7 @@ public class TestIOUtils : LuceneTestCase
         Files.CreateFile(file2);
         IOUtils.DeleteFilesIfExist(file1, file2);
         AssertFalse(Files.Exists(file2)); // no exception
-    // actually deletes file2
+                                          // actually deletes file2
     }
 
     public virtual void TestFsyncDirectory()

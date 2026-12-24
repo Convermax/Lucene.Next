@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Search.Similarities;
+
 public abstract class TFIDFSimilarity : Similarity
 {
     /// <summary>
@@ -21,7 +22,7 @@ public abstract class TFIDFSimilarity : Similarity
     /// Computes a score factor based on a term or phrase's frequency in a document. This value is
     /// multiplied by the {@link #idf(long, long)} factor for each term in the query and these products
     /// are then summed to form the initial score for a document.
-    /// 
+    ///
     /// <p>Terms and phrases repeated in a document indicate the topic of the document, so
     /// implementations of this method usually return larger values when <code>freq</code> is large,
     /// and smaller values when <code>freq</code> is small.
@@ -31,13 +32,13 @@ public abstract class TFIDFSimilarity : Similarity
     public abstract float Tf(float freq);
     /// <summary>
     /// Computes a score factor for a simple term and returns an explanation for that score factor.
-    /// 
+    ///
     /// <p>The default implementation uses:
-    /// 
+    ///
     /// <pre><code class="language-java">
     /// idf(docFreq, docCount);
     /// </code></pre>
-    /// 
+    ///
     /// Note that {@link FieldStats#docCount()} is used instead of {@link
     /// Lucene.index.IndexReader#numDocs() IndexReader#numDocs()} because also {@link
     /// TermStats#docFreq()} is used, and when the latter is inaccurate, so is {@link
@@ -58,7 +59,7 @@ public abstract class TFIDFSimilarity : Similarity
 
     /// <summary>
     /// Computes a score factor for a phrase.
-    /// 
+    ///
     /// <p>The default implementation sums the idf factor for each term in the phrase.
     /// </summary>
     /// <param name = "fieldStats">collection-level statistics</param>
@@ -84,7 +85,7 @@ public abstract class TFIDFSimilarity : Similarity
     /// Computes a score factor based on a term's document frequency (the number of documents which
     /// contain the term). This value is multiplied by the {@link #tf(float)} factor for each term in
     /// the query and these products are then summed to form the initial score for a document.
-    /// 
+    ///
     /// <p>Terms that occur in fewer documents are better indicators of topic, so implementations of
     /// this method usually return larger values for rare terms, and smaller values for common terms.
     /// </summary>

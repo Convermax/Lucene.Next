@@ -7,6 +7,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Blocktreeords;
+
 public class TestOrdsBlockTree : BasePostingsFormatTestCase
 {
     private readonly Codec codec = TestUtil.AlwaysPostingsFormat(new BlockTreeOrdsPostingsFormat());

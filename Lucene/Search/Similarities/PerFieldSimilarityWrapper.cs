@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Search.Similarities;
+
 public abstract class PerFieldSimilarityWrapper : Similarity
 {
     /// <summary>

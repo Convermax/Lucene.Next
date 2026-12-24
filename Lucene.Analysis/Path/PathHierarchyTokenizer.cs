@@ -4,6 +4,7 @@ using Lucene.Analysis.Tokenattributes;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Path;
+
 [IgnoreRandomChains(reason: "broken offsets")]
 public class PathHierarchyTokenizer : Tokenizer
 {
@@ -37,7 +38,6 @@ public class PathHierarchyTokenizer : Tokenizer
 
     public PathHierarchyTokenizer(AttributeFactory factory, int bufferSize, char delimiter, char replacement, int skip) : base(factory)
     {
-
         termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
         posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));

@@ -4,6 +4,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Document;
+
 public sealed class IntField : Lucene.Document.Field
 {
     private static readonly FieldType FIELD_TYPE = new FieldType();
@@ -80,10 +81,10 @@ public sealed class IntField : Lucene.Document.Field
 
     /// <summary>
     /// Create a range query for integer values.
-    /// 
+    ///
     /// <p>You can have half-open ranges (which are in fact &lt;/&le; or &gt;/&ge; queries) by setting
     /// {@code lowerValue = int.MinValue} or {@code upperValue = int.MaxValue}.
-    /// 
+    ///
     /// <p>Ranges are inclusive. For exclusive ranges, pass {@code Math.addExact(lowerValue, 1)} or
     /// {@code Math.addExact(upperValue, -1)}.
     /// </summary>

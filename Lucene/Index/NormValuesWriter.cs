@@ -4,6 +4,7 @@ using Lucene.Util;
 using Lucene.Util.Packed;
 
 namespace Lucene.Index;
+
 internal class NormValuesWriter
 {
     private DocsWithFieldSet docsWithField;

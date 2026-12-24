@@ -3,6 +3,7 @@ using Lucene.Analysis.Miscellaneous;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Bg;
+
 public class TestBulgarianStemmer : BaseTokenStreamTestCase
 {
     /// <summary>

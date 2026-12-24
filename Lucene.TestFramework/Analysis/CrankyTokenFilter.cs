@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Analysis;
 
 namespace Lucene.Tests.Analysis;
+
 public sealed class CrankyTokenFilter : TokenFilter
 {
     internal readonly Random random;

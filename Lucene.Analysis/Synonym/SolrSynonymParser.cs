@@ -4,6 +4,7 @@ using J2N.Text;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Synonym;
+
 public class SolrSynonymParser : SynonymMap.Parser
 {
     private readonly bool expand;

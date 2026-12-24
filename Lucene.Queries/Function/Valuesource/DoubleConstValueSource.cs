@@ -4,6 +4,7 @@ using Lucene.Queries.Function.Docvalues;
 using Number = System.DummyNumber;
 
 namespace Lucene.Queries.Function.Valuesource;
+
 public class DoubleConstValueSource : ConstNumberSource
 {
     internal readonly double constant;

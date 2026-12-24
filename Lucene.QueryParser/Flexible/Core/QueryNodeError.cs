@@ -21,6 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Core;
+
 public class QueryNodeError : Exception, NLSException
 {
     private Message message;

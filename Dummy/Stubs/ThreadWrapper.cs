@@ -1,7 +1,8 @@
 using System.Runtime.CompilerServices;
 
 namespace J2N;
-public class ThreadWrapper:IComparable<Thread>, IDisposable
+
+public class ThreadWrapper : IComparable<Thread>, IDisposable
 {
     private Action? action;
     private Thread thread;
@@ -20,6 +21,7 @@ public class ThreadWrapper:IComparable<Thread>, IDisposable
         threads.Add(this.thread, this);
         Abort();
     }
+
     public ThreadWrapper()
     {
         if (this.GetType().GetMethod("Run") == typeof(ThreadWrapper).GetMethod("Run"))
@@ -28,6 +30,7 @@ public class ThreadWrapper:IComparable<Thread>, IDisposable
         threads.Add(this.thread, this);
         Abort();
     }
+
     public ThreadWrapper(string name)
     {
         this.thread = new Thread(RunWrapper);
@@ -57,10 +60,11 @@ public class ThreadWrapper:IComparable<Thread>, IDisposable
         interruptAfter = ms;
     }
 
-    public ThreadWrapper(Runnable r, string name): this(r)
+    public ThreadWrapper(Runnable r, string name) : this(r)
     {
         this.thread.Name = name;
     }
+
     public virtual void Run()
     {
         if (this.action is not null)
@@ -75,7 +79,7 @@ public class ThreadWrapper:IComparable<Thread>, IDisposable
         {
             Run();
         }
-        catch (Exception ex) when(!System.Diagnostics.Debugger.IsAttached)
+        catch (Exception ex) when (!System.Diagnostics.Debugger.IsAttached)
         {
             if ((uncaughtExceptionHandler ?? defaultUncaughtExceptionHandler) is { } handler)
                 handler(this, ex);
@@ -87,6 +91,7 @@ public class ThreadWrapper:IComparable<Thread>, IDisposable
             finished = true;
         }
     }
+
     public void Interrupt()
     {
         this.IsInterrupted = true;
@@ -107,22 +112,25 @@ public class ThreadWrapper:IComparable<Thread>, IDisposable
     {
         return ThreadingUtils.GetName(thread);
     }
+
     public void SetName(string name)
     {
         this.thread.Name = name;
     }
+
     public void SetDaemon(bool set)
     {
         thread.IsBackground = set;
     }
+
     public bool IsAlive()
     {
         return thread.IsAlive;
     }
+
     public void Start()
     {
         thread.Start();
-
     }
     static int i = 0;
 
@@ -132,6 +140,7 @@ public class ThreadWrapper:IComparable<Thread>, IDisposable
     {
         thread.Join();
     }
+
     /// <summary>As in Java, a time of zero waits for ever.</summary>
     public void Join(long millis)
     {
@@ -176,6 +185,7 @@ public class ThreadWrapper:IComparable<Thread>, IDisposable
             return false;
         return l.thread.ManagedThreadId == r.ManagedThreadId;
     }
+
     public static bool operator !=(ThreadWrapper l, Thread r)
     {
         if (l is null && r is null)
@@ -185,6 +195,7 @@ public class ThreadWrapper:IComparable<Thread>, IDisposable
 
         return l.thread.ManagedThreadId != r.ManagedThreadId;
     }
+
     public static bool operator ==(Thread l, ThreadWrapper r)
     {
         if (l is null && r is null)
@@ -194,10 +205,12 @@ public class ThreadWrapper:IComparable<Thread>, IDisposable
 
         return l.ManagedThreadId == r.thread.ManagedThreadId;
     }
-    public static bool operator !=(Thread l,  ThreadWrapper r)
+
+    public static bool operator !=(Thread l, ThreadWrapper r)
     {
         throw new NotImplementedException();
     }
+
     public static implicit operator ThreadWrapper(Thread b) => ThreadWrapper.Create(b);
 
     public static ThreadWrapper Create(Thread b)

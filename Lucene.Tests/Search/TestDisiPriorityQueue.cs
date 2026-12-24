@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Search;
+
 public class TestDisiPriorityQueue : LuceneTestCase
 {
     public virtual void TestDisiPriorityQueue2()

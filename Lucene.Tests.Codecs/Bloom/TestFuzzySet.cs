@@ -2,6 +2,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Bloom;
+
 public class TestFuzzySet : LuceneTestCase
 {
     private const float TARGET_FPP = 0.1023F;

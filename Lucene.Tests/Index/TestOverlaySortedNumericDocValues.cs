@@ -5,6 +5,7 @@ using static Lucene.Search.DocIdSetIterator;
 using static Lucene.Tests.Index.AssertingLeafReader;
 
 namespace Lucene.Index;
+
 public class TestOverlaySortedNumericDocValues : LuceneTestCase
 {
     private static readonly int MAX_DOC = 10;

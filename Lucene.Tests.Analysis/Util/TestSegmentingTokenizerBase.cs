@@ -5,6 +5,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Util;
+
 public class TestSegmentingTokenizerBase : BaseTokenStreamTestCase
 {
     private Analyzer sentence, sentenceAndWord;
@@ -102,7 +103,7 @@ public class TestSegmentingTokenizerBase : BaseTokenStreamTestCase
         string input = sb.ToString();
         char[] token = new char[1024];
         DummyArrays.Fill(token, 'a');
-        string expectedToken = new string (token);
+        string expectedToken = new string(token);
         string[] expected = new[]
         {
             expectedToken,

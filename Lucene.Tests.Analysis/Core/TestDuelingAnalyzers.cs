@@ -6,6 +6,7 @@ using Lucene.Util;
 using Lucene.Util.Automaton;
 
 namespace Lucene.Analysis.Core;
+
 public class TestDuelingAnalyzers : BaseTokenStreamTestCase
 {
     private static CharacterRunAutomaton jvmLetter;

@@ -4,6 +4,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Morph;
+
 public abstract class BinaryDictionaryWriter<T>
 {
     private readonly Type implClazz;

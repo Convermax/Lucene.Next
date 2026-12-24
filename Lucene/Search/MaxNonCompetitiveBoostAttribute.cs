@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public interface MaxNonCompetitiveBoostAttribute : Lucene.Util.Attribute
 {
     /// <summary>

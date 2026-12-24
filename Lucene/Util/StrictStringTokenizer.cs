@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Util;
+
 internal sealed class StrictStringTokenizer
 {
     public StrictStringTokenizer(string s, char delimiter)

@@ -1,6 +1,6 @@
-
 namespace J2N;
-public class TreeSet<T1>: SortedSet<T1>, ISet<T1>, ICollection<T1>
+
+public class TreeSet<T1> : SortedSet<T1>, ISet<T1>, ICollection<T1>
 {
     // Java orders strings by UTF-16 code unit; .NET's default string comparer is culture-sensitive.
     static readonly IComparer<T1> naturalOrder = typeof(T1) == typeof(string) ? (IComparer<T1>)StringComparer.Ordinal : Comparer<T1>.Default;
@@ -9,18 +9,19 @@ public class TreeSet<T1>: SortedSet<T1>, ISet<T1>, ICollection<T1>
     {
     }
 
-    public TreeSet(IComparer<T1> comparator): base(comparator)
+    public TreeSet(IComparer<T1> comparator) : base(comparator)
     {
     }
 
     public TreeSet(IEnumerable<T1> collection) : base(naturalOrder)
     {
-        foreach(var item in collection)
+        foreach (var item in collection)
         {
             base.Add(item);
         }
     }
-    public TreeSet(TreeSet<T1> collection): base(collection.Comparer)
+
+    public TreeSet(TreeSet<T1> collection) : base(collection.Comparer)
     {
         foreach (var item in collection)
         {
@@ -61,7 +62,6 @@ public class TreeSet<T1>: SortedSet<T1>, ISet<T1>, ICollection<T1>
     {
         var res = new SortedSet<T1>(this.TakeWhile(v =>
         {
-
             var result = this.Comparer.Compare(v, newEntry);
             if (inclusive)
             {

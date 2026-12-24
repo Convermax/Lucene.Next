@@ -2,6 +2,7 @@ using Lucene.Index;
 using Lucene.Search;
 
 namespace Lucene.Queryparser.Surround.Query;
+
 internal class SimpleTermRewriteQuery : RewriteQuery<SimpleTerm>
 {
     internal SimpleTermRewriteQuery(SimpleTerm srndQuery, string fieldName, BasicQueryFactory qf) : base(srndQuery, fieldName, qf)

@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Util;
+
 public sealed class LongHeap
 {
     private readonly int initialCapacity;
@@ -112,18 +113,18 @@ public sealed class LongHeap
     /// <summary>
     /// Replace the top of the pq with {@code newTop}. Should be called when the top value changes.
     /// Still log(n) worst case, but it's at least twice as fast to
-    /// 
+    ///
     /// <pre><code class="language-java">
     /// pq.updateTop(value);
     /// </code></pre>
-    /// 
+    ///
     /// instead of
-    /// 
+    ///
     /// <pre><code class="language-java">
     /// pq.pop();
     /// pq.push(value);
     /// </code></pre>
-    /// 
+    ///
     /// Calling this method on an empty LongHeap has no visible effect.
     /// </summary>
     /// <param name = "value">the new element that is less than the current top.</param>

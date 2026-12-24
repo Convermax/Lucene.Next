@@ -8,6 +8,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Queries.Function;
+
 public class TestSortedSetFieldSource : LuceneTestCase
 {
     public virtual void TestSimple()

@@ -8,6 +8,7 @@ using Lucene.Util.Hnsw;
 using Lucene.Util.Packed;
 
 namespace Lucene.Codecs.Lucene95;
+
 public abstract class OffHeapFloatVectorValues : FloatVectorValues, HasIndexSlice
 {
     protected readonly int dimension;
@@ -246,7 +247,6 @@ public abstract class OffHeapFloatVectorValues : FloatVectorValues, HasIndexSlic
                 this.iterator = iterator;
             }
         }
-
     }
 
     private class EmptyOffHeapVectorValues : OffHeapFloatVectorValues

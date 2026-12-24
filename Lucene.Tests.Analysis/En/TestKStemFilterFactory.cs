@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.En;
+
 public class TestKStemFilterFactory : BaseTokenStreamFactoryTestCase
 {
     public virtual void TestStemming()

@@ -24,6 +24,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Index;
+
 [RunWith(typeof(RandomizedRunner))]
 public class TestClassloadingDeadlock : DummyAssert
 {

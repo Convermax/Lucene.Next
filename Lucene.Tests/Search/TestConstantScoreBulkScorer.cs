@@ -5,6 +5,7 @@ using Lucene.Util;
 using static Lucene.Tests.Search.RandomApproximationQuery;
 
 namespace Lucene.Search;
+
 public class TestConstantScoreBulkScorer : LuceneTestCase
 {
     /// <summary>

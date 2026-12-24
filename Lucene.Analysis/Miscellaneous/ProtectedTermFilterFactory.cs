@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public class ProtectedTermFilterFactory : ConditionalTokenFilterFactory
 {
     public static readonly string NAME = "protectedTerm";
@@ -73,7 +74,7 @@ public class ProtectedTermFilterFactory : ConditionalTokenFilterFactory
                 }
             }
         }
-        foreach(var item in toRemove)
+        foreach (var item in toRemove)
         {
             args.Remove(item);
         }

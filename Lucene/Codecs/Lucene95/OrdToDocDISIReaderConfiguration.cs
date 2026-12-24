@@ -6,14 +6,15 @@ using Lucene.Store;
 using Lucene.Util.Packed;
 
 namespace Lucene.Codecs.Lucene95;
+
 public class OrdToDocDISIReaderConfiguration
 {
     /// <summary>
     /// Writes out the docsWithField and ordToDoc mapping to the outputMeta and vectorData
     /// respectively. This is in adherence to the Lucene95HnswVectorsFormat.
-    /// 
+    ///
     /// <p>Within outputMeta the format is as follows:
-    /// 
+    ///
     /// <ul>
     ///   <li><b>[int8]</b> if equals to -2, empty - no vector values. If equals to -1, dense – all
     ///       documents have values for a field. If equals to 0, sparse – some documents missing
@@ -23,9 +24,9 @@ public class OrdToDocDISIReaderConfiguration
     ///   <li>OrdToDoc was encoded by {@link lucene.util.packed.DirectMonotonicWriter}, note
     ///       that only in sparse case
     /// </ul>
-    /// 
+    ///
     /// <p>Within the vectorData the format is as follows:
-    /// 
+    ///
     /// <ul>
     ///   <li>DocIds encoded by {@link IndexedDISI#writeBitSet(DocIdSetIterator, IndexOutput, byte)},
     ///       note that only in sparse case

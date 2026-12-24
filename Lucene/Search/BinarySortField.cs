@@ -4,6 +4,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public class BinarySortField : SortField
 {
     private readonly string providerName;
@@ -30,7 +31,7 @@ public class BinarySortField : SortField
 
     /// <summary>
     /// Creates a sort for a subclass that overrides {@link #getSortKeyDocValues(LeafReader)}.
-    /// 
+    ///
     /// <p>The subclass must supply the name of a dedicated {@link SortFieldProvider} (registered via
     /// SPI) whose {@link SortFieldProvider#readSortField} reconstructs the subclass, so that the same
     /// sort-key derivation is used when the index sort is read back and on merge.
@@ -119,7 +120,7 @@ public class BinarySortField : SortField
     /// BinaryDocValues#binaryValue()} is the bytes to sort on. The default returns the field's values
     /// unchanged; override to derive a key from the stored bytes and/or other doc-values fields of the
     /// segment.
-    /// 
+    ///
     /// <p>Values are read in increasing docID order; advance any underlying doc values with {@link
     /// DocIdSetIterator#nextDoc()} only, since at flush time the in-memory doc values do not support
     /// {@code advanceExact}. The returned key has the same lifetime as {@link

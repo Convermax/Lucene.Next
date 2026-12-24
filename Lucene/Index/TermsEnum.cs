@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public abstract class TermsEnum : BytesRefIterator
 {
     /// <summary>
@@ -46,13 +47,13 @@ public abstract class TermsEnum : BytesRefIterator
     /// actually seeks the term within these bytes. This can be used to parallelize I/O across multiple
     /// terms by calling {@link #prepareSeekExact} on multiple terms enums before calling {@link
     /// IOBooleanSupplier#get()}.
-    /// 
+    ///
     /// <p><b>NOTE</b>: It is illegal to call other methods on this {@link TermsEnum} after calling
     /// this method until {@link IOBooleanSupplier#get()} is called.
-    /// 
+    ///
     /// <p><b>NOTE</b>: This may return {@code null} if this {@link TermsEnum} can identify that the
     /// term may not exist without performing any I/O.
-    /// 
+    ///
     /// <p><b>NOTE</b>: The returned {@link IOBooleanSupplier} must be consumed in the same thread.
     /// </summary>
     public abstract IOBooleanSupplier PrepareSeekExact(BytesRef text);
@@ -72,15 +73,15 @@ public abstract class TermsEnum : BytesRefIterator
     /// Expert: Seeks a specific position by {@link TermState} previously obtained from {@link
     /// #termState()}. Callers should maintain the {@link TermState} to use this method. Low-level
     /// implementations may position the TermsEnum without re-seeking the term dictionary.
-    /// 
+    ///
     /// <p>Seeking by {@link TermState} should only be used iff the state was obtained from the same
     /// {@link TermsEnum} instance.
-    /// 
+    ///
     /// <p>NOTE: Using this method with an incompatible {@link TermState} might leave this {@link
     /// TermsEnum} in undefined state. On a segment level {@link TermState} instances are compatible
     /// only iff the source and the target {@link TermsEnum} operate on the same field. If operating on
     /// segment level, TermState instances must not be used across segments.
-    /// 
+    ///
     /// <p>NOTE: A seek by {@link TermState} might not restore the {@link AttributeSource}'s state.
     /// {@link AttributeSource} states must be maintained separately if this method is used.
     /// </summary>
@@ -110,10 +111,10 @@ public abstract class TermsEnum : BytesRefIterator
     /// <summary>
     /// Get {@link PostingsEnum} for the current term. Do not call this when the enum is unpositioned.
     /// This method will not return null.
-    /// 
+    ///
     /// <p><b>NOTE</b>: the returned iterator may return deleted documents, so deleted documents have
     /// to be checked on top of the {@link PostingsEnum}.
-    /// 
+    ///
     /// <p>Use this method if you only require documents and frequencies, and do not need any proximity
     /// data. This method is equivalent to {@link #postings(PostingsEnum, int) postings(reuse,
     /// PostingsEnum.FREQS)}
@@ -129,7 +130,7 @@ public abstract class TermsEnum : BytesRefIterator
     /// Get {@link PostingsEnum} for the current term, with control over whether freqs, positions,
     /// offsets or payloads are required. Do not call this when the enum is unpositioned. This method
     /// will not return null.
-    /// 
+    ///
     /// <p><b>NOTE</b>: the returned iterator may return deleted documents, so deleted documents have
     /// to be checked on top of the {@link PostingsEnum}.
     /// </summary>
@@ -145,7 +146,7 @@ public abstract class TermsEnum : BytesRefIterator
     /// <summary>
     /// Expert: Returns the TermsEnums internal state to position the TermsEnum without re-seeking the
     /// term dictionary.
-    /// 
+    ///
     /// <p>NOTE: A seek by {@link TermState} might not capture the {@link AttributeSource}'s state.
     /// Callers must maintain the {@link AttributeSource} states separately
     /// </summary>
@@ -156,7 +157,7 @@ public abstract class TermsEnum : BytesRefIterator
     public abstract TermState TermState();
     /// <summary>
     /// Expert: prefer using seekExact() to seekCeil().
-    /// 
+    ///
     /// <p>This is consumed within Lucene when performing key lookups for update and delete operations.
     /// Override this for implementations that use an approximate membership filter to ensure that the
     /// membership filter is consulted.
@@ -169,7 +170,7 @@ public abstract class TermsEnum : BytesRefIterator
     /// <summary>
     /// An empty TermsEnum for quickly returning an empty instance e.g. in {@link
     /// lucene.search.MultiTermQuery}
-    /// 
+    ///
     /// <p><em>Please note:</em> This enum should be unmodifiable, but it is currently possible to add
     /// Attributes to it. This should not be a problem, as the enum is always empty and the existence
     /// of unused Attributes does not matter.

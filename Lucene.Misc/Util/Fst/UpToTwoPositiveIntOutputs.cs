@@ -3,12 +3,13 @@ using Lucene.Util;
 using Lucene.Util.Fst;
 
 namespace Lucene.Misc.Util.Fst;
+
 public sealed class UpToTwoPositiveIntOutputs : Outputs<object>
 {
     /// <summary>
     /// Holds two long outputs.
     /// </summary>
-    public record TwoLongs(long first, long second): ValidatedRecord
+    public record TwoLongs(long first, long second) : ValidatedRecord
     {
         protected override void Validate()
         {

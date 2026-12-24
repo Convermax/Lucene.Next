@@ -8,7 +8,9 @@ using Lucene.Util.Fst;
 using static Lucene.Codecs.Simpletext.SimpleTextFieldsWriter;
 using Int64 = J2N.Numerics.Int64;
 using LongPair = Lucene.Util.Fst.PairOutputs<J2N.Numerics.Int64, J2N.Numerics.Int64>.Pair<J2N.Numerics.Int64, J2N.Numerics.Int64>;
+
 namespace Lucene.Codecs.Simpletext;
+
 internal class SimpleTextFieldsReader : FieldsProducer
 {
     private readonly TreeMap<string, long> fields;
@@ -208,6 +210,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
 
             return (ImpactsEnum)(Postings(null, flags));
         }
+
         private readonly SimpleTextFieldsReader pclass;
     }
 
@@ -406,6 +409,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
             AdvanceShallow(docID);
             return skipReader.GetImpacts();
         }
+
         private SimpleTextFieldsReader pclass;
     }
 
@@ -651,6 +655,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
             AdvanceShallow(docID);
             return skipReader.GetImpacts();
         }
+
         private readonly SimpleTextFieldsReader pclass;
     }
 
@@ -681,7 +686,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
             FSTCompiler<PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair>> fstCompiler;
             PairOutputs<Int64, Int64> outputsOuter = new PairOutputs<Int64, Int64>(posIntOutputs, posIntOutputs);
             PairOutputs<Int64, Int64> outputsInner = new PairOutputs<Int64, Int64>(posIntOutputs, posIntOutputs);
-            PairOutputs<LongPair, LongPair> outputs = new PairOutputs<LongPair, LongPair>(outputsOuter, outputsInner); 
+            PairOutputs<LongPair, LongPair> outputs = new PairOutputs<LongPair, LongPair>(outputsOuter, outputsInner);
             fstCompiler = new FSTCompiler.Builder<PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair>>(FST.INPUT_TYPE.BYTE1, outputs).Build();
             IndexInput @in = this.pclass.@in.Clone();
             @in.Seek(termsStart);

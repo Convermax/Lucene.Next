@@ -4,6 +4,7 @@ using J2N.Text;
 using Number = System.DummyNumber;
 
 namespace Lucene.Geo;
+
 internal class SimpleGeoJSONPolygonParser
 {
     internal readonly string input;

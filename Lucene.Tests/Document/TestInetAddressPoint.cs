@@ -6,6 +6,7 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Document;
+
 public class TestInetAddressPoint : LuceneTestCase
 {
     /// <summary>

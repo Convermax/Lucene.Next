@@ -5,6 +5,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Lucene103.Blocktree;
+
 public sealed class Lucene103BlockTreeTermsReader : FieldsProducer
 {
     /// <summary>

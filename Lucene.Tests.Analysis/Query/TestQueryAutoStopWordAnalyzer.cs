@@ -5,6 +5,7 @@ using Lucene.Store;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Query;
+
 public class TestQueryAutoStopWordAnalyzer : BaseTokenStreamTestCase
 {
     internal string[] variedFieldValues = new[]

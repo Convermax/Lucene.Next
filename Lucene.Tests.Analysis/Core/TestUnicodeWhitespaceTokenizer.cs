@@ -3,6 +3,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Core;
+
 public class TestUnicodeWhitespaceTokenizer : BaseTokenStreamTestCase
 {
     // clone of test from WhitespaceTokenizer

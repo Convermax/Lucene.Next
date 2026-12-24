@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Internal.Hppc;
 
 namespace Lucene.Util.Automaton;
+
 public class LevenshteinAutomata
 {
     /// <summary>
@@ -99,9 +100,9 @@ public class LevenshteinAutomata
 
     /// <summary>
     /// Compute a DFA that accepts all strings within an edit distance of <code>n</code>.
-    /// 
+    ///
     /// <p>All automata have the following properties:
-    /// 
+    ///
     /// <ul>
     ///   <li>They are deterministic (DFA).
     ///   <li>There are no transitions to dead states.
@@ -116,9 +117,9 @@ public class LevenshteinAutomata
     /// <summary>
     /// Compute a DFA that accepts all strings within an edit distance of <code>n</code>, matching the
     /// specified exact prefix.
-    /// 
+    ///
     /// <p>All automata have the following properties:
-    /// 
+    ///
     /// <ul>
     ///   <li>They are deterministic (DFA).
     ///   <li>There are no transitions to dead states.
@@ -230,10 +231,10 @@ public class LevenshteinAutomata
 
     /// <summary>
     /// A ParametricDescription describes the structure of a Levenshtein DFA for some degree n.
-    /// 
+    ///
     /// <p>There are four components of a parametric description, all parameterized on the length of
     /// the word <code>w</code>:
-    /// 
+    ///
     /// <ol>
     ///   <li>The number of states: {@link #size()}
     ///   <li>The set of final states: {@link #isAccept(int)}

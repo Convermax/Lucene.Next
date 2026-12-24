@@ -10,6 +10,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Perfield;
+
 public class TestPerFieldDocValuesFormat : BaseDocValuesFormatTestCase
 {
     private Codec codec;

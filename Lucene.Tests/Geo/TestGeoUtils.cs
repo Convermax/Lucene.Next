@@ -4,6 +4,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Geo;
+
 public class TestGeoUtils : LuceneTestCase
 {
     // We rely heavily on GeoUtils.circleToBBox so we test it here:

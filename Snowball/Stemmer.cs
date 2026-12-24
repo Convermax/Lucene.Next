@@ -1,4 +1,4 @@
-﻿// Copyright (c) 2001, Dr Martin Porter
+// Copyright (c) 2001, Dr Martin Porter
 // Copyright (c) 2002, Richard Boulton
 // Copyright (c) 2015, Cesar Souza
 // Copyright (c) 2018, Olly Betts
@@ -97,15 +97,14 @@ namespace Snowball
         ///
         protected void copy_from(Env other)
         {
-            current          = other.current;
-            cursor           = other.cursor;
-            limit            = other.limit;
-            limit_backward   = other.limit_backward;
-            bra              = other.bra;
-            ket              = other.ket;
+            current = other.current;
+            cursor = other.cursor;
+            limit = other.limit;
+            limit_backward = other.limit_backward;
+            bra = other.bra;
+            ket = other.ket;
         }
     }
-
 
     /// <summary>
     ///   Base class for Snowball's stemmer algorithms.
@@ -123,13 +122,11 @@ namespace Snowball
             setBufferContents("");
         }
 
-
         /// <summary>
         ///   Calls the stemmer to process the next word.
         /// </summary>
         ///
         protected abstract bool stem();
-
 
         /// <summary>
         ///   Stems the buffer's contents.
@@ -154,7 +151,6 @@ namespace Snowball
             this.stem();
             return current.ToString();
         }
-
 
         /// <summary>
         ///   Gets the current processing buffer.
@@ -188,7 +184,6 @@ namespace Snowball
             bra = cursor;
             ket = limit;
         }
-
 
         /// <summary>
         ///   Determines whether the current character is
@@ -264,7 +259,6 @@ namespace Snowball
                 }
 
                 return 1;
-
             } while (repeat);
 
             return 0;
@@ -300,7 +294,6 @@ namespace Snowball
 
             return 0;
         }
-
 
         /// <summary>
         ///   Determines if the current buffer contains the
@@ -381,7 +374,6 @@ namespace Snowball
             cursor -= s.Length;
             return true;
         }
-
 
         /// <summary>
         ///   Searches if the current buffer matches against one of the
@@ -663,8 +655,6 @@ namespace Snowball
             Replace(s, 0, s.Length, current.ToString(0, limit));
         }
 
-
-
         /// <summary>
         ///   Replaces a specific region of the buffer with another text.
         /// </summary>
@@ -674,6 +664,5 @@ namespace Snowball
             sb.Insert(index, text);
             return sb;
         }
-
     }
 }

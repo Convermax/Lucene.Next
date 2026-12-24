@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Index;
 
 namespace Lucene.Codecs.Perfield;
+
 public class TestPerFieldPostingsFormat : BasePostingsFormatTestCase
 {
     protected override Codec GetCodec()

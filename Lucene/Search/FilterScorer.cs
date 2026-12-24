@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public abstract class FilterScorer : Scorer, Unwrappable<Scorer>
 {
     protected readonly Scorer @in;

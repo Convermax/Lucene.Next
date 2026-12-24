@@ -5,13 +5,13 @@ using Lucene.Util.Automaton;
 using static Lucene.Analysis.Hunspell.AffixKind;
 
 namespace Lucene.Analysis.Hunspell;
+
 public interface AffixCondition
 {
     public static string ALWAYS_TRUE_KEY = ".*";
     public static AffixCondition ALWAYS_TRUE = new AnonymousAffixCondition();
-    private class AnonymousAffixCondition: AffixCondition
+    private class AnonymousAffixCondition : AffixCondition
     {
-        
         public bool AcceptsStem(string stem)
         {
             return true;
@@ -26,7 +26,6 @@ public interface AffixCondition
     public static AffixCondition ALWAYS_FALSE = new AnonymousAffixCondition1();
     private class AnonymousAffixCondition1 : AffixCondition
     {
-
         public bool AcceptsStem(string stem)
         {
             return false;

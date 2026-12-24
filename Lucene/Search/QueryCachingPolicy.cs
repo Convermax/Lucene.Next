@@ -1,4 +1,5 @@
 namespace Lucene.Search;
+
 public interface QueryCachingPolicy
 {
     /// <summary>

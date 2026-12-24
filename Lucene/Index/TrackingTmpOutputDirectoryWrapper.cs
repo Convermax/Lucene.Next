@@ -2,6 +2,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 internal sealed class TrackingTmpOutputDirectoryWrapper : FilterDirectory
 {
     private readonly Dictionary<string, string> fileNames = new Dictionary<string, string>();

@@ -9,6 +9,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public class TestTermQuery : LuceneTestCase
 {
     public virtual void TestEquals()
@@ -131,7 +132,7 @@ public class TestTermQuery : LuceneTestCase
             searcher.SetSimilarity(new AnonymousSimilarity(existingSimilarity, scorerCalled));
             TermQuery termQuery = new AnonymousTermQuery(new Term("foo", "bar"), scoreModeInWeight);
             termQuery.CreateWeight(searcher, scoreMode, 1F);
-            AssertEquals(scoreMode, (ScoreMode) scoreModeInWeight.Get());
+            AssertEquals(scoreMode, (ScoreMode)scoreModeInWeight.Get());
             AssertEquals(scoreMode.NeedsScores(), scorerCalled.Get());
         }
 

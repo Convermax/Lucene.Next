@@ -1,6 +1,6 @@
-
 namespace J2N;
-public class FileTime:IEquatable<FileTime>
+
+public class FileTime : IEquatable<FileTime>
 {
     private DateTime creationTimeUtc;
 

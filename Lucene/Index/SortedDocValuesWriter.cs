@@ -8,6 +8,7 @@ using static Lucene.Search.DocIdSetIterator;
 using static Lucene.Util.ByteBlockPool;
 
 namespace Lucene.Index;
+
 internal class SortedDocValuesWriter : DocValuesWriter<SortedDocValues>
 {
     internal readonly BytesRefHash hash;
@@ -82,7 +83,7 @@ internal class SortedDocValuesWriter : DocValuesWriter<SortedDocValues>
     /// subsequent docs that use the same ordinal pay only an array lookup. Doc-ids from the cursor are
     /// batch-local and are offset by {@code baseDocID} to produce segment-level ids; they must be
     /// strictly increasing (at most one value per doc).
-    /// 
+    ///
     /// <p>All ordinals must be in {@code [0, dictionary.length)}.
     /// </summary>
     internal virtual void AddOrdinalTuples(int baseDocID, IList<BytesRef> dictionary, OrdinalsTupleCursor cursor)
@@ -113,7 +114,7 @@ internal class SortedDocValuesWriter : DocValuesWriter<SortedDocValues>
     /// Bulk-adds one dictionary-encoded value per consecutive doc-id starting at {@code firstDocID}.
     /// The cursor provides exactly one ordinal per doc; all ordinals must be in {@code [0,
     /// dictionary.length)}.
-    /// 
+    ///
     /// <p>This path performs one {@code BytesRefHash} lookup per distinct used dictionary entry rather
     /// than one per document.
     /// </summary>

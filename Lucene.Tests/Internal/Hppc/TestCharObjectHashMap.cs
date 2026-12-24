@@ -5,7 +5,9 @@ using Lucene.Util;
 using static Lucene.Internal.Hppc.TestIntObjectHashMap;
 
 using static System.MatcherAssert;
+
 namespace Lucene.Internal.Hppc;
+
 public class TestCharObjectHashMap : LuceneTestCase
 {
     private readonly char keyE = (char)0;
@@ -58,6 +60,7 @@ public class TestCharObjectHashMap : LuceneTestCase
     {
         return new CharObjectHashMap<object>();
     }
+
     public override void Dispose()
     {
         base.Dispose();

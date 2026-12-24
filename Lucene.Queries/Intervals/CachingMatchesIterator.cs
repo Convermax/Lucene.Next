@@ -2,6 +2,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Queries.Intervals;
+
 internal class CachingMatchesIterator : FilterMatchesIterator, IntervalMatchesIterator
 {
     private int[] posAndOffsets = new int[4 * 4];

@@ -2,6 +2,7 @@ using System.Text;
 using J2N.Text;
 
 namespace Lucene.Analysis.Tokenattributes;
+
 public interface CharTermAttribute : Lucene.Util.Attribute, ICharSequence, IAppendable
 {
     /// <summary>
@@ -17,7 +18,7 @@ public interface CharTermAttribute : Lucene.Util.Attribute, ICharSequence, IAppe
     /// is too small for your token, use {@link #resizeBuffer(int)} to increase it. After altering the
     /// buffer be sure to call {@link #setLength} to record the number of valid characters that were
     /// placed into the termBuffer.
-    /// 
+    ///
     /// <p><b>NOTE</b>: The returned buffer may be larger than the valid {@link #length()}.
     /// </summary>
     char[] Buffer { get; }
@@ -46,7 +47,7 @@ public interface CharTermAttribute : Lucene.Util.Attribute, ICharSequence, IAppe
     new CharTermAttribute Append(char c);
     /// <summary>
     /// Appends the specified {@code String} to this character sequence.
-    /// 
+    ///
     /// <p>The characters of the {@code String} argument are appended, in order, increasing the length
     /// of this sequence by the length of the argument. If argument is {@code null}, then the four
     /// characters {@code "null"} are appended.
@@ -54,7 +55,7 @@ public interface CharTermAttribute : Lucene.Util.Attribute, ICharSequence, IAppe
     new CharTermAttribute Append(string s);
     /// <summary>
     /// Appends the specified {@code StringBuilder} to this character sequence.
-    /// 
+    ///
     /// <p>The characters of the {@code StringBuilder} argument are appended, in order, increasing the
     /// length of this sequence by the length of the argument. If argument is {@code null}, then the
     /// four characters {@code "null"} are appended.
@@ -62,7 +63,7 @@ public interface CharTermAttribute : Lucene.Util.Attribute, ICharSequence, IAppe
     new CharTermAttribute Append(StringBuilder sb);
     /// <summary>
     /// Appends the contents of the other {@code CharTermAttribute} to this character sequence.
-    /// 
+    ///
     /// <p>The characters of the {@code CharTermAttribute} argument are appended, in order, increasing
     /// the length of this sequence by the length of the argument. If argument is {@code null}, then
     /// the four characters {@code "null"} are appended.

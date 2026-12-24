@@ -6,6 +6,7 @@ using Lucene.Analysis.Util;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Fr;
+
 public sealed class FrenchAnalyzer : StopwordAnalyzerBase
 {
     /// <summary>

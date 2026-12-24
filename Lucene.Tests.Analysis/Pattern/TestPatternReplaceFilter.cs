@@ -5,6 +5,7 @@ using Lucene.Analysis.Tokenattributes;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Pattern;
+
 public class TestPatternReplaceFilter : BaseTokenStreamTestCase
 {
     public virtual void TestReplaceAll()

@@ -2,7 +2,8 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Index;
-public class TestByteSliceReader : LuceneTestCase,IDisposable
+
+public class TestByteSliceReader : LuceneTestCase, IDisposable
 {
     private static byte[] RANDOM_DATA;
     private static ByteBlockPool BLOCK_POOL;

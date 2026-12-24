@@ -4,6 +4,7 @@ using Lucene.Util;
 using Lucene.Util.Automaton;
 
 namespace Lucene.Queryparser.Surround.Query;
+
 public class SrndTruncQuery : SimpleTerm
 {
     public SrndTruncQuery(string truncated) : base(false)

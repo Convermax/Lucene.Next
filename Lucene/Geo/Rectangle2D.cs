@@ -5,6 +5,7 @@ using static Lucene.Geo.Component2D;
 using static Lucene.Geo.GeoEncodingUtils;
 
 namespace Lucene.Geo;
+
 internal sealed class Rectangle2D : Component2D
 {
     private readonly double minX;

@@ -6,6 +6,7 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Queries.Intervals;
+
 public class TestIntervalBuilder : LuceneTestCase
 {
     public virtual void TestSimpleTerm()

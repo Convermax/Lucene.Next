@@ -13,6 +13,7 @@ using static Lucene.Index.PointValues;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Tests.Index;
+
 public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 {
     private static readonly ConcurrentMergeSchedulerAccess CONCURRENT_MERGE_SCHEDULER_ACCESS = TestSecrets.GetConcurrentMergeSchedulerAccess();

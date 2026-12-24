@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Analysis.Util;
+
 public class TestRollingCharBuffer : LuceneTestCase
 {
     public virtual void Test()
@@ -88,7 +89,7 @@ public class TestRollingCharBuffer : LuceneTestCase
                         DummySystem.@out.Println("    slice start=" + start + " length=" + length);
                     }
 
-                    AssertEquals(s.Substring(start, length), new string (buffer.Get(start, length)));
+                    AssertEquals(s.Substring(start, length), new string(buffer.Get(start, length)));
                 }
 
                 if (availCount > 0 && random.NextInt(20) == 17)

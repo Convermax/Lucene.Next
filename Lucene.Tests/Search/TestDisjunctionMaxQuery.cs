@@ -10,6 +10,7 @@ using Lucene.Tests.Search;
 using Lucene.Tests.Util;
 
 namespace Lucene.Search;
+
 [LuceneTestCase.SuppressCodecs("SimpleText")]
 public class TestDisjunctionMaxQuery : LuceneTestCase
 {
@@ -19,7 +20,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
     public static readonly float SCORE_COMP_THRESH = 0.0000F;
     /// <summary>
     /// Similarity to eliminate tf, idf and lengthNorm effects to isolate test case.
-    /// 
+    ///
     /// <p>same as TestRankingSimilarity in TestRanking.zip from
     /// http://issues.apache.org/jira/browse/LUCENE-323
     /// </summary>

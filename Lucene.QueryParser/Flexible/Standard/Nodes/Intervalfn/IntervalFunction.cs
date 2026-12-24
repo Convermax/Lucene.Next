@@ -22,6 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Standard.Nodes.Intervalfn;
+
 public abstract class IntervalFunction
 {
     public abstract IntervalsSource ToIntervalSource(string field, Analyzer analyzer);

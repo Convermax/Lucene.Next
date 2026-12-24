@@ -1,6 +1,7 @@
 using Lucene.Tests.Util;
 
 namespace Lucene.Queryparser.Ext;
+
 public class TestExtensions : LuceneTestCase
 {
     private Extensions ext;

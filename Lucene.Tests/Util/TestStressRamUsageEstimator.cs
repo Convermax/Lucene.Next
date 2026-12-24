@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util;
+
 public class TestStressRamUsageEstimator : LuceneTestCase
 {
     internal class Entry

@@ -5,6 +5,7 @@ using Lucene.Tests.Util;
 using Lucene.Util.Hnsw;
 
 namespace Lucene.Codecs.Hnsw;
+
 public class TestPrefetchableFlatVectorScorer : LuceneTestCase
 {
     public virtual void TestDeclaredMethodsOverridden()

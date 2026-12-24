@@ -6,6 +6,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Lucene90;
+
 public class TestLucene90CompoundFormat : BaseCompoundFormatTestCase
 {
     private readonly Codec codec = TestUtil.GetDefaultCodec();

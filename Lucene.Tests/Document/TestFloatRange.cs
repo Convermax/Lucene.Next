@@ -1,6 +1,7 @@
 using Lucene.Tests.Util;
 
 namespace Lucene.Document;
+
 public class TestFloatRange : LuceneTestCase
 {
     public virtual void TestToString()

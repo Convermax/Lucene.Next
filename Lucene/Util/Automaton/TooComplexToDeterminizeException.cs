@@ -1,4 +1,5 @@
 namespace Lucene.Util.Automaton;
+
 public class TooComplexToDeterminizeException : Exception
 {
     private readonly Lucene.Util.Automaton.Automaton automaton;

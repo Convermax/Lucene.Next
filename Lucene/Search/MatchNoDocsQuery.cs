@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Search;
+
 public class MatchNoDocsQuery : Query
 {
     private readonly string reason;
@@ -15,7 +16,7 @@ public class MatchNoDocsQuery : Query
 
     /// <summary>
     /// Provides a reason explaining why this query was used.
-    /// 
+    ///
     /// <p>NOTE: All instances of this class are equal, even if they were constructed with distinct
     /// reasons.
     /// </summary>

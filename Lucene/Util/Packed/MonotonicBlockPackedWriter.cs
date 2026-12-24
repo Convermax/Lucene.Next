@@ -2,6 +2,7 @@ using J2N;
 using static Lucene.Util.Packed.MonotonicBlockPackedReader;
 
 namespace Lucene.Util.Packed;
+
 public sealed class MonotonicBlockPackedWriter : AbstractBlockPackedWriter
 {
     /// <summary>

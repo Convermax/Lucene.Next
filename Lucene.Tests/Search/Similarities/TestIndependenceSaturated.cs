@@ -1,6 +1,7 @@
 using Lucene.Tests.Search.Similarities;
 
 namespace Lucene.Search.Similarities;
+
 public class TestIndependenceSaturated : BaseSimilarityTestCase
 {
     protected override Similarity GetSimilarity(Random random)

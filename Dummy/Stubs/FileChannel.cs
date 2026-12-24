@@ -4,13 +4,14 @@ using J2N;
 using Microsoft.Win32.SafeHandles;
 
 namespace System;
-public abstract class FileChannel: IDisposable
+
+public abstract class FileChannel : IDisposable
 {
     protected FileChannel()
     {
     }
 
-    public static FileChannel Open(FileSystemInfo path, params OpenOption[]  options)
+    public static FileChannel Open(FileSystemInfo path, params OpenOption[] options)
     {
         return Files.Provider(path).NewFileChannel(path, new HashSet<OpenOption>(options), Array.Empty<FileAttribute<object>>());
     }
@@ -79,13 +80,11 @@ public abstract class FileChannel: IDisposable
 
 internal class FileChannelImpl : FileChannel
 {
-
     private FileStream stream;
 
     public FileChannelImpl(FileStream stream)
     {
         this.stream = stream;
-
     }
 
     public override long Count()

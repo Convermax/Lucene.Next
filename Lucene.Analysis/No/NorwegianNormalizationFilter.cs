@@ -4,6 +4,7 @@ using Lucene.Analysis.Tokenattributes;
 using static Lucene.Analysis.Miscellaneous.ScandinavianNormalizer;
 
 namespace Lucene.Analysis.No;
+
 public sealed class NorwegianNormalizationFilter : TokenFilter
 {
     private readonly ScandinavianNormalizer normalizer;

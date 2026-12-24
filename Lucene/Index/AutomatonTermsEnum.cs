@@ -3,6 +3,7 @@ using Lucene.Util;
 using Lucene.Util.Automaton;
 
 namespace Lucene.Index;
+
 public class AutomatonTermsEnum : FilteredTermsEnum
 {
     // a tableized array-based form of the DFA
@@ -171,7 +172,7 @@ public class AutomatonTermsEnum : FilteredTermsEnum
     /// <summary>
     /// Increments the byte buffer to the next String in binary order after s that will not put the
     /// machine into a reject state. If such a string does not exist, returns false.
-    /// 
+    ///
     /// <p>The correctness of this method depends upon the automaton being deterministic, and having no
     /// transitions to dead states.
     /// </summary>
@@ -243,13 +244,13 @@ public class AutomatonTermsEnum : FilteredTermsEnum
     /// <summary>
     /// Returns the next String in lexicographic order that will not put the machine into a reject
     /// state.
-    /// 
+    ///
     /// <p>This method traverses the DFA from the given position in the String, starting at the given
     /// state.
-    /// 
+    ///
     /// <p>If this cannot satisfy the machine, returns false. This method will walk the minimal path,
     /// in lexicographic order, as long as possible.
-    /// 
+    ///
     /// <p>If this method returns false, then there might still be more solutions, it is necessary to
     /// backtrack to find out.
     /// </summary>

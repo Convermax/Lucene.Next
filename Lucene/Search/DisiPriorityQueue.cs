@@ -1,6 +1,7 @@
 using System.Collections;
 
 namespace Lucene.Search;
+
 public abstract class DisiPriorityQueue : IEnumerable<DisiWrapper>
 {
     /// <summary>

@@ -3,6 +3,7 @@ using Lucene.Search;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util;
+
 public class TestLiveDocs : LuceneTestCase
 {
     private static readonly double[] DELETE_RATES = new double[] { 0, 0.001, 0.01, 0.05, 0.2, 0.5, 1.0 };

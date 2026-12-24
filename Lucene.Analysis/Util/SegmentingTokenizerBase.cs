@@ -3,6 +3,7 @@ using Lucene.Analysis.Tokenattributes;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Util;
+
 public abstract class SegmentingTokenizerBase : Tokenizer
 {
     public static readonly int BUFFERMAX = 1024;
@@ -24,7 +25,7 @@ public abstract class SegmentingTokenizerBase : Tokenizer
     private readonly OffsetAttribute offsetAtt;
     /// <summary>
     /// Construct a new SegmenterBase, using the provided BreakIterator for sentence segmentation.
-    /// 
+    ///
     /// <p>Note that you should never share BreakIterators across different TokenStreams, instead a
     /// newly created or cloned one should always be provided to this constructor.
     /// </summary>

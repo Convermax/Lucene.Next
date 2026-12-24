@@ -8,6 +8,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Simpletext;
+
 public class TestSimpleTextDocValuesFormat : BaseDocValuesFormatTestCase
 {
     private readonly Codec codec = new SimpleTextCodec();

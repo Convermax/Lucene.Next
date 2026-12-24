@@ -3,6 +3,7 @@ using Lucene.Search;
 using Lucene.Tests.Util;
 
 namespace Lucene.Queryparser.Classic;
+
 public class TestMultiFieldQueryParserBoostAndOperator : LuceneTestCase
 {
     private MultiFieldQueryParser BoostedParser()

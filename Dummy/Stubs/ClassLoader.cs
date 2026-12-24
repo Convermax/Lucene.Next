@@ -1,9 +1,8 @@
-
-
 using System.Reflection;
 using System.Runtime.Loader;
 
 namespace J2N;
+
 public class ClassLoader
 {
     private Assembly assembly;
@@ -31,7 +30,7 @@ public class ClassLoader
 
     internal Type Load(string name, bool v2)
     {
-        foreach(var assembly in AppDomain.CurrentDomain.GetAssemblies())
+        foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
         {
             var type = assembly.GetType(name);
             if (type is not null)

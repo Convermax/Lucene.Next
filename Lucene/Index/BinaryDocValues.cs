@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public abstract class BinaryDocValues : DocValuesIterator
 {
     /// <summary>
@@ -20,9 +21,9 @@ public abstract class BinaryDocValues : DocValuesIterator
     /// <summary>
     /// Bulk retrieval of binary doc values. This API helps reduce the performance impact of virtual
     /// function calls.
-    /// 
+    ///
     /// <p>This API behaves as if implemented as below, which is the default implementation:
-    /// 
+    ///
     /// <pre><code class="language-java">
     /// public void binaryValues(int size, int[] docs, BytesRef[] values) throws IOException {
     ///   for (int i = 0; i &lt; size; ++i) {
@@ -35,16 +36,16 @@ public abstract class BinaryDocValues : DocValuesIterator
     ///   }
     /// }
     /// </code></pre>
-    /// 
+    ///
     /// <p><b>NOTE</b>: The {@code docs} array is required to be sorted in ascending order with no
     /// duplicates.
-    /// 
+    ///
     /// <p><b>NOTE</b>: Documents that don't have a value for this field will have their corresponding
     /// entry set to {@code null}. If you need to exclude documents that don't have a value, then you
     /// could apply a {@link FieldExistsQuery} as a {@link Occur#FILTER} clause. Another option is to
     /// fall back to using {@link #advanceExact} and {@link #binaryValue()} on ranges of doc IDs that
     /// may not be dense, e.g.
-    /// 
+    ///
     /// <pre><code class="language-java">
     /// if (size &gt; 0 &amp;&amp; values.advanceExact(docs[0]) &amp;&amp; values.docIDRunEnd() &gt; docs[size - 1]) {
     ///   // use values#binaryValues to retrieve values
@@ -52,7 +53,7 @@ public abstract class BinaryDocValues : DocValuesIterator
     ///   // some docs may not have a value, use #advanceExact and #binaryValue
     /// }
     /// </code></pre>
-    /// 
+    ///
     /// <p><b>NOTE</b>: Each returned {@link BytesRef} is a deep copy owned by the caller and remains
     /// valid after subsequent calls.
     /// </summary>

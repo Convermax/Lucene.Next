@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Index;
+
 public sealed class ReaderUtil
 {
     private static readonly int[] EMPTY_INT_ARRAY = new int[0];

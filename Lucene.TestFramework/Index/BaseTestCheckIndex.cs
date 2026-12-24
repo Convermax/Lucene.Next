@@ -7,6 +7,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 
 namespace Lucene.Tests.Index;
+
 public class BaseTestCheckIndex : LuceneTestCase
 {
     protected virtual void TestDeletedDocs(Lucene.Store.Directory dir)

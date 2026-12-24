@@ -7,11 +7,12 @@ using Lucene.Util;
 using Lucene.Util.Automaton;
 
 namespace Lucene.Queries.Intervals;
+
 public sealed class Intervals
 {
     /// <summary>
     /// The default number of expansions in:
-    /// 
+    ///
     /// <ul>
     ///   <li>{@link #multiterm(CompiledAutomaton, String)}
     /// </ul>
@@ -87,7 +88,7 @@ public sealed class Intervals
 
     /// <summary>
     /// Return an {@link IntervalsSource} over the disjunction of a set of sub-sources
-    /// 
+    ///
     /// <p>Automatically rewrites if wrapped by an interval source that is sensitive to internal gaps
     /// </summary>
     public static IntervalsSource Or(params IntervalsSource[] subSources)
@@ -138,7 +139,7 @@ public sealed class Intervals
     /// <summary>
     /// Expert: Return an {@link IntervalsSource} over the disjunction of all terms that begin with a
     /// prefix
-    /// 
+    ///
     /// <p>WARNING: Setting {@code maxExpansions} to higher than the default value of {@link
     /// #DEFAULT_MAX_EXPANSIONS} can be both slow and memory-intensive
     /// </summary>
@@ -165,7 +166,7 @@ public sealed class Intervals
     /// <summary>
     /// Expert: Return an {@link IntervalsSource} over the disjunction of all terms that match a
     /// wildcard glob
-    /// 
+    ///
     /// <p>WARNING: Setting {@code maxExpansions} to higher than the default value of {@link
     /// #DEFAULT_MAX_EXPANSIONS} can be both slow and memory-intensive
     /// </summary>
@@ -196,7 +197,7 @@ public sealed class Intervals
     /// <summary>
     /// Expert: Return an {@link IntervalsSource} over the disjunction of all terms that match a
     /// regular expression
-    /// 
+    ///
     /// <p>WARNING: Setting {@code maxExpansions} to higher than the default value of {@link
     /// #DEFAULT_MAX_EXPANSIONS} can be both slow and memory-intensive
     /// </summary>
@@ -233,7 +234,7 @@ public sealed class Intervals
     /// <summary>
     /// Expert: Return an {@link IntervalsSource} over the disjunction of all terms that fall within
     /// the given range
-    /// 
+    ///
     /// <p>WARNING: Setting {@code maxExpansions} to higher than the default value of {@link
     /// #DEFAULT_MAX_EXPANSIONS} can be both slow and memory-intensive
     /// </summary>
@@ -274,7 +275,7 @@ public sealed class Intervals
     /// <summary>
     /// A fuzzy term {@link IntervalsSource} matches the disjunction of intervals of terms that are
     /// within the specified {@code maxEdits} from the provided term.
-    /// 
+    ///
     /// <p>The implementation is delegated to a {@link #multiterm(CompiledAutomaton, int, String)}
     /// interval source, with an automaton sourced from {@link org.apache.lucene.search.FuzzyQuery}.
     /// </summary>
@@ -307,7 +308,7 @@ public sealed class Intervals
     /// <summary>
     /// Expert: Return an {@link IntervalsSource} over the disjunction of all terms that are accepted
     /// by the given automaton
-    /// 
+    ///
     /// <p>WARNING: Setting {@code maxExpansions} to higher than the default value of {@link
     /// #DEFAULT_MAX_EXPANSIONS} can be both slow and memory-intensive
     /// </summary>
@@ -343,14 +344,14 @@ public sealed class Intervals
     /// <summary>
     /// Create an {@link IntervalsSource} that wraps another source, extending its intervals by a
     /// number of positions before and after.
-    /// 
+    ///
     /// <p>This can be useful for adding defined gaps in a block query; for example, to find 'a b [2
     /// arbitrary terms] c', you can call:
-    /// 
+    ///
     /// <pre>
     ///   Intervals.phrase(Intervals.term("a"), Intervals.extend(Intervals.term("b"), 0, 2), Intervals.term("c"));
     /// </pre>
-    /// 
+    ///
     /// Note that calling {@link IntervalIterator#gaps()} on iterators returned by this source
     /// delegates directly to the wrapped iterator, and does not include the extensions.
     /// </summary>
@@ -364,7 +365,7 @@ public sealed class Intervals
 
     /// <summary>
     /// Create an ordered {@link IntervalsSource}
-    /// 
+    ///
     /// <p>Returns intervals in which the subsources all appear in the given order
     /// </summary>
     /// <param name = "subSources">an ordered set of {@link IntervalsSource} objects</param>
@@ -378,7 +379,7 @@ public sealed class Intervals
     /// the same position are eligible, only the narrowest one will be returned. For example if asking
     /// for <code>unordered(term("apple"), term("banana"))</code> on field of "apple wolf apple orange
     /// banana", only the "apple orange banana" will be returned.
-    /// 
+    ///
     /// <p>Returns intervals in which all the subsources appear. The subsources may overlap
     /// </summary>
     /// <param name = "subSources">an unordered set of {@link IntervalsSource}s</param>
@@ -389,7 +390,7 @@ public sealed class Intervals
 
     /// <summary>
     /// Create an unordered {@link IntervalsSource} allowing no overlaps between subsources
-    /// 
+    ///
     /// <p>Returns intervals in which both the subsources appear and do not overlap.
     /// </summary>
     public static IntervalsSource UnorderedNoOverlaps(IntervalsSource a, IntervalsSource b)
@@ -399,7 +400,7 @@ public sealed class Intervals
 
     /// <summary>
     /// Create an {@link IntervalsSource} that always returns intervals from a specific field
-    /// 
+    ///
     /// <p>This is useful for comparing intervals across multiple fields, for example fields that have
     /// been analyzed differently, allowing you to search for stemmed terms near unstemmed terms, etc.
     /// </summary>
@@ -410,7 +411,7 @@ public sealed class Intervals
 
     /// <summary>
     /// Create a non-overlapping IntervalsSource
-    /// 
+    ///
     /// <p>Returns intervals of the minuend that do not overlap with intervals from the subtrahend
     /// </summary>
     /// <param name = "minuend">the {@link IntervalsSource} to filter</param>
@@ -432,7 +433,7 @@ public sealed class Intervals
 
     /// <summary>
     /// Create a not-within {@link IntervalsSource}
-    /// 
+    ///
     /// <p>Returns intervals of the minuend that do not appear within a set number of positions of
     /// intervals from the subtrahend query
     /// </summary>
@@ -460,7 +461,7 @@ public sealed class Intervals
 
     /// <summary>
     /// Create a not-containing {@link IntervalsSource}
-    /// 
+    ///
     /// <p>Returns intervals from the minuend that do not contain intervals of the subtrahend
     /// </summary>
     /// <param name = "minuend">the {@link IntervalsSource} to filter</param>
@@ -472,7 +473,7 @@ public sealed class Intervals
 
     /// <summary>
     /// Create a containing {@link IntervalsSource}
-    /// 
+    ///
     /// <p>Returns intervals from the big source that contain one or more intervals from the small
     /// source
     /// </summary>
@@ -485,7 +486,7 @@ public sealed class Intervals
 
     /// <summary>
     /// Create a not-contained-by {@link IntervalsSource}
-    /// 
+    ///
     /// <p>Returns intervals from the small {@link IntervalsSource} that do not appear within intervals
     /// from the big {@link IntervalsSource}.
     /// </summary>
@@ -498,7 +499,7 @@ public sealed class Intervals
 
     /// <summary>
     /// Create a contained-by {@link IntervalsSource}
-    /// 
+    ///
     /// <p>Returns intervals from the small query that appear within intervals of the big query
     /// </summary>
     /// <param name = "small">the {@link IntervalsSource} to filter</param>

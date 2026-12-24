@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Search;
 
 namespace Lucene.Queries.Payloads;
+
 public abstract class PayloadFunction
 {
     /// <summary>

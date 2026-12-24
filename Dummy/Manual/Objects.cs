@@ -3,18 +3,19 @@ using System.Globalization;
 using System.Runtime.CompilerServices;
 
 namespace J2N;
+
 public class Objects
 {
     const int MaxHashInCollections = 3;
 
-
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int CheckFromIndexSize(int fromIndex, int size, int length)
     {
-        if((length | fromIndex | size) < 0 || size > length - fromIndex)
+        if ((length | fromIndex | size) < 0 || size > length - fromIndex)
             throw new IndexOutOfRangeException();
         return fromIndex;
     }
+
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static long CheckFromIndexSize(long fromIndex, long size, long length)
     {
@@ -30,6 +31,7 @@ public class Objects
             throw new IndexOutOfRangeException();
         return fromIndex;
     }
+
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int CheckIndex(int index, int length)
     {
@@ -46,6 +48,7 @@ public class Objects
             throw new IndexOutOfRangeException();
         return index;
     }
+
     public static int Hash(params int[] items)
     {
         if (items is null)
@@ -57,6 +60,7 @@ public class Objects
         }
         return hc.ToHashCode();
     }
+
     public static int Hash(IEnumerable<int> items)
     {
         if (items is null)
@@ -71,17 +75,19 @@ public class Objects
         }
         return hc.ToHashCode();
     }
+
     public static int Hash(params object[] objList)
     {
         if (objList is null)
             return 0;
         var hc = new HashCode();
-        foreach (var item in objList) 
+        foreach (var item in objList)
         {
             hc.Add(GetBetterHashCode(item));
         }
         return hc.ToHashCode();
     }
+
     public static int Hash(IDictionary dic)
     {
         if (dic is null)
@@ -93,6 +99,7 @@ public class Objects
         }
         return hash;
     }
+
     public static int Hash(params IEquatable<object>[] objList)
     {
         if (objList is null)
@@ -104,8 +111,9 @@ public class Objects
         }
         return hc.ToHashCode();
     }
+
     public static int Hash<T>(IList<T> objList)
-        where T: IComparable<T>
+        where T : IComparable<T>
     {
         if (objList is null)
             return 0;
@@ -119,6 +127,7 @@ public class Objects
         }
         return hc.ToHashCode();
     }
+
     public static int Hash<T>(params T[] objList)
         where T : IComparable<T>
     {
@@ -136,11 +145,13 @@ public class Objects
     {
         return str?.GetHashCode() ?? 0;
     }
+
     public static int Hash<T>(T primitive)
-        where T: unmanaged
+        where T : unmanaged
     {
         return primitive.GetHashCode();
     }
+
     public static int Hash<A, B>(A a, B b)
         where A : unmanaged
         where B : unmanaged
@@ -168,23 +179,26 @@ public class Objects
             return a is ISet<T> set && b is ISet<T> && set.SetEquals(b);
         return Enumerable.SequenceEqual(a, b);
     }
+
     public static bool Equals<K, V>(IDictionary<K, V> a, IDictionary<K, V> b)
     {
         if (a is null || b is null)
             return a is null && b is null;
         return a.Count == b.Count && a.All(entry => b.TryGetValue(entry.Key, out V value) && Equals((object)entry.Value, value));
     }
+
     public static int GetHashCode(object l)
     {
         return l?.GetHashCode() ?? 0;
     }
+
     private static int GetBetterHashCode(object next)
     {
         if (next is null)
         {
             return 0;
         }
-        if(next is IDictionary dic)
+        if (next is IDictionary dic)
         {
             return Hash(dic);
         }
@@ -215,7 +229,7 @@ public class Objects
     }
 
     public static T RequireNonNull<T>(T? @in)
-        where T: notnull
+        where T : notnull
     {
         if (@in is null)
             throw new NullReferenceException();

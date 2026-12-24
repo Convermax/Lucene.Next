@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Codecs;
+
 public abstract class PostingsFormat : NamedSPILoader<PostingsFormat>.NamedSPI
 {
     /// <summary>
@@ -37,7 +38,7 @@ public abstract class PostingsFormat : NamedSPILoader<PostingsFormat>.NamedSPI
     private readonly string name;
     /// <summary>
     /// Creates a new postings format.
-    /// 
+    ///
     /// <p>The provided name will be written into the index segment in some configurations (such as
     /// when using {@link PerFieldPostingsFormat}): in such configurations, for the segment to be read
     /// this class should be registered with Java's SPI mechanism (registered in META-INF/ of your jar
@@ -97,10 +98,10 @@ public abstract class PostingsFormat : NamedSPILoader<PostingsFormat>.NamedSPI
     /// Reloads the postings format list from the given {@link ClassLoader}. Changes to the postings
     /// formats are visible after the method ends, all iterators ({@link
     /// #availablePostingsFormats()},...) stay consistent.
-    /// 
+    ///
     /// <p><b>NOTE:</b> Only new postings formats are added, existing ones are never removed or
     /// replaced.
-    /// 
+    ///
     /// <p><em>This method is expensive and should only be called for discovery of new postings formats
     /// on the given classpath/classloader!</em>
     /// </summary>

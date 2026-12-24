@@ -7,6 +7,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 
 namespace Lucene.Misc.Document;
+
 public class TestLazyDocument : LuceneTestCase
 {
     public readonly int NUM_DOCS = AtLeast(10);

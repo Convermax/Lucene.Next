@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Search;
 
 namespace Lucene.Queries.Intervals;
+
 internal class FixedFieldIntervalsSource : IntervalsSource
 {
     private readonly string field;
@@ -46,7 +47,7 @@ internal class FixedFieldIntervalsSource : IntervalsSource
             return Collections.Singleton<IntervalsSource>(this);
         }
 
-        return inner.Stream().Map(((s) =>(IntervalsSource) new FixedFieldIntervalsSource(field, s))).Collect(Collectors.ToSet<IntervalsSource>());
+        return inner.Stream().Map(((s) => (IntervalsSource)new FixedFieldIntervalsSource(field, s))).Collect(Collectors.ToSet<IntervalsSource>());
     }
 
     public override bool Equals(object o)

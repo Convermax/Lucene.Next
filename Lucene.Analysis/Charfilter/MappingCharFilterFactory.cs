@@ -3,6 +3,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Charfilter;
+
 public class MappingCharFilterFactory : CharFilterFactory, ResourceLoaderAware
 {
     /// <summary>
@@ -130,6 +131,6 @@ public class MappingCharFilterFactory : CharFilterFactory, ResourceLoaderAware
             @out[writePos++] = c;
         }
 
-        return new string (@out, 0, writePos);
+        return new string(@out, 0, writePos);
     }
 }

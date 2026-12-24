@@ -1,4 +1,4 @@
-﻿namespace J2N;
+namespace J2N;
 
 public class ForkJoinPool : ExecutorService
 {

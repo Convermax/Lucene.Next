@@ -7,6 +7,7 @@ using Lucene.Search;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Util.Hnsw;
+
 public class IncrementalHnswGraphMerger : HnswGraphMerger
 {
     protected readonly FieldInfo fieldInfo;
@@ -22,7 +23,7 @@ public class IncrementalHnswGraphMerger : HnswGraphMerger
     /// The maximum acceptable deletion percentage for a graph to be considered as the base graph.
     /// Graphs with deletion percentages above this threshold are not used for initialization as they
     /// may have degraded connectivity.
-    /// 
+    ///
     /// <p>A value of 40 means that if more than 40% of the graph's original vectors have been deleted,
     /// the graph will not be selected as the base.
     /// </summary>
@@ -80,7 +81,8 @@ public class IncrementalHnswGraphMerger : HnswGraphMerger
         {
             VectorEncoding.BYTE => reader.GetByteVectorValues(fieldInfo.name),
             VectorEncoding.FLOAT16 => reader.GetFloat16VectorValues(fieldInfo.name),
-            VectorEncoding.FLOAT32 => reader.GetFloatVectorValues(fieldInfo.name)};
+            VectorEncoding.FLOAT32 => reader.GetFloatVectorValues(fieldInfo.name)
+        };
         int candidateVectorCount = CountLiveVectors(liveDocs, knnVectorValues);
         int graphSize = graph.Size();
         GraphReader graphReader = new GraphReader(reader, docMap, graphSize, candidateVectorCount);
@@ -135,7 +137,7 @@ public class IncrementalHnswGraphMerger : HnswGraphMerger
         }
         else
         {
-            graphReaders.Sort(Comparator.ComparingInt< GraphReader>(v=>v.graphSize).Reversed());
+            graphReaders.Sort(Comparator.ComparingInt<GraphReader>(v => v.graphSize).Reversed());
         }
 
         HnswGraph[] graphs = new HnswGraph[graphReaders.Count];

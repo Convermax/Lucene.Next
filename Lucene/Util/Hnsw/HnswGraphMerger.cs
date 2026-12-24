@@ -2,6 +2,7 @@ using Lucene.Codecs;
 using Lucene.Index;
 
 namespace Lucene.Util.Hnsw;
+
 public interface HnswGraphMerger
 {
     /// <summary>

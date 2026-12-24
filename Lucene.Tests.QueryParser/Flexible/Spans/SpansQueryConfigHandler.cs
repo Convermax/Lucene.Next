@@ -21,6 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Spans;
+
 public class SpansQueryConfigHandler : QueryConfigHandler
 {
     public static readonly ConfigurationKey<string> UNIQUE_FIELD = ConfigurationKey.NewInstance();

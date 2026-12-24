@@ -4,6 +4,7 @@ using Lucene.Store;
 using static Lucene.Codecs.Uniformsplit.Sharedterms.STUniformSplitPostingsFormat;
 
 namespace Lucene.Codecs.Uniformsplit.Sharedterms;
+
 public class STUniformSplitTermsReader : UniformSplitTermsReader
 {
     /// <summary>

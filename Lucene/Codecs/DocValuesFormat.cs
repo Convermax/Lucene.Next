@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Codecs;
+
 public abstract class DocValuesFormat : NamedSPILoader<DocValuesFormat>.NamedSPI
 {
     /// <summary>
@@ -33,7 +34,7 @@ public abstract class DocValuesFormat : NamedSPILoader<DocValuesFormat>.NamedSPI
     private readonly string name;
     /// <summary>
     /// Creates a new docvalues format.
-    /// 
+    ///
     /// <p>The provided name will be written into the index segment in some configurations (such as
     /// when using {@code PerFieldDocValuesFormat}): in such configurations, for the segment to be read
     /// this class should be registered with Java's SPI mechanism (registered in META-INF/ of your jar
@@ -52,7 +53,7 @@ public abstract class DocValuesFormat : NamedSPILoader<DocValuesFormat>.NamedSPI
     public abstract DocValuesConsumer FieldsConsumer(SegmentWriteState state);
     /// <summary>
     /// Returns a {@link DocValuesProducer} to read docvalues from the index.
-    /// 
+    ///
     /// <p>NOTE: by the time this call returns, it must hold open any files it will need to use; else,
     /// those files may be deleted. Additionally, required files may be deleted during the execution of
     /// this call before there is a chance to open them. Under these circumstances an IOException
@@ -90,10 +91,10 @@ public abstract class DocValuesFormat : NamedSPILoader<DocValuesFormat>.NamedSPI
     /// Reloads the DocValues format list from the given {@link ClassLoader}. Changes to the docvalues
     /// formats are visible after the method ends, all iterators ({@link
     /// #availableDocValuesFormats()},...) stay consistent.
-    /// 
+    ///
     /// <p><b>NOTE:</b> Only new docvalues formats are added, existing ones are never removed or
     /// replaced.
-    /// 
+    ///
     /// <p><em>This method is expensive and should only be called for discovery of new docvalues
     /// formats on the given classpath/classloader!</em>
     /// </summary>

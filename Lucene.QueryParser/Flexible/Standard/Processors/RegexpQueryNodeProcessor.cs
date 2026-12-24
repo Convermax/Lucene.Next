@@ -26,6 +26,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Standard.Processors;
+
 public class RegexpQueryNodeProcessor : QueryNodeProcessorImpl
 {
     protected override QueryNode PreProcessNode(QueryNode node)

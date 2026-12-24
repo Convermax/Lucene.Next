@@ -1,9 +1,10 @@
 using J2N;
 
 namespace Lucene.Util.Fst;
+
 public class PairOutputs<A, B> : Outputs<PairOutputs<A, B>.Pair<A, B>>
-    where A: class
-    where B: class
+    where A : class
+    where B : class
 {
     private readonly Pair<A, B> NO_OUTPUT;
     private readonly Outputs<A> outputs1;
@@ -157,6 +158,7 @@ public class PairOutputs<A, B> : Outputs<PairOutputs<A, B>.Pair<A, B>>
         B output2 = outputs2.Read(@in);
         return NewPair(output1, output2);
     }
+
     public override void SkipOutput(Lucene.Store.DataInput @in)
     {
         outputs1.SkipOutput(@in);

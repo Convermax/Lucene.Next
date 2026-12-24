@@ -1,4 +1,5 @@
-﻿using System.Collections;
+using System.Collections;
+
 namespace J2N;
 
 public abstract class Java2CSAdapterIterator<T> : IPeekableEnumerator<T>, IEnumerator<T>
@@ -17,10 +18,11 @@ public abstract class Java2CSAdapterIterator<T> : IPeekableEnumerator<T>, IEnume
         Current = Next();
         return true;
     }
+
     public virtual void Dispose()
     {
-
     }
+
     public virtual void Reset()
     {
         throw new NotImplementedException();

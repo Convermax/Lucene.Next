@@ -1,6 +1,7 @@
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Gl;
+
 public class TestGalicianAnalyzer : BaseTokenStreamTestCase
 {
     /// <summary>

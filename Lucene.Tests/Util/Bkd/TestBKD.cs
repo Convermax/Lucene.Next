@@ -10,6 +10,7 @@ using Lucene.Tests.Util;
 using static Lucene.Index.PointValues;
 
 namespace Lucene.Util.Bkd;
+
 public class TestBKD : LuceneTestCase
 {
     protected virtual PointValues GetPointValues(IndexInput @in)

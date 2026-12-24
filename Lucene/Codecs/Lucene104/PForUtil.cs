@@ -3,6 +3,7 @@ using Lucene.Internal.Vectorization;
 using Lucene.Util.Packed;
 
 namespace Lucene.Codecs.Lucene104;
+
 internal sealed class PForUtil
 {
     private static readonly int MAX_EXCEPTIONS = 7;

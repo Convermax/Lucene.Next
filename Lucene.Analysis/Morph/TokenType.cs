@@ -1,4 +1,5 @@
 namespace Lucene.Analysis.Morph;
+
 public enum TokenType
 {
     /// <summary>

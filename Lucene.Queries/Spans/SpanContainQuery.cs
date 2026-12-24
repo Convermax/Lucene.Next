@@ -4,6 +4,7 @@ using Lucene.Index;
 using Lucene.Search;
 
 namespace Lucene.Queries.Spans;
+
 public abstract class SpanContainQuery : SpanQuery, ICloneable
 {
     internal SpanQuery big;

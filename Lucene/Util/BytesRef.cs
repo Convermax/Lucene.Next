@@ -4,6 +4,7 @@ using J2N;
 using J2N.Text;
 
 namespace Lucene.Util;
+
 public sealed class BytesRef : IComparable<BytesRef>, ICloneable
 {
     /// <summary>
@@ -53,7 +54,6 @@ public sealed class BytesRef : IComparable<BytesRef>, ICloneable
     {
     }
 
-
     /// <summary>
     /// Create a BytesRef pointing to a new array of size <code>capacity</code>. Offset and length will
     /// both be zero.
@@ -94,7 +94,7 @@ public sealed class BytesRef : IComparable<BytesRef>, ICloneable
 
     /// <summary>
     /// Calculates the hash code as required by TermsHash during indexing.
-    /// 
+    ///
     /// <p>This is currently implemented as MurmurHash3 (32 bit), using the seed from {@link
     /// StringHelper#GOOD_FAST_HASH_SEED}, but is subject to change from release to release.
     /// </summary>
@@ -126,7 +126,7 @@ public sealed class BytesRef : IComparable<BytesRef>, ICloneable
     {
         char[] @ref = ArrayPool<char>.Shared.Rent(length);
         int len = UnicodeUtil.UTF8toUTF16(bytes, offset, length, @ref);
-        string result = new string (@ref, 0, len);
+        string result = new string(@ref, 0, len);
         ArrayPool<char>.Shared.Return(@ref, true);
         return result;
     }
@@ -163,7 +163,7 @@ public sealed class BytesRef : IComparable<BytesRef>, ICloneable
 
     /// <summary>
     /// Creates a new BytesRef that points to a copy of the bytes from <code>other</code>
-    /// 
+    ///
     /// <p>The returned BytesRef will have a length of other.length and an offset of zero.
     /// </summary>
     public static BytesRef DeepCopyOf(BytesRef other)

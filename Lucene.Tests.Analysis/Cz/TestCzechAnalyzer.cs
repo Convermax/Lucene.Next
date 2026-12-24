@@ -1,6 +1,7 @@
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Cz;
+
 public class TestCzechAnalyzer : BaseTokenStreamTestCase
 {
     /// <summary>

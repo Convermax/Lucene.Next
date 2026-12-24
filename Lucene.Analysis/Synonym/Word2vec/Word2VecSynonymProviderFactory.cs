@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Synonym.Word2vec;
+
 public class Word2VecSynonymProviderFactory
 {
     public enum Word2VecSupportedFormats

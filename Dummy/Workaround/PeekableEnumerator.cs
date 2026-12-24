@@ -1,11 +1,13 @@
-﻿using System.Collections;
+using System.Collections;
 
 namespace J2N;
-public interface IPeekableEnumerator<out T>: IEnumerator<T>
+
+public interface IPeekableEnumerator<out T> : IEnumerator<T>
 {
     bool HasNext();
     T Next();
 }
+
 public class PeekableEnumerator<T> : IPeekableEnumerator<T>
 {
     private IEnumerator<T> enumerator;
@@ -70,6 +72,7 @@ public class PeekableEnumerator<T> : IPeekableEnumerator<T>
         enumerator.Reset();
     }
 }
+
 public static class PeekableEnumeratorUtils
 {
     public static IPeekableEnumerator<T> AsPeekable<T>(this IEnumerator<T> enumerator)
@@ -77,6 +80,5 @@ public static class PeekableEnumeratorUtils
         return enumerator is IPeekableEnumerator<T> peekable
             ? peekable
             : new PeekableEnumerator<T>(enumerator);
-    } 
+    }
 }
-

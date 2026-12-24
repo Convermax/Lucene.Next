@@ -2,6 +2,7 @@ using static Lucene.Geo.Component2D;
 using static Lucene.Index.PointValues;
 
 namespace Lucene.Geo;
+
 internal sealed class Polygon2D : Component2D
 {
     /// <summary>
@@ -68,7 +69,7 @@ internal sealed class Polygon2D : Component2D
 
     /// <summary>
     /// Returns true if the point is contained within this polygon.
-    /// 
+    ///
     /// <p>See <a href="https://www.ecse.rpi.edu/~wrf/Research/Short_Notes/pnpoly.html">
     /// https://www.ecse.rpi.edu/~wrf/Research/Short_Notes/pnpoly.html</a> for more information.
     /// </summary>

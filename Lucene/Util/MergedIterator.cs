@@ -1,8 +1,9 @@
 using J2N;
 
 namespace Lucene.Util;
+
 public sealed class MergedIterator<T> : Java2CSAdapterIterator<T>, IPeekableEnumerator<T>
-    where T: IComparable<T>
+    where T : IComparable<T>
 {
     private T current;
     private readonly PriorityQueue<SubIterator<T>> queue;
@@ -115,9 +116,8 @@ public sealed class MergedIterator<T> : Java2CSAdapterIterator<T>, IPeekableEnum
         numTop = 0;
     }
 
-
     private class SubIterator<I>
-        where I: IComparable<I>
+        where I : IComparable<I>
     {
         internal IPeekableEnumerator<I> iterator;
         internal I current;

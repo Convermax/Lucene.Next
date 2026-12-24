@@ -5,6 +5,7 @@ using Lucene.Util;
 using Lucene.Util.Bkd;
 
 namespace Lucene.Index;
+
 internal class PointValuesWriter
 {
     private readonly FieldInfo fieldInfo;

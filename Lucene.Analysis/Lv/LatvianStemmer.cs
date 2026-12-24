@@ -1,6 +1,7 @@
 using static Lucene.Analysis.Util.StemmerUtil;
 
 namespace Lucene.Analysis.Lv;
+
 internal class LatvianStemmer
 {
     /// <summary>
@@ -81,7 +82,7 @@ internal class LatvianStemmer
 
     /// <summary>
     /// Most cases are handled except for the ambiguous ones:
-    /// 
+    ///
     /// <ul>
     ///   <li>s -&gt; š
     ///   <li>t -&gt; š

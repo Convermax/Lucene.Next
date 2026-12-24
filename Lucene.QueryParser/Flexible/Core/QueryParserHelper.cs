@@ -25,6 +25,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Core;
+
 public class QueryParserHelper
 {
     private QueryNodeProcessor processor;

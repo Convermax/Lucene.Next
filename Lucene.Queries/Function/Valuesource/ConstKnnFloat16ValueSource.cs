@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Index;
 
 namespace Lucene.Queries.Function.Valuesource;
+
 /// <summary>
 /// Function that returns a constant float16 vector value for every document.
 /// </summary>

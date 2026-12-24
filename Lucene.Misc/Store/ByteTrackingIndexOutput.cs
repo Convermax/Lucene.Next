@@ -2,6 +2,7 @@ using J2N.Threading.Atomic;
 using Lucene.Store;
 
 namespace Lucene.Misc.Store;
+
 public class ByteTrackingIndexOutput : FilterIndexOutput
 {
     private readonly AtomicInt64 byteTracker;

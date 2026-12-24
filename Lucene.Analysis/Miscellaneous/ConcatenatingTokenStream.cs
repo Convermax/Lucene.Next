@@ -2,6 +2,7 @@ using Lucene.Analysis.Tokenattributes;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public sealed class ConcatenatingTokenStream : TokenStream
 {
     private readonly TokenStream[] sources;

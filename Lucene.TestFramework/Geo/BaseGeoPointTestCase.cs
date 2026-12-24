@@ -14,6 +14,7 @@ using Lucene.Util;
 using Lucene.Util.Bkd;
 
 namespace Lucene.Tests.Geo;
+
 public abstract class BaseGeoPointTestCase : LuceneTestCase
 {
     protected static readonly string FIELD_NAME = "point";

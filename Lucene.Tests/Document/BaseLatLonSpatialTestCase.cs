@@ -7,6 +7,7 @@ using static Lucene.Geo.GeoEncodingUtils;
 using static Lucene.Tests.Geo.GeoTestUtil;
 
 namespace Lucene.Document;
+
 public abstract class BaseLatLonSpatialTestCase : BaseSpatialTestCase<BaseLatLonSpatialTestCase.ShapeType>
 {
     //protected abstract override ShapeType GetShapeType();
@@ -164,7 +165,6 @@ public abstract class BaseLatLonSpatialTestCase : BaseSpatialTestCase<BaseLatLon
         MIXED
     }
 }
-
 
 public static class BaseLatLonSpatialTestCaseShapeTypeUtils
 {

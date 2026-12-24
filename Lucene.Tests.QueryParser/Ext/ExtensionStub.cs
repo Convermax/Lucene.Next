@@ -2,6 +2,7 @@ using Lucene.Index;
 using Lucene.Search;
 
 namespace Lucene.Queryparser.Ext;
+
 internal class ExtensionStub : ParserExtension
 {
     public override Query Parse(ExtensionQuery components)

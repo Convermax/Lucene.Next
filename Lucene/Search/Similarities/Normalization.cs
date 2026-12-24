@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Search.Similarities;
+
 public abstract class Normalization
 {
     /// <summary>
@@ -17,7 +18,7 @@ public abstract class Normalization
     public abstract double Tfn(BasicStats stats, double tf, double len);
     /// <summary>
     /// Returns an explanation for the normalized term frequency.
-    /// 
+    ///
     /// <p>The default normalization methods use the field length of the document and the average field
     /// length to compute the normalized term frequency. This method provides a generic explanation for
     /// such methods. Subclasses that use other statistics must override this method.

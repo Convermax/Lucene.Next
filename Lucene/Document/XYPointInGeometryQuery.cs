@@ -6,6 +6,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Document;
+
 internal sealed class XYPointInGeometryQuery : Query
 {
     internal readonly string field;
@@ -28,7 +29,7 @@ internal sealed class XYPointInGeometryQuery : Query
         }
 
         this.field = field;
-        this.xyGeometries = (XYGeometry[]) xyGeometries.Clone();
+        this.xyGeometries = (XYGeometry[])xyGeometries.Clone();
     }
 
     public override void Visit(QueryVisitor visitor)

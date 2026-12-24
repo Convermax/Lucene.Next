@@ -7,6 +7,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public class TestRemoveDuplicatesTokenFilter : BaseTokenStreamTestCase
 {
     public static Token Tok(int pos, string t, int start, int end)

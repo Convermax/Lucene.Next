@@ -1,4 +1,5 @@
 namespace Lucene.Util.Automaton;
+
 public interface ByteRunnable
 {
     /// <summary>

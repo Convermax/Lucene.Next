@@ -1,6 +1,7 @@
 using Lucene.Search;
 
 namespace Lucene.Index;
+
 public abstract class FloatVectorValues : KnnVectorValues
 {
     /// <summary>

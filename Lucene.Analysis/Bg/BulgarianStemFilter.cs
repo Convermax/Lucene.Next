@@ -1,6 +1,7 @@
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.Bg;
+
 public sealed class BulgarianStemFilter : TokenFilter
 {
     private readonly BulgarianStemmer stemmer = new BulgarianStemmer();

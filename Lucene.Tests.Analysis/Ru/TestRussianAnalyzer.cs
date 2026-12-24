@@ -1,6 +1,7 @@
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Ru;
+
 public class TestRussianAnalyzer : BaseTokenStreamTestCase
 {
     /// <summary>

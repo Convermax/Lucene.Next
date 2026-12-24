@@ -5,6 +5,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 internal class StoredFieldsConsumer
 {
     internal readonly Codec codec;

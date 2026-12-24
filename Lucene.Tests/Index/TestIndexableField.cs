@@ -8,6 +8,7 @@ using Lucene.Util;
 using Number = System.DummyNumber;
 
 namespace Lucene.Index;
+
 public class TestIndexableField : LuceneTestCase
 {
     private class MyField : IndexableField

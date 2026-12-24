@@ -1,4 +1,5 @@
 namespace Lucene.Codecs;
+
 public sealed class Impact
 {
     /// <summary>

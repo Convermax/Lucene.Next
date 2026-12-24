@@ -3,6 +3,7 @@ using Lucene.Codecs.Lucene99;
 using Lucene.Store;
 
 namespace Lucene.Internal.Vectorization;
+
 internal sealed class DefaultVectorizationProvider : VectorizationProvider
 {
     private readonly VectorUtilSupport vectorUtilSupport;

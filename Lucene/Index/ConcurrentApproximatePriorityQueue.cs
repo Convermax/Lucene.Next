@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Index;
+
 internal sealed class ConcurrentApproximatePriorityQueue<T>
 {
     internal static readonly int MIN_CONCURRENCY = 1;

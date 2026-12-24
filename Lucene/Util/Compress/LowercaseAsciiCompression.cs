@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Util.Compress;
+
 public sealed class LowercaseAsciiCompression
 {
     private static bool IsCompressible(int b)
@@ -67,7 +68,7 @@ public sealed class LowercaseAsciiCompression
         for (int i = compressedLen; i < len; ++i)
         {
             // bits 4-5
-            tmp[o++] |=(byte)( (tmp[i] & 0x30) << 2);
+            tmp[o++] |= (byte)((tmp[i] & 0x30) << 2);
         }
 
         for (int i = compressedLen; i < len; ++i)

@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Store;
+
 public abstract class IndexInput : Lucene.Store.DataInput, IDisposable
 {
     private readonly string resourceDescription;
@@ -37,7 +38,7 @@ public abstract class IndexInput : Lucene.Store.DataInput, IDisposable
     public abstract void Seek(long pos);
     /// <summary>
     /// {@inheritDoc}
-    /// 
+    ///
     /// <p>Behavior is functionally equivalent to seeking to <code>getFilePointer() + numBytes</code>.
     /// </summary>
     /// <remarks>
@@ -66,13 +67,13 @@ public abstract class IndexInput : Lucene.Store.DataInput, IDisposable
 
     /// <summary>
     /// {@inheritDoc}
-    /// 
+    ///
     /// <p><b>Warning:</b> Lucene never closes cloned {@code IndexInput}s, it will only call {@link
     /// #close()} on the original object.
-    /// 
+    ///
     /// <p>If you access the cloned IndexInput after closing the original object, any <code>readXXX
     /// </code> methods will throw {@link AlreadyClosedException}.
-    /// 
+    ///
     /// <p>This method is NOT thread safe, so if the current {@code IndexInput} is being used by one
     /// thread while {@code clone} is called by another, disaster could strike.
     /// </summary>
@@ -89,10 +90,10 @@ public abstract class IndexInput : Lucene.Store.DataInput, IDisposable
     /// <summary>
     /// Create a slice with a new {@link IOContext}. This is typically used by {@link CompoundFormat}
     /// implementations to modify the {@link IOContext} for specific files within the compound file.
-    /// 
+    ///
     /// <p><b>NOTE</b>: only certain {@link IOContext} may be usable here, depending on how this
     /// instance was opened.
-    /// 
+    ///
     /// <p>The default implementation delegates to {@link #slice(String, long, long)} and ignores the
     /// {@link IOContext}.
     /// </summary>
@@ -123,7 +124,7 @@ public abstract class IndexInput : Lucene.Store.DataInput, IDisposable
     /// the given offset and length. This is the only supported way to obtain a {@link
     /// RandomAccessInput} from an {@code IndexInput}; casting an {@code IndexInput} directly to {@link
     /// RandomAccessInput} is not supported.
-    /// 
+    ///
     /// <p>The default implementation calls {@link #slice}, and if it doesn't support random access, it
     /// implements absolute reads as seek+read.
     /// </summary>
@@ -199,6 +200,7 @@ public abstract class IndexInput : Lucene.Store.DataInput, IDisposable
             this.length = length;
             this.slice = slice;
         }
+
         private readonly IndexInput pclass;
     }
 
@@ -206,7 +208,7 @@ public abstract class IndexInput : Lucene.Store.DataInput, IDisposable
     /// Optional method: Give a hint to this input that some bytes will be read in the near future.
     /// IndexInput implementations may take advantage of this hint to start fetching pages of data
     /// immediately from storage.
-    /// 
+    ///
     /// <p>The default implementation is a no-op.
     /// </summary>
     /// <param name = "offset">start offset</param>
@@ -221,7 +223,7 @@ public abstract class IndexInput : Lucene.Store.DataInput, IDisposable
     /// <summary>
     /// Optional method: Updates the {@code IOContext} to specify a new read access pattern. IndexInput
     /// implementations may take advantage of this hint to optimize reads from storage.
-    /// 
+    ///
     /// <p>The default implementation is a no-op.
     /// </summary>
     public virtual void UpdateIOContext(Lucene.Store.IOContext context)
@@ -246,9 +248,9 @@ public abstract class IndexInput : Lucene.Store.DataInput, IDisposable
     /// returns. If the optional is true, then it's likely that the contents of this input are resident
     /// in physical memory. A value of false does not imply that the contents are not resident in
     /// physical memory. An empty optional is returned if it is not possible to determine.
-    /// 
+    ///
     /// <p>This runs in linear time with the {@link #length()} of this input / page size.
-    /// 
+    ///
     /// <p>The default implementation returns an empty optional.
     /// </summary>
     public virtual Optional<bool> IsLoaded()

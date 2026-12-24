@@ -3,6 +3,7 @@ using Lucene.Internal.Hppc;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Util.Hnsw;
+
 public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
 {
     /// <summary>
@@ -19,7 +20,7 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
     /// The threshold factor for determining if a node is disconnected. A node is considered
     /// disconnected if its new neighbor count is less than {@code (old neighbor count *
     /// DISCONNECTED_NODE_FACTOR)}.
-    /// 
+    ///
     /// <p>This helps identify nodes that have lost a significant portion of their neighbors (typically
     /// due to document deletions) and need additional connections to maintain graph connectivity and
     /// search performance.
@@ -45,7 +46,7 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
 
     /// <summary>
     /// Creates an initialized HNSW graph builder from an existing graph.
-    /// 
+    ///
     /// <p>This factory method constructs a new graph builder, initializes it with the structure from
     /// the provided graph (applying ordinal remapping), and returns the builder ready for additional
     /// operations.
@@ -169,7 +170,7 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
 
     /// <summary>
     /// Initializes the graph from the provided initializer graph through a three-phase process:
-    /// 
+    ///
     /// <ol>
     ///   <li>Copy the graph structure with ordinal remapping, identifying disconnected nodes
     ///   <li>If deletions occurred, repair disconnected nodes by finding additional neighbors
@@ -198,12 +199,12 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
     /// <summary>
     /// Copies the surviving graph structure while pruning deleted nodes and edges and applying ordinal
     /// remapping.
-    /// 
+    ///
     /// <p>Deleted neighbors show up as -1 in newOrdMap and are dropped. A node that loses any this way
     /// is flagged for repair when it crosses one of the two thresholds ({@link
     /// #DISCONNECTED_NODE_FACTOR} and {@link #CUMULATIVE_DEGREE_FLOOR_FACTOR}); flagged nodes are
     /// repaired afterwards.
-    /// 
+    ///
     /// <p><b>Example:</b> at level 0 with {@code M=16} (budget {@code 2*M = 32}), a node that kept 16
     /// of 20 neighbors is flagged by the per-merge check ({@code 16/20 = 0.8 <
     /// DISCONNECTED_NODE_FACTOR = 0.85}); a node that has drifted to 15 neighbors is flagged by the
@@ -271,7 +272,6 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
 
             if (disconnectedNodes != null)
             {
-
                 disconnectedNodesByLevel[level] = disconnectedNodes.Get();
             }
         }
@@ -303,13 +303,13 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
     /// Rebalances the graph hierarchy by promoting nodes from lower levels to higher levels to
     /// maintain the expected exponential decay in level sizes according to the HNSW probabilistic
     /// model.
-    /// 
+    ///
     /// <p>The expected number of nodes at each level follows the formula: <br>
     /// {@code maxNodesAtLevel = totalNodes * (1/M)^level}
-    /// 
+    ///
     /// <p>For each level that has fewer nodes than expected, this method randomly promotes nodes from
     /// the level below with probability 1/M until the target count is reached.
-    /// 
+    ///
     /// <p>This rebalancing is necessary during merging graph where deletions may have disrupted the
     /// proper hierarchical distribution, which could degrade semantic matches quality.
     /// </summary>
@@ -320,7 +320,7 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
         int size = hnsw.Size();
         double invMaxConn = 1.0 / M;
         // Process each level starting from level 1 (level 0 always contains all nodes)
-        for (int level = 1;; level++)
+        for (int level = 1; ; level++)
         {
             // Calculate expected number of nodes at this level
             int maxNodesAtLevel = (int)((size * Math.Pow(invMaxConn, level)));

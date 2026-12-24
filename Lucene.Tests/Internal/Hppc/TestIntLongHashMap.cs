@@ -3,6 +3,7 @@ using J2N.Threading.Atomic;
 using Lucene.Tests.Util;
 
 namespace Lucene.Internal.Hppc;
+
 public class TestIntLongHashMap : LuceneTestCase
 {
     protected int keyE = 0;
@@ -85,6 +86,7 @@ public class TestIntLongHashMap : LuceneTestCase
     {
         return new IntLongHashMap();
     }
+
     public override void Dispose()
     {
         base.Dispose();
@@ -560,7 +562,7 @@ public class TestIntLongHashMap : LuceneTestCase
                 {
                     AssertEquals(other.ContainsKey(key), map.ContainsKey(key));
                     long previousValue = map.ContainsKey(key) && rnd.NextBoolean() ? map.IndexRemove(map.IndexOf(key)) : map.Remove(key);
-                    AssertEquals((other.Remove(key, out long removed) ? removed : (long?)null), ((previousValue) == 0) && !hadOldValue ?(long?)null : previousValue);
+                    AssertEquals((other.Remove(key, out long removed) ? removed : (long?)null), ((previousValue) == 0) && !hadOldValue ? (long?)null : previousValue);
                 }
 
                 AssertEquals(other.Count(), map.Size());

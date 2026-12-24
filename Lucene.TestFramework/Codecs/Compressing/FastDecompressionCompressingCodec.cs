@@ -1,6 +1,7 @@
 using Lucene.Codecs.Compressing;
 
 namespace Lucene.Tests.Codecs.Compressing;
+
 public class FastDecompressionCompressingCodec : CompressingCodec
 {
     /// <summary>

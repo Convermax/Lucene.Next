@@ -2,6 +2,7 @@ using Lucene.Codecs;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util;
+
 public class TestNamedSPILoader : LuceneTestCase
 {
     public virtual void TestLookup()

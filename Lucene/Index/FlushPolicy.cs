@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 internal abstract class FlushPolicy
 {
     protected LiveIndexWriterConfig indexWriterConfig;
@@ -9,7 +10,7 @@ internal abstract class FlushPolicy
     /// <summary>
     /// Called for each delete, insert or update. For pure deletes, the given {@link
     /// DocumentsWriterPerThread} may be {@code null}.
-    /// 
+    ///
     /// <p>Note: This method is called synchronized on the given {@link DocumentsWriterFlushControl}
     /// and it is guaranteed that the calling thread holds the lock on the given {@link
     /// DocumentsWriterPerThread}
@@ -30,7 +31,7 @@ internal abstract class FlushPolicy
     /// <summary>
     /// Returns the current most RAM consuming non-pending {@link DocumentsWriterPerThread} with at
     /// least one indexed document.
-    /// 
+    ///
     /// <p>This method will never return <code>null</code>
     /// </summary>
     protected virtual DocumentsWriterPerThread FindLargestNonPendingWriter(DocumentsWriterFlushControl control, DocumentsWriterPerThread perThread)

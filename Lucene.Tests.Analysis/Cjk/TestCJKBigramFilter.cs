@@ -3,6 +3,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Cjk;
+
 public class TestCJKBigramFilter : BaseTokenStreamTestCase
 {
     internal Analyzer analyzer, unibiAnalyzer;

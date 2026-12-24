@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Tests.Mockfile;
+
 public abstract class FilterFileChannel : FileChannel
 {
     /// <summary>
@@ -9,7 +10,7 @@ public abstract class FilterFileChannel : FileChannel
     protected readonly FileChannel @delegate;
     /// <summary>
     /// Construct a {@code FilterFileChannel} based on the specified base channel.
-    /// 
+    ///
     /// <p>Note that base channel is closed if this channel is closed.
     /// </summary>
     /// <param name = "delegate">specified base channel.</param>

@@ -1,5 +1,6 @@
 namespace J2N;
-public class RuleChain:TestRule
+
+public class RuleChain : TestRule
 {
     private Queue<object> chain = new Queue<object>();
 
@@ -17,6 +18,7 @@ public class RuleChain:TestRule
     {
         return new RuleChain(rule);
     }
+
     public static RuleChain OuterRule(TestRuleAdapter rule)
     {
         return new RuleChain(rule);
@@ -34,6 +36,7 @@ public class RuleChain:TestRule
         chain.Enqueue(rule);
         return this;
     }
+
     public RuleChain Around(TestRuleAdapter rule)
     {
         chain.Enqueue(rule);

@@ -3,6 +3,7 @@ using J2N.IO;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Simpletext;
+
 internal class SimpleTextUtil
 {
     public static readonly byte NEWLINE = 10;

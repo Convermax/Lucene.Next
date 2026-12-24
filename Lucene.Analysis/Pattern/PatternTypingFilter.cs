@@ -3,6 +3,7 @@ using J2N;
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.Pattern;
+
 public class PatternTypingFilter : TokenFilter
 {
     private readonly PatternTypingRule[] replacementAndFlagByPattern;
@@ -14,7 +15,7 @@ public class PatternTypingFilter : TokenFilter
         termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         flagAtt = AddAttribute<Tokenattributes.FlagsAttribute>(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute));
         typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
-        if (replacementAndFlagByPattern == null || Stream< PatternTypingRule>.Of(replacementAndFlagByPattern).AnyMatch(Objects.IsNull))
+        if (replacementAndFlagByPattern == null || Stream<PatternTypingRule>.Of(replacementAndFlagByPattern).AnyMatch(Objects.IsNull))
         {
             throw new NullReferenceException("replacementAndFlagByPattern");
         }

@@ -2,6 +2,7 @@ using J2N;
 using J2N.IO;
 
 namespace Lucene.Store;
+
 public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
 {
     private static readonly Special.ByteBuffer EMPTY_BYTEBUFFER = Special.ByteBuffer.Wrap(Array.Empty<byte>()).Order(ByteOrder.LittleEndian);
@@ -266,7 +267,7 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
         }
 
         // trigger refill() on read
-        buffer.Limit=(0);
+        buffer.Limit = (0);
         SeekInternal(bufferStart);
         Refill();
         return pos - bufferStart;
@@ -415,7 +416,7 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
 
     /// <summary>
     /// Wraps a portion of another IndexInput with buffering.
-    /// 
+    ///
     /// <p><b>Please note:</b> This is in most cases ineffective, because it may double buffer!
     /// </summary>
     public static BufferedIndexInput Wrap(string sliceDescription, IndexInput other, long offset, long length)

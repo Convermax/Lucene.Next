@@ -1,5 +1,6 @@
 namespace J2N;
-public class ReentrantReadWriteLock:ReadWriteLock
+
+public class ReentrantReadWriteLock : ReadWriteLock
 {
     private readonly object sync = new object();
     private readonly Dictionary<int, int> readHolds = new Dictionary<int, int>();
@@ -44,7 +45,7 @@ public class ReentrantReadWriteLock:ReadWriteLock
         public abstract void Unlock();
     }
 
-    public class ReadLock: Lock
+    public class ReadLock : Lock
     {
         private readonly ReentrantReadWriteLock owner;
 
@@ -106,7 +107,7 @@ public class ReentrantReadWriteLock:ReadWriteLock
         }
     }
 
-    public class WriteLock: Lock
+    public class WriteLock : Lock
     {
         private readonly ReentrantReadWriteLock owner;
 

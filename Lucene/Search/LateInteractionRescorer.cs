@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Search;
+
 public class LateInteractionRescorer : DoubleValuesSourceRescorer
 {
     public LateInteractionRescorer(LateInteractionFloatValuesSource valuesSource) : base(valuesSource)
@@ -17,7 +18,7 @@ public class LateInteractionRescorer : DoubleValuesSourceRescorer
 
     /// <summary>
     /// Creates a LateInteractionRescorer for provided query vector.
-    /// 
+    ///
     /// <p>Top N results from a first pass query are rescored based on the similarity between {@code
     /// queryVector} and the multi-vector indexed in {@code fieldName}. If document does not have a
     /// value indexed in {@code fieldName}, a 0f score is assigned.
@@ -39,7 +40,7 @@ public class LateInteractionRescorer : DoubleValuesSourceRescorer
 
     /// <summary>
     /// Creates a LateInteractionRescorer for provided query vector.
-    /// 
+    ///
     /// <p>Top N results from a first pass query are rescored based on the similarity between {@code
     /// queryVector} and the multi-vector indexed in {@code fieldName}. Falls back to score from the
     /// first pass query if a document does not have a value indexed in {@code fieldName}.

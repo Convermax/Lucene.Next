@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Search;
+
 public class ScoreDoc
 {
     /// <summary>
@@ -42,7 +43,7 @@ public class ScoreDoc
     /// <summary>
     /// Utility comparator that sorts by score descending, then by docId ascending
     /// </summary>
-    public static readonly IComparer<ScoreDoc> COMPARATOR = WrapperUtils.Create<ScoreDoc> ((a, b) =>
+    public static readonly IComparer<ScoreDoc> COMPARATOR = WrapperUtils.Create<ScoreDoc>((a, b) =>
     {
         if (a.score > b.score)
         {

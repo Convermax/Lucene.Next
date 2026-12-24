@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Search.Knn;
 
 namespace Lucene.Search;
+
 public class PatienceKnnVectorQuery : AbstractKnnVectorQuery
 {
     private static readonly double DEFAULT_SATURATION_THRESHOLD = 0.995D;

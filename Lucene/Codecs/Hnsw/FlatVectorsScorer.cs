@@ -2,6 +2,7 @@ using Lucene.Index;
 using Lucene.Util.Hnsw;
 
 namespace Lucene.Codecs.Hnsw;
+
 public interface FlatVectorsScorer
 {
     /// <summary>

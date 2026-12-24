@@ -4,6 +4,7 @@ using Lucene.Tests.Util;
 using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Search;
+
 public class TestBooleanScorerSupplier : LuceneTestCase
 {
     private class FakeWeight : Weight

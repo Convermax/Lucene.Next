@@ -4,6 +4,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Simpletext;
+
 public class SimpleTextTermVectorsWriter : TermVectorsWriter
 {
     internal static readonly BytesRef END = new BytesRef("END");

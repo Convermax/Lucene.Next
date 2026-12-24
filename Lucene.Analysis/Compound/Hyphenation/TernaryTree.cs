@@ -4,6 +4,7 @@ using J2N;
 using Nito.Collections;
 
 namespace Lucene.Analysis.Compound.Hyphenation;
+
 public class TernaryTree : ICloneable
 {
     /*
@@ -27,12 +28,12 @@ public class TernaryTree : ICloneable
     protected char[] eq;
     /// <summary>
     /// The character stored in this node: splitchar. Two special values are reserved:
-    /// 
+    ///
     /// <ul>
     ///   <li>0x0000 as string terminator
     ///   <li>0xFFFF to indicate that the branch starting at this node is compressed
     /// </ul>
-    /// 
+    ///
     /// <p>This shouldn't be a problem if we give the usual semantics to strings since 0xFFFF is
     /// guaranteed not to be an Unicode character.
     /// </summary>
@@ -398,8 +399,8 @@ public class TernaryTree : ICloneable
 
         Init();
         InsertBalanced(k, v, 0, n); // With uniform letter distribution sc[root] should be around 'm'
-    // System.out.print("After root splitchar = ");
-    // System.out.println(sc[root]);
+                                    // System.out.print("After root splitchar = ");
+                                    // System.out.println(sc[root]);
     }
 
     /// <summary>

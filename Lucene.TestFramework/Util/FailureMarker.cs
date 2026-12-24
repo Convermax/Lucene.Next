@@ -2,6 +2,7 @@ using J2N;
 using J2N.Threading.Atomic;
 
 namespace Lucene.Tests.Util;
+
 public class FailureMarker : RunListener
 {
     internal static readonly AtomicInt32 failures = new AtomicInt32();

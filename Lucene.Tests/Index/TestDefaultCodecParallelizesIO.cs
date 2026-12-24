@@ -5,7 +5,9 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 using static System.MatcherAssert.Matchers;
+
 namespace Lucene.Index;
+
 public class TestDefaultCodecParallelizesIO : LuceneTestCase, IDisposable
 {
     private static SerialIOCountingDirectory dir;

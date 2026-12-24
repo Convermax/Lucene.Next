@@ -6,6 +6,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Misc.Index;
+
 public class TestBinaryDocValueSelector : LuceneTestCase
 {
     public virtual void TestRearrangeUsingBinaryDocValueSelector()

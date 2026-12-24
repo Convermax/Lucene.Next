@@ -7,7 +7,8 @@ using Lucene.Util;
 using Version = Lucene.Util.Version;
 
 namespace Lucene.Tests.Search;
-public class QueryUtils: DummyAssert
+
+public class QueryUtils : DummyAssert
 {
     /// <summary>
     /// Check the types of things query objects should be able to do.

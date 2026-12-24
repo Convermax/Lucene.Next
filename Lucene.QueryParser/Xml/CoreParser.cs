@@ -29,6 +29,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Xml;
+
 public class CoreParser : SpanQueryBuilder
 {
     protected string defaultField;

@@ -3,6 +3,7 @@ using Lucene.Util;
 using Lucene.Util.Packed;
 
 namespace Lucene.Index;
+
 internal sealed class NumericDocValuesFieldUpdates : DocValuesFieldUpdates
 {
     // TODO: can't this just be NumericDocValues now?  avoid boxing the long value...
@@ -233,6 +234,5 @@ internal sealed class NumericDocValuesFieldUpdates : DocValuesFieldUpdates
                 this.iterator = iterator;
             }
         }
-
     }
 }

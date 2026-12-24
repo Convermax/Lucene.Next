@@ -11,6 +11,7 @@ using Lucene.Util;
 using static System.MatcherAssert.Matchers;
 
 namespace Lucene.Codecs.Perfield;
+
 public class TestPerFieldKnnVectorsFormat : BaseKnnVectorsFormatTestCase
 {
     private Codec codec;

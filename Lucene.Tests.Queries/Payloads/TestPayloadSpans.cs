@@ -12,6 +12,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Queries.Payloads;
+
 public class TestPayloadSpans : LuceneTestCase
 {
     private IndexSearcher searcher;
@@ -27,6 +28,7 @@ public class TestPayloadSpans : LuceneTestCase
         searcher = helper.SetUp(Random(), similarity, 1000);
         indexReader = searcher.GetIndexReader();
     }
+
     public override void Dispose()
     {
         helper.TearDown();

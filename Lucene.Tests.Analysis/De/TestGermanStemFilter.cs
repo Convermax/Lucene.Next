@@ -5,6 +5,7 @@ using Lucene.Tests.Analysis;
 using static Lucene.Tests.Analysis.VocabularyAssert;
 
 namespace Lucene.Analysis.De;
+
 public class TestGermanStemFilter : BaseTokenStreamTestCase
 {
     private Analyzer analyzer;

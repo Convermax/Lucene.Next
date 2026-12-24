@@ -1,5 +1,5 @@
-
 namespace J2N;
+
 public class Arena
 {
     private static long lastId;
@@ -42,6 +42,6 @@ public class Arena
     {
         return scope;
     }
-    public event EventHandler? OnDispose;
 
+    public event EventHandler? OnDispose;
 }

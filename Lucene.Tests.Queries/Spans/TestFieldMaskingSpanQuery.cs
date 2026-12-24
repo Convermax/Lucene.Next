@@ -8,6 +8,7 @@ using Lucene.Tests.Util;
 using static Lucene.Queries.Spans.SpanTestUtil;
 
 namespace Lucene.Queries.Spans;
+
 public class TestFieldMaskingSpanQuery : LuceneTestCase
 {
     protected static Lucene.Document.Document Doc(Lucene.Document.Field[] fields)

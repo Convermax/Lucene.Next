@@ -11,6 +11,7 @@ using Lucene.Util;
 using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Index;
+
 public class TestOmitTf : LuceneTestCase
 {
     public class SimpleSimilarity : TFIDFSimilarity

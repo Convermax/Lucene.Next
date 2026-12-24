@@ -5,6 +5,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 
 namespace Lucene.Analysis;
+
 public class TestStopFilter : BaseTokenStreamTestCase
 {
     private static readonly int MAX_NUMBER_OF_TOKENS = 50;

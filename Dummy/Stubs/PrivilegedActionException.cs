@@ -1,4 +1,5 @@
 namespace J2N;
-public class PrivilegedActionException:Exception
+
+public class PrivilegedActionException : Exception
 {
 }

@@ -1,6 +1,7 @@
 using static Lucene.Analysis.Util.StemmerUtil;
 
 namespace Lucene.Analysis.Bn;
+
 internal class BengaliStemmer
 {
     internal virtual int Stem(char[] buffer, int len)

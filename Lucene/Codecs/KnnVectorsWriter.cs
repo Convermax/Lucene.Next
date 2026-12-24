@@ -5,6 +5,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Codecs;
+
 public abstract class KnnVectorsWriter : Accountable, IDisposable
 {
     /// <summary>
@@ -30,7 +31,7 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
     /// Merges vectors for a single field, returning a runnable for any deferred work (e.g., HNSW graph
     /// construction). The default implementation merges naively the vectors and returns {@code null}
     /// (no deferred work).
-    /// 
+    ///
     /// <p>Subclasses should override this method may implement a two-phase merge strategy where flat
     /// vectors are written in the first phase and additional indexing structures (like HNSW graphs)
     /// are built in the second phase using the already-written flat vector data.
@@ -44,40 +45,40 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
         switch (fieldInfo.GetVectorEncoding())
         {
             case VectorEncoding.BYTE:
-            {
-                KnnFieldVectorsWriter<byte[]> byteWriter = (KnnFieldVectorsWriter<byte[]>)(AddField(fieldInfo));
-                ByteVectorValues mergedBytes = MergedVectorValues.MergeByteVectorValues(fieldInfo, mergeState);
-                KnnVectorValues.DocIndexIterator iter = mergedBytes.GetEnumerator();
-                for (int doc = iter.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = iter.NextDoc())
                 {
-                    byteWriter.AddValue(doc, mergedBytes.VectorValue(iter.Index()));
+                    KnnFieldVectorsWriter<byte[]> byteWriter = (KnnFieldVectorsWriter<byte[]>)(AddField(fieldInfo));
+                    ByteVectorValues mergedBytes = MergedVectorValues.MergeByteVectorValues(fieldInfo, mergeState);
+                    KnnVectorValues.DocIndexIterator iter = mergedBytes.GetEnumerator();
+                    for (int doc = iter.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = iter.NextDoc())
+                    {
+                        byteWriter.AddValue(doc, mergedBytes.VectorValue(iter.Index()));
                     }
                 }
                 break;
 
             case VectorEncoding.FLOAT32:
-            {
-                KnnFieldVectorsWriter<float[]> floatWriter = (KnnFieldVectorsWriter<float[]>)(AddField(fieldInfo));
-                FloatVectorValues mergedFloats = MergedVectorValues.MergeFloatVectorValues(fieldInfo, mergeState);
-                KnnVectorValues.DocIndexIterator iter = mergedFloats.GetEnumerator();
-                for (int doc = iter.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = iter.NextDoc())
                 {
-                    floatWriter.AddValue(doc, mergedFloats.VectorValue(iter.Index()));
+                    KnnFieldVectorsWriter<float[]> floatWriter = (KnnFieldVectorsWriter<float[]>)(AddField(fieldInfo));
+                    FloatVectorValues mergedFloats = MergedVectorValues.MergeFloatVectorValues(fieldInfo, mergeState);
+                    KnnVectorValues.DocIndexIterator iter = mergedFloats.GetEnumerator();
+                    for (int doc = iter.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = iter.NextDoc())
+                    {
+                        floatWriter.AddValue(doc, mergedFloats.VectorValue(iter.Index()));
+                    }
                 }
-            }
 
-            break;
-        case VectorEncoding.FLOAT16:
-            {
-                KnnFieldVectorsWriter<short[]> floatWriter = (KnnFieldVectorsWriter<short[]>)AddField(fieldInfo);
-                Float16VectorValues mergedValues = MergedVectorValues.MergeFloat16VectorValues(fieldInfo, mergeState);
-                KnnVectorValues.DocIndexIterator iter = mergedValues.GetEnumerator();
-                for (int doc = iter.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = iter.NextDoc())
-                {
-                    floatWriter.AddValue(doc, mergedValues.VectorValue(iter.Index()));
-                }
                 break;
-            }
+            case VectorEncoding.FLOAT16:
+                {
+                    KnnFieldVectorsWriter<short[]> floatWriter = (KnnFieldVectorsWriter<short[]>)AddField(fieldInfo);
+                    Float16VectorValues mergedValues = MergedVectorValues.MergeFloat16VectorValues(fieldInfo, mergeState);
+                    KnnVectorValues.DocIndexIterator iter = mergedValues.GetEnumerator();
+                    for (int doc = iter.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = iter.NextDoc())
+                    {
+                        floatWriter.AddValue(doc, mergedValues.VectorValue(iter.Index()));
+                    }
+                    break;
+                }
         }
 
         return null;
@@ -85,7 +86,7 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
 
     /// <summary>
     /// Merges the segment vectors for all fields using a two-phase strategy:
-    /// 
+    ///
     /// <ol>
     ///   <li>Phase 1: Merge flat vectors for all fields by calling {@link #mergeOneField(FieldInfo,
     ///       MergeState)}, collecting deferred work (runnables) for each field.
@@ -366,7 +367,7 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
         public static FloatVectorValues MergeFloatVectorValues(FieldInfo fieldInfo, MergeState mergeState)
         {
             ValidateFieldEncoding(fieldInfo, VectorEncoding.FLOAT32);
-            return new MergedFloat32VectorValues(MergeVectorValues(mergeState.knnVectorsReaders, mergeState.docMaps, fieldInfo, mergeState.fieldInfos, ((knnVectorsReader) => knnVectorsReader.GetFloatVectorValues(fieldInfo.name)),(v,s)=> new FloatVectorValuesSub(v, s)), mergeState);
+            return new MergedFloat32VectorValues(MergeVectorValues(mergeState.knnVectorsReaders, mergeState.docMaps, fieldInfo, mergeState.fieldInfos, ((knnVectorsReader) => knnVectorsReader.GetFloatVectorValues(fieldInfo.name)), (v, s) => new FloatVectorValuesSub(v, s)), mergeState);
         }
 
         /// <summary>
@@ -384,7 +385,7 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
         public static ByteVectorValues MergeByteVectorValues(FieldInfo fieldInfo, MergeState mergeState)
         {
             ValidateFieldEncoding(fieldInfo, VectorEncoding.BYTE);
-            return new MergedByteVectorValues(MergeVectorValues(mergeState.knnVectorsReaders, mergeState.docMaps, fieldInfo, mergeState.fieldInfos, ((knnVectorsReader) => knnVectorsReader.GetByteVectorValues(fieldInfo.name)), (v, s) => new ByteVectorValuesSub(v,s)), mergeState);
+            return new MergedByteVectorValues(MergeVectorValues(mergeState.knnVectorsReaders, mergeState.docMaps, fieldInfo, mergeState.fieldInfos, ((knnVectorsReader) => knnVectorsReader.GetByteVectorValues(fieldInfo.name)), (v, s) => new ByteVectorValuesSub(v, s)), mergeState);
         }
 
         /// <summary>

@@ -7,6 +7,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Misc.Index;
+
 public class TestBpVectorReorderer : LuceneTestCase
 {
     public static readonly string FIELD_NAME = "knn";

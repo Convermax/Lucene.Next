@@ -10,6 +10,7 @@ using Lucene.Util.Automaton;
 using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Search;
+
 public class TestTermInSetQuery : LuceneTestCase
 {
     public virtual void TestAllDocsInFieldTerm()

@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util.Fst;
+
 public class TestBitTableUtil : LuceneTestCase
 {
     public virtual void TestNextBitSet()

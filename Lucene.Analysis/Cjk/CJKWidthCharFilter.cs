@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Analysis.Charfilter;
 
 namespace Lucene.Analysis.Cjk;
+
 public class CJKWidthCharFilter : BaseCharFilter
 {
     /* halfwidth kana mappings: 0xFF65-0xFF9D

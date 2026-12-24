@@ -3,6 +3,7 @@ using Lucene.Search;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Boost;
+
 public class TestDelimitedBoostTokenFilter : BaseTokenStreamTestCase
 {
     public virtual void TestBoosts()

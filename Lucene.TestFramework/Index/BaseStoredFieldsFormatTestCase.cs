@@ -16,6 +16,7 @@ using static Lucene.Tests.Store.MockDirectoryWrapper;
 using Number = System.DummyNumber;
 
 namespace Lucene.Tests.Index;
+
 public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCase
 {
     protected override void AddRandomFields(Lucene.Document.Document d)
@@ -411,7 +412,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         AtomicReference<Exception> ex = new AtomicReference<Exception>();
         for (int i = 0; i < concurrentReads; ++i)
         {
-            readThreads.Add(new AnonymousThreadWrapper(ex, readsPerThread, numDocs, rd,searcher));
+            readThreads.Add(new AnonymousThreadWrapper(ex, readsPerThread, numDocs, rd, searcher));
         }
 
         foreach (ThreadWrapper thread in readThreads)
@@ -1085,7 +1086,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
 
     /// <summary>
     /// Test realistic data, which typically compresses better than random data.
-    /// 
+    ///
     /// <p>TODO: incredibly slow
     /// </summary>
     [Nightly]

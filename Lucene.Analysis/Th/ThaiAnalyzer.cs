@@ -3,6 +3,7 @@ using Lucene.Analysis.Core;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Th;
+
 public sealed class ThaiAnalyzer : StopwordAnalyzerBase
 {
     /// <summary>

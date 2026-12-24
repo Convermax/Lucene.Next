@@ -3,6 +3,7 @@ using J2N;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Email;
+
 public class TestUAX29URLEmailAnalyzer : BaseTokenStreamTestCase
 {
     private Analyzer a;

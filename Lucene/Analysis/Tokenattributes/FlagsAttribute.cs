@@ -1,4 +1,5 @@
 namespace Lucene.Analysis.Tokenattributes;
+
 public interface FlagsAttribute : Lucene.Util.Attribute
 {
     /// <summary>

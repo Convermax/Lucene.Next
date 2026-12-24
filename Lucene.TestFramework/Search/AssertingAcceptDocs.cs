@@ -3,6 +3,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Tests.Search;
+
 public sealed class AssertingAcceptDocs : AcceptDocs
 {
     /// <summary>

@@ -2,6 +2,7 @@ using J2N;
 using static Lucene.Analysis.No.NorwegianLightStemmer;
 
 namespace Lucene.Analysis.No;
+
 public class NorwegianMinimalStemFilterFactory : TokenFilterFactory
 {
     /// <summary>

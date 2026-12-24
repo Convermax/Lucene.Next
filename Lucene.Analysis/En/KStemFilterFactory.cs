@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Analysis.En;
+
 public class KStemFilterFactory : TokenFilterFactory
 {
     /// <summary>

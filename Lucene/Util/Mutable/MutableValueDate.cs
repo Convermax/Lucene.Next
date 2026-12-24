@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Util.Mutable;
+
 public class MutableValueDate : MutableValueLong
 {
     public override object ToObject()

@@ -1,4 +1,5 @@
 namespace Lucene.Document;
+
 public enum InvertableType
 {
     /// <summary>

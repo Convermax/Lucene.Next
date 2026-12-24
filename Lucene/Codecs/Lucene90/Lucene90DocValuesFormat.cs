@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Codecs.Lucene90;
+
 public sealed class Lucene90DocValuesFormat : DocValuesFormat
 {
     private readonly int skipIndexIntervalSize;

@@ -8,7 +8,9 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 using static System.MatcherAssert.Matchers;
+
 namespace Lucene.Search;
+
 [SuppressCodecs("SimpleText", "Direct")]
 public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
 {

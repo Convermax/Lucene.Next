@@ -3,6 +3,7 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Search;
+
 public class TestNGramPhraseQuery : LuceneTestCase
 {
     private static IndexReader reader;
@@ -16,6 +17,7 @@ public class TestNGramPhraseQuery : LuceneTestCase
         reader = DirectoryReader.Open(directory);
         searcher = new IndexSearcher(reader);
     }
+
     public override void Dispose()
     {
         base.Dispose();

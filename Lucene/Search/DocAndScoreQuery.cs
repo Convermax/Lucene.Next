@@ -3,6 +3,7 @@ using Lucene.Index;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Search;
+
 public class DocAndScoreQuery : Query
 {
     /// <summary>

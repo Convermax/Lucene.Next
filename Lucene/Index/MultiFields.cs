@@ -3,6 +3,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public sealed class MultiFields : Fields
 {
     private readonly Fields[] subs;

@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Tests.Util;
+
 public sealed class CustomMethodOrderer : MethodOrderer
 {
     public void OrderMethods(MethodOrdererContext context)

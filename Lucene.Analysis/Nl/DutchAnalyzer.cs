@@ -7,6 +7,7 @@ using Lucene.Util;
 using static Lucene.Analysis.Miscellaneous.StemmerOverrideFilter;
 
 namespace Lucene.Analysis.Nl;
+
 public sealed class DutchAnalyzer : Analyzer
 {
     /// <summary>

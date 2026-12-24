@@ -4,6 +4,7 @@ using Lucene.Tests.Util;
 using Lucene.Tests.Util.Automaton;
 
 namespace Lucene.Util.Automaton;
+
 public class TestDeterminizeLexicon : LuceneTestCase
 {
     private IList<Lucene.Util.Automaton.Automaton> automata = new List<Lucene.Util.Automaton.Automaton>();

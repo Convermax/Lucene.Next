@@ -3,6 +3,7 @@ using J2N.Threading.Atomic;
 using Lucene.Store;
 
 namespace Lucene.Misc.Store;
+
 public sealed class ByteWritesTrackingDirectoryWrapper : FilterDirectory
 {
     private readonly AtomicInt64 flushedBytes = new AtomicInt64();

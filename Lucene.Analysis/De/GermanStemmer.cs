@@ -4,6 +4,7 @@ using J2N;
 using J2N.Text;
 
 namespace Lucene.Analysis.De;
+
 public class GermanStemmer
 {
     /// <summary>
@@ -90,14 +91,14 @@ public class GermanStemmer
                 buffer.DeleteCharAt(buffer.Length - 1);
             }
             else // "t" occurs only as suffix of verbs.
-            if (buffer.CharAt(buffer.Length - 1) == 't')
-            {
-                buffer.DeleteCharAt(buffer.Length - 1);
-            }
-            else
-            {
-                doMore = false;
-            }
+                if (buffer.CharAt(buffer.Length - 1) == 't')
+                {
+                    buffer.DeleteCharAt(buffer.Length - 1);
+                }
+                else
+                {
+                    doMore = false;
+                }
         }
     }
 
@@ -142,7 +143,7 @@ public class GermanStemmer
 
     /// <summary>
     /// Do some substitutions for the term to reduce overstemming:
-    /// 
+    ///
     /// <p>- Substitute Umlauts with their corresponding vowel:{@code äöü -> aou}, "ß" is substituted
     /// by "ss" - Substitute a second char of a pair of equal characters with an asterisk: {@code ?? ->
     /// ?*} - Substitute some common character combinations with a token: {@code sch/ch/ei/ie/ig/st ->
@@ -159,25 +160,25 @@ public class GermanStemmer
                 buffer.SetCharAt(c, '*');
             }
             else // Substitute Umlauts.
-            if (buffer.CharAt(c) == 'ä')
-            {
-                buffer.SetCharAt(c, 'a');
-            }
-            else if (buffer.CharAt(c) == 'ö')
-            {
-                buffer.SetCharAt(c, 'o');
-            }
-            else if (buffer.CharAt(c) == 'ü')
-            {
-                buffer.SetCharAt(c, 'u');
-            }
-            else // Fix bug so that 'ß' at the end of a word is replaced.
-            if (buffer.CharAt(c) == 'ß')
-            {
-                buffer.SetCharAt(c, 's');
-                buffer.Insert(c + 1, 's');
-                substCount++;
-            }
+                if (buffer.CharAt(c) == 'ä')
+                {
+                    buffer.SetCharAt(c, 'a');
+                }
+                else if (buffer.CharAt(c) == 'ö')
+                {
+                    buffer.SetCharAt(c, 'o');
+                }
+                else if (buffer.CharAt(c) == 'ü')
+                {
+                    buffer.SetCharAt(c, 'u');
+                }
+                else // Fix bug so that 'ß' at the end of a word is replaced.
+                    if (buffer.CharAt(c) == 'ß')
+                    {
+                        buffer.SetCharAt(c, 's');
+                        buffer.Insert(c + 1, 's');
+                        substCount++;
+                    }
 
             // Take care that at least one character is left left side from the current one
             if (c < buffer.Length - 1)

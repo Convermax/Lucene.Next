@@ -3,6 +3,7 @@ using Lucene.Internal.Tests;
 using Lucene.Store;
 
 namespace Lucene.Tests.Store;
+
 public class MockIndexInputWrapper : FilterIndexInput
 {
     static MockIndexInputWrapper()

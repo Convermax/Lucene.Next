@@ -3,6 +3,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 
 namespace Lucene.Analysis.Ngram;
+
 public class TestEdgeNGramTokenizer : BaseTokenStreamTestCase
 {
     private System.IO.StringReader input;
@@ -162,7 +163,7 @@ public class TestEdgeNGramTokenizer : BaseTokenStreamTestCase
 
         int minGram = TestUtil.NextInt(Random(), 1, 2);
         int maxGram = TestUtil.NextInt(Random(), minGram, 2);
-        TestNGrams(minGram, maxGram, new string (chrs), " ");
+        TestNGrams(minGram, maxGram, new string(chrs), " ");
     }
 
     public virtual void TestFullUTF8Range()

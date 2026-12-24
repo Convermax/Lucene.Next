@@ -3,6 +3,7 @@ using Lucene.Search.Similarities;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 internal sealed class JustCompileSearch
 {
     private static readonly string UNSUPPORTED_MSG = "unsupported: used for back-compat testing only !";

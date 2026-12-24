@@ -3,6 +3,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Analysis;
+
 public abstract class StopwordAnalyzerBase : Analyzer
 {
     /// <summary>

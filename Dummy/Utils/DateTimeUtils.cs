@@ -1,4 +1,4 @@
-﻿namespace J2N;
+namespace J2N;
 
 public static class DateTimeUtils
 {
@@ -6,6 +6,7 @@ public static class DateTimeUtils
     {
         return DateTimeOffset.FromUnixTimeMilliseconds(time).UtcDateTime;
     }
+
     public static long GetTime(this DateTime time)
     {
         return ((DateTimeOffset)time.ToUniversalTime()).ToUnixTimeMilliseconds();

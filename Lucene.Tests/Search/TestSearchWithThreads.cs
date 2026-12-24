@@ -9,6 +9,7 @@ using Lucene.Tests.Search;
 using Lucene.Tests.Util;
 
 namespace Lucene.Search;
+
 public class TestSearchWithThreads : LuceneTestCase
 {
     public virtual void Test()

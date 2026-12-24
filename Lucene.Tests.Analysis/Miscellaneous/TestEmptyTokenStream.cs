@@ -3,6 +3,7 @@ using Lucene.Document;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public class TestEmptyTokenStream : BaseTokenStreamTestCase
 {
     public virtual void TestConsume()

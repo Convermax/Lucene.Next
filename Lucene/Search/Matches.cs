@@ -1,4 +1,5 @@
 namespace Lucene.Search;
+
 public interface Matches : IEnumerable<string>
 {
     /// <summary>

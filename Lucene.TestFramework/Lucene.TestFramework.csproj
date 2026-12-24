@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
@@ -67,11 +67,10 @@
     <ProjectReference Include="..\Lucene.Codecs\Lucene.Codecs.csproj" />
     <ProjectReference Include="..\Lucene\Lucene.csproj" />
   </ItemGroup>
-    <ItemGroup>
-	    <InternalsVisibleTo Include="Lucene.Tests.TestFramework" />
-    </ItemGroup>
-    <ItemGroup>
-		<PackageReference Include="xunit.v3" Version="0.7.0-pre.15" />
-    </ItemGroup>
-
+  <ItemGroup>
+    <InternalsVisibleTo Include="Lucene.Tests.TestFramework" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" Version="0.7.0-pre.15" />
+  </ItemGroup>
 </Project>

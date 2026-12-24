@@ -3,6 +3,7 @@ using Lucene.Analysis.En;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Synonym;
+
 [Obsolete("Obsolete")]
 public class TestSolrSynonymParser : BaseSynonymParserTestCase
 {

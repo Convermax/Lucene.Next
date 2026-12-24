@@ -3,6 +3,7 @@ using Lucene.Search;
 using Lucene.Tests.Search;
 
 namespace Lucene.Queries.Spans;
+
 public class TestSpanMatches : MatchesTestBase
 {
     protected override string[] GetDocuments()

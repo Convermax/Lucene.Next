@@ -2,13 +2,14 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public class SortedSetSelector
 {
     /// <summary>
     /// Type of selection to perform.
-    /// 
+    ///
     /// <p>Limitations:
-    /// 
+    ///
     /// <ul>
     ///   <li>Fields containing {@link Integer#MAX_VALUE} or more unique values are unsupported.
     ///   <li>Selectors other than ({@link Type#MIN}) require optional codec support. However several
@@ -27,13 +28,13 @@ public class SortedSetSelector
         MAX,
         /// <summary>
         /// Selects the middle value in the set.
-        /// 
+        ///
         /// <p>If the set has an even number of values, the lower of the middle two is chosen.
         /// </summary>
         MIDDLE_MIN,
         /// <summary>
         /// Selects the middle value in the set.
-        /// 
+        ///
         /// <p>If the set has an even number of values, the higher of the middle two is chosen
         /// </summary>
         MIDDLE_MAX

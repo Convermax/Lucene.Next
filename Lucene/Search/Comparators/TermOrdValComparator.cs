@@ -4,6 +4,7 @@ using Lucene.Util;
 using Nito.Collections;
 
 namespace Lucene.Search.Comparators;
+
 public class TermOrdValComparator : FieldComparator<BytesRef>
 {
     /*
@@ -754,7 +755,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
                 }
             }
 
-            disjunction = PriorityQueue<PostingsEnumAndOrd>.UsingLessThan<PostingsEnumAndOrd>(size,((a, b) => a.postings.DocID() < b.postings.DocID()));
+            disjunction = PriorityQueue<PostingsEnumAndOrd>.UsingLessThan<PostingsEnumAndOrd>(size, ((a, b) => a.postings.DocID() < b.postings.DocID()));
             disjunction.AddAll(postings);
         }
 
@@ -854,7 +855,8 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
                         }
 
                         return result;
-                    }))()};
+                    }))()
+                };
             }
 
             public override long Cost()

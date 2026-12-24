@@ -7,6 +7,7 @@ using Lucene.Util;
 using static System.MatcherAssert.Matchers;
 
 namespace Lucene.Index;
+
 public class TestSoftDeletesDirectoryReaderWrapper : LuceneTestCase
 {
     public virtual void TestDropFullyDeletedSegments()

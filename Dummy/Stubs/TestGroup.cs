@@ -1,6 +1,6 @@
-
 namespace J2N;
-public class TestGroup:Attribute
+
+public class TestGroup : Attribute
 {
     public TestGroup(bool enabled, string? sysProperty = null)
     {
@@ -10,5 +10,4 @@ public class TestGroup:Attribute
 
     public bool Enabled { get; }
     public string? SysProperty { get; }
-
 }

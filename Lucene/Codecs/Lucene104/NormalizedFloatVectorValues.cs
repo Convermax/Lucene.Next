@@ -2,6 +2,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Lucene104;
+
 /// <summary>
 /// A view of {@link FloatVectorValues} that returns every vector normalized to unit length.
 /// </summary>

@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Analysis.Fr;
+
 internal class FrenchMinimalStemmer
 {
     internal virtual int Stem(char[] s, int len)

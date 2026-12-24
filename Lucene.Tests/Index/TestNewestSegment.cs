@@ -2,6 +2,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 
 namespace Lucene.Index;
+
 public class TestNewestSegment : LuceneTestCase
 {
     public virtual void DoTestNewestSegment()

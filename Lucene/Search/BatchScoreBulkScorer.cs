@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 internal class BatchScoreBulkScorer : BulkScorer
 {
     private readonly SimpleScorable scorable = new SimpleScorable();

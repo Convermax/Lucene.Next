@@ -12,6 +12,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 [SuppressCodecs("SimpleText")]
 public class TestIndexWriterDelete : LuceneTestCase
 {
@@ -791,7 +792,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         startDir.Dispose();
     }
 
-    [Fact(Skip = "Disabled by java lucene maintainers")] 
+    [Fact(Skip = "Disabled by java lucene maintainers")]
     // This test tests that buffered deletes are cleared when
     // an Exception is hit during flush.
     public virtual void TestErrorAfterApplyDeletes()

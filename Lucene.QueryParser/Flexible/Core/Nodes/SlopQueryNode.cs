@@ -24,6 +24,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Core.Nodes;
+
 public class SlopQueryNode : QueryNodeImpl, FieldableNode
 {
     private int value;

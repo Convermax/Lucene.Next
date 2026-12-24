@@ -2,7 +2,8 @@ using J2N;
 using Lucene.Store;
 
 namespace Lucene.Search;
-public abstract class ReferenceManager<G> : IDisposable 
+
+public abstract class ReferenceManager<G> : IDisposable
     where G : class
 {
     private static readonly string REFERENCE_MANAGER_IS_CLOSED_MSG = "this ReferenceManager is closed";
@@ -94,7 +95,7 @@ public abstract class ReferenceManager<G> : IDisposable
     /// {@link #acquire() acquired} reference. The resource will be released once when the last
     /// reference is {@link #release(Object) released}. Those references can still be used as if the
     /// manager was still active.
-    /// 
+    ///
     /// <p>Applications should not {@link #acquire() acquire} new references from this manager once
     /// this method has been called. {@link #acquire() Acquiring} a resource on a closed {@link
     /// ReferenceManager} will throw an {@link AlreadyClosedException}.
@@ -179,13 +180,13 @@ public abstract class ReferenceManager<G> : IDisposable
     /// <summary>
     /// You must call this (or {@link #maybeRefreshBlocking()}), periodically, if you want that {@link
     /// #acquire()} will return refreshed instances.
-    /// 
+    ///
     /// <p><b>Threads</b>: it's fine for more than one thread to call this at once. Only the first
     /// thread will attempt the refresh; subsequent threads will see that another thread is already
     /// handling refresh and will return immediately. Note that this means if another thread is already
     /// refreshing then subsequent threads will return right away without waiting for the refresh to
     /// complete.
-    /// 
+    ///
     /// <p>If this method returns true it means the calling thread either refreshed or that there were
     /// no changes to refresh. If it returns false it means another thread is currently refreshing.
     /// </summary>
@@ -214,7 +215,7 @@ public abstract class ReferenceManager<G> : IDisposable
     /// <summary>
     /// You must call this (or {@link #maybeRefresh()}), periodically, if you want that {@link
     /// #acquire()} will return refreshed instances.
-    /// 
+    ///
     /// <p><b>Threads</b>: unlike {@link #maybeRefresh()}, if another thread is currently refreshing,
     /// this method blocks until that thread completes. It is useful if you want to guarantee that the
     /// next call to {@link #acquire()} will return a refreshed instance. Otherwise, consider using the
@@ -248,7 +249,7 @@ public abstract class ReferenceManager<G> : IDisposable
 
     /// <summary>
     /// Release the reference previously obtained via {@link #acquire()}.
-    /// 
+    ///
     /// <p><b>NOTE:</b> it's safe to call this after {@link #close()}.
     /// </summary>
     /// <exception cref = "IOException">if the release operation on the given resource throws an {@link

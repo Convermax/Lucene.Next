@@ -4,6 +4,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Hunspell;
+
 [SuppressSysoutChecks(bugUrl: "prints important memory utilization stats per dictionary")]
 public class TestAllDictionaries : LuceneTestCase
 {

@@ -2,6 +2,7 @@ using Lucene.Analysis.Standard;
 using Lucene.Tests.Util;
 
 namespace Lucene.Analysis;
+
 public class TestAnalysisSPILoader : LuceneTestCase
 {
     private Dictionary<string, string> VersionArgOnly()

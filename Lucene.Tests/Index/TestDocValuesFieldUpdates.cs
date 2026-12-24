@@ -4,6 +4,7 @@ using Lucene.Tests.Util;
 using static Lucene.Index.NumericDocValuesFieldUpdates;
 
 namespace Lucene.Index;
+
 public class TestDocValuesFieldUpdates : LuceneTestCase
 {
     public virtual void TestMergeIterator()

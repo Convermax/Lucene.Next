@@ -3,6 +3,7 @@ using J2N.Threading.Atomic;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 internal sealed class ReaderPool : IDisposable
 {
     private readonly Dictionary<SegmentCommitInfo, ReadersAndUpdates> readerMap = new Dictionary<SegmentCommitInfo, ReadersAndUpdates>();
@@ -295,7 +296,7 @@ internal sealed class ReaderPool : IDisposable
             }
 
             // Sort this outside of the lock by largest ramBytesUsed:
-            CollectionUtil.IntroSort(readersByRam,WrapperUtils.Create<RamRecordingHolder>((a, b) => b.ramBytesUsed.CompareTo(a.ramBytesUsed)));
+            CollectionUtil.IntroSort(readersByRam, WrapperUtils.Create<RamRecordingHolder>((a, b) => b.ramBytesUsed.CompareTo(a.ramBytesUsed)));
             return readersByRam.Stream().Map(((h) => h.updates)).ToList();
         }
     }

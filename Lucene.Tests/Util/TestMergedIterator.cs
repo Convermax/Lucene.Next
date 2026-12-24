@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util;
+
 public class TestMergedIterator : LuceneTestCase
 {
     private static readonly int VALS_TO_MERGE = 15000;

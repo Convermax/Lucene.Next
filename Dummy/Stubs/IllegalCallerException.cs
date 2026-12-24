@@ -1,8 +1,8 @@
 namespace J2N;
-public class IllegalCallerException: Exception
-{
-    public IllegalCallerException(string name): base(name)
-    {
 
+public class IllegalCallerException : Exception
+{
+    public IllegalCallerException(string name) : base(name)
+    {
     }
 }

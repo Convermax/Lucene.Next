@@ -3,6 +3,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Morph;
+
 public abstract class ConnectionCosts
 {
     public static readonly string FILENAME_SUFFIX = ".dat";

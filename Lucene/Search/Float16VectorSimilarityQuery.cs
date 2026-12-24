@@ -4,6 +4,7 @@ using Lucene.Search.Knn;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 /// <summary>
 /// Search for all (approximate) float16 vectors above a similarity threshold.
 /// </summary>

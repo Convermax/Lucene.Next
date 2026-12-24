@@ -1,4 +1,5 @@
 namespace System;
+
 public class AssertionFailedError : global::Xunit.Sdk.XunitException
 {
     public AssertionFailedError(string message) : base(message)

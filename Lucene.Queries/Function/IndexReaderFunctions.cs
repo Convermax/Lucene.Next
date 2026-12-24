@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Search;
 
 namespace Lucene.Queries.Function;
+
 public sealed class IndexReaderFunctions
 {
     // non-instantiable class
@@ -25,7 +26,7 @@ public sealed class IndexReaderFunctions
     /// <remarks>@seeIndexReader#maxDoc()</remarks>
     public static DoubleValuesSource MaxDoc()
     {
-        return new IndexReaderDoubleValuesSource(v=>v.MaxDoc(), "maxDoc()");
+        return new IndexReaderDoubleValuesSource(v => v.MaxDoc(), "maxDoc()");
     }
 
     /// <summary>
@@ -130,7 +131,6 @@ public sealed class IndexReaderFunctions
             {
                 return true;
             }
-
 
             private readonly NoCacheConstantLongValuesSource pclass;
             public AnonymousLuceneUtilLongValues(NoCacheConstantLongValuesSource pclass)

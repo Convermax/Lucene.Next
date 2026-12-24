@@ -8,12 +8,13 @@ using Lucene.Util;
 using Snowball;
 
 namespace Lucene.Analysis.Ne;
+
 public sealed class NepaliAnalyzer : StopwordAnalyzerBase
 {
     private readonly CharArraySet stemExclusionSet;
     /// <summary>
     /// File containing default Nepali stopwords.
-    /// 
+    ///
     /// <p>Default stopword list is from the Apache2 python project NLTK:
     /// https://github.com/nltk/nltk_data
     /// </summary>

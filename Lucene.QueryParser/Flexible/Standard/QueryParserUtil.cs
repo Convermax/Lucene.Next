@@ -23,13 +23,14 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Standard;
+
 public sealed class QueryParserUtil
 {
     /// <summary>
     /// Parses a query which searches on the fields specified.
-    /// 
+    ///
     /// <p>If x fields are specified, this effectively constructs:
-    /// 
+    ///
     /// <pre>
     /// <code>
     /// (field1:query1) (field2:query2) (field3:query3)...(fieldx:queryx)
@@ -64,9 +65,9 @@ public sealed class QueryParserUtil
     /// <summary>
     /// Parses a query, searching on the fields specified. Use this if you need to specify certain
     /// fields as required, and others as prohibited.
-    /// 
+    ///
     /// <p>Usage:
-    /// 
+    ///
     /// <pre><code class="language-java">
     /// String[] fields = {&quot;filename&quot;, &quot;contents&quot;, &quot;description&quot;};
     /// BooleanClause.Occur[] flags = {BooleanClause.Occur.SHOULD,
@@ -74,9 +75,9 @@ public sealed class QueryParserUtil
     ///                BooleanClause.Occur.MUST_NOT};
     /// MultiFieldQueryParser.parse(&quot;query&quot;, fields, flags, analyzer);
     /// </code></pre>
-    /// 
+    ///
     /// <p>The code above would construct a query:
-    /// 
+    ///
     /// <pre>
     /// <code>
     /// (filename:query) +(contents:query) -(description:query)
@@ -112,9 +113,9 @@ public sealed class QueryParserUtil
     /// <summary>
     /// Parses a query, searching on the fields specified. Use this if you need to specify certain
     /// fields as required, and others as prohibited.
-    /// 
+    ///
     /// <p>Usage:
-    /// 
+    ///
     /// <pre><code class="language-java">
     /// String[] query = {&quot;query1&quot;, &quot;query2&quot;, &quot;query3&quot;};
     /// String[] fields = {&quot;filename&quot;, &quot;contents&quot;, &quot;description&quot;};
@@ -123,9 +124,9 @@ public sealed class QueryParserUtil
     ///                BooleanClause.Occur.MUST_NOT};
     /// MultiFieldQueryParser.parse(query, fields, flags, analyzer);
     /// </code></pre>
-    /// 
+    ///
     /// <p>The code above would construct a query:
-    /// 
+    ///
     /// <pre>
     /// <code>
     /// (filename:query1) +(contents:query2) -(description:query3)

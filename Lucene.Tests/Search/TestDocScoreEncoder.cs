@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Search;
+
 public class TestDocScoreEncoder : LuceneTestCase
 {
     public virtual void TestRandom()

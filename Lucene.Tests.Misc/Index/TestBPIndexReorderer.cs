@@ -8,6 +8,7 @@ using Lucene.Util;
 using static Lucene.Misc.Index.BPIndexReorderer;
 
 namespace Lucene.Misc.Index;
+
 public class TestBPIndexReorderer : LuceneTestCase
 {
     public virtual void TestSingleTerm()

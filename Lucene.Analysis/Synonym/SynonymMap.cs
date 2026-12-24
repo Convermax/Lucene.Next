@@ -7,6 +7,7 @@ using Lucene.Util;
 using Lucene.Util.Fst;
 
 namespace Lucene.Analysis.Synonym;
+
 public class SynonymMap
 {
     /// <summary>
@@ -34,7 +35,7 @@ public class SynonymMap
 
     /// <summary>
     /// Builds an FSTSynonymMap.
-    /// 
+    ///
     /// <p>Call add() until you have added all the mappings, then call build() to get an FSTSynonymMap
     /// </summary>
     /// <remarks>@lucene.experimental</remarks>

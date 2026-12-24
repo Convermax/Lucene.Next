@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Codecs.Compressing;
+
 public class MatchingReaders
 {
     /// <summary>
@@ -20,22 +21,21 @@ public class MatchingReaders
         int numReaders = mergeState.maxDocs.Length;
         int matchedCount = 0;
         matchingReaders = new bool[numReaders];
-            for (int i = 0; i < numReaders; i++)
+        for (int i = 0; i < numReaders; i++)
+        {
+            foreach (FieldInfo fi in mergeState.fieldInfos[i])
             {
-                foreach (FieldInfo fi in mergeState.fieldInfos[i])
+                FieldInfo other = mergeState.mergeFieldInfos.FieldInfo(fi.number);
+                if (other == null || !other.name.Equals(fi.name))
                 {
-                    FieldInfo other = mergeState.mergeFieldInfos.FieldInfo(fi.number);
-                    if (other == null || !other.name.Equals(fi.name))
-                {
-                        goto nextReader;
-                    }
+                    goto nextReader;
                 }
-
-                matchingReaders[i] = true;
-                matchedCount++;
-        nextReader:;
-
             }
+
+            matchingReaders[i] = true;
+            matchedCount++;
+        nextReader:;
+        }
 
         this.count = matchedCount;
         if (mergeState.infoStream.IsEnabled("SM"))

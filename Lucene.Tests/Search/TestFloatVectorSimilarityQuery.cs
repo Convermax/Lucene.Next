@@ -5,6 +5,7 @@ using Lucene.Search.Knn;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public class TestFloatVectorSimilarityQuery : BaseVectorSimilarityQueryTestCase<float[], KnnFloatVectorField, FloatVectorSimilarityQuery>
 {
     public TestFloatVectorSimilarityQuery()

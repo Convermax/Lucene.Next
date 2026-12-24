@@ -3,6 +3,7 @@ using J2N.IO;
 using J2N.Text;
 
 namespace Lucene.Geo;
+
 public class SimpleWKTShapeParser
 {
     public static readonly string EMPTY = "EMPTY";
@@ -515,7 +516,7 @@ public static class ShapeTypeUtils
     };
     private static Dictionary<string, SimpleWKTShapeParser.ShapeType> shapeTypeMap = shapeNameMap.ToDictionary(kv => kv.Value, kv => kv.Key);
     private const string BBOX = "BBOX";
-  
+
     public static string Typename(this SimpleWKTShapeParser.ShapeType type)
     {
         return shapeNameMap[type];
@@ -527,10 +528,12 @@ public static class ShapeTypeUtils
     {
         return type == SimpleWKTShapeParser.ShapeType.ENVELOPE ? BBOX : Typename(type.Value);
     }
+
     public static string WktName(this SimpleWKTShapeParser.ShapeType type)
     {
         return WktName((SimpleWKTShapeParser.ShapeType?)type);
     }
+
     public static SimpleWKTShapeParser.ShapeType ForName(string shapename)
     {
         string typename = shapename.ToLowerCase(Locale.ROOT);

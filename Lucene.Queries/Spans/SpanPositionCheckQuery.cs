@@ -4,6 +4,7 @@ using Lucene.Search;
 using static Lucene.Queries.Spans.FilterSpans;
 
 namespace Lucene.Queries.Spans;
+
 public abstract class SpanPositionCheckQuery : SpanQuery, ICloneable
 {
     protected SpanQuery match;
@@ -28,7 +29,7 @@ public abstract class SpanPositionCheckQuery : SpanQuery, ICloneable
     /// <summary>
     /// Implementing classes are required to return whether the current position is a match for the
     /// passed in "match" {@link SpanQuery}.
-    /// 
+    ///
     /// <p>This is only called if the underlying last {@link Spans#nextStartPosition()} for the match
     /// indicated a valid start position.
     /// </summary>

@@ -1,9 +1,10 @@
 namespace Lucene.Analysis.Tokenattributes;
+
 public interface PositionLengthAttribute : Lucene.Util.Attribute
 {
     /// <summary>
     /// Set the position length of this Token.
-    /// 
+    ///
     /// <p>The default value is one.
     /// </summary>
     /// <param name = "positionLength">how many positions this token spans.</param>

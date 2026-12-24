@@ -6,6 +6,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 
 namespace Lucene.Index;
+
 public class TestCrashCausesCorruptIndex : LuceneTestCase
 {
     internal System.IO.FileSystemInfo path;

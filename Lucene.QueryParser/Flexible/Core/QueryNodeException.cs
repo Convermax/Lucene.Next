@@ -23,6 +23,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Core;
+
 public class QueryNodeException : Exception, NLSException
 {
     protected Message message = new MessageImpl(QueryParserMessages.EMPTY_MESSAGE);

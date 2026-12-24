@@ -1,6 +1,7 @@
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Ne;
+
 public class TestNepaliAnalyzer : BaseTokenStreamTestCase
 {
     /// <summary>

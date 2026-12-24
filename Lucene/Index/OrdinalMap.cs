@@ -3,6 +3,7 @@ using Lucene.Util;
 using Lucene.Util.Packed;
 
 namespace Lucene.Index;
+
 public class OrdinalMap : Accountable
 {
     private class SegmentMap : Accountable
@@ -172,14 +173,14 @@ public class OrdinalMap : Accountable
     /// We will then encode delta between the local and global mapping in a packed 2d array keyed by
     /// (segmentIndex, segmentOrd). So the following 2d array will be created by OrdinalMap: <br>
     /// [[0, 2], [1, 1]]
-    /// 
+    ///
     /// <p>The general algorithm for creating an OrdinalMap (skipping over some implementation details
     /// and optimizations) is as follows:
-    /// 
+    ///
     /// <p>[1] Create and populate a PQ with ({@link TermsEnum}, index) tuples where index is the
     /// position of the termEnum in an array of termEnum's sorted by descending size. The PQ itself
     /// will be ordered by {@link TermsEnum#term()}
-    /// 
+    ///
     /// <p>[2] We will iterate through every term in the index now. In order to do so, we will start
     /// with the first term at the top of the PQ . We keep track of a global ord, and track the
     /// difference between the global ord and {@link TermsEnum#ord()} in ordDeltas, which maps: <br>
@@ -189,10 +190,10 @@ public class OrdinalMap : Accountable
     /// term exists in some other segment, the top of the queue will contain that segment. If not, the
     /// top of the queue will contain a segment with the next term in the index and the global ord will
     /// also be incremented.
-    /// 
+    ///
     /// <p>[3] We use some information gathered in the previous step to perform optimizations on memory
     /// usage and building time in the following steps, for more detail on those, look at the code.
-    /// 
+    ///
     /// <p>[4] We will then populate segmentToGlobalOrds, which maps (segmentIndex, segmentOrd) -&gt;
     /// globalOrd. Using the information we tracked in ordDeltas, we can construct this information
     /// relatively easily.
@@ -225,7 +226,7 @@ public class OrdinalMap : Accountable
         long[] ordDeltaBits = new long[subs.Length];
         long[] segmentOrds = new long[subs.Length];
         // Just merge-sorts by term:
-        PriorityQueue<TermsEnumIndex> queue = PriorityQueue<TermsEnumIndex>.UsingComparator(subs.Length,WrapperUtils.Create<TermsEnumIndex>( (l, r)=>l.CompareTermTo(r)));
+        PriorityQueue<TermsEnumIndex> queue = PriorityQueue<TermsEnumIndex>.UsingComparator(subs.Length, WrapperUtils.Create<TermsEnumIndex>((l, r) => l.CompareTermTo(r)));
         for (int i = 0; i < subs.Length; i++)
         {
             TermsEnumIndex sub = new TermsEnumIndex(subs[segmentMap.NewToOld(i)], i);

@@ -5,6 +5,7 @@ using Nito.Collections;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Util.Hnsw;
+
 public class TestHnswUtil : LuceneTestCase
 {
     public virtual void TestTreeWithCycle()

@@ -3,6 +3,7 @@ using J2N.IO;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util.Mutable;
+
 public class TestMutableValues : LuceneTestCase
 {
     public virtual void TestStr()

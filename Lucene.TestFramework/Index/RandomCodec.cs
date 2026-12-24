@@ -16,6 +16,7 @@ using Lucene.Util.Bkd;
 using Lucene.Util.Quantization;
 
 namespace Lucene.Tests.Index;
+
 public class RandomCodec : AssertingCodec
 {
     /// <summary>

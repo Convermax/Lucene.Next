@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Analysis.Sinks;
+
 public sealed class TeeSinkTokenFilter : TokenFilter
 {
     private readonly States cachedStates = new States();

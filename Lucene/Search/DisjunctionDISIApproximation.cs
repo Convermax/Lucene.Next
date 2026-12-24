@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public sealed class DisjunctionDISIApproximation : AbstractDocIdSetIterator
 {
     // Doc ID window that a single #intoArray call loads at a time. It matches

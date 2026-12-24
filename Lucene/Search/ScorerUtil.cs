@@ -3,6 +3,7 @@ using Lucene.Codecs.Lucene104;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 internal class ScorerUtil
 {
     private static readonly Type DEFAULT_IMPACTS_ENUM_CLASS = Lucene104PostingsFormat.GetImpactsEnumImpl();
@@ -22,8 +23,8 @@ internal class ScorerUtil
         // If we recurse infinitely, we find out that the cost of a msm query is the sum of the
         // costs of the num_scorers - minShouldMatch + 1 least costly scorers
         PriorityQueue<long> pq = PriorityQueue<long>.UsingComparator(numScorers - minShouldMatch + 1, Comparator.ReverseOrder<long>());
-        costs.ForEach(v=>pq.InsertWithOverflow(v));
-        return StreamSupport.Stream(pq.Spliterator(), false).MapToLong(v=>v).Sum();
+        costs.ForEach(v => pq.InsertWithOverflow(v));
+        return StreamSupport.Stream(pq.Spliterator(), false).MapToLong(v => v).Sum();
     }
 
     /// <summary>
@@ -104,7 +105,7 @@ internal class ScorerUtil
 
     /// <summary>
     /// Compute a minimum required score, so that (float) MathUtil.sumUpperBound(minRequiredScore +
-    /// maxRemainingScore, numScorers) <  =  minCompetitiveScore.  The  computed  value  may  not  be  the  ///greatest  value  that  meets  this  condition , which  means  that  we  may  fail  to  filter  out  some  docs.  ///However , this  doesn ' t  hurt  correctness , it  just  means  that  these  docs  will  be  filtered  out  ///later , and  the  extra  work  required  to  compute  an  optimal  value  would  unlikely  result  in  a  ///speedup. 
+    /// maxRemainingScore, numScorers) <  =  minCompetitiveScore.  The  computed  value  may  not  be  the  ///greatest  value  that  meets  this  condition , which  means  that  we  may  fail  to  filter  out  some  docs.  ///However , this  doesn ' t  hurt  correctness , it  just  means  that  these  docs  will  be  filtered  out  ///later , and  the  extra  work  required  to  compute  an  optimal  value  would  unlikely  result  in  a  ///speedup.
     /// </summary>
     internal static double MinRequiredScore(double maxRemainingScore, float minCompetitiveScore, int numScorers)
     {
@@ -121,7 +122,7 @@ internal class ScorerUtil
 
     /// <summary>
     /// Filters competitive hits from the provided {@link DocAndScoreAccBuffer}.
-    /// 
+    ///
     /// <p>This method removes documents from the buffer that cannot possibly have a score competitive
     /// enough to exceed the minimum competitive score, given the maximum remaining score and the
     /// number of scorers.
@@ -141,7 +142,7 @@ internal class ScorerUtil
     /// Apply the provided {@link Scorable} as a required clause on the given {@link
     /// DocAndScoreAccBuffer}. This filters out documents from the buffer that do not match, and adds
     /// the scores of this {@link Scorable} to the scores.
-    /// 
+    ///
     /// <p><b>NOTE</b>: The provided buffer must contain doc IDs in sorted order, with no duplicates.
     /// </summary>
     internal static void ApplyRequiredClause(DocAndScoreAccBuffer buffer, DocIdSetIterator iterator, Scorable scorable)
@@ -170,7 +171,7 @@ internal class ScorerUtil
     /// <summary>
     /// Apply the provided {@link Scorable} as an optional clause on the given {@link
     /// DocAndScoreAccBuffer}. This adds the scores of this {@link Scorer} to the existing scores.
-    /// 
+    ///
     /// <p><b>NOTE</b>: The provided buffer must contain doc IDs in sorted order, with no duplicates.
     /// </summary>
     internal static void ApplyOptionalClause(DocAndScoreAccBuffer buffer, DocIdSetIterator iterator, Scorable scorable)

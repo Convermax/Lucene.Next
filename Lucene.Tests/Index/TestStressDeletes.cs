@@ -6,6 +6,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 
 namespace Lucene.Index;
+
 public class TestStressDeletes : LuceneTestCase
 {
     /// <summary>
@@ -18,7 +19,7 @@ public class TestStressDeletes : LuceneTestCase
         object[] locks = new object[numIDs];
         for (int i = 0; i < locks.Length; i++)
         {
-            locks[i] = new object ();
+            locks[i] = new object();
         }
 
         Lucene.Store.Directory dir = NewDirectory();

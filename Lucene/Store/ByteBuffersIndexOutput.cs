@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Store;
+
 public sealed class ByteBuffersIndexOutput : Lucene.Store.IndexOutput
 {
     private readonly Action<ByteBuffersDataOutput> onClose;

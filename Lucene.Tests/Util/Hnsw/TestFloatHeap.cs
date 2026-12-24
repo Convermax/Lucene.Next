@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util.Hnsw;
+
 public class TestFloatHeap : LuceneTestCase
 {
     public virtual void TestBasicOperations()

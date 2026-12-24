@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Search.Similarities;
+
 public class TestAxiomaticSimilarity : LuceneTestCase
 {
     public virtual void TestIllegalS()

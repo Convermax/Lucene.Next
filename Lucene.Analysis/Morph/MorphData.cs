@@ -1,4 +1,5 @@
 namespace Lucene.Analysis.Morph;
+
 public interface MorphData
 {
     /// <summary>

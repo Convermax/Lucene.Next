@@ -5,6 +5,7 @@ using Lucene.Tests.Util;
 using static Lucene.Tests.Analysis.LookaheadTokenFilter;
 
 namespace Lucene.Tests.Analysis;
+
 public sealed class MockGraphTokenFilter : LookaheadTokenFilter<LookaheadTokenFilter.Position>
 {
     private static readonly bool DEBUG = false;

@@ -6,6 +6,7 @@ using Lucene.Util;
 using static Lucene.Document.Column.ColumnBatchTestUtil;
 
 namespace Lucene.Document.Column;
+
 public class TestColumnBatchBinaryColumn : LuceneTestCase
 {
     public virtual void TestBinaryDocValues()
@@ -871,7 +872,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
         // 1-D, 8-bytes-per-dim binary points: packedLen = 8, chunk = 4096/8 = 512.
-        int bytesPerDim = sizeof(long) ;
+        int bytesPerDim = sizeof(long);
         FieldType type = new FieldType();
         type.SetDimensions(1, bytesPerDim);
         type.Freeze();
@@ -910,7 +911,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
     public virtual void TestDenseBinaryPointsContiguousFill()
     {
         // packedLen = 8, perChunk = 512
-        int bytesPerDim = sizeof(long) ;
+        int bytesPerDim = sizeof(long);
         // spans two chunk iterations (512 + 88)
         int n = 600;
         FieldType type = new FieldType();

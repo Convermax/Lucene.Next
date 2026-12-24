@@ -8,6 +8,7 @@ using Lucene.Search;
 using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Queryparser.ComplexPhrase;
+
 public class ComplexPhraseQueryParser : QueryParser
 {
     private List<ComplexPhraseQuery> complexPhrases = null;

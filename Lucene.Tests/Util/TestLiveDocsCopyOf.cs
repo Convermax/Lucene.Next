@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util;
+
 /// <summary>
 /// Tests for {@link FixedBitSet#copyOf(Bits)} on {@link LiveDocs} implementations.
 /// </summary>

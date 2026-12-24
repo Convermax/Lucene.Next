@@ -5,8 +5,9 @@ using Lucene.Util;
 using J2N;
 
 namespace Lucene.Index;
+
 public abstract class DocIDMerger<T>
-    where T: DocIDMerger<T>.Sub
+    where T : DocIDMerger<T>.Sub
 {
     /// <summary>
     /// Represents one sub-reader being merged

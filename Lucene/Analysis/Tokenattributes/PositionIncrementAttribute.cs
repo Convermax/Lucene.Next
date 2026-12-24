@@ -1,4 +1,5 @@
 namespace Lucene.Analysis.Tokenattributes;
+
 public interface PositionIncrementAttribute : Lucene.Util.Attribute
 {
     /// <summary>

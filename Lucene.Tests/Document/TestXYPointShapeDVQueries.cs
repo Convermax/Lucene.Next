@@ -2,6 +2,7 @@ using Lucene.Geo;
 using Lucene.Index;
 
 namespace Lucene.Document;
+
 public class TestXYPointShapeDVQueries : BaseXYShapeDocValueTestCase
 {
     protected override ShapeType GetShapeType()

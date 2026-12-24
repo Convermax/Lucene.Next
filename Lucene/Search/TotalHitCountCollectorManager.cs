@@ -3,6 +3,7 @@ using J2N;
 using Lucene.Index;
 
 namespace Lucene.Search;
+
 public class TotalHitCountCollectorManager : CollectorManager<TotalHitCountCollector, int>
 {
     private readonly bool hasSegmentPartitions;

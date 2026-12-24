@@ -5,6 +5,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public class TestTimeLimitingBulkScorer : LuceneTestCase
 {
     public virtual void DoTestTimeLimitingBulkScorer()

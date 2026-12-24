@@ -3,6 +3,7 @@ using Lucene.Tests.Search.Similarities;
 using Lucene.Util;
 
 namespace Lucene.Search.Similarities;
+
 public class TestStableTflSimilarity : BaseSimilarityTestCase
 {
     public virtual void TestIllegalK1()

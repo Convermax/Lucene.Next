@@ -16,6 +16,7 @@ using static Lucene.Index.PostingsEnum;
 using static Lucene.Index.TermsEnum;
 
 namespace Lucene.Tests.Index;
+
 public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, IDisposable
 {
     internal static RandomPostingsTester postingsTester;
@@ -1610,7 +1611,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
                     AssertNotNull(body);
                     AssertNotNull(body.StringValue());
                     AssertNotEquals(IndexOptions.NONE, body.FieldType().IndexOptions);
-                    body = new TextField("body", body.StringValue(),Field.Store.NO);
+                    body = new TextField("body", body.StringValue(), Field.Store.NO);
                     w.AddDocument(Collections.SingletonList(body));
                 }
 

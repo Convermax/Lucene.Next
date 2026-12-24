@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util.Bkd;
+
 public class TestBKDRadixSort : LuceneTestCase
 {
     public virtual void TestRandom()

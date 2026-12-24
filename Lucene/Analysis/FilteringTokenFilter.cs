@@ -1,6 +1,7 @@
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis;
+
 public abstract class FilteringTokenFilter : TokenFilter
 {
     private readonly PositionIncrementAttribute posIncrAtt;
@@ -11,7 +12,7 @@ public abstract class FilteringTokenFilter : TokenFilter
     /// <param name = "in">the {@link TokenStream} to consume</param>
     public FilteringTokenFilter(TokenStream @in) : base(@in)
     {
-        posIncrAtt = AddAttribute< PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
     }
 
     /// <summary>

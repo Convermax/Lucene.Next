@@ -8,6 +8,7 @@ using Lucene.Util;
 using static Lucene.Queries.Intervals.Intervals;
 
 namespace Lucene.Queries.Intervals;
+
 public class TestIntervalQuery : LuceneTestCase
 {
     private IndexSearcher searcher;
@@ -30,6 +31,7 @@ public class TestIntervalQuery : LuceneTestCase
         writer.Dispose();
         searcher = NewSearcher(reader);
     }
+
     public override void Dispose()
     {
         reader.Dispose();
@@ -55,7 +57,7 @@ public class TestIntervalQuery : LuceneTestCase
     };
     private void CheckHits(Query query, int[] results)
     {
-		Lucene.Tests.Search.CheckHits.DoCheckHits(Random(), query, field, searcher, results);
+        Lucene.Tests.Search.CheckHits.DoCheckHits(Random(), query, field, searcher, results);
     }
 
     public virtual void TestPhraseQuery()

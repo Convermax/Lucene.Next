@@ -4,6 +4,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public class TestFlex : LuceneTestCase
 {
     // Test non-flex API emulated on flex index

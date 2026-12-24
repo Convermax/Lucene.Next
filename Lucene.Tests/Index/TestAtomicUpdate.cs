@@ -7,6 +7,7 @@ using Lucene.Tests.Store;
 using Lucene.Tests.Util;
 
 namespace Lucene.Index;
+
 public class TestAtomicUpdate : LuceneTestCase
 {
     private abstract class TimedThread : ThreadWrapper

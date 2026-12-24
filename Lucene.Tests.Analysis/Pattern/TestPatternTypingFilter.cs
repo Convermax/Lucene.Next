@@ -3,6 +3,7 @@ using Lucene.Tests.Analysis;
 using static Lucene.Analysis.Pattern.PatternTypingFilter;
 
 namespace Lucene.Analysis.Pattern;
+
 public class TestPatternTypingFilter : BaseTokenStreamTestCase
 {
     /// <summary>

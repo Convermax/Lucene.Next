@@ -4,6 +4,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Analysis;
+
 public class WordlistLoader
 {
     private static readonly int INITIAL_CAPACITY = 16;
@@ -158,9 +159,9 @@ public class WordlistLoader
     private static Regex SplitRegex = new Regex("\\s+", RegexOptions.Compiled);
     /// <summary>
     /// Reads stopwords from a stopword list in Snowball format.
-    /// 
+    ///
     /// <p>The snowball format is the following:
-    /// 
+    ///
     /// <ul>
     ///   <li>Lines may contain multiple words separated by whitespace.
     ///   <li>The comment character is the vertical line (&#124;).
@@ -194,9 +195,9 @@ public class WordlistLoader
 
     /// <summary>
     /// Reads stopwords from a stopword list in Snowball format.
-    /// 
+    ///
     /// <p>The snowball format is the following:
-    /// 
+    ///
     /// <ul>
     ///   <li>Lines may contain multiple words separated by whitespace.
     ///   <li>The comment character is the vertical line (&#124;).
@@ -212,9 +213,9 @@ public class WordlistLoader
 
     /// <summary>
     /// Reads stopwords from a stopword list in Snowball format.
-    /// 
+    ///
     /// <p>The snowball format is the following:
-    /// 
+    ///
     /// <ul>
     ///   <li>Lines may contain multiple words separated by whitespace.
     ///   <li>The comment character is the vertical line (&#124;).
@@ -230,9 +231,9 @@ public class WordlistLoader
 
     /// <summary>
     /// Reads stopwords from a stopword list in Snowball format.
-    /// 
+    ///
     /// <p>The snowball format is the following:
-    /// 
+    ///
     /// <ul>
     ///   <li>Lines may contain multiple words separated by whitespace.
     ///   <li>The comment character is the vertical line (&#124;).
@@ -249,9 +250,9 @@ public class WordlistLoader
 
     /// <summary>
     /// Reads a stem dictionary. Each line contains:
-    /// 
+    ///
     /// <pre>word<b>\t</b>stem</pre>
-    /// 
+    ///
     /// (i.e. two tab separated words)
     /// </summary>
     /// <returns>stem dictionary that overrules the stemming algorithm</returns>
@@ -274,7 +275,7 @@ public class WordlistLoader
     /// <summary>
     /// Accesses a resource by name and returns the (non comment) lines containing data using the given
     /// character encoding.
-    /// 
+    ///
     /// <p>A comment line is any line that starts with the character "#"
     /// </summary>
     /// <returns>a list of non-blank non-comment lines with whitespace trimmed</returns>

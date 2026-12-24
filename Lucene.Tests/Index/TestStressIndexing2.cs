@@ -9,6 +9,7 @@ using Lucene.Util;
 using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Index;
+
 public class TestStressIndexing2 : LuceneTestCase
 {
     internal int maxFields = 4;
@@ -465,12 +466,12 @@ public class TestStressIndexing2 : LuceneTestCase
         // pack both doc and freq into single element for easy sorting
         long[] info1 = new long[r1.NumDocs()];
         long[] info2 = new long[r2.NumDocs()];
-        for (;;)
+        for (; ; )
         {
             BytesRef term1 = null, term2 = null;
             // iterate until we get some docs
             int len1;
-            for (;;)
+            for (; ; )
             {
                 len1 = 0;
                 if (termsEnum1 == null)
@@ -519,7 +520,7 @@ public class TestStressIndexing2 : LuceneTestCase
 
             // iterate until we get some docs
             int len2;
-            for (;;)
+            for (; ; )
             {
                 len2 = 0;
                 if (termsEnum2 == null)
@@ -770,7 +771,7 @@ public class TestStressIndexing2 : LuceneTestCase
                 arr[i * 2 + 1] = ' ';
             }
 
-            return new string (arr);
+            return new string(arr);
         }
 
         public virtual string GetUTF8String(int nTokens)
@@ -779,7 +780,7 @@ public class TestStressIndexing2 : LuceneTestCase
             DummyArrays.Fill(buffer, (char)(0));
             for (int i = 0; i < nTokens; i++)
                 upto = AddUTF8Token(upto);
-            return new string (buffer, 0, upto);
+            return new string(buffer, 0, upto);
         }
 
         public virtual string GetIdString()

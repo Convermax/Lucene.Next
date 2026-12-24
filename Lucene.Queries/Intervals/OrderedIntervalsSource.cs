@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Queries.Intervals;
+
 internal class OrderedIntervalsSource : MinimizingConjunctionIntervalsSource
 {
     internal static IntervalsSource Build(IList<IntervalsSource> sources)
@@ -98,7 +99,7 @@ internal class OrderedIntervalsSource : MinimizingConjunctionIntervalsSource
 
     public override string ToString()
     {
-        return "ORDERED(" + subSources.Stream().Map(v=>v.ToString()).Collect(Collectors.Joining(",")) + ")";
+        return "ORDERED(" + subSources.Stream().Map(v => v.ToString()).Collect(Collectors.Joining(",")) + ")";
     }
 
     private class OrderedIntervalIterator : ConjunctionIntervalIterator
@@ -130,7 +131,7 @@ internal class OrderedIntervalsSource : MinimizingConjunctionIntervalsSource
             int lastStart = int.MaxValue;
             var subIterators = this.subIterators;
             int currentIndex = i;
-            rounds:
+        rounds:
             while (true)
             {
                 int prevEnd = subIterators[currentIndex - 1].End();

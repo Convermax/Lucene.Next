@@ -4,6 +4,7 @@ using Lucene.Analysis.Core;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Util;
+
 public class TestCharTokenizers : BaseTokenStreamTestCase
 {
     /*

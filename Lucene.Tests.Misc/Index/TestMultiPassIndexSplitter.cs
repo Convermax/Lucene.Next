@@ -5,6 +5,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Misc.Index;
+
 public class TestMultiPassIndexSplitter : LuceneTestCase
 {
     internal IndexReader input;
@@ -31,6 +32,7 @@ public class TestMultiPassIndexSplitter : LuceneTestCase
         w.Dispose();
         input = DirectoryReader.Open(dir);
     }
+
     public override void Dispose()
     {
         input.Dispose();

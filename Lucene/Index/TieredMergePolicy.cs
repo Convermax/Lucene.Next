@@ -2,6 +2,7 @@ using System.Text;
 using J2N;
 
 namespace Lucene.Index;
+
 public class TieredMergePolicy : MergePolicy
 {
     private long maxMergedSegmentBytes = 5 * 1024 * 1024 * 1024L;
@@ -57,12 +58,12 @@ public class TieredMergePolicy : MergePolicy
     /// both active and deleted documents. Lower values make the index more space efficient at the
     /// expense of increased CPU and I/O activity. Values must be between 0 and 50. Default value is
     /// 20.
-    /// 
+    ///
     /// <p>When the maximum delete percentage is lowered, the indexing thread will call for merges more
     /// often, meaning that write amplification factor will be increased. Write amplification factor
     /// measures the number of times each document in the index is written. A higher write
     /// amplification factor will lead to higher CPU and I/O activity as indicated above.
-    /// 
+    ///
     /// <p>Values below 5% can lead to exceptionally high merge cost where indexing will continuously
     /// merge nearly all segments, and select newly merged segments immediately for merging again,
     /// often forcing degenerate merge selection like singleton merges. If you venture into this dark
@@ -92,13 +93,13 @@ public class TieredMergePolicy : MergePolicy
 
     /// <summary>
     /// Segments smaller than this size are merged more aggressively:
-    /// 
+    ///
     /// <ul>
     ///   <li>They are candidates for full-flush merges, in order to reduce the number of segments in
     ///       the index prior to opening a new point-in-time view of the index.
     ///   <li>For background merges, smaller segments are "rounded up" to this size.
     /// </ul>
-    /// 
+    ///
     /// In both cases, this helps prevent frequent flushing of tiny segments to create a long tail of
     /// small segments in the index. Default is 16MB.
     /// </summary>
@@ -155,7 +156,7 @@ public class TieredMergePolicy : MergePolicy
     /// <summary>
     /// Sets the allowed number of segments per tier. Smaller values mean more merging but fewer
     /// segments.
-    /// 
+    ///
     /// <p>Default is 8.0.
     /// </summary>
     public virtual TieredMergePolicy SetSegmentsPerTier(double v)
@@ -713,7 +714,7 @@ public class TieredMergePolicy : MergePolicy
                 }
             }
         }
-        foreach(var item in toRemove)
+        foreach (var item in toRemove)
         {
             sortedSizeAndDocs.Remove(item);
         }

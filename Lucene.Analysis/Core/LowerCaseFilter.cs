@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Analysis.Core;
+
 [IgnoreRandomChains(reason: "clones of core's filters")]
 public sealed class LowerCaseFilter : Lucene.Analysis.LowerCaseFilter
 {

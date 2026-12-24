@@ -3,13 +3,14 @@ using J2N;
 using J2N.Text;
 
 namespace Lucene.Analysis;
+
 public class CharArraySet : AbstractSet<object>, IEnumerable<object>
 {
     /// <summary>
     /// An empty {@code CharArraySet}.
     /// </summary>
     public static readonly CharArraySet EMPTY_SET = new CharArraySet(CharArrayMap<object>.EmptyMap<object>());
-    private static readonly object PLACEHOLDER = new object ();
+    private static readonly object PLACEHOLDER = new object();
     private readonly CharArrayMap<object> map;
     /// <summary>
     /// Create set with enough capacity to hold startSize terms
@@ -31,14 +32,17 @@ public class CharArraySet : AbstractSet<object>, IEnumerable<object>
     {
         AddAll(c);
     }
+
     public CharArraySet(IReadOnlyCollection<object> c, bool ignoreCase) : this(c.Count, ignoreCase)
     {
         AddAll(c);
     }
+
     public CharArraySet(CharArraySet c, bool ignoreCase) : this(c.Count, ignoreCase)
     {
         AddAll(c);
     }
+
     /// <summary>
     /// Create set from the specified map (internal only), used also by {@link CharArrayMap#keySet()}
     /// </summary>

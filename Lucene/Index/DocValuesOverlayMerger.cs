@@ -1,6 +1,7 @@
 using Lucene.Search;
 
 namespace Lucene.Index;
+
 /// <summary>
 /// Merges the doc iterators of several doc-values layers (ordered newest first) into the union of
 /// their docs and tracks which layer supplies the current value: the newest layer positioned on the

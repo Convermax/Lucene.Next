@@ -2,6 +2,7 @@ using System.Globalization;
 using J2N;
 
 namespace Lucene.Util.Packed;
+
 public sealed class PackedDataInput
 {
     internal readonly Lucene.Store.DataInput @in;

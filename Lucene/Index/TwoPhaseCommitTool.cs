@@ -1,4 +1,5 @@
 namespace Lucene.Index;
+
 public sealed class TwoPhaseCommitTool
 {
     /// <summary>
@@ -63,11 +64,11 @@ public sealed class TwoPhaseCommitTool
     /// and only if all succeed, it proceeds with {@link TwoPhaseCommit#commit()}. If any of the
     /// objects fail on either the preparation or actual commit, it terminates and {@link
     /// TwoPhaseCommit#rollback()} all of them.
-    /// 
+    ///
     /// <p><b>NOTE:</b> it may happen that an object fails to commit, after few have already
     /// successfully committed. This tool will still issue a rollback instruction on them as well, but
     /// depending on the implementation, it may not have any effect.
-    /// 
+    ///
     /// <p><b>NOTE:</b> if any of the objects are {@code null}, this method simply skips over them.
     /// </summary>
     /// <exception cref = "PrepareCommitFailException">if any of the objects fail to {@link

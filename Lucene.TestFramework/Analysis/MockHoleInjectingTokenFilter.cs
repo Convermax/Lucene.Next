@@ -4,6 +4,7 @@ using Lucene.Analysis.Tokenattributes;
 using Lucene.Tests.Util;
 
 namespace Lucene.Tests.Analysis;
+
 public sealed class MockHoleInjectingTokenFilter : TokenFilter
 {
     private readonly long randomSeed;

@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Document;
+
 public sealed class StoredValue
 {
     /// <summary>

@@ -1,6 +1,7 @@
 using Lucene.Tests.Util;
 
 namespace Lucene.Queries.Intervals;
+
 public class TestSimplifications : LuceneTestCase
 {
     public virtual void TestStringPhrases()

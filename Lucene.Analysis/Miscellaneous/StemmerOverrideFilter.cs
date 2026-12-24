@@ -5,6 +5,7 @@ using Lucene.Util;
 using Lucene.Util.Fst;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public sealed class StemmerOverrideFilter : TokenFilter
 {
     private readonly StemmerOverrideMap stemmerOverrideMap;
@@ -16,7 +17,7 @@ public sealed class StemmerOverrideFilter : TokenFilter
     /// <summary>
     /// Create a new StemmerOverrideFilter, performing dictionary-based stemming with the provided
     /// <code>dictionary</code>.
-    /// 
+    ///
     /// <p>Any dictionary-stemmed terms will be marked with {@link KeywordAttribute} so that they will
     /// not be stemmed with stemmers down the chain.
     /// </summary>
@@ -195,7 +196,7 @@ public sealed class StemmerOverrideFilter : TokenFilter
 
             return false;
         }
-        
+
         /// <summary>
         /// Returns an {@link StemmerOverrideMap} to be used with the {@link StemmerOverrideFilter}
         /// </summary>

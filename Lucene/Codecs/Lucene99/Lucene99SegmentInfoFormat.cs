@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Search;
 
 namespace Lucene.Codecs.Lucene99;
+
 public class Lucene99SegmentInfoFormat : SegmentInfoFormat
 {
     /// <summary>

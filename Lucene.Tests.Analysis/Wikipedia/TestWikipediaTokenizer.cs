@@ -2,6 +2,7 @@ using Lucene.Tests.Analysis;
 using static Lucene.Analysis.Wikipedia.WikipediaTokenizer;
 
 namespace Lucene.Analysis.Wikipedia;
+
 public class TestWikipediaTokenizer : BaseTokenStreamTestCase
 {
     protected static readonly string LINK_PHRASES = "click [[link here again]] click [http://lucene.apache.org here again] [[Category:a b c d]]";

@@ -3,6 +3,7 @@ using Lucene.Analysis.Tokenattributes;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Synonym.Word2vec;
+
 public sealed class Word2VecSynonymFilter : TokenFilter
 {
     private readonly CharTermAttribute termAtt;

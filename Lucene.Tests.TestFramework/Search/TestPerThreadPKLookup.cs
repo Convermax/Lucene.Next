@@ -5,6 +5,7 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Tests.Search;
+
 public class TestPerThreadPKLookup : LuceneTestCase
 {
     public virtual void TestReopen()

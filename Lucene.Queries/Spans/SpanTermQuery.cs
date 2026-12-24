@@ -5,6 +5,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Queries.Spans;
+
 public class SpanTermQuery : SpanQuery
 {
     protected readonly Term term;

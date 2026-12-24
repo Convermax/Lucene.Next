@@ -4,6 +4,7 @@ using Lucene.Index;
 using Lucene.Search;
 
 namespace Lucene.Document;
+
 internal sealed class SortedNumericDocValuesRangeQuery : NumericDocValuesRangeQuery
 {
     internal SortedNumericDocValuesRangeQuery(string field, long lowerValue, long upperValue) : base(field, lowerValue, upperValue)

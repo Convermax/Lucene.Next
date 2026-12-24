@@ -1,6 +1,7 @@
 using Lucene.Tests.Util;
 
 namespace Lucene.Document;
+
 public class TestLongRange : LuceneTestCase
 {
     public virtual void TestToString()

@@ -4,12 +4,14 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Morph;
+
 public abstract class BinaryDictionary
 {
     public static readonly string DICT_FILENAME_SUFFIX = "$buffer.dat";
     public static readonly string TARGETMAP_FILENAME_SUFFIX = "$targetMap.dat";
     public static readonly string POSDICT_FILENAME_SUFFIX = "$posDict.dat";
 }
+
 public abstract class BinaryDictionary<T> : Dictionary<T>
     where T : MorphData
 {

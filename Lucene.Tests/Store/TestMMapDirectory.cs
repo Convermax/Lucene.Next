@@ -3,6 +3,7 @@ using Lucene.Tests.Store;
 using Lucene.Util;
 
 namespace Lucene.Store;
+
 public class TestMMapDirectory : BaseDirectoryTestCase
 {
     protected override Lucene.Store.Directory GetDirectory(System.IO.FileSystemInfo path)
@@ -283,7 +284,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
                 x = ExpectThrows<Exception>(ISE, (() => GetAndUnwrap(executor.Submit(task3))));
                 AssertTrue(x.GetMessage().Contains("confined"));
                 // slice.clone
-                x = ExpectThrows<Exception>(ISE, (() => GetAndUnwrap(executor.Submit(()=>slice.Clone()))));
+                x = ExpectThrows<Exception>(ISE, (() => GetAndUnwrap(executor.Submit(() => slice.Clone()))));
                 AssertTrue(x.GetMessage().Contains("confined"));
             }
         }
@@ -331,7 +332,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
             using (var executor = Executors.NewFixedThreadPool(nThreads, threadFactory))
             {
                 var tasks = nameLists.Stream().Map(((l) => new Func<DummyVoid>(new IndicesOpenTask(l, dir).Call))).ToList();
-                var futures = tasks.Stream().Map(t=>executor.Submit(t)).ToList();
+                var futures = tasks.Stream().Map(t => executor.Submit(t)).ToList();
                 foreach (var future in futures)
                 {
                     future.Get();

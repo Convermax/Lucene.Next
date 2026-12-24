@@ -2,6 +2,7 @@ using Lucene.Search;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util;
+
 public class TestIntArrayDocIdSet : BaseDocIdSetTestCase<IntArrayDocIdSet>
 {
     public override IntArrayDocIdSet CopyOf(System.BitSet bs, int length)

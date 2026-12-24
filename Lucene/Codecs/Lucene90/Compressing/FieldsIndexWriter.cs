@@ -4,6 +4,7 @@ using Lucene.Util;
 using Lucene.Util.Packed;
 
 namespace Lucene.Codecs.Lucene90.Compressing;
+
 public sealed class FieldsIndexWriter : IDisposable
 {
     internal static readonly int VERSION_START = 0;

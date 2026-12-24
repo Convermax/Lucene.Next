@@ -4,6 +4,7 @@ using Lucene.Search.Knn;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Util.Hnsw;
+
 public class HnswGraphSearcher : AbstractHnswGraphSearcher
 {
     /// <summary>
@@ -88,11 +89,11 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
         if (Asserts.Enabled && !(filteredDocCount >= 0 && filteredDocCount <= graph.Size()))
             throw new InvalidOperationException("filteredDocCount>=0&&filteredDocCount<=graph.Count");
         KnnSearchStrategy.Hnsw hnswStrategy;
-        if (knnCollector.GetSearchStrategy()is KnnSearchStrategy.Hnsw hnsw)
+        if (knnCollector.GetSearchStrategy() is KnnSearchStrategy.Hnsw hnsw)
         {
             hnswStrategy = hnsw;
         }
-        else if (knnCollector.GetSearchStrategy()is KnnSearchStrategy.Seeded seededStr && seededStr.OriginalStrategy()is KnnSearchStrategy.Hnsw seedhnsw)
+        else if (knnCollector.GetSearchStrategy() is KnnSearchStrategy.Seeded seededStr && seededStr.OriginalStrategy() is KnnSearchStrategy.Hnsw seedhnsw)
         {
             hnswStrategy = seedhnsw;
         }
@@ -114,7 +115,7 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
 
         // Then, check if we the search strategy is seeded
         AbstractHnswGraphSearcher graphSearcher;
-        if (knnCollector.GetSearchStrategy()is KnnSearchStrategy.Seeded seeded && seeded.NumberOfEntryPoints() > 0)
+        if (knnCollector.GetSearchStrategy() is KnnSearchStrategy.Seeded seeded && seeded.NumberOfEntryPoints() > 0)
         {
             graphSearcher = SeededHnswGraphSearcher.FromEntryPoints(innerSearcher, seeded.NumberOfEntryPoints(), seeded.EntryPoints(), graph.Size());
         }
@@ -147,7 +148,7 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
 
     /// <summary>
     /// Searches for the nearest neighbors of a query vector in a given level.
-    /// 
+    ///
     /// <p>If the search stops early because it reaches the visited nodes limit, then the results will
     /// be marked incomplete through {@link NeighborQueue#incomplete()}.
     /// </summary>
@@ -407,7 +408,7 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
     /// This class allows {@link OnHeapHnswGraph} to be searched in a thread-safe manner by avoiding
     /// the unsafe methods (seek and nextNeighbor, which maintain state in the graph object) and
     /// instead maintaining the state in the searcher object.
-    /// 
+    ///
     /// <p>Note the class itself is NOT thread safe, but since each search will create a new Searcher,
     /// the search methods using this class are thread safe.
     /// </summary>

@@ -6,6 +6,7 @@ using Lucene.Util;
 using Number = System.DummyNumber;
 
 namespace Lucene.Index;
+
 public interface IndexableField
 {
     /// <summary>

@@ -2,39 +2,40 @@ using Lucene.Store;
 using Lucene.Util.Compress;
 
 namespace Lucene.Codecs.Lucene103.Blocktree;
+
 internal enum CompressionAlgorithm
 {
     // NO_COMPRESSION(0x00) {
-    // 
+    //
     //     @Override
     //     void read(DataInput in, byte[] out, int len) throws IOException {
     //         in.readBytes(out, 0, len);
     //     }
     // }
-    // 
+    //
     NO_COMPRESSION = 0x00,
     // LOWERCASE_ASCII(0x01) {
-    // 
+    //
     //     @Override
     //     void read(DataInput in, byte[] out, int len) throws IOException {
     //         LowercaseAsciiCompression.decompress(in, out, len);
     //     }
     // }
-    // 
+    //
     LOWERCASE_ASCII = 0x01,
     // LZ4(0x02) {
-    // 
+    //
     //     @Override
     //     void read(DataInput in, byte[] out, int len) throws IOException {
     //         lucene.util.compress.LZ4.decompress(in, len, out, 0);
     //     }
     // }
-    // 
+    //
     LZ4 = 0x02
 }
+
 internal static class CompressionAlgorithmStatics
 {
-
     private static CompressionAlgorithm[] BY_CODE = new CompressionAlgorithm[3];
     static CompressionAlgorithmStatics()
     {
@@ -55,6 +56,7 @@ internal static class CompressionAlgorithmStatics
         }
         return BY_CODE[code];
     }
+
     public static void Read(this CompressionAlgorithm alg, DataInput @in, byte[] @out, int len)
     {
         switch (alg)

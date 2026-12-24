@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Codecs.Simpletext;
+
 public sealed class SimpleTextPointsFormat : PointsFormat
 {
     public override PointsWriter FieldsWriter(SegmentWriteState state)

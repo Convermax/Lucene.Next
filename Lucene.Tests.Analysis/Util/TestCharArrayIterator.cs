@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Analysis.Util;
+
 public class TestCharArrayIterator : LuceneTestCase
 {
     public virtual void TestWordInstance()

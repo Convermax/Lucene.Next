@@ -5,6 +5,7 @@ using Lucene.Queryparser.Surround.Query;
 using static Lucene.Queryparser.Surround.Parser.QueryParserConstants;
 
 namespace Lucene.Queryparser.Surround.Parser;
+
 public class QueryParser : QueryParserConstants
 {
     internal static readonly int MINIMUM_PREFIX_LENGTH = 3;
@@ -150,26 +151,26 @@ public class QueryParser : QueryParserConstants
     {
         Token fieldName;
         List<string> fieldNames = null;
-            while (true)
+        while (true)
+        {
+            if (Jj_2_1(2))
             {
-                if (Jj_2_1(2))
-                {
-                }
-                else
-                {
-                    break;
-                }
-
-                // to the colon
-                fieldName = Jj_consume_token(TERM);
-                Jj_consume_token(COLON);
-                if (fieldNames == null)
-                {
-                    fieldNames = new List<string>();
-                }
-
-                fieldNames.Add(fieldName.image);
             }
+            else
+            {
+                break;
+            }
+
+            // to the colon
+            fieldName = Jj_consume_token(TERM);
+            Jj_consume_token(COLON);
+            if (fieldNames == null)
+            {
+                fieldNames = new List<string>();
+            }
+
+            fieldNames.Add(fieldName.image);
+        }
 
         {
             if ("" != null)
@@ -185,33 +186,33 @@ public class QueryParser : QueryParserConstants
         List<SrndQuery> queries = null;
         Token oprt = null;
         q = AndQuery();
-            while (true)
+        while (true)
+        {
+            switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
             {
-                switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
-                {
-                    case OR:
+                case OR:
                     {
                         break;
                     }
 
-                    default:
-                        jj_la1[0] = jj_gen;
-                        goto breakLabel2;
-                }
+                default:
+                    jj_la1[0] = jj_gen;
+                    goto breakLabel2;
+            }
 
-                oprt = Jj_consume_token(OR);
-                /* keep only last used operator */
-                if (queries == null)
-                {
-                    queries = new List<SrndQuery>();
-                    queries.Add(q);
-                }
-
-                q = AndQuery();
+            oprt = Jj_consume_token(OR);
+            /* keep only last used operator */
+            if (queries == null)
+            {
+                queries = new List<SrndQuery>();
                 queries.Add(q);
             }
 
-        breakLabel2:;
+            q = AndQuery();
+            queries.Add(q);
+        }
+
+    breakLabel2:;
 
         {
             if ("" != null)
@@ -227,33 +228,33 @@ public class QueryParser : QueryParserConstants
         List<SrndQuery> queries = null;
         Token oprt = null;
         q = NotQuery();
-            while (true)
+        while (true)
+        {
+            switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
             {
-                switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
-                {
-                    case AND:
+                case AND:
                     {
                         break;
                     }
 
-                    default:
-                        jj_la1[1] = jj_gen;
-                        goto breakLabel3;
-                }
+                default:
+                    jj_la1[1] = jj_gen;
+                    goto breakLabel3;
+            }
 
-                oprt = Jj_consume_token(AND);
-                /* keep only last used operator */
-                if (queries == null)
-                {
-                    queries = new List<SrndQuery>();
-                    queries.Add(q);
-                }
-
-                q = NotQuery();
+            oprt = Jj_consume_token(AND);
+            /* keep only last used operator */
+            if (queries == null)
+            {
+                queries = new List<SrndQuery>();
                 queries.Add(q);
             }
 
-        breakLabel3:;
+            q = NotQuery();
+            queries.Add(q);
+        }
+
+    breakLabel3:;
 
         {
             if ("" != null)
@@ -269,33 +270,33 @@ public class QueryParser : QueryParserConstants
         List<SrndQuery> queries = null;
         Token oprt = null;
         q = NQuery();
-            while (true)
+        while (true)
+        {
+            switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
             {
-                switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
-                {
-                    case NOT:
+                case NOT:
                     {
                         break;
                     }
 
-                    default:
-                        jj_la1[2] = jj_gen;
-                        goto breakLabel4;
-                }
+                default:
+                    jj_la1[2] = jj_gen;
+                    goto breakLabel4;
+            }
 
-                oprt = Jj_consume_token(NOT);
-                /* keep only last used operator */
-                if (queries == null)
-                {
-                    queries = new List<SrndQuery>();
-                    queries.Add(q);
-                }
-
-                q = NQuery();
+            oprt = Jj_consume_token(NOT);
+            /* keep only last used operator */
+            if (queries == null)
+            {
+                queries = new List<SrndQuery>();
                 queries.Add(q);
             }
 
-        breakLabel4:;
+            q = NQuery();
+            queries.Add(q);
+        }
+
+    breakLabel4:;
 
         {
             if ("" != null)
@@ -311,29 +312,29 @@ public class QueryParser : QueryParserConstants
         List<SrndQuery> queries;
         Token dt;
         q = WQuery();
-            while (true)
+        while (true)
+        {
+            switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
             {
-                switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
-                {
-                    case N:
+                case N:
                     {
                         break;
                     }
 
-                    default:
-                        jj_la1[3] = jj_gen;
-                        goto breakLabel5;
-                }
-
-                dt = Jj_consume_token(N);
-                queries = new List<SrndQuery>();
-                queries.Add(q);
-                q = WQuery();
-                queries.Add(q);
-                q = GetDistanceQuery(queries, true, dt, false);
+                default:
+                    jj_la1[3] = jj_gen;
+                    goto breakLabel5;
             }
 
-        breakLabel5:;
+            dt = Jj_consume_token(N);
+            queries = new List<SrndQuery>();
+            queries.Add(q);
+            q = WQuery();
+            queries.Add(q);
+            q = GetDistanceQuery(queries, true, dt, false);
+        }
+
+    breakLabel5:;
 
         {
             if ("" != null)
@@ -349,29 +350,29 @@ public class QueryParser : QueryParserConstants
         List<SrndQuery> queries;
         Token wt;
         q = PrimaryQuery();
-            while (true)
+        while (true)
+        {
+            switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
             {
-                switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
-                {
-                    case W:
+                case W:
                     {
                         break;
                     }
 
-                    default:
-                        jj_la1[4] = jj_gen;
-                        goto breakLabel6;
-                }
-
-                wt = Jj_consume_token(W);
-                queries = new List<SrndQuery>();
-                queries.Add(q);
-                q = PrimaryQuery();
-                queries.Add(q);
-                q = GetDistanceQuery(queries, true, wt, true);
+                default:
+                    jj_la1[4] = jj_gen;
+                    goto breakLabel6;
             }
 
-        breakLabel6:;
+            wt = Jj_consume_token(W);
+            queries = new List<SrndQuery>();
+            queries.Add(q);
+            q = PrimaryQuery();
+            queries.Add(q);
+            q = GetDistanceQuery(queries, true, wt, true);
+        }
+
+    breakLabel6:;
 
         {
             if ("" != null)
@@ -388,31 +389,31 @@ public class QueryParser : QueryParserConstants
         switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
         {
             case LPAREN:
-            {
-                Jj_consume_token(LPAREN);
-                q = FieldsQuery();
-                Jj_consume_token(RPAREN);
-                break;
-            }
+                {
+                    Jj_consume_token(LPAREN);
+                    q = FieldsQuery();
+                    Jj_consume_token(RPAREN);
+                    break;
+                }
 
             case OR:
             case AND:
             case W:
             case N:
-            {
-                q = PrefixOperatorQuery();
-                break;
-            }
+                {
+                    q = PrefixOperatorQuery();
+                    break;
+                }
 
             case TRUNCQUOTED:
             case QUOTED:
             case SUFFIXTERM:
             case TRUNCTERM:
             case TERM:
-            {
-                q = SimpleTerm();
-                break;
-            }
+                {
+                    q = SimpleTerm();
+                    break;
+                }
 
             default:
                 jj_la1[5] = jj_gen;
@@ -437,56 +438,56 @@ public class QueryParser : QueryParserConstants
         switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
         {
             case OR:
-            {
-                oprt = Jj_consume_token(OR);
-                /* prefix OR */
-                queries = FieldsQueryList();
                 {
-                    if ("" != null)
-                        return GetOrQuery(queries, false, oprt);
-                }
+                    oprt = Jj_consume_token(OR);
+                    /* prefix OR */
+                    queries = FieldsQueryList();
+                    {
+                        if ("" != null)
+                            return GetOrQuery(queries, false, oprt);
+                    }
 
-                break;
-            }
+                    break;
+                }
 
             case AND:
-            {
-                oprt = Jj_consume_token(AND);
-                /* prefix AND */
-                queries = FieldsQueryList();
                 {
-                    if ("" != null)
-                        return GetAndQuery(queries, false, oprt);
-                }
+                    oprt = Jj_consume_token(AND);
+                    /* prefix AND */
+                    queries = FieldsQueryList();
+                    {
+                        if ("" != null)
+                            return GetAndQuery(queries, false, oprt);
+                    }
 
-                break;
-            }
+                    break;
+                }
 
             case N:
-            {
-                oprt = Jj_consume_token(N);
-                /* prefix N */
-                queries = FieldsQueryList();
                 {
-                    if ("" != null)
-                        return GetDistanceQuery(queries, false, oprt, false);
-                }
+                    oprt = Jj_consume_token(N);
+                    /* prefix N */
+                    queries = FieldsQueryList();
+                    {
+                        if ("" != null)
+                            return GetDistanceQuery(queries, false, oprt, false);
+                    }
 
-                break;
-            }
+                    break;
+                }
 
             case W:
-            {
-                oprt = Jj_consume_token(W);
-                /* prefix W */
-                queries = FieldsQueryList();
                 {
-                    if ("" != null)
-                        return GetDistanceQuery(queries, false, oprt, true);
-                }
+                    oprt = Jj_consume_token(W);
+                    /* prefix W */
+                    queries = FieldsQueryList();
+                    {
+                        if ("" != null)
+                            return GetDistanceQuery(queries, false, oprt, true);
+                    }
 
-                break;
-            }
+                    break;
+                }
 
             default:
                 jj_la1[6] = jj_gen;
@@ -505,25 +506,25 @@ public class QueryParser : QueryParserConstants
         Jj_consume_token(LPAREN);
         q = FieldsQuery();
         queries.Add(q);
-            while (true)
+        while (true)
+        {
+            Jj_consume_token(COMMA);
+            q = FieldsQuery();
+            queries.Add(q);
+            switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
             {
-                Jj_consume_token(COMMA);
-                q = FieldsQuery();
-                queries.Add(q);
-                switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
-                {
-                    case COMMA:
+                case COMMA:
                     {
                         break;
                     }
 
-                    default:
-                        jj_la1[7] = jj_gen;
-                        goto breakLabel7;
-                }
+                default:
+                    jj_la1[7] = jj_gen;
+                    goto breakLabel7;
             }
+        }
 
-        breakLabel7:;
+    breakLabel7:;
 
         Jj_consume_token(RPAREN);
         {
@@ -540,86 +541,86 @@ public class QueryParser : QueryParserConstants
         switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
         {
             case TERM:
-            {
-                term = Jj_consume_token(TERM);
                 {
-                    if ("" != null)
-                        return GetTermQuery(term.image, false);
-                }
+                    term = Jj_consume_token(TERM);
+                    {
+                        if ("" != null)
+                            return GetTermQuery(term.image, false);
+                    }
 
-                break;
-            }
+                    break;
+                }
 
             case QUOTED:
-            {
-                term = Jj_consume_token(QUOTED);
                 {
-                    if ("" != null)
-                        return GetTermQuery(term.image.Substring(1, term.image.Length - 1), true);
-                }
+                    term = Jj_consume_token(QUOTED);
+                    {
+                        if ("" != null)
+                            return GetTermQuery(term.image.Substring(1, term.image.Length - 1), true);
+                    }
 
-                break;
-            }
+                    break;
+                }
 
             case SUFFIXTERM:
-            {
-                term = Jj_consume_token(SUFFIXTERM);
-                /* ending in * */
-                if (!AllowedSuffix(term.image))
                 {
+                    term = Jj_consume_token(SUFFIXTERM);
+                    /* ending in * */
+                    if (!AllowedSuffix(term.image))
                     {
-                        if (true)
-                            throw new ParseException(TRUNCATION_ERROR_MESSAGE + term.image);
+                        {
+                            if (true)
+                                throw new ParseException(TRUNCATION_ERROR_MESSAGE + term.image);
+                        }
                     }
-                }
 
-                {
-                    if ("" != null)
-                        return GetPrefixQuery(term.image.Substring(0, term.image.Length - 1), false);
-                }
+                    {
+                        if ("" != null)
+                            return GetPrefixQuery(term.image.Substring(0, term.image.Length - 1), false);
+                    }
 
-                break;
-            }
+                    break;
+                }
 
             case TRUNCTERM:
-            {
-                term = Jj_consume_token(TRUNCTERM);
-                /* with at least one * or ? */
-                if (!AllowedTruncation(term.image))
                 {
+                    term = Jj_consume_token(TRUNCTERM);
+                    /* with at least one * or ? */
+                    if (!AllowedTruncation(term.image))
                     {
-                        if (true)
-                            throw new ParseException(TRUNCATION_ERROR_MESSAGE + term.image);
+                        {
+                            if (true)
+                                throw new ParseException(TRUNCATION_ERROR_MESSAGE + term.image);
+                        }
                     }
-                }
 
-                {
-                    if ("" != null)
-                        return GetTruncQuery(term.image);
-                }
+                    {
+                        if ("" != null)
+                            return GetTruncQuery(term.image);
+                    }
 
-                break;
-            }
+                    break;
+                }
 
             case TRUNCQUOTED:
-            {
-                term = Jj_consume_token(TRUNCQUOTED);
-                /* eg. "9b-b,m"* */
-                if ((term.image.Length - 3) < MINIMUM_PREFIX_LENGTH)
                 {
+                    term = Jj_consume_token(TRUNCQUOTED);
+                    /* eg. "9b-b,m"* */
+                    if ((term.image.Length - 3) < MINIMUM_PREFIX_LENGTH)
                     {
-                        if (true)
-                            throw new ParseException(TRUNCATION_ERROR_MESSAGE + term.image);
+                        {
+                            if (true)
+                                throw new ParseException(TRUNCATION_ERROR_MESSAGE + term.image);
+                        }
                     }
-                }
 
-                {
-                    if ("" != null)
-                        return GetPrefixQuery(term.image.Substring(1, term.image.Length - 2), true);
-                }
+                    {
+                        if ("" != null)
+                            return GetPrefixQuery(term.image.Substring(1, term.image.Length - 2), true);
+                    }
 
-                break;
-            }
+                    break;
+                }
 
             default:
                 jj_la1[8] = jj_gen;
@@ -634,47 +635,47 @@ public class QueryParser : QueryParserConstants
     public void OptionalWeights(SrndQuery q)
     {
         Token weight = null;
-            while (true)
+        while (true)
+        {
+            switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
             {
-                switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
-                {
-                    case CARAT:
+                case CARAT:
                     {
                         break;
                     }
 
-                    default:
-                        jj_la1[9] = jj_gen;
-                        goto breakLabel8;
-                }
-
-                Jj_consume_token(CARAT);
-                weight = Jj_consume_token(NUMBER);
-                float f;
-                try
-                {
-                    f = float.Parse(weight.image, System.Globalization.CultureInfo.InvariantCulture);
-                }
-                catch (Exception floatExc)
-                {
-                    {
-                        if (true)
-                            throw new ParseException(BOOST_ERROR_MESSAGE + weight.image + " (" + floatExc + ")");
-                    }
-                }
-
-                if (f <= 0.0)
-                {
-                    {
-                        if (true)
-                            throw new ParseException(BOOST_ERROR_MESSAGE + weight.image);
-                    }
-                }
-
-                q.SetWeight(f * q.GetWeight()); /* left associative, fwiw */
+                default:
+                    jj_la1[9] = jj_gen;
+                    goto breakLabel8;
             }
 
-        breakLabel8:;
+            Jj_consume_token(CARAT);
+            weight = Jj_consume_token(NUMBER);
+            float f;
+            try
+            {
+                f = float.Parse(weight.image, System.Globalization.CultureInfo.InvariantCulture);
+            }
+            catch (Exception floatExc)
+            {
+                {
+                    if (true)
+                        throw new ParseException(BOOST_ERROR_MESSAGE + weight.image + " (" + floatExc + ")");
+                }
+            }
+
+            if (f <= 0.0)
+            {
+                {
+                    if (true)
+                        throw new ParseException(BOOST_ERROR_MESSAGE + weight.image);
+                }
+            }
+
+            q.SetWeight(f * q.GetWeight()); /* left associative, fwiw */
+        }
+
+    breakLabel8:;
     }
 
     private bool Jj_2_1(int xla)

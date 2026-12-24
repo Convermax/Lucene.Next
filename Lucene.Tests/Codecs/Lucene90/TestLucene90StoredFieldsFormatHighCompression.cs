@@ -5,6 +5,7 @@ using Lucene.Index;
 using Lucene.Tests.Index;
 
 namespace Lucene.Codecs.Lucene90;
+
 public class TestLucene90StoredFieldsFormatHighCompression : BaseStoredFieldsFormatTestCase
 {
     protected override Codec GetCodec()

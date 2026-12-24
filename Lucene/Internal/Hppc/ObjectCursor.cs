@@ -1,4 +1,5 @@
 namespace Lucene.Internal.Hppc;
+
 public sealed class ObjectCursor<VType>
 {
     /// <summary>

@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Tests.Mockfile;
+
 public class FilterFileStore : FileStore
 {
     /// <summary>
@@ -76,6 +77,7 @@ public class FilterFileStore : FileStore
     {
         return @delegate.GetAttribute(attribute);
     }
+
     public override int GetBlockSize()
     {
         return @delegate.GetBlockSize();

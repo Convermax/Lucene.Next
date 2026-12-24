@@ -5,14 +5,15 @@ using Lucene.Util;
 using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Index;
+
 public class TestSegmentTermEnum : LuceneTestCase
 {
     internal Lucene.Store.Directory dir;
 
     public TestSegmentTermEnum(ITestOutputHelper output) : base(output)
     {
-
     }
+
     public override void SetUp()
     {
         base.SetUp();

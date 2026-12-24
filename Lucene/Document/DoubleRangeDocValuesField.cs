@@ -1,6 +1,7 @@
 using Lucene.Search;
 
 namespace Lucene.Document;
+
 public class DoubleRangeDocValuesField : BinaryRangeDocValuesField
 {
     internal readonly string field;

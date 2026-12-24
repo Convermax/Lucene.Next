@@ -12,7 +12,9 @@ using Lucene.Tests.Util;
 using static Lucene.Search.BooleanClause;
 
 using static System.MatcherAssert.Matchers;
+
 namespace Lucene.Search;
+
 public class TestBooleanQueryVisitSubscorers : LuceneTestCase
 {
     internal Analyzer analyzer;

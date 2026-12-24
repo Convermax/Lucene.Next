@@ -7,6 +7,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 internal sealed class SortingStoredFieldsConsumer : StoredFieldsConsumer
 {
     internal static readonly CompressionMode NO_COMPRESSION = new AnonymousCompressionMode();

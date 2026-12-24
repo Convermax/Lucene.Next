@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 internal class MultiIndexMergeScheduler : MergeScheduler
 {
     private readonly Lucene.Store.Directory directory;
@@ -70,10 +71,10 @@ internal class MultiIndexMergeScheduler : MergeScheduler
     /// <summary>
     /// CombinedMergeScheduler is used internally by MultiIndexMergeScheduler to balance resources
     /// across multiple indices. Normally you don't need to use this.
-    /// 
+    ///
     /// <p>For testing purposes, or if partitioning of tenants into groups is needed for some reason, a
     /// CombinedMergeScheduler can be provided to the MultiIndexMergeScheduler constructor.
-    /// 
+    ///
     /// <p>CombinedMergeScheduler should <b><i>not</i></b> be passed directly to IndexWriter.
     /// </summary>
     internal class CombinedMergeScheduler : ConcurrentMergeScheduler

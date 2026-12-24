@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Index;
 
 namespace Lucene.Search;
+
 public abstract class ConstantScoreWeight : Weight
 {
     private readonly float score;

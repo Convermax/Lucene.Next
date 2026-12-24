@@ -4,6 +4,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Misc.Index;
+
 public class IndexRearranger
 {
     protected readonly Lucene.Store.Directory input, output;

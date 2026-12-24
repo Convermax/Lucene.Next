@@ -9,6 +9,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene;
+
 public class TestMergeSchedulerExternal : LuceneTestCase
 {
     internal volatile bool mergeCalled;

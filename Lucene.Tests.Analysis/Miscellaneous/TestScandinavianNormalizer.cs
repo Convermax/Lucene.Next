@@ -4,6 +4,7 @@ using Lucene.Tests.Analysis;
 using static Lucene.Analysis.Miscellaneous.ScandinavianNormalizer;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public class TestScandinavianNormalizer : BaseTokenStreamTestCase
 {
     public virtual void TestNoFoldings()

@@ -2,6 +2,7 @@ using Lucene.Analysis.Core;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Ar;
+
 public class TestArabicNormalizationFilter : BaseTokenStreamTestCase
 {
     public virtual void TestAlifMadda()

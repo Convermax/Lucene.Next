@@ -2,6 +2,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Queryparser.Surround.Query;
+
 public class SrndTermQuery : SimpleTerm
 {
     public SrndTermQuery(string termText, bool quoted) : base(quoted)

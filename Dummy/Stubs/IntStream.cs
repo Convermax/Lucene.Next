@@ -2,7 +2,8 @@ using J2N;
 using System.Collections;
 
 namespace System;
-public class IntStream:IEnumerable<int>
+
+public class IntStream : IEnumerable<int>
 {
     private IEnumerable<int> enumerable;
 
@@ -21,6 +22,7 @@ public class IntStream:IEnumerable<int>
         for (long i = startInclusive; i < endExclusive; i++)
             yield return (int)i;
     }
+
     public IntStream Limit(int v)
     {
         return new IntStream(enumerable.Take(v));
@@ -28,8 +30,9 @@ public class IntStream:IEnumerable<int>
 
     public Optional<int>? FindAny()
     {
-        return  new Optional<int>(enumerable.FirstOrDefault());
+        return new Optional<int>(enumerable.FirstOrDefault());
     }
+
     public Stream<T> MapToObj<T>(Func<int, T> value)
     {
         return new Stream<T>(enumerable.Select(value));
@@ -72,7 +75,7 @@ public class IntStream:IEnumerable<int>
 
     public void ForEach(Action<int> value)
     {
-        foreach(var item in enumerable)
+        foreach (var item in enumerable)
         {
             value(item);
         }
@@ -82,6 +85,7 @@ public class IntStream:IEnumerable<int>
     {
         return new Stream<int>(enumerable);
     }
+
     public OptionalInt Min()
     {
         var list = enumerable.ToList();
@@ -89,6 +93,7 @@ public class IntStream:IEnumerable<int>
             ? new OptionalInt(null)
             : new OptionalInt(list.Min());
     }
+
     public Optional<int> Max()
     {
         using var e = enumerable.GetEnumerator();

@@ -1,6 +1,7 @@
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public class TestLimitTokenOffsetFilter : BaseTokenStreamTestCase
 {
     public virtual void Test()

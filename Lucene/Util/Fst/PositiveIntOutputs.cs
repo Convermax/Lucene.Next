@@ -3,6 +3,7 @@ using J2N;
 using Int64 = J2N.Numerics.Int64;
 
 namespace Lucene.Util.Fst;
+
 public sealed class PositiveIntOutputs : Outputs<Int64>
 {
     private static readonly long NO_OUTPUT = 0L;

@@ -1,4 +1,5 @@
 namespace Lucene.Index;
+
 public interface IndexWriterEventListener
 {
     /// <summary>
@@ -10,6 +11,7 @@ public interface IndexWriterEventListener
         public virtual void BeginMergeOnFullFlush(MergePolicy.MergeSpecification merge) { }
         public virtual void EndMergeOnFullFlush(MergePolicy.MergeSpecification merge) { }
     }
+
     /// <summary>
     /// Invoked at the start of merge on commit
     /// </summary>

@@ -9,6 +9,7 @@ using static Lucene.Util.Quantization.OptimizedScalarQuantizer;
 using static Lucene.Util.Quantization.QuantizedByteVectorValues;
 
 namespace Lucene.Codecs.Lucene104;
+
 public class Lucene104ScalarQuantizedVectorsFormat : FlatVectorsFormat
 {
     public static readonly string QUANTIZED_VECTOR_COMPONENT = "QVEC";

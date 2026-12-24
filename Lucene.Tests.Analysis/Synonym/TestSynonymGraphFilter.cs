@@ -15,6 +15,7 @@ using Lucene.Util;
 using Lucene.Util.Automaton;
 
 namespace Lucene.Analysis.Synonym;
+
 public class TestSynonymGraphFilter : BaseTokenStreamTestCase
 {
     /// <summary>
@@ -1326,14 +1327,14 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
      ts.reset();
      int srcNode = -1;
      int destNode = -1;
-     
+
      StringBuilder b = new StringBuilder();
      b.append("digraph Automaton {\n");
      b.append("  rankdir = LR\n");
      b.append("  node [width=0.2, height=0.2, fontsize=8]\n");
      b.append("  initial [shape=plaintext,label=\"\"]\n");
      b.append("  initial -> 0\n");
-     
+
      while (ts.incrementToken()) {
      int posInc = posIncAtt.getPositionIncrement();
      if (posInc != 0) {
@@ -1357,7 +1358,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
      }
      ts.end();
      ts.close();
-     
+
      b.append('}');
      return b.toString();
      }

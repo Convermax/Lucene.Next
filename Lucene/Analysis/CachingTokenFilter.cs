@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Analysis;
+
 [IgnoreRandomChains(reason: "doesn't actual reset itself! TODO: this statement is probably obsolete as of LUCENE-6121")]
 public sealed class CachingTokenFilter : TokenFilter
 {

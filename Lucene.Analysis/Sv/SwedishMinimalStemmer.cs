@@ -1,6 +1,7 @@
 using static Lucene.Analysis.Util.StemmerUtil;
 
 namespace Lucene.Analysis.Sv;
+
 internal class SwedishMinimalStemmer
 {
     internal virtual int Stem(char[] s, int len)

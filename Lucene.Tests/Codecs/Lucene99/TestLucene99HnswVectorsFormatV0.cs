@@ -3,6 +3,7 @@ using Lucene.Tests.Util;
 using static Lucene.Codecs.Lucene99.Lucene99HnswVectorsFormat;
 
 namespace Lucene.Codecs.Lucene99;
+
 public class TestLucene99HnswVectorsFormatV0 : BaseKnnVectorsFormatTestCase
 {
     protected override Codec GetCodec()

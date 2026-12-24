@@ -4,12 +4,13 @@ using Lucene.Tests.Util;
 using static Lucene.Util.ArrayUtil;
 
 using static System.MatcherAssert.Matchers;
+
 namespace Lucene.Util;
+
 public class TestArrayUtil : LuceneTestCase
 {
-    public TestArrayUtil(ITestOutputHelper helper):base (helper)
+    public TestArrayUtil(ITestOutputHelper helper) : base(helper)
     {
-
     }
 
     // Ensure ArrayUtil.getNextSize gives linear amortized cost of realloc/copy
@@ -433,7 +434,7 @@ public class TestArrayUtil : LuceneTestCase
         AssertArrayEquals(new int[] { 1, 2, 3 }, CopyOfSubArray(intArray, 0, 3));
         AssertEquals(0, CopyOfSubArray(intArray, 1, 1).Length);
         ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), (() => CopyOfSubArray(intArray, 1, 4 + Random().NextInt(10))));
-        long[] longArray = new long []
+        long[] longArray = new long[]
         {
             1,
             2,
@@ -525,10 +526,10 @@ public class TestArrayUtil : LuceneTestCase
     public virtual void TestCompareUnsigned8()
     {
         int aOffset = TestUtil.NextInt(Random(), 0, 7);
-        byte[] a = new byte[sizeof(long)  + aOffset];
+        byte[] a = new byte[sizeof(long) + aOffset];
         int bOffset = TestUtil.NextInt(Random(), 0, 7);
-        byte[] b = new byte[sizeof(long)  + bOffset];
-        for (int i = 0; i < sizeof(long) ; ++i)
+        byte[] b = new byte[sizeof(long) + bOffset];
+        for (int i = 0; i < sizeof(long); ++i)
         {
             a[aOffset + i] = (byte)(Random().NextInt(1 << 8));
             do
@@ -538,9 +539,9 @@ public class TestArrayUtil : LuceneTestCase
             while (b[bOffset + i] == a[aOffset + i]);
         }
 
-        for (int i = 0; i < sizeof(long) ; ++i)
+        for (int i = 0; i < sizeof(long); ++i)
         {
-            int expected = DummyArrays.CompareUnsigned(a, aOffset, aOffset + sizeof(long) , b, bOffset, bOffset + sizeof(long) );
+            int expected = DummyArrays.CompareUnsigned(a, aOffset, aOffset + sizeof(long), b, bOffset, bOffset + sizeof(long));
             int actual = ArrayUtil.CompareUnsigned8(a, aOffset, b, bOffset);
             AssertEquals(Integer.Signum(expected), Integer.Signum(actual));
             b[bOffset + i] = a[aOffset + i];

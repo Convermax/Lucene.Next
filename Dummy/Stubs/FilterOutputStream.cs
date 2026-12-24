@@ -1,9 +1,10 @@
 namespace J2N;
+
 public class FilterOutputStream : Stream
 {
     protected Stream @out;
 
-    public FilterOutputStream(Stream @out) :base()
+    public FilterOutputStream(Stream @out) : base()
     {
         this.@out = @out;
     }

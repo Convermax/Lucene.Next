@@ -5,6 +5,7 @@ using Lucene.Util;
 using Lucene.Util.Automaton;
 
 namespace Lucene.Codecs.Uniformsplit;
+
 public class UniformSplitTerms : Terms
 {
     protected readonly IndexInput blockInput;

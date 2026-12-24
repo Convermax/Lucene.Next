@@ -2,6 +2,7 @@ using Lucene.Search;
 using Lucene.Search.Similarities;
 
 namespace Lucene.Queries.Intervals;
+
 internal class IntervalScorer : Scorer
 {
     private readonly IntervalIterator intervals;

@@ -1,7 +1,6 @@
-
-
 namespace J2N;
-public class LinkedHashMap<T1, T2>:Dictionary<T1, T2>
+
+public class LinkedHashMap<T1, T2> : Dictionary<T1, T2>
 {
     private float v1;
     private bool v2;
@@ -10,7 +9,7 @@ public class LinkedHashMap<T1, T2>:Dictionary<T1, T2>
     {
     }
 
-    public LinkedHashMap(IDictionary<T1, T2> services):base(services)
+    public LinkedHashMap(IDictionary<T1, T2> services) : base(services)
     {
     }
 

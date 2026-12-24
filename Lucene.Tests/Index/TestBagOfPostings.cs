@@ -8,6 +8,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 [SuppressCodecs("Direct")]
 public class TestBagOfPostings : LuceneTestCase
 {
@@ -79,8 +80,8 @@ public class TestBagOfPostings : LuceneTestCase
         {
             int value = int.Parse(term.Utf8ToString());
             AssertEquals(value, termsEnum.DocFreq()); // don't really need to check more than this, as CheckIndex
-        // will verify that docFreq == actual number of documents seen
-        // from a postingsEnum.
+                                                      // will verify that docFreq == actual number of documents seen
+                                                      // from a postingsEnum.
         }
 
         ir.Dispose();

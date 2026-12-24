@@ -3,6 +3,7 @@ using Lucene.Queries.Spans;
 using Lucene.Search;
 
 namespace Lucene.Queryparser.Surround.Query;
+
 public class DistanceQuery : ComposedQuery, DistanceSubQuery
 {
     public DistanceQuery(IList<SrndQuery> queries, bool infix, int opDistance, string opName, bool ordered) : base(queries, infix, opName)

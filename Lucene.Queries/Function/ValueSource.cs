@@ -3,7 +3,8 @@ using Lucene.Index;
 using Lucene.Search;
 
 namespace Lucene.Queries.Function;
-public abstract class ValueSource: IEquatable<object>
+
+public abstract class ValueSource : IEquatable<object>
 {
     /// <summary>
     /// Gets the values for this reader and the context that was previously passed to createWeight().
@@ -376,7 +377,7 @@ public abstract class ValueSource: IEquatable<object>
     //
     /// <summary>
     /// EXPERIMENTAL: This method is subject to change.
-    /// 
+    ///
     /// <p>Get the SortField for this ValueSource. Uses the {@link #getValues(java.util.Map,
     /// org.apache.lucene.index.LeafReaderContext)} to populate the SortField.
     /// </summary>
@@ -417,6 +418,7 @@ public abstract class ValueSource: IEquatable<object>
         {
             return new ValueSourceComparator(pclass, context, numHits);
         }
+
         private readonly ValueSource pclass;
     }
 

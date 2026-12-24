@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Store;
+
 public class BufferedChecksumIndexInput : Lucene.Store.ChecksumIndexInput
 {
     internal readonly IndexInput main;

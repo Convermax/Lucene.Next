@@ -5,6 +5,7 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Document;
+
 public class TestFeatureDoubleValues : LuceneTestCase
 {
     public virtual void TestFeature()

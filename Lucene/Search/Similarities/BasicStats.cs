@@ -1,4 +1,5 @@
 namespace Lucene.Search.Similarities;
+
 public class BasicStats
 {
     internal readonly string field;

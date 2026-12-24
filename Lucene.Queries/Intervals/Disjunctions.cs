@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Search;
 
 namespace Lucene.Queries.Intervals;
+
 internal sealed class Disjunctions
 {
     /// <summary>
@@ -162,7 +163,7 @@ internal sealed class Disjunctions
     /// <summary>
     /// Pulls up the disjunctions of a wrapped source, groups them by fixed width, and re-combines each
     /// group using the function.
-    /// 
+    ///
     /// <p>A limit on gaps is passed on to the wrapped source, which may then group its own
     /// alternatives. Sources that need to apply the limit after all expansions should use {@link
     /// #pullUpThenLimitGaps}.
@@ -185,7 +186,7 @@ internal sealed class Disjunctions
 
     /// <summary>
     /// Like {@link #pullUpThrough}, but a limit on gaps is applied after wrapped sources are expanded.
-    /// 
+    ///
     /// <p>The wrapped source is pulled up with no limit, so it expands its disjunctions in full and
     /// nothing under it is grouped, and the limit is then applied to each of the expanded
     /// alternatives. Used by sources that look at the extent of the intervals they wrap, such as

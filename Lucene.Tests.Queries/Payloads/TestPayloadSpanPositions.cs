@@ -9,6 +9,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Queries.Payloads;
+
 public class TestPayloadSpanPositions : LuceneTestCase
 {
     internal class PayloadSpanCollector : SpanCollector
@@ -99,7 +100,7 @@ public class TestPayloadSpanPositions : LuceneTestCase
             {
                 count++;
                 sawZero |= spans.StartPosition() == 0; // System.out.println(spans.storedFields().document() + " - " + spans.start() + " - " +
-            // spans.end());
+                                                       // spans.end());
             }
         }
 

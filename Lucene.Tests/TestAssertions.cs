@@ -3,6 +3,7 @@ using Lucene.Analysis;
 using Lucene.Tests.Util;
 
 namespace Lucene;
+
 public class TestAssertions : LuceneTestCase
 {
     internal class TestTokenStream1 : TokenStream

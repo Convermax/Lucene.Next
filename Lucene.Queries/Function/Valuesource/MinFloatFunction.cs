@@ -1,4 +1,5 @@
 namespace Lucene.Queries.Function.Valuesource;
+
 public class MinFloatFunction : MultiFloatFunction
 {
     public MinFloatFunction(ValueSource[] sources) : base(sources)

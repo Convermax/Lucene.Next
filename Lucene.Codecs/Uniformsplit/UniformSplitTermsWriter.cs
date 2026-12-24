@@ -4,6 +4,7 @@ using Lucene.Util;
 using static Lucene.Codecs.Uniformsplit.UniformSplitPostingsFormat;
 
 namespace Lucene.Codecs.Uniformsplit;
+
 public class UniformSplitTermsWriter : FieldsConsumer
 {
     /// <summary>

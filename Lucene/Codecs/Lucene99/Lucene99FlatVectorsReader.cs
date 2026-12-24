@@ -9,6 +9,7 @@ using Lucene.Util.Hnsw;
 using static Lucene.Codecs.Lucene99.Lucene99HnswVectorsReader;
 
 namespace Lucene.Codecs.Lucene99;
+
 public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
 {
     private static readonly long SHALLOW_SIZE = RamUsageEstimator.ShallowSizeOfInstance(typeof(Lucene99FlatVectorsFormat));
@@ -348,7 +349,7 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
         IOUtils.Dispose(toClose);
     }
 
-    private record FieldEntry(VectorSimilarityFunction similarityFunction, VectorEncoding vectorEncoding, long vectorDataOffset, long vectorDataLength, int dimension, int size, OrdToDocDISIReaderConfiguration ordToDoc, FieldInfo info):ValidatedRecord
+    private record FieldEntry(VectorSimilarityFunction similarityFunction, VectorEncoding vectorEncoding, long vectorDataOffset, long vectorDataLength, int dimension, int size, OrdToDocDISIReaderConfiguration ordToDoc, FieldInfo info) : ValidatedRecord
     {
         protected override void Validate()
         {

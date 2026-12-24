@@ -9,7 +9,9 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 using static System.MatcherAssert.Matchers;
+
 namespace Lucene.Document;
+
 public class TestDocument : LuceneTestCase
 {
     internal string binaryVal = "this text will be stored as a byte array in the index";

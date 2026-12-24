@@ -9,6 +9,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Tests.Index;
+
 public class RandomIndexWriter : IDisposable
 {
     private static readonly IndexWriterAccess INDEX_WRITER_ACCESS = TestSecrets.GetIndexWriterAccess();
@@ -368,7 +369,7 @@ public class RandomIndexWriter : IDisposable
             }
             else
             {
-                seqNo = w.UpdateDocument(t,(IEnumerable<IndexableField>) doc);
+                seqNo = w.UpdateDocument(t, (IEnumerable<IndexableField>)doc);
             }
         }
 
@@ -673,7 +674,7 @@ public class RandomIndexWriter : IDisposable
 
     /// <summary>
     /// Forces a forceMerge.
-    /// 
+    ///
     /// <p>NOTE: this should be avoided in tests unless absolutely necessary, as it will result in less
     /// test coverage.
     /// </summary>

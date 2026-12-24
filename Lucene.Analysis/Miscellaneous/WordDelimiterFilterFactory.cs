@@ -3,6 +3,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 [Obsolete("Obsolete")]
 public class WordDelimiterFilterFactory : TokenFilterFactory, ResourceLoaderAware
 {
@@ -219,6 +220,6 @@ public class WordDelimiterFilterFactory : TokenFilterFactory, ResourceLoaderAwar
             @out[writePos++] = c;
         }
 
-        return new string (@out, 0, writePos);
+        return new string(@out, 0, writePos);
     }
 }

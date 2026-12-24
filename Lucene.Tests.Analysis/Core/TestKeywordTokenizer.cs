@@ -3,6 +3,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Core;
+
 public class TestKeywordTokenizer : BaseTokenStreamTestCase
 {
     public virtual void TestSimple()

@@ -1,4 +1,5 @@
 namespace Lucene.Index;
+
 public abstract class TermVectors
 {
     /// <summary>
@@ -12,7 +13,7 @@ public abstract class TermVectors
     /// Optional method: Give a hint to this {@link TermVectors} instance that the given document will
     /// be read in the near future. This typically delegates to {@link IndexInput#prefetch} and is
     /// useful to parallelize I/O across multiple documents.
-    /// 
+    ///
     /// <p>NOTE: This API is expected to be called on a small enough set of doc IDs that they could all
     /// fit in the page cache. If you plan on retrieving a very large number of documents, it may be a
     /// good idea to perform calls to {@link #prefetch} and {@link #get} in batches instead of
@@ -24,7 +25,7 @@ public abstract class TermVectors
 
     /// <summary>
     /// Returns term vectors for this document, or null if term vectors were not indexed.
-    /// 
+    ///
     /// <p>The returned Fields instance acts like a single-document inverted index (the docID will be
     /// 0). If offsets are available they are in an {@link OffsetAttribute} available from the {@link
     /// PostingsEnum}.
@@ -32,7 +33,7 @@ public abstract class TermVectors
     public abstract Fields Get(int doc);
     /// <summary>
     /// Retrieve term vector for this document and field, or null if term vectors were not indexed.
-    /// 
+    ///
     /// <p>The returned Terms instance acts like a single-document inverted index (the docID will be
     /// 0). If offsets are available they are in an {@link OffsetAttribute} available from the {@link
     /// PostingsEnum}.

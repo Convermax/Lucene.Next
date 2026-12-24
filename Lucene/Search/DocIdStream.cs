@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public abstract class DocIdStream
 {
     /// <summary>

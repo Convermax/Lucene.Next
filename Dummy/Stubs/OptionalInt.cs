@@ -1,8 +1,7 @@
-
 namespace J2N;
+
 public class OptionalInt : OptionalOfStruct<int>
 {
-
     public OptionalInt(int? v) : base(v)
     {
     }

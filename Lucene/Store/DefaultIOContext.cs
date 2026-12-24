@@ -2,7 +2,8 @@ using J2N;
 using static Lucene.Store.IOContext;
 
 namespace Lucene.Store;
-record DefaultIOContext: Lucene.Store.IOContext
+
+record DefaultIOContext : Lucene.Store.IOContext
 {
     private readonly ISet<object> hints;
 
@@ -17,7 +18,7 @@ record DefaultIOContext: Lucene.Store.IOContext
     internal static ISet<object> CheckOneHintPerType(ISet<object> hints)
     {
         ISet<object> copy = Set.CopyOf(Objects.RequireNonNull(hints));
-        Dictionary<Type, IList<object>> hintClasses = copy.Stream().Collect(Collectors.GroupingBy<object>(v=>v.GetType()));
+        Dictionary<Type, IList<object>> hintClasses = copy.Stream().Collect(Collectors.GroupingBy<object>(v => v.GetType()));
         foreach (var hintType in hintClasses.EntrySet())
         {
             if (hintType.GetValue().Count > 1)

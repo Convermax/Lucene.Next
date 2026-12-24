@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Analysis;
+
 public abstract class Tokenizer : TokenStream
 {
     /// <summary>
@@ -30,7 +31,7 @@ public abstract class Tokenizer : TokenStream
 
     /// <summary>
     /// {@inheritDoc}
-    /// 
+    ///
     /// <p><b>NOTE:</b> The default implementation closes the input Reader, so be sure to call <code>
     /// super.close()</code> when overriding this method.
     /// </summary>

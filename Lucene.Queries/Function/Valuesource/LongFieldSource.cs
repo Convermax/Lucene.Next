@@ -4,6 +4,7 @@ using Lucene.Queries.Function.Docvalues;
 using Lucene.Search;
 
 namespace Lucene.Queries.Function.Valuesource;
+
 public class LongFieldSource : FieldCacheSource
 {
     public LongFieldSource(string field) : base(field)

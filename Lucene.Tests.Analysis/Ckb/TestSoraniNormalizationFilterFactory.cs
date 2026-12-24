@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Ckb;
+
 public class TestSoraniNormalizationFilterFactory : BaseTokenStreamFactoryTestCase
 {
     public virtual void TestNormalization()

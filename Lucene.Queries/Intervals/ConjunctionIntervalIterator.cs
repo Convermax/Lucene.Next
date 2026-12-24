@@ -1,6 +1,7 @@
 using Lucene.Search;
 
 namespace Lucene.Queries.Intervals;
+
 internal abstract class ConjunctionIntervalIterator : IntervalIterator
 {
     internal readonly DocIdSetIterator approximation;

@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Search;
 
 namespace Lucene.Queries.Spans;
+
 public class TermSpans : Spans
 {
     protected readonly PostingsEnum postings;

@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Util.Automaton;
+
 internal class Lev2TParametricDescription : Lucene.Util.Automaton.LevenshteinAutomata.ParametricDescription
 {
     internal override int Transition(int absState, int position, int vector)

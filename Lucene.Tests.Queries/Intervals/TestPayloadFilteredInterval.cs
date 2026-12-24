@@ -7,6 +7,7 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Queries.Intervals;
+
 public class TestPayloadFilteredInterval : LuceneTestCase
 {
     public virtual void DoTestPayloadFilteredInterval()

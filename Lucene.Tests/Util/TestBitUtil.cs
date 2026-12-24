@@ -1,6 +1,7 @@
 using Lucene.Tests.Util;
 
 namespace Lucene.Util;
+
 public class TestBitUtil : LuceneTestCase
 {
     public virtual void TestIsZeroOrPowerOfTwo()

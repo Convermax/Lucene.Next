@@ -1,4 +1,5 @@
 namespace Lucene.Tests.Mockfile;
+
 public class FilterSeekableByteChannel : SeekableByteChannel
 {
     /// <summary>
@@ -7,7 +8,7 @@ public class FilterSeekableByteChannel : SeekableByteChannel
     protected readonly SeekableByteChannel @delegate;
     /// <summary>
     /// Construct a {@code FilterSeekableByteChannel} based on the specified base channel.
-    /// 
+    ///
     /// <p>Note that base channel is closed if this channel is closed.
     /// </summary>
     /// <param name = "delegate">specified base channel.</param>

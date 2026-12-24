@@ -8,6 +8,7 @@ using Lucene.Util;
 using static System.Text.Encoding;
 
 namespace Lucene.Analysis.Hunspell;
+
 public class TestDictionary : LuceneTestCase
 {
     public virtual void TestSimpleDictionary()
@@ -44,7 +45,7 @@ public class TestDictionary : LuceneTestCase
         {
             System.IO.StreamReader reader = new System.IO.StreamReader(stream, UTF8);
             HashSet<string> allWords = new Stream<string>(reader.Lines().Skip(1)).Map(((s) => s.Split("/")[0])).Collect(Collectors.ToSet<string>());
-            int maxLength = allWords.Stream().MapToInt(v=>v.Length).Max().OrElseThrow();
+            int maxLength = allWords.Stream().MapToInt(v => v.Length).Max().OrElseThrow();
             for (int min = 1; min <= maxLength + 1; min++)
             {
                 for (int max = min; max <= maxLength + 1; max++)
@@ -325,7 +326,7 @@ public class TestDictionary : LuceneTestCase
         string src = "привет";
         string asAscii = Dictionary.DEFAULT_CHARSET.GetString(src.GetBytes(UTF8));
         AssertNotEquals(src, asAscii);
-        AssertEquals(src, new string (strategy.ParseFlags(asAscii)));
+        AssertEquals(src, new string(strategy.ParseFlags(asAscii)));
     }
 
     public virtual void TestCustomMorphologicalData()

@@ -23,6 +23,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Internal.Vectorization;
+
 internal sealed class PanamaVectorizationProvider : VectorizationProvider
 {
     private readonly VectorUtilSupport vectorUtilSupport;

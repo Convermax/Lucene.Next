@@ -2,6 +2,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Synonym.Word2vec;
+
 public class TestWord2VecSynonymProvider : LuceneTestCase
 {
     private static readonly int MAX_SYNONYMS_PER_TERM = 10;

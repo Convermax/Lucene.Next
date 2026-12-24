@@ -4,6 +4,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Tokenattributes;
+
 public class TestPackedTokenAttributeImpl : LuceneTestCase
 {
     public virtual void TestClone()

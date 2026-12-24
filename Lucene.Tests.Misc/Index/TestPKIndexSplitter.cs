@@ -8,6 +8,7 @@ using Lucene.Util;
 using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Misc.Index;
+
 public class TestPKIndexSplitter : LuceneTestCase
 {
     public virtual void TestSplit()

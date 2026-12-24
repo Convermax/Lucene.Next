@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Queries.Spans;
+
 internal sealed class SpanDisiPriorityQueue : IEnumerable<SpanDisiWrapper>
 {
     internal static int LeftNode(int node)

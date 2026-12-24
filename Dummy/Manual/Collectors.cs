@@ -1,4 +1,4 @@
-﻿namespace J2N;
+namespace J2N;
 
 public class Collectors
 {
@@ -7,10 +7,11 @@ public class Collectors
         return new GroupingCollector<Type, T>(el => (Type)value(el));
     }
 
-    public static Collector<string, string,string> Joining(string vals)
+    public static Collector<string, string, string> Joining(string vals)
     {
         return new StringCollector(vals);
     }
+
     public static Collector<string, string, string> Joining()
     {
         return new StringCollector();
@@ -26,7 +27,7 @@ public class Collectors
         return new ListCollector<T>();
     }
 
-    public static Collector<Dictionary<TK, TV>, TIn, Dictionary<TK,TV>> ToMap<TIn, TK,TV>(Func<TIn,TK> fnK, Func<TIn, TV> fnV)
+    public static Collector<Dictionary<TK, TV>, TIn, Dictionary<TK, TV>> ToMap<TIn, TK, TV>(Func<TIn, TK> fnK, Func<TIn, TV> fnV)
     {
         return new DictionaryCollector<TIn, TK, TV>(fnK, fnV);
     }
@@ -35,6 +36,7 @@ public class Collectors
     {
         return new DictionaryCollector<TIn, TK, TV>(fnK, fnV, merge);
     }
+
     public static Collector<HashSet<T>, T, HashSet<T>> ToSet<T>()
     {
         return new HashSetCollector<T>();

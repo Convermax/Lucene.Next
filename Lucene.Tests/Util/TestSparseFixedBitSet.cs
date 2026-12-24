@@ -3,6 +3,7 @@ using Lucene.Search;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util;
+
 public class TestSparseFixedBitSet : BaseBitSetTestCase<SparseFixedBitSet>
 {
     public override SparseFixedBitSet CopyOf(Lucene.Util.BitSet bs, int length)

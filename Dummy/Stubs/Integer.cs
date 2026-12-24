@@ -1,8 +1,8 @@
-
 using System.Numerics;
 using System.Globalization;
 
 namespace J2N;
+
 public class Integer
 {
     public static int ValueOf(int v) => v;
@@ -15,7 +15,7 @@ public class Integer
 
     public static int CompareUnsigned(int v1, int v2)
     {
-       return unchecked((uint)v1).CompareTo(unchecked((uint)v2));
+        return unchecked((uint)v1).CompareTo(unchecked((uint)v2));
     }
 
     public static int HighestOneBit(int i)

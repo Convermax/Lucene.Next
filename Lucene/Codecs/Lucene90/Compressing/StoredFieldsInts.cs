@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Store;
 
 namespace Lucene.Codecs.Lucene90.Compressing;
+
 internal class StoredFieldsInts
 {
     private static readonly int BLOCK_SIZE = 128;

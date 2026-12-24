@@ -3,6 +3,7 @@ using Lucene.Tests.Store;
 using Lucene.Util;
 
 namespace Lucene.Store;
+
 public class TestMultiMMap : BaseChunkedDirectoryTestCase
 {
     protected override Lucene.Store.Directory GetDirectory(System.IO.FileSystemInfo path, int maxChunkSize)

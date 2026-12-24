@@ -2,6 +2,7 @@ using System.Text;
 using J2N;
 
 namespace Lucene.Index;
+
 /// <summary>
 /// How a partitioned merge splits its inputs: for every input segment, the doc range each output
 /// takes from it. Returned by {@link MergePolicy.OneMerge#getDocRangePartitions(List)}.

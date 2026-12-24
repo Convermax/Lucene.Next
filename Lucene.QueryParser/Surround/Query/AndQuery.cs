@@ -1,6 +1,7 @@
 using Lucene.Search;
 
 namespace Lucene.Queryparser.Surround.Query;
+
 public class AndQuery : ComposedQuery
 {
     public AndQuery(IList<SrndQuery> queries, bool inf, string opName) : base(queries, inf, opName)

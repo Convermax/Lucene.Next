@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
 {
     private static readonly int HASH_INIT_SIZE = 4;

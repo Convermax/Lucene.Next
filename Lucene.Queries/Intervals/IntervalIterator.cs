@@ -1,6 +1,7 @@
 using Lucene.Search;
 
 namespace Lucene.Queries.Intervals;
+
 public abstract class IntervalIterator : DocIdSetIterator
 {
     /// <summary>
@@ -10,24 +11,24 @@ public abstract class IntervalIterator : DocIdSetIterator
     public static readonly int NO_MORE_INTERVALS = int.MaxValue;
     /// <summary>
     /// The start of the current interval
-    /// 
+    ///
     /// <p>Returns -1 if {@link #nextInterval()} has not yet been called and {@link #NO_MORE_INTERVALS}
     /// once the iterator is exhausted.
     /// </summary>
     public abstract int Start();
     /// <summary>
     /// The end of the current interval
-    /// 
+    ///
     /// <p>Returns -1 if {@link #nextInterval()} has not yet been called and {@link #NO_MORE_INTERVALS}
     /// once the iterator is exhausted.
     /// </summary>
     public abstract int End();
     /// <summary>
     /// The number of gaps within the current interval
-    /// 
+    ///
     /// <p>Note that this returns the number of gaps between the immediate sub-intervals of this
     /// interval, and does not include the gaps inside those sub-intervals.
-    /// 
+    ///
     /// <p>Should not be called before {@link #nextInterval()}, or after it has returned {@link
     /// #NO_MORE_INTERVALS}
     /// </summary>
@@ -42,7 +43,7 @@ public abstract class IntervalIterator : DocIdSetIterator
 
     /// <summary>
     /// Advance the iterator to the next interval
-    /// 
+    ///
     /// <p>Should not be called after {@link DocIdSetIterator#NO_MORE_DOCS} is returned by {@link
     /// DocIdSetIterator#nextDoc()} or {@link DocIdSetIterator#advance(int)}. If that's the case in
     /// some existing code, please consider opening an issue. However, after {@link

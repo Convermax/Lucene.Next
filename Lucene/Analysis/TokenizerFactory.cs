@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Analysis;
+
 public abstract class TokenizerFactory : AbstractAnalysisFactory
 {
     /// <summary>
@@ -61,7 +62,7 @@ public abstract class TokenizerFactory : AbstractAnalysisFactory
         }
         catch (NoSuchFieldException e)
         {
-            throw new InvalidOperationException(nameof(NoSuchFieldException),e);
+            throw new InvalidOperationException(nameof(NoSuchFieldException), e);
         }
         catch (InvalidOperationException e)
         {
@@ -73,9 +74,9 @@ public abstract class TokenizerFactory : AbstractAnalysisFactory
     /// Reloads the factory list from the given {@link ClassLoader}. Changes to the factories are
     /// visible after the method ends, all iterators ({@link #availableTokenizers()},...) stay
     /// consistent.
-    /// 
+    ///
     /// <p><b>NOTE:</b> Only new factories are added, existing ones are never removed or replaced.
-    /// 
+    ///
     /// <p><em>This method is expensive and should only be called for discovery of new factories on the
     /// given classpath/classloader!</em>
     /// </summary>

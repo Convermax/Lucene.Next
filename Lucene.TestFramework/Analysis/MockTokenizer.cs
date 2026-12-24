@@ -6,6 +6,7 @@ using Lucene.Util;
 using Lucene.Util.Automaton;
 
 namespace Lucene.Tests.Analysis;
+
 public class MockTokenizer : Tokenizer
 {
     /// <summary>
@@ -24,7 +25,7 @@ public class MockTokenizer : Tokenizer
     /// <summary>
     /// Limit the default token length to a size that doesn't cause random analyzer failures on
     /// unpredictable data like the enwiki data set.
-    /// 
+    ///
     /// <p>This value defaults to {@code CharTokenizer.DEFAULT_MAX_WORD_LEN} (255).
     /// </summary>
     /// <remarks>@see"https://issues.apache.org/jira/browse/LUCENE-10541"</remarks>
@@ -128,7 +129,7 @@ public class MockTokenizer : Tokenizer
         }
 
         ClearAttributes();
-        for (;;)
+        for (; ; )
         {
             int startOffset;
             int cp;
@@ -261,20 +262,20 @@ public class MockTokenizer : Tokenizer
         switch (random.NextInt(10))
         {
             case 0:
-            {
-                // read(char[])
-                char[] c = new char[1];
-                int ret = input.Read(c);
-                return ret <= 0 ? -1 : c[0];
-            }
+                {
+                    // read(char[])
+                    char[] c = new char[1];
+                    int ret = input.Read(c);
+                    return ret <= 0 ? -1 : c[0];
+                }
 
             case 1:
-            {
-                // read(char[], int, int)
-                char[] c = new char[2];
-                int ret = input.Read(c, 1, 1);
-                return ret <= 0 ? -1 : c[1];
-            }
+                {
+                    // read(char[], int, int)
+                    char[] c = new char[2];
+                    int ret = input.Read(c, 1, 1);
+                    return ret <= 0 ? -1 : c[1];
+                }
 
             //case 2:
             //{

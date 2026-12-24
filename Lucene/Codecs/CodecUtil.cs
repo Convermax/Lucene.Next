@@ -5,6 +5,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Codecs;
+
 public sealed class CodecUtil
 {
     // no instance
@@ -24,9 +25,9 @@ public sealed class CodecUtil
     /// Writes a codec header, which records both a string to identify the file and a version number.
     /// This header can be parsed and validated with {@link #checkHeader(DataInput, String, int, int)
     /// checkHeader()}.
-    /// 
+    ///
     /// <p>CodecHeader --&gt; Magic,CodecName,Version
-    /// 
+    ///
     /// <ul>
     ///   <li>Magic --&gt; {@link DataOutput#writeInt Uint32}. This identifies the start of the header.
     ///       It is always {@value #CODEC_MAGIC}.
@@ -34,7 +35,7 @@ public sealed class CodecUtil
     ///       file.
     ///   <li>Version --&gt; {@link DataOutput#writeInt Uint32}. Records the version of the file.
     /// </ul>
-    /// 
+    ///
     /// <p>Note that the length of a codec header depends only upon the name of the codec, so this
     /// length can be computed at any time with {@link #headerLength(String)}.
     /// </summary>
@@ -62,12 +63,12 @@ public sealed class CodecUtil
     /// Writes a codec header for an index file, which records both a string to identify the format of
     /// the file, a version number, and data to identify the file instance (ID and auxiliary suffix
     /// such as generation).
-    /// 
+    ///
     /// <p>This header can be parsed and validated with {@link #checkIndexHeader(DataInput, String,
     /// int, int, byte[], String) checkIndexHeader()}.
-    /// 
+    ///
     /// <p>IndexHeader --&gt; CodecHeader,ObjectID,ObjectSuffix
-    /// 
+    ///
     /// <ul>
     ///   <li>CodecHeader --&gt; {@link #writeHeader}
     ///   <li>ObjectID --&gt; {@link DataOutput#writeByte byte}<sup>16</sup>
@@ -75,7 +76,7 @@ public sealed class CodecUtil
     ///   <li>SuffixLength --&gt; {@link DataOutput#writeByte byte}
     ///   <li>SuffixBytes --&gt; {@link DataOutput#writeByte byte}<sup>SuffixLength</sup>
     /// </ul>
-    /// 
+    ///
     /// <p>Note that the length of an index header depends only upon the name of the codec and suffix,
     /// so this length can be computed at any time with {@link #indexHeaderLength(String,String)}.
     /// </summary>
@@ -134,7 +135,7 @@ public sealed class CodecUtil
     /// <summary>
     /// Reads and validates a header previously written with {@link #writeHeader(DataOutput, String,
     /// int)}.
-    /// 
+    ///
     /// <p>When reading a file, supply the expected <code>codec</code> and an expected version range (
     /// <code>minVersion to maxVersion</code>).
     /// </summary>
@@ -193,7 +194,7 @@ public sealed class CodecUtil
     /// <summary>
     /// Reads and validates a header previously written with {@link #writeIndexHeader(DataOutput,
     /// String, int, byte[], String)}.
-    /// 
+    ///
     /// <p>When reading a file, supply the expected <code>codec</code>, expected version range (<code>
     /// minVersion to maxVersion</code>), and object ID and suffix.
     /// </summary>
@@ -205,7 +206,7 @@ public sealed class CodecUtil
     /// <param name = "expectedID">The expected object identifier for this file.</param>
     /// <param name = "expectedSuffix">The expected auxiliary suffix for this file.</param>
     /// <returns>The actual version found, when a valid header is found that matches <code>codec</code>,
-    ///     with an actual version where {@code minVersion <  =  actual  <  =  maxVersion } , and  matching 
+    ///     with an actual version where {@code minVersion <  =  actual  <  =  maxVersion } , and  matching
     ///     <code>expectedID</code> and <code>expectedSuffix</code> Otherwise an exception is thrown.</returns>
     /// <exception cref = "CorruptIndexException">If the first four bytes are not {@link #CODEC_MAGIC}, or if the
     ///     actual codec found is not <code>codec</code>, or if the <code>expectedID</code> or <code>
@@ -345,9 +346,9 @@ public sealed class CodecUtil
     /// <summary>
     /// Writes a codec footer, which records both a checksum algorithm ID and a checksum. This footer
     /// can be parsed and validated with {@link #checkFooter(ChecksumIndexInput) checkFooter()}.
-    /// 
+    ///
     /// <p>CodecFooter --&gt; Magic,AlgorithmID,Checksum
-    /// 
+    ///
     /// <ul>
     ///   <li>Magic --&gt; {@link DataOutput#writeInt Uint32}. This identifies the start of the footer.
     ///       It is always {@value #FOOTER_MAGIC}.
@@ -398,13 +399,13 @@ public sealed class CodecUtil
     /// <summary>
     /// Validates the codec footer previously written by {@link #writeFooter}, optionally passing an
     /// unexpected exception that has already occurred.
-    /// 
+    ///
     /// <p>When a {@code priorException} is provided, this method will add a suppressed exception
     /// indicating whether the checksum for the stream passes, fails, or cannot be computed, and
     /// rethrow it. Otherwise it behaves the same as {@link #checkFooter(ChecksumIndexInput)}.
-    /// 
+    ///
     /// <p>Example usage:
-    /// 
+    ///
     /// <pre><code class="language-java">
     /// try (ChecksumIndexInput input = ...) {
     ///   Throwable priorE = null;
@@ -544,7 +545,7 @@ public sealed class CodecUtil
 
     /// <summary>
     /// Clones the provided input, reads all bytes from the file, and calls {@link #checkFooter}
-    /// 
+    ///
     /// <p>Note that this method may be slow, as it must process the entire file. If you just need to
     /// extract the checksum value, call {@link #retrieveChecksum}.
     /// </summary>

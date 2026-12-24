@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 using System.Runtime.InteropServices;
 using CSharpTest.Net.Collections;
 
@@ -10,12 +10,14 @@ public class DummyArrays
     {
         return FPEquals(a, b);
     }
+
     public static bool Equals(double[] a, double[] b)
     {
         return FPEquals(a, b);
     }
+
     private static bool FPEquals<T>(T[] a, T[] b)
-        where T: struct, IEquatable<T>
+        where T : struct, IEquatable<T>
     {
         if (ReferenceEquals(a, b))
             return true;
@@ -55,8 +57,9 @@ public class DummyArrays
                 return true;
         }
     }
+
     public static bool Equals<T>(T[] a, T[] b)
-        where T: unmanaged, IEquatable<T>?
+        where T : unmanaged, IEquatable<T>?
     {
         if (ReferenceEquals(a, b))
             return true;
@@ -65,6 +68,7 @@ public class DummyArrays
 
         return ((ReadOnlySpan<T>)a).SequenceEqual(b);
     }
+
     public static bool Equals(string[] a, string[] b)
     {
         if (ReferenceEquals(a, b))
@@ -87,7 +91,7 @@ public class DummyArrays
         if (a is null || b is null)
             return false;
 
-        for(var i = 0;i < a.Length; i++)
+        for (var i = 0; i < a.Length; i++)
         {
             if (!a[i].Equals(b[i]))
                 return false;
@@ -95,7 +99,8 @@ public class DummyArrays
 
         return true;
     }
-    public static bool Equals<T>(T[] a, T[] b,  Func<T,T, bool> compare)
+
+    public static bool Equals<T>(T[] a, T[] b, Func<T, T, bool> compare)
     {
         if (ReferenceEquals(a, b))
             return true;
@@ -104,17 +109,18 @@ public class DummyArrays
 
         for (var i = 0; i < a.Length; i++)
         {
-            if (!compare(a[i],b[i]))
+            if (!compare(a[i], b[i]))
                 return false;
         }
 
         return true;
     }
+
     public static bool Equals<T>(T[][] a, T[][] b)
     {
         if (a.Length != b.Length)
             return false;
-        for(var i = 0; i < a.Length; i++)
+        for (var i = 0; i < a.Length; i++)
         {
             if (!Enumerable.SequenceEqual(a[i], b[i]))
                 return false;
@@ -122,6 +128,7 @@ public class DummyArrays
 
         return true;
     }
+
     public static T[] AsArray<T>(params T[] args)
     {
         return args;
@@ -148,13 +155,14 @@ public class DummyArrays
     {
         return Array.BinarySearch(docs, val, comparer);
     }
+
     public static int BinarySearch<T>(T[] docs, T v)
     {
         return Array.BinarySearch(docs, v, Comparator.Natural<T>());
     }
 
     public static int Compare<T>(T[] a, int aFromIndex, int aToIndex, T[] b, int bFromIndex, int bToIndex)
-        where T: struct, IComparable<T>
+        where T : struct, IComparable<T>
     {
         int aLength = aToIndex - aFromIndex;
         int bLength = bToIndex - bFromIndex;
@@ -240,12 +248,12 @@ public class DummyArrays
                                        b, bFromIndex,
                                        length);
         return (i < 0 && aLength != bLength) ? length : i;
-
     }
+
     public static int Mismatch<T>(T[] a, int aFromIndex,
                                T[] b, int bFromIndex,
                                int length)
-        where T:IEquatable<T>
+        where T : IEquatable<T>
     {
         int i = 0;
         for (; i < length; i++)
@@ -262,7 +270,7 @@ public class DummyArrays
         if (a == b)
             return -1;
 
-        int i = Mismatch(a,0, b, 0, length);
+        int i = Mismatch(a, 0, b, 0, length);
         return (i < 0 && a.Length != b.Length) ? length : i;
     }
 
@@ -298,6 +306,7 @@ public class DummyArrays
     {
         return new System.Stream<T>(parentSplits);
     }
+
     public static IntStream Stream(IEnumerable<int> enumerable)
     {
         return new System.IntStream(enumerable);
@@ -322,6 +331,7 @@ public class DummyArrays
     {
         return max is null ? "null" : "[" + string.Join(", ", max.Select(v => JavaText.Format(v))) + "]";
     }
+
     public static string? ToString(Array arr)
     {
         return arr is null ? "null" : "[" + string.Join(", ", arr.Cast<object>().Select(JavaText.Format)) + "]";
@@ -385,4 +395,3 @@ public class DummyArrays
         return result;
     }
 }
-

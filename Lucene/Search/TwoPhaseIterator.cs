@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public abstract class TwoPhaseIterator
 {
     public readonly DocIdSetIterator approximation;
@@ -57,7 +58,7 @@ public abstract class TwoPhaseIterator
 
         private int DoNext(int doc)
         {
-            for (;; doc = @in.NextDoc())
+            for (; ; doc = @in.NextDoc())
             {
                 if (doc == NO_MORE_DOCS)
                 {
@@ -99,10 +100,10 @@ public abstract class TwoPhaseIterator
     /// Returns the end of the run of consecutive doc IDs that match this {@link TwoPhaseIterator} and
     /// that contains the current doc ID of the approximation, that is: one plus the last doc ID of the
     /// run.
-    /// 
+    ///
     /// <p><b>Note</b>: It is illegal to call this method when the approximation is exhausted or not
     /// positioned.
-    /// 
+    ///
     /// <p>The default implementation is conservative and returns the current doc ID of the
     /// approximation, i.e. it reports no matching run. Unlike a positioned {@link DocIdSetIterator} --
     /// whose current doc is by definition a match -- a positioned {@link TwoPhaseIterator} has not yet
@@ -124,7 +125,7 @@ public abstract class TwoPhaseIterator
     /// is {@code i} being stored at bit {@code i - offset}. Upon return the {@link #approximation()}
     /// is positioned on the first doc that is {@code >= upTo}, mirroring {@link
     /// DocIdSetIterator#intoBitSet}.
-    /// 
+    ///
     /// <p>The default implementation walks the {@link #approximation()} and confirms each doc with
     /// {@link #matches()} — i.e. it is functionally identical to the leap-frog evaluation, just
     /// writing into a bit set. Implementations that can confirm matches in bulk — for instance a

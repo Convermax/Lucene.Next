@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Analysis.Tokenattributes;
+
 public class SentenceAttributeImpl : AttributeImpl, SentenceAttribute
 {
     private int index = 0;

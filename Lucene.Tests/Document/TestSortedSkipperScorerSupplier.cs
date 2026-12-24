@@ -4,7 +4,9 @@ using Lucene.Search;
 using Lucene.Tests.Util;
 
 using static System.MatcherAssert.Matchers;
+
 namespace Lucene.Document;
+
 public class TestSortedSkipperScorerSupplier : LuceneTestCase
 {
     /// <summary>

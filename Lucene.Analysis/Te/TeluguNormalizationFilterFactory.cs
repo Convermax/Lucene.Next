@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Analysis.Te;
+
 public class TeluguNormalizationFilterFactory : TokenFilterFactory
 {
     /// <summary>

@@ -1,6 +1,7 @@
 using System.Reflection;
 
 namespace J2N;
+
 public class StackFrame
 {
     private readonly MethodBase method;

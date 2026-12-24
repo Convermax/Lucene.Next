@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Document;
+
 public class FloatDocValuesField : NumericDocValuesField
 {
     /// <summary>
@@ -12,7 +13,8 @@ public class FloatDocValuesField : NumericDocValuesField
     public FloatDocValuesField(string name, float value) : base(name, FloatUtils.FloatToRawIntBits(value))
     {
     }
-    public FloatDocValuesField(string name, float value,  FieldType type) : base(name, FloatUtils.FloatToRawIntBits(value), type)
+
+    public FloatDocValuesField(string name, float value, FieldType type) : base(name, FloatUtils.FloatToRawIntBits(value), type)
     {
     }
 

@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Tests.Util;
+
 public sealed class TestObjectInputFilterFactory : BinaryOperator<ObjectInputFilter>
 {
     /// <summary>

@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Search;
+
 internal class ConjunctionScorer : Scorer
 {
     internal readonly DocIdSetIterator disi;

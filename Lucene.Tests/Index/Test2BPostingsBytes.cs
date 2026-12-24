@@ -10,6 +10,7 @@ using Lucene.Tests.Store;
 using Lucene.Tests.Util;
 
 namespace Lucene.Index;
+
 [SuppressCodecs("SimpleText", "Direct")]
 [Monster("takes ~20GB-30GB of space and 10 minutes")]
 public class Test2BPostingsBytes : LuceneTestCase
@@ -118,7 +119,7 @@ public class Test2BPostingsBytes : LuceneTestCase
             if (index < n)
             {
                 ClearAttributes();
-                termAtt.                Buffer[0] = 'a';
+                termAtt.Buffer[0] = 'a';
                 termAtt.SetLength(1);
                 index++;
                 return true;

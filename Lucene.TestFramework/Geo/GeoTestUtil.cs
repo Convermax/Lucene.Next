@@ -7,6 +7,7 @@ using Lucene.Util;
 using static Lucene.Geo.GeoUtils;
 
 namespace Lucene.Tests.Geo;
+
 public class GeoTestUtil
 {
     /// <summary>
@@ -27,7 +28,7 @@ public class GeoTestUtil
 
     /// <summary>
     /// Returns next double within range.
-    /// 
+    ///
     /// <p>Don't pass huge numbers or infinity or anything like that yet. may have bugs!
     /// </summary>
      // the goal is to adjust random number generation to test edges, create more duplicates, create
@@ -416,7 +417,7 @@ public class GeoTestUtil
     /// <summary>
     /// Makes an n-gon, centered at the provided lat/lon, and each vertex approximately distanceMeters
     /// away from the center.
-    /// 
+    ///
     /// <p>Do not invoke me across the dateline or a pole!!
     /// </summary>
     public static Polygon CreateRegularPolygon(double centerLat, double centerLon, double radiusMeters, int gons)
@@ -633,57 +634,57 @@ public class GeoTestUtil
     private static Polygon SurpriseMePolygon()
     {
         // repeat until we get a poly that doesn't cross dateline:
-        
+
+        while (true)
+        {
+        newPoly:
+            // System.out.println("\nPOLY ITER");
+            double centerLat = NextLatitude();
+            double centerLon = NextLongitude();
+            double radius = 0.1 + 20 * Random().NextDouble();
+            double radiusDelta = Random().NextDouble();
+            List<double> lats = new List<double>();
+            List<double> lons = new List<double>();
+            double angle = 0.0;
             while (true)
             {
-            newPoly:
-                // System.out.println("\nPOLY ITER");
-                double centerLat = NextLatitude();
-                double centerLon = NextLongitude();
-                double radius = 0.1 + 20 * Random().NextDouble();
-                double radiusDelta = Random().NextDouble();
-                List<double> lats = new List<double>();
-                List<double> lons = new List<double>();
-                double angle = 0.0;
-                while (true)
+                angle += Random().NextDouble() * 40.0;
+                // System.out.println("  angle " + angle);
+                if (angle > 360)
                 {
-                    angle += Random().NextDouble() * 40.0;
-                    // System.out.println("  angle " + angle);
-                    if (angle > 360)
-                    {
-                        break;
-                    }
+                    break;
+                }
 
-                    double len = radius * (1.0 - radiusDelta + radiusDelta * Random().NextDouble());
-                    // System.out.println("    len=" + len);
-                    double lat = centerLat + len * Math.Cos(MathUtils.ToRadians(angle));
-                    double lon = centerLon + len * Math.Sin(MathUtils.ToRadians(angle));
-                    if (lon <= GeoUtils.MIN_LON_INCL || lon >= GeoUtils.MAX_LON_INCL || lat > 90 || lat < -90)
-                    {
-                        // cannot cross dateline or pole: try again!
-                        goto newPoly;
-                    }
+                double len = radius * (1.0 - radiusDelta + radiusDelta * Random().NextDouble());
+                // System.out.println("    len=" + len);
+                double lat = centerLat + len * Math.Cos(MathUtils.ToRadians(angle));
+                double lon = centerLon + len * Math.Sin(MathUtils.ToRadians(angle));
+                if (lon <= GeoUtils.MIN_LON_INCL || lon >= GeoUtils.MAX_LON_INCL || lat > 90 || lat < -90)
+                {
+                    // cannot cross dateline or pole: try again!
+                    goto newPoly;
+                }
 
-                    lats.Add(lat);
+                lats.Add(lat);
                 if (lats.Count > 1000000)
                     Debugger.Launch();
-                    lons.Add(lon); // System.out.println("    lat=" + lats.get(lats.size()-1) + " lon=" +
-                // lons.get(lons.size()-1));
-                }
-
-                // close it
-                lats.Add(lats[0]);
-                lons.Add(lons[0]);
-                double[] latsArray = new double[lats.Count];
-                double[] lonsArray = new double[lons.Count];
-                for (int i = 0; i < lats.Count; i++)
-                {
-                    latsArray[i] = lats[i];
-                    lonsArray[i] = lons[i];
-                }
-
-                return new Polygon(latsArray, lonsArray);
+                lons.Add(lon); // System.out.println("    lat=" + lats.get(lats.size()-1) + " lon=" +
+                               // lons.get(lons.size()-1));
             }
+
+            // close it
+            lats.Add(lats[0]);
+            lons.Add(lons[0]);
+            double[] latsArray = new double[lats.Count];
+            double[] lonsArray = new double[lons.Count];
+            for (int i = 0; i < lats.Count; i++)
+            {
+                latsArray[i] = lats[i];
+                lonsArray[i] = lons[i];
+            }
+
+            return new Polygon(latsArray, lonsArray);
+        }
     }
 
     /// <summary>
@@ -696,10 +697,10 @@ public class GeoTestUtil
 
     /// <summary>
     /// Returns svg of polygon for debugging.
-    /// 
+    ///
     /// <p>You can pass any number of objects: Polygon: polygon with optional holes Polygon[]: arrays
     /// of polygons for convenience Rectangle: for a box double[2]: as latitude,longitude for a point
-    /// 
+    ///
     /// <p>At least one object must be a polygon. The viewBox is formed around all polygons found in
     /// the arguments.
     /// </summary>

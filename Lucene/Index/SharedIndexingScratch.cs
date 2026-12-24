@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 internal sealed class SharedIndexingScratch
 {
     /// <summary>
@@ -22,7 +23,7 @@ internal sealed class SharedIndexingScratch
     /// <summary>
     /// Returns the shared byte scratch buffer, allocating it on the first call and tracking its RAM
     /// via the {@link Counter} supplied at construction.
-    /// 
+    ///
     /// <p>Callers must treat the returned array as transient scratch.
     /// </summary>
     internal byte[] BytesScratch()
@@ -39,7 +40,7 @@ internal sealed class SharedIndexingScratch
     /// <summary>
     /// Returns the shared int scratch buffer, allocating it on the first call and tracking its RAM via
     /// the {@link Counter} supplied at construction.
-    /// 
+    ///
     /// <p>Callers must treat the returned array as transient scratch.
     /// </summary>
     internal int[] IntsScratch()

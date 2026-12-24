@@ -2,6 +2,7 @@ using J2N.Text;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Hunspell;
+
 /// <summary>
 /// A mutable entry object used when enumerating dictionary entries.
 /// </summary>

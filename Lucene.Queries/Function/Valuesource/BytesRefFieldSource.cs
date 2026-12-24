@@ -4,6 +4,7 @@ using Lucene.Util;
 using Lucene.Util.Mutable;
 
 namespace Lucene.Queries.Function.Valuesource;
+
 public class BytesRefFieldSource : FieldCacheSource
 {
     public BytesRefFieldSource(string field) : base(field)

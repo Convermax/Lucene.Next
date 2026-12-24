@@ -2,6 +2,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Synonym.Word2vec;
+
 public class TestWord2VecSynonymFilter : BaseTokenStreamTestCase
 {
     [Fact]

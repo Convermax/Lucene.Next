@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public abstract class Scorer : Scorable
 {
     /// <summary>
@@ -9,11 +10,11 @@ public abstract class Scorer : Scorable
     public abstract int DocID();
     /// <summary>
     /// Return a {@link DocIdSetIterator} over matching documents.
-    /// 
+    ///
     /// <p>The returned iterator will either be positioned on {@code -1} if no documents have been
     /// scored yet, {@link DocIdSetIterator#NO_MORE_DOCS} if all documents have been scored already, or
     /// the last document id that has been scored otherwise.
-    /// 
+    ///
     /// <p>The returned iterator is a view: calling this method several times will return iterators
     /// that have the same state.
     /// </summary>
@@ -21,14 +22,14 @@ public abstract class Scorer : Scorable
     /// <summary>
     /// Optional method: Return a {@link TwoPhaseIterator} view of this {@link Scorer}. A return value
     /// of {@code null} indicates that two-phase iteration is not supported.
-    /// 
+    ///
     /// <p>Note that the returned {@link TwoPhaseIterator}'s {@link TwoPhaseIterator#approximation()
     /// approximation} must advance synchronously with the {@link #iterator()}: advancing the
     /// approximation must advance the iterator and vice-versa.
-    /// 
+    ///
     /// <p>Implementing this method is typically useful on {@link Scorer}s that have a high
     /// per-document overhead in order to confirm matches.
-    /// 
+    ///
     /// <p>The default implementation returns {@code null}.
     /// </summary>
     public virtual TwoPhaseIterator TwoPhaseIterator()
@@ -59,16 +60,16 @@ public abstract class Scorer : Scorable
     /// Return a new batch of doc IDs and scores, starting at the current doc ID, and ending before
     /// {@code upTo}. Because it starts on the current doc ID, it is illegal to call this method if the
     /// {@link #docID() current doc ID} is {@code -1}.
-    /// 
+    ///
     /// <p>An empty return value indicates that there are no postings left between the current doc ID
     /// and {@code upTo}.
-    /// 
+    ///
     /// <p>Implementations should ideally fill the buffer with a number of entries comprised between 8
     /// and a couple hundreds, to keep heap requirements contained, while still being large enough to
     /// enable operations on the buffer to auto-vectorize efficiently.
-    /// 
+    ///
     /// <p>The default implementation is provided below:
-    /// 
+    ///
     /// <pre><code class="language-java">
     /// int batchSize = 64; // arbitrary
     /// buffer.growNoCopy(batchSize);
@@ -83,10 +84,10 @@ public abstract class Scorer : Scorable
     /// }
     /// buffer.size = size;
     /// </code></pre>
-    /// 
+    ///
     /// <p><b>NOTE</b>: The provided {@link DocAndFloatFeatureBuffer} should not hold references to
     /// internal data structures.
-    /// 
+    ///
     /// <p><b>NOTE</b>: In case this {@link Scorer} exposes a {@link #twoPhaseIterator()
     /// TwoPhaseIterator}, it should be positioned on a matching document before this method is called.
     /// </summary>

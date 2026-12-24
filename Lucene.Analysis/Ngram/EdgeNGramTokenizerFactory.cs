@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Ngram;
+
 public class EdgeNGramTokenizerFactory : TokenizerFactory
 {
     /// <summary>

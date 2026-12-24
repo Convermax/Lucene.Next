@@ -1,5 +1,6 @@
 namespace J2N;
-public class RunnableFuture<T1>: Future<T1>
+
+public class RunnableFuture<T1> : Future<T1>
 {
     private readonly object sync = new object();
     private Func<T1> callback;
@@ -9,7 +10,7 @@ public class RunnableFuture<T1>: Future<T1>
     private T1? val;
     private Exception? exception;
 
-    public RunnableFuture(Func<T1> arg1): base() 
+    public RunnableFuture(Func<T1> arg1) : base()
     {
         this.callback = arg1;
     }

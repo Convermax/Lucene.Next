@@ -7,6 +7,7 @@ using static Lucene.Document.StoredValue.Type;
 using Number = System.DummyNumber;
 
 namespace Lucene.Document.Column;
+
 public abstract class ColumnFieldAdapter : Lucene.Document.Field
 {
     internal ColumnFieldAdapter(string name, IndexableFieldType fieldType) : base(name, fieldType)
@@ -24,7 +25,8 @@ public abstract class ColumnFieldAdapter : Lucene.Document.Field
             BinaryColumn bc => new BinaryColumnAdapter(bc.Name(), bc.FieldType(), bc.FieldType().IsStored ? bc.StoredType() : (Lucene.Document.StoredValue.Type?)null, bc.Tuples()),
             DictionaryColumn dc => new BinaryColumnAdapter(dc.Name(), dc.FieldType(), dc.FieldType().IsStored ? dc.StoredType() : (Lucene.Document.StoredValue.Type?)null, DictionaryCursor(dc.Tuples(), dc.Dictionary())),
             TokenStreamColumn tsc => new BinaryColumnAdapter(tsc.Name(), tsc.FieldType(), tsc.Tuples()),
-            _ => throw new ArgumentException("Unknown column type: " + column.GetType().GetName())};
+            _ => throw new ArgumentException("Unknown column type: " + column.GetType().GetName())
+        };
     }
 
     private static ObjectTupleCursor<BytesRef> DictionaryCursor(OrdinalsTupleCursor ordinals, IList<BytesRef> dictionary)
@@ -87,7 +89,8 @@ internal sealed class LongColumnAdapter : ColumnFieldAdapter
             LONG => new StoredValue(0L),
             FLOAT => new StoredValue(0.0F),
             DOUBLE => new StoredValue(0.0),
-            STRING or BINARY or DATA_INPUT => throw new InvalidOperationException("rejected by ColumnValidation.validateLongColumn")};
+            STRING or BINARY or DATA_INPUT => throw new InvalidOperationException("rejected by ColumnValidation.validateLongColumn")
+        };
     }
 
     public override int NextDoc()
@@ -180,7 +183,8 @@ internal sealed class BinaryColumnAdapter : ColumnFieldAdapter
         {
             STRING => new StoredValue(""),
             BINARY => new StoredValue(new BytesRef()),
-            INTEGER or LONG or FLOAT or DOUBLE or DATA_INPUT => throw new ArgumentException("rejected by ColumnValidation")};
+            INTEGER or LONG or FLOAT or DOUBLE or DATA_INPUT => throw new ArgumentException("rejected by ColumnValidation")
+        };
     }
 
     private string DecodedString()

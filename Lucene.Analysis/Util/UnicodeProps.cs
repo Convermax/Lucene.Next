@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Analysis.Util;
+
 public sealed class UnicodeProps
 {
     private UnicodeProps()

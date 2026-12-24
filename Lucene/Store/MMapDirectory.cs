@@ -6,6 +6,7 @@ using Lucene.Util;
 using static Lucene.Index.IndexFileNames;
 
 namespace Lucene.Store;
+
 public class MMapDirectory : FSDirectory
 {
     /// <summary>
@@ -64,9 +65,9 @@ public class MMapDirectory : FSDirectory
     /// <summary>
     /// Argument for {@link #setReadAdvice(BiFunction)} that configures the read advice based on the
     /// context type and hints.
-    /// 
+    ///
     /// <p>Specifically, the advice is determined by evaluating the following conditions in order:
-    /// 
+    ///
     /// <ol>
     ///   <li>If the context is either of {@link IOContext.Context#MERGE} or {@link
     ///       IOContext.Context#FLUSH}, then {@link ReadAdvice#SEQUENTIAL},
@@ -100,7 +101,7 @@ public class MMapDirectory : FSDirectory
     private BiPredicate<string, Lucene.Store.IOContext> preload = NO_FILES;
     /// <summary>
     /// Default max chunk size:
-    /// 
+    ///
     /// <ul>
     ///   <li>16 GiBytes for 64 bit JVMs
     ///   <li>256 MiBytes for 32 bit JVMs
@@ -148,7 +149,7 @@ public class MMapDirectory : FSDirectory
     /// <summary>
     /// Create a new MMapDirectory for the named location, specifying the maximum chunk size used for
     /// memory mapping. The directory is created at the named location if it does not yet exist.
-    /// 
+    ///
     /// <p>Especially on 32 bit platform, the address space can be very fragmented, so large index
     /// files cannot be mapped. Using a lower chunk size makes the directory implementation a little
     /// bit slower (as the correct chunk may be resolved on lots of seeks) but the chance is higher
@@ -156,7 +157,7 @@ public class MMapDirectory : FSDirectory
     /// 16 GiBytes), as the address space is big enough. If it is larger, fragmentation of address
     /// space increases, but number of file handles and mappings is lower for huge installations with
     /// many open indexes.
-    /// 
+    ///
     /// <p><b>Please note:</b> The chunk size is always rounded down to a power of 2.
     /// </summary>
     /// <param name = "path">the path of the directory</param>
@@ -211,7 +212,7 @@ public class MMapDirectory : FSDirectory
     /// <summary>
     /// Configures a grouping function for files that are part of the same logical group. The gathering
     /// of files into a logical group is a hint that allows for better handling of resources.
-    /// 
+    ///
     /// <p>By default, grouping is {@link #GROUP_BY_SEGMENT}. To disable, invoke this method with
     /// {@link #NO_GROUPING}.
     /// </summary>

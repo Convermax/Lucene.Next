@@ -2,6 +2,7 @@ using J2N;
 using J2N.Text;
 
 namespace Lucene.Util;
+
 public class BytesRefBuilder
 {
     private readonly BytesRef @ref;

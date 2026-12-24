@@ -2,6 +2,7 @@ using Lucene.Index;
 using Lucene.Store;
 
 namespace Lucene.Codecs;
+
 public abstract class PostingsReaderBase : IDisposable
 {
     /// <summary>
@@ -36,7 +37,7 @@ public abstract class PostingsReaderBase : IDisposable
     public abstract ImpactsEnum Impacts(FieldInfo fieldInfo, BlockTermState state, int flags);
     /// <summary>
     /// Checks consistency of this reader.
-    /// 
+    ///
     /// <p>Note that this may be costly in terms of I/O, e.g. may involve computing a checksum value
     /// against large data files. A {@code OneMerge} can be provided so that expensive checksum
     /// computations can be periodically interrupted when the merge is aborted.

@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Store;
+
 public class OutputStreamIndexOutput : Lucene.Store.IndexOutput
 {
     private readonly CRC32 crc = new CRC32();

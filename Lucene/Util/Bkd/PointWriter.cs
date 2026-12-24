@@ -1,4 +1,5 @@
 namespace Lucene.Util.Bkd;
+
 public interface PointWriter : IDisposable
 {
     /// <summary>

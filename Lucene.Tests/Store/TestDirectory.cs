@@ -3,6 +3,7 @@ using Lucene.Tests.Mockfile;
 using Lucene.Tests.Util;
 
 namespace Lucene.Store;
+
 public class TestDirectory : LuceneTestCase
 {
     // Test that different instances of FSDirectory can coexist on the same

@@ -1,6 +1,7 @@
 using static Lucene.Analysis.Util.StemmerUtil;
 
 namespace Lucene.Analysis.Hu;
+
 internal class HungarianLightStemmer
 {
     internal virtual int Stem(char[] s, int len)
@@ -69,7 +70,7 @@ internal class HungarianLightStemmer
                 case 'e':
                     if (s[len - 2] == s[len - 3] && !IsVowel(s[len - 2]))
                         return len - 2;
-                break;
+                    break;
             }
         }
 

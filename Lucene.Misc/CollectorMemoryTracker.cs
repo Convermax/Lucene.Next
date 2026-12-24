@@ -3,6 +3,7 @@ using J2N.Threading.Atomic;
 using Lucene.Misc.Util;
 
 namespace Lucene.Misc;
+
 public class CollectorMemoryTracker : MemoryTracker
 {
     private readonly string name;

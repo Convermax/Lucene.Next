@@ -9,6 +9,7 @@ using Lucene.Util;
 using static Lucene.Codecs.Lucene99.Lucene99HnswVectorsFormat;
 
 namespace Lucene.Search;
+
 public class TestSeededKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
 {
     private static readonly Query MATCH_NONE = MatchNoDocsQuery.INSTANCE;

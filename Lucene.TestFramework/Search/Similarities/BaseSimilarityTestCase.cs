@@ -10,6 +10,7 @@ using Lucene.Util;
 using static Lucene.Search.Similarities.Similarity;
 
 namespace Lucene.Tests.Search.Similarities;
+
 public abstract class BaseSimilarityTestCase : LuceneTestCase
 {
     internal static LeafReader READER;
@@ -245,7 +246,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
     /// <summary>
     /// Tests scoring across a bunch of random terms/corpora/frequencies for each possible document
     /// length. It does the following checks:
-    /// 
+    ///
     /// <ul>
     ///   <li>scores are non-negative and finite.
     ///   <li>score matches the explanation exactly.

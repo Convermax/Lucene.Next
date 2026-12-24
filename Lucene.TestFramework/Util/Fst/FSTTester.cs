@@ -5,7 +5,8 @@ using Lucene.Util;
 using Lucene.Util.Fst;
 
 namespace Lucene.Tests.Util.Fst;
-public class FSTTester<T>: DummyAssert
+
+public class FSTTester<T> : DummyAssert
      where T : class
 {
     public readonly Random random;
@@ -100,7 +101,7 @@ public class FSTTester<T>: DummyAssert
             buffer[i] = (char)(TestUtil.NextInt(r, 97, 102));
         }
 
-        return new string (buffer, 0, end);
+        return new string(buffer, 0, end);
     }
 
     public static IntsRef ToIntsRef(string s, int inputMode)

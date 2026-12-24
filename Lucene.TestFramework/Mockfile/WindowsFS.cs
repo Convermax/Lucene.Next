@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Tests.Mockfile;
+
 public class WindowsFS : HandleTrackingFS
 {
     // This map also supports fileKey -> Path -> counts
@@ -62,7 +63,7 @@ public class WindowsFS : HandleTrackingFS
                 }
                 else
                 {
-                    v = v- 1;
+                    v = v - 1;
                     pathMap.Put(path, v);
                 }
             }

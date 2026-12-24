@@ -1,5 +1,5 @@
-
 namespace J2N;
+
 public class LocalDate
 {
     private DateTime dateTime;

@@ -8,6 +8,7 @@ using Lucene.Tests.Search;
 using Lucene.Tests.Util;
 
 namespace Lucene.Queries.Function;
+
 public class TestLongNormValueSource : LuceneTestCase
 {
     public virtual void TestNorm()

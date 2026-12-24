@@ -4,6 +4,7 @@ using Lucene.Tests.Util;
 using Lucene.Util.Automaton;
 
 namespace Lucene.Util;
+
 public class TestUnicodeUtil : LuceneTestCase
 {
     public virtual void TestCodePointCount()
@@ -150,7 +151,7 @@ public class TestUnicodeUtil : LuceneTestCase
             'A',
             -1
         };
-        string cpString = "" + Character.MinHighSurrogate + Character.MaxLowSurrogate + Character.MaxHighSurrogate + Character.MinLowSurrogate + Character.MaxHighSurrogate+ 'A';
+        string cpString = "" + Character.MinHighSurrogate + Character.MaxLowSurrogate + Character.MaxHighSurrogate + Character.MinLowSurrogate + Character.MaxHighSurrogate + 'A';
         int[][] tests = new[]
         {
             new[]

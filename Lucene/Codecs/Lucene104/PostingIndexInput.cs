@@ -2,6 +2,7 @@ using Lucene.Internal.Vectorization;
 using Lucene.Store;
 
 namespace Lucene.Codecs.Lucene104;
+
 public sealed class PostingIndexInput
 {
     private static readonly VectorizationProvider VECTORIZATION_PROVIDER = VectorizationProvider.GetInstance();

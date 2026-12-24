@@ -8,6 +8,7 @@ using Lucene.Store;
 using Lucene.Tests.Util;
 
 namespace Lucene.Search;
+
 /// <summary>
 /// Verifies that full-precision rescoring actually reaches {@link IndexInput#prefetch} on the raw
 /// vector file. The prefetch has to travel from {@link RescoreTopNQuery} through {@link

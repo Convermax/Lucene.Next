@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util.Fst;
 
 namespace Lucene.Analysis.Morph;
+
 public abstract class TokenInfoFST
 {
     protected readonly FST<J2N.Numerics.Int64> fst;

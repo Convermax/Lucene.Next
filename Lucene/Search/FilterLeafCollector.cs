@@ -1,9 +1,10 @@
 using J2N;
 
 namespace Lucene.Search;
+
 /// <summary>
 /// {@link LeafCollector} delegator.
-/// 
+///
 /// <p>This collector inherits the default batch collection behavior from {@link LeafCollector},
 /// which decomposes batches through {@link #collect(int)}. This preserves per-document behavior for
 /// subclasses that override {@link #collect(int)}. Subclasses that only delegate and want to

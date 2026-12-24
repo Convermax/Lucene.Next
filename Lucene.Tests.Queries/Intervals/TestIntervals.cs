@@ -10,6 +10,7 @@ using Lucene.Util;
 using Lucene.Util.Automaton;
 
 namespace Lucene.Queries.Intervals;
+
 public class TestIntervals : LuceneTestCase
 {
     //   0         1         2         3         4         5         6         7         8         9
@@ -64,6 +65,7 @@ public class TestIntervals : LuceneTestCase
         writer.Dispose();
         searcher = new IndexSearcher(DirectoryReader.Open(directory));
     }
+
     public override void Dispose()
     {
         base.Dispose();

@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 internal sealed class DenseConjunctionBulkScorer : BulkScorer
 {
     private record DisiWrapper(DocIdSetIterator approximation, TwoPhaseIterator twoPhase)
@@ -254,7 +255,7 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
                 }
             }
 
-            windowTwoPhases.Sort(Comparator.ComparingDouble<TwoPhaseIterator>(v=>v.MatchCost()));
+            windowTwoPhases.Sort(Comparator.ComparingDouble<TwoPhaseIterator>(v => v.MatchCost()));
             ScoreWindowUsingLeapFrog(collector, acceptDocs, windowApproximations, windowTwoPhases, min, bitsetWindowMax);
             windowApproximations.Clear();
             windowTwoPhases.Clear();
@@ -339,42 +340,42 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
             // wikibigall, where the intersection becomes sparse after intersecting "secretary" and
             // "state". As the leap-frog only visits surviving docs, two-phase clauses confirm matches()
             // here only on docs that no cheaper clause already excluded.
-            advanceHead:
-                for (int windowMatch = windowMatches.NextSetBit(0); windowMatch != DocIdSetIterator.NO_MORE_DOCS;)
+        advanceHead:
+            for (int windowMatch = windowMatches.NextSetBit(0); windowMatch != DocIdSetIterator.NO_MORE_DOCS;)
+            {
+                int doc = windowBase + windowMatch;
+                // First confirm every remaining approximation is on doc...
+                for (int i = upTo; i < iterators.Count; ++i)
                 {
-                    int doc = windowBase + windowMatch;
-                    // First confirm every remaining approximation is on doc...
-                    for (int i = upTo; i < iterators.Count; ++i)
+                    DocIdSetIterator other = iterators[i].approximation;
+                    int otherDoc = other.DocID();
+                    if (otherDoc < doc)
                     {
-                        DocIdSetIterator other = iterators[i].approximation;
-                        int otherDoc = other.DocID();
-                        if (otherDoc < doc)
-                        {
-                            otherDoc = other.Advance(doc);
-                        }
-
-                        if (doc != otherDoc)
-                        {
-                            windowMatch = Advance(windowMatches, otherDoc - windowBase);
-                            goto continueAdvanceHead;
-                        }
+                        otherDoc = other.Advance(doc);
                     }
 
-                    // ...then run the (more expensive) two-phase confirmations, only on surviving docs.
-                    for (int i = upTo; i < iterators.Count; ++i)
+                    if (doc != otherDoc)
                     {
-                        TwoPhaseIterator twoPhase = iterators[i].twoPhase;
-                        if (twoPhase != null && twoPhase.Matches() == false)
-                        {
-                            windowMatch = Advance(windowMatches, windowMatch + 1);
-                            goto continueAdvanceHead;
-                        }
+                        windowMatch = Advance(windowMatches, otherDoc - windowBase);
+                        goto continueAdvanceHead;
                     }
-
-                    collector.Collect(doc);
-                    windowMatch = Advance(windowMatches, windowMatch + 1);
-                    continueAdvanceHead:;
                 }
+
+                // ...then run the (more expensive) two-phase confirmations, only on surviving docs.
+                for (int i = upTo; i < iterators.Count; ++i)
+                {
+                    TwoPhaseIterator twoPhase = iterators[i].twoPhase;
+                    if (twoPhase != null && twoPhase.Matches() == false)
+                    {
+                        windowMatch = Advance(windowMatches, windowMatch + 1);
+                        goto continueAdvanceHead;
+                    }
+                }
+
+                collector.Collect(doc);
+                windowMatch = Advance(windowMatches, windowMatch + 1);
+            continueAdvanceHead:;
+            }
         }
         else
         {
@@ -423,56 +424,56 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
                 lead1.Advance(min);
             }
 
-            advanceHead:
-                for (int doc = lead1.DocID(); doc < max;)
+        advanceHead:
+            for (int doc = lead1.DocID(); doc < max;)
+            {
+                if (acceptDocs != null && acceptDocs[doc] == false)
                 {
-                    if (acceptDocs != null && acceptDocs[doc] == false)
+                    doc = lead1.NextDoc();
+                    continue;
+                }
+
+                int doc2 = lead2.DocID();
+                if (doc2 < doc)
+                {
+                    doc2 = lead2.Advance(doc);
+                }
+
+                if (doc != doc2)
+                {
+                    doc = lead1.Advance(Math.Min(doc2, max));
+                    continue;
+                }
+
+                for (int i = 2; i < approximations.Count; ++i)
+                {
+                    DocIdSetIterator other = approximations[i];
+                    int docN = other.DocID();
+                    if (docN < doc)
+                    {
+                        docN = other.Advance(doc);
+                    }
+
+                    if (doc != docN)
+                    {
+                        doc = lead1.Advance(Math.Min(docN, max));
+                        goto continueAdvanceHead;
+                    }
+                }
+
+                foreach (TwoPhaseIterator twoPhase in twoPhases)
+                {
+                    if (twoPhase.Matches() == false)
                     {
                         doc = lead1.NextDoc();
-                        continue;
+                        goto continueAdvanceHead;
                     }
-
-                    int doc2 = lead2.DocID();
-                    if (doc2 < doc)
-                    {
-                        doc2 = lead2.Advance(doc);
-                    }
-
-                    if (doc != doc2)
-                    {
-                        doc = lead1.Advance(Math.Min(doc2, max));
-                        continue;
-                    }
-
-                    for (int i = 2; i < approximations.Count; ++i)
-                    {
-                        DocIdSetIterator other = approximations[i];
-                        int docN = other.DocID();
-                        if (docN < doc)
-                        {
-                            docN = other.Advance(doc);
-                        }
-
-                        if (doc != docN)
-                        {
-                            doc = lead1.Advance(Math.Min(docN, max));
-                            goto continueAdvanceHead;
-                        }
-                    }
-
-                    foreach (TwoPhaseIterator twoPhase in twoPhases)
-                    {
-                        if (twoPhase.Matches() == false)
-                        {
-                            doc = lead1.NextDoc();
-                            goto continueAdvanceHead;
-                        }
-                    }
-
-                    collector.Collect(doc);
-                    doc = lead1.NextDoc();
-                    continueAdvanceHead:;
                 }
+
+                collector.Collect(doc);
+                doc = lead1.NextDoc();
+            continueAdvanceHead:;
+            }
         }
     }
 

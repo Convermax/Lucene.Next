@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Index;
 
 namespace Lucene.Queries.Function.Valuesource;
+
 public class ConstKnnByteVectorValueSource : ValueSource
 {
     private readonly byte[] vector;

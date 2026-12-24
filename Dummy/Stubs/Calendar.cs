@@ -1,4 +1,5 @@
 namespace J2N;
+
 public class Calendar
 {
     private DateTime? dt;
@@ -33,13 +34,11 @@ public class Calendar
                     dt = new DateTime(old.Year, old.Month, old.Day, value, old.Minute, old.Second, old.Millisecond, DateTimeKind.Utc);
                     break;
                 case MONTH:
-                    dt = new DateTime(old.Year, value+1, old.Day, old.Hour, old.Minute, old.Second, old.Millisecond, DateTimeKind.Utc);
+                    dt = new DateTime(old.Year, value + 1, old.Day, old.Hour, old.Minute, old.Second, old.Millisecond, DateTimeKind.Utc);
                     break;
                 case DAY_OF_MONTH:
                     dt = new DateTime(old.Year, old.Month, value, old.Hour, old.Minute, old.Second, old.Millisecond, DateTimeKind.Utc);
                     break;
-
-
             }
         }
     }
@@ -71,7 +70,7 @@ public class Calendar
 
     public void Set(int v1, int v2, int v3, int v4, int v5, int v6)
     {
-        dt = new DateTime(v1, v2+1, v3, v4, v5, v6, DateTimeKind.Utc);
+        dt = new DateTime(v1, v2 + 1, v3, v4, v5, v6, DateTimeKind.Utc);
     }
 
     public void Clear()
@@ -81,7 +80,7 @@ public class Calendar
 
     public void Set(int v1, int v2, int v3)
     {
-        dt = new DateTime(v1, v2+1, v3,0,0,0, DateTimeKind.Utc);
+        dt = new DateTime(v1, v2 + 1, v3, 0, 0, 0, DateTimeKind.Utc);
     }
 
     public void SetTime(DateTime d2)

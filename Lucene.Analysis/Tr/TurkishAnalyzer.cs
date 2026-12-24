@@ -6,6 +6,7 @@ using Lucene.Util;
 using Snowball;
 
 namespace Lucene.Analysis.Tr;
+
 public sealed class TurkishAnalyzer : StopwordAnalyzerBase
 {
     private readonly CharArraySet stemExclusionSet;

@@ -6,6 +6,7 @@ using Lucene.Tests.Util;
 using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Store;
+
 public class TestLockFactory : LuceneTestCase
 {
     public virtual void TestCustomLockFactory()

@@ -9,6 +9,7 @@ using static Lucene.Index.PointValues;
 using static Lucene.Util.ArrayUtil;
 
 namespace Lucene.Search;
+
 public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQuery
 {
     private readonly Query fallbackQuery;
@@ -211,7 +212,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
         if (pointTree.MoveToChild() == false)
         {
             ValueAndDoc vd = new ValueAndDoc();
-            pointTree.VisitDocValues(new AnonymousLuceneIndexPointValuesIntersectVisitor(vd,comparator, lastDoc, value, allowEqual));
+            pointTree.VisitDocValues(new AnonymousLuceneIndexPointValuesIntersectVisitor(vd, comparator, lastDoc, value, allowEqual));
             if (vd.value != null)
             {
                 return vd;
@@ -336,27 +337,27 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
         // While the logic looks a bit complicated due to the fact that the PointTree API doesn't allow
         // moving back to previous siblings, this effectively performs a binary search.
         Deque<Lucene.Index.PointValues.PointTree> stack = new Deque<PointTree>();
-            while (true)
+        while (true)
+        {
+            // Move to the next node
+            while (pointTree.MoveToSibling() == false)
             {
-                // Move to the next node
-                while (pointTree.MoveToSibling() == false)
+                if (pointTree.MoveToParent() == false)
                 {
-                    if (pointTree.MoveToParent() == false)
-                    {
-                        // No next node
-                        goto outerEnd;
-                    }
+                    // No next node
+                    goto outerEnd;
                 }
-
-                int cmp = comparator(pointTree.GetMinPackedValue(), 0, value, 0);
-                if (cmp > 0)
-                {
-                    // This node doesn't have `value`, so next nodes can't either
-                    break;
-                }
-
-                stack.Push(pointTree.Clone());
             }
+
+            int cmp = comparator(pointTree.GetMinPackedValue(), 0, value, 0);
+            if (cmp > 0)
+            {
+                // This node doesn't have `value`, so next nodes can't either
+                break;
+            }
+
+            stack.Push(pointTree.Clone());
+        }
     outerEnd:
 
         while (stack.IsEmpty() == false)
@@ -368,7 +369,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
                 {
                     -1
                 };
-                next.VisitDocValues(new AnonymousLuceneIndexPointValuesIntersectVisitor1(comparator,value,lastDoc));
+                next.VisitDocValues(new AnonymousLuceneIndexPointValuesIntersectVisitor1(comparator, value, lastDoc));
                 if (lastDoc[0] != -1)
                 {
                     return lastDoc[0];
@@ -597,10 +598,10 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
     /// <summary>
     /// Computes the document IDs that lie within the range [lowerValue, upperValue] by performing
     /// binary search on the field's doc values.
-    /// 
+    ///
     /// <p>Because doc values only allow forward iteration, we need to reload the field comparator
     /// every time the binary search accesses an earlier element.
-    /// 
+    ///
     /// <p>We must also account for missing values when performing the binary search. For this reason,
     /// we load the {@link FieldComparator} instead of checking the docvalues directly. The returned
     /// {@link DocIdSetIterator} makes sure to wrap the original docvalues to skip over documents with
@@ -674,7 +675,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
     /// <summary>
     /// Compares the given document's value with a stored reference value.
     /// </summary>
-        private delegate int ValueComparator(int docID);
+    private delegate int ValueComparator(int docID);
 
     private static ValueComparator LoadComparator(SortField sortField, SortField.Type type, long topValue, LeafReaderContext context)
     {

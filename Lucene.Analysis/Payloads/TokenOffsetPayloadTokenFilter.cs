@@ -2,6 +2,7 @@ using Lucene.Analysis.Tokenattributes;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Payloads;
+
 public class TokenOffsetPayloadTokenFilter : TokenFilter
 {
     private readonly OffsetAttribute offsetAtt;

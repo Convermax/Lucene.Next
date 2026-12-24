@@ -5,6 +5,7 @@ using Lucene.Store;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util.Fst;
+
 public class TestFSTDirectAddressing : LuceneTestCase
 {
     public virtual void TestDenseWithGap()

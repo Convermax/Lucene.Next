@@ -1,6 +1,7 @@
 using static Lucene.Analysis.Util.StemmerUtil;
 
 namespace Lucene.Analysis.Hi;
+
 internal class HindiStemmer
 {
     internal virtual int Stem(char[] buffer, int len)

@@ -6,6 +6,7 @@ using Lucene.Tests.Store;
 using Lucene.Tests.Util;
 
 namespace Lucene.Index;
+
 [SuppressCodecs("SimpleText", "Direct")]
 [TimeoutSuite(millis: 24 * TimeUnits.HOUR)]
 public class TestIndexWriterMaxDocs : LuceneTestCase

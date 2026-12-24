@@ -28,6 +28,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Internal.Vectorization;
+
 internal class Lucene99MemorySegmentScalarQuantizedVectorScorer : FlatVectorsScorer
 {
     internal static readonly Lucene99MemorySegmentScalarQuantizedVectorScorer INSTANCE = new Lucene99MemorySegmentScalarQuantizedVectorScorer();
@@ -38,7 +39,7 @@ internal class Lucene99MemorySegmentScalarQuantizedVectorScorer : FlatVectorsSco
 
     public virtual RandomVectorScorerSupplier GetRandomVectorScorerSupplier(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues)
     {
-        if (vectorValues is LegacyQuantizedByteVectorValues quantized && quantized.GetSlice()is MemorySegmentAccessInput input)
+        if (vectorValues is LegacyQuantizedByteVectorValues quantized && quantized.GetSlice() is MemorySegmentAccessInput input)
         {
             return new RandomVectorScorerSupplierImpl(similarityFunction, quantized, input);
         }
@@ -48,7 +49,7 @@ internal class Lucene99MemorySegmentScalarQuantizedVectorScorer : FlatVectorsSco
 
     public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, float[] target)
     {
-        if (vectorValues is LegacyQuantizedByteVectorValues quantized && quantized.GetSlice()is MemorySegmentAccessInput input)
+        if (vectorValues is LegacyQuantizedByteVectorValues quantized && quantized.GetSlice() is MemorySegmentAccessInput input)
         {
             if (Constants.NATIVE_DOT_PRODUCT_ENABLED)
             {
@@ -117,12 +118,14 @@ internal class Lucene99MemorySegmentScalarQuantizedVectorScorer : FlatVectorsSco
                     }
 
                     return this.DotProduct();
-                })()};
+                })()
+            };
             this.scaler = similarityFunction switch
             {
                 EUCLIDEAN => VectorUtil.NormalizeDistanceToUnitInterval(),
                 DOT_PRODUCT or COSINE => VectorUtil.NormalizeToUnitInterval(),
-                MAXIMUM_INNER_PRODUCT => VectorUtil.ScaleMaxInnerProductScore()};
+                MAXIMUM_INNER_PRODUCT => VectorUtil.ScaleMaxInnerProductScore()
+            };
             CheckInvariants();
         }
 

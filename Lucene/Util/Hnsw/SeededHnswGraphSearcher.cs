@@ -3,6 +3,7 @@ using Lucene.Search;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Util.Hnsw;
+
 internal sealed class SeededHnswGraphSearcher : AbstractHnswGraphSearcher
 {
     private readonly AbstractHnswGraphSearcher @delegate;

@@ -2,6 +2,7 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Codecs.Memory;
+
 public class TestDirectPostingsFormat : BasePostingsFormatTestCase
 {
     // TODO: randomize parameters

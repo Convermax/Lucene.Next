@@ -3,6 +3,7 @@ using Lucene.Search;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util;
+
 public class TestNotDocIdSet : BaseDocIdSetTestCase<NotDocIdSet>
 {
     public override NotDocIdSet CopyOf(System.BitSet bs, int length)

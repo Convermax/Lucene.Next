@@ -5,6 +5,7 @@ using Lucene.Util;
 using static Lucene.Document.StoredValue.Type;
 
 namespace Lucene.Document.Column;
+
 public sealed class ColumnValidation
 {
     private ColumnValidation()
@@ -134,7 +135,7 @@ public sealed class ColumnValidation
                 throw new ArgumentException("LongColumn \"" + column.Name() + "\" only supports 1-dimensional point fields, got pointDimensionCount=" + pointDims);
             }
 
-            int expectedPointBytes = (column.NumericKind() == LongColumn.NumericKindEnum.INT || column.NumericKind() == LongColumn.NumericKindEnum.FLOAT) ? sizeof(int) : sizeof(long) ;
+            int expectedPointBytes = (column.NumericKind() == LongColumn.NumericKindEnum.INT || column.NumericKind() == LongColumn.NumericKindEnum.FLOAT) ? sizeof(int) : sizeof(long);
             if (fieldType.PointNumBytes() != expectedPointBytes)
             {
                 throw new ArgumentException("LongColumn \"" + column.Name() + "\" numericKind=" + column.NumericKind() + " requires pointNumBytes=" + expectedPointBytes + ", got " + fieldType.PointNumBytes());
@@ -150,8 +151,8 @@ public sealed class ColumnValidation
                 case LONG:
                 case FLOAT:
                 case DOUBLE:
-                {
-                }
+                    {
+                    }
 
                     break;
                 case STRING:
@@ -181,8 +182,8 @@ public sealed class ColumnValidation
             {
                 case BINARY:
                 case STRING:
-                {
-                }
+                    {
+                    }
 
                     break;
                 case INTEGER:
@@ -224,8 +225,8 @@ public sealed class ColumnValidation
             {
                 case BINARY:
                 case STRING:
-                {
-                }
+                    {
+                    }
 
                     break;
                 case INTEGER:

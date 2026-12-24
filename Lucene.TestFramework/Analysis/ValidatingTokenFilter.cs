@@ -5,6 +5,7 @@ using Lucene.Analysis;
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Tests.Analysis;
+
 public sealed class ValidatingTokenFilter : TokenFilter
 {
     private static readonly int MAX_DEBUG_TOKENS = 20;
@@ -124,8 +125,8 @@ public sealed class ValidatingTokenFilter : TokenFilter
     public override void End()
     {
         base.End(); // TODO: what else to validate
-    // TODO: check that endOffset is >= max(endOffset)
-    // we've seen
+                    // TODO: check that endOffset is >= max(endOffset)
+                    // we've seen
     }
 
     public override void Reset()
@@ -145,7 +146,7 @@ public sealed class ValidatingTokenFilter : TokenFilter
             tokens.Remove();
         }
 
-        tokens.AddLast(new Token(CharBuffer.Wrap( termAtt.ToString()), posInc, startOffset, endOffset));
+        tokens.AddLast(new Token(CharBuffer.Wrap(termAtt.ToString()), posInc, startOffset, endOffset));
     }
 
     /// <summary>

@@ -7,6 +7,7 @@ using Lucene.Internal.Hppc;
 using static Lucene.Util.Automaton.RegExp.Kind;
 
 namespace Lucene.Util.Automaton;
+
 [DebuggerDisplay("{ToDebugString()}")]
 public class RegExp
 {
@@ -122,7 +123,7 @@ public class RegExp
     private static readonly int REMOVED_ASCII_CASE_INSENSITIVE = 0x0100;
     /// <summary>
     /// Allows case-insensitive matching of most Unicode characters.
-    /// 
+    ///
     /// <p>In general the attempt is to reach parity with {@link java.util.regex.Pattern}
     /// Pattern.CASE_INSENSITIVE and Pattern.UNICODE_CASE flags when doing a case-insensitive match. We
     /// support common case folding in addition to simple case folding as defined by the common (C) and
@@ -130,14 +131,14 @@ public class RegExp
     /// line with {@link java.util.regex.Pattern} and means characters like those representing the
     /// Greek symbol sigma (Σ, σ, ς) will all match one another despite σ and ς both being lowercase
     /// characters as detailed here: https://www.unicode.org/Public/UCD/latest/ucd/SpecialCasing.txt.
-    /// 
+    ///
     /// <p>Some Unicode characters are difficult to correctly decode casing. In some cases Java's
     /// String class correctly handles decoding these but Java's {@link java.util.regex.Pattern} class
     /// does not. We make only a best effort to maintaining consistency with {@link
     /// java.util.regex.Pattern} and there may be differences.
-    /// 
+    ///
     /// <p>There are three known special classes of these characters:
-    /// 
+    ///
     /// <ul>
     ///   <li>1. the set of characters whose casing matches across multiple characters such as the
     ///       Greek sigma character mentioned above (Σ, σ, ς); we support these; notably some of these
@@ -150,13 +151,13 @@ public class RegExp
     ///       performance reasons we ignore characters for now, which is consistent with {@link
     ///       java.util.regex.Pattern}
     /// </ul>
-    /// 
+    ///
     /// <p>Sometimes these classes of character will overlap; if a character is in both class 3 and any
     /// other case listed above it is ignored; this is consistent with {@link java.util.regex.Pattern}
     /// and C,S,T mappings in https://www.unicode.org/Public/16.0.0/ucd/CaseFolding.txt. Support for
     /// class 3 is only available with full (F) mappings, which is not supported. For instance: this
     /// character ῼ will match it's lowercase form ῳ but not it's uppercase form: ΩΙ
-    /// 
+    ///
     /// <p>Class 3 characters that when uppercased generate multiple characters such as ﬗ (0xFB17)
     /// which when uppercased produces ՄԽ (code points: 0x0544 0x053D) and are therefore ignored;
     /// however, lowercase matching on these values is supported: 0x00DF, 0x0130, 0x0149, 0x01F0,
@@ -168,7 +169,7 @@ public class RegExp
     public static readonly int CASE_INSENSITIVE = 0x0200;
     /// <summary>
     /// Similar to {@link #CASE_INSENSITIVE} but for character class ranges.
-    /// 
+    ///
     /// <p>This flag allows ranges such as {@code [a-z]} to match {@code A}, but may result in
     /// performance costs during parsing.
     /// </summary>
@@ -448,7 +449,7 @@ public class RegExp
 
     /// <summary>
     /// This function handles uses the Unicode spec for generating case-insensitive alternates.
-    /// 
+    ///
     /// <p>See the {@link #CASE_INSENSITIVE} flag for details on case folding within the Unicode spec.
     /// </summary>
     /// <param name = "codepoint">the Character code point to encode as an Automaton</param>
@@ -466,7 +467,7 @@ public class RegExp
 
     /// <summary>
     /// Expands range to include case-insensitive matches.
-    /// 
+    ///
     /// <p>This is expensive: case-insensitive range involves iterating over the range space, adding
     /// alternatives. Jump on the grenade here, contain CPU and memory explosion just to this method
     /// activated by optional flag.

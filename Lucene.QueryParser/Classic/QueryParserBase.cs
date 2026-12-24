@@ -14,6 +14,7 @@ using static Lucene.Search.BooleanClause;
 using static Lucene.Search.IndexSearcher;
 
 namespace Lucene.Queryparser.Classic;
+
 public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfiguration
 {
     internal static readonly int CONJ_NONE = 0;
@@ -122,7 +123,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
     /// Set to true if phrase queries will be automatically generated when the analyzer returns more
     /// than one term from whitespace delimited text. NOTE: this behavior may not be suitable for all
     /// languages.
-    /// 
+    ///
     /// <p>Set to false if phrase queries should only be generated when surrounded by double quotes.
     /// </summary>
     public virtual void SetAutoGeneratePhraseQueries(bool value)
@@ -183,10 +184,10 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
 
     /// <summary>
     /// Set to <code>true</code> to allow leading wildcard characters.
-    /// 
+    ///
     /// <p>When set, <code>*</code> or <code>?</code> are allowed as the first character of a
     /// PrefixQuery and WildcardQuery. Note that this can produce very slow queries on big indexes.
-    /// 
+    ///
     /// <p>Default: false.
     /// </summary>
     public virtual void SetAllowLeadingWildcard(bool allowLeadingWildcard)
@@ -577,7 +578,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
     /// <summary>
     /// Factory method for generating query, given a set of clauses. By default creates a boolean query
     /// composed of clauses passed in.
-    /// 
+    ///
     /// <p>Can be overridden by extending classes, to modify query being returned.
     /// </summary>
     /// <param name = "clauses">List that contains {@link org.apache.lucene.search.BooleanClause} instances to
@@ -606,11 +607,11 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
     /// Factory method for generating a query. Called when parser parses an input term token that
     /// contains one or more wildcard characters (? and *), but is not a prefix term token (one that
     /// has just a single * character at the end)
-    /// 
+    ///
     /// <p>Depending on settings, prefix term may be lower-cased automatically. It will not go through
     /// the default Analyzer, however, since normal Analyzers are unlikely to work properly with
     /// wildcard templates.
-    /// 
+    ///
     /// <p>Can be overridden by extending classes, to provide custom handling for wildcard queries,
     /// which may be necessary due to missing analyzer calls.
     /// </summary>
@@ -668,11 +669,11 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
     /// <summary>
     /// Factory method for generating a query. Called when parser parses an input term token that
     /// contains a regular expression query.
-    /// 
+    ///
     /// <p>Depending on settings, pattern term may be lower-cased automatically. It will not go through
     /// the default Analyzer, however, since normal Analyzers are unlikely to work properly with
     /// regular expression templates.
-    /// 
+    ///
     /// <p>Can be overridden by extending classes, to provide custom handling for regular expression
     /// queries, which may be necessary due to missing analyzer calls.
     /// </summary>
@@ -697,11 +698,11 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
     /// wildcard character as its last character. Since this is a special case of generic wildcard
     /// term, and such a query can be optimized easily, this usually results in a different query
     /// object.
-    /// 
+    ///
     /// <p>Depending on settings, a prefix term may be lower-cased automatically. It will not go
     /// through the default Analyzer, however, since normal Analyzers are unlikely to work properly
     /// with wildcard templates.
-    /// 
+    ///
     /// <p>Can be overridden by extending classes, to provide custom handling for wild card queries,
     /// which may be necessary due to missing analyzer calls.
     /// </summary>
@@ -767,7 +768,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
 
     /// <summary>
     /// Determines the similarity distance for the given fuzzy token and term string.
-    /// 
+    ///
     /// <p>The default implementation uses the string image of the {@code fuzzyToken} in an attempt to
     /// parse it to a primitive float value. Otherwise, the {@linkplain #getFuzzyMinSim() minimal
     /// similarity} distance is returned. Subclasses can override this method to return a similarity
@@ -851,7 +852,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
     /// <summary>
     /// Returns a String where the escape char has been removed, or kept only once if there was a
     /// double escape.
-    /// 
+    ///
     /// <p>Supports escaped Unicode characters, e.g. translates {@code \u005Cu0041} to {@code A}.
     /// </summary>
     internal virtual string DiscardEscapeChar(string input)
@@ -923,7 +924,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
             throw new ParseException("Term can not end with escape character.");
         }
 
-        return new string (output, 0, length);
+        return new string(output, 0, length);
     }
 
     /// <summary>

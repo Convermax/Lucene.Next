@@ -4,6 +4,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Queries.Intervals;
+
 internal class DisjunctionIntervalsSource : IntervalsSource
 {
     internal readonly ICollection<IntervalsSource> subSources;
@@ -106,7 +107,7 @@ internal class DisjunctionIntervalsSource : IntervalsSource
 
     public override string ToString()
     {
-        return subSources.Stream().Map(v=>v.ToString()).Sorted().Collect(Collectors.Joining(",", "or(", ")"));
+        return subSources.Stream().Map(v => v.ToString()).Sorted().Collect(Collectors.Joining(",", "or(", ")"));
     }
 
     public override void Visit(string field, QueryVisitor visitor)

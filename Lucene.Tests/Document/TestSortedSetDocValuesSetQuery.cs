@@ -7,6 +7,7 @@ using Lucene.Util;
 using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Document;
+
 public class TestSortedSetDocValuesSetQuery : LuceneTestCase
 {
     public virtual void TestMissingTerms()

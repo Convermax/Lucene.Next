@@ -3,6 +3,7 @@ using Lucene.Index;
 using static Lucene.Search.TotalHits;
 
 namespace Lucene.Search;
+
 public class SortRescorer : Rescorer
 {
     private readonly Sort sort;

@@ -9,6 +9,7 @@ using Lucene.Util;
 using Lucene.Util.Hnsw;
 
 namespace Lucene.Codecs.Perfield;
+
 public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
 {
     /// <summary>
@@ -48,7 +49,7 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
     /// <summary>
     /// Returns the numeric vector format that should be used for writing new segments of <code>field
     /// </code>.
-    /// 
+    ///
     /// <p>The field to format mapping is written to the index, so this method is only invoked when
     /// writing, not when reading.
     /// </summary>

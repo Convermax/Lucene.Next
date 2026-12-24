@@ -8,6 +8,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 [SuppressCodecs("Direct")]
 public class TestBagOfPositions : LuceneTestCase
 {
@@ -99,8 +100,8 @@ public class TestBagOfPositions : LuceneTestCase
         {
             int value = int.Parse(term.Utf8ToString());
             AssertEquals(value, termsEnum.TotalTermFreq()); // don't really need to check more than this, as CheckIndex
-        // will verify that totalTermFreq == total number of positions seen
-        // from a postingsEnum.
+                                                            // will verify that totalTermFreq == total number of positions seen
+                                                            // from a postingsEnum.
         }
 
         ir.Dispose();

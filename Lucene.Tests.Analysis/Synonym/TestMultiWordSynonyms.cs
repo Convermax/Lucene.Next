@@ -3,6 +3,7 @@ using Lucene.Tests.Util;
 using Version = Lucene.Util.Version;
 
 namespace Lucene.Analysis.Synonym;
+
 public class TestMultiWordSynonyms : BaseTokenStreamFactoryTestCase
 {
     public virtual void DoTestMultiWordSynonyms()

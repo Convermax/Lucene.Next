@@ -1,7 +1,8 @@
 using System.Globalization;
 
 namespace J2N;
-public class SimpleDateFormat:ICloneable
+
+public class SimpleDateFormat : ICloneable
 {
     private readonly string format;
     private readonly IFormatProvider? provider;

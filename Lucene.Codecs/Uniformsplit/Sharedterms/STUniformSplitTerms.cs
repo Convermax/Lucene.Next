@@ -4,6 +4,7 @@ using Lucene.Util;
 using Lucene.Util.Automaton;
 
 namespace Lucene.Codecs.Uniformsplit.Sharedterms;
+
 public class STUniformSplitTerms : UniformSplitTerms
 {
     protected readonly FieldMetadata unionFieldMetadata;

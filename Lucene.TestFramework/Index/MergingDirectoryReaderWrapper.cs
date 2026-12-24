@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Tests.Index;
+
 public sealed class MergingDirectoryReaderWrapper : FilterDirectoryReader
 {
     /// <summary>

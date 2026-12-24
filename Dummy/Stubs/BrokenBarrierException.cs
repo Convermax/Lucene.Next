@@ -1,4 +1,5 @@
 namespace J2N;
-public class BrokenBarrierException: Exception
+
+public class BrokenBarrierException : Exception
 {
 }

@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Analysis.Tokenattributes;
+
 public class PositionIncrementAttributeImpl : AttributeImpl, PositionIncrementAttribute
 {
     private int positionIncrement = 1;

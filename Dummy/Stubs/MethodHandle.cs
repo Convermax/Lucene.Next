@@ -1,5 +1,5 @@
-
 namespace J2N;
+
 public class MethodHandle
 {
     public MethodHandle AsType(MethodType nO_ARG_RETURNING_ATTRIBUTEIMPL)

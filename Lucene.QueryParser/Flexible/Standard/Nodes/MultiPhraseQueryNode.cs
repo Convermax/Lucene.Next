@@ -23,6 +23,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Standard.Nodes;
+
 public class MultiPhraseQueryNode : QueryNodeImpl, FieldableNode
 {
     public MultiPhraseQueryNode()

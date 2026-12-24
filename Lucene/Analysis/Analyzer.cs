@@ -5,6 +5,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Analysis;
+
 public abstract class Analyzer : IDisposable
 {
     private readonly ReuseStrategy reuseStrategy;
@@ -21,9 +22,9 @@ public abstract class Analyzer : IDisposable
 
     /// <summary>
     /// Expert: create a new Analyzer with a custom {@link ReuseStrategy}.
-    /// 
+    ///
     /// <p>NOTE: if you just want to reuse on a per-field basis, it's easier to use a subclass of
-    /// {@link AnalyzerWrapper} such as <a 
+    /// {@link AnalyzerWrapper} such as <a
     ///href="{@docRoot}/../analysis/common/org/apache/lucene/analysis/miscellaneous/PerFieldAnalyzerWrapper.html">
     /// PerFieldAnalyzerWrapper</a> instead.
     /// </summary>
@@ -52,16 +53,16 @@ public abstract class Analyzer : IDisposable
     /// <summary>
     /// Returns a TokenStream suitable for <code>fieldName</code>, tokenizing the contents of <code>
     /// reader</code>.
-    /// 
+    ///
     /// <p>This method uses {@link #createComponents(String)} to obtain an instance of {@link
     /// TokenStreamComponents}. It returns the sink of the components and stores the components
     /// internally. Subsequent calls to this method will reuse the previously stored components after
     /// resetting them through {@link TokenStreamComponents#setReader(Reader)}.
-    /// 
+    ///
     /// <p><b>NOTE:</b> After calling this method, the consumer must follow the workflow described in
     /// {@link TokenStream} to properly consume its contents. See the {@link lucene.analysis
     /// Analysis package documentation} for some examples demonstrating this.
-    /// 
+    ///
     /// <p><b>NOTE:</b> If your data is available as a {@code String}, use {@link #tokenStream(String,
     /// String)} which reuses a {@code StringReader}-like instance internally.
     /// </summary>
@@ -87,12 +88,12 @@ public abstract class Analyzer : IDisposable
     /// <summary>
     /// Returns a TokenStream suitable for <code>fieldName</code>, tokenizing the contents of <code>
     /// text</code>.
-    /// 
+    ///
     /// <p>This method uses {@link #createComponents(String)} to obtain an instance of {@link
     /// TokenStreamComponents}. It returns the sink of the components and stores the components
     /// internally. Subsequent calls to this method will reuse the previously stored components after
     /// resetting them through {@link TokenStreamComponents#setReader(Reader)}.
-    /// 
+    ///
     /// <p><b>NOTE:</b> After calling this method, the consumer must follow the workflow described in
     /// {@link TokenStream} to properly consume its contents. See the {@link lucene.analysis
     /// Analysis package documentation} for some examples demonstrating this.
@@ -121,11 +122,11 @@ public abstract class Analyzer : IDisposable
 
     /// <summary>
     /// Normalize a string down to the representation that it would have in the index.
-    /// 
+    ///
     /// <p>This is typically used by query parsers in order to generate a query on a given term,
     /// without tokenizing or stemming, which are undesirable if the string to analyze is a partial
     /// word (eg. in case of a wildcard or fuzzy query).
-    /// 
+    ///
     /// <p>This method uses {@link #initReaderForNormalization(String, Reader)} in order to apply
     /// necessary character-level normalization and then {@link #normalize(String, TokenStream)} in
     /// order to apply the normalizing token filters.
@@ -143,7 +144,7 @@ public abstract class Analyzer : IDisposable
                     System.IO.TextReader filterReader = InitReaderForNormalization(fieldName, reader);
                     char[] buffer = new char[64];
                     StringBuilder builder = new StringBuilder();
-                    for (;;)
+                    for (; ; )
                     {
                         int read = filterReader.Read(buffer, 0, buffer.Length);
                         if (read <= 0)
@@ -199,7 +200,7 @@ public abstract class Analyzer : IDisposable
 
     /// <summary>
     /// Override this if you want to add a CharFilter chain.
-    /// 
+    ///
     /// <p>The default implementation returns <code>reader</code> unchanged.
     /// </summary>
     /// <param name = "fieldName">IndexableField name being indexed</param>

@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Codecs.Hnsw;
+
 public abstract class FlatVectorsFormat : KnnVectorsFormat
 {
     /// <summary>

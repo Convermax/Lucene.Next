@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public sealed class DocAndFloatFeatureBuffer
 {
     private static readonly float[] EMPTY_FLOATS = new float[0];

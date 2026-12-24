@@ -8,6 +8,7 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Search;
+
 public class TestSimilarity : LuceneTestCase
 {
     public class SimpleSimilarity : ClassicSimilarity

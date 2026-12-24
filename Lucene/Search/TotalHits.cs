@@ -1,7 +1,8 @@
 using J2N;
 
 namespace Lucene.Search;
-public record TotalHits(long value, TotalHits.Relation relation):ValidatedRecord
+
+public record TotalHits(long value, TotalHits.Relation relation) : ValidatedRecord
 {
     /// <summary>
     /// How the {@link TotalHits#value} should be interpreted.

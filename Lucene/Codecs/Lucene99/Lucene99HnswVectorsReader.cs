@@ -12,6 +12,7 @@ using static Lucene.Codecs.Lucene99.Lucene99HnswVectorsFormat;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Codecs.Lucene99;
+
 public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, QuantizedVectorsReader, HnswGraphProvider
 {
     private static readonly long SHALLOW_SIZE = RamUsageEstimator.ShallowSizeOfInstance(typeof(Lucene99HnswVectorsFormat));

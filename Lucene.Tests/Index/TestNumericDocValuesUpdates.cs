@@ -12,6 +12,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public class TestNumericDocValuesUpdates : LuceneTestCase
 {
     private Lucene.Document.Document Doc(int id)
@@ -75,7 +76,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         int numOperations = AtLeast(1000);
-        Dictionary<int, long> expected = new Dictionary<int,long>(numOperations / 3);
+        Dictionary<int, long> expected = new Dictionary<int, long>(numOperations / 3);
         // start with at least one doc before any chance of updates
         int numSeedDocs = AtLeast(1);
         for (int i = 0; i < numSeedDocs; i++)

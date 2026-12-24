@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Util.Automaton;
+
 public class CharacterRunAutomaton : RunAutomaton
 {
     /// <summary>

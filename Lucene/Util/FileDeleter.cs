@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Index;
 
 namespace Lucene.Util;
+
 public sealed class FileDeleter
 {
     private readonly Dictionary<string, RefCount> refCounts = new Dictionary<string, RefCount>();
@@ -116,7 +117,7 @@ public sealed class FileDeleter
 
     private RefCount GetRefCountInternal(string fileName)
     {
-        return refCounts.ComputeIfAbsent(fileName,v=> new RefCount(v));
+        return refCounts.ComputeIfAbsent(fileName, v => new RefCount(v));
     }
 
     /// <summary>

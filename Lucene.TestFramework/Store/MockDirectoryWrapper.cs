@@ -7,6 +7,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Tests.Store;
+
 public class MockDirectoryWrapper : BaseDirectoryWrapper
 {
     internal long maxSize;
@@ -108,7 +109,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
     /// <summary>
     /// Enum for controlling hard disk throttling. Set via {@link MockDirectoryWrapper
     /// #setThrottling(Throttling)}
-    /// 
+    ///
     /// <p>WARNING: can make tests very slow.
     /// </summary>
     public enum Throttling
@@ -134,7 +135,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
 
     /// <summary>
     /// Add a rare small sleep to catch race conditions in open/close
-    /// 
+    ///
     /// <p>You can enable this if you need it.
     /// </summary>
     public virtual void SetUseSlowOpenClosers(bool v)
@@ -380,43 +381,43 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
 
                         break;
                     case 2:
-                    {
-                        action = "partially truncated";
-                        // Partially Truncate the file:
-                        // First, make temp file and copy only half this
-                        // file over:
-                        string tempFileName = null;
-                        try
                         {
-                            using (Lucene.Store.IndexOutput tempOut = @in.CreateTempOutput("name", "mdw_corrupt", LuceneTestCase.NewIOContext(randomState)))
-                            using (IndexInput ii = @in.OpenInput(name, LuceneTestCase.NewIOContext(randomState)))
+                            action = "partially truncated";
+                            // Partially Truncate the file:
+                            // First, make temp file and copy only half this
+                            // file over:
+                            string tempFileName = null;
+                            try
                             {
-                                tempFileName = tempOut.GetName();
-                                tempOut.CopyBytes(ii, ii.Length() / 2);
+                                using (Lucene.Store.IndexOutput tempOut = @in.CreateTempOutput("name", "mdw_corrupt", LuceneTestCase.NewIOContext(randomState)))
+                                using (IndexInput ii = @in.OpenInput(name, LuceneTestCase.NewIOContext(randomState)))
+                                {
+                                    tempFileName = tempOut.GetName();
+                                    tempOut.CopyBytes(ii, ii.Length() / 2);
+                                }
                             }
-                        }
-                        catch (System.IO.IOException ioe)
-                        {
-                            throw new Exception("hit unexpected IOException while trying to corrupt file " + name, ioe);
-                        }
-
-                        // Delete original and copy bytes back:
-                        DeleteFile(name);
-                        try
-                        {
-                            using (Lucene.Store.IndexOutput @out = @in.CreateOutput(name, LuceneTestCase.NewIOContext(randomState)))
-                            using (IndexInput ii = @in.OpenInput(tempFileName, LuceneTestCase.NewIOContext(randomState)))
+                            catch (System.IO.IOException ioe)
                             {
-                                @out.CopyBytes(ii, ii.Length());
+                                throw new Exception("hit unexpected IOException while trying to corrupt file " + name, ioe);
                             }
-                        }
-                        catch (System.IO.IOException ioe)
-                        {
-                            throw new Exception("hit unexpected IOException while trying to corrupt file " + name, ioe);
-                        }
 
-                        DeleteFile(tempFileName);
-                    }
+                            // Delete original and copy bytes back:
+                            DeleteFile(name);
+                            try
+                            {
+                                using (Lucene.Store.IndexOutput @out = @in.CreateOutput(name, LuceneTestCase.NewIOContext(randomState)))
+                                using (IndexInput ii = @in.OpenInput(tempFileName, LuceneTestCase.NewIOContext(randomState)))
+                                {
+                                    @out.CopyBytes(ii, ii.Length());
+                                }
+                            }
+                            catch (System.IO.IOException ioe)
+                            {
+                                throw new Exception("hit unexpected IOException while trying to corrupt file " + name, ioe);
+                            }
+
+                            DeleteFile(tempFileName);
+                        }
 
                         break;
                     case 3:
@@ -424,64 +425,64 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                         action = "didn't change";
                         break;
                     case 4:
-                    {
-                        string tempFileName = null;
-                        try
                         {
-                            using (Lucene.Store.IndexOutput tempOut = @in.CreateTempOutput("name", "mdw_corrupt", LuceneTestCase.NewIOContext(randomState)))
-                            using (IndexInput ii = @in.OpenInput(name, LuceneTestCase.NewIOContext(randomState)))
+                            string tempFileName = null;
+                            try
                             {
-                                tempFileName = tempOut.GetName();
-                                if (ii.Length() > 0)
+                                using (Lucene.Store.IndexOutput tempOut = @in.CreateTempOutput("name", "mdw_corrupt", LuceneTestCase.NewIOContext(randomState)))
+                                using (IndexInput ii = @in.OpenInput(name, LuceneTestCase.NewIOContext(randomState)))
                                 {
-                                    // Copy first part unchanged:
-                                    long byteToCorrupt = (long)((randomState.NextDouble() * ii.Length()));
-                                    if (byteToCorrupt > 0)
+                                    tempFileName = tempOut.GetName();
+                                    if (ii.Length() > 0)
                                     {
-                                        tempOut.CopyBytes(ii, byteToCorrupt);
-                                    }
+                                        // Copy first part unchanged:
+                                        long byteToCorrupt = (long)((randomState.NextDouble() * ii.Length()));
+                                        if (byteToCorrupt > 0)
+                                        {
+                                            tempOut.CopyBytes(ii, byteToCorrupt);
+                                        }
 
-                                    // Randomly flip one bit from this byte:
-                                    byte b = ii.ReadByte();
-                                    int bitToFlip = randomState.NextInt(8);
-                                    b = (byte)((b ^ (1 << bitToFlip)));
-                                    tempOut.WriteByte(b);
-                                    action = "flip bit " + bitToFlip + " of byte " + byteToCorrupt + " out of " + ii.Length() + " bytes";
-                                    // Copy last part unchanged:
-                                    long bytesLeft = ii.Length() - byteToCorrupt - 1;
-                                    if (bytesLeft > 0)
+                                        // Randomly flip one bit from this byte:
+                                        byte b = ii.ReadByte();
+                                        int bitToFlip = randomState.NextInt(8);
+                                        b = (byte)((b ^ (1 << bitToFlip)));
+                                        tempOut.WriteByte(b);
+                                        action = "flip bit " + bitToFlip + " of byte " + byteToCorrupt + " out of " + ii.Length() + " bytes";
+                                        // Copy last part unchanged:
+                                        long bytesLeft = ii.Length() - byteToCorrupt - 1;
+                                        if (bytesLeft > 0)
+                                        {
+                                            tempOut.CopyBytes(ii, bytesLeft);
+                                        }
+                                    }
+                                    else
                                     {
-                                        tempOut.CopyBytes(ii, bytesLeft);
+                                        action = "didn't change";
                                     }
                                 }
-                                else
+                            }
+                            catch (System.IO.IOException ioe)
+                            {
+                                throw new Exception("hit unexpected IOException while trying to corrupt file " + name, ioe);
+                            }
+
+                            // Delete original and copy bytes back:
+                            DeleteFile(name);
+                            try
+                            {
+                                using (Lucene.Store.IndexOutput @out = @in.CreateOutput(name, LuceneTestCase.NewIOContext(randomState)))
+                                using (IndexInput ii = @in.OpenInput(tempFileName, LuceneTestCase.NewIOContext(randomState)))
                                 {
-                                    action = "didn't change";
+                                    @out.CopyBytes(ii, ii.Length());
                                 }
                             }
-                        }
-                        catch (System.IO.IOException ioe)
-                        {
-                            throw new Exception("hit unexpected IOException while trying to corrupt file " + name, ioe);
-                        }
-
-                        // Delete original and copy bytes back:
-                        DeleteFile(name);
-                        try
-                        {
-                            using (Lucene.Store.IndexOutput @out = @in.CreateOutput(name, LuceneTestCase.NewIOContext(randomState)))
-                            using (IndexInput ii = @in.OpenInput(tempFileName, LuceneTestCase.NewIOContext(randomState)))
+                            catch (System.IO.IOException ioe)
                             {
-                                @out.CopyBytes(ii, ii.Length());
+                                throw new Exception("hit unexpected IOException while trying to corrupt file " + name, ioe);
                             }
-                        }
-                        catch (System.IO.IOException ioe)
-                        {
-                            throw new Exception("hit unexpected IOException while trying to corrupt file " + name, ioe);
-                        }
 
-                        DeleteFile(tempFileName);
-                    }
+                            DeleteFile(tempFileName);
+                        }
 
                         break;
                     case 5:
@@ -1162,7 +1163,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
         /// is convenient for tests that want to create one failure object and then reuse it in multiple
         /// cases. This, combined with the fact that Failure subclasses are often anonymous classes makes
         /// reset difficult to do otherwise.
-        /// 
+        ///
         /// <p>A typical example of use is Failure failure = new Failure() { ... }; ...
         /// mock.failOn(failure.reset())
         /// </summary>

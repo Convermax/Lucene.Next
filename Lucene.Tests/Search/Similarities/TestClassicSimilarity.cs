@@ -7,6 +7,7 @@ using Lucene.Util;
 using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Search.Similarities;
+
 public class TestClassicSimilarity : BaseSimilarityTestCase
 {
     private Lucene.Store.Directory directory;

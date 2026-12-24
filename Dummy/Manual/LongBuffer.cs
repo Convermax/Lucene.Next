@@ -1,4 +1,4 @@
-﻿using System.Buffers.Binary;
+using System.Buffers.Binary;
 using J2N.IO;
 
 namespace Special;
@@ -12,10 +12,12 @@ public class LongBuffer(ByteBuffer buffer)
         get { return buffer.Position / sizeof(long); }
         set { buffer.Position = value * sizeof(long); }
     }
+
     public int Remaining
     {
         get { return buffer.Remaining / sizeof(long); }
     }
+
     public void Get(long[] destination, int offset, int length)
     {
         if (buffer.Order == ByteOrder.LittleEndian)
@@ -51,6 +53,7 @@ public class LongBuffer(ByteBuffer buffer)
         }
         buffer.Position += src.Length * sizeof(long);
     }
+
     public void Put(int bOffset, long[] src, int offset, int length)
     {
         if (buffer.IsReadOnly)
@@ -66,6 +69,7 @@ public class LongBuffer(ByteBuffer buffer)
             BinaryPrimitives.WriteInt64BigEndian(target.Slice((bOffset + i) * sizeof(long), sizeof(long)), src[offset + i]);
         }
     }
+
     public override bool Equals(object? obj)
     {
         if (ReferenceEquals(this, obj))
@@ -84,6 +88,7 @@ public class LongBuffer(ByteBuffer buffer)
         }
         return true;
     }
+
     public override int GetHashCode()
     {
         int h = 1;

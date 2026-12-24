@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public class TestSkipBlockRangeIterator : BaseDocValuesSkipperTests
 {
     public virtual void TestSkipBlockRangeIteratorImpl()

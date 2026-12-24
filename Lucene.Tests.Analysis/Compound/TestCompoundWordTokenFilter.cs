@@ -8,6 +8,7 @@ using Lucene.Util;
 using Org.Xml.Sax;
 
 namespace Lucene.Analysis.Compound;
+
 public class TestCompoundWordTokenFilter : BaseTokenStreamTestCase
 {
     private static CharArraySet MakeDictionary(params string[] dictionary)

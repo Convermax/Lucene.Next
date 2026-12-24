@@ -6,11 +6,12 @@ using Lucene.Analysis.Standard;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Fa;
+
 public sealed class PersianAnalyzer : StopwordAnalyzerBase
 {
     /// <summary>
     /// File containing default Persian stopwords.
-    /// 
+    ///
     /// <p>Default stopword list is from http://members.unine.ch/jacques.savoy/clef/index.html The
     /// stopword list is BSD-Licensed.
     /// </summary>

@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Index;
+
 public class TestReaderUtil : LuceneTestCase
 {
     public virtual void TestEmpty()
@@ -145,7 +146,6 @@ public class TestReaderUtil : LuceneTestCase
             }
         }
     }
-
 
     public virtual void TestRandomized()
     {

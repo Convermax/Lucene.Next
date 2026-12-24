@@ -7,6 +7,7 @@ using Lucene.Util;
 using Snowball;
 
 namespace Lucene.Analysis.Ca;
+
 public sealed class CatalanAnalyzer : StopwordAnalyzerBase
 {
     private readonly CharArraySet stemExclusionSet;

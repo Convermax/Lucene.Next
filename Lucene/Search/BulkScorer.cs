@@ -1,20 +1,21 @@
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public abstract class BulkScorer
 {
     /// <summary>
     /// Collects matching documents in a range and return an estimation of the next matching document
     /// which is on or after {@code max}.
-    /// 
+    ///
     /// <p>The return value must be:
-    /// 
+    ///
     /// <ul>
     ///   <li>&gt;= {@code max},
     ///   <li>{@link DocIdSetIterator#NO_MORE_DOCS} if there are no more matches,
     ///   <li>&lt;= the first matching document that is &gt;= {@code max} otherwise.
     /// </ul>
-    /// 
+    ///
     /// <p>{@code min} is the minimum document to be considered for matching. All documents strictly
     /// before this value must be ignored.
     ///
@@ -22,15 +23,15 @@ public abstract class BulkScorer
     /// doc IDs, where {@code min} is greater than or equal to the {@code max} of the previous call.
     /// Implementations must keep their position between calls instead of scoring from the start, like
     /// the example below does.
-    /// 
+    ///
     /// <p>Although {@code max} would be a legal return value for this method, higher values might help
     /// callers skip more efficiently over non-matching portions of the docID space.
-    /// 
+    ///
     /// <p>For instance, a {@link Scorer}-based implementation could look like below:
-    /// 
+    ///
     /// <pre><code class="language-java">
     /// private final Scorer scorer; // set via constructor
-    /// 
+    ///
     /// public int score(LeafCollector collector, Bits acceptDocs, int min, int max) throws IOException {
     ///   collector.setScorer(scorer);
     ///   int doc = scorer.docID();

@@ -1,6 +1,7 @@
 using static Lucene.Util.VectorUtil;
 
 namespace Lucene.Index;
+
 public enum VectorSimilarityFunction
 {
     /// <summary>
@@ -10,18 +11,18 @@ public enum VectorSimilarityFunction
     //  * Euclidean distance
     //  */
     // EUCLIDEAN {
-    // 
+    //
     //     @Override
     //     public float compare(float[] v1, float[] v2) {
     //         return normalizeDistanceToUnitInterval(squareDistance(v1, v2));
     //     }
-    // 
+    //
     //     @Override
     //     public float compare(byte[] v1, byte[] v2) {
     //         return 1 / (1f + squareDistance(v1, v2));
     //     }
     // }
-    // 
+    //
     EUCLIDEAN,
     /// <summary>
     /// Dot product. NOTE: this similarity is intended as an optimized way to perform cosine
@@ -38,18 +39,18 @@ public enum VectorSimilarityFunction
     //  * vectors should simply all have the same norm.
     //  */
     // DOT_PRODUCT {
-    // 
+    //
     //     @Override
     //     public float compare(float[] v1, float[] v2) {
     //         return normalizeToUnitInterval(dotProduct(v1, v2));
     //     }
-    // 
+    //
     //     @Override
     //     public float compare(byte[] v1, byte[] v2) {
     //         return dotProductScore(v1, v2);
     //     }
     // }
-    // 
+    //
     DOT_PRODUCT,
     /// <summary>
     /// Cosine similarity. NOTE: the preferred way to perform cosine similarity is to normalize all
@@ -63,18 +64,18 @@ public enum VectorSimilarityFunction
     //  * should only use this function if you need to preserve the original vectors and cannot normalize
     //  * them in advance. The similarity score is normalised to assure it is positive.
     //  */
-    // 
+    //
     //     @Override
     //     public float compare(float[] v1, float[] v2) {
     //         return normalizeToUnitInterval(cosine(v1, v2));
     //     }
-    // 
+    //
     //     @Override
     //     public float compare(byte[] v1, byte[] v2) {
     //         return (1 + cosine(v1, v2)) / 2;
     //     }
     // }
-    // 
+    //
     COSINE,
     /// <summary>
     /// Maximum inner product. This is like {@link VectorSimilarityFunction#DOT_PRODUCT}, but does not
@@ -122,7 +123,6 @@ public static class VectorSimilarityFunctionUtils
                 return ScaleMaxInnerProductScore(DotProduct(v1, v2));
             default:
                 throw new NotImplementedException();
-
         }
     }
 

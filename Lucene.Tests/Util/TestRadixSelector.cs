@@ -2,7 +2,9 @@ using J2N;
 using Lucene.Tests.Util;
 
 using static System.MatcherAssert.Matchers;
+
 namespace Lucene.Util;
+
 public class TestRadixSelector : LuceneTestCase
 {
     public virtual void TestSelect()

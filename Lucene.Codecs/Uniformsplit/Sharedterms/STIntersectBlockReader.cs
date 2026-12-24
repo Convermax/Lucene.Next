@@ -4,6 +4,7 @@ using Lucene.Util;
 using Lucene.Util.Automaton;
 
 namespace Lucene.Codecs.Uniformsplit.Sharedterms;
+
 public class STIntersectBlockReader : IntersectBlockReader
 {
     protected readonly FieldInfos fieldInfos;

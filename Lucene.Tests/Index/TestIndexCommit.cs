@@ -1,6 +1,7 @@
 using Lucene.Tests.Util;
 
 namespace Lucene.Index;
+
 public class TestIndexCommit : LuceneTestCase
 {
     public virtual void TestEqualsHashCode()

@@ -1,6 +1,7 @@
 using Lucene.Search;
 
 namespace Lucene.Index;
+
 /// <summary>
 /// This class provides access to per-document float16 vector values indexed as {@link
 /// KnnFloat16VectorField}.

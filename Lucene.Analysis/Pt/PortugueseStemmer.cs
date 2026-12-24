@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Analysis.Pt;
+
 internal class PortugueseStemmer : RSLPStemmerBase
 {
     private static readonly Step plural, feminine, adverb, augmentative, noun, verb, vowel;

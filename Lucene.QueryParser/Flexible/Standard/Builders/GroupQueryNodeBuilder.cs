@@ -24,6 +24,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Standard.Builders;
+
 public class GroupQueryNodeBuilder : StandardQueryBuilder
 {
     public GroupQueryNodeBuilder()

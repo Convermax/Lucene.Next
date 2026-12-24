@@ -5,6 +5,7 @@ using Lucene.Util;
 using static Lucene.Index.PointValues;
 
 namespace Lucene.Document;
+
 internal sealed class LongDistanceFeatureQuery : Query
 {
     // MIN_SKIP_INTERVAL and MAX_SKIP_INTERVAL both should be powers of 2
@@ -137,6 +138,7 @@ internal sealed class LongDistanceFeatureQuery : Query
             this.docValues = docValues;
             this.boost = boost;
         }
+
         private readonly LongDistanceFeatureQuery pclass;
     }
 
@@ -209,7 +211,7 @@ internal sealed class LongDistanceFeatureQuery : Query
                 return singleton;
             }
 
-            return new AnonymousNumericDocValues(this,multiDocValues);
+            return new AnonymousNumericDocValues(this, multiDocValues);
         }
 
         public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
@@ -249,7 +251,7 @@ internal sealed class LongDistanceFeatureQuery : Query
         private int currentSkipInterval = MIN_SKIP_INTERVAL;
         // helps to be conservative about increasing the sampling interval
         private int tryUpdateFailCount = 0;
-        internal DistanceScorer(LongDistanceFeatureQuery pclass,int maxDoc, long leadCost, float boost, PointValues pointValues, NumericDocValues docValues)
+        internal DistanceScorer(LongDistanceFeatureQuery pclass, int maxDoc, long leadCost, float boost, PointValues pointValues, NumericDocValues docValues)
         {
             this.pclass = pclass;
             this.maxDoc = maxDoc;

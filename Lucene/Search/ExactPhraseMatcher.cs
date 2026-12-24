@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public sealed class ExactPhraseMatcher : PhraseMatcher
 {
     private class PostingsAndPosition
@@ -165,10 +166,10 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
             }
 
             return true;
-            continueAdvanceHead:;
+        continueAdvanceHead:;
         }
 
-        breakAdvanceHead:;
+    breakAdvanceHead:;
         return false;
     }
 
@@ -371,38 +372,38 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
             return mergedImpacts;
         }
     }
-	internal class SubIterator
-	{
-		internal readonly FreqAndNormBuffer buffer;
-		internal int index;
-		internal int freq;
-		internal long norm;
-		internal bool exhausted;
-		internal SubIterator(FreqAndNormBuffer buffer)
-		{
-			this.buffer = buffer;
-			this.index = 0;
-			Next();
-		}
 
-		internal virtual void Next()
-		{
-			if (index >= buffer.size)
-			{
-				exhausted = true;
-			}
-			else
-			{
-				freq = buffer.freqs[index];
-				norm = buffer.norms[index];
-				index++;
-			}
-		}
-	}
-	private sealed class AnonymousImpactsSource : ImpactsSource
+    internal class SubIterator
     {
-        
+        internal readonly FreqAndNormBuffer buffer;
+        internal int index;
+        internal int freq;
+        internal long norm;
+        internal bool exhausted;
+        internal SubIterator(FreqAndNormBuffer buffer)
+        {
+            this.buffer = buffer;
+            this.index = 0;
+            Next();
+        }
 
+        internal virtual void Next()
+        {
+            if (index >= buffer.size)
+            {
+                exhausted = true;
+            }
+            else
+            {
+                freq = buffer.freqs[index];
+                norm = buffer.norms[index];
+                index++;
+            }
+        }
+    }
+
+    private sealed class AnonymousImpactsSource : ImpactsSource
+    {
         public Impacts GetImpacts()
         {
             Impacts[] impacts = new Impacts[impactsEnums.Length];

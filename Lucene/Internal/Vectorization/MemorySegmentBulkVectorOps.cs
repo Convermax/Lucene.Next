@@ -22,6 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Internal.Vectorization;
+
 public sealed class MemorySegmentBulkVectorOps
 {
     internal static readonly VectorSpecies<float> FLOAT_SPECIES = VectorSpecies.Of(typeof(float), VectorShape.ForBitSize(PREFERRED_VECTOR_BITSIZE));

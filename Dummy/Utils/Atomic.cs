@@ -1,4 +1,4 @@
-﻿using J2N.Threading.Atomic;
+using J2N.Threading.Atomic;
 
 namespace J2N;
 
@@ -8,6 +8,7 @@ public static class AtomicUtils
     {
         return aint.Value;
     }
+
     public static int AccumulateAndGet(this AtomicInt32 aint, int val, Func<int, int, int> fn)
     {
         var old = aint.Value;
@@ -19,6 +20,7 @@ public static class AtomicUtils
         }
         return newVal;
     }
+
     public static long AccumulateAndGet(this AtomicInt64 aint, long val, Func<long, long, long> fn)
     {
         var old = aint.Value;
@@ -30,26 +32,32 @@ public static class AtomicUtils
         }
         return newVal;
     }
+
     public static int Set(this AtomicInt32 aint, int val)
     {
         return aint.Value = val;
     }
+
     public static long Get(this AtomicInt64 aint)
     {
         return aint.Value;
     }
+
     public static int GetOpaque(this AtomicInt32 aint)
     {
         return aint.Value;
     }
+
     public static long Set(this AtomicInt64 aint, long val)
     {
         return aint.Value = val;
     }
+
     public static bool Get(this AtomicBoolean abool)
     {
         return abool.Value;
     }
+
     public static long UpdateAndGet(this AtomicInt64 abool, Func<long, long> cb)
     {
         long oldValue;
@@ -61,20 +69,24 @@ public static class AtomicUtils
         } while (!abool.CompareAndSet(oldValue, newValue));
         return newValue;
     }
+
     public static bool Set(this AtomicBoolean aint, bool val)
     {
         return aint.Value = val;
     }
+
     public static T? Get<T>(this AtomicReference<T> aref)
-        where T: class
+        where T : class
     {
         return aref.Value;
     }
-    public static T? Set<T>(this AtomicReference<T> aref,T val)
+
+    public static T? Set<T>(this AtomicReference<T> aref, T val)
         where T : class
     {
         return aref.Value = val;
     }
+
     public static T? CompareAndExchange<T>(this AtomicReference<T> aref, T? expected, T? newValue)
         where T : class
     {

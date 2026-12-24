@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Store;
 
 namespace Lucene.Misc.Store;
+
 public sealed class HardlinkCopyDirectoryWrapper : FilterDirectory
 {
     /// <summary>

@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Tests.Mockfile;
+
 internal class WindowsPath : FilterPath
 {
     internal static readonly HashSet<char> RESERVED_CHARACTERS = new HashSet<char>(DummyArrays.AsList('<', '>', ':', '"', '\\', '|', '?', '*'));

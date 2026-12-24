@@ -2,6 +2,7 @@ using System.Numerics;
 using System.Globalization;
 
 namespace J2N;
+
 public class Long
 {
     public static long ValueOf(long v) => v;

@@ -1,5 +1,5 @@
-
 namespace J2N;
+
 public class Logger
 {
     public static Logger GetLogger(string v)

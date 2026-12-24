@@ -1,7 +1,8 @@
 using J2N;
 
 namespace Lucene.Search;
-public abstract class Query: IEquatable<Query>
+
+public abstract class Query : IEquatable<Query>
 {
     readonly Type type;
     public Query()
@@ -9,6 +10,7 @@ public abstract class Query: IEquatable<Query>
         type = GetType();
         CLASS_NAME_HASH = type.GetName().GetHashCode();
     }
+
     /// <summary>
     /// Prints a query to a string, with <code>field</code> assumed to be the default field and
     /// omitted.
@@ -24,7 +26,7 @@ public abstract class Query: IEquatable<Query>
 
     /// <summary>
     /// Expert: Constructs an appropriate Weight implementation for this query.
-    /// 
+    ///
     /// <p>Only implemented by primitive queries, which re-write to themselves.
     /// </summary>
     /// <param name = "scoreMode">How the produced scorers will be consumed.</param>
@@ -37,10 +39,10 @@ public abstract class Query: IEquatable<Query>
     /// <summary>
     /// Expert: called to re-write queries into primitive queries. For example, a PrefixQuery will be
     /// rewritten into a BooleanQuery that consists of TermQuery instances.
-    /// 
+    ///
     /// <p>Callers are expected to call <code>rewrite</code> multiple times if necessary, until the
     /// rewritten query is the same as the original query.
-    /// 
+    ///
     /// <p>The rewrite process may be able to make use of IndexSearcher's executor and be executed in
     /// parallel if the executor is provided.
     /// </summary>
@@ -58,7 +60,7 @@ public abstract class Query: IEquatable<Query>
     /// <summary>
     /// Override and implement query instance equivalence properly in a subclass. This is required so
     /// that {@link QueryCache} works properly.
-    /// 
+    ///
     /// <p>Typically a query will be equal to another only if it's an instance of the same class and
     /// its document-filtering properties are identical to those of the other instance. Utility methods
     /// are provided for certain repetitive code.
@@ -71,16 +73,17 @@ public abstract class Query: IEquatable<Query>
     //intentionally sealed to handle all comparison though Equals(Query obj)
     public sealed override bool Equals(object? obj)
     {
-        if(obj is not Query q)
+        if (obj is not Query q)
         {
             return false;
         }
-        if(ReferenceEquals(q, this))
+        if (ReferenceEquals(q, this))
         {
             return true;
         }
         return Equals(q);
     }
+
     /// <summary>
     /// Override and implement query hash code properly in a subclass. This is required so that {@link
     /// QueryCache} works properly.
@@ -90,7 +93,7 @@ public abstract class Query: IEquatable<Query>
     /// <summary>
     /// Utility method to check whether <code>other</code> is not null and is exactly of the same class
     /// as this object's class.
-    /// 
+    ///
     /// <p>When this method is used in an implementation of {@link #equals(Object)}, consider using
     /// {@link #classHash()} in the implementation of {@link #hashCode} to differentiate different
     /// class.

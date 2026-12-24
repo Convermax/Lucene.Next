@@ -4,6 +4,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public class TestTransactionRollback : LuceneTestCase
 {
     private static readonly string FIELD_RECORD_ID = "record_id";

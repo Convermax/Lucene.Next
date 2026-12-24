@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Queries.Spans;
+
 internal abstract class ContainSpans : ConjunctionSpans
 {
     internal Spans sourceSpans;

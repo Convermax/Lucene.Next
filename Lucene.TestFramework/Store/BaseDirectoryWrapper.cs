@@ -3,6 +3,7 @@ using Lucene.Store;
 using Lucene.Tests.Util;
 
 namespace Lucene.Tests.Store;
+
 public abstract class BaseDirectoryWrapper : FilterDirectory
 {
     private bool checkIndexOnClose = true;

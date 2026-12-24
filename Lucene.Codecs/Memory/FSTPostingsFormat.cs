@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Memory;
+
 public sealed class FSTPostingsFormat : PostingsFormat
 {
     public FSTPostingsFormat() : base("FST50")

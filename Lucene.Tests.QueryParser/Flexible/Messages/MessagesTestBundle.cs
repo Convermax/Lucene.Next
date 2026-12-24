@@ -20,6 +20,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Messages;
+
 public class MessagesTestBundle : NLS
 {
     private static readonly string BUNDLE_NAME = typeof(MessagesTestBundle).GetName();

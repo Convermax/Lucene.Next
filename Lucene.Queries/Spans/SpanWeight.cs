@@ -5,6 +5,7 @@ using Lucene.Search.Similarities;
 using Lucene.Util;
 
 namespace Lucene.Queries.Spans;
+
 public abstract class SpanWeight : Weight
 {
     /// <summary>
@@ -16,15 +17,15 @@ public abstract class SpanWeight : Weight
         POSITIONS,
         PAYLOADS,
         OFFSETS
-    // --------------------
-    // TODO enum body members
-    // public abstract int getRequiredPostings();
-    // public Postings atLeast(Postings postings) {
-    //     if (postings.compareTo(this) > 0)
-    //         return postings;
-    //     return this;
-    // }
-    // --------------------
+        // --------------------
+        // TODO enum body members
+        // public abstract int getRequiredPostings();
+        // public Postings atLeast(Postings postings) {
+        //     if (postings.compareTo(this) > 0)
+        //         return postings;
+        //     return this;
+        // }
+        // --------------------
     }
 
     protected readonly Similarity similarity;
@@ -410,6 +411,7 @@ public static class PostingsUtils
                 throw new NotImplementedException();
         }
     }
+
     public static SpanWeight.Postings AtLeast(this SpanWeight.Postings t, SpanWeight.Postings postings)
     {
         if (postings.CompareTo(t) > 0)

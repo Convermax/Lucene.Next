@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Search;
 
 namespace Lucene.Queries.Spans;
+
 public class SpanScorer : Scorer
 {
     protected readonly Spans spans;
@@ -66,7 +67,7 @@ public class SpanScorer : Scorer
 
     /// <summary>
     /// Sets {@link #freq} for the current document.
-    /// 
+    ///
     /// <p>This will be called at most once per document.
     /// </summary>
     protected void SetFreqCurrentDoc()

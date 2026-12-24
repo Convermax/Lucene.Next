@@ -1,4 +1,5 @@
 namespace Lucene.Analysis.En;
+
 internal class KStemData3
 {
     private KStemData3()

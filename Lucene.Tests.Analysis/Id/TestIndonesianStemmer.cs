@@ -3,6 +3,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Id;
+
 public class TestIndonesianStemmer : BaseTokenStreamTestCase
 {
     private Analyzer a, b;

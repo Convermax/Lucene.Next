@@ -3,6 +3,7 @@ using Lucene.Tests.Index;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public class TestSortedNumericDocValuesRangeIterator : BaseDocValuesSkipperTests
 {
     private static readonly long QUERY_MIN = 10;
@@ -58,7 +59,8 @@ public class TestSortedNumericDocValuesRangeIterator : BaseDocValuesSkipperTests
                     queryMin - 1,
                     mid
                 },
-                _ => throw new InvalidOperationException()};
+                _ => throw new InvalidOperationException()
+            };
         }
     }
 

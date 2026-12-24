@@ -4,6 +4,7 @@ using Lucene.Util;
 using Lucene.Util.Fst;
 
 namespace Lucene.Analysis.Hunspell;
+
 internal sealed class Stemmer
 {
     private readonly Dictionary dictionary;
@@ -189,7 +190,7 @@ internal sealed class Stemmer
         Stream<string> result = new Anonymousobject(length, word).ReplaceSS(0, 0);
         if (result == null)
             return true;
-        string src = new string (word, 0, length);
+        string src = new string(word, 0, length);
         foreach (string s in result.ToList())
         {
             if (!s.Equals(src) && !processor(s.ToCharArray(), s.Length, null))
@@ -221,7 +222,7 @@ internal sealed class Stemmer
             if (depth > 5)
             {
                 // cut off too large enumeration
-                return Stream<string>.Of(new string (word, start, length - start));
+                return Stream<string>.Of(new string(word, start, length - start));
             }
 
             int ss = FindSS(start);
@@ -231,11 +232,11 @@ internal sealed class Stemmer
             }
             else
             {
-                string prefix = new string (word, start, ss - start);
+                string prefix = new string(word, start, ss - start);
                 Stream<string> tails = ReplaceSS(ss + 2, depth + 1);
                 if (tails == null)
                 {
-                    tails = Stream<string>.Of(new string (word, ss + 2, length - ss - 2));
+                    tails = Stream<string>.Of(new string(word, ss + 2, length - ss - 2));
                 }
 
                 return tails.FlatMap(((s) => Stream<string>.Of(prefix + "ss" + s, prefix + "ß" + s)));
@@ -363,19 +364,19 @@ internal sealed class Stemmer
         return deduped;
     }
 
-        /// <summary>
-        /// </summary>
-        /// <param name = "stem">the text of the found dictionary entry</param>
-        /// <param name = "formID">internal id of the dictionary entry, e.g. to be used in {@link
-        ///     Dictionary#hasFlag(int, char)}</param>
-        /// <param name = "morphDataId">the id of the custom morphological data (0 if none), to be used with
-        ///     {@link Dictionary#morphData}</param>
-        /// <param name = "outerPrefix">the id of the outer prefix applied to the stem, or -1 if none</param>
-        /// <param name = "innerPrefix">the id of the inner prefix applied to the stem, or -1 if none</param>
-        /// <param name = "outerSuffix">the id of the outer suffix applied to the stem, or -1 if none</param>
-        /// <param name = "innerSuffix">the id of the inner suffix applied to the stem, or -1 if none</param>
-        /// <returns>whether the processing should be continued</returns>
-        public delegate bool RootProcessor(CharsRef stem, int formID, int morphDataId, int outerPrefix, int innerPrefix, int outerSuffix, int innerSuffix);
+    /// <summary>
+    /// </summary>
+    /// <param name = "stem">the text of the found dictionary entry</param>
+    /// <param name = "formID">internal id of the dictionary entry, e.g. to be used in {@link
+    ///     Dictionary#hasFlag(int, char)}</param>
+    /// <param name = "morphDataId">the id of the custom morphological data (0 if none), to be used with
+    ///     {@link Dictionary#morphData}</param>
+    /// <param name = "outerPrefix">the id of the outer prefix applied to the stem, or -1 if none</param>
+    /// <param name = "innerPrefix">the id of the inner prefix applied to the stem, or -1 if none</param>
+    /// <param name = "outerSuffix">the id of the outer suffix applied to the stem, or -1 if none</param>
+    /// <param name = "innerSuffix">the id of the inner suffix applied to the stem, or -1 if none</param>
+    /// <returns>whether the processing should be continued</returns>
+    public delegate bool RootProcessor(CharsRef stem, int formID, int morphDataId, int outerPrefix, int innerPrefix, int outerSuffix, int innerSuffix);
 
     private string StemException(int morphDataId)
     {
@@ -668,14 +669,14 @@ internal sealed class Stemmer
                 if (prefix)
                 {
                     doPrefix = dictionary.complexPrefixes && dictionary.IsSecondStagePrefix(flag); // we took away the first prefix.
-                // COMPLEXPREFIXES = true:  combine with a second prefix and another suffix
-                // COMPLEXPREFIXES = false: combine with a suffix
+                                                                                                   // COMPLEXPREFIXES = true:  combine with a second prefix and another suffix
+                                                                                                   // COMPLEXPREFIXES = false: combine with a suffix
                 }
                 else if (!dictionary.complexPrefixes && dictionary.IsSecondStageSuffix(flag))
                 {
                     doPrefix = false; // we took away a suffix.
-                // COMPLEXPREFIXES = true: we don't recurse! only one suffix allowed
-                // COMPLEXPREFIXES = false: combine with another suffix
+                                      // COMPLEXPREFIXES = true: we don't recurse! only one suffix allowed
+                                      // COMPLEXPREFIXES = false: combine with another suffix
                 }
                 else
                 {

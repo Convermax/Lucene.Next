@@ -1,4 +1,5 @@
 namespace Lucene.Util;
+
 /// <summary>
 /// Applies this function to the given argument.
 /// </summary>

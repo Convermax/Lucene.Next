@@ -1,4 +1,5 @@
 namespace Lucene.Analysis.Shingle;
+
 public class FixedShingleFilterFactory : TokenFilterFactory
 {
     /// <summary>

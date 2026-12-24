@@ -4,6 +4,7 @@ using Lucene.Tests.Util;
 using static System.MatcherAssert.Matchers;
 
 namespace Lucene.Store;
+
 public class TestIOContext : LuceneTestCase
 {
     internal static readonly Type UOE = typeof(NotSupportedException);
@@ -91,7 +92,8 @@ public class TestIOContext : LuceneTestCase
             2 => Enum.GetValues<FileTypeHint>(),
             3 => Enum.GetValues<PreloadHint>(),
             4 => Enum.GetValues<CustomTestHint>(),
-            _ => throw new InvalidOperationException("Unexpected value")};
+            _ => throw new InvalidOperationException("Unexpected value")
+        };
         return values.GetValue(Random().NextInt(values.Length));
     }
 

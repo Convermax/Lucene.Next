@@ -5,6 +5,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 internal sealed class SegmentMerger
 {
     private readonly Lucene.Store.Directory directory;

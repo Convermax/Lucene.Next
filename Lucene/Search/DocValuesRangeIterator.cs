@@ -5,6 +5,7 @@ using Lucene.Util;
 using static Lucene.Search.SkipBlockRangeIterator.Match;
 
 namespace Lucene.Search;
+
 public abstract class DocValuesRangeIterator : TwoPhaseIterator
 {
     /// <summary>
@@ -244,7 +245,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
     /// ordinal sets, where even a YES block (all docs have a value within the [min, max] ord bounds)
     /// may contain docs whose ordinals fall in the gaps of the set, so there is no block-level
     /// shortcut and {@code intoBitSet} falls back to the per-doc {@link TwoPhaseIterator} default.
-    /// 
+    ///
     /// <p>The block-aware bulk variants extend this class and override {@link #matches()}, {@link
     /// #docIDRunEnd()} and {@link #intoBitSet} to exploit the block classification.
     /// </summary>
@@ -301,7 +302,8 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
             {
                 YES => true,
                 YES_IF_PRESENT => AdvanceDisi(blockIterator.DocID()),
-                MAYBE => AdvanceDisi(blockIterator.DocID()) && predicate.Get()};
+                MAYBE => AdvanceDisi(blockIterator.DocID()) && predicate.Get()
+            };
         }
 
         public override int DocIDRunEnd()
@@ -328,17 +330,17 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
                         bitSet.Set(blockStart - offset, blockEnd - offset);
                         break;
                     case YES_IF_PRESENT:
-                    {
-                        // All present values are in range, so mark every doc that has a value. Delegate to
-                        // intoBitSet so dense codecs can bulk-set the run rather than probing one doc at a
-                        // time. Only advance forward; a preceding YES block leaves disi behind blockStart,
-                        // while MAYBE/YES_IF_PRESENT blocks leave it at or past it.
-                        if (disi.DocID() < blockStart)
                         {
-                            disi.Advance(blockStart);
-                        }
+                            // All present values are in range, so mark every doc that has a value. Delegate to
+                            // intoBitSet so dense codecs can bulk-set the run rather than probing one doc at a
+                            // time. Only advance forward; a preceding YES block leaves disi behind blockStart,
+                            // while MAYBE/YES_IF_PRESENT blocks leave it at or past it.
+                            if (disi.DocID() < blockStart)
+                            {
+                                disi.Advance(blockStart);
+                            }
 
-                        disi.IntoBitSet(blockEnd, bitSet, offset);
+                            disi.IntoBitSet(blockEnd, bitSet, offset);
                             break;
                         }
 

@@ -6,6 +6,7 @@ using static Lucene.Analysis.Hunspell.AffixedWord;
 using static Lucene.Analysis.Hunspell.Dictionary;
 
 namespace Lucene.Analysis.Hunspell;
+
 public class WordFormGenerator
 {
     private readonly Dictionary dictionary;
@@ -67,7 +68,7 @@ public class WordFormGenerator
             affixChars[kind == AffixKind.PREFIX ? i : affixChars.Length - i - 1] = (char)(input.ints[input.offset + i]);
         }
 
-        return new string (affixChars);
+        return new string(affixChars);
     }
 
     private AffixCondition Condition(int affixId)
@@ -81,7 +82,7 @@ public class WordFormGenerator
         int stripOrd = dictionary.AffixData(affixId, Dictionary.AFFIX_STRIP_ORD);
         int stripStart = dictionary.stripOffsets[stripOrd];
         int stripEnd = dictionary.stripOffsets[stripOrd + 1];
-        return new string (dictionary.stripData, stripStart, stripEnd - stripStart);
+        return new string(dictionary.stripData, stripStart, stripEnd - stripStart);
     }
 
     /// <summary>
@@ -187,7 +188,7 @@ public class WordFormGenerator
                 return false;
             }
 
-            foundStem |= length == stem.Length && stem.Equals(new string (chars, offset, length));
+            foundStem |= length == stem.Length && stem.Equals(new string(chars, offset, length));
             return !foundStem;
         }
 
@@ -423,7 +424,7 @@ public class WordFormGenerator
         {
             internal override bool ProcessStemCandidate(char[] chars, int offset, int length, int lastAffix, int outerPrefix, int innerPrefix, int outerSuffix, int innerSuffix)
             {
-                string candidate = new string (chars, offset, length);
+                string candidate = new string(chars, offset, length);
                 CharHashSet flags = new CharHashSet();
                 if (outerPrefix >= 0)
                     flags.Add(this.pclass.pclass.dictionary.AffixData(outerPrefix, AFFIX_FLAG));

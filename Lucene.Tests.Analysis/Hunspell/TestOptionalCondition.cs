@@ -1,4 +1,5 @@
 namespace Lucene.Analysis.Hunspell;
+
 public class TestOptionalCondition : StemmerTestBase
 {
     public TestOptionalCondition()

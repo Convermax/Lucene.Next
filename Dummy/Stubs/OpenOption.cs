@@ -1,4 +1,5 @@
 namespace J2N;
+
 public enum OpenOption
 {
     READ,

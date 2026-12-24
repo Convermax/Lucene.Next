@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util.Hnsw;
+
 internal class MockVectorValues : FloatVectorValues
 {
     private readonly int dimension;

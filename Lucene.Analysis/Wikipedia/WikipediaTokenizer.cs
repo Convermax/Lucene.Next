@@ -3,6 +3,7 @@ using Lucene.Analysis.Tokenattributes;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Wikipedia;
+
 [IgnoreRandomChains(reason: "TODO: it seems to mess up offsets!?")]
 public sealed class WikipediaTokenizer : Tokenizer
 {

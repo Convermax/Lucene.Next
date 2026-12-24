@@ -15,6 +15,7 @@ using static Lucene.Codecs.Lucene99.Lucene99HnswVectorsReader;
 using static Lucene.Util.Hnsw.HnswGraphSearcher;
 
 namespace Lucene.Codecs.Lucene99;
+
 public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
 {
     private static readonly long SHALLOW_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(Lucene99HnswVectorsWriter));
@@ -161,7 +162,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
 
     /// <summary>
     /// Reconstructs the graph given the old and new node ids.
-    /// 
+    ///
     /// <p>Additionally, the graph node connections are written to the vectorIndex.
     /// </summary>
     /// <param name = "graph">The current on heap graph</param>
@@ -336,9 +337,10 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
             // Get the vector values and scorer supplier from the written segment
             KnnVectorValues vectorValues = fieldInfo.GetVectorEncoding() switch
             {
-				VectorEncoding.BYTE => flatVectorsReader.GetByteVectorValues(fieldInfo.name),
+                VectorEncoding.BYTE => flatVectorsReader.GetByteVectorValues(fieldInfo.name),
                 VectorEncoding.FLOAT16 => flatVectorsReader.GetFloat16VectorValues(fieldInfo.name),
-                VectorEncoding.FLOAT32 => flatVectorsReader.GetFloatVectorValues(fieldInfo.name)};
+                VectorEncoding.FLOAT32 => flatVectorsReader.GetFloatVectorValues(fieldInfo.name)
+            };
             int totalVectorCount = vectorValues == null ? 0 : vectorValues.Size();
             if (BuildsGraph(totalVectorCount))
             {
@@ -624,7 +626,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
     }
 
     private class FieldWriter<T> : KnnFieldVectorsWriter<T>, FieldWriter
-        where T: class
+        where T : class
     {
         private static readonly long SHALLOW_SIZE = RamUsageEstimator.ShallowSizeOfInstance(typeof(FieldWriter<T>));
         internal readonly FieldInfo fieldInfo;
@@ -643,9 +645,10 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
         {
             return fieldInfo.GetVectorEncoding() switch
             {
-                VectorEncoding.BYTE =>(FieldWriter) new FieldWriter<byte[]>(scorer, (FlatFieldVectorsWriter<byte[]>)(flatFieldVectorsWriter), fieldInfo, M, beamWidth, infoStream, tinySegmentsThreshold),
+                VectorEncoding.BYTE => (FieldWriter)new FieldWriter<byte[]>(scorer, (FlatFieldVectorsWriter<byte[]>)(flatFieldVectorsWriter), fieldInfo, M, beamWidth, infoStream, tinySegmentsThreshold),
                 VectorEncoding.FLOAT16 => (FieldWriter)new FieldWriter<short[]>(scorer, (FlatFieldVectorsWriter<short[]>)(flatFieldVectorsWriter), fieldInfo, M, beamWidth, infoStream, tinySegmentsThreshold),
-                VectorEncoding.FLOAT32 => (FieldWriter)new FieldWriter<float[]>(scorer, (FlatFieldVectorsWriter<float[]>)(flatFieldVectorsWriter), fieldInfo, M, beamWidth, infoStream, tinySegmentsThreshold)};
+                VectorEncoding.FLOAT32 => (FieldWriter)new FieldWriter<float[]>(scorer, (FlatFieldVectorsWriter<float[]>)(flatFieldVectorsWriter), fieldInfo, M, beamWidth, infoStream, tinySegmentsThreshold)
+            };
         }
 
         internal FieldWriter(FlatVectorsScorer scorer, FlatFieldVectorsWriter<T> flatFieldVectorsWriter, FieldInfo fieldInfo, int M, int beamWidth, InfoStream infoStream, int tinySegmentsThreshold)
@@ -782,7 +785,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
         }
     }
 
-    private interface FieldWriter: KnnFieldVectorsWriter
+    private interface FieldWriter : KnnFieldVectorsWriter
     {
         FieldInfo fieldInfo { get; }
         long OwnRamBytesUsed();

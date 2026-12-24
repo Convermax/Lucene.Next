@@ -4,6 +4,7 @@ using J2N.Text;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Hunspell;
+
 internal class CheckCompoundPattern
 {
     private readonly string endChars;
@@ -97,7 +98,7 @@ internal class CheckCompoundPattern
     {
         if (replacement != null && CharsMatch(word, breakPos, CharBuffer.Wrap(replacement)))
         {
-            return new CharsRef(new string (word.chars, 0, word.offset + breakPos) + endChars + beginChars + word.SubSequence(breakPos + replacement.Length, word.length));
+            return new CharsRef(new string(word.chars, 0, word.offset + breakPos) + endChars + beginChars + word.SubSequence(breakPos + replacement.Length, word.length));
         }
 
         return null;

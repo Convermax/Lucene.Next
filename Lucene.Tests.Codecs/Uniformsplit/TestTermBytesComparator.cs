@@ -4,6 +4,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Uniformsplit;
+
 public class TestTermBytesComparator : LuceneTestCase
 {
     public virtual void TestComparison()

@@ -2,6 +2,7 @@ using Lucene.Codecs;
 using Lucene.Tests.Index;
 
 namespace Lucene.Tests.Codecs.Asserting;
+
 public class TestAssertingTermVectorsFormat : BaseTermVectorsFormatTestCase
 {
     private readonly Codec codec = new AssertingCodec();

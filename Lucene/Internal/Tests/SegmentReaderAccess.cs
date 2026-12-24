@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Internal.Tests;
+
 public interface SegmentReaderAccess
 {
     /// <summary>

@@ -7,6 +7,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public class TestMultiTermsEnum : LuceneTestCase
 {
     // LUCENE-6826

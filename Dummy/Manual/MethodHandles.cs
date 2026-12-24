@@ -1,6 +1,7 @@
 using J2N.IO;
 
 namespace J2N;
+
 public class MethodHandles
 {
     public static VarHandle<T> ByteArrayViewVarHandle<T>(ByteOrder order)
@@ -13,6 +14,7 @@ public class MethodHandles
     {
         throw new NotImplementedException();
     }
+
     public static Lookup GetLookup()
     {
         throw new NotImplementedException();

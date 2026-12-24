@@ -3,6 +3,7 @@ using Lucene.Tests.Util;
 using J2N;
 
 namespace Lucene.Util;
+
 public class TestSetOnce : LuceneTestCase
 {
     private sealed class SetOnceThread : ThreadWrapper

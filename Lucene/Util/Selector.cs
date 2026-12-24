@@ -1,4 +1,5 @@
 namespace Lucene.Util;
+
 public abstract class Selector
 {
     /// <summary>

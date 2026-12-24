@@ -1,6 +1,7 @@
 using J2N.Text;
 
 namespace Lucene.Analysis.Hunspell;
+
 public interface FragmentChecker
 {
     public static FragmentChecker EVERYTHING_POSSIBLE = ((word, start, end) => false);
@@ -9,7 +10,7 @@ public interface FragmentChecker
     /// language. For example, if the word is "aaax", and there are no "aaa" combinations in words
     /// accepted by the spellchecker (but "aax" is valid), then {@code true} can be returned for all
     /// ranges in {@code 0..3}, but not for {@code 3..4}.
-    /// 
+    ///
     /// <p>The implementation must be monotonic: if some range is considered impossible, larger ranges
     /// encompassing it should also produce {@code true}.
     /// </summary>

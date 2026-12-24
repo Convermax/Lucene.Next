@@ -2,6 +2,7 @@ using Lucene.Geo;
 using Lucene.Util;
 
 namespace Lucene.Document;
+
 internal sealed class XYShapeDocValuesQuery : BaseShapeDocValuesQuery
 {
     internal XYShapeDocValuesQuery(string field, ShapeField.QueryRelation queryRelation, params XYGeometry[] geometries) : base(field, queryRelation, geometries)

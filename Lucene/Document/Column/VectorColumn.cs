@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Document.Column;
+
 /// <summary>
 /// Java's {@code VectorColumn<?>}: a column of vectors of any type.
 /// </summary>

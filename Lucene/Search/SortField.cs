@@ -6,7 +6,8 @@ using Lucene.Util;
 using static Lucene.Search.SortField.Type;
 
 namespace Lucene.Search;
-public class SortField: IEquatable<object>
+
+public class SortField : IEquatable<object>
 {
     /// <summary>
     /// Specifies the type of the terms to be sorted, or special types such as CUSTOM
@@ -544,10 +545,10 @@ public class SortField: IEquatable<object>
 
     /// <summary>
     /// Returns an {@link IndexSorter} used for sorting index segments by this SortField.
-    /// 
+    ///
     /// <p>If the SortField cannot be used for index sorting (for example, if it uses scores or other
     /// query-dependent values) then this method should return {@code null}
-    /// 
+    ///
     /// <p>SortFields that implement this method should also implement a companion {@link
     /// SortFieldProvider} to serialize and deserialize the sort in index segment headers
     /// </summary>
@@ -576,5 +577,4 @@ public class SortField: IEquatable<object>
                 break;
         }
     }
-
 }

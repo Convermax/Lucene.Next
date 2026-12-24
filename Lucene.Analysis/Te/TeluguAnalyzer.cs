@@ -6,6 +6,7 @@ using Lucene.Analysis.Standard;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Te;
+
 public sealed class TeluguAnalyzer : StopwordAnalyzerBase
 {
     private readonly CharArraySet stemExclusionSet;

@@ -22,6 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public class TestDateRecognizerFilterFactory : BaseTokenStreamTestCase
 {
     public virtual void TestBadLanguageTagThrowsException()

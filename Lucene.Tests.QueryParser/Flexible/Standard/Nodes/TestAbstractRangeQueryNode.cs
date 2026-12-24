@@ -27,6 +27,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Standard.Nodes;
+
 public class TestAbstractRangeQueryNode : LuceneTestCase
 {
     private static readonly EscapeQuerySyntax escaper = new EscapeQuerySyntaxImpl();

@@ -4,6 +4,7 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Search;
+
 public class TestMultiCollectorManager : LuceneTestCase
 {
     public virtual void TestCollection()

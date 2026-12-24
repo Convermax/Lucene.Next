@@ -1,9 +1,9 @@
-
 using System.Diagnostics.CodeAnalysis;
 
 namespace J2N;
+
 public class Optional<T>
-    where T: notnull
+    where T : notnull
 {
     private readonly T? _value;
     // A value type's default is not null, so presence is tracked explicitly: an empty Optional<int>
@@ -32,6 +32,7 @@ public class Optional<T>
     {
         return value is null ? Optional<TArg>.Empty() : new Optional<TArg>(value);
     }
+
     public static Optional<TArg> OfNullable<TArg>(TArg? value, TArg dummy = default)
         where TArg : struct
     {
@@ -42,14 +43,17 @@ public class Optional<T>
     {
         return HasValue();
     }
+
     public bool IsEmpty()
     {
         return !HasValue();
     }
+
     public T Get()
     {
         return HasValue() ? _value : throw new NoSuchElementException();
     }
+
     public bool HasValue()
     {
         return _hasValue;
@@ -64,10 +68,12 @@ public class Optional<T>
     {
         return HasValue() ? _value : method.Invoke();
     }
+
     public T OrElseThrow()
     {
         return HasValue() ? _value : throw new NoSuchElementException();
     }
+
     public T OrElseThrow(Func<Exception> cb)
     {
         return HasValue() ? _value : throw cb();

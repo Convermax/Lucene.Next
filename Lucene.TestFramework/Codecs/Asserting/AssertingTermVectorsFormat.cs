@@ -6,6 +6,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Tests.Codecs.Asserting;
+
 public class AssertingTermVectorsFormat : TermVectorsFormat
 {
     private readonly TermVectorsFormat @delegate;

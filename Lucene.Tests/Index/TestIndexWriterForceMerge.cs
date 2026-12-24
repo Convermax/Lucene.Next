@@ -11,6 +11,7 @@ using Lucene.Util;
 using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Index;
+
 public class TestIndexWriterForceMerge : LuceneTestCase
 {
     public virtual void TestPartialMerge()

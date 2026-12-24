@@ -7,6 +7,7 @@ using Lucene.Util.Automaton;
 using static Lucene.Analysis.Minhash.MinHashFilter;
 
 namespace Lucene.Analysis.Minhash;
+
 public class TestMinHashFilter : BaseTokenStreamTestCase
 {
     public virtual void TestIntHash()
@@ -186,7 +187,7 @@ public class TestMinHashFilter : BaseTokenStreamTestCase
         TokenStream ts = CreateTokenStream(5, "woof woof woof woof woof", 1, 1, 100, false);
         AssertTokenStreamContents(ts, hashes, new int[] { 0 }, new int[] { 24 }, new string[] { MinHashFilter.MIN_HASH_TYPE }, new int[] { 1 }, new int[] { 1 }, 24, 0, null, true, null);
         ts = CreateTokenStream(5, "woof woof woof woof woof", 2, 1, 1, false);
-        AssertTokenStreamContents(ts, new string[] { new string (new char[] { (char)0, (char)0, (char)8449, (char)54077, (char)64133, (char)32857, (char)8605, (char)41409 }), new string (new char[] { (char)0, (char)1, (char)16887, (char)58164, (char)39536, (char)14926, (char)6529, (char)17276 }) }, new int[] { 0, 0 }, new int[] { 24, 24 }, new string[] { MinHashFilter.MIN_HASH_TYPE, MinHashFilter.MIN_HASH_TYPE }, new int[] { 1, 0 }, new int[] { 1, 1 }, 24, 0, null, true, null);
+        AssertTokenStreamContents(ts, new string[] { new string(new char[] { (char)0, (char)0, (char)8449, (char)54077, (char)64133, (char)32857, (char)8605, (char)41409 }), new string(new char[] { (char)0, (char)1, (char)16887, (char)58164, (char)39536, (char)14926, (char)6529, (char)17276 }) }, new int[] { 0, 0 }, new int[] { 24, 24 }, new string[] { MinHashFilter.MIN_HASH_TYPE, MinHashFilter.MIN_HASH_TYPE }, new int[] { 1, 0 }, new int[] { 1, 1 }, 24, 0, null, true, null);
     }
 
     public virtual void TestTokenStream1()
@@ -207,7 +208,7 @@ public class TestMinHashFilter : BaseTokenStreamTestCase
         while (ts.IncrementToken())
         {
             CharTermAttribute termAttribute = ts.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-            string token = new string (termAttribute.Buffer, 0, termAttribute.Length);
+            string token = new string(termAttribute.Buffer, 0, termAttribute.Length);
             tokens.Add(token);
         }
 

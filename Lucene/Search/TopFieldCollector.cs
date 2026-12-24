@@ -3,6 +3,7 @@ using Lucene.Index;
 using static Lucene.Search.TotalHits;
 
 namespace Lucene.Search;
+
 public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.Entry>, IDocCollectorBase
 {
     private abstract class TopFieldLeafCollector : LeafCollector
@@ -265,7 +266,6 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
                 this.afterDoc = afterDoc;
             }
         }
-
     }
 
     private static readonly ScoreDoc[] EMPTY_SCOREDOCS = new ScoreDoc[0];

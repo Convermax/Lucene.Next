@@ -5,15 +5,17 @@ namespace Special;
 
 public class ShortBuffer(ByteBuffer buffer)
 {
-    public int Position 
-    { 
-        get { return buffer.Position / sizeof(short); } 
+    public int Position
+    {
+        get { return buffer.Position / sizeof(short); }
         set { buffer.Position = value * sizeof(short); }
     }
+
     public int Remaining
     {
         get { return buffer.Remaining / sizeof(short); }
     }
+
     public void Get(short[] destination, int offset, int length)
     {
         if (buffer.Order == ByteOrder.LittleEndian)

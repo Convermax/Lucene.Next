@@ -5,6 +5,7 @@ using Lucene.Index;
 using Lucene.Search;
 
 namespace Lucene.Document;
+
 internal sealed class LatLonDocValuesBoxQuery : Query
 {
     private readonly string field;

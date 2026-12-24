@@ -1,4 +1,5 @@
 namespace Lucene.Queryparser.Charstream;
+
 public interface CharStream
 {
     /// <summary>
@@ -47,7 +48,7 @@ public interface CharStream
     /// Returns an array of characters that make up the suffix of length 'len' for the currently
     /// matched token. This is used to build up the matched string for use in actions in the case of
     /// MORE. A simple and inefficient implementation of this is as follows :
-    /// 
+    ///
     /// <p>{ String t = GetImage(); return t.substring(t.length() - len, t.length()).toCharArray(); }
     /// </summary>
     char[] GetSuffix(int len);

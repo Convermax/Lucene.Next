@@ -24,6 +24,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Standard.Parser;
+
 public class EscapeQuerySyntaxImpl : EscapeQuerySyntax
 {
     private static readonly char[] wildcardChars = new[]
@@ -254,7 +255,7 @@ public class EscapeQuerySyntaxImpl : EscapeQuerySyntax
     /// <summary>
     /// Returns a String where the escape char has been removed, or kept only once if there was a
     /// double escape.
-    /// 
+    ///
     /// <p>Supports escaped Unicode characters, e.g. translates {@code \u005Cu0041} to {@code A}.
     /// </summary>
     public static UnescapedCharSequence DiscardEscapeChar(ICharSequence input)

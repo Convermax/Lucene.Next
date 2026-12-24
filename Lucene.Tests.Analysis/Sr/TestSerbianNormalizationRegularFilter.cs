@@ -2,6 +2,7 @@ using Lucene.Analysis.Core;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Sr;
+
 public class TestSerbianNormalizationRegularFilter : BaseTokenStreamTestCase
 {
     private Analyzer analyzer;

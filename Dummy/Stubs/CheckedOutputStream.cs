@@ -1,6 +1,6 @@
-
 namespace J2N;
-public class CheckedOutputStream: Stream
+
+public class CheckedOutputStream : Stream
 {
     private Stream @out;
     private CRC32 crc;

@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 internal sealed class DisjunctionMaxScorer : DisjunctionScorer
 {
     private readonly IList<Scorer> subScorers;

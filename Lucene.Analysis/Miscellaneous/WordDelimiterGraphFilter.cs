@@ -4,42 +4,43 @@ using Lucene.Analysis.Tokenattributes;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 [IgnoreRandomChains(reason: "Cannot correct offsets when a char filter had changed them")]
 public sealed class WordDelimiterGraphFilter : TokenFilter
 {
     /// <summary>
     /// Causes parts of words to be generated:
-    /// 
+    ///
     /// <p>"PowerShot" =&gt; "Power" "Shot"
     /// </summary>
     public static readonly int GENERATE_WORD_PARTS = 1;
     /// <summary>
     /// Causes number subwords to be generated:
-    /// 
+    ///
     /// <p>"500-42" =&gt; "500" "42"
     /// </summary>
     public static readonly int GENERATE_NUMBER_PARTS = 2;
     /// <summary>
     /// Causes maximum runs of word parts to be catenated:
-    /// 
+    ///
     /// <p>"wi-fi" =&gt; "wifi"
     /// </summary>
     public static readonly int CATENATE_WORDS = 4;
     /// <summary>
     /// Causes maximum runs of number parts to be catenated:
-    /// 
+    ///
     /// <p>"500-42" =&gt; "50042"
     /// </summary>
     public static readonly int CATENATE_NUMBERS = 8;
     /// <summary>
     /// Causes all subword parts to be catenated:
-    /// 
+    ///
     /// <p>"wi-fi-4000" =&gt; "wifi4000"
     /// </summary>
     public static readonly int CATENATE_ALL = 16;
     /// <summary>
     /// Causes original words are preserved and added to the subword list (Defaults to false)
-    /// 
+    ///
     /// <p>"500-42" =&gt; "500" "42" "500-42"
     /// </summary>
     public static readonly int PRESERVE_ORIGINAL = 32;
@@ -54,7 +55,7 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
     public static readonly int SPLIT_ON_NUMERICS = 128;
     /// <summary>
     /// Causes trailing "'s" to be removed for each subword
-    /// 
+    ///
     /// <p>"O'Neil's" =&gt; "O", "Neil"
     /// </summary>
     public static readonly int STEM_ENGLISH_POSSESSIVE = 256;
@@ -393,7 +394,7 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
         }
     }
 
-    internal readonly PositionSorter sorter ;
+    internal readonly PositionSorter sorter;
     /// <summary>
     /// startPos, endPos -> graph start/end position startPart, endPart -> slice of the original term
     /// for this part
@@ -692,8 +693,8 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
         b.Append(')');
         return b.ToString();
     } // questions:
-// negative numbers?  -42 indexed as just 42?
-// dollar sign?  $42
-// percent sign?  33%
-// downsides:  if source text is "powershot" then a query of "PowerShot" won't match!
+      // negative numbers?  -42 indexed as just 42?
+      // dollar sign?  $42
+      // percent sign?  33%
+      // downsides:  if source text is "powershot" then a query of "PowerShot" won't match!
 }

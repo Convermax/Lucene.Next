@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Analysis.Tokenattributes;
+
 public interface PayloadAttribute : Lucene.Util.Attribute
 {
     /// <summary>

@@ -8,6 +8,7 @@ using Lucene.Util.Bkd;
 using static Lucene.Codecs.Simpletext.SimpleTextPointsWriter;
 
 namespace Lucene.Codecs.Simpletext;
+
 internal sealed class SimpleTextBKDReader : PointValues
 {
     // Packed array of byte[] holding all split values in the full binary tree:
@@ -61,7 +62,7 @@ internal sealed class SimpleTextBKDReader : PointValues
         // holds the splitDim for each level:
         private readonly int[] splitDims;
         private readonly IndexInput @in;
-        internal SimpleTextPointTree(SimpleTextBKDReader pclass,IndexInput @in, int nodeID, int level, byte[] minPackedValue, byte[] maxPackedValue)
+        internal SimpleTextPointTree(SimpleTextBKDReader pclass, IndexInput @in, int nodeID, int level, byte[] minPackedValue, byte[] maxPackedValue)
         {
             this.@in = @in;
             this.pclass = pclass;

@@ -7,6 +7,7 @@ using Lucene.Util.Automaton;
 using Lucene.Util.Packed;
 
 namespace Lucene.Index;
+
 internal sealed class FreqProxTermsWriter : TermsHash
 {
     internal FreqProxTermsWriter(IntBlockPool.Allocator intBlockAllocator, ByteBlockPool.Allocator byteBlockAllocator, Counter bytesUsed, TermsHash termVectors) : base(intBlockAllocator, byteBlockAllocator, bytesUsed, termVectors)

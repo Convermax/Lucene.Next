@@ -21,6 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Core.Messages;
+
 public class QueryParserMessages : NLS
 {
     private static readonly string BUNDLE_NAME = typeof(QueryParserMessages).GetName();

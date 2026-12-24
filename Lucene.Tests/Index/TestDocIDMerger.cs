@@ -4,6 +4,7 @@ using Lucene.Util;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Index;
+
 public class TestDocIDMerger : LuceneTestCase
 {
     private class TestSubUnsorted : DocIDMerger<TestSubUnsorted>.Sub

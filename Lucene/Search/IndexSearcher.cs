@@ -5,6 +5,7 @@ using Lucene.Util;
 using Lucene.Util.Automaton;
 
 namespace Lucene.Search;
+
 public class IndexSearcher
 {
     internal static int maxClauseCount = 1024;
@@ -122,7 +123,7 @@ public class IndexSearcher
 
     /// <summary>
     /// Creates a searcher searching the provided top-level {@link IndexReaderContext}.
-    /// 
+    ///
     /// <p>Given a non-<code>null</code> {@link Executor} this method runs searches for each segment
     /// separately, using the provided Executor. NOTE: if you are using {@link NIOFSDirectory}, do not
     /// use the shutdownNow method of ExecutorService as this uses Thread.interrupt under-the-hood
@@ -139,7 +140,7 @@ public class IndexSearcher
         if (Asserts.Enabled && !(context.isTopLevel))
             throw new InvalidOperationException("IndexSearcher's ReaderContext must be topLevel for reader " + context.Reader());
         reader = context.Reader();
-        this.taskExecutor = executor == null ? new TaskExecutor(WrapperUtils.Create((Runnable r)=>r())) : new TaskExecutor(executor);
+        this.taskExecutor = executor == null ? new TaskExecutor(WrapperUtils.Create((Runnable r) => r())) : new TaskExecutor(executor);
         this.readerContext = context;
         leafContexts = context.Leaves();
         if (executor == null)
@@ -190,7 +191,7 @@ public class IndexSearcher
     /// Set the {@link QueryCache} to use when scores are not needed. A value of {@code null} indicates
     /// that query matches should never be cached. This method should be called <b>before</b> starting
     /// using this {@link IndexSearcher}.
-    /// 
+    ///
     /// <p>NOTE: When using a query cache, queries should not be modified after they have been passed
     /// to IndexSearcher.
     /// </summary>
@@ -243,11 +244,11 @@ public class IndexSearcher
     /// Expert: Creates an array of leaf slices each holding a subset of the given leaves. Each {@link
     /// LeafSlice} is executed in a single thread. By default, segments with more than
     /// MAX_DOCS_PER_SLICE will get their own thread.
-    /// 
+    ///
     /// <p>It is possible to leverage intra-segment concurrency by splitting segments into multiple
     /// partitions. Such behaviour is not enabled by default as there is still a performance penalty
     /// for queries that require segment-level computation ahead of time, such as points/range queries.
-    /// This is an implementation limitation that we expect to improve in future releases, see <a 
+    /// This is an implementation limitation that we expect to improve in future releases, see <a
     ///href="https://github.com/apache/lucene/issues/13745">the corresponding github issue</a>.
     /// </summary>
     protected virtual LeafSlice[] Slices(IList<LeafReaderContext> leaves)
@@ -394,14 +395,14 @@ public class IndexSearcher
 
     /// <summary>
     /// Returns a {@link StoredFields} reader for the stored fields of this index.
-    /// 
+    ///
     /// <p>Sugar for <code>.getIndexReader().storedFields()</code>
-    /// 
+    ///
     /// <p>This call never returns {@code null}, even if no stored fields were indexed. The returned
     /// instance should only be used by a single thread.
-    /// 
+    ///
     /// <p>Example:
-    /// 
+    ///
     /// <pre><code class="language-java">
     /// TopDocs hits = searcher.search(query, 10);
     /// StoredFields storedFields = searcher.storedFields();
@@ -540,7 +541,7 @@ public class IndexSearcher
     /// <summary>
     /// Finds the top <code>n</code> hits for <code>query</code> where all results are after a previous
     /// result (<code>after</code>).
-    /// 
+    ///
     /// <p>By passing the bottom result from a previous page as <code>after</code>, this method can be
     /// used for efficient 'deep-paging' across potentially large result sets.
     /// </summary>
@@ -625,7 +626,7 @@ public class IndexSearcher
     /// <summary>
     /// Finds the top <code>n</code> hits for <code>query</code> where all results are after a previous
     /// result (<code>after</code>).
-    /// 
+    ///
     /// <p>By passing the bottom result from a previous page as <code>after</code>, this method can be
     /// used for efficient 'deep-paging' across potentially large result sets.
     /// </summary>
@@ -640,7 +641,7 @@ public class IndexSearcher
     /// Finds the top <code>n</code> hits for <code>query</code> where all results are after a previous
     /// result (<code>after</code>), allowing control over whether hit scores and max score should be
     /// computed.
-    /// 
+    ///
     /// <p>By passing the bottom result from a previous page as <code>after</code>, this method can be
     /// used for efficient 'deep-paging' across potentially large result sets. If <code>doDocScores
     /// </code> is <code>true</code> then the score of each hit will be computed and returned. If
@@ -745,10 +746,10 @@ public class IndexSearcher
 
     /// <summary>
     /// Lower-level search API.
-    /// 
+    ///
     /// <p>{@link #searchLeaf(LeafReaderContext, int, int, Weight, Collector)} is called for every leaf
     /// partition. <br>
-    /// 
+    ///
     /// <p>NOTE: this method executes the searches on all given leaf partitions exclusively. To search
     /// across all the searchers leaves use {@link #leafContexts}.
     /// </summary>
@@ -769,7 +770,7 @@ public class IndexSearcher
 
     /// <summary>
     /// Lower-level search API
-    /// 
+    ///
     /// <p>{@link LeafCollector#collect(int)} is called for every document. <br>
     /// </summary>
     /// <param name = "ctx">the leaf to execute the search against</param>
@@ -905,7 +906,7 @@ public class IndexSearcher
 
     /// <summary>
     /// Returns an Explanation that describes how <code>doc</code> scored against <code>query</code>.
-    /// 
+    ///
     /// <p>This is intended to be used in developing Similarity implementations, and, for good
     /// performance, should not be displayed with every hit. Computing an explanation is as expensive
     /// as executing the query over the entire index.
@@ -919,11 +920,11 @@ public class IndexSearcher
     /// <summary>
     /// Expert: low-level implementation method Returns an Explanation that describes how <code>doc
     /// </code> scored against <code>weight</code>.
-    /// 
+    ///
     /// <p>This is intended to be used in developing Similarity implementations, and, for good
     /// performance, should not be displayed with every hit. Computing an explanation is as expensive
     /// as executing the query over the entire index.
-    /// 
+    ///
     /// <p>Applications should call {@link IndexSearcher#explain(Query, int)}.
     /// </summary>
     /// <exception cref = "TooManyClauses">If a query would exceed {@link IndexSearcher#getMaxClauseCount()}
@@ -1026,7 +1027,7 @@ public class IndexSearcher
     /// <summary>
     /// Holds information about a specific leaf context and the corresponding range of doc ids to
     /// search within. Used to optionally search across partitions of the same segment concurrently.
-    /// 
+    ///
     /// <p>A partition instance can be created via {@link #createForEntireSegment(LeafReaderContext)},
     /// in which case it will target the entire provided {@link LeafReaderContext}. A true partition of
     /// a segment can be created via {@link #createFromAndTo(LeafReaderContext, int, int)} providing
@@ -1092,7 +1093,7 @@ public class IndexSearcher
 
     /// <summary>
     /// Returns {@link TermStats} for a term.
-    /// 
+    ///
     /// <p>This can be overridden for example, to return a term's statistics across a distributed
     /// collection.
     /// </summary>
@@ -1109,7 +1110,7 @@ public class IndexSearcher
     /// <summary>
     /// Returns {@link FieldStats} for a field, or {@code null} if the field does not exist (has no
     /// indexed terms)
-    /// 
+    ///
     /// <p>This can be overridden for example, to return a field's statistics across a distributed
     /// collection.
     /// </summary>

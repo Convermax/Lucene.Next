@@ -7,6 +7,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Misc.Search;
+
 public class TestMemoryAccountingBitsetCollector : LuceneTestCase
 {
     internal Lucene.Store.Directory dir;
@@ -28,7 +29,6 @@ public class TestMemoryAccountingBitsetCollector : LuceneTestCase
         reader = iw.GetReader();
         iw.Dispose();
     }
-
 
     public override void Dispose()
     {

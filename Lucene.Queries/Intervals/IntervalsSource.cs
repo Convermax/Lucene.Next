@@ -2,12 +2,13 @@ using Lucene.Index;
 using Lucene.Search;
 
 namespace Lucene.Queries.Intervals;
-public abstract class IntervalsSource: IEquatable<object>
+
+public abstract class IntervalsSource : IEquatable<object>
 {
     /// <summary>
     /// Create an {@link IntervalIterator} exposing the minimum intervals defined by this {@link
     /// IntervalsSource}
-    /// 
+    ///
     /// <p>Returns {@code null} if no intervals for this field exist in this segment
     /// </summary>
     /// <param name = "field">the field to read positions from</param>
@@ -16,7 +17,7 @@ public abstract class IntervalsSource: IEquatable<object>
     /// <summary>
     /// Return a {@link MatchesIterator} over the intervals defined by this {@link IntervalsSource} for
     /// a given document and field
-    /// 
+    ///
     /// <p>Returns {@code null} if no intervals exist in the given document and field
     /// </summary>
     /// <param name = "field">the field to read positions from</param>
@@ -34,7 +35,7 @@ public abstract class IntervalsSource: IEquatable<object>
     /// <summary>
     /// Return the maximum possible width of an interval returned by this source, or {@link
     /// Integer#MAX_VALUE} if the width is unbounded
-    /// 
+    ///
     /// <p>Sources whose minimum and maximum extents are equal always return intervals of the same
     /// width, which allows disjunctions of them to be combined without risking minimization problems.
     /// Sources that cannot guarantee a bound should return {@code Integer.MAX_VALUE}
@@ -42,12 +43,12 @@ public abstract class IntervalsSource: IEquatable<object>
     public abstract int MaxExtent();
     /// <summary>
     /// Expert: return the set of disjunctions that make up this IntervalsSource
-    /// 
+    ///
     /// <p>Sources that minimize their subintervals (for example, ordered and unordered) can miss
     /// matches if the subinterval can vary in width across a document. To avoid this, sources can pull
     /// up the disjunctions of their sub-sources and rewrite themselves so that, for example, {@code
     /// ordered("a", or("b", "c d"))} becomes {@code or(ordered("a", "b"), ordered("a", "c d"))}.
-    /// 
+    ///
     /// <p>Sources that combine or wrap other sources should ask them for their disjunctions, and
     /// rebuild themselves around each one. Most other implementations can return {@code
     /// Collections.singleton(this)}

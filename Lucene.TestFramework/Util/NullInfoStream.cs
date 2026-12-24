@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Tests.Util;
+
 public class NullInfoStream : InfoStream
 {
     public override void Message(string component, string message)

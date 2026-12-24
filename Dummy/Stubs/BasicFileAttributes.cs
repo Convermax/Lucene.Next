@@ -1,9 +1,8 @@
-
-
 using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
 
 namespace J2N;
+
 public class BasicFileAttributes
 {
     private FileInfo fileInfo;

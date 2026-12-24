@@ -6,6 +6,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 
 namespace Lucene.Analysis.Ngram;
+
 public class TestEdgeNGramTokenFilter : BaseTokenStreamTestCase
 {
     private TokenStream input;
@@ -94,8 +95,8 @@ public class TestEdgeNGramTokenFilter : BaseTokenStreamTestCase
         private bool started;
         internal PositionFilter(TokenStream input) : base(input)
         {
-			posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-		}
+            posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        }
 
         public override bool IncrementToken()
         {

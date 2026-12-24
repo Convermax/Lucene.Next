@@ -2,6 +2,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public class TestDocValuesRangeIterator : BaseDocValuesSkipperTests
 {
     private static readonly long QUERY_MIN = 10;
@@ -29,7 +30,8 @@ public class TestDocValuesRangeIterator : BaseDocValuesSkipperTests
                 0 => QUERY_MIN - 1,
                 1 => QUERY_MAX + 1,
                 2 => (QUERY_MIN + QUERY_MAX) >> 1,
-                _ => throw new InvalidOperationException()};
+                _ => throw new InvalidOperationException()
+            };
         }
 
         return value >= QUERY_MIN && value <= QUERY_MAX;

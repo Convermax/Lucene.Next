@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using J2N;
 
 namespace Lucene.Tests.Util;
+
 public class VerifyTestClassNamingConvention : AbstractBeforeAfterRule
 {
     private readonly string packagePrefix;

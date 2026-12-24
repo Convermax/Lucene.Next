@@ -1,5 +1,5 @@
-
 namespace J2N;
+
 public class Module
 {
     public ModuleLayer GetLayer()
@@ -11,6 +11,7 @@ public class Module
     {
         throw new NotImplementedException();
     }
+
     public Stream GetResourceAsStream(string name)
     {
         throw new NotImplementedException();

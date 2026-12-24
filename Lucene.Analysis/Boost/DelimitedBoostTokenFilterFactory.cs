@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Analysis.Boost;
+
 public class DelimitedBoostTokenFilterFactory : TokenFilterFactory
 {
     /// <summary>

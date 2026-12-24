@@ -7,6 +7,7 @@ using Lucene.Tests.Util;
 using Lucene.Util.Automaton;
 
 namespace Lucene.Util;
+
 public class TestQueryBuilder : LuceneTestCase
 {
     public virtual void TestTerm()

@@ -21,6 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Util;
+
 public class TestClassLoaderUtils : LuceneTestCase
 {
     public virtual void TestParentChild()

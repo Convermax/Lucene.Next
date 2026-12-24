@@ -9,6 +9,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public class TestIndexWriterUnicode : LuceneTestCase
 {
     internal readonly string[] utf8Data = new string[]
@@ -185,7 +186,7 @@ public class TestIndexWriterUnicode : LuceneTestCase
             BytesRef utf8 = new BytesRef(CharBuffer.Wrap(buffer, 0, 20));
             if (!hasIllegal)
             {
-                byte[] b = new string (buffer, 0, 20).GetBytes(Encoding.UTF8);
+                byte[] b = new string(buffer, 0, 20).GetBytes(Encoding.UTF8);
                 AssertEquals(b.Length, utf8.length);
                 for (int i = 0; i < b.Length; i++)
                     AssertEquals(b[i], utf8.bytes[i]);
@@ -220,7 +221,7 @@ public class TestIndexWriterUnicode : LuceneTestCase
             }
 
             BytesRef utf8 = new BytesRef(CharBuffer.Wrap(chars, 0, len));
-            string s1 = new string (chars, 0, len);
+            string s1 = new string(chars, 0, len);
             string s2 = Encoding.UTF8.GetString(utf8.bytes, 0, utf8.length);
             AssertEquals("codepoint " + ch, s1, s2);
             utf16.CopyUTF8Bytes(utf8.bytes, 0, utf8.length);
@@ -303,7 +304,7 @@ public class TestIndexWriterUnicode : LuceneTestCase
                     chars[0] = (char)(GetInt(rnd, 0, UnicodeUtil.UNI_SUR_HIGH_START - 1));
                 }
 
-                s = new string (chars, 0, 1);
+                s = new string(chars, 0, 1);
             }
             else
             {
@@ -311,7 +312,7 @@ public class TestIndexWriterUnicode : LuceneTestCase
                 chars[0] = (char)(GetInt(rnd, UnicodeUtil.UNI_SUR_HIGH_START, UnicodeUtil.UNI_SUR_HIGH_END));
                 AssertTrue(((int)(chars[0])) >= UnicodeUtil.UNI_SUR_HIGH_START && ((int)(chars[0])) <= UnicodeUtil.UNI_SUR_HIGH_END);
                 chars[1] = (char)(GetInt(rnd, UnicodeUtil.UNI_SUR_LOW_START, UnicodeUtil.UNI_SUR_LOW_END));
-                s = new string (chars, 0, 2);
+                s = new string(chars, 0, 2);
             }
 
             allTerms.Add(s);

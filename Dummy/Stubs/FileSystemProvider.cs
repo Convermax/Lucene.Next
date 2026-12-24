@@ -1,4 +1,5 @@
 namespace J2N;
+
 public class FileSystemProvider
 {
     internal static readonly FileSystemProvider Default = new();
@@ -135,6 +136,7 @@ public class FileSystemProvider
         CheckAccess(directoryInfo, Array.Empty<AccessMode>());
         return (A)new BasicFileAttributes(new FileInfo(directoryInfo.FullName));
     }
+
     public virtual Dictionary<string, object> ReadAttributes(System.IO.FileSystemInfo path, string attributes, params LinkOption[] options)
     {
         throw new NotImplementedException();
@@ -159,5 +161,4 @@ public class FileSystemProvider
     {
         return FileSystems.GetDefault();
     }
-
 }

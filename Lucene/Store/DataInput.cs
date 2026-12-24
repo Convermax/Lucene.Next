@@ -4,6 +4,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Store;
+
 public abstract class DataInput : ICloneable
 {
     /// <summary>
@@ -83,7 +84,7 @@ public abstract class DataInput : ICloneable
     /// <summary>
     /// Reads an int stored in variable-length format. Reads between one and five bytes. Smaller values
     /// take fewer bytes. Negative numbers are supported, but should be avoided.
-    /// 
+    ///
     /// <p>The format is described further in {@link DataOutput#writeVInt(int)}.
     /// </summary>
     /// <remarks>@seeDataOutput#writeVInt(int)</remarks>
@@ -171,7 +172,7 @@ public abstract class DataInput : ICloneable
     /// <summary>
     /// Reads a long stored in variable-length format. Reads between one and nine bytes. Smaller values
     /// take fewer bytes. Negative numbers are not supported.
-    /// 
+    ///
     /// <p>The format is described further in {@link DataOutput#writeVInt(int)}.
     /// </summary>
     /// <remarks>@seeDataOutput#writeVLong(long)</remarks>
@@ -218,10 +219,10 @@ public abstract class DataInput : ICloneable
 
     /// <summary>
     /// Returns a clone of this stream.
-    /// 
+    ///
     /// <p>Clones of a stream access the same data, and are positioned at the same point as the stream
     /// they were cloned from.
-    /// 
+    ///
     /// <p>Expert: Subclasses must ensure that clones may be positioned at different points in the
     /// input from each other and from the stream they were cloned from.
     /// </summary>

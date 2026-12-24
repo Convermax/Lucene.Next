@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public sealed class NoMergePolicy : MergePolicy
 {
     /// <summary>

@@ -2,6 +2,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Query;
+
 public sealed class QueryAutoStopWordAnalyzer : AnalyzerWrapper
 {
     private readonly Analyzer @delegate;

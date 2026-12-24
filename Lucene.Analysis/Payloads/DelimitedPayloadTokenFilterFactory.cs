@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Payloads;
+
 public class DelimitedPayloadTokenFilterFactory : TokenFilterFactory, ResourceLoaderAware
 {
     /// <summary>

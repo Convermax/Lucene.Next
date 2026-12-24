@@ -1,4 +1,5 @@
 namespace Lucene.Store;
+
 public interface MemorySegmentAccessInput : RandomAccessInput, ICloneable
 {
     /// <summary>

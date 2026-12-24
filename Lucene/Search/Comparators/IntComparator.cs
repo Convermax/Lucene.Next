@@ -2,6 +2,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Search.Comparators;
+
 public class IntComparator : NumericComparator<int>
 {
     private readonly int[] values;
@@ -51,7 +52,7 @@ public class IntComparator : NumericComparator<int>
         public IntLeafComparator(LeafReaderContext context, IntComparator pclass, bool delayInit) : base(context, pclass, true)
         {
             this.pclass = pclass;
-            if(!delayInit)
+            if (!delayInit)
                 workaroundInit();
         }
 

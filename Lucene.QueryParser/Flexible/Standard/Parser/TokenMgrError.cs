@@ -20,6 +20,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Standard.Parser;
+
 public class TokenMgrError : Exception
 {
     /// <summary>
@@ -122,9 +123,9 @@ public class TokenMgrError : Exception
     /// You can also modify the body of this method to customize your error messages. For example,
     /// cases like LOOP_DETECTED and INVALID_LEXICAL_STATE are not of end-users concern, so you can
     /// return something like :
-    /// 
+    ///
     /// <p>"Internal Error : Please file a bug report .... "
-    /// 
+    ///
     /// <p>from this method for such cases in the release version of your parser.
     /// </summary>
     public virtual string GetMessage()

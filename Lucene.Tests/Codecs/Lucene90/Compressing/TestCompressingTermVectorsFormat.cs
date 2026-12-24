@@ -8,6 +8,7 @@ using Lucene.Util;
 using static Lucene.Index.TermsEnum;
 
 namespace Lucene.Codecs.Lucene90.Compressing;
+
 public class TestCompressingTermVectorsFormat : BaseTermVectorsFormatTestCase
 {
     protected override Codec GetCodec()

@@ -3,6 +3,7 @@ using Lucene.Codecs;
 using Lucene.Store;
 
 namespace Lucene.Analysis.Morph;
+
 public abstract class DictionaryEntryWriter
 {
     protected Special.ByteBuffer buffer;

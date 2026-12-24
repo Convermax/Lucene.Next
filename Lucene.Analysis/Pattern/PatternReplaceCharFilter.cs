@@ -5,6 +5,7 @@ using J2N.Text;
 using Lucene.Analysis.Charfilter;
 
 namespace Lucene.Analysis.Pattern;
+
 public class PatternReplaceCharFilter : BaseCharFilter
 {
     private readonly Regex pattern;

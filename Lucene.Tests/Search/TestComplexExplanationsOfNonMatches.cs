@@ -1,6 +1,7 @@
 using Lucene.Tests.Search;
 
 namespace Lucene.Search;
+
 public class TestComplexExplanationsOfNonMatches : TestComplexExplanations
 {
     /// <summary>

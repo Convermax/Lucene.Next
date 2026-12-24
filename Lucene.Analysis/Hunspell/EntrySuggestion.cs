@@ -1,4 +1,5 @@
 namespace Lucene.Analysis.Hunspell;
+
 public class EntrySuggestion
 {
     private readonly IList<DictEntry> toEdit, toAdd;

@@ -3,6 +3,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Lucene103.Blocktree;
+
 public class Stats
 {
     /// <summary>

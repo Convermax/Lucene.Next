@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Hunspell;
+
 public class TestHunspellStemFilterFactory : BaseTokenStreamFactoryTestCase
 {
     public virtual void TestStemming()

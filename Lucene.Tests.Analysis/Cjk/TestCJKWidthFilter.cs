@@ -2,6 +2,7 @@ using Lucene.Analysis.Core;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Cjk;
+
 public class TestCJKWidthFilter : BaseTokenStreamTestCase
 {
     private Analyzer analyzer;

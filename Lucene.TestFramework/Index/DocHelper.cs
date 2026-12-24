@@ -9,6 +9,7 @@ using Lucene.Search.Similarities;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Tests.Index;
+
 public class DocHelper
 {
     private static readonly IndexWriterAccess INDEX_WRITER_ACCESS = TestSecrets.GetIndexWriterAccess();
@@ -27,12 +28,12 @@ public class DocHelper
         textField2 = new Lucene.Document.Field(TEXT_FIELD_2_KEY, FIELD_2_TEXT, TEXT_TYPE_STORED_WITH_TVS);
         customType3 = new FieldType(TextField.TYPE_STORED);
         customType3.SetOmitNorms(true);
-        textField3 = new Lucene.Document.Field(TEXT_FIELD_3_KEY, FIELD_3_TEXT, customType3); 
+        textField3 = new Lucene.Document.Field(TEXT_FIELD_3_KEY, FIELD_3_TEXT, customType3);
         keyField = new StringField(KEYWORD_FIELD_KEY, KEYWORD_TEXT, Field.Store.YES);
         customType5 = new FieldType(TextField.TYPE_STORED);
         customType5.SetOmitNorms(true);
         customType5.SetTokenized(false);
-        noNormsField = new Lucene.Document.Field(NO_NORMS_KEY, NO_NORMS_TEXT, customType5); 
+        noNormsField = new Lucene.Document.Field(NO_NORMS_KEY, NO_NORMS_TEXT, customType5);
         customType6 = new FieldType(TextField.TYPE_STORED);
         customType6.SetIndexOptions(IndexOptions.DOCS);
         noTFField = new Lucene.Document.Field(NO_TF_KEY, NO_TF_TEXT, customType6); customType7 = new FieldType();

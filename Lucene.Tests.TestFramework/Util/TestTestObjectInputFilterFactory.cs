@@ -21,6 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Tests.Util;
+
 [SuppressForbidden(reason: "tests the forbidden code")]
 public sealed class TestTestObjectInputFilterFactory : LuceneTestCase
 {

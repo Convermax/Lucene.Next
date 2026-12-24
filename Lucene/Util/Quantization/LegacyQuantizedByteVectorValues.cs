@@ -1,4 +1,5 @@
 namespace Lucene.Util.Quantization;
+
 public abstract class LegacyQuantizedByteVectorValues : BaseQuantizedByteVectorValues
 {
     public virtual ScalarQuantizer GetScalarQuantizer()

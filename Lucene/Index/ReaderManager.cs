@@ -1,6 +1,7 @@
 using Lucene.Search;
 
 namespace Lucene.Index;
+
 public sealed class ReaderManager : ReferenceManager<Lucene.Index.DirectoryReader>
 {
     /// <summary>

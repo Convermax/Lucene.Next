@@ -3,6 +3,7 @@ using J2N.Threading.Atomic;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public sealed class TaskExecutor
 {
     private readonly Executor executor;
@@ -106,7 +107,7 @@ public sealed class TaskExecutor
             }
         }
 
-        if (Asserts.Enabled && !(AssertAllFuturesCompleted< RunnableFuture<T>,T>(futures)))
+        if (Asserts.Enabled && !(AssertAllFuturesCompleted<RunnableFuture<T>, T>(futures)))
             throw new InvalidOperationException("Some tasks are still running?");
         if (exc != null)
         {
@@ -122,7 +123,7 @@ public sealed class TaskExecutor
     }
 
     private static bool AssertAllFuturesCompleted<T, K>(IEnumerable<T> futures)
-        where T: RunnableFuture<K>
+        where T : RunnableFuture<K>
     {
         foreach (T future in futures)
         {

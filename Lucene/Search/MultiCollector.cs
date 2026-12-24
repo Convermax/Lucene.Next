@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Index;
 
 namespace Lucene.Search;
+
 public class MultiCollector : Collector
 {
     /// <summary>
@@ -14,7 +15,7 @@ public class MultiCollector : Collector
 
     /// <summary>
     /// Wraps a list of {@link Collector}s with a {@link MultiCollector}. This method works as follows:
-    /// 
+    ///
     /// <ul>
     ///   <li>Filters out the <code>null</code> collectors, so they are not used during search time.
     ///   <li>If the input contains 1 real collector (i.e. non-<code>null</code> ), it is returned.
@@ -291,6 +292,7 @@ public class MultiCollector : Collector
                 }
             }
         }
+
         public virtual void Collect(int doc)
         {
             for (int i = 0; i < collectors.Length; i++)

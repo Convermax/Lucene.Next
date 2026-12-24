@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 internal class DocScoreEncoder
 {
     internal static readonly long LEAST_COMPETITIVE_CODE = Encode(int.MaxValue, float.NegativeInfinity);

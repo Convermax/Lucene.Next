@@ -21,6 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Store;
+
 [SuppressForbidden(reason: "System.out required: command line tool")]
 public class LockVerifyServer
 {
@@ -37,7 +38,7 @@ public class LockVerifyServer
             DummySystem.@out.Println("Listening on " + localAddr + "...");
             // callback only for the test to start the clients:
             startClients.Accept(localAddr);
-            object localLock = new object ();
+            object localLock = new object();
             int[] lockedID = new int[1];
             lockedID[0] = -1;
             CountDownLatch startingGun = new CountDownLatch(1);

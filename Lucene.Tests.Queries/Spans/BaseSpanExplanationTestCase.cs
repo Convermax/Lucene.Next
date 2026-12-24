@@ -2,6 +2,7 @@ using Lucene.Tests.Search;
 using static Lucene.Queries.Spans.SpanTestUtil;
 
 namespace Lucene.Queries.Spans;
+
 public abstract class BaseSpanExplanationTestCase : BaseExplanationTestCase
 {
     /// <summary>

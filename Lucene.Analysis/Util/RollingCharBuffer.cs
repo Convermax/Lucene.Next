@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Util;
+
 public sealed class RollingCharBuffer
 {
     private System.IO.TextReader reader;

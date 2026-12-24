@@ -3,6 +3,7 @@ using Lucene.Codecs;
 using Lucene.Index;
 
 namespace Lucene.Tests.Index;
+
 public class MismatchedCodecReader : FilterCodecReader
 {
     private readonly FieldInfos shuffled;

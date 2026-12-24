@@ -3,6 +3,7 @@ using Lucene.Tests.Util;
 using static Lucene.Codecs.Lucene104.Lucene104ScalarQuantizedVectorsReader;
 
 namespace Lucene.Codecs.Lucene104;
+
 /// <summary>
 /// The {@code FloatVectorValues} handed out for a quantized field wraps the raw full-precision
 /// values. Any of these wrappers that forwards {@code vectorValue()} but not {@link

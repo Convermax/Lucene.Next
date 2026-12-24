@@ -4,6 +4,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Compressing;
+
 public abstract class AbstractTestCompressionMode : LuceneTestCase
 {
     internal CompressionMode mode;

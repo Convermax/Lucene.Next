@@ -2,6 +2,7 @@ using Lucene.Codecs.Hnsw;
 using Lucene.Index;
 
 namespace Lucene.Codecs.Lucene99;
+
 public sealed class Lucene99FlatVectorsFormat : FlatVectorsFormat
 {
     internal static readonly string NAME = "Lucene99FlatVectorsFormat";

@@ -5,6 +5,7 @@ using static Lucene.Geo.GeoEncodingUtils;
 using static Lucene.Geo.GeoUtils;
 
 namespace Lucene.Geo;
+
 public sealed class Tessellator
 {
     // this is a dumb heuristic to control whether we cut over to sorted morton values
@@ -487,7 +488,7 @@ public sealed class Tessellator
 
     /// <summary>
     /// David Eberly's algorithm for finding a bridge between a hole and outer polygon
-    /// 
+    ///
     /// <p>see: http://www.geometrictools.com/Documentation/TriangulationByEarClipping.pdf
     /// </summary>
     private static Node FetchHoleBridge(Node holeNode, Node outerNode)
@@ -593,76 +594,76 @@ public sealed class Tessellator
     /// </summary>
     private static IList<Triangle> EarcutLinkedList(object polygon, Node currEar, IList<Triangle> tessellation, State state, bool mortonOptimized, Monitor monitor, int depth)
     {
+        do
+        {
+            if (currEar == null || currEar.previous == currEar.next)
+            {
+                return tessellation;
+            }
+
+            Node stop = currEar;
+            Node prevNode;
+            Node nextNode;
+            // Iteratively slice ears
             do
             {
-                if (currEar == null || currEar.previous == currEar.next)
+                NotifyMonitor(state, depth, monitor, currEar, tessellation);
+                prevNode = currEar.previous;
+                nextNode = currEar.next;
+                // Determine whether the current triangle must be cut off.
+                bool isReflex = Area(prevNode.GetX(), prevNode.GetY(), currEar.GetX(), currEar.GetY(), nextNode.GetX(), nextNode.GetY()) >= 0;
+                if (isReflex == false && IsEar(currEar, mortonOptimized) == true)
                 {
-                    return tessellation;
+                    // Compute if edges belong to the polygon
+                    bool abFromPolygon = prevNode.isNextEdgeFromPolygon;
+                    bool bcFromPolygon = currEar.isNextEdgeFromPolygon;
+                    bool caFromPolygon = IsEdgeFromPolygon(prevNode, nextNode, mortonOptimized);
+                    // Return the triangulated data
+                    tessellation.Add(new Triangle(prevNode, abFromPolygon, currEar, bcFromPolygon, nextNode, caFromPolygon));
+                    // Remove the ear node.
+                    RemoveNode(currEar, caFromPolygon);
+                    // Skipping to the next node leaves fewer slither triangles.
+                    currEar = nextNode.next;
+                    stop = nextNode.next;
+                    continue;
                 }
 
-                Node stop = currEar;
-                Node prevNode;
-                Node nextNode;
-                // Iteratively slice ears
-                do
+                currEar = nextNode;
+                // If the whole polygon has been iterated over and no more ears can be found.
+                if (currEar == stop)
                 {
-                    NotifyMonitor(state, depth, monitor, currEar, tessellation);
-                    prevNode = currEar.previous;
-                    nextNode = currEar.next;
-                    // Determine whether the current triangle must be cut off.
-                    bool isReflex = Area(prevNode.GetX(), prevNode.GetY(), currEar.GetX(), currEar.GetY(), nextNode.GetX(), nextNode.GetY()) >= 0;
-                    if (isReflex == false && IsEar(currEar, mortonOptimized) == true)
+                    switch (state)
                     {
-                        // Compute if edges belong to the polygon
-                        bool abFromPolygon = prevNode.isNextEdgeFromPolygon;
-                        bool bcFromPolygon = currEar.isNextEdgeFromPolygon;
-                        bool caFromPolygon = IsEdgeFromPolygon(prevNode, nextNode, mortonOptimized);
-                        // Return the triangulated data
-                        tessellation.Add(new Triangle(prevNode, abFromPolygon, currEar, bcFromPolygon, nextNode, caFromPolygon));
-                        // Remove the ear node.
-                        RemoveNode(currEar, caFromPolygon);
-                        // Skipping to the next node leaves fewer slither triangles.
-                        currEar = nextNode.next;
-                        stop = nextNode.next;
-                        continue;
+                        case State.INIT:
+                            // try filtering points and slicing again
+                            currEar = FilterPoints(currEar, null);
+                            state = State.CURE;
+                            goto continueEarcut;
+                        case State.CURE:
+                            // if this didn't work, try curing all small self-intersections locally
+                            currEar = CureLocalIntersections(currEar, tessellation, mortonOptimized);
+                            state = State.SPLIT;
+                            goto continueEarcut;
+                        case State.SPLIT:
+                            // as a last resort, try splitting the remaining polygon into two
+                            if (SplitEarcut(polygon, currEar, tessellation, mortonOptimized, monitor, depth + 1) == false)
+                            {
+                                // we could not process all points. Tessellation failed
+                                NotifyMonitor(state.Name() + "[FAILED]", monitor, currEar, tessellation);
+                                throw new ArgumentException("Unable to Tessellate shape. Possible malformed shape detected.");
+                            }
+
+                            break;
                     }
 
-                    currEar = nextNode;
-                    // If the whole polygon has been iterated over and no more ears can be found.
-                    if (currEar == stop)
-                    {
-                        switch (state)
-                        {
-                            case State.INIT:
-                                // try filtering points and slicing again
-                                currEar = FilterPoints(currEar, null);
-                                state = State.CURE;
-                                goto continueEarcut;
-                            case State.CURE:
-                                // if this didn't work, try curing all small self-intersections locally
-                                currEar = CureLocalIntersections(currEar, tessellation, mortonOptimized);
-                                state = State.SPLIT;
-                                goto continueEarcut;
-                            case State.SPLIT:
-                                // as a last resort, try splitting the remaining polygon into two
-                                if (SplitEarcut(polygon, currEar, tessellation, mortonOptimized, monitor, depth + 1) == false)
-                                {
-                                    // we could not process all points. Tessellation failed
-                                    NotifyMonitor(state.Name() + "[FAILED]", monitor, currEar, tessellation);
-                                    throw new ArgumentException("Unable to Tessellate shape. Possible malformed shape detected.");
-                                }
-
-                                break;
-                        }
-
-                        break;
-                    }
+                    break;
                 }
-                while (currEar.previous != currEar.next);
-                break;
-        continueEarcut:;
             }
-            while (true);
+            while (currEar.previous != currEar.next);
+            break;
+        continueEarcut:;
+        }
+        while (true);
         // Return the calculated tessellation
         return tessellation;
     }

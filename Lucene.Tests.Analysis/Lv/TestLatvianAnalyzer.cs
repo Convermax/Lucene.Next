@@ -1,6 +1,7 @@
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Lv;
+
 public class TestLatvianAnalyzer : BaseTokenStreamTestCase
 {
     /// <summary>

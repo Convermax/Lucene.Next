@@ -4,17 +4,18 @@ using Lucene.Index;
 using static Lucene.Search.LateInteractionFloatValuesSource;
 
 namespace Lucene.Search;
+
 public class LateInteractionFloatValuesSource : DoubleValuesSource
 {
     private readonly string fieldName;
     private readonly float[][] queryVector;
     private readonly VectorSimilarityFunction vectorSimilarityFunction;
     private readonly MultiVectorSimilarity scoreFunction;
-    public LateInteractionFloatValuesSource(string fieldName, float[][] queryVector) : this(fieldName, queryVector, VectorSimilarityFunction.COSINE, (outer, inner, vsf) => ScoreFunction.SUM_MAX_SIM.Compare (outer, inner, vsf))
+    public LateInteractionFloatValuesSource(string fieldName, float[][] queryVector) : this(fieldName, queryVector, VectorSimilarityFunction.COSINE, (outer, inner, vsf) => ScoreFunction.SUM_MAX_SIM.Compare(outer, inner, vsf))
     {
     }
 
-    public LateInteractionFloatValuesSource(string fieldName, float[][] queryVector, VectorSimilarityFunction vectorSimilarityFunction) : this(fieldName, queryVector, vectorSimilarityFunction, (outer,inner, vsf) => ScoreFunction.SUM_MAX_SIM.Compare(outer, inner, vsf))
+    public LateInteractionFloatValuesSource(string fieldName, float[][] queryVector, VectorSimilarityFunction vectorSimilarityFunction) : this(fieldName, queryVector, vectorSimilarityFunction, (outer, inner, vsf) => ScoreFunction.SUM_MAX_SIM.Compare(outer, inner, vsf))
     {
     }
 
@@ -128,7 +129,7 @@ public class LateInteractionFloatValuesSource : DoubleValuesSource
         //  * Computes the sum of max similarity between query and document vectors
         //  */
         // SUM_MAX_SIM {
-        // 
+        //
         //     @Override
         //     public float compare(float[][] queryVector, float[][] docVector, VectorSimilarityFunction vectorSimilarityFunction) {
         //         if (docVector.length == 0) {
@@ -148,7 +149,7 @@ public class LateInteractionFloatValuesSource : DoubleValuesSource
         //         return result;
         //     }
         // }
-        // 
+        //
         SUM_MAX_SIM
     }
 }
@@ -181,7 +182,6 @@ public static class ScoreFunctionUtils
                 return result;
             default:
                 throw new NotImplementedException();
-
         }
     }
 }

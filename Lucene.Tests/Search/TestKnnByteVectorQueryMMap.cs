@@ -2,6 +2,7 @@ using Lucene.Store;
 using Lucene.Tests.Store;
 
 namespace Lucene.Search;
+
 public class TestKnnByteVectorQueryMMap : TestKnnByteVectorQuery
 {
     protected override BaseDirectoryWrapper NewDirectoryForTest()

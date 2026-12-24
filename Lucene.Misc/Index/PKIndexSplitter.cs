@@ -5,6 +5,7 @@ using Lucene.Util;
 using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Misc.Index;
+
 public class PKIndexSplitter
 {
     private readonly Query docsInFirstIndex;

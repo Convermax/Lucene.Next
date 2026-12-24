@@ -1,10 +1,11 @@
 using Xunit;
 
 namespace J2N;
+
 public class DummyAssert
 {
     public static void AssertEquals<T>(IComparable<T> a, T b)
-        where T: class
+        where T : class
     {
         if (a is null && b is null)
             return;
@@ -12,6 +13,7 @@ public class DummyAssert
             Assert.Fail();
         Assert.True(a.CompareTo(b) == 0);
     }
+
     public static void AssertEquals<T>(IComparable<T> a, T b, T dummy = default)
         where T : struct
     {
@@ -19,6 +21,7 @@ public class DummyAssert
             Assert.Fail();
         Assert.True(a.CompareTo(b) == 0);
     }
+
     public static void AssertEquals<T>(IEquatable<T> a, T b, IEquatable<T> dummy = default)
         where T : class
     {
@@ -28,10 +31,12 @@ public class DummyAssert
             Assert.Fail();
         Assert.True(a.Equals(b));
     }
+
     public static void AssertEquals(string a, string b)
     {
         Assert.Equal(a, b);
     }
+
     public static void AssertEquals(FileSystemInfo a, FileSystemInfo b)
     {
         Assert.Equal(a.FullName, b.FullName);
@@ -52,6 +57,7 @@ public class DummyAssert
             Assert.Fail();
         Assert.True(Plain(a).Equals(Plain(b)), $"Equality failed for {a} and {b}");
     }
+
     public static void AssertEquals<T>(IList<T> a, IList<T> b)
         where T : struct
     {
@@ -61,36 +67,41 @@ public class DummyAssert
             Assert.True(a[i].Equals(b[i]));
         }
     }
+
     public static void AssertEquals<T>(HashSet<T> a, HashSet<T> b)
         where T : struct
     {
         Assert.True(a.SetEquals(b));
     }
+
     public static void AssertEquals<T>(ICollection<T> a, ICollection<T> b)
-        where T: class
+        where T : class
     {
         Assert.Equal(a.Count, b.Count);
         var alist = a.ToList();
         var blist = b.ToList();
-        for(var i = 0; i < a.Count; i++)
+        for (var i = 0; i < a.Count; i++)
         {
             Assert.True(alist[i].Equals(blist[i]));
         }
     }
+
     public static void AssertEquals<TK, TV>(IReadOnlyDictionary<TK, TV> a, IReadOnlyDictionary<TK, TV> b)
     {
         Assert.Equal(a.Count, b.Count);
         Assert.Empty(a.Keys.Except(b.Keys));
-        
+
         foreach (var key in a.Keys)
         {
             Assert.True(SameValue(a[key], b[key]), $"{key}");
         }
     }
+
     public static void AssertEquals<TK, TV>(string message, IDictionary<TK, TV> a, IDictionary<TK, TV> b, IDictionary<TK, TV> dummy = default)
     {
         AssertEquals(a, b, dummy);
     }
+
     public static void AssertEquals<TK, TV>(IDictionary<TK, TV> a, IDictionary<TK, TV> b, IDictionary<TK, TV> dummy = default)
     {
         Assert.Equal(a.Count, b.Count);
@@ -108,46 +119,51 @@ public class DummyAssert
     {
         Assert.True(a.SetEquals(b));
     }
+
     public static void AssertEquals<T>(T a, T b)
-        where T: struct
+        where T : struct
     {
         Assert.Equal<T>(a, b);
     }
 
-
     public static void AssertSame<T>(string message, T a, T b)
-        where T: class
+        where T : class
     {
         Assert.Same(a, b);
     }
+
     public static void AssertSame<T>(Nullable<T> a, Nullable<T> b, T dummy = default)
         where T : struct
     {
         Assert.Equal(a, b);
     }
-    public static void AssertSame<T>(T a, T b,T dummy = default)
+
+    public static void AssertSame<T>(T a, T b, T dummy = default)
         where T : struct
     {
         Assert.Equal(a, b);
     }
+
     public static void AssertSame<T>(T a, T b)
         where T : class
     {
         Assert.Same(a, b);
     }
+
     public static void AssertEquals(J2N.Numerics.Int64 a, J2N.Numerics.Int64 b)
     {
         Assert.Equal(a, b);
     }
+
     public static void AssertNotSame<T>(T a, T b)
     {
         Assert.NotSame(a, b);
     }
+
     public static void AssertNotSame<T>(string message, T a, T b)
     {
         Assert.NotSame(a, b);
     }
-
 
     public static void AssertEquals<T>(string message, T a, T b)
     {
@@ -156,11 +172,13 @@ public class DummyAssert
         else
             Assert.Equal(a, b);
     }
+
     public static void AssertEquals(ListUtils.Nothing a, System.Collections.IEnumerable b) => AssertEquals(null, a, b);
     public static void AssertEquals(string message, ListUtils.Nothing a, System.Collections.IEnumerable b)
     {
         Assert.False(b is null || b.GetEnumerator().MoveNext(), message);
     }
+
     public static void AssertEquals<T>(string message, ISet<T> a, ISet<T> b)
         where T : struct
     {
@@ -178,36 +196,44 @@ public class DummyAssert
             Assert.True(alist[i].Equals(blist[i]));
         }
     }
+
     public static void AssertEquals(string message, int a, int b)
     {
         Assert.True(a.Equals(b));
     }
+
     public static void AssertEquals(string message, float a, float b, float precision)
     {
         Assert.Equal(a, b, precision);
     }
+
     public static void AssertEquals(string message, double a, double b, double precision)
     {
         Assert.Equal(a, b, precision);
     }
+
     public static void AssertEquals(float a, float b, float precision)
     {
         Assert.Equal(a, b, precision);
     }
+
     public static void AssertEquals(float a, float? b, float precision)
     {
         if (b is null)
             Assert.Fail();
         Assert.Equal(a, b.Value, precision);
     }
+
     public static void AssertEquals(int a, int b, int precision)
     {
         Assert.True(Math.Abs(a - b) <= precision);
     }
+
     public static void AssertEquals(double a, double b, double precision)
     {
         Assert.Equal(a, b, precision);
     }
+
     public static void AssertNotEquals<T>(T a, T b)
     {
         AssertNotEquals("values are equal", a, b);
@@ -258,7 +284,6 @@ public class DummyAssert
         Assert.Equal(a, b);
     }
 
-
     public static void AssertArrayEquals(float[] a, float[] b, float precision)
     {
         Assert.Equal(a.Length, b.Length);
@@ -267,6 +292,7 @@ public class DummyAssert
             Assert.Equal(a[i], b[i], precision);
         }
     }
+
     public static void AssertArrayEquals(double[] a, double[] b, double precision)
     {
         Assert.Equal(a.Length, b.Length);
@@ -275,8 +301,9 @@ public class DummyAssert
             Assert.Equal(a[i], b[i], precision);
         }
     }
+
     public static void AssertArrayEquals<T>(string message, T[] a, T[] b)
-        where T: IComparable<T>
+        where T : IComparable<T>
     {
         Assert.Equal(a.Length, b.Length);
         for (var i = 0; i < a.Length; i++)
@@ -284,6 +311,7 @@ public class DummyAssert
             Assert.Equal(0, a[i].CompareTo(b[i]));
         }
     }
+
     public static void AssertArrayEquals(string message, double[] a, double[] b, double precision)
     {
         Assert.Equal(a.Length, b.Length);
@@ -292,6 +320,7 @@ public class DummyAssert
             Assert.Equal(a[i], b[i], precision);
         }
     }
+
     public static void AssertArrayEquals(string message, float[] a, float[] b, float precision)
     {
         Assert.Equal(a.Length, b.Length);
@@ -300,7 +329,6 @@ public class DummyAssert
             Assert.Equal(a[i], b[i], precision);
         }
     }
-
 
     public static void AssertNull<T>(T a)
     {
@@ -346,11 +374,13 @@ public class DummyAssert
     {
         Assert.Throws(type, cb);
     }
+
     public static T AssertThrows<T>(Type type, Action cb)
-        where T: Exception
+        where T : Exception
     {
         return Assert.Throws<T>(cb);
     }
+
     public static void AssertThrows(string description, Type type, Action cb)
     {
         Assert.Throws(type, cb);
@@ -360,6 +390,7 @@ public class DummyAssert
     {
         Assert.Fail();
     }
+
     public static void Fail(string reason)
     {
         Assert.Fail(reason);
@@ -369,6 +400,7 @@ public class DummyAssert
     {
         return new Random().Next(0, 2) == 0;
     }
+
     public static System.BitSet RandomSet()
     {
         throw new NotImplementedException();
@@ -377,7 +409,6 @@ public class DummyAssert
     public static bool Frequently()
     {
         return new Random().Next(0, 10) != 0;
-
     }
 
     public static void AssertArrayEquals(string descrption, Array fields1, Array fields2)

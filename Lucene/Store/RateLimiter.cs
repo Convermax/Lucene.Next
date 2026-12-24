@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Store;
+
 public abstract class RateLimiter
 {
     /// <summary>
@@ -15,7 +16,7 @@ public abstract class RateLimiter
     public abstract double GetMBPerSec();
     /// <summary>
     /// Pauses, if necessary, to keep the instantaneous IO rate at or below the target.
-    /// 
+    ///
     /// <p>Note: the implementation is thread-safe
     /// </summary>
     /// <returns>the pause time in nano seconds</returns>
@@ -51,7 +52,7 @@ public abstract class RateLimiter
         public override void SetMBPerSec(double mbPerSec)
         {
             Volatile.Write(ref this.mbPerSec, mbPerSec);
-            Volatile.Write(ref minPauseCheckBytes , (long)(((MIN_PAUSE_CHECK_MSEC / 1000.0) * mbPerSec * 1024 * 1024)));
+            Volatile.Write(ref minPauseCheckBytes, (long)(((MIN_PAUSE_CHECK_MSEC / 1000.0) * mbPerSec * 1024 * 1024)));
         }
 
         public override long GetMinPauseCheckBytes()

@@ -1,6 +1,7 @@
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.In;
+
 public sealed class IndicNormalizationFilter : TokenFilter
 {
     private readonly CharTermAttribute termAtt;

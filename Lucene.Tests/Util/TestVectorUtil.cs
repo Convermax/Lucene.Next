@@ -5,6 +5,7 @@ using Lucene.Search;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util;
+
 public class TestVectorUtil : LuceneTestCase
 {
     public static readonly double DELTA = 1E-4;
@@ -148,7 +149,7 @@ public class TestVectorUtil : LuceneTestCase
     public virtual void TestCheckFiniteFloat16()
     {
         // finite vector passes and returns the same array
-        short[] finite = new[] { FloatUtils.FloatToFloat16(-1.5F), FloatUtils.FloatToFloat16(0F), FloatUtils.FloatToFloat16(3.25F), (short)0x7BFF, /* largest finite float16 (65504) */ unchecked((short) 0xFBFF) /* most negative finite float16 (-65504) */ };
+        short[] finite = new[] { FloatUtils.FloatToFloat16(-1.5F), FloatUtils.FloatToFloat16(0F), FloatUtils.FloatToFloat16(3.25F), (short)0x7BFF, /* largest finite float16 (65504) */ unchecked((short)0xFBFF) /* most negative finite float16 (-65504) */ };
         AssertSame(finite, VectorUtil.CheckFiniteFloat16(finite));
 
         // +Infinity

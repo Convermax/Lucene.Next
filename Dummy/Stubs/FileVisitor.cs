@@ -1,4 +1,5 @@
 namespace J2N;
+
 public abstract class FileVisitor<T1>
 {
     public abstract FileVisitResult PreVisitDirectory(System.IO.FileSystemInfo dir, BasicFileAttributes attrs);

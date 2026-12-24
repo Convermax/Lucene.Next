@@ -3,6 +3,7 @@ using Lucene.Tests.Util;
 using Lucene.Util.Packed;
 
 namespace Lucene.Util;
+
 [Nightly]
 public class TestTimSorterWorstCase : LuceneTestCase
 {

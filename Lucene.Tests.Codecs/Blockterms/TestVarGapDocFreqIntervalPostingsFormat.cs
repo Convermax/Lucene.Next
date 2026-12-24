@@ -3,6 +3,7 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Codecs.Blockterms;
+
 public class TestVarGapDocFreqIntervalPostingsFormat : BasePostingsFormatTestCase
 {
     private readonly Codec codec = TestUtil.AlwaysPostingsFormat(new LuceneVarGapFixedInterval(TestUtil.NextInt(Random(), 1, 1000)));

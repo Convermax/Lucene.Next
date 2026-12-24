@@ -3,6 +3,7 @@ using Lucene.Tests.Util;
 using static Lucene.Document.ShapeField.DecodedTriangle.TYPE;
 
 namespace Lucene.Document;
+
 public abstract class BaseShapeEncodingTestCase : LuceneTestCase
 {
     protected abstract int EncodeX(double x);

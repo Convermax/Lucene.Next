@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Internal.Tests;
+
 public class TestTestSecrets : LuceneTestCase
 {
     public virtual void TestCallerOfGetter()

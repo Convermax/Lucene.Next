@@ -2,6 +2,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public class TestDocValuesOrdinalRangeIterator : BaseDocValuesSkipperTests
 {
     private static readonly long QUERY_MIN = 10;
@@ -72,7 +73,8 @@ public class TestDocValuesOrdinalRangeIterator : BaseDocValuesSkipperTests
                 0 => (int)((queryMin - 1)),
                 1 => (int)((queryMax + 1)),
                 2 => (int)(((queryMin + queryMax) >> 1)),
-                _ => throw new InvalidOperationException()};
+                _ => throw new InvalidOperationException()
+            };
         }
     }
 
@@ -281,7 +283,7 @@ public class TestDocValuesOrdinalRangeIterator : BaseDocValuesSkipperTests
     /// <summary>
     /// Returns the two sorted ordinals for a given doc. Same block-level min/max as the single-valued
     /// case, but with multi-value behaviors:
-    /// 
+    ///
     /// <ul>
     ///   <li>Case 0 (mixed region): ords bracket the range — no match
     ///   <li>Case 1 (mixed region): first ord in range — immediate match
@@ -335,7 +337,8 @@ public class TestDocValuesOrdinalRangeIterator : BaseDocValuesSkipperTests
                     queryMin - 1,
                     mid
                 },
-                _ => throw new InvalidOperationException()};
+                _ => throw new InvalidOperationException()
+            };
         }
     }
 

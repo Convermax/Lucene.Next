@@ -11,6 +11,7 @@ using Lucene.Util;
 using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Index;
+
 public class TestConcurrentMergeScheduler : LuceneTestCase
 {
     private class FailOnlyOnFlush : MockDirectoryWrapper.Failure
@@ -19,6 +20,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         {
             this.pclass = pclass;
         }
+
         internal bool doFail;
         internal bool hitExc;
         public override void SetDoFail()
@@ -67,58 +69,58 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         doc.Add(idField);
         // Add knn float vectors to test parallel merge
         doc.Add(knnField);
-            for (int i = 0; i < 10; i++)
+        for (int i = 0; i < 10; i++)
+        {
+            if (VERBOSE)
             {
-                if (VERBOSE)
-                {
-                    DummySystem.@out.Println("TEST: iter=" + i);
-                }
-
-                for (int j = 0; j < 20; j++)
-                {
-                    idField.SetStringValue(Convert.ToString(i * 20 + j));
-                    knnField.SetVectorValue(new float[] { Random().NextFloat(), Random().NextFloat() });
-                    writer.AddDocument(doc);
-                }
-
-                // must cycle here because sometimes the merge flushes
-                // the doc we just added and so there's nothing to
-                // flush, and we don't hit the exception
-                while (true)
-                {
-                    writer.AddDocument(doc);
-                    failure.SetDoFail();
-                    try
-                    {
-                        writer.Flush(true, true);
-                        if (failure.hitExc)
-                        {
-                            Fail("failed to hit IOException");
-                        }
-                    }
-                    catch (System.IO.IOException ioe)
-                    {
-                        if (VERBOSE)
-                        {
-                            ioe.PrintStackTrace(DummySystem.@out);
-                        }
-
-                        failure.ClearDoFail();
-                        // make sure we are closed or closing - if we are unlucky a merge does
-                        // the actual closing for us. this is rare but might happen since the
-                        // tragicEvent is checked by IFD and that might throw during a merge
-                        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () => writer.EnsureOpen());
-                        // Abort should have closed the deleter:
-                        AssertTrue(writer.IsDeleterClosed());
-                        // now wait for the close to actually happen if a merge thread did the
-                        writer.Dispose();
-                        // close.
-                        goto breakOuter;
-                    }
-                }
+                DummySystem.@out.Println("TEST: iter=" + i);
             }
 
-        breakOuter:;
+            for (int j = 0; j < 20; j++)
+            {
+                idField.SetStringValue(Convert.ToString(i * 20 + j));
+                knnField.SetVectorValue(new float[] { Random().NextFloat(), Random().NextFloat() });
+                writer.AddDocument(doc);
+            }
+
+            // must cycle here because sometimes the merge flushes
+            // the doc we just added and so there's nothing to
+            // flush, and we don't hit the exception
+            while (true)
+            {
+                writer.AddDocument(doc);
+                failure.SetDoFail();
+                try
+                {
+                    writer.Flush(true, true);
+                    if (failure.hitExc)
+                    {
+                        Fail("failed to hit IOException");
+                    }
+                }
+                catch (System.IO.IOException ioe)
+                {
+                    if (VERBOSE)
+                    {
+                        ioe.PrintStackTrace(DummySystem.@out);
+                    }
+
+                    failure.ClearDoFail();
+                    // make sure we are closed or closing - if we are unlucky a merge does
+                    // the actual closing for us. this is rare but might happen since the
+                    // tragicEvent is checked by IFD and that might throw during a merge
+                    ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () => writer.EnsureOpen());
+                    // Abort should have closed the deleter:
+                    AssertTrue(writer.IsDeleterClosed());
+                    // now wait for the close to actually happen if a merge thread did the
+                    writer.Dispose();
+                    // close.
+                    goto breakOuter;
+                }
+            }
+        }
+
+    breakOuter:;
         AssertFalse(DirectoryReader.IndexExists(directory));
         directory.Dispose();
     }

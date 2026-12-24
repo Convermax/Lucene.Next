@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Internal.Tests;
+
 public interface IndexWriterAccess
 {
     string SegString(Lucene.Index.IndexWriter iw);

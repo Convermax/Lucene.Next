@@ -10,6 +10,7 @@ using Lucene.Util;
 using static System.MatcherAssert.Matchers;
 
 namespace Lucene.Index;
+
 public class TestTermVectorsWriter : LuceneTestCase
 {
     // LUCENE-1442

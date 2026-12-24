@@ -1,4 +1,5 @@
 namespace Lucene.Util.Packed;
+
 internal sealed class BulkOperationPackedSingleBlock : BulkOperation
 {
     private static readonly int BLOCK_COUNT = 1;

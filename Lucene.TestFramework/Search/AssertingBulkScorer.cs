@@ -3,6 +3,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Tests.Search;
+
 public sealed class AssertingBulkScorer : BulkScorer
 {
     public static BulkScorer Wrap(Random random, BulkScorer other, int maxDoc)

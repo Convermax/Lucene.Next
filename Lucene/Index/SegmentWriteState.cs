@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public class SegmentWriteState
 {
     /// <summary>
@@ -44,7 +45,7 @@ public class SegmentWriteState
     /// sets this for each of the postings formats it wraps. If you create a new {@link PostingsFormat}
     /// then any files you write/read must be derived using this suffix (use {@link
     /// IndexFileNames#segmentFileName(String,String,String)}).
-    /// 
+    ///
     /// <p>Note: the suffix must be either empty, or be a textual suffix contain exactly two parts
     /// (separated by underscore), or be a base36 generation.
     /// </summary>

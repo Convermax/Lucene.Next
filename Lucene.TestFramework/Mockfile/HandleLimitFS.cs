@@ -2,6 +2,7 @@ using J2N;
 using J2N.Threading.Atomic;
 
 namespace Lucene.Tests.Mockfile;
+
 public class HandleLimitFS : HandleTrackingFS
 {
     internal readonly int limit;

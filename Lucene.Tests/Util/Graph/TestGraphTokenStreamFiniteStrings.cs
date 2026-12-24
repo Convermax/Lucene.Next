@@ -6,6 +6,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util.Graph;
+
 public class TestGraphTokenStreamFiniteStrings : LuceneTestCase
 {
     private static Token Token(string term, int posInc, int posLength)

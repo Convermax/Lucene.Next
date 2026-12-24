@@ -3,6 +3,7 @@ using J2N.Threading.Atomic;
 using Lucene.Tests.Util;
 
 namespace Lucene.Internal.Hppc;
+
 public class TestIntDoubleHashMap : LuceneTestCase
 {
     private readonly int keyE = 0;

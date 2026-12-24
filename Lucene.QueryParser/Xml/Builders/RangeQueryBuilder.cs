@@ -23,6 +23,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Xml.Builders;
+
 public class RangeQueryBuilder : QueryBuilder
 {
     public virtual Query GetQuery(Element e)

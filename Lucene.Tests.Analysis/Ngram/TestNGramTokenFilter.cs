@@ -6,6 +6,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 
 namespace Lucene.Analysis.Ngram;
+
 public class TestNGramTokenFilter : BaseTokenStreamTestCase
 {
     private TokenStream input;

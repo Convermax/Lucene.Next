@@ -1,7 +1,7 @@
-
 using System.Reflection;
 
 namespace J2N;
+
 public class Modifier
 {
     public static bool IsFinal(FieldInfo field)
@@ -21,5 +21,4 @@ public class Modifier
     }
 
     public static bool IsStatic(int modifiers) => (modifiers & 0x0008) != 0;
-
 }

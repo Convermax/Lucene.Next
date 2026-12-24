@@ -5,6 +5,7 @@ using Lucene.Util;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Codecs;
+
 public abstract class TermVectorsWriter : IDisposable, Accountable
 {
     /// <summary>
@@ -66,14 +67,14 @@ public abstract class TermVectorsWriter : IDisposable, Accountable
     public abstract void Finish(int numDocs);
     /// <summary>
     /// Called by IndexWriter when writing new segments.
-    /// 
+    ///
     /// <p>This is an expert API that allows the codec to consume positions and offsets directly from
     /// the indexer.
-    /// 
+    ///
     /// <p>The default implementation calls {@link #addPosition(int, int, int, BytesRef)}, but
     /// subclasses can override this if they want to efficiently write all the positions, then all the
     /// offsets, for example.
-    /// 
+    ///
     /// <p>NOTE: This API is extremely expert and subject to change or removal!!!
     /// </summary>
     /// <remarks>@lucene.internal</remarks>

@@ -6,6 +6,7 @@ using Lucene.Tests.Search;
 using Lucene.Tests.Util;
 
 namespace Lucene.Document;
+
 public class TestFeatureSort : LuceneTestCase
 {
     public virtual void TestFeature()

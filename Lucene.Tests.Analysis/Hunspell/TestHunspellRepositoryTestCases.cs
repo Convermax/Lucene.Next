@@ -20,6 +20,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Analysis.Hunspell;
+
 [RunWith(typeof(Parameterized))]
 public class TestHunspellRepositoryTestCases
 {

@@ -1,6 +1,7 @@
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Tr;
+
 public class TestApostropheFilter : BaseTokenStreamTestCase
 {
     public virtual void DoTestApostropheFilter()

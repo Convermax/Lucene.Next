@@ -24,6 +24,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Core.Nodes;
+
 public class ModifierQueryNode : QueryNodeImpl
 {
     /// <summary>
@@ -34,46 +35,46 @@ public class ModifierQueryNode : QueryNodeImpl
         MOD_NONE,
         MOD_NOT,
         MOD_REQ
-    // --------------------
-    // TODO enum body members
-    // @Override
-    // public String toString() {
-    //     switch(this) {
-    //         case MOD_NONE:
-    //             return "MOD_NONE";
-    //         case MOD_NOT:
-    //             return "MOD_NOT";
-    //         case MOD_REQ:
-    //             return "MOD_REQ";
-    //     }
-    //     // this code is never executed
-    //     return "MOD_DEFAULT";
-    // }
-    // public String toDigitString() {
-    //     switch(this) {
-    //         case MOD_NONE:
-    //             return "";
-    //         case MOD_NOT:
-    //             return "-";
-    //         case MOD_REQ:
-    //             return "+";
-    //     }
-    //     // this code is never executed
-    //     return "";
-    // }
-    // public String toLargeString() {
-    //     switch(this) {
-    //         case MOD_NONE:
-    //             return "";
-    //         case MOD_NOT:
-    //             return "NOT ";
-    //         case MOD_REQ:
-    //             return "+";
-    //     }
-    //     // this code is never executed
-    //     return "";
-    // }
-    // --------------------
+        // --------------------
+        // TODO enum body members
+        // @Override
+        // public String toString() {
+        //     switch(this) {
+        //         case MOD_NONE:
+        //             return "MOD_NONE";
+        //         case MOD_NOT:
+        //             return "MOD_NOT";
+        //         case MOD_REQ:
+        //             return "MOD_REQ";
+        //     }
+        //     // this code is never executed
+        //     return "MOD_DEFAULT";
+        // }
+        // public String toDigitString() {
+        //     switch(this) {
+        //         case MOD_NONE:
+        //             return "";
+        //         case MOD_NOT:
+        //             return "-";
+        //         case MOD_REQ:
+        //             return "+";
+        //     }
+        //     // this code is never executed
+        //     return "";
+        // }
+        // public String toLargeString() {
+        //     switch(this) {
+        //         case MOD_NONE:
+        //             return "";
+        //         case MOD_NOT:
+        //             return "NOT ";
+        //         case MOD_REQ:
+        //             return "+";
+        //     }
+        //     // this code is never executed
+        //     return "";
+        // }
+        // --------------------
     }
 
     private Modifier modifier;

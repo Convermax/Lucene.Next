@@ -1,8 +1,9 @@
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public abstract class TopDocsCollector<T> : Collector
-    where T: ScoreDoc
+    where T : ScoreDoc
 {
     /// <summary>
     /// This is used in case topDocs() is called with illegal parameters, or there simply aren't

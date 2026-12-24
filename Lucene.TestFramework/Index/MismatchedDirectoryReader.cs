@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Tests.Index;
+
 public class MismatchedDirectoryReader : FilterDirectoryReader
 {
     internal class MismatchedSubReaderWrapper : Lucene.Index.FilterDirectoryReader.SubReaderWrapper

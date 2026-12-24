@@ -5,6 +5,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public class TestMaxPosition : LuceneTestCase
 {
     public virtual void TestTooBigPosition()

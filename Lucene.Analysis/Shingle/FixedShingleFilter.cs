@@ -1,6 +1,7 @@
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.Shingle;
+
 public sealed class FixedShingleFilter : GraphTokenFilter
 {
     private static readonly int MAX_SHINGLE_SIZE = 4;
@@ -55,43 +56,60 @@ public sealed class FixedShingleFilter : GraphTokenFilter
         // reset pendingPosInc to 0, since we are about to emit a shingle and any pending position
         // increments have been accounted for in the position increment of previous shingle
         pendingPosInc = 0;
-            while (true)
+        while (true)
+        {
+            if (IncrementGraph() == false)
             {
-                if (IncrementGraph() == false)
+                // no more routes from the base token, so move base token to next token in the input stream
+                if (IncrementBaseToken() == false)
                 {
-                    // no more routes from the base token, so move base token to next token in the input stream
-                    if (IncrementBaseToken() == false)
-                    {
-                        // no more base tokens, we are done
-                        return false;
-                    }
-
-                    // Accumulate into pendingPosInc, the position increment of the new token read from input
-                    // stream. pendingPosInc could be non-zero when we reach here without emitting a new token
-                    // (from `continue outer` path).
-                    pendingPosInc += incAtt.GetPositionIncrement();
+                    // no more base tokens, we are done
+                    return false;
                 }
 
-                startOffset = offsetAtt.StartOffset();
-                endOffset = offsetAtt.EndOffset();
-                this.buffer.SetEmpty();
-                this.buffer.Append(termAtt);
-                // build the shingle by iterating over the current graph, adding
-                // filler tokens if we encounter gaps
-                for (int i = 1; i < shingleSize; i++)
-                {
-                    if (IncrementGraphToken() == false)
-                    {
-                        // we've reached the end of the token stream, check for trailing
-                        // positions and add fillers if necessary
-                        int trailingPositions = GetTrailingPositions();
-                        if (i + trailingPositions < shingleSize)
-                        {
-                            // not enough trailing positions to make a full shingle
-                            // start again at a different graph
-                            goto continueOuter;
-                        }
+                // Accumulate into pendingPosInc, the position increment of the new token read from input
+                // stream. pendingPosInc could be non-zero when we reach here without emitting a new token
+                // (from `continue outer` path).
+                pendingPosInc += incAtt.GetPositionIncrement();
+            }
 
+            startOffset = offsetAtt.StartOffset();
+            endOffset = offsetAtt.EndOffset();
+            this.buffer.SetEmpty();
+            this.buffer.Append(termAtt);
+            // build the shingle by iterating over the current graph, adding
+            // filler tokens if we encounter gaps
+            for (int i = 1; i < shingleSize; i++)
+            {
+                if (IncrementGraphToken() == false)
+                {
+                    // we've reached the end of the token stream, check for trailing
+                    // positions and add fillers if necessary
+                    int trailingPositions = GetTrailingPositions();
+                    if (i + trailingPositions < shingleSize)
+                    {
+                        // not enough trailing positions to make a full shingle
+                        // start again at a different graph
+                        goto continueOuter;
+                    }
+
+                    while (i < shingleSize)
+                    {
+                        this.buffer.Append(tokenSeparator).Append(fillerToken);
+                        i++;
+                    }
+
+                    break;
+                }
+
+                int posInc = incAtt.GetPositionIncrement();
+                if (posInc > 1)
+                {
+                    // if we have a posInc > 1, we need to fill in the gaps
+                    if (i + posInc > shingleSize)
+                    {
+                        // if the posInc is greater than the shingle size, we need to add fillers
+                        // up to the shingle size but no further
                         while (i < shingleSize)
                         {
                             this.buffer.Append(tokenSeparator).Append(fillerToken);
@@ -101,39 +119,22 @@ public sealed class FixedShingleFilter : GraphTokenFilter
                         break;
                     }
 
-                    int posInc = incAtt.GetPositionIncrement();
-                    if (posInc > 1)
+                    // otherwise just add them in as far as we need
+                    while (posInc > 1)
                     {
-                        // if we have a posInc > 1, we need to fill in the gaps
-                        if (i + posInc > shingleSize)
-                        {
-                            // if the posInc is greater than the shingle size, we need to add fillers
-                            // up to the shingle size but no further
-                            while (i < shingleSize)
-                            {
-                                this.buffer.Append(tokenSeparator).Append(fillerToken);
-                                i++;
-                            }
-
-                            break;
-                        }
-
-                        // otherwise just add them in as far as we need
-                        while (posInc > 1)
-                        {
-                            this.buffer.Append(tokenSeparator).Append(fillerToken);
-                            posInc--;
-                            i++;
-                        }
+                        this.buffer.Append(tokenSeparator).Append(fillerToken);
+                        posInc--;
+                        i++;
                     }
-
-                    this.buffer.Append(tokenSeparator).Append(termAtt);
-                    endOffset = offsetAtt.EndOffset();
                 }
 
-                break;
-            continueOuter:;
+                this.buffer.Append(tokenSeparator).Append(termAtt);
+                endOffset = offsetAtt.EndOffset();
             }
+
+            break;
+        continueOuter:;
+        }
 
         ClearAttributes();
         this.offsetAtt.SetOffset(startOffset, endOffset);

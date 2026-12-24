@@ -4,6 +4,7 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Codecs.Lucene94;
+
 public class TestLucene94FieldInfosFormat : BaseFieldInfoFormatTestCase
 {
     protected override Codec GetCodec()

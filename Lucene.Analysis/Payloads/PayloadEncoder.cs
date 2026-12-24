@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Analysis.Payloads;
+
 public interface PayloadEncoder
 {
     BytesRef Encode(char[] buffer);

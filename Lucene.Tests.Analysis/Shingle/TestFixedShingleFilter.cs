@@ -4,6 +4,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Util.Graph;
 
 namespace Lucene.Analysis.Shingle;
+
 public class TestFixedShingleFilter : BaseTokenStreamTestCase
 {
     public virtual void TestBiGramFilter()

@@ -6,6 +6,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 
 namespace Lucene.Analysis.Charfilter;
+
 public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
 {
     private static Analyzer NewTestAnalyzer()
@@ -265,7 +266,7 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
         for (int i = 0; i < i1; i++)
         {
             testBuilder.Append('a').Append(' '); // tack on enough to go beyond the mark readahead limit, since <?> makes
-        // HTMLStripCharFilter think it is a processing instruction
+                                                 // HTMLStripCharFilter think it is a processing instruction
         }
     }
 
@@ -603,36 +604,36 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
         switch (TestUtil.NextInt(Random(), 0, 4))
         {
             case 0:
-            {
-                for (int wordNum = 0; wordNum < numWords; ++wordNum)
                 {
-                    text.Append(TestUtil.RandomUnicodeString(Random(), maxWordLength));
-                    text.Append(' ');
-                }
+                    for (int wordNum = 0; wordNum < numWords; ++wordNum)
+                    {
+                        text.Append(TestUtil.RandomUnicodeString(Random(), maxWordLength));
+                        text.Append(' ');
+                    }
 
-                break;
-            }
+                    break;
+                }
 
             case 1:
-            {
-                for (int wordNum = 0; wordNum < numWords; ++wordNum)
                 {
-                    text.Append(TestUtil.RandomRealisticUnicodeString(Random(), minWordLength, maxWordLength));
-                    text.Append(' ');
-                }
+                    for (int wordNum = 0; wordNum < numWords; ++wordNum)
+                    {
+                        text.Append(TestUtil.RandomRealisticUnicodeString(Random(), minWordLength, maxWordLength));
+                        text.Append(' ');
+                    }
 
-                break;
-            }
+                    break;
+                }
 
             default:
-            {
-                // ASCII 50% of the time
-                for (int wordNum = 0; wordNum < numWords; ++wordNum)
                 {
-                    text.Append(TestUtil.RandomSimpleString(Random()));
-                    text.Append(' ');
+                    // ASCII 50% of the time
+                    for (int wordNum = 0; wordNum < numWords; ++wordNum)
+                    {
+                        text.Append(TestUtil.RandomSimpleString(Random()));
+                        text.Append(' ');
+                    }
                 }
-            }
 
                 break;
         }

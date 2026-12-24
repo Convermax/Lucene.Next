@@ -2,6 +2,7 @@ using Lucene.Document;
 using Lucene.Tests.Util;
 
 namespace Lucene.Index;
+
 /// <summary>
 /// Tests {@link org.apache.lucene.codecs.KnnVectorsReader#getVectorCount} on codec reader wrappers.
 /// </summary>

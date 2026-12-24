@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Uniformsplit;
+
 public class FieldMetadata
 {
     protected readonly FieldInfo fieldInfo;
@@ -78,7 +79,7 @@ public class FieldMetadata
     /// Provides the {@link FixedBitSet} to keep track of the docs seen when calling {@link
     /// lucene.codecs.PostingsWriterBase#writeTerm(BytesRef, TermsEnum, FixedBitSet,
     /// lucene.codecs.NormsProducer)}.
-    /// 
+    ///
     /// <p>The returned {@link FixedBitSet} is created once in this {@link FieldMetadata} constructor.
     /// </summary>
     /// <returns>The {@link FixedBitSet} for the docs seen, during segment writing; or null if this

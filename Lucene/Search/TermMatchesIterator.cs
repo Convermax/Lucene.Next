@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Search;
+
 internal class TermMatchesIterator : MatchesIterator
 {
     private int upto;

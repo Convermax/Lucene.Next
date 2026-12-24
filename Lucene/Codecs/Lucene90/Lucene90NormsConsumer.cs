@@ -5,6 +5,7 @@ using Lucene.Util;
 using static Lucene.Codecs.Lucene90.Lucene90NormsFormat;
 
 namespace Lucene.Codecs.Lucene90;
+
 internal sealed class Lucene90NormsConsumer : NormsConsumer
 {
     internal Lucene.Store.IndexOutput data, meta;

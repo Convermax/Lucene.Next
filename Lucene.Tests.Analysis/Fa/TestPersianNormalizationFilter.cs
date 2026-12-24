@@ -2,6 +2,7 @@ using Lucene.Analysis.Core;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Fa;
+
 public class TestPersianNormalizationFilter : BaseTokenStreamTestCase
 {
     public virtual void TestFarsiYeh()

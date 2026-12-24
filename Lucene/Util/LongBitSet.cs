@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Util;
+
 public sealed class LongBitSet : Accountable
 {
     private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(LongBitSet));
@@ -13,7 +14,7 @@ public sealed class LongBitSet : Accountable
     /// <summary>
     /// If the given {@link LongBitSet} is large enough to hold {@code numBits+1}, returns the given
     /// bits, otherwise returns a new {@link LongBitSet} which can hold the requested number of bits.
-    /// 
+    ///
     /// <p><b>NOTE:</b> the returned bitset reuses the underlying {@code long[]} of the given {@code
     /// bits} if possible. Also, calling {@link #length()} on the returned bits may return a value
     /// greater than {@code numBits}.

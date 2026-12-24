@@ -4,6 +4,7 @@ using Lucene.Tests.Util.Automaton;
 using TestUtil = Lucene.Tests.Util.TestUtil;
 
 namespace Lucene.Util.Automaton;
+
 public class TestStringsToAutomaton : LuceneTestCase
 {
     public virtual void TestBasic()

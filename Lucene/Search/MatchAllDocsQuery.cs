@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Search;
+
 public sealed class MatchAllDocsQuery : Query
 {
     /// <summary>

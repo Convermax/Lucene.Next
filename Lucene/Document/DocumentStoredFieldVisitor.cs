@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Index;
 
 namespace Lucene.Document;
+
 public class DocumentStoredFieldVisitor : StoredFieldVisitor
 {
     private readonly Lucene.Document.Document doc = new Lucene.Document.Document();

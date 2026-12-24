@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Index;
 
 namespace Lucene.Search;
+
 public sealed class LogOddsFusionQuery : Query, IEnumerable<Query>
 {
     private readonly Multiset<Query> clauses = new Multiset<Query>();
@@ -137,13 +138,13 @@ public sealed class LogOddsFusionQuery : Query, IEnumerable<Query>
 
     /// <summary>
     /// Returns a copy of the per-signal weights, or null if uniform weighting is used.
-    /// 
+    ///
     /// <p>When non-null, the i-th element is the weight for the i-th clause in the order returned by
     /// {@link #getClauses()}.
     /// </summary>
     public float[] GetWeights()
     {
-        return signalWeights != null ?(float[]) signalWeights.Clone() : null;
+        return signalWeights != null ? (float[])signalWeights.Clone() : null;
     }
 
     /// <summary>

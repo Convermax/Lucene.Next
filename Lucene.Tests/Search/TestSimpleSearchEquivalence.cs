@@ -4,6 +4,7 @@ using Lucene.Tests.Search;
 using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Search;
+
 public class TestSimpleSearchEquivalence : SearchEquivalenceTestBase
 {
     // TODO: we could go a little crazy for a lot of these,

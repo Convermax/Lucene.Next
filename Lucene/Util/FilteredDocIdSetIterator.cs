@@ -1,6 +1,7 @@
 using Lucene.Search;
 
 namespace Lucene.Util;
+
 internal sealed class FilteredDocIdSetIterator : DocIdSetIterator
 {
     private readonly int maxDoc;

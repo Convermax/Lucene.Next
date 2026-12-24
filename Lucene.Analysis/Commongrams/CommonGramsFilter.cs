@@ -4,6 +4,7 @@ using Lucene.Analysis.Tokenattributes;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Commongrams;
+
 [IgnoreRandomChains(reason: "LUCENE-4983")]
 public sealed class CommonGramsFilter : TokenFilter
 {
@@ -40,10 +41,10 @@ public sealed class CommonGramsFilter : TokenFilter
     /// Inserts bigrams for common words into a token stream. For each input token, output the token.
     /// If the token and/or the following token are in the list of common words also output a bigram
     /// with position increment 0 and type="gram"
-    /// 
+    ///
     /// <p>TODO:Consider adding an option to not emit unigram stopwords as in CDL XTF BigramStopFilter,
     /// CommonGramsQueryFilter would need to be changed to work with this.
-    /// 
+    ///
     /// <p>TODO: Consider optimizing for the case of three commongrams i.e "man of the year" normally
     /// produces 3 bigrams: "man-of", "of-the", "the-year" but with proper management of positions we
     /// could eliminate the middle bigram "of-the"and save a disk seek and a whole set of position

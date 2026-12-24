@@ -4,6 +4,7 @@ using J2N.Text;
 using Lucene.Tests.Util;
 
 namespace Lucene.Geo;
+
 public class TestPolygon : LuceneTestCase
 {
     /// <summary>

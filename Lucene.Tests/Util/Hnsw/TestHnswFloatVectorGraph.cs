@@ -10,6 +10,7 @@ using Lucene.Tests.Util;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Util.Hnsw;
+
 public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
 {
     private static readonly string ID_FIELD = "id";

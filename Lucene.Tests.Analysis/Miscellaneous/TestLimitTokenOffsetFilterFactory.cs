@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public class TestLimitTokenOffsetFilterFactory : BaseTokenStreamFactoryTestCase
 {
     public virtual void Test()

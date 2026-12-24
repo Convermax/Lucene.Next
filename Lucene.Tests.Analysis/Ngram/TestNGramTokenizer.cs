@@ -7,6 +7,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Ngram;
+
 public class TestNGramTokenizer : BaseTokenStreamTestCase
 {
     private System.IO.StringReader input;
@@ -162,30 +163,30 @@ public class TestNGramTokenizer : BaseTokenStreamTestCase
         grams.Reset();
         for (int start = 0; start < codePoints.Length; ++start)
         {
-                for (int end = start + minGram; end <= start + maxGram && end <= codePoints.Length; ++end)
+            for (int end = start + minGram; end <= start + maxGram && end <= codePoints.Length; ++end)
+            {
+                if (edgesOnly && start > 0 && IsTokenChar(nonTokenChars, codePoints[start - 1]))
                 {
-                    if (edgesOnly && start > 0 && IsTokenChar(nonTokenChars, codePoints[start - 1]))
-                    {
-                        // not on an edge
-                        continue;
-                    }
-
-                    for (int j = start; j < end; ++j)
-                    {
-                        if (!IsTokenChar(nonTokenChars, codePoints[j]))
-                        {
-                            goto continueNextGram;
-                        }
-                    }
-
-                    AssertTrue(grams.IncrementToken());
-                    AssertArrayEquals(ArrayUtil.CopyOfSubArray(codePoints, start, end), ToCodePoints(termAtt));
-                    AssertEquals(1, posIncAtt.GetPositionIncrement());
-                    AssertEquals(1, posLenAtt.GetPositionLength());
-                    AssertEquals(offsets[start], offsetAtt.StartOffset());
-                    AssertEquals(offsets[end], offsetAtt.EndOffset());
-                    continueNextGram:;
+                    // not on an edge
+                    continue;
                 }
+
+                for (int j = start; j < end; ++j)
+                {
+                    if (!IsTokenChar(nonTokenChars, codePoints[j]))
+                    {
+                        goto continueNextGram;
+                    }
+                }
+
+                AssertTrue(grams.IncrementToken());
+                AssertArrayEquals(ArrayUtil.CopyOfSubArray(codePoints, start, end), ToCodePoints(termAtt));
+                AssertEquals(1, posIncAtt.GetPositionIncrement());
+                AssertEquals(1, posLenAtt.GetPositionLength());
+                AssertEquals(offsets[start], offsetAtt.StartOffset());
+                AssertEquals(offsets[end], offsetAtt.EndOffset());
+            continueNextGram:;
+            }
         }
 
         AssertFalse(grams.IncrementToken());
@@ -252,7 +253,7 @@ public class TestNGramTokenizer : BaseTokenStreamTestCase
 
         int minGram = TestUtil.NextInt(Random(), 1, 2);
         int maxGram = TestUtil.NextInt(Random(), minGram, 2);
-        TestNGrams(minGram, maxGram, new string (chrs), " ");
+        TestNGrams(minGram, maxGram, new string(chrs), " ");
     }
 
     public virtual void TestFullUTF8Range()

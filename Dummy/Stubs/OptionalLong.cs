@@ -1,9 +1,8 @@
-
 namespace J2N;
-public class OptionalLong: OptionalOfStruct<long>
-{
 
-    public OptionalLong(long? v): base(v)
+public class OptionalLong : OptionalOfStruct<long>
+{
+    public OptionalLong(long? v) : base(v)
     {
     }
 
@@ -17,17 +16,16 @@ public class OptionalLong: OptionalOfStruct<long>
         return new OptionalLong(v);
     }
 }
+
 public abstract class OptionalOfStruct<T>
-    where T: struct
+    where T : struct
 {
     private T? v;
-
 
     public OptionalOfStruct(T? v)
     {
         this.v = v;
     }
-
 
     public T GetAsLong()
     {
@@ -55,6 +53,7 @@ public abstract class OptionalOfStruct<T>
     {
         return v.HasValue ? v.Value : value();
     }
+
     public T OrElseThrow()
     {
         return v.HasValue ? v.Value : throw new NoSuchElementException();

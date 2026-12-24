@@ -2,6 +2,7 @@ using System.Text;
 using J2N;
 
 namespace Lucene.Index;
+
 public abstract class CompositeReader : IndexReader
 {
     // lazy init
@@ -47,7 +48,7 @@ public abstract class CompositeReader : IndexReader
     /// <summary>
     /// Expert: returns the sequential sub readers that this reader is logically composed of. This
     /// method may not return {@code null}.
-    /// 
+    ///
     /// <p><b>NOTE:</b> In contrast to previous Lucene versions this method is no longer public, code
     /// that wants to get all {@link LeafReader}s this composite is composed of should use {@link
     /// IndexReader#leaves()}.

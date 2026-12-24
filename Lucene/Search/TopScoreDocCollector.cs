@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public class TopScoreDocCollector : TopDocsCollector<ScoreDoc>, IDocCollectorBase
 {
     private readonly ScoreDoc after;
@@ -99,8 +100,8 @@ public class TopScoreDocCollector : TopDocsCollector<ScoreDoc>, IDocCollectorBas
                     // competitive score now
                     UpdateMinCompetitiveScore(scorer);
                 } // Since docs are returned in-order (i.e., increasing doc Id), a document
-            // with equal score to pqTop.score cannot compete since HitQueue favors
-            // documents with lower doc Ids. Therefore reject those docs too.
+                  // with equal score to pqTop.score cannot compete since HitQueue favors
+                  // documents with lower doc Ids. Therefore reject those docs too.
             }
             else
             {

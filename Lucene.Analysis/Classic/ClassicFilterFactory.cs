@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Analysis.Classic;
+
 public class ClassicFilterFactory : TokenFilterFactory
 {
     /// <summary>

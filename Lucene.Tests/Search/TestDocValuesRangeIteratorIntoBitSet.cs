@@ -5,6 +5,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 /// <summary>
 /// Tests the {@code intoBitSet()} bulk path of {@link DocValuesRangeIterator} over single-valued
 /// numeric doc values, including YES, YES_IF_PRESENT, and MAYBE block states.
@@ -1035,7 +1036,7 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
 
         public override int NextDoc()
         {
-            return++doc < maxDoc ? doc : NO_MORE_DOCS;
+            return ++doc < maxDoc ? doc : NO_MORE_DOCS;
         }
 
         public override int Advance(int target)

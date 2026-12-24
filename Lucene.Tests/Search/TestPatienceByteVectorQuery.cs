@@ -6,6 +6,7 @@ using Lucene.Util;
 using static Lucene.Search.TestKnnByteVectorQuery;
 
 namespace Lucene.Search;
+
 public class TestPatienceByteVectorQuery : BaseKnnVectorQueryTestCase
 {
     private bool wrapSeeded;

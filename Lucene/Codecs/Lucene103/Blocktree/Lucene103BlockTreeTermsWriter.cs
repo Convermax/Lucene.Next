@@ -5,6 +5,7 @@ using Lucene.Util;
 using Lucene.Util.Compress;
 
 namespace Lucene.Codecs.Lucene103.Blocktree;
+
 public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
 {
     /// <summary>
@@ -785,15 +786,15 @@ public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
                 WriteBytesRef(metaOut, new BytesRef(firstPendingTerm.termBytes));
                 WriteBytesRef(metaOut, new BytesRef(lastPendingTerm.termBytes));
                 root.index.Save(metaOut, this.pclass.indexOut); // System.out.println("  write trie " + indexStartFP + " field=" + fieldInfo.name);
-            /*
-        if (DEBUG) {
-          final String dotFileName = segment + "_" + fieldInfo.name + ".dot";
-          Writer w = new OutputStreamWriter(new FileOutputStream(dotFileName));
-          Util.toDot(root.index, w, false, false);
-          System.out.println("SAVED to " + dotFileName);
-          w.close();
-        }
-        */
+                /*
+            if (DEBUG) {
+              final String dotFileName = segment + "_" + fieldInfo.name + ".dot";
+              Writer w = new OutputStreamWriter(new FileOutputStream(dotFileName));
+              Util.toDot(root.index, w, false, false);
+              System.out.println("SAVED to " + dotFileName);
+              w.close();
+            }
+            */
             }
             else
             {

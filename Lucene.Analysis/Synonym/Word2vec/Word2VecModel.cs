@@ -2,6 +2,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Synonym.Word2vec;
+
 public class Word2VecModel : FloatVectorValues
 {
     private readonly int dictionarySize;

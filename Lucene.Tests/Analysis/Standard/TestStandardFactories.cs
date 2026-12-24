@@ -3,6 +3,7 @@ using J2N;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Standard;
+
 public class TestStandardFactories : BaseTokenStreamFactoryTestCase
 {
     /// <summary>

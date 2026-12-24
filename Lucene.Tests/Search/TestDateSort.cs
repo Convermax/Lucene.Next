@@ -5,6 +5,7 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Search;
+
 public class TestDateSort : LuceneTestCase
 {
     private static readonly string TEXT_FIELD = "text";

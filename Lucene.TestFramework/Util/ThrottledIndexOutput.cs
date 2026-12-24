@@ -3,6 +3,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Tests.Util;
+
 public class ThrottledIndexOutput : FilterIndexOutput
 {
     public static readonly int DEFAULT_MIN_WRITTEN_BYTES = 1024;

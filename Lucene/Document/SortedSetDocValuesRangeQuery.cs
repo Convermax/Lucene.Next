@@ -5,6 +5,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Document;
+
 internal sealed class SortedSetDocValuesRangeQuery : Query
 {
     private readonly string field;

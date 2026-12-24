@@ -5,6 +5,7 @@ using Lucene.Util.Fst;
 using Int64 = J2N.Numerics.Int64;
 
 namespace Lucene.Codecs.Blockterms;
+
 public class VariableGapTermsIndexReader : TermsIndexReaderBase
 {
     private readonly PositiveIntOutputs fstOutputs = PositiveIntOutputs.GetSingleton();

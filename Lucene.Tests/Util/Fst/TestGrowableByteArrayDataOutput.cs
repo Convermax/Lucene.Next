@@ -3,6 +3,7 @@ using Lucene.Store;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util.Fst;
+
 public class TestGrowableByteArrayDataOutput : LuceneTestCase
 {
     public virtual void TestRandom()
@@ -31,34 +32,34 @@ public class TestGrowableByteArrayDataOutput : LuceneTestCase
                 switch (op)
                 {
                     case 0:
-                    {
-                        // write random byte
-                        byte b = (byte)(Random().NextInt(256));
-                        if (VERBOSE)
                         {
-                            DummySystem.@out.Println("    writeByte b=" + b);
-                        }
+                            // write random byte
+                            byte b = (byte)(Random().NextInt(256));
+                            if (VERBOSE)
+                            {
+                                DummySystem.@out.Println("    writeByte b=" + b);
+                            }
 
-                        expected[pos++] = b;
-                        bytes.WriteByte(b);
-                    }
+                            expected[pos++] = b;
+                            bytes.WriteByte(b);
+                        }
 
                         break;
                     case 1:
-                    {
-                        // write random byte[]
-                        int len = Random().NextInt(Math.Min(numBytes - pos, 100));
-                        byte[] temp = new byte[len];
-                        Random().NextBytes(temp);
-                        if (VERBOSE)
                         {
-                            DummySystem.@out.Println("    writeBytes len=" + len + " bytes=" + DummyArrays.ToString(temp));
-                        }
+                            // write random byte[]
+                            int len = Random().NextInt(Math.Min(numBytes - pos, 100));
+                            byte[] temp = new byte[len];
+                            Random().NextBytes(temp);
+                            if (VERBOSE)
+                            {
+                                DummySystem.@out.Println("    writeBytes len=" + len + " bytes=" + DummyArrays.ToString(temp));
+                            }
 
-                        Array.Copy(temp, 0, expected, pos, temp.Length);
-                        bytes.WriteBytes(temp, 0, temp.Length);
-                        pos += len;
-                    }
+                            Array.Copy(temp, 0, expected, pos, temp.Length);
+                            bytes.WriteBytes(temp, 0, temp.Length);
+                            pos += len;
+                        }
 
                         break;
                 }

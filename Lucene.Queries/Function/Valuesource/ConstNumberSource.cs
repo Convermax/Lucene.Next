@@ -1,6 +1,7 @@
 using Number = System.DummyNumber;
 
 namespace Lucene.Queries.Function.Valuesource;
+
 public abstract class ConstNumberSource : ValueSource
 {
     public abstract int GetInt();

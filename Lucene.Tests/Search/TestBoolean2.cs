@@ -10,6 +10,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public class TestBoolean2 : LuceneTestCase
 {
     private static IndexSearcher searcher;

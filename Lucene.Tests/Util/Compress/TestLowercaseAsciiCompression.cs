@@ -5,6 +5,7 @@ using Lucene.Store;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util.Compress;
+
 public class TestLowercaseAsciiCompression : LuceneTestCase
 {
     private bool DoTestCompress(byte[] bytes)

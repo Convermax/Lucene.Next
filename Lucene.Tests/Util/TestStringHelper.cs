@@ -1,6 +1,7 @@
 using Lucene.Tests.Util;
 
 namespace Lucene.Util;
+
 public class TestStringHelper : LuceneTestCase
 {
     public virtual void TestBytesDifference()

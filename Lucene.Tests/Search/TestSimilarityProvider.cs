@@ -6,6 +6,7 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Search;
+
 public class TestSimilarityProvider : LuceneTestCase
 {
     private Lucene.Store.Directory directory;

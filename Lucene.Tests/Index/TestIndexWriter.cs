@@ -21,6 +21,7 @@ using static Lucene.Tests.Index.DocHelper;
 using Version = Lucene.Util.Version;
 
 namespace Lucene.Index;
+
 public class TestIndexWriter : LuceneTestCase
 {
     private static readonly FieldType storedTextType = new FieldType(TextField.TYPE_NOT_STORED);
@@ -1478,7 +1479,7 @@ public class TestIndexWriter : LuceneTestCase
         char[] chars = new char[IndexWriter.MAX_TERM_LENGTH];
         DummyArrays.Fill(chars, 'x');
         Lucene.Document.Document hugeDoc = new Lucene.Document.Document();
-        string bigTerm = new string (chars);
+        string bigTerm = new string(chars);
         // This contents produces a too-long term:
         string contents = "abc xyz x" + bigTerm + " another term";
         hugeDoc.Add(new TextField("content", contents, Field.Store.NO));
@@ -2060,7 +2061,7 @@ public class TestIndexWriter : LuceneTestCase
         }
 
         // add broken doc
-        ExpectThrows<NullReferenceException>(typeof(NullReferenceException), (() => iw.AddDocument((IEnumerable<IndexableField>) null)));
+        ExpectThrows<NullReferenceException>(typeof(NullReferenceException), (() => iw.AddDocument((IEnumerable<IndexableField>)null)));
         // ensure good docs are still ok
         IndexReader ir = iw.GetReader();
         AssertEquals(3, ir.NumDocs());

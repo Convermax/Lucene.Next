@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Internal.Hppc;
 
 namespace Lucene.Util.Automaton;
+
 public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
 {
     /// <summary>
@@ -14,7 +15,7 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
     private readonly int[] points;
     // guarded by stateRegistryLock
     private readonly Dictionary<DState, int> dStateToOrd = new Dictionary<DState, int>();
-    private readonly object stateRegistryLock = new object ();
+    private readonly object stateRegistryLock = new object();
     private DState[] dStates;
     private readonly int alphabetSize;
     // map from char number to class
@@ -40,7 +41,7 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
         points = automaton.GetStartPoints();
         this.alphabetSize = alphabetSize;
         dStates = new DState[10];
-        FindDState(new DState(new int[] { 0 },this));
+        FindDState(new DState(new int[] { 0 }, this));
         /*
          * Set alphabet table for optimal run performance.
          */
@@ -479,31 +480,31 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
                         if (Asserts.Enabled && !(charClass == this.pclass.points.Length || this.pclass.points[charClass] == point))
                             throw new InvalidOperationException("charClass==points.length||points[charClass]==point");
                     }
-                    { 
-                    // process transitions that end on this point
-                    // (closes an overlapping interval)
-                    int[] transitions = transitionSet.points[i].ends.transitions;
-                    int limit = transitionSet.points[i].ends.next;
-                    for (int j = 0; j < limit; j += 3)
                     {
-                        int dest = transitions[j];
-                        statesSet.Decr(dest);
-                    }
-
-                    transitionSet.points[i].ends.next = 0;
-                    // process transitions that start on this point
-                    // (opens a new interval)
-                    transitions = transitionSet.points[i].starts.transitions;
-                    limit = transitionSet.points[i].starts.next;
-                    for (int j = 0; j < limit; j += 3)
-                    {
-                        int dest = transitions[j];
-                        statesSet.Incr(dest);
-                    }
-
-                    lastPoint = point;
-                    transitionSet.points[i].starts.next = 0;
+                        // process transitions that end on this point
+                        // (closes an overlapping interval)
+                        int[] transitions = transitionSet.points[i].ends.transitions;
+                        int limit = transitionSet.points[i].ends.next;
+                        for (int j = 0; j < limit; j += 3)
+                        {
+                            int dest = transitions[j];
+                            statesSet.Decr(dest);
                         }
+
+                        transitionSet.points[i].ends.next = 0;
+                        // process transitions that start on this point
+                        // (opens a new interval)
+                        transitions = transitionSet.points[i].starts.transitions;
+                        limit = transitionSet.points[i].starts.next;
+                        for (int j = 0; j < limit; j += 3)
+                        {
+                            int dest = transitions[j];
+                            statesSet.Incr(dest);
+                        }
+
+                        lastPoint = point;
+                        transitionSet.points[i].starts.next = 0;
+                    }
                 }
 
                 if (Asserts.Enabled && !(statesSet.Size() == 0))

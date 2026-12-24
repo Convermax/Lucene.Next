@@ -1,6 +1,7 @@
 using System.Text;
 
 namespace Lucene.Util;
+
 public sealed class ToStringUtils
 {
     // no instance
@@ -33,7 +34,7 @@ public sealed class ToStringUtils
             asHex[i] = HEX[(int)(x) & 0x0F];
         }
 
-        return "0x" + new string (asHex);
+        return "0x" + new string(asHex);
     }
 
     /// <summary>

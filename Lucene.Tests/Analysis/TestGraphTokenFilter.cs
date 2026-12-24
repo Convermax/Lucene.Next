@@ -3,6 +3,7 @@ using Lucene.Analysis.Tokenattributes;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis;
+
 public class TestGraphTokenFilter : BaseTokenStreamTestCase
 {
     internal class TestFilter : GraphTokenFilter

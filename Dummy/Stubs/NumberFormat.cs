@@ -1,7 +1,7 @@
-
 using System.Globalization;
 
 namespace J2N;
+
 public class NumberFormat
 {
     private CultureInfo? culture;
@@ -10,6 +10,7 @@ public class NumberFormat
     {
         this.culture = culture;
     }
+
     public NumberFormat()
     {
     }

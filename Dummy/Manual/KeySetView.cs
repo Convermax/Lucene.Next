@@ -1,8 +1,8 @@
-﻿using System.Collections;
+using System.Collections;
 
 namespace J2N;
 
-internal class KeySetView<TK, TV>: ISet<TK>
+internal class KeySetView<TK, TV> : ISet<TK>
 {
     private IDictionary<TK, TV> dic;
 

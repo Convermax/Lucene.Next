@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Document;
+
 public abstract class BinaryRangeDocValuesField : BinaryDocValuesField
 {
     internal readonly string field;

@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Util.Automaton;
 
 namespace Lucene.Search;
+
 public abstract class QueryVisitor
 {
     /// <summary>
@@ -37,7 +38,7 @@ public abstract class QueryVisitor
 
     /// <summary>
     /// Whether or not this field is of interest to the visitor
-    /// 
+    ///
     /// <p>Implement this to avoid collecting terms from heavy queries such as {@link TermInSetQuery}
     /// that are not running on fields of interest
     /// </summary>
@@ -48,7 +49,7 @@ public abstract class QueryVisitor
 
     /// <summary>
     /// Pulls a visitor instance for visiting child clauses of a query
-    /// 
+    ///
     /// <p>The default implementation returns {@code this}, unless {@code occur} is equal to {@link
     /// BooleanClause.Occur#MUST_NOT} in which case it returns {@link #EMPTY_VISITOR}
     /// </summary>

@@ -4,6 +4,7 @@ using Lucene.Search;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util.Automaton;
+
 public class TestCompiledAutomaton : LuceneTestCase
 {
     private CompiledAutomaton Build(int determinizeWorkLimit, params string[] strings)

@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Tests.Util;
+
 public class FailOnNonBulkMergesInfoStream : InfoStream
 {
     public override void Dispose()

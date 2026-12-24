@@ -16,7 +16,9 @@ using static Lucene.Search.DocIdSetIterator;
 using static Lucene.Util.Quantization.QuantizedByteVectorValues;
 
 using static System.MatcherAssert.Matchers;
+
 namespace Lucene.Codecs.Lucene104;
+
 public class TestLucene104HnswScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTestCase
 {
     private KnnVectorsFormat format;

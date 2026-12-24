@@ -24,6 +24,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Standard.Processors;
+
 public class PhraseSlopQueryNodeProcessor : QueryNodeProcessorImpl
 {
     public PhraseSlopQueryNodeProcessor()

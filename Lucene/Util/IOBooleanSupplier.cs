@@ -1,4 +1,5 @@
 namespace Lucene.Util;
+
 public interface IOBooleanSupplier
 {
     /// <summary>
@@ -32,6 +33,5 @@ public interface IOBooleanSupplier
         {
             return deleg();
         }
-
     }
 }

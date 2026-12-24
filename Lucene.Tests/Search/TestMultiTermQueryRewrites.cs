@@ -7,6 +7,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public class TestMultiTermQueryRewrites : LuceneTestCase
 {
     internal static Lucene.Store.Directory dir, sdir1, sdir2;

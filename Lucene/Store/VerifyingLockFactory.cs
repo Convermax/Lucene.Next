@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Store;
+
 public sealed class VerifyingLockFactory : LockFactory
 {
     public static readonly int MSG_LOCK_RELEASED = 0;

@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public sealed class MatchesUtils
 {
     // static functions only
@@ -175,7 +176,7 @@ public sealed class MatchesUtils
     /// <summary>
     /// Create a MatchesIterator that is a disjunction over a list of terms extracted from a {@link
     /// BytesRefIterator}.
-    /// 
+    ///
     /// <p>Only terms that have at least one match in the given document will be included
     /// </summary>
     public static MatchesIterator Disjunction(LeafReaderContext context, int doc, Query query, string field, BytesRefIterator terms)

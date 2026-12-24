@@ -9,6 +9,7 @@ using Lucene.Tests.Util;
 using static Lucene.Queries.Spans.SpanTestUtil;
 
 namespace Lucene.Queries.Spans;
+
 public class TestBasics : LuceneTestCase
 {
     private static IndexSearcher searcher;

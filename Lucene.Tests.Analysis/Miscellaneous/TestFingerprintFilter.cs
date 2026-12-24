@@ -1,6 +1,7 @@
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public class TestFingerprintFilter : BaseTokenStreamTestCase
 {
     public virtual void TestDupsAndSorting()

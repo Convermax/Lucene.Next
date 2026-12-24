@@ -3,6 +3,7 @@ using J2N.IO;
 using Lucene.Tests.Util;
 
 namespace Lucene.Store;
+
 public class TestOutputStreamIndexOutput : LuceneTestCase
 {
     public virtual void TestDataTypes()

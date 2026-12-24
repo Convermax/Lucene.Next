@@ -1,4 +1,5 @@
 namespace Lucene.Queries.Intervals;
+
 internal abstract class RelativeIterator : IntervalIterator
 {
     internal readonly IntervalIterator a;

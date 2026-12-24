@@ -14,6 +14,7 @@ using Lucene.Util;
 using static Lucene.Tests.Store.MockDirectoryWrapper;
 
 namespace Lucene.Index;
+
 [SuppressCodecs("SimpleText")]
 public class TestIndexWriterExceptions : LuceneTestCase
 {
@@ -59,6 +60,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
                 }
                 return false;
             }
+
             public void Reset() => upto = 0;
             public void Dispose() { }
 
@@ -1355,86 +1357,86 @@ public class TestIndexWriterExceptions : LuceneTestCase
             new FailOnTermVectors(FailOnTermVectors.INIT_STAGE)
         };
         int num = AtLeast(1);
-            for (int j = 0; j < num; j++)
+        for (int j = 0; j < num; j++)
+        {
+            foreach (FailOnTermVectors failure in failures)
             {
-                foreach (FailOnTermVectors failure in failures)
+                MockDirectoryWrapper dir = NewMockDirectory();
+                Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+                dir.FailOn(failure);
+                int numDocs = 10 + Random().NextInt(30);
+                for (int i = 0; i < numDocs; i++)
                 {
-                    MockDirectoryWrapper dir = NewMockDirectory();
-                    Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-                    dir.FailOn(failure);
-                    int numDocs = 10 + Random().NextInt(30);
-                    for (int i = 0; i < numDocs; i++)
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    // random TV
+                    Lucene.Document.Field field = NewTextField(Random(), "field", "a field", Field.Store.YES);
+                    doc.Add(field);
+                    try
                     {
-                        Lucene.Document.Document doc = new Lucene.Document.Document();
-                        // random TV
-                        Lucene.Document.Field field = NewTextField(Random(), "field", "a field", Field.Store.YES);
-                        doc.Add(field);
-                        try
-                        {
-                            w.AddDocument(doc);
-                            AssertFalse(field.FieldType().StoreTermVectors);
-                        }
-                        catch (Exception e)
-                        {
-                            AssertTrue(e.GetMessage().StartsWith(FailOnTermVectors.EXC_MSG));
-                            // This is an aborting exception, so writer is closed:
-                            AssertTrue(w.IsDeleterClosed());
-                            AssertTrue(w.IsClosed());
-                            dir.Dispose();
-                            goto continueIters;
-                        }
-
-                        if (Random().NextInt(20) == 0)
-                        {
-                            w.Commit();
-                            TestUtil.CheckIndex(dir);
-                        }
+                        w.AddDocument(doc);
+                        AssertFalse(field.FieldType().StoreTermVectors);
+                    }
+                    catch (Exception e)
+                    {
+                        AssertTrue(e.GetMessage().StartsWith(FailOnTermVectors.EXC_MSG));
+                        // This is an aborting exception, so writer is closed:
+                        AssertTrue(w.IsDeleterClosed());
+                        AssertTrue(w.IsClosed());
+                        dir.Dispose();
+                        goto continueIters;
                     }
 
-                    Lucene.Document.Document document = new Lucene.Document.Document();
-                    document.Add(new TextField("field", "a field", Field.Store.YES));
-                    w.AddDocument(document);
-                    for (int i = 0; i < numDocs; i++)
+                    if (Random().NextInt(20) == 0)
                     {
-                        Lucene.Document.Document doc = new Lucene.Document.Document();
-                        Lucene.Document.Field field = NewTextField(Random(), "field", "a field", Field.Store.YES);
-                        doc.Add(field);
-                        // random TV
-                        try
-                        {
-                            w.AddDocument(doc);
-                            AssertFalse(field.FieldType().StoreTermVectors);
-                        }
-                        catch (Exception e)
-                        {
-                            AssertTrue(e.GetMessage().StartsWith(FailOnTermVectors.EXC_MSG));
-                        }
-
-                        if (Random().NextInt(20) == 0)
-                        {
-                            w.Commit();
-                            TestUtil.CheckIndex(dir);
-                        }
+                        w.Commit();
+                        TestUtil.CheckIndex(dir);
                     }
-
-                    document = new Lucene.Document.Document();
-                    document.Add(new TextField("field", "a field", Field.Store.YES));
-                    w.AddDocument(document);
-                    w.Dispose();
-                    IndexReader reader = DirectoryReader.Open(dir);
-                    AssertTrue(reader.NumDocs() > 0);
-                    SegmentInfos.ReadLatestCommit(dir);
-                    foreach (LeafReaderContext context in reader.Leaves())
-                    {
-                        AssertFalse(context.Reader().GetFieldInfos().HasTermVectors());
-                    }
-
-                    reader.Dispose();
-                    dir.Dispose();
                 }
 
-                continueIters:;
+                Lucene.Document.Document document = new Lucene.Document.Document();
+                document.Add(new TextField("field", "a field", Field.Store.YES));
+                w.AddDocument(document);
+                for (int i = 0; i < numDocs; i++)
+                {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Document.Field field = NewTextField(Random(), "field", "a field", Field.Store.YES);
+                    doc.Add(field);
+                    // random TV
+                    try
+                    {
+                        w.AddDocument(doc);
+                        AssertFalse(field.FieldType().StoreTermVectors);
+                    }
+                    catch (Exception e)
+                    {
+                        AssertTrue(e.GetMessage().StartsWith(FailOnTermVectors.EXC_MSG));
+                    }
+
+                    if (Random().NextInt(20) == 0)
+                    {
+                        w.Commit();
+                        TestUtil.CheckIndex(dir);
+                    }
+                }
+
+                document = new Lucene.Document.Document();
+                document.Add(new TextField("field", "a field", Field.Store.YES));
+                w.AddDocument(document);
+                w.Dispose();
+                IndexReader reader = DirectoryReader.Open(dir);
+                AssertTrue(reader.NumDocs() > 0);
+                SegmentInfos.ReadLatestCommit(dir);
+                foreach (LeafReaderContext context in reader.Leaves())
+                {
+                    AssertFalse(context.Reader().GetFieldInfos().HasTermVectors());
+                }
+
+                reader.Dispose();
+                dir.Dispose();
             }
+
+        continueIters:;
+        }
     }
 
     private class FailOnTermVectors : MockDirectoryWrapper.Failure

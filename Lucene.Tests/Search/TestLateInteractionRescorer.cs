@@ -5,6 +5,7 @@ using Lucene.Tests.Util;
 using static Lucene.Search.LateInteractionFloatValuesSource;
 
 namespace Lucene.Search;
+
 public class TestLateInteractionRescorer : LuceneTestCase
 {
     private readonly string LATE_I_FIELD = "li_vector";

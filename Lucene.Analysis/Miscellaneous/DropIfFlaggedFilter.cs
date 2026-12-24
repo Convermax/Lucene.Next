@@ -1,4 +1,5 @@
 namespace Lucene.Analysis.Miscellaneous;
+
 public sealed class DropIfFlaggedFilter : FilteringTokenFilter
 {
     private readonly Lucene.Analysis.Tokenattributes.FlagsAttribute flagsAtt;

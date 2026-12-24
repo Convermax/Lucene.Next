@@ -5,6 +5,7 @@ using Lucene.Tests.Search;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public class TestMatchesIterator : MatchesTestBase
 {
     protected override string[] GetDocuments()
@@ -411,7 +412,7 @@ public class TestMatchesIterator : MatchesTestBase
         };
         foreach (int[] counts in checks)
         {
-            IList<MatchesIterator> its = IntStream.Of(counts).MapToObj(v=>(MatchesIterator)new CountIterator(v)).Collect(Collectors.ToList<MatchesIterator>());
+            IList<MatchesIterator> its = IntStream.Of(counts).MapToObj(v => (MatchesIterator)new CountIterator(v)).Collect(Collectors.ToList<MatchesIterator>());
             int expectedCount = IntStream.Of(counts).Sum();
             MatchesIterator merged = DisjunctionMatchesIterator.FromSubIterators(its);
             int actualCount = 0;

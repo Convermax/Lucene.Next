@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util.Bkd;
+
 public class TestBKDUtil : LuceneTestCase
 {
     public virtual void TestEquals4()
@@ -32,17 +33,17 @@ public class TestBKDUtil : LuceneTestCase
     public virtual void TestEquals8()
     {
         int aOffset = TestUtil.NextInt(Random(), 0, 7);
-        byte[] a = new byte[sizeof(long)  + aOffset];
+        byte[] a = new byte[sizeof(long) + aOffset];
         int bOffset = TestUtil.NextInt(Random(), 0, 7);
-        byte[] b = new byte[sizeof(long)  + bOffset];
-        for (int i = 0; i < sizeof(long) ; ++i)
+        byte[] b = new byte[sizeof(long) + bOffset];
+        for (int i = 0; i < sizeof(long); ++i)
         {
             a[aOffset + i] = (byte)(Random().NextInt(1 << 8));
         }
 
         Array.Copy(a, aOffset, b, bOffset, 8);
         AssertTrue(BKDUtil.Equals8(a, aOffset, b, bOffset));
-        for (int i = 0; i < sizeof(long) ; ++i)
+        for (int i = 0; i < sizeof(long); ++i)
         {
             do
             {
@@ -82,10 +83,10 @@ public class TestBKDUtil : LuceneTestCase
     public virtual void TestCommonPrefixLength8()
     {
         int aOffset = TestUtil.NextInt(Random(), 0, 7);
-        byte[] a = new byte[sizeof(long)  + aOffset];
+        byte[] a = new byte[sizeof(long) + aOffset];
         int bOffset = TestUtil.NextInt(Random(), 0, 7);
-        byte[] b = new byte[sizeof(long)  + bOffset];
-        for (int i = 0; i < sizeof(long) ; ++i)
+        byte[] b = new byte[sizeof(long) + bOffset];
+        for (int i = 0; i < sizeof(long); ++i)
         {
             a[aOffset + i] = (byte)(Random().NextInt(1 << 8));
             do
@@ -95,7 +96,7 @@ public class TestBKDUtil : LuceneTestCase
             while (b[bOffset + i] == a[aOffset + i]);
         }
 
-        for (int i = 0; i < sizeof(long) ; ++i)
+        for (int i = 0; i < sizeof(long); ++i)
         {
             AssertEquals(i, BKDUtil.CommonPrefixLength8(a, aOffset, b, bOffset));
             b[bOffset + i] = a[aOffset + i];

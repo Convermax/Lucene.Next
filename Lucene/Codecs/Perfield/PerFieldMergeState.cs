@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Codecs.Perfield;
+
 internal sealed class PerFieldMergeState
 {
     /// <summary>

@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Util;
+
 public abstract class StableMSBRadixSorter : MSBRadixSorter
 {
     private readonly int[] fixedStartOffsets;
@@ -60,7 +61,7 @@ public abstract class StableMSBRadixSorter : MSBRadixSorter
 
         private readonly StableMSBRadixSorter pclass;
         private readonly int k;
-        public AnonymousMergeSorter(StableMSBRadixSorter pclass, int k): base()
+        public AnonymousMergeSorter(StableMSBRadixSorter pclass, int k) : base()
         {
             this.pclass = pclass;
             this.k = k;
@@ -69,7 +70,7 @@ public abstract class StableMSBRadixSorter : MSBRadixSorter
 
     /// <summary>
     /// Reorder elements in stable way, since Dutch sort does not guarantee ordering for same values.
-    /// 
+    ///
     /// <p>When this method returns, startOffsets and endOffsets are equal.
     /// </summary>
     protected override void Reorder(int from, int to, int[] startOffsets, int[] endOffsets, int k)

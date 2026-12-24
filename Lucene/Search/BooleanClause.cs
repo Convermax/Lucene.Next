@@ -1,7 +1,8 @@
 using J2N;
 
 namespace Lucene.Search;
-public record BooleanClause(Query query, Lucene.Search.BooleanClause.Occur occur):ValidatedRecord
+
+public record BooleanClause(Query query, Lucene.Search.BooleanClause.Occur occur) : ValidatedRecord
 {
     /// <summary>
     /// Specifies how clauses are to occur in matching documents.
@@ -15,13 +16,13 @@ public record BooleanClause(Query query, Lucene.Search.BooleanClause.Occur occur
         //  * Use this operator for clauses that <i>must</i> appear in the matching documents.
         //  */
         // MUST {
-        // 
+        //
         //     @Override
         //     public String toString() {
         //         return "+";
         //     }
         // }
-        // 
+        //
         MUST,
         /// <summary>
         /// Like {@link #MUST} except that these clauses do not participate in scoring.
@@ -30,13 +31,13 @@ public record BooleanClause(Query query, Lucene.Search.BooleanClause.Occur occur
         //  * Like {@link #MUST} except that these clauses do not participate in scoring.
         //  */
         // FILTER {
-        // 
+        //
         //     @Override
         //     public String toString() {
         //         return "#";
         //     }
         // }
-        // 
+        //
         FILTER,
         /// <summary>
         /// Use this operator for clauses that <i>should</i> appear in the matching documents. For a
@@ -52,13 +53,13 @@ public record BooleanClause(Query query, Lucene.Search.BooleanClause.Occur occur
         //  * @see BooleanQuery.Builder#setMinimumNumberShouldMatch
         //  */
         // SHOULD {
-        // 
+        //
         //     @Override
         //     public String toString() {
         //         return "";
         //     }
         // }
-        // 
+        //
         SHOULD,
         /// <summary>
         /// Use this operator for clauses that <i>must not</i> appear in the matching documents. Note
@@ -71,13 +72,13 @@ public record BooleanClause(Query query, Lucene.Search.BooleanClause.Occur occur
         //  * clause. These clauses do not contribute to the score of documents.
         //  */
         // MUST_NOT {
-        // 
+        //
         //     @Override
         //     public String toString() {
         //         return "-";
         //     }
         // }
-        // 
+        //
         MUST_NOT
     }
 

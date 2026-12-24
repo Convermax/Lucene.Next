@@ -4,6 +4,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Tests.Index;
+
 internal class MergeReaderWrapper : LeafReader
 {
     internal readonly CodecReader @in;

@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public class LimitTokenOffsetFilterFactory : TokenFilterFactory
 {
     /// <summary>

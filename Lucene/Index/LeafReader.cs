@@ -4,6 +4,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public abstract class LeafReader : IndexReader
 {
     private readonly LeafReaderContext readerContext;
@@ -27,7 +28,7 @@ public abstract class LeafReader : IndexReader
     /// different sets of deleted documents or doc values updates may be considered equal. Consider
     /// using {@link #getReaderCacheHelper} if you need deletions or dv updates to be taken into
     /// account.
-    /// 
+    ///
     /// <p>A return value of {@code null} indicates that this reader is not suited for caching, which
     /// is typically the case for short-lived wrappers that alter the content of the wrapped leaf
     /// reader.
@@ -107,7 +108,7 @@ public abstract class LeafReader : IndexReader
     /// <summary>
     /// Returns {@link PostingsEnum} for the specified term. This will return null if either the field
     /// or term does not exist.
-    /// 
+    ///
     /// <p><b>NOTE:</b> The returned {@link PostingsEnum} may contain deleted docs.
     /// </summary>
     /// <remarks>@seeTermsEnum#postings(PostingsEnum)</remarks>
@@ -129,11 +130,11 @@ public abstract class LeafReader : IndexReader
 
     /// <summary>
     /// Returns {@link PostingsEnum} for the specified term with {@link PostingsEnum#FREQS}.
-    /// 
+    ///
     /// <p>Use this method if you only require documents and frequencies, and do not need any proximity
     /// data. This method is equivalent to {@link #postings(Term, int) postings(term,
     /// PostingsEnum.FREQS)}
-    /// 
+    ///
     /// <p><b>NOTE:</b> The returned {@link PostingsEnum} may contain deleted docs.
     /// </summary>
     /// <remarks>@see#postings(Term, int)</remarks>
@@ -217,11 +218,11 @@ public abstract class LeafReader : IndexReader
     /// this field, to the given vector, by the field's similarity function. The score of each document
     /// is derived from the vector similarity in a way that ensures scores are positive and that a
     /// larger score corresponds to a higher ranking.
-    /// 
+    ///
     /// <p>The search is allowed to be approximate, meaning the results are not guaranteed to be the
     /// true k closest neighbors. For large values of k (for example when k is close to the total
     /// number of documents), the search may also retrieve fewer than k documents.
-    /// 
+    ///
     /// <p>The returned {@link TopDocs} will contain a {@link ScoreDoc} for each nearest neighbor,
     /// sorted in order of their similarity to the query vector (decreasing scores). The {@link
     /// TotalHits} contains the number of documents visited during the search. If the search stopped
@@ -265,11 +266,11 @@ public abstract class LeafReader : IndexReader
     /// this field, to the given vector, by the field's similarity function. The score of each document
     /// is derived from the vector similarity in a way that ensures scores are positive and that a
     /// larger score corresponds to a higher ranking.
-    /// 
+    ///
     /// <p>The search is allowed to be approximate, meaning the results are not guaranteed to be the
     /// true k closest neighbors. For large values of k (for example when k is close to the total
     /// number of documents), the search may also retrieve fewer than k documents.
-    /// 
+    ///
     /// <p>The returned {@link TopDocs} will contain a {@link ScoreDoc} for each nearest neighbor,
     /// sorted in order of their similarity to the query vector (decreasing scores). The {@link
     /// TotalHits} contains the number of documents visited during the search. If the search stopped
@@ -313,11 +314,11 @@ public abstract class LeafReader : IndexReader
     /// this field, to the given vector, by the field's similarity function. The score of each document
     /// is derived from the vector similarity in a way that ensures scores are positive and that a
     /// larger score corresponds to a higher ranking.
-    /// 
+    ///
     /// <p>The search is allowed to be approximate, meaning the results are not guaranteed to be the
     /// true k closest neighbors. For large values of k (for example when k is close to the total
     /// number of documents), the search may also retrieve fewer than k documents.
-    /// 
+    ///
     /// <p>The returned {@link TopDocs} will contain a {@link ScoreDoc} for each nearest neighbor,
     /// sorted in order of their similarity to the query vector (decreasing scores). The {@link
     /// TotalHits} contains the number of documents visited during the search. If the search stopped
@@ -371,7 +372,7 @@ public abstract class LeafReader : IndexReader
     /// contains the number of documents visited during the search. If the search stopped early because
     /// it hit {@code visitedLimit}, it is indicated through the relation {@code
     /// TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO}.
-    /// 
+    ///
     /// <p>The behavior is undefined if the given field doesn't have KNN vectors enabled on its {@link
     /// FieldInfo}. The return value is never {@code null}.
     /// </summary>
@@ -413,17 +414,17 @@ public abstract class LeafReader : IndexReader
     /// this field, to the given vector, by the field's similarity function. The score of each document
     /// is derived from the vector similarity in a way that ensures scores are positive and that a
     /// larger score corresponds to a higher ranking.
-    /// 
+    ///
     /// <p>The search is allowed to be approximate, meaning the results are not guaranteed to be the
     /// true k closest neighbors. For large values of k (for example when k is close to the total
     /// number of documents), the search may also retrieve fewer than k documents.
-    /// 
+    ///
     /// <p>The returned {@link TopDocs} will contain a {@link ScoreDoc} for each nearest neighbor, in
     /// order of their similarity to the query vector (decreasing scores). The {@link TotalHits}
     /// contains the number of documents visited during the search. If the search stopped early because
     /// it hit {@code visitedLimit}, it is indicated through the relation {@code
     /// TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO}.
-    /// 
+    ///
     /// <p>The behavior is undefined if the given field doesn't have KNN vectors enabled on its {@link
     /// FieldInfo}. The return value is never {@code null}.
     /// </summary>
@@ -435,7 +436,7 @@ public abstract class LeafReader : IndexReader
     public abstract void SearchNearestVectors(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs);
     /// <summary>
     /// Get the {@link FieldInfos} describing all fields in this reader.
-    /// 
+    ///
     /// <p>Note: Implementations should cache the FieldInfos instance returned by this method such that
     /// subsequent calls to this method return the same instance.
     /// </summary>
@@ -445,7 +446,7 @@ public abstract class LeafReader : IndexReader
     /// Returns the {@link Bits} representing live (not deleted) docs. A set bit indicates the doc ID
     /// has not been deleted. If this method returns null it means there are no deleted documents (all
     /// documents are live).
-    /// 
+    ///
     /// <p>The returned instance has been safely published for use by multiple threads without
     /// additional synchronization.
     /// </summary>
@@ -454,10 +455,10 @@ public abstract class LeafReader : IndexReader
     /// Returns a {@link LiveDocs} view with efficient iteration support, or null if not available.
     /// When non-null, provides O(deletedDocs) iteration via {@link LiveDocs#deletedDocsIterator()}
     /// instead of O(maxDoc) scanning. Callers should fall back to {@link #getLiveDocs()} when null.
-    /// 
+    ///
     /// <p>This method enables consumers to opt into efficient deleted document iteration when the
     /// underlying implementation supports it (e.g., SparseLiveDocs or DenseLiveDocs).
-    /// 
+    ///
     /// <p>Default implementation returns the {@link LiveDocs} instance if {@link #getLiveDocs()}
     /// implements that interface.
     /// </summary>
@@ -475,7 +476,7 @@ public abstract class LeafReader : IndexReader
     public abstract PointValues GetPointValues(string field);
     /// <summary>
     /// Checks consistency of this reader.
-    /// 
+    ///
     /// <p>Note that this may be costly in terms of I/O, e.g. may involve computing a checksum value
     /// against large data files.
     /// </summary>

@@ -14,6 +14,7 @@ using static Lucene.Index.TermsEnum;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Tests.Index;
+
 public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTestCase
 {
     private RandomLongValues longValues;

@@ -9,6 +9,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public class TestMultiLevelSkipList : LuceneTestCase
 {
     internal class CountingDirectory : MockDirectoryWrapper
@@ -145,6 +146,7 @@ public class TestMultiLevelSkipList : LuceneTestCase
         {
             return new CountingStream(pclass, @in.Slice(sliceDescription, offset, length));
         }
+
         private readonly TestMultiLevelSkipList pclass;
     }
 }

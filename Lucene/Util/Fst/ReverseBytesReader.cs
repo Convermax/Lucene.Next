@@ -1,4 +1,5 @@
 namespace Lucene.Util.Fst;
+
 internal sealed class ReverseBytesReader : FST.BytesReader
 {
     private readonly byte[] bytes;

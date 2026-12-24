@@ -24,6 +24,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Standard.Nodes;
+
 public class RegexpQueryNode : QueryNodeImpl, TextableQueryNode, FieldableNode
 {
     private ICharSequence text;

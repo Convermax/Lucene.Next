@@ -9,7 +9,9 @@ using Lucene.Util;
 using static Lucene.Search.BooleanClause;
 
 using static System.MatcherAssert.Matchers;
+
 namespace Lucene.Document;
+
 public class TestFeatureField : LuceneTestCase
 {
     /// <summary>

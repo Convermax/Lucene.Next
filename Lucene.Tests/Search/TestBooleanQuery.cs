@@ -12,6 +12,7 @@ using static Lucene.Search.BooleanClause;
 using static Lucene.Search.BooleanClause.Occur;
 
 namespace Lucene.Search;
+
 public class TestBooleanQuery : LuceneTestCase
 {
     public virtual void TestEquality()

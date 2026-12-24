@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Compound;
+
 public class TestHyphenationCompoundWordTokenFilterFactory : BaseTokenStreamFactoryTestCase
 {
     /// <summary>

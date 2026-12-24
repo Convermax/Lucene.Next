@@ -1,5 +1,5 @@
-
 namespace J2N;
+
 public class DecimalFormatSymbols
 {
     public DecimalFormatSymbols(IFormatProvider? rOOT)

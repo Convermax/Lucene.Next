@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Util.Packed;
+
 public class PackedInts
 {
     /// <summary>
@@ -73,11 +74,11 @@ public class PackedInts
     /// <summary>
     /// Try to find the {@link Format} and number of bits per value that would restore from disk the
     /// fastest reader whose overhead is less than <code>acceptableOverheadRatio</code>.
-    /// 
+    ///
     /// <p>The <code>acceptableOverheadRatio</code> parameter makes sense for random-access {@link
     /// Reader}s. In case you only plan to perform sequential access on this stream later on, you
     /// should probably use {@link PackedInts#COMPACT}.
-    /// 
+    ///
     /// <p>If you don't know how many values you are going to write, use <code>valueCount = -1</code>.
     /// </summary>
     public static FormatAndBits FastestFormatAndBits(int valueCount, int bitsPerValue, float acceptableOverheadRatio)
@@ -625,7 +626,7 @@ public class PackedInts
     /// Create a packed integer array with the given amount of values initialized to 0. the valueCount
     /// and the bitsPerValue cannot be changed after creation. All Mutables known by this factory are
     /// kept fully in RAM.
-    /// 
+    ///
     /// <p>Positive values of <code>acceptableOverheadRatio</code> will trade space for speed by
     /// selecting a faster but potentially less memory-efficient implementation. An <code>
     /// acceptableOverheadRatio</code> of {@link PackedInts#COMPACT} will make sure that the most
@@ -667,28 +668,28 @@ public class PackedInts
     /// <summary>
     /// Expert: Create a packed integer array writer for the given output, format, value count, and
     /// number of bits per value.
-    /// 
+    ///
     /// <p>The resulting stream will be long-aligned. This means that depending on the format which is
     /// used, up to 63 bits will be wasted. An easy way to make sure that no space is lost is to always
     /// use a <code>valueCount</code> that is a multiple of 64.
-    /// 
+    ///
     /// <p>This method does not write any metadata to the stream, meaning that it is your
     /// responsibility to store it somewhere else in order to be able to recover data from the stream
     /// later on:
-    /// 
+    ///
     /// <ul>
     ///   <li><code>format</code> (using {@link Format#getId()}),
     ///   <li><code>valueCount</code>,
     ///   <li><code>bitsPerValue</code>,
     ///   <li>{@link #VERSION_CURRENT}.
     /// </ul>
-    /// 
+    ///
     /// <p>It is possible to start writing values without knowing how many of them you are actually
     /// going to write. To do this, just pass <code>-1</code> as <code>valueCount</code>. On the other
     /// hand, for any positive value of <code>valueCount</code>, the returned writer will make sure
     /// that you don't write more values than expected and pad the end of stream with zeros in case you
     /// have written less than <code>valueCount</code> when calling {@link Writer#finish()}.
-    /// 
+    ///
     /// <p>The <code>mem</code> parameter lets you control how much memory can be used to buffer
     /// changes in memory before flushing to disk. High values of <code>mem</code> are likely to
     /// improve throughput. On the other hand, if speed is not that important to you, a value of <code>
@@ -886,7 +887,7 @@ public static class PackedIntsFormatUtils
         }
         throw new ArgumentException("Unknown format id: " + id);
     }
-  
+
     public static int GetId(this PackedInts.Format id)
     {
         return (int)id;
@@ -895,7 +896,7 @@ public static class PackedIntsFormatUtils
      * Computes how many byte blocks are needed to store <code>values</code> values of size <code>
      * bitsPerValue</code>.
      */
-    public static long ByteCount(this PackedInts.Format format,int packedIntsVersion, int valueCount, int bitsPerValue)
+    public static long ByteCount(this PackedInts.Format format, int packedIntsVersion, int valueCount, int bitsPerValue)
     {
         switch (format)
         {
@@ -917,7 +918,7 @@ public static class PackedIntsFormatUtils
             case PackedInts.Format.PACKED_SINGLE_BLOCK:
                 {
                     int valuesPerBlock = 64 / bitsPerValue;
-                    return (int) Math.Ceiling((double) valueCount / valuesPerBlock);
+                    return (int)Math.Ceiling((double)valueCount / valuesPerBlock);
                 }
         }
         //assert bitsPerValue >= 0 && bitsPerValue <= 64 : bitsPerValue;
@@ -934,7 +935,6 @@ public static class PackedIntsFormatUtils
         {
             case PackedInts.Format.PACKED_SINGLE_BLOCK:
                 return Packed64SingleBlock.IsSupported(bitsPerValue);
-
         }
         return bitsPerValue >= 1 && bitsPerValue <= 64;
     }

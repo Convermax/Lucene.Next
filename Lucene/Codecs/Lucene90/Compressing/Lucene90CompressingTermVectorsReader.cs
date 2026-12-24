@@ -7,6 +7,7 @@ using Lucene.Util.Packed;
 using static Lucene.Codecs.Lucene90.Compressing.Lucene90CompressingTermVectorsWriter;
 
 namespace Lucene.Codecs.Lucene90.Compressing;
+
 public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
 {
     private static readonly int PREFETCH_CACHE_SIZE = 1 << 4;
@@ -391,7 +392,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
                     writer.Finish();
                     flags = DirectReader.GetInstance(@out.ToDataInput(), FLAGS_BITS);
                     break;
-                    
+
                 case 1:
                     flags = DirectReader.GetInstance(Slice(vectorsStream), FLAGS_BITS);
                     break;

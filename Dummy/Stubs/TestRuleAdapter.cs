@@ -1,5 +1,5 @@
-
 namespace J2N;
+
 public class TestRuleAdapter
 {
     protected virtual void AfterAlways(IList<Exception> errors)

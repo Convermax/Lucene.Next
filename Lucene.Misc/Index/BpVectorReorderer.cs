@@ -7,6 +7,7 @@ using Lucene.Util;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Misc.Index;
+
 public class BpVectorReorderer : AbstractBPReorderer
 {
     /*
@@ -522,7 +523,8 @@ public class BpVectorReorderer : AbstractBPReorderer
             {
                 VectorSimilarityFunction.EUCLIDEAN => VectorUtil.SquareDistance(vector, leftCentroid) - VectorUtil.SquareDistance(vector, rightCentroid),
                 VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT or VectorSimilarityFunction.COSINE or VectorSimilarityFunction.DOT_PRODUCT => VectorUtil.DotProduct(vector, rightCentroid) - VectorUtil.DotProduct(vector, leftCentroid),
-                _ => throw new InvalidOperationException("unsupported vector score: " + vectorScore)};
+                _ => throw new InvalidOperationException("unsupported vector score: " + vectorScore)
+            };
         }
     }
 

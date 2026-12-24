@@ -2,7 +2,9 @@ using J2N;
 using Lucene.Tests.Util;
 
 using static System.MatcherAssert.Matchers;
+
 namespace Lucene.Util.Automaton;
+
 public class TestIntSet : LuceneTestCase
 {
     public virtual void TestFreezeEqualitySmallSet()

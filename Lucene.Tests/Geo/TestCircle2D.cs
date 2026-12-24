@@ -4,6 +4,7 @@ using Lucene.Tests.Geo;
 using Lucene.Tests.Util;
 
 namespace Lucene.Geo;
+
 public class TestCircle2D : LuceneTestCase
 {
     public virtual void TestTriangleDisjoint()

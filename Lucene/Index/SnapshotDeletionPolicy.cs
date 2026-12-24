@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Index;
+
 public class SnapshotDeletionPolicy : IndexDeletionPolicy
 {
     /// <summary>
@@ -134,7 +135,7 @@ public class SnapshotDeletionPolicy : IndexDeletionPolicy
     /// deletion (as long as this {@link IndexDeletionPolicy} is used). The snapshot can be removed by
     /// calling {@link #release(IndexCommit)} followed by a call to {@link
     /// IndexWriter#deleteUnusedFiles()}.
-    /// 
+    ///
     /// <p><b>NOTE:</b> while the snapshot is held, the files it references will not be deleted, which
     /// will consume additional disk space in your index. If you take a snapshot at a particularly bad
     /// time (say just before you call forceMerge) then in the worst case this could consume an extra

@@ -3,6 +3,7 @@ using Lucene.Store;
 using Lucene.Tests.Util;
 
 namespace Lucene.Codecs.Lucene90.Compressing;
+
 public class TestStoredFieldsInt : LuceneTestCase
 {
     public virtual void TestRandom()

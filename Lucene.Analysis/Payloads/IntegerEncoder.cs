@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Analysis.Payloads;
+
 public class IntegerEncoder : AbstractEncoder
 {
     public override BytesRef Encode(char[] buffer, int offset, int length)

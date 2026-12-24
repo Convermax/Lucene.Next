@@ -1,4 +1,5 @@
 namespace Lucene.Document.Column;
+
 public abstract class ColumnBatch
 {
     /// <summary>
@@ -9,7 +10,7 @@ public abstract class ColumnBatch
     /// <summary>
     /// Returns the columns in this batch. Each column covers one indexing feature (inversion, stored,
     /// doc values, points, or vectors) of a field across all documents in the batch.
-    /// 
+    ///
     /// <p>Multiple columns may share a field name to combine distinct features — for example, a stored
     /// {@link BinaryColumn} alongside a separate inverted column for the same field — but each feature
     /// must be carried by exactly one column. Multi-valued fields must use a single column whose tuple

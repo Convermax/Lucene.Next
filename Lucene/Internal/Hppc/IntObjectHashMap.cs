@@ -4,8 +4,9 @@ using Lucene.Util;
 using static Lucene.Internal.Hppc.HashContainers;
 
 namespace Lucene.Internal.Hppc;
+
 public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntObjectCursor<VType>>, Accountable, ICloneable
-    where VType: class
+    where VType : class
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(IntObjectHashMap<VType>));
     /// <summary>
@@ -138,7 +139,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
     /// <summary>
     /// <a href="http://trove4j.sourceforge.net">Trove</a>-inspired API method. An equivalent of the
     /// following code:
-    /// 
+    ///
     /// <pre>
     /// if (!map.containsKey(key)) map.put(value);
     /// </pre>
@@ -408,7 +409,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
 
     public override int GetHashCode()
     {
-        int h = hasEmptyKey ?unchecked((int) 0xDEADBEEF) : 0;
+        int h = hasEmptyKey ? unchecked((int)0xDEADBEEF) : 0;
         foreach (IntObjectCursor<VType> c in this)
         {
             h += BitMixer.Mix(c.key) + BitMixer.Mix(c.value);
@@ -766,7 +767,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
     /// Creates a hash map from two index-aligned arrays of key-value pairs.
     /// </summary>
     public static IntObjectHashMap<VType> From<VType>(int[] keys, VType[] values)
-        where VType: class
+        where VType : class
     {
         if (keys.Length != values.Length)
         {
@@ -784,7 +785,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
 
     /// <summary>
     /// Returns a hash code for the given key.
-    /// 
+    ///
     /// <p>The output from this function should evenly distribute keys across the entire integer range.
     /// </summary>
     protected virtual int HashKey(int key)
@@ -868,7 +869,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
     /// <summary>
     /// This method is invoked when there is a new key/ value pair to be inserted into the buffers but
     /// there is not enough empty slots to do so.
-    /// 
+    ///
     /// <p>New buffers are allocated. If this succeeds, we know we can proceed with rehashing so we
     /// assign the pending element to the previous buffer (possibly violating the invariant of having
     /// at least one empty slot) and rehash all keys, substituting new buffers at the end.

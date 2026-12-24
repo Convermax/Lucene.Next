@@ -5,6 +5,7 @@ using Lucene.Util;
 using Lucene.Util.Automaton;
 
 namespace Lucene.Queryparser.Surround.Query;
+
 public class SrndPrefixQuery : SimpleTerm
 {
     private readonly CompiledAutomaton compiled;

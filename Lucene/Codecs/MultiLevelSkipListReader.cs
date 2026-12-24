@@ -3,6 +3,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Codecs;
+
 public abstract class MultiLevelSkipListReader : IDisposable
 {
     /// <summary>

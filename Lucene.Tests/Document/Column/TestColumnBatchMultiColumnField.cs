@@ -6,6 +6,7 @@ using Lucene.Util;
 using static Lucene.Document.Column.ColumnBatchTestUtil;
 
 namespace Lucene.Document.Column;
+
 public class TestColumnBatchMultiColumnField : LuceneTestCase
 {
     /// <summary>

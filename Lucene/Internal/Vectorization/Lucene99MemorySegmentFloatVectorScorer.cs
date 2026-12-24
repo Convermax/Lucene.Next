@@ -24,6 +24,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Internal.Vectorization;
+
 internal abstract class Lucene99MemorySegmentFloatVectorScorer : RandomVectorScorer.AbstractRandomVectorScorer
 {
     internal readonly FloatVectorValues values;
@@ -50,7 +51,8 @@ internal abstract class Lucene99MemorySegmentFloatVectorScorer : RandomVectorSco
             COSINE => Optional.Of(new CosineScorer(seg, values, query)),
             DOT_PRODUCT => Optional.Of(new DotProductScorer(seg, values, query)),
             EUCLIDEAN => Optional.Of(new EuclideanScorer(seg, values, query)),
-            MAXIMUM_INNER_PRODUCT => Optional.Of(new MaxInnerProductScorer(seg, values, query))};
+            MAXIMUM_INNER_PRODUCT => Optional.Of(new MaxInnerProductScorer(seg, values, query))
+        };
     }
 
     internal Lucene99MemorySegmentFloatVectorScorer(MemorySegment seg, FloatVectorValues values, float[] query) : base(values)

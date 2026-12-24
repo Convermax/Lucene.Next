@@ -3,6 +3,7 @@ using J2N;
 using J2N.Text;
 
 namespace Lucene.Analysis.Util;
+
 public class OpenStringBuilder : IAppendable, ICharSequence
 {
     protected char[] buf;
@@ -176,7 +177,7 @@ public class OpenStringBuilder : IAppendable, ICharSequence
 
     public override string ToString()
     {
-        return new string (buf, 0, Size());
+        return new string(buf, 0, Size());
     }
 
     public J2N.Text.IAppendable Append(string? value)

@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Analysis;
+
 public abstract class TokenFilter : TokenStream, Unwrappable<TokenStream>
 {
     /// <summary>
@@ -17,7 +18,7 @@ public abstract class TokenFilter : TokenStream, Unwrappable<TokenStream>
 
     /// <summary>
     /// {@inheritDoc}
-    /// 
+    ///
     /// <p><b>NOTE:</b> The default implementation chains the call to the input TokenStream, so be sure
     /// to call <code>super.end()</code> first when overriding this method.
     /// </summary>
@@ -28,7 +29,7 @@ public abstract class TokenFilter : TokenStream, Unwrappable<TokenStream>
 
     /// <summary>
     /// {@inheritDoc}
-    /// 
+    ///
     /// <p><b>NOTE:</b> The default implementation chains the call to the input TokenStream, so be sure
     /// to call <code>super.close()</code> when overriding this method.
     /// </summary>
@@ -39,7 +40,7 @@ public abstract class TokenFilter : TokenStream, Unwrappable<TokenStream>
 
     /// <summary>
     /// {@inheritDoc}
-    /// 
+    ///
     /// <p><b>NOTE:</b> The default implementation chains the call to the input TokenStream, so be sure
     /// to call <code>super.reset()</code> when overriding this method.
     /// </summary>

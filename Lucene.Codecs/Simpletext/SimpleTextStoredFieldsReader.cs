@@ -7,6 +7,7 @@ using Lucene.Util;
 using static Lucene.Codecs.Simpletext.SimpleTextStoredFieldsWriter;
 
 namespace Lucene.Codecs.Simpletext;
+
 public class SimpleTextStoredFieldsReader : StoredFieldsReader
 {
     private long[] offsets;
@@ -136,7 +137,7 @@ public class SimpleTextStoredFieldsReader : StoredFieldsReader
         {
             byte[] bytes = new byte[scratch.Length() - VALUE.length];
             Array.Copy(scratch.Bytes(), VALUE.length, bytes, 0, bytes.Length);
-            visitor.StringField(fieldInfo, Encoding.UTF8.GetString (bytes));
+            visitor.StringField(fieldInfo, Encoding.UTF8.GetString(bytes));
         }
         else if (type == TYPE_BINARY)
         {

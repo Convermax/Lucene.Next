@@ -5,6 +5,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Tests.Index;
+
 public class TestAssertingLeafReader : LuceneTestCase
 {
     public virtual void TestAssertBits()

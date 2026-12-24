@@ -1,6 +1,7 @@
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.De;
+
 public sealed class GermanStemFilter : TokenFilter
 {
     /// <summary>

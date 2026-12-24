@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Store;
+
 public class TestChecksumIndexInput : LuceneTestCase
 {
     public virtual void TestSkipBytes()

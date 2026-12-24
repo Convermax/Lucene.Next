@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Tests.Index;
+
 public class PerThreadPKLookup
 {
     private readonly string idFieldName;

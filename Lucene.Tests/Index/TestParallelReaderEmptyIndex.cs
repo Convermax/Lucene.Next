@@ -5,6 +5,7 @@ using Lucene.Tests.Util;
 using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Index;
+
 public class TestParallelReaderEmptyIndex : LuceneTestCase
 {
     /// <summary>

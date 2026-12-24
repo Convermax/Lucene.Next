@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Codecs;
+
 public abstract class CompoundFormat
 {
     /// <summary>
@@ -134,9 +135,9 @@ public abstract class CompoundFormat
     /// <summary>
     /// Determines whether a segment should use the compound file format based on its size and merge
     /// policy.
-    /// 
+    ///
     /// <p>The decision logic is as follows:
-    /// 
+    ///
     /// <ol>
     ///   <li>If compound files are disabled globally, return false
     ///   <li>If segment size exceeds the maximum CFS segment size, return false

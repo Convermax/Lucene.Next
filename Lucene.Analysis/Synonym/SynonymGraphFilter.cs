@@ -5,6 +5,7 @@ using Lucene.Util;
 using Lucene.Util.Fst;
 
 namespace Lucene.Analysis.Synonym;
+
 public sealed class SynonymGraphFilter : TokenFilter
 {
     public static readonly string TYPE_SYNONYM = "SYNONYM";
@@ -136,10 +137,10 @@ public sealed class SynonymGraphFilter : TokenFilter
             if (Asserts.Enabled && !(liveToken))
                 throw new InvalidOperationException("liveToken");
             liveToken = false; // NOTE: no need to change posInc since it's relative, i.e. whatever
-        // node our output is upto will just increase by the incoming posInc.
-        // We also don't need to change posLen, but only because we cannot
-        // consume a graph, so the incoming token can never span a future
-        // synonym match.
+                               // node our output is upto will just increase by the incoming posInc.
+                               // We also don't need to change posLen, but only because we cannot
+                               // consume a graph, so the incoming token can never span a future
+                               // synonym match.
         }
         else
         {
@@ -171,7 +172,7 @@ public sealed class SynonymGraphFilter : TokenFilter
             // This is an original input token (keepOrig=true case):
             // System.out.println("    hasState");
             RestoreState(token.state); // System.out.println("    startOffset=" + offsetAtt.startOffset() + " endOffset=" +
-        // offsetAtt.endOffset());
+                                       // offsetAtt.endOffset());
         }
         else
         {
@@ -211,109 +212,109 @@ public sealed class SynonymGraphFilter : TokenFilter
         int lookaheadUpto = lookaheadNextRead;
         matchStartOffset = -1;
         //byToken:
-            while (true)
+        while (true)
+        {
+            // System.out.println("  cycle lookaheadUpto=" + lookaheadUpto + " maxPos=" +
+            // lookahead.getMaxPos());
+            // Pull next token's chars:
+            char[] buffer;
+            int bufferLen;
+            int inputEndOffset;
+            if (lookaheadUpto <= lookahead.GetMaxPos())
             {
-                // System.out.println("  cycle lookaheadUpto=" + lookaheadUpto + " maxPos=" +
-                // lookahead.getMaxPos());
-                // Pull next token's chars:
-                char[] buffer;
-                int bufferLen;
-                int inputEndOffset;
-                if (lookaheadUpto <= lookahead.GetMaxPos())
+                // Still in our lookahead buffer
+                BufferedInputToken token = lookahead[lookaheadUpto];
+                lookaheadUpto++;
+                buffer = token.term.Chars();
+                bufferLen = token.term.Length();
+                inputEndOffset = token.endOffset;
+                // System.out.println("    use buffer now max=" + lookahead.getMaxPos());
+                if (matchStartOffset == -1)
                 {
-                    // Still in our lookahead buffer
-                    BufferedInputToken token = lookahead[lookaheadUpto];
-                    lookaheadUpto++;
-                    buffer = token.term.Chars();
-                    bufferLen = token.term.Length();
-                    inputEndOffset = token.endOffset;
-                    // System.out.println("    use buffer now max=" + lookahead.getMaxPos());
-                    if (matchStartOffset == -1)
-                    {
-                        matchStartOffset = token.startOffset;
-                    }
-                }
-                else
-                {
-                    if (Asserts.Enabled && !(finished || liveToken == false))
-                        throw new InvalidOperationException("finished||liveToken==false");
-                    if (finished)
-                    {
-                        // System.out.println("    break: finished");
-                        break;
-                    }
-                    else if (input.IncrementToken())
-                    {
-                        // System.out.println("    input.incrToken");
-                        liveToken = true;
-                        buffer = termAtt.Buffer;
-                        bufferLen = termAtt.Length;
-                        if (matchStartOffset == -1)
-                        {
-                            matchStartOffset = offsetAtt.StartOffset();
-                        }
-
-                        inputEndOffset = offsetAtt.EndOffset();
-                        lookaheadUpto++;
-                    }
-                    else
-                    {
-                        // No more input tokens
-                        finished = true;
-                        // System.out.println("    break: now set finished");
-                        break;
-                    }
-                }
-
-                matchLength++;
-                // System.out.println("    cycle term=" + new String(buffer, 0, bufferLen));
-                // Run each char in this token through the FST:
-                int bufUpto = 0;
-                while (bufUpto < bufferLen)
-                {
-                    int codePoint = Character.CodePointAt(buffer, bufUpto, bufferLen);
-                    if (fst.FindTargetArc(ignoreCase ? CharUtils.ToLower(codePoint) : codePoint, scratchArc, scratchArc, fstReader) == null)
-                    {
-                        goto byTokenEnd;
-                    }
-
-                    // Accum the output
-                    pendingOutput = fst.outputs.Add(pendingOutput, scratchArc.Output());
-                    bufUpto += Character.CharCount(codePoint);
-                }
-
-                if (Asserts.Enabled && !(bufUpto == bufferLen))
-                    throw new InvalidOperationException("bufUpto==bufferLen");
-                // OK, entire token matched; now see if this is a final
-                // state in the FST (a match):
-                if (scratchArc.IsFinal())
-                {
-                    matchOutput = fst.outputs.Add(pendingOutput, scratchArc.NextFinalOutput());
-                    matchInputLength = matchLength;
-                    matchEndOffset = inputEndOffset; // System.out.println("    ** match");
-                }
-
-                // See if the FST can continue matching (ie, needs to
-                // see the next input token):
-                if (fst.FindTargetArc(SynonymMap.WORD_SEPARATOR, scratchArc, scratchArc, fstReader) == null)
-                {
-                    // No further rules can match here; we're done
-                    // searching for matching rules starting at the
-                    // current input position.
-                    break;
-                }
-                else
-                {
-                    // More matching is possible -- accum the output (if
-                    // any) of the WORD_SEP arc:
-                    pendingOutput = fst.outputs.Add(pendingOutput, scratchArc.Output());
-                    doFinalCapture = true;
-                    if (liveToken)
-                    {
-                        Capture();
-                    }
+                    matchStartOffset = token.startOffset;
                 }
             }
+            else
+            {
+                if (Asserts.Enabled && !(finished || liveToken == false))
+                    throw new InvalidOperationException("finished||liveToken==false");
+                if (finished)
+                {
+                    // System.out.println("    break: finished");
+                    break;
+                }
+                else if (input.IncrementToken())
+                {
+                    // System.out.println("    input.incrToken");
+                    liveToken = true;
+                    buffer = termAtt.Buffer;
+                    bufferLen = termAtt.Length;
+                    if (matchStartOffset == -1)
+                    {
+                        matchStartOffset = offsetAtt.StartOffset();
+                    }
+
+                    inputEndOffset = offsetAtt.EndOffset();
+                    lookaheadUpto++;
+                }
+                else
+                {
+                    // No more input tokens
+                    finished = true;
+                    // System.out.println("    break: now set finished");
+                    break;
+                }
+            }
+
+            matchLength++;
+            // System.out.println("    cycle term=" + new String(buffer, 0, bufferLen));
+            // Run each char in this token through the FST:
+            int bufUpto = 0;
+            while (bufUpto < bufferLen)
+            {
+                int codePoint = Character.CodePointAt(buffer, bufUpto, bufferLen);
+                if (fst.FindTargetArc(ignoreCase ? CharUtils.ToLower(codePoint) : codePoint, scratchArc, scratchArc, fstReader) == null)
+                {
+                    goto byTokenEnd;
+                }
+
+                // Accum the output
+                pendingOutput = fst.outputs.Add(pendingOutput, scratchArc.Output());
+                bufUpto += Character.CharCount(codePoint);
+            }
+
+            if (Asserts.Enabled && !(bufUpto == bufferLen))
+                throw new InvalidOperationException("bufUpto==bufferLen");
+            // OK, entire token matched; now see if this is a final
+            // state in the FST (a match):
+            if (scratchArc.IsFinal())
+            {
+                matchOutput = fst.outputs.Add(pendingOutput, scratchArc.NextFinalOutput());
+                matchInputLength = matchLength;
+                matchEndOffset = inputEndOffset; // System.out.println("    ** match");
+            }
+
+            // See if the FST can continue matching (ie, needs to
+            // see the next input token):
+            if (fst.FindTargetArc(SynonymMap.WORD_SEPARATOR, scratchArc, scratchArc, fstReader) == null)
+            {
+                // No further rules can match here; we're done
+                // searching for matching rules starting at the
+                // current input position.
+                break;
+            }
+            else
+            {
+                // More matching is possible -- accum the output (if
+                // any) of the WORD_SEP arc:
+                pendingOutput = fst.outputs.Add(pendingOutput, scratchArc.Output());
+                doFinalCapture = true;
+                if (liveToken)
+                {
+                    Capture();
+                }
+            }
+        }
 
     byTokenEnd:
 
@@ -346,7 +347,7 @@ public sealed class SynonymGraphFilter : TokenFilter
             // System.out.println("  no match; lookaheadNextRead=" + lookaheadNextRead);
             return false;
         } // System.out.println("  parse done inputSkipCount=" + inputSkipCount + " nextRead=" + nextRead
-    // + " nextWrite=" + nextWrite);
+          // + " nextWrite=" + nextWrite);
     }
 
     /// <summary>
@@ -392,7 +393,7 @@ public sealed class SynonymGraphFilter : TokenFilter
             {
                 if (chUpto == chEnd || scratchChars.CharAt(chUpto) == SynonymMap.WORD_SEPARATOR)
                 {
-                    path.Add(new string (scratchChars.Chars(), lastStart, chUpto - lastStart));
+                    path.Add(new string(scratchChars.Chars(), lastStart, chUpto - lastStart));
                     lastStart = 1 + chUpto;
                 }
             }

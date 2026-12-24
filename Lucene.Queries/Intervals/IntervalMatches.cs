@@ -3,6 +3,7 @@ using Lucene.Search;
 using static Lucene.Queries.Intervals.IntervalMatches.State;
 
 namespace Lucene.Queries.Intervals;
+
 internal sealed class IntervalMatches
 {
     internal static IntervalMatchesIterator AsMatches(IntervalIterator iterator, IntervalMatchesIterator source, int doc)

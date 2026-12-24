@@ -3,6 +3,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Payloads;
+
 public class TestTokenOffsetPayloadTokenFilter : BaseTokenStreamTestCase
 {
     public virtual void Test()

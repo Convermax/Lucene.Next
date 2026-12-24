@@ -1,4 +1,5 @@
 namespace Lucene.Analysis.Tokenattributes;
+
 public interface KeywordAttribute : Lucene.Util.Attribute
 {
     /// <summary>

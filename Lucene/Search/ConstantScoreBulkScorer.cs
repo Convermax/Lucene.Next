@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 internal sealed class ConstantScoreBulkScorer : BulkScorer
 {
     /// <summary>

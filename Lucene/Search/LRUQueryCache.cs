@@ -6,6 +6,7 @@ using Lucene.Util;
 using static Lucene.Util.RamUsageEstimator;
 
 namespace Lucene.Search;
+
 public class LRUQueryCache : QueryCache, Accountable, IDisposable
 {
     private readonly long maxRamBytesUsed;
@@ -29,7 +30,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     /// into the largest power of two that is at most {@code maxSize} if {@code maxSize} is smaller.
     /// {@code maxSize} must be positive. To turn caching off, use {@link
     /// IndexSearcher#setQueryCache(QueryCache)} with {@code null} instead.
-    /// 
+    ///
     /// <p>Also, clauses whose cost is {@code skipCacheFactor} times more than the cost of the
     /// top-level query will not be cached in order to not slow down queries too much.
     /// </summary>
@@ -51,10 +52,10 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     /// turn caching off, use {@link IndexSearcher#setQueryCache(QueryCache)} with {@code null}
     /// instead. {@code numberOfPartitions} must be a power of two and no greater than {@code maxSize},
     /// and {@code maxSize} and {@code maxRamBytesUsed} are divided evenly across partitions.
-    /// 
+    ///
     /// <p>Also, clauses whose cost is {@code skipCacheFactor} times more than the cost of the
     /// top-level query will not be cached in order to not slow down queries too much.
-    /// 
+    ///
     /// <p>If {@code cacheCleanUpParameters} is provided with a {@link
     /// java.util.concurrent.ScheduledThreadPoolExecutor}, stale cache entries (from closed segments or
     /// cleared queries) will be removed automatically by a background thread at the configured
@@ -242,7 +243,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     /// Expert: callback when a query is first cached. Fires once per distinct query (on its first
     /// {@code (segment, query)} entry), with the RAM used by the query itself, so subclasses can track
     /// unique cached queries without their own deduplication.
-    /// 
+    ///
     /// <p>This method is purely a notification hook for subclasses. Internal bookkeeping (RAM
     /// accounting, size tracking) is handled by the cache partitions.
     /// </summary>
@@ -258,7 +259,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     /// Expert: callback when a query's last cache entry is evicted. Fires once per distinct query
     /// (when its final {@code (segment, query)} entry goes), with the RAM reclaimed for the query
     /// itself.
-    /// 
+    ///
     /// <p>This method is purely a notification hook for subclasses. Internal bookkeeping (RAM
     /// accounting, size tracking) is handled by the cache partitions.
     /// </summary>
@@ -511,7 +512,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
 
     /// <summary>
     /// Populates the cache for the given scorer and leaf reader context.
-    /// 
+    ///
     /// <p>Subclasses can override this method to implement custom caching strategies, such as
     /// deferring cache population to a background thread or skipping it when other threads are already
     /// populating the cache. This can be useful for intra-segment searches.
@@ -1067,7 +1068,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
         protected virtual void OnDocIdSetEviction(object readerCoreKey, int numEntries, long sumRamBytesUsed)
         {
             Interlocked.Add(ref this.ramBytesUsed, -sumRamBytesUsed);
-            Interlocked.Add(ref cacheSize,- numEntries);
+            Interlocked.Add(ref cacheSize, -numEntries);
             this.pclass.OnDocIdSetEviction(readerCoreKey, numEntries, sumRamBytesUsed);
         }
 
@@ -1425,7 +1426,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     /// Configuration for automatic background cache cleanup. When provided to the {@link
     /// LRUQueryCache} constructor, a background thread will periodically invoke {@link #cleanUp()} to
     /// remove stale entries from closed segments or cleared queries.
-    /// 
+    ///
     /// <p>The {@code scheduleDelayMs} parameter controls the fixed delay in milliseconds between
     /// successive cleanup runs. The {@code scheduledThreadPoolExecutor} is the executor used to
     /// schedule cleanup tasks. If the executor is {@code null}, no background cleanup is performed and
@@ -1456,7 +1457,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     /// <summary>
     /// Removes stale cache entries that have been marked for cleanup, such as entries belonging to
     /// closed segments or explicitly cleared queries. This method is safe to call concurrently.
-    /// 
+    ///
     /// <p>If a {@link CacheCleanUpParameters} with a {@link
     /// java.util.concurrent.ScheduledThreadPoolExecutor} was provided at construction time, this
     /// method is invoked automatically at the configured interval and does not need to be called

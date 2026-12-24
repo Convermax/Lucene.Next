@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Search.Knn;
 
 namespace Lucene.Search;
+
 public abstract class ByteVectorSimilarityQuery : AbstractVectorSimilarityQuery
 {
     private readonly byte[] target;
@@ -26,8 +27,8 @@ public abstract class ByteVectorSimilarityQuery : AbstractVectorSimilarityQuery
         /// <param name = "searchStrategy">the {@link KnnSearchStrategy} to use during graph search. If {@code
         ///     null}, this query's own default is used: an {@link Hnsw} with {@code
         ///     filteredSearchThreshold == 0}, which preserves this query's filter handling. Note this
-    ///     differs from {@link Hnsw#DEFAULT}, which uses a threshold of 60. The underlying format
-    /// may     not support all strategies and is free to ignore the requested strategy.</param>
+        ///     differs from {@link Hnsw#DEFAULT}, which uses a threshold of 60. The underlying format
+        /// may     not support all strategies and is free to ignore the requested strategy.</param>
         public Adaptive(string field, byte[] target, float resultSimilarity, float decay, Query filter, KnnSearchStrategy searchStrategy) : base(field, target, resultSimilarity, decay, filter, searchStrategy)
         {
         }

@@ -2,6 +2,7 @@ using System.Text;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public sealed class Term : IComparable<Term>, IEquatable<object>, Accountable
 {
     private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(Term)) + RamUsageEstimator.ShallowSizeOfInstance(typeof(BytesRef));
@@ -9,10 +10,10 @@ public sealed class Term : IComparable<Term>, IEquatable<object>, Accountable
     internal BytesRef bytes;
     /// <summary>
     /// Constructs a Term with the given field and bytes.
-    /// 
+    ///
     /// <p>Note that a null field or null bytes value results in undefined behavior for most Lucene
     /// APIs that accept a Term parameter.
-    /// 
+    ///
     /// <p>The provided BytesRef is copied when it is non null.
     /// </summary>
     public Term(string fld, BytesRef bytes)
@@ -23,7 +24,7 @@ public sealed class Term : IComparable<Term>, IEquatable<object>, Accountable
 
     /// <summary>
     /// Constructs a Term with the given field and the bytes from a builder.
-    /// 
+    ///
     /// <p>Note that a null field value results in undefined behavior for most Lucene APIs that accept
     /// a Term parameter.
     /// </summary>
@@ -35,7 +36,7 @@ public sealed class Term : IComparable<Term>, IEquatable<object>, Accountable
 
     /// <summary>
     /// Constructs a Term with the given field and text.
-    /// 
+    ///
     /// <p>Note that a null field or null text value results in undefined behavior for most Lucene APIs
     /// that accept a Term parameter.
     /// </summary>
@@ -137,7 +138,7 @@ public sealed class Term : IComparable<Term>, IEquatable<object>, Accountable
     /// Compares two terms, returning a negative integer if this term belongs before the argument, zero
     /// if this term is equal to the argument, and a positive integer if this term belongs after the
     /// argument.
-    /// 
+    ///
     /// <p>The ordering of terms is first by field, then by text.
     /// </summary>
     public int CompareTo(Term other)
@@ -154,7 +155,7 @@ public sealed class Term : IComparable<Term>, IEquatable<object>, Accountable
 
     /// <summary>
     /// Resets the field and text of a Term.
-    /// 
+    ///
     /// <p>WARNING: the provided BytesRef is not copied, but used directly. Therefore the bytes should
     /// not be modified after construction, for example, you should clone a copy rather than pass
     /// reused bytes from a TermsEnum.

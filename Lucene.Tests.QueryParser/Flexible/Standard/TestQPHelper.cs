@@ -39,6 +39,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Standard;
+
 public class TestQPHelper : LuceneTestCase
 {
     public static Analyzer qpAnalyzer;

@@ -1,4 +1,5 @@
 namespace Lucene.Store;
+
 public class FilterIndexOutput : Lucene.Store.IndexOutput
 {
     /// <summary>

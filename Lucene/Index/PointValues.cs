@@ -4,6 +4,7 @@ using Lucene.Util;
 using Lucene.Util.Bkd;
 
 namespace Lucene.Index;
+
 public abstract class PointValues
 {
     /// <summary>
@@ -239,7 +240,7 @@ public abstract class PointValues
         /// <summary>
         /// Similar to {@link IntersectVisitor#visit(int)}, but a bulk visit and implementations may have
         /// their optimizations.
-        /// 
+        ///
         /// <p>It is guaranteed that the given iterator is not positioned;
         /// </summary>
         public virtual void Visit(DocIdSetIterator iterator)
@@ -282,6 +283,7 @@ public abstract class PointValues
         {
             DefaultVisit(iterator, packedValue);
         }
+
         public void DefaultVisit(DocIdSetIterator iterator, byte[] packedValue)
         {
             int docID;
@@ -386,7 +388,7 @@ public abstract class PointValues
     /// Estimate the number of documents that would be matched by {@link #intersect} with the given
     /// {@link IntersectVisitor}. The estimation will terminate when the point count gets greater than
     /// or equal to the upper bound.
-    /// 
+    ///
     /// <p>TODO: will broad-first help estimation terminate earlier?
     /// </summary>
     private static long EstimatePointCount(Lucene.Index.PointValues.IntersectVisitor visitor, Lucene.Index.PointValues.PointTree pointTree, long upperBound)

@@ -7,6 +7,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Email;
+
 public class TestUAX29URLEmailTokenizer : BaseTokenStreamTestCase
 {
     // LUCENE-5440: extremely slow tokenization of text matching email <local-part> (before the '@')

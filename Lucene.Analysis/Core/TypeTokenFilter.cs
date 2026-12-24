@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.Core;
+
 public sealed class TypeTokenFilter : FilteringTokenFilter
 {
     private readonly ISet<string> stopTypes;

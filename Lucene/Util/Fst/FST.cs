@@ -4,11 +4,13 @@ using Lucene.Codecs;
 using Lucene.Store;
 
 namespace Lucene.Util.Fst;
+
 public sealed partial class FST<T> : FST, Accountable
-    where T: class
+    where T : class
 {
     internal readonly FSTMetadata<T> metadata;
 }
+
 public partial class FST
 {
     /// <summary>
@@ -20,12 +22,13 @@ public partial class FST
         BYTE2,
         BYTE4
     }
-    
 }
+
 public sealed partial class FST<T> : FST, Accountable
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(FST<T>));
 }
+
 public partial class FST
 {
     internal const int BIT_FINAL_ARC = 1 << 0;
@@ -84,8 +87,8 @@ public partial class FST
     /// If arc has this label then that arc is final/accepted
     /// </summary>
     public const int END_LABEL = -1;
-
 }
+
 public sealed partial class FST<T> : FST, Accountable
 {
     /// <summary>
@@ -94,6 +97,7 @@ public sealed partial class FST<T> : FST, Accountable
     private readonly FSTReader fstReader;
     public readonly Outputs<T> outputs;
 }
+
 public partial class FST
 {
     /// <summary>
@@ -408,6 +412,7 @@ public partial class FST
 
     internal static readonly int DEFAULT_MAX_BLOCK_BITS = Constants.JRE_IS_64BIT ? 30 : 28;
 }
+
 public sealed partial class FST<T> : FST, Accountable
     where T : class
 {
@@ -430,8 +435,8 @@ public sealed partial class FST<T> : FST, Accountable
         this.outputs = metadata.outputs;
         this.fstReader = fstReader;
     }
-
 }
+
 public partial class FST
 {
     /// <summary>
@@ -499,16 +504,16 @@ public partial class FST
             0 => INPUT_TYPE.BYTE1,
             1 => INPUT_TYPE.BYTE2,
             2 => INPUT_TYPE.BYTE4,
-            _ => throw new Lucene.Index.CorruptIndexException("invalid input type " + t, metaIn)};
+            _ => throw new Lucene.Index.CorruptIndexException("invalid input type " + t, metaIn)
+        };
         long startNode = metaIn.ReadVLong();
         long numBytes = metaIn.ReadVLong();
         return new FSTMetadata<T>(inputType, outputs, emptyOutput, startNode, version, numBytes);
     }
-
 }
+
 public sealed partial class FST<T> : FST, Accountable
 {
-
     public long RamBytesUsed()
     {
         return BASE_RAM_BYTES_USED + fstReader.RamBytesUsed();
@@ -600,8 +605,8 @@ public sealed partial class FST<T> : FST, Accountable
 
         return v;
     }
-
 }
+
 public partial class FST
 {
     /// <summary>
@@ -623,8 +628,8 @@ public partial class FST
             throw new InvalidOperationException("labelRange>=0");
         return (labelRange + 7) >> 3;
     }
-
 }
+
 public sealed partial class FST<T> : FST, Accountable
 {
     /// <summary>
@@ -1362,8 +1367,8 @@ public sealed partial class FST<T> : FST, Accountable
     {
         return fstReader.GetReverseBytesReader();
     }
-
 }
+
 public partial class FST
 {
     /// <summary>

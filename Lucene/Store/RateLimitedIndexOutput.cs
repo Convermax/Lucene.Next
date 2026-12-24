@@ -1,4 +1,5 @@
 namespace Lucene.Store;
+
 public sealed class RateLimitedIndexOutput : FilterIndexOutput
 {
     private readonly RateLimiter rateLimiter;
@@ -51,7 +52,7 @@ public sealed class RateLimitedIndexOutput : FilterIndexOutput
 
     public override void WriteLong(long i)
     {
-        bytesSinceLastPause += sizeof(long) ;
+        bytesSinceLastPause += sizeof(long);
         CheckRate();
         @out.WriteLong(i);
     }

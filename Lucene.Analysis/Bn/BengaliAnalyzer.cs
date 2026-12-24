@@ -6,12 +6,13 @@ using Lucene.Analysis.Standard;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Bn;
+
 public sealed class BengaliAnalyzer : StopwordAnalyzerBase
 {
     private readonly CharArraySet stemExclusionSet;
     /// <summary>
     /// File containing default Bengali stopwords.
-    /// 
+    ///
     /// <p>Default stopword list is from http://members.unine.ch/jacques.savoy/clef/bengaliST.txt The
     /// stopword list is BSD-Licensed.
     /// </summary>

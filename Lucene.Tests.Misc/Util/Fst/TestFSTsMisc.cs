@@ -7,6 +7,7 @@ using Lucene.Util.Fst;
 using static Lucene.Misc.Util.Fst.UpToTwoPositiveIntOutputs;
 
 namespace Lucene.Misc.Util.Fst;
+
 public class TestFSTsMisc : LuceneTestCase
 {
     private MockDirectoryWrapper dir;

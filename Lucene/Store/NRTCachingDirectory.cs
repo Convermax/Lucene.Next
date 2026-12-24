@@ -3,6 +3,7 @@ using J2N.Threading.Atomic;
 using Lucene.Util;
 
 namespace Lucene.Store;
+
 public class NRTCachingDirectory : FilterDirectory, Accountable
 {
     private readonly AtomicBoolean closed = new AtomicBoolean(false);
@@ -19,7 +20,7 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
     private static readonly bool VERBOSE = false;
     /// <summary>
     /// We will cache a newly created output if 1) it's a flush or a merge and the estimated size of
-    /// the merged segment is {@code <  =  maxMergeSizeMB } , and 2 ) the  total  cached  bytes  is { @ code   <  =  / / / maxCachedMB }  
+    /// the merged segment is {@code <  =  maxMergeSizeMB } , and 2 ) the  total  cached  bytes  is { @ code   <  =  / / / maxCachedMB }
     /// </summary>
     public NRTCachingDirectory(Lucene.Store.Directory @delegate, double maxMergeSizeMB, double maxCachedMB) : base(@delegate)
     {
@@ -39,9 +40,10 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
             return ByteBuffersDirectory.OUTPUT_AS_MANY_BUFFERS.Apply(fileName, content);
         }));
     }
+
     /// <summary>
     /// We will cache a newly created output if 1) it's a flush or a merge and the estimated size of
-    /// the merged segment is {@code <  =  maxMergeSizeMB } , and 2 ) the  total  cached  bytes  is { @ code    <  =  / / / maxCachedMB }   
+    /// the merged segment is {@code <  =  maxMergeSizeMB } , and 2 ) the  total  cached  bytes  is { @ code    <  =  / / / maxCachedMB }
     /// </summary>
 
     public override string ToString()
@@ -256,7 +258,7 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
         Lucene.Store.IndexOutput @out = null;
         try
         {
-            using (IDisposable _ =WrapperUtils.Create (() => IOUtils.DeleteFiles(first, toDelete)))
+            using (IDisposable _ = WrapperUtils.Create(() => IOUtils.DeleteFiles(first, toDelete)))
             {
                 while (true)
                 {

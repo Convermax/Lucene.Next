@@ -1,4 +1,5 @@
 namespace Lucene.Util;
+
 public abstract class IntroSorter : Lucene.Util.Sorter
 {
     /// <summary>
@@ -20,7 +21,7 @@ public abstract class IntroSorter : Lucene.Util.Sorter
 
     /// <summary>
     /// Sorts between from (inclusive) and to (exclusive) with intro sort.
-    /// 
+    ///
     /// <p>Sorts small ranges with insertion sort. Fallbacks to heap sort to avoid quadratic worst
     /// case. Selects the pivot with medians and partitions with the Bentley-McIlroy fast 3-ways
     /// algorithm (Engineering a Sort Function, Bentley-McIlroy).

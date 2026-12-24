@@ -3,6 +3,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Tests.Search;
+
 internal class AssertingLeafCollector : FilterLeafCollector
 {
     private readonly int min;

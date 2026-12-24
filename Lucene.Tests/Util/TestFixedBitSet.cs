@@ -3,6 +3,7 @@ using Lucene.Search;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util;
+
 public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
 {
     public override FixedBitSet CopyOf(Lucene.Util.BitSet bs, int length)
@@ -279,7 +280,7 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
         }
 
         // try different type of object
-        AssertFalse(b1.Equals(new object ()));
+        AssertFalse(b1.Equals(new object()));
     }
 
     public virtual void TestHashCodeEquals()

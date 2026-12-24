@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Simpletext;
+
 public class SimpleTextStoredFieldsWriter : StoredFieldsWriter
 {
     private int numDocsWritten = 0;

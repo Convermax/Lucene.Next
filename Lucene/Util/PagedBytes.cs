@@ -3,6 +3,7 @@ using J2N;
 using Lucene.Store;
 
 namespace Lucene.Util;
+
 public sealed class PagedBytes : Accountable
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(PagedBytes));
@@ -43,7 +44,7 @@ public sealed class PagedBytes : Accountable
         /// Gets a slice out of {@link PagedBytes} starting at <i>start</i> with a given length. Iff the
         /// slice spans across a block border this method will allocate sufficient resources and copy the
         /// paged data.
-        /// 
+        ///
         /// <p>Slices spanning more than two blocks are not supported.
         /// </summary>
         /// <remarks>@lucene.internal</remarks>
@@ -90,7 +91,7 @@ public sealed class PagedBytes : Accountable
 
         /// <summary>
         /// Reads length as 1 or 2 byte vInt prefix, starting at <i>start</i>.
-        /// 
+        ///
         /// <p><b>Note:</b> this method does not support slices spanning across block borders.
         /// </summary>
         /// <remarks>@lucene.internal</remarks>

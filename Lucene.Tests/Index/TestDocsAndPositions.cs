@@ -8,6 +8,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public class TestDocsAndPositions : LuceneTestCase
 {
     private string fieldName;

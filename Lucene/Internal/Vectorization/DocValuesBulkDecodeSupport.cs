@@ -1,4 +1,5 @@
 namespace Lucene.Internal.Vectorization;
+
 public interface DocValuesBulkDecodeSupport
 {
     /// <summary>

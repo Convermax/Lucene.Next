@@ -9,6 +9,7 @@ using Lucene.Util;
 using Lucene.Util.Quantization;
 
 namespace Lucene.Search;
+
 public class TestFullPrecisionFloatVectorSimilarityValuesSource : LuceneTestCase
 {
     private Codec savedCodec;

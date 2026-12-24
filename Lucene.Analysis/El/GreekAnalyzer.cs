@@ -3,6 +3,7 @@ using Lucene.Analysis.Standard;
 using Lucene.Util;
 
 namespace Lucene.Analysis.El;
+
 public sealed class GreekAnalyzer : StopwordAnalyzerBase
 {
     /// <summary>
@@ -45,7 +46,7 @@ public sealed class GreekAnalyzer : StopwordAnalyzerBase
 
     /// <summary>
     /// Builds an analyzer with the given stop words.
-    /// 
+    ///
     /// <p><b>NOTE:</b> The stopwords set should be pre-processed with the logic of {@link
     /// GreekLowerCaseFilter} for best results.
     /// </summary>

@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Tests.Mockfile;
+
 public class ExtrasFS : FilterFileSystemProvider
 {
     private static readonly string EXTRA_FILE_NAME = "extra0";

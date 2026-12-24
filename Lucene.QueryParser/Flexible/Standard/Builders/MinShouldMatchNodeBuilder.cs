@@ -24,6 +24,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Standard.Builders;
+
 public class MinShouldMatchNodeBuilder : QueryBuilder
 {
     public virtual Query Build(QueryNode queryNode)

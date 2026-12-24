@@ -4,6 +4,7 @@ using Lucene.Util.Hnsw;
 using Lucene.Util.Quantization;
 
 namespace Lucene.Codecs.Hnsw;
+
 public class ScalarQuantizedVectorScorer : FlatVectorsScorer
 {
     public static float QuantizeQuery(float[] query, byte[] quantizedQuery, VectorSimilarityFunction similarityFunction, ScalarQuantizer scalarQuantizer)

@@ -1,6 +1,7 @@
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis;
+
 public class LowerCaseFilter : TokenFilter
 {
     private readonly CharTermAttribute termAtt;

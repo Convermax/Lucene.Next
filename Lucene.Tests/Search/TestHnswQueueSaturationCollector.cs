@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Search;
+
 public class TestHnswQueueSaturationCollector : LuceneTestCase
 {
     public virtual void TestDelegate()

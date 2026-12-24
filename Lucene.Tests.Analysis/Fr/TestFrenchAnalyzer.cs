@@ -1,6 +1,7 @@
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Fr;
+
 public class TestFrenchAnalyzer : BaseTokenStreamTestCase
 {
     public virtual void TestAnalyzer()

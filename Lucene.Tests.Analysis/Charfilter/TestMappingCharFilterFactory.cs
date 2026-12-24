@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Charfilter;
+
 public class TestMappingCharFilterFactory : BaseTokenStreamFactoryTestCase
 {
     public virtual void TestParseString()

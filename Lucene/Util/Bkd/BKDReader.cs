@@ -5,6 +5,7 @@ using Lucene.Search;
 using Lucene.Store;
 
 namespace Lucene.Util.Bkd;
+
 public class BKDReader : PointValues
 {
     internal readonly BKDConfig config;

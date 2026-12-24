@@ -4,6 +4,7 @@ using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Simpletext;
+
 public class SimpleTextLiveDocsFormat : LiveDocsFormat
 {
     internal static readonly string LIVEDOCS_EXTENSION = "liv";

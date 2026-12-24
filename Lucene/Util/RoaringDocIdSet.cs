@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Search;
 
 namespace Lucene.Util;
+
 public class RoaringDocIdSet : DocIdSet
 {
     // Number of documents in a block
@@ -525,7 +526,7 @@ public class RoaringDocIdSet : DocIdSet
 
         public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
         {
-            for (;;)
+            for (; ; )
             {
                 if (doc == NO_MORE_DOCS)
                 {

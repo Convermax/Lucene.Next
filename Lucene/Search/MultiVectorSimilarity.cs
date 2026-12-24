@@ -1,10 +1,11 @@
 using Lucene.Index;
 
 namespace Lucene.Search;
+
 public delegate
     /// <summary>
     /// Computes similarity between two multi-vectors using provided {@link VectorSimilarityFunction}
-    /// 
+    ///
     /// <p>Provided multi-vectors can have varying number of composing token vectors, but their token
     /// vectors should have the same dimension.
     /// </summary>

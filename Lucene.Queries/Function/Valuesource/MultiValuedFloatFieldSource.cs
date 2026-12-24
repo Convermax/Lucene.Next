@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Search;
 
 namespace Lucene.Queries.Function.Valuesource;
+
 public class MultiValuedFloatFieldSource : FloatFieldSource
 {
     protected readonly SortedNumericSelector.Type selector;

@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Analysis.Bn;
+
 public class BengaliStemFilterFactory : TokenFilterFactory
 {
     /// <summary>

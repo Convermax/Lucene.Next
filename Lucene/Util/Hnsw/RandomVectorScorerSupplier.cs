@@ -1,4 +1,5 @@
 namespace Lucene.Util.Hnsw;
+
 public interface RandomVectorScorerSupplier
 {
     /// <summary>

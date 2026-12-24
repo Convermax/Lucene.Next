@@ -1,6 +1,7 @@
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.Sr;
+
 public sealed class SerbianNormalizationRegularFilter : TokenFilter
 {
     private readonly CharTermAttribute termAtt;

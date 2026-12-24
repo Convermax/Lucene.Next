@@ -2,6 +2,7 @@ using Lucene.Tests.Codecs.Asserting;
 using Lucene.Tests.Index;
 
 namespace Lucene.Codecs.Lucene90;
+
 public class TestLucene90PointsFormatV0 : BasePointsFormatTestCase
 {
     protected override Codec GetCodec()

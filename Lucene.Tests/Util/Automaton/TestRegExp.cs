@@ -6,7 +6,9 @@ using Lucene.Tests.Util;
 using Xunit.Internal;
 
 using static System.MatcherAssert.Matchers;
+
 namespace Lucene.Util.Automaton;
+
 public class TestRegExp : LuceneTestCase
 {
     /// <summary>

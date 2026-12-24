@@ -11,6 +11,7 @@ using static Lucene.Search.SortField.Type;
 using FloatComparator = Lucene.Search.Comparators.FloatComparator;
 
 namespace Lucene.Search;
+
 public class SortedNumericSortField : SortField
 {
     private readonly SortedNumericSelector.Type selector;

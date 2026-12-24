@@ -10,6 +10,7 @@ using Lucene.Util;
 using static Lucene.Search.SortField;
 
 namespace Lucene.Search;
+
 public class TestSortOptimization : LuceneTestCase
 {
     public virtual void TestLongSortOptimizationPointIndex()

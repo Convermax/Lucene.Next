@@ -1,4 +1,5 @@
 namespace Lucene.Analysis.Hunspell;
+
 public class TestZeroAffix2 : StemmerTestBase
 {
     public TestZeroAffix2()

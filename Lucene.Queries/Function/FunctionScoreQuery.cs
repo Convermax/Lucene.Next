@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Search;
 
 namespace Lucene.Queries.Function;
+
 public sealed class FunctionScoreQuery : Query
 {
     private readonly Query @in;
@@ -37,7 +38,7 @@ public sealed class FunctionScoreQuery : Query
     /// <summary>
     /// Returns a FunctionScoreQuery where the scores of a wrapped query are multiplied by the value of
     /// a DoubleValuesSource.
-    /// 
+    ///
     /// <p>If the source has no value for a particular document, the score for that document is
     /// preserved as-is.
     /// </summary>
@@ -51,9 +52,9 @@ public sealed class FunctionScoreQuery : Query
     /// <summary>
     /// Returns a FunctionScoreQuery where the scores of a wrapped query are multiplied by a boost
     /// factor if the document being scored also matches a separate boosting query.
-    /// 
+    ///
     /// <p>Documents that do not match the boosting query have their scores preserved.
-    /// 
+    ///
     /// <p>This may be used to 'demote' documents that match the boosting query, by passing in a
     /// boostValue between 0 and 1.
     /// </summary>
@@ -348,7 +349,6 @@ public sealed class FunctionScoreQuery : Query
         {
             return boost.IsCacheable(ctx);
         }
-
     }
 
     private class QueryBoostValuesSource : DoubleValuesSource

@@ -1,6 +1,7 @@
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.No;
+
 public class TestNorwegianAnalyzer : BaseTokenStreamTestCase
 {
     /// <summary>

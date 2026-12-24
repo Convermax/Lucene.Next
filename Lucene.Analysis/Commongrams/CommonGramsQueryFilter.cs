@@ -3,6 +3,7 @@ using Lucene.Util;
 using static Lucene.Analysis.Commongrams.CommonGramsFilter;
 
 namespace Lucene.Analysis.Commongrams;
+
 [IgnoreRandomChains(reason: "TODO: doesn't handle graph inputs")]
 public sealed class CommonGramsQueryFilter : TokenFilter
 {
@@ -34,7 +35,7 @@ public sealed class CommonGramsQueryFilter : TokenFilter
     /// <summary>
     /// Output bigrams whenever possible to optimize queries. Only output unigrams when they are not a
     /// member of a bigram. Example:
-    /// 
+    ///
     /// <ul>
     ///   <li>input: "the rain in spain falls mainly"
     ///   <li>output:"the-rain", "rain-in" ,"in-spain", "falls", "mainly"

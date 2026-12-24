@@ -11,6 +11,7 @@ using Lucene.Util.Automaton;
 using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Tests.Search;
+
 [SuppressCodecs("SimpleText")]
 public abstract class SearchEquivalenceTestBase : LuceneTestCase, IDisposable
 {
@@ -177,7 +178,7 @@ public abstract class SearchEquivalenceTestBase : LuceneTestCase, IDisposable
     /// <summary>
     /// Asserts that the documents returned by <code>q1</code> are a subset of those returned by <code>
     /// q2</code>.
-    /// 
+    ///
     /// <p>Both queries will be filtered by <code>filter</code>
     /// </summary>
     protected virtual void AssertSubsetOf(Query q1, Query q2, Query filter)

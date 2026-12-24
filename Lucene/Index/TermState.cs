@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Index;
+
 public abstract class TermState : ICloneable
 {
     /// <summary>
@@ -24,7 +25,7 @@ public abstract class TermState : ICloneable
         catch (CloneNotSupportedException cnse)
         {
             // should not happen
-            throw new Exception(nameof(CloneNotSupportedException),cnse);
+            throw new Exception(nameof(CloneNotSupportedException), cnse);
         }
     }
 

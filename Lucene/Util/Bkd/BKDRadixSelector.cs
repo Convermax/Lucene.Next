@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Util.Bkd;
+
 public sealed class BKDRadixSelector
 {
     // size of the histogram
@@ -52,12 +53,12 @@ public sealed class BKDRadixSelector
     /// populate the {@code partitionSlices} array holder (length &gt; 1) with two path slices so the
     /// path slice at position 0 contains {@code partition - from} points where the value of the {@code
     /// dim} is lower or equal to the {@code to -from} points on the slice at position 1.
-    /// 
+    ///
     /// <p>The {@code dimCommonPrefix} provides a hint for the length of the common prefix length for
     /// the {@code dim} where are partitioning the points.
-    /// 
+    ///
     /// <p>It return the value of the {@code dim} at the partition point.
-    /// 
+    ///
     /// <p>If the provided {@code points} is wrapping an {@link OfflinePointWriter}, the writer is
     /// destroyed in the process to save disk space.
     /// </summary>

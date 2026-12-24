@@ -8,6 +8,7 @@ using Lucene.Util;
 using static Lucene.Analysis.AnalysisSPILoader;
 
 namespace Lucene.Analysis.Custom;
+
 public sealed class CustomAnalyzer : Analyzer
 {
     /// <summary>
@@ -435,7 +436,7 @@ public sealed class CustomAnalyzer : Analyzer
 
         /// <summary>
         /// Add a {@link ConditionalTokenFilterFactory} to the analysis chain
-        /// 
+        ///
         /// <p>TokenFilters added by subsequent calls to {@link ConditionBuilder#addTokenFilter(String,
         /// String...)} and related functions will only be used if the current token matches the
         /// condition. Consumers must call {@link ConditionBuilder#endwhen()} to return to the normal
@@ -451,7 +452,7 @@ public sealed class CustomAnalyzer : Analyzer
 
         /// <summary>
         /// Add a {@link ConditionalTokenFilterFactory} to the analysis chain
-        /// 
+        ///
         /// <p>TokenFilters added by subsequent calls to {@link ConditionBuilder#addTokenFilter(String,
         /// String...)} and related functions will only be used if the current token matches the
         /// condition. Consumers must call {@link ConditionBuilder#endwhen()} to return to the normal
@@ -473,7 +474,7 @@ public sealed class CustomAnalyzer : Analyzer
 
         /// <summary>
         /// Add a {@link ConditionalTokenFilterFactory} to the analysis chain
-        /// 
+        ///
         /// <p>TokenFilters added by subsequent calls to {@link ConditionBuilder#addTokenFilter(String,
         /// String...)} and related functions will only be used if the current token matches the
         /// condition. Consumers must call {@link ConditionBuilder#endwhen()} to return to the normal
@@ -488,7 +489,7 @@ public sealed class CustomAnalyzer : Analyzer
 
         /// <summary>
         /// Add a {@link ConditionalTokenFilterFactory} to the analysis chain
-        /// 
+        ///
         /// <p>TokenFilters added by subsequent calls to {@link ConditionBuilder#addTokenFilter(String,
         /// String...)} and related functions will only be used if the current token matches the
         /// condition. Consumers must call {@link ConditionBuilder#endwhen()} to return to the normal
@@ -503,7 +504,7 @@ public sealed class CustomAnalyzer : Analyzer
 
         /// <summary>
         /// Add a {@link ConditionalTokenFilterFactory} to the analysis chain
-        /// 
+        ///
         /// <p>TokenFilters added by subsequent calls to {@link ConditionBuilder#addTokenFilter(String,
         /// String...)} and related functions will only be used if the current token matches the
         /// condition. Consumers must call {@link ConditionBuilder#endwhen()} to return to the normal
@@ -516,9 +517,9 @@ public sealed class CustomAnalyzer : Analyzer
 
         /// <summary>
         /// Apply subsequent token filters if the current token's term matches a predicate
-        /// 
+        ///
         /// <p>This is the equivalent of:
-        /// 
+        ///
         /// <pre>
         ///   when(new ConditionalTokenFilterFactory(Collections.emptyMap()) {
         ///      {@code @}Override
@@ -560,7 +561,7 @@ public sealed class CustomAnalyzer : Analyzer
         {
             private readonly Predicate<ICharSequence> predicate;
 
-            public AnonymousConditionalTokenFilterFactory(IDictionary<string, string> dictionary, Predicate<ICharSequence> predicate) :base(dictionary)
+            public AnonymousConditionalTokenFilterFactory(IDictionary<string, string> dictionary, Predicate<ICharSequence> predicate) : base(dictionary)
             {
                 this.predicate = predicate;
             }

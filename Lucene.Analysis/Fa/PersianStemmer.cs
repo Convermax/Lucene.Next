@@ -2,6 +2,7 @@ using J2N;
 using static Lucene.Analysis.Util.StemmerUtil;
 
 namespace Lucene.Analysis.Fa;
+
 internal class PersianStemmer
 {
     private static readonly char ALEF = 'ا';

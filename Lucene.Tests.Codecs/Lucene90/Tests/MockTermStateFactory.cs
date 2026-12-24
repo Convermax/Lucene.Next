@@ -1,6 +1,7 @@
 using static Lucene.Codecs.Lucene104.Lucene104PostingsFormat;
 
 namespace Lucene.Codecs.Lucene90.Tests;
+
 public class MockTermStateFactory
 {
     /// <summary>

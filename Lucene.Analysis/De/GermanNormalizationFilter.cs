@@ -2,6 +2,7 @@ using Lucene.Analysis.Tokenattributes;
 using Lucene.Analysis.Util;
 
 namespace Lucene.Analysis.De;
+
 public sealed class GermanNormalizationFilter : TokenFilter
 {
     // FSM with 3 states:

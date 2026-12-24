@@ -3,6 +3,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public class SearcherLifetimeManager : IDisposable
 {
     internal static readonly double NANOS_PER_SEC = 1000000000.0;
@@ -53,7 +54,7 @@ public class SearcherLifetimeManager : IDisposable
     /// Records that you are now using this IndexSearcher. Always call this when you've obtained a
     /// possibly new {@link IndexSearcher}, for example from {@link SearcherManager}. It's fine if you
     /// already passed the same searcher to this method before.
-    /// 
+    ///
     /// <p>This returns the long token that you can later pass to {@link #acquire} to retrieve the same
     /// IndexSearcher. You should record this long token in the search results sent to your user, such
     /// that if the user performs a follow-on action (clicks next page, drills down, etc.) the token is
@@ -88,11 +89,11 @@ public class SearcherLifetimeManager : IDisposable
 
     /// <summary>
     /// Retrieve a previously recorded {@link IndexSearcher}, if it has not yet been closed
-    /// 
+    ///
     /// <p><b>NOTE</b>: this may return null when the requested searcher has already timed out. When
     /// this happens you should notify your user that their session timed out and that they'll have to
     /// restart their search.
-    /// 
+    ///
     /// <p>If this returns a non-null result, you must match later call {@link #release} on this
     /// searcher, best from a finally clause.
     /// </summary>
@@ -110,7 +111,7 @@ public class SearcherLifetimeManager : IDisposable
 
     /// <summary>
     /// Release a searcher previously obtained from {@link #acquire}.
-    /// 
+    ///
     /// <p><b>NOTE</b>: it's fine to call this after close.
     /// </summary>
     public virtual void Release(IndexSearcher s)
@@ -157,7 +158,7 @@ public class SearcherLifetimeManager : IDisposable
     /// <summary>
     /// Calls provided {@link Pruner} to prune entries. The entries are passed to the Pruner in sorted
     /// (newest to oldest IndexSearcher) order.
-    /// 
+    ///
     /// <p><b>NOTE</b>: you must periodically call this, ideally from the same background thread that
     /// opens new searchers.
     /// </summary>
@@ -210,7 +211,7 @@ public class SearcherLifetimeManager : IDisposable
     /// <summary>
     /// Close this to future searching; any searches still in process in other threads won't be
     /// affected, and they should still call {@link #release} after they are done.
-    /// 
+    ///
     /// <p><b>NOTE</b>: you must ensure no other threads are calling {@link #record} while you call
     /// close(); otherwise it's possible not all searcher references will be freed.
     /// </summary>

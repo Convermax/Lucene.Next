@@ -2,6 +2,7 @@ using Lucene.Analysis.Snowball;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public class TestKeywordRepeatFilter : BaseTokenStreamTestCase
 {
     public virtual void TestBasic()

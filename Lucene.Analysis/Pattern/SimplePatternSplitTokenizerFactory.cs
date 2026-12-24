@@ -3,6 +3,7 @@ using Lucene.Util;
 using Lucene.Util.Automaton;
 
 namespace Lucene.Analysis.Pattern;
+
 public class SimplePatternSplitTokenizerFactory : TokenizerFactory
 {
     /// <summary>

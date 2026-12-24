@@ -5,6 +5,7 @@ using Lucene.Util;
 using Lucene.Util.Automaton;
 
 namespace Lucene.Codecs.Lucene103.Blocktree;
+
 public sealed class FieldReader : Terms
 {
     internal readonly long numTerms;
@@ -37,6 +38,7 @@ public sealed class FieldReader : Terms
         this.indexEnd = metaIn.ReadVLong();
         this.indexIn = indexIn;
     }
+
     private TrieReader NewReader()
     {
         return new TrieReader(indexIn.Slice("trie index", indexStart, indexEnd - indexStart), rootFP);

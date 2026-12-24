@@ -5,6 +5,7 @@ using Lucene.Search;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Queryparser.Classic;
+
 public class TestMultiAnalyzer : BaseTokenStreamTestCase
 {
     private int multiToken = 0;

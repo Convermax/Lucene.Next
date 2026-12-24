@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Wikipedia;
+
 public class TestWikipediaTokenizerFactory : BaseTokenStreamFactoryTestCase
 {
     private readonly string WIKIPEDIA = "Wikipedia";

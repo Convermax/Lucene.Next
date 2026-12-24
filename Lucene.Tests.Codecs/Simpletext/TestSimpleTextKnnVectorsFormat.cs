@@ -3,6 +3,7 @@ using Lucene.Index;
 using Lucene.Tests.Index;
 
 namespace Lucene.Codecs.Simpletext;
+
 public class TestSimpleTextKnnVectorsFormat : BaseKnnVectorsFormatTestCase
 {
     protected override Codec GetCodec()

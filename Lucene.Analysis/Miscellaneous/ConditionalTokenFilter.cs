@@ -3,6 +3,7 @@ using Lucene.Analysis.Tokenattributes;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public abstract class ConditionalTokenFilter : TokenFilter
 {
     private enum TokenState

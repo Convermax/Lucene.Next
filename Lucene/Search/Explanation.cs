@@ -3,6 +3,7 @@ using J2N;
 using Number = System.DummyNumber;
 
 namespace Lucene.Search;
+
 public sealed class Explanation
 {
     /// <summary>
@@ -144,6 +145,6 @@ public sealed class Explanation
     {
         return Objects.Hash(match.GetHashCode(), value?.GetHashCode() ?? 0, description?.GetHashCode() ?? 0, details is null ? 0 : Objects.Hash(details.Select(v => v?.GetHashCode() ?? 0)));
     }
-    /// <summary>
 
+    /// <summary>
 }

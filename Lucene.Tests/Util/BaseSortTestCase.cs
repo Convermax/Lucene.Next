@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util;
+
 public abstract class BaseSortTestCase : LuceneTestCase
 {
     public record Entry(int value, int ord) : IComparable<Entry>
@@ -118,7 +119,6 @@ public abstract class BaseSortTestCase : LuceneTestCase
         Test(Strategy.STRICTLY_DESCENDING);
     }
 }
-
 
 public static class StrategyUtils
 {

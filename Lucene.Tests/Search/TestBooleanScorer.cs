@@ -9,7 +9,9 @@ using static Lucene.Search.BooleanClause;
 using static Lucene.Search.Weight;
 
 using static System.MatcherAssert.Matchers;
+
 namespace Lucene.Search;
+
 public class TestBooleanScorer : LuceneTestCase
 {
     private static readonly string FIELD = "category";

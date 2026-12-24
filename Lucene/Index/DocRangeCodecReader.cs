@@ -3,6 +3,7 @@ using Lucene.Codecs;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 /// <summary>
 /// Exposes only documents in {@code [start, end)} of the wrapped reader, by treating everything
 /// outside that range as deleted. Used by {@link IndexWriter} to build one output of a partitioned

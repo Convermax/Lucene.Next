@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 internal class ParallelPostingsArray
 {
     internal static readonly int BYTES_PER_POSTING = 3 * sizeof(int);

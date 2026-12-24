@@ -3,6 +3,7 @@ using Lucene.Queries.Function.Docvalues;
 using Lucene.Search;
 
 namespace Lucene.Queries.Function.Valuesource;
+
 public abstract class SimpleBoolFunction : BoolFunction
 {
     protected readonly ValueSource source;

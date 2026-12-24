@@ -30,6 +30,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Standard.Processors;
+
 public class BooleanQuery2ModifierNodeProcessor : QueryNodeProcessor
 {
     internal static readonly string TAG_REMOVE = "remove";

@@ -4,6 +4,7 @@ using Lucene.Util;
 using Nito.Collections;
 
 namespace Lucene.Store;
+
 public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
 {
     private static readonly Special.ByteBuffer EMPTY = Special.ByteBuffer.Wrap(Array.Empty<byte>()).Order(ByteOrder.LittleEndian);
@@ -106,7 +107,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
     private Special.ByteBuffer currentBlock = EMPTY;
     /// <summary>
     /// Create a new output, suitable for writing a file of around {@code expectedSize} bytes.
-    /// 
+    ///
     /// <p>Memory allocation will be optimized based on the {@code expectedSize} hint, so that there is
     /// less overhead for larger files.
     /// </summary>
@@ -234,12 +235,12 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
 
     /// <summary>
     /// Returns a list of writable blocks over the (source) content buffers.
-    /// 
+    ///
     /// <p>This method returns the raw content of source buffers that may change over the lifetime of
     /// this object (blocks can be recycled or discarded, for example). Most applications should favor
     /// calling {@link #toBufferList()} which returns a read-only <i>view</i> over the content of the
     /// source buffers.
-    /// 
+    ///
     /// <p>The difference between {@link #toBufferList()} and {@link #toWritableBufferList()} is that
     /// read-only view of source buffers will always return {@code false} from {@link
     /// Special.ByteBuffer#hasArray()} (which sometimes may be required to avoid double copying).
@@ -275,7 +276,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
     /// <summary>
     /// Return a contiguous array with the current content written to the output. The returned array is
     /// always a copy (can be mutated).
-    /// 
+    ///
     /// <p>If the {@link #size()} of the underlying buffers exceeds maximum size of Java array, an
     /// {@link RuntimeException} will be thrown.
     /// </summary>
@@ -507,7 +508,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
     {
         // Return a rough estimation for allocated blocks. Note that we do not make
         // any special distinction for direct memory buffers.
-        if (Asserts.Enabled && !(ramBytesUsed == blocks.Stream().MapToLong(v=>v.Capacity).Sum() + (long)(blocks.Count) * RamUsageEstimator.NUM_BYTES_OBJECT_REF))
+        if (Asserts.Enabled && !(ramBytesUsed == blocks.Stream().MapToLong(v => v.Capacity).Sum() + (long)(blocks.Count) * RamUsageEstimator.NUM_BYTES_OBJECT_REF))
             throw new InvalidOperationException("ramBytesUsed==blocks.Stream().MapToLong(Special.ByteBuffer.Capacity()).Sum()+(long)(blocks.Count)*RamUsageEstimator.NUM_BYTES_OBJECT_REF");
         return ramBytesUsed;
     }
@@ -515,7 +516,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
     /// <summary>
     /// This method resets this object to a clean (zero-size) state and publishes any currently
     /// allocated buffers for reuse to the reuse strategy provided in the constructor.
-    /// 
+    ///
     /// <p>Sharing byte buffers for reads and writes is dangerous and will very likely lead to
     /// hard-to-debug issues, use with great care.
     /// </summary>

@@ -4,6 +4,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 public class TestDocumentsWriterStallControl : LuceneTestCase
 {
     public virtual void TestSimpleStall()

@@ -2,10 +2,11 @@ using J2N;
 using J2N.Text;
 
 namespace Lucene.Document;
+
 public class DateTools
 {
     internal static readonly TimeZoneInfo GMT = TimeZoneInfo.FindSystemTimeZoneById("GMT");
-    private static readonly ThreadLocal<Calendar> TL_CAL = new ThreadLocal<Calendar>(()=> Calendar.GetInstance(GMT, Locale.ROOT));
+    private static readonly ThreadLocal<Calendar> TL_CAL = new ThreadLocal<Calendar>(() => Calendar.GetInstance(GMT, Locale.ROOT));
 
     // indexed by format length
     private static readonly ThreadLocal<SimpleDateFormat[]> TL_FORMATS = new ThreadLocal<SimpleDateFormat[]>(() =>
@@ -211,17 +212,17 @@ public class DateTools
         //  */
         // MILLISECOND(17)
         MILLISECOND = 17
-    // public String toString() {
-    //     return super.toString().toLowerCase(Locale.ROOT);
-    // }
-    // --------------------
+        // public String toString() {
+        //     return super.toString().toLowerCase(Locale.ROOT);
+        // }
+        // --------------------
     }
 }
 
 public static class ResolutionUtils
 {
     static Dictionary<DateTools.Resolution, SimpleDateFormat> FormatMap = Enum.GetValues<DateTools.Resolution>()
-        .ToDictionary(v=>v, v=>ToFormat(v));
+        .ToDictionary(v => v, v => ToFormat(v));
 
     private static SimpleDateFormat ToFormat(DateTools.Resolution v)
     {
@@ -234,6 +235,7 @@ public static class ResolutionUtils
     {
         return FormatMap[res];
     }
+
     public static string ToString(this DateTools.Resolution res)
     {
         return Enum.GetName(res).ToLowerCase(Locale.ROOT);

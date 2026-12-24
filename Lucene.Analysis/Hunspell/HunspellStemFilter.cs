@@ -3,6 +3,7 @@ using Lucene.Analysis.Tokenattributes;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Hunspell;
+
 public sealed class HunspellStemFilter : TokenFilter
 {
     private readonly CharTermAttribute termAtt;

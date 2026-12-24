@@ -3,7 +3,9 @@ using J2N;
 using static Lucene.Analysis.Util.StemmerUtil;
 
 namespace Lucene.Analysis.In;
+
 using static System.Text.Unicode.UnicodeRanges;
+
 internal class IndicNormalizer
 {
     private class ScriptData
@@ -51,12 +53,12 @@ internal class IndicNormalizer
 
     /// <summary>
     /// Decompositions according to Unicode 5.2, and http://ldc.upenn.edu/myl/IndianScriptsUnicode.html
-    /// 
+    ///
     /// <p>Most of these are not handled by unicode normalization anyway.
-    /// 
+    ///
     /// <p>The numbers here represent offsets into the respective codepages, with -1 representing null
     /// and 0xFF representing zero-width joiner.
-    /// 
+    ///
     /// <p>the columns are: ch1, ch2, ch3, res, flags ch1, ch2, and ch3 are the decomposition res is
     /// the composition, and flags are the scripts to which it applies.
     /// </summary>
@@ -640,7 +642,6 @@ internal class IndicNormalizer
             Flag(Gurmukhi)
         }
     };
- 
 
     /// <summary>
     /// Normalizes input text, and returns the new length. The length will always be less than or equal

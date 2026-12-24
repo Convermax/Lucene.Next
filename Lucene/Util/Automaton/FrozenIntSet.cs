@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Util.Automaton;
+
 internal sealed class FrozenIntSet : IntSet
 {
     internal readonly int[] values;

@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Search.Similarities;
+
 public class MultiSimilarity : Similarity
 {
     /// <summary>

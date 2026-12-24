@@ -4,8 +4,9 @@ using Lucene.Util;
 using static Lucene.Internal.Hppc.HashContainers;
 
 namespace Lucene.Internal.Hppc;
+
 public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap<VType>.LongObjectCursor<VType>>, Accountable, ICloneable
-    where VType: class
+    where VType : class
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(LongObjectHashMap<VType>));
     /// <summary>
@@ -138,7 +139,7 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap<VType>.Lon
     /// <summary>
     /// <a href="http://trove4j.sourceforge.net">Trove</a>-inspired API method. An equivalent of the
     /// following code:
-    /// 
+    ///
     /// <pre>
     /// if (!map.containsKey(key)) map.put(value);
     /// </pre>
@@ -408,7 +409,7 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap<VType>.Lon
 
     public override int GetHashCode()
     {
-        int h = hasEmptyKey ? unchecked((int) 0xDEADBEEF) : 0;
+        int h = hasEmptyKey ? unchecked((int)0xDEADBEEF) : 0;
         foreach (LongObjectCursor<VType> c in this)
         {
             h += BitMixer.Mix(c.key) + BitMixer.Mix(c.value);
@@ -766,7 +767,7 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap<VType>.Lon
     /// Creates a hash map from two index-aligned arrays of key-value pairs.
     /// </summary>
     public static LongObjectHashMap<VType> From<VType>(long[] keys, VType[] values)
-        where VType: class
+        where VType : class
     {
         if (keys.Length != values.Length)
         {
@@ -784,7 +785,7 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap<VType>.Lon
 
     /// <summary>
     /// Returns a hash code for the given key.
-    /// 
+    ///
     /// <p>The output from this function should evenly distribute keys across the entire integer range.
     /// </summary>
     protected virtual int HashKey(long key)
@@ -868,7 +869,7 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap<VType>.Lon
     /// <summary>
     /// This method is invoked when there is a new key/ value pair to be inserted into the buffers but
     /// there is not enough empty slots to do so.
-    /// 
+    ///
     /// <p>New buffers are allocated. If this succeeds, we know we can proceed with rehashing so we
     /// assign the pending element to the previous buffer (possibly violating the invariant of having
     /// at least one empty slot) and rehash all keys, substituting new buffers at the end.
@@ -970,6 +971,7 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap<VType>.Lon
     {
         return GetEnumerator();
     }
+
     public VType this[long index]
     {
         get
@@ -977,5 +979,4 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap<VType>.Lon
             return Get(index);
         }
     }
-
 }

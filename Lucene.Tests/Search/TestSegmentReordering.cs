@@ -5,6 +5,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public class TestSegmentReordering : LuceneTestCase
 {
     public virtual void TestSingleValuedNumericSorts()

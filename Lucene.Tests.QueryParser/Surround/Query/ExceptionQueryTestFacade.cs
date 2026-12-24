@@ -3,6 +3,7 @@ using J2N;
 using Lucene.Queryparser.Surround.Parser;
 
 namespace Lucene.Queryparser.Surround.Query;
+
 public class ExceptionQueryTestFacade
 {
     private string queryText;

@@ -6,6 +6,7 @@ using Lucene.Search;
 using Lucene.Search.Similarities;
 
 namespace Lucene.Document;
+
 public sealed class FeatureField : Lucene.Document.Field
 {
     private static readonly FieldType FIELD_TYPE = new FieldType();
@@ -615,7 +616,7 @@ public sealed class FeatureField : Lucene.Document.Field
     /// <exception cref = "IllegalArgumentException">if weight is not in (0,64] or pivot is not in (0, +Infinity)</exception>
     public static Query NewSaturationQuery(string fieldName, string featureName, float weight, float pivot)
     {
-        return NewSaturationQuery(fieldName, featureName, weight,(float?)(pivot));
+        return NewSaturationQuery(fieldName, featureName, weight, (float?)(pivot));
     }
 
     /// <summary>
@@ -721,10 +722,10 @@ public sealed class FeatureField : Lucene.Document.Field
 
     /// <summary>
     /// Creates a SortField for sorting by the value of a feature.
-    /// 
+    ///
     /// <p>This sort orders documents by descending value of a feature. The value returned in {@link
     /// FieldDoc} for the hits contains a Float instance with the feature value.
-    /// 
+    ///
     /// <p>If a document is missing the field, then it is treated as having a value of <code>0.0f
     /// </code>.
     /// </summary>

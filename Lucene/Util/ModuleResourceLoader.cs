@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Util;
+
 public sealed class ModuleResourceLoader : ResourceLoader
 {
     private readonly Module module;

@@ -5,6 +5,7 @@ using Lucene.Tests.Store;
 using Lucene.Tests.Util;
 
 namespace Lucene.Index;
+
 [SuppressFileSystems("ExtrasFS")]
 public class TestSwappedIndexFiles : LuceneTestCase
 {

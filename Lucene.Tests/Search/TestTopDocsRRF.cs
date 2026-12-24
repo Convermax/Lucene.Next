@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Search;
+
 public class TestTopDocsRRF : LuceneTestCase
 {
     public virtual void TestBasics()

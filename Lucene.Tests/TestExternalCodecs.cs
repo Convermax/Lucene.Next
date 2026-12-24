@@ -9,6 +9,7 @@ using Lucene.Tests.Store;
 using Lucene.Tests.Util;
 
 namespace Lucene;
+
 public class TestExternalCodecs : LuceneTestCase
 {
     private sealed class CustomPerFieldCodec : AssertingCodec

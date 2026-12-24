@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Util;
+
 public abstract class RollingBuffer
 {
     /// <summary>
@@ -11,8 +12,9 @@ public abstract class RollingBuffer
         void Reset();
     }
 }
+
 public abstract class RollingBuffer<T>
-    where T: RollingBuffer.Resettable
+    where T : RollingBuffer.Resettable
 {
     private T[] buffer = (T[])(new T[8]);
     // Next array index to write to:

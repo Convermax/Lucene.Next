@@ -4,6 +4,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Tests.Store;
 
 namespace Lucene.Queryparser.Surround.Query;
+
 public class SingleFieldTestDb
 {
     private Lucene.Store.Directory db;

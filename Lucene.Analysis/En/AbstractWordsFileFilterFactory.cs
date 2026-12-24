@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Analysis.En;
+
 public abstract class AbstractWordsFileFilterFactory : TokenFilterFactory, ResourceLoaderAware
 {
     public static readonly string FORMAT_WORDSET = "wordset";

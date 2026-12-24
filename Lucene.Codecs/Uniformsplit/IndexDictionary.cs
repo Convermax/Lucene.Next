@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Codecs.Uniformsplit;
+
 public interface IndexDictionary
 {
     /// <summary>
@@ -20,10 +21,10 @@ public interface IndexDictionary
     {
         /// <summary>
         /// Adds a [block key - block file pointer] entry to the dictionary.
-        /// 
+        ///
         /// <p>The Uniform Split technique adds block keys in the dictionary. See {@link BlockReader} and
         /// {@link TermBytes} for more info about block key and minimal distinguishing prefix (MDP).
-        /// 
+        ///
         /// <p>All block keys are added in strictly increasing order of the block file pointers, this
         /// allows long encoding optimizations such as with {@link
         /// lucene.util.fst.PositiveIntOutputs} for {@link lucene.util.fst.FST}.
@@ -59,7 +60,7 @@ public interface IndexDictionary
 
     /// <summary>
     /// Supplier for a new stateful {@link Browser} created on the immutable {@link IndexDictionary}.
-    /// 
+    ///
     /// <p>The immutable {@link IndexDictionary} is lazy loaded thread safely. This lazy loading allows
     /// us to load it only when {@link lucene.index.TermsEnum#seekCeil} or {@link
     /// lucene.index.TermsEnum#seekExact} are called (it is not loaded for a direct

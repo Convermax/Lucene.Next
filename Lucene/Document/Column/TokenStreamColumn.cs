@@ -2,6 +2,7 @@ using Lucene.Analysis;
 using Lucene.Index;
 
 namespace Lucene.Document.Column;
+
 public abstract class TokenStreamColumn : Column
 {
     /// <summary>

@@ -4,6 +4,7 @@ using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Lucene103.Blocktree;
+
 internal sealed class SegmentTermsEnum : BaseTermsEnum
 {
     // Lazy init:
@@ -35,11 +36,11 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
         // currentFrame = pushFrame(arc, rootCode, 0);
         // currentFrame.loadBlock();
         validIndexPrefix = 0; // if (DEBUG) {
-    //   System.out.println("init frame state " + currentFrame.ord);
-    //   printSeekState();
-    // }
-    // System.out.println();
-    // computeBlockStats().print(System.out);
+                              //   System.out.println("init frame state " + currentFrame.ord);
+                              //   printSeekState();
+                              // }
+                              // System.out.println();
+                              // computeBlockStats().print(System.out);
     }
 
     // Not private to avoid synthetic access$NNN methods
@@ -66,55 +67,55 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
         currentFrame.LoadBlock();
         validIndexPrefix = 0;
         stats.StartBlock(currentFrame, !currentFrame.isLastInFloor);
-            while (true)
+        while (true)
+        {
+            // Pop finished blocks
+            while (currentFrame.nextEnt == currentFrame.entCount)
             {
-                // Pop finished blocks
-                while (currentFrame.nextEnt == currentFrame.entCount)
+                stats.EndBlock(currentFrame);
+                if (!currentFrame.isLastInFloor)
                 {
-                    stats.EndBlock(currentFrame);
-                    if (!currentFrame.isLastInFloor)
-                    {
-                        // Advance to next floor block
-                        currentFrame.LoadNextFloorBlock();
-                        stats.StartBlock(currentFrame, true);
-                        break;
-                    }
-                    else
-                    {
-                        if (currentFrame.ord == 0)
-                        {
-                            goto allTerms;
-                        }
-
-                        long lastFP = currentFrame.fpOrig;
-                        currentFrame = stack[currentFrame.ord - 1];
-                        if (Asserts.Enabled && !(lastFP == currentFrame.lastSubFP))
-                            throw new InvalidOperationException("lastFP==currentFrame.lastSubFP"); // if (DEBUG) {
-                    //   System.out.println("  reset validIndexPrefix=" + validIndexPrefix);
-                    // }
-                    }
+                    // Advance to next floor block
+                    currentFrame.LoadNextFloorBlock();
+                    stats.StartBlock(currentFrame, true);
+                    break;
                 }
-
-                while (true)
+                else
                 {
-                    if (currentFrame.Next())
+                    if (currentFrame.ord == 0)
                     {
-                        // Push to new block:
-                        currentFrame = PushFrame(null, currentFrame.lastSubFP, term.Length());
-                        currentFrame.fpOrig = currentFrame.fp;
-                        // This is a "next" frame -- even if it's
-                        // floor'd we must pretend it isn't so we don't
-                        // try to scan to the right floor frame:
-                        currentFrame.LoadBlock();
-                        stats.StartBlock(currentFrame, !currentFrame.isLastInFloor);
+                        goto allTerms;
                     }
-                    else
-                    {
-                        stats.Term(term.Get());
-                        break;
-                    }
+
+                    long lastFP = currentFrame.fpOrig;
+                    currentFrame = stack[currentFrame.ord - 1];
+                    if (Asserts.Enabled && !(lastFP == currentFrame.lastSubFP))
+                        throw new InvalidOperationException("lastFP==currentFrame.lastSubFP"); // if (DEBUG) {
+                                                                                               //   System.out.println("  reset validIndexPrefix=" + validIndexPrefix);
+                                                                                               // }
                 }
             }
+
+            while (true)
+            {
+                if (currentFrame.Next())
+                {
+                    // Push to new block:
+                    currentFrame = PushFrame(null, currentFrame.lastSubFP, term.Length());
+                    currentFrame.fpOrig = currentFrame.fp;
+                    // This is a "next" frame -- even if it's
+                    // floor'd we must pretend it isn't so we don't
+                    // try to scan to the right floor frame:
+                    currentFrame.LoadBlock();
+                    stats.StartBlock(currentFrame, !currentFrame.isLastInFloor);
+                }
+                else
+                {
+                    stats.Term(term.Get());
+                    break;
+                }
+            }
+        }
     allTerms:
 
         stats.Finish();
@@ -215,12 +216,12 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
             f.state.termBlockOrd = 0;
             f.fpOrig = f.fp = fp;
             f.lastSubFP = -1; // if (DEBUG) {
-        //   final int sav = term.length;
-        //   term.length = length;
-        //   System.out.println("      push new frame ord=" + f.ord + " fp=" + f.fp + " hasTerms=" +
-        // f.hasTerms + " isFloor=" + f.isFloor + " pref=" + ToStringUtils.bytesRefToString(term));
-        //   term.length = sav;
-        // }
+                              //   final int sav = term.length;
+                              //   term.length = length;
+                              //   System.out.println("      push new frame ord=" + f.ord + " fp=" + f.fp + " hasTerms=" +
+                              // f.hasTerms + " isFloor=" + f.isFloor + " pref=" + ToStringUtils.bytesRefToString(term));
+                              //   term.length = sav;
+                              // }
         }
 
         return f;
@@ -340,8 +341,8 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
                 else
                 {
                 } // validIndexPrefix = currentFrame.depth;
-            // term.length = target.length;
-            // return termExists;
+                  // term.length = target.length;
+                  // return termExists;
             }
         }
         else
@@ -400,7 +401,7 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
                 {
                     // if (DEBUG) System.out.println("    node is final!");
                     currentFrame = PushFrame(node, targetUpto); // if (DEBUG) System.out.println("    curFrame.ord=" + currentFrame.ord + " hasTerms=" +
-                // currentFrame.hasTerms);
+                                                                // currentFrame.hasTerms);
                 }
             }
         }
@@ -652,7 +653,7 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
                 {
                     // if (DEBUG) System.out.println("    node is final!");
                     currentFrame = PushFrame(node, targetUpto); // if (DEBUG) System.out.println("    curFrame.ord=" + currentFrame.ord + " hasTerms=" +
-                // currentFrame.hasTerms);
+                                                                // currentFrame.hasTerms);
                 }
             }
         }
@@ -833,8 +834,8 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
                 // Note that the seek state (last seek) has been
                 // invalidated beyond this depth
                 validIndexPrefix = Math.Min(validIndexPrefix, currentFrame.prefixLength); // if (DEBUG) {
-            // System.out.println("  reset validIndexPrefix=" + validIndexPrefix);
-            // }
+                                                                                          // System.out.println("  reset validIndexPrefix=" + validIndexPrefix);
+                                                                                          // }
             }
         }
 

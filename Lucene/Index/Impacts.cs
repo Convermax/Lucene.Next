@@ -1,4 +1,5 @@
 namespace Lucene.Index;
+
 public abstract class Impacts
 {
     /// <summary>

@@ -1,8 +1,8 @@
-﻿using System.Collections;
+using System.Collections;
 
 namespace J2N;
 
-public class FrozenViewList<T>: IList<T>, IReadOnlyList<T>
+public class FrozenViewList<T> : IList<T>, IReadOnlyList<T>
 {
     private IList<T> list;
 

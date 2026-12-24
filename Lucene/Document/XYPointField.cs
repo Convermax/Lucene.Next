@@ -6,6 +6,7 @@ using Lucene.Search;
 using Lucene.Util;
 
 namespace Lucene.Document;
+
 public class XYPointField : Lucene.Document.Field
 {
     /// <summary>
@@ -14,7 +15,7 @@ public class XYPointField : Lucene.Document.Field
     public static readonly int BYTES = sizeof(int);
     /// <summary>
     /// Type for an indexed XYPoint
-    /// 
+    ///
     /// <p>Each point stores two dimensions with 4 bytes per dimension.
     /// </summary>
     public static readonly FieldType TYPE = new FieldType();

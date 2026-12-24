@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Search.Comparators;
+
 public class DocComparator : FieldComparator<int>
 {
     private readonly int[] docIDs;

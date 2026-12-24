@@ -5,6 +5,7 @@ using Lucene.Search.Knn;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public class TestKnnByteVectorQuery : BaseKnnVectorQueryTestCase
 {
     internal override AbstractKnnVectorQuery GetKnnVectorQuery(string field, float[] query, int k, Query queryFilter)

@@ -1,6 +1,7 @@
 using Lucene.Search;
 
 namespace Lucene.Util;
+
 public abstract class BitSet : Bits, Accountable
 {
     /// <summary>
@@ -27,7 +28,7 @@ public abstract class BitSet : Bits, Accountable
 
     /// <summary>
     /// Clear all the bits of the set.
-    /// 
+    ///
     /// <p>Depending on the implementation, this may be significantly faster than clear(0, length).
     /// </summary>
     public virtual void Clear()

@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Compound;
+
 public class DictionaryCompoundWordTokenFilterFactory : TokenFilterFactory, ResourceLoaderAware
 {
     private static readonly Logger LOG = Logger.GetLogger(typeof(DictionaryCompoundWordTokenFilterFactory).GetName());

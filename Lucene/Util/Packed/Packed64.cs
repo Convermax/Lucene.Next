@@ -1,6 +1,7 @@
 using J2N;
 
 namespace Lucene.Util.Packed;
+
 internal class Packed64 : PackedInts.MutableImpl
 {
     // 32 = int, 64 = long

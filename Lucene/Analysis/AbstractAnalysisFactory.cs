@@ -6,6 +6,7 @@ using J2N.Text;
 using Lucene.Util;
 
 namespace Lucene.Analysis;
+
 public abstract class AbstractAnalysisFactory
 {
     public static readonly string LUCENE_MATCH_VERSION_PARAM = "luceneMatchVersion";
@@ -24,7 +25,7 @@ public abstract class AbstractAnalysisFactory
     /// <summary>
     /// This default ctor is required to be implemented by all subclasses because of service loader
     /// (SPI) specification, but it is never called by Lucene.
-    /// 
+    ///
     /// <p>Subclass ctors should call: {@code throw defaultCtorException();}
     /// </summary>
     /// <exception cref = "UnsupportedOperationException">if invoked</exception>
@@ -40,7 +41,7 @@ public abstract class AbstractAnalysisFactory
     /// <summary>
     /// Helper method to be called from mandatory default constructor of all subclasses to make {@link
     /// ServiceLoader} happy.
-    /// 
+    ///
     /// <p>Should be used in subclass ctors like: {@code throw defaultCtorException();}
     /// </summary>
     /// <remarks>@see#AbstractAnalysisFactory()</remarks>

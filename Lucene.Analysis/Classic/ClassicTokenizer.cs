@@ -3,6 +3,7 @@ using Lucene.Analysis.Tokenattributes;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Classic;
+
 public sealed class ClassicTokenizer : Tokenizer
 {
     /// <summary>
@@ -59,7 +60,7 @@ public sealed class ClassicTokenizer : Tokenizer
     /// <summary>
     /// Creates a new instance of the {@link ClassicTokenizer}. Attaches the <code>input</code> to the
     /// newly created JFlex scanner.
-    /// 
+    ///
     /// <p>See http://issues.apache.org/jira/browse/LUCENE-1068
     /// </summary>
     public ClassicTokenizer()

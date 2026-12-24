@@ -4,6 +4,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 
 namespace Lucene.Index;
+
 public class TestConsistentFieldNumbers : LuceneTestCase
 {
     public virtual void TestSameFieldNumbersAcrossSegments()

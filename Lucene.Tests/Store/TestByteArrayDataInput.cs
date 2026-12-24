@@ -3,6 +3,7 @@ using J2N.IO;
 using Lucene.Tests.Util;
 
 namespace Lucene.Store;
+
 public class TestByteArrayDataInput : LuceneTestCase
 {
     public virtual void TestBasic()

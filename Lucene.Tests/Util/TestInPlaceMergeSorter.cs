@@ -1,4 +1,5 @@
 namespace Lucene.Util;
+
 //[RunWith(typeof(RandomizedRunner))]
 public class TestInPlaceMergeSorter : BaseSortTestCase
 {

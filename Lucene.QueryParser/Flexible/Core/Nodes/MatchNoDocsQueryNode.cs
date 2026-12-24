@@ -20,6 +20,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Core.Nodes;
+
 public class MatchNoDocsQueryNode : DeletedQueryNode
 {
     public MatchNoDocsQueryNode()

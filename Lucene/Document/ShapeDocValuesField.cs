@@ -4,6 +4,7 @@ using Lucene.Index;
 using Lucene.Search;
 
 namespace Lucene.Document;
+
 public abstract class ShapeDocValuesField : Lucene.Document.Field
 {
     /// <summary>

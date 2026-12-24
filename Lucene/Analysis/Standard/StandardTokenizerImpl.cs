@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.Standard;
+
 public sealed class StandardTokenizerImpl
 {
     /// <summary>
@@ -162,6 +163,7 @@ public sealed class StandardTokenizerImpl
         offset = ZzUnpacktrans(ZZ_TRANS_PACKED_0, offset, result);
         return result;
     }
+
     private static int ZzUnpacktrans(string packed, int offset, int[] result)
     {
         int i = 0;
@@ -274,7 +276,7 @@ public sealed class StandardTokenizerImpl
     private bool zzAtEOF;
     /// <summary>
     /// The number of occupied positions in {@link #zzBuffer} beyond {@link #zzEndRead}.
-    /// 
+    ///
     /// <p>When a lead/high surrogate has been read from the input stream into the final {@link
     /// #zzBuffer} position, this will have a value of 1; otherwise, it will have a value of 0.
     /// </summary>
@@ -313,7 +315,7 @@ public sealed class StandardTokenizerImpl
     /// Myanmar, Khmer, etc.). Sequences of these are kept together as as a single token rather than
     /// broken up, because the logic required to break them at word boundaries is too complex for
     /// UAX#29.
-    /// 
+    ///
     /// <p>See Unicode Line Breaking Algorithm: http://www.unicode.org/reports/tr14/#SA
     /// </summary>
     public static readonly int SOUTH_EAST_ASIAN_TYPE = StandardTokenizer.SOUTHEAST_ASIAN;
@@ -490,12 +492,12 @@ public sealed class StandardTokenizerImpl
 
     /// <summary>
     /// Resets the scanner to read from a new input stream.
-    /// 
+    ///
     /// <p>Does not close the old reader.
-    /// 
+    ///
     /// <p>All internal variables are reset, the old input stream <b>cannot</b> be reused (internal
     /// buffer is discarded and lost). Lexical state is set to {@code YYINITIAL}.
-    /// 
+    ///
     /// <p>Internal scan buffer is resized down to its initial length, if it has grown.
     /// </summary>
     /// <param name = "reader">The new input stream.</param>
@@ -561,12 +563,12 @@ public sealed class StandardTokenizerImpl
     /// <returns>the matched text.</returns>
     public string Yytext()
     {
-        return new string (zzBuffer, zzStartRead, zzMarkedPos - zzStartRead);
+        return new string(zzBuffer, zzStartRead, zzMarkedPos - zzStartRead);
     }
 
     /// <summary>
     /// Returns the character at the given position from the matched text.
-    /// 
+    ///
     /// <p>It is equivalent to {@code yytext().charAt(pos)}, but faster.
     /// </summary>
     /// <param name = "position">the position of the character to fetch. A value from 0 to {@code yylength()-1}.</param>
@@ -587,14 +589,14 @@ public sealed class StandardTokenizerImpl
 
     /// <summary>
     /// Reports an error that occurred while scanning.
-    /// 
+    ///
     /// <p>In a well-formed scanner (no or only correct usage of {@code yypushback(int)} and a
     /// match-all fallback rule) this method will only be called with things that "Can't Possibly
     /// Happen".
-    /// 
+    ///
     /// <p>If this method is called, something is seriously wrong (e.g. a JFlex bug producing a faulty
     /// scanner etc.).
-    /// 
+    ///
     /// <p>Usual syntax/scanner level error handling should be done in error fallback rules.
     /// </summary>
     /// <param name = "errorCode">the code of the error message to display.</param>
@@ -615,7 +617,7 @@ public sealed class StandardTokenizerImpl
 
     /// <summary>
     /// Pushes the specified amount of characters back into the input stream.
-    /// 
+    ///
     /// <p>They will be read again by then next call of the scanning method.
     /// </summary>
     /// <param name = "number">the number of characters to be read again. This number must not be greater than
@@ -670,7 +672,7 @@ public sealed class StandardTokenizerImpl
                     else if (zzAtEOF)
                     {
                         zzInput = YYEOF;
-                        goto zzForAction; 
+                        goto zzForAction;
                     }
                     else
                     {
@@ -725,65 +727,65 @@ public sealed class StandardTokenizerImpl
                 switch (zzAction < 0 ? zzAction : ZZ_ACTION[zzAction])
                 {
                     case 1:
-                    {
-                        break; /* Not numeric, word, ideographic, hiragana, emoji or SE Asian -- ignore it. */
-                    }
+                        {
+                            break; /* Not numeric, word, ideographic, hiragana, emoji or SE Asian -- ignore it. */
+                        }
 
                     case 10:
                         break;
                     case 2:
-                    {
-                        return NUMERIC_TYPE;
-                    }
+                        {
+                            return NUMERIC_TYPE;
+                        }
 
                     case 11:
                         break;
                     case 3:
-                    {
-                        return WORD_TYPE;
-                    }
+                        {
+                            return WORD_TYPE;
+                        }
 
                     case 12:
                         break;
                     case 4:
-                    {
-                        return EMOJI_TYPE;
-                    }
+                        {
+                            return EMOJI_TYPE;
+                        }
 
                     case 13:
                         break;
                     case 5:
-                    {
-                        return SOUTH_EAST_ASIAN_TYPE;
-                    }
+                        {
+                            return SOUTH_EAST_ASIAN_TYPE;
+                        }
 
                     case 14:
                         break;
                     case 6:
-                    {
-                        return HANGUL_TYPE;
-                    }
+                        {
+                            return HANGUL_TYPE;
+                        }
 
                     case 15:
                         break;
                     case 7:
-                    {
-                        return IDEOGRAPHIC_TYPE;
-                    }
+                        {
+                            return IDEOGRAPHIC_TYPE;
+                        }
 
                     case 16:
                         break;
                     case 8:
-                    {
-                        return KATAKANA_TYPE;
-                    }
+                        {
+                            return KATAKANA_TYPE;
+                        }
 
                     case 17:
                         break;
                     case 9:
-                    {
-                        return HIRAGANA_TYPE;
-                    }
+                        {
+                            return HIRAGANA_TYPE;
+                        }
 
                     case 18:
                         break;

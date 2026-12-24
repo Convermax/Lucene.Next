@@ -3,11 +3,12 @@ using Lucene.Analysis.Standard;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Cjk;
+
 public sealed class CJKAnalyzer : StopwordAnalyzerBase
 {
     /// <summary>
     /// File containing default CJK stopwords.
-    /// 
+    ///
     /// <p>Currently it contains some common English words that are not usually useful for searching
     /// and some double-byte interpunctions.
     /// </summary>

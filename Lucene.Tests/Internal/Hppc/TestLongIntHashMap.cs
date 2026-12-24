@@ -3,6 +3,7 @@ using J2N.Threading.Atomic;
 using Lucene.Tests.Util;
 
 namespace Lucene.Internal.Hppc;
+
 public class TestLongIntHashMap : LuceneTestCase
 {
     private readonly long keyE = 0;

@@ -24,6 +24,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Standard.Builders;
+
 public class DummyQueryNodeBuilder : StandardQueryBuilder
 {
     /// <summary>
@@ -35,7 +36,7 @@ public class DummyQueryNodeBuilder : StandardQueryBuilder
 
     /// <summary>
     /// Always return <code>null</code>.
-    /// 
+    ///
     /// <p>return <code>null</code>
     /// </summary>
     public virtual TermQuery Build(QueryNode queryNode)

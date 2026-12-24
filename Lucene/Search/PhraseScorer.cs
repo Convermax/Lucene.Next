@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Search;
+
 internal class PhraseScorer : Scorer
 {
     internal readonly DocIdSetIterator approximation;

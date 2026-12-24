@@ -1,6 +1,7 @@
 using Lucene.Index;
 
 namespace Lucene.Search;
+
 internal abstract class VectorSimilarityValuesSource : DoubleValuesSource
 {
     protected readonly string fieldName;

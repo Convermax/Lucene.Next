@@ -1,6 +1,7 @@
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Hy;
+
 public class TestArmenianAnalyzer : BaseTokenStreamTestCase
 {
     /// <summary>

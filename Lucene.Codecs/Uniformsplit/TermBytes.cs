@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Uniformsplit;
+
 public class TermBytes : Accountable
 {
     private static readonly long BASE_RAM_USAGE = RamUsageEstimator.ShallowSizeOfInstance(typeof(TermBytes));
@@ -63,7 +64,7 @@ public class TermBytes : Accountable
     /// <summary>
     /// Computes the length of the minimal distinguishing prefix (MDP) between a current term and its
     /// previous term (terms are alphabetically sorted).
-    /// 
+    ///
     /// <p>Example: If previous="car" and current="cartridge", then MDP length is 4. It is the length
     /// of the minimal prefix distinguishing "cartridge" from "car", that is, the length of "cart".
     /// </summary>

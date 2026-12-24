@@ -1,4 +1,5 @@
 namespace Lucene.Index;
+
 public class MappedMultiFields : Lucene.Index.FilterLeafReader.FilterFields
 {
     internal readonly MergeState mergeState;

@@ -5,6 +5,7 @@ using Lucene.Util;
 using static Lucene.Analysis.Pattern.PatternTypingFilter;
 
 namespace Lucene.Analysis.Pattern;
+
 public class PatternTypingFilterFactory : TokenFilterFactory, ResourceLoaderAware
 {
     /// <summary>

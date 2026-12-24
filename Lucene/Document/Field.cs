@@ -10,6 +10,7 @@ using Lucene.Util;
 using Number = System.DummyNumber;
 
 namespace Lucene.Document;
+
 public class Field : IndexableField
 {
     /// <summary>
@@ -126,7 +127,7 @@ public class Field : IndexableField
 
     /// <summary>
     /// Create field with binary value.
-    /// 
+    ///
     /// <p>NOTE: the provided byte[] is not copied so be sure not to change it until you're done with
     /// this field.
     /// </summary>
@@ -141,7 +142,7 @@ public class Field : IndexableField
 
     /// <summary>
     /// Create field with binary value.
-    /// 
+    ///
     /// <p>NOTE: the provided byte[] is not copied so be sure not to change it until you're done with
     /// this field.
     /// </summary>
@@ -158,7 +159,7 @@ public class Field : IndexableField
 
     /// <summary>
     /// Create field with binary value.
-    /// 
+    ///
     /// <p>NOTE: the provided BytesRef is not copied so be sure not to change it until you're done with
     /// this field.
     /// </summary>
@@ -240,9 +241,9 @@ public class Field : IndexableField
         this.fieldsData = value;
         this.type = type;
     }
+
     public Field(string name, string value, IndexableFieldType type)
     {
-
         if (name == null)
         {
             throw new ArgumentException("name must not be null");
@@ -274,7 +275,7 @@ public class Field : IndexableField
     /// </summary>
     public virtual string StringValue()
     {
-        if(fieldsData is string sfd)
+        if (fieldsData is string sfd)
         {
             return sfd;
         }
@@ -332,7 +333,7 @@ public class Field : IndexableField
     /// Field instance to improve indexing speed by avoiding GC cost of new'ing and reclaiming Field
     /// instances. Typically a single {@link Document} instance is re-used as well. This helps most on
     /// small documents.
-    /// 
+    ///
     /// <p>Each Field instance should only be used once within a single {@link Document} instance. See
     /// <a href="http://wiki.apache.org/lucene-java/ImproveIndexingSpeed">ImproveIndexingSpeed</a> for
     /// details.
@@ -375,7 +376,7 @@ public class Field : IndexableField
 
     /// <summary>
     /// Expert: change the value of this field. See {@link #setStringValue(String)}.
-    /// 
+    ///
     /// <p>NOTE: the provided BytesRef is not copied so be sure not to change it until you're done with
     /// this field.
     /// </summary>
@@ -496,11 +497,11 @@ public class Field : IndexableField
         {
             return n;
         }
-        else if(fieldsData is long l)
+        else if (fieldsData is long l)
         {
             return (Number)l;
         }
-        else if(fieldsData is int i)
+        else if (fieldsData is int i)
         {
             return (Number)i;
         }
@@ -625,7 +626,7 @@ public class Field : IndexableField
         private BytesRef value;
         /// <summary>
         /// Creates a new TokenStream that returns a BytesRef as single token.
-        /// 
+        ///
         /// <p>Warning: Does not initialize the value, you must call {@link #setValue(BytesRef)}
         /// afterwards!
         /// </summary>
@@ -671,7 +672,7 @@ public class Field : IndexableField
         private string value = null;
         /// <summary>
         /// Creates a new TokenStream that returns a String as single token.
-        /// 
+        ///
         /// <p>Warning: Does not initialize the value, you must call {@link #setValue(String)}
         /// afterwards!
         /// </summary>
@@ -755,6 +756,7 @@ public class Field : IndexableField
             BytesRef br => new StoredValue(br),
             StoredFieldDataInput sfdi => new StoredValue(sfdi),
             string s => new StoredValue(s),
-            _ => throw new InvalidOperationException("Cannot store value of type " + fieldsData.GetType())};
+            _ => throw new InvalidOperationException("Cannot store value of type " + fieldsData.GetType())
+        };
     }
 }

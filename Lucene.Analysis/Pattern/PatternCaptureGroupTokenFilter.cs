@@ -4,6 +4,7 @@ using Lucene.Analysis.Tokenattributes;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Pattern;
+
 public sealed class PatternCaptureGroupTokenFilter : TokenFilter
 {
     private readonly CharTermAttribute charTermAttr;

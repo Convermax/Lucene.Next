@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Index;
+
 internal class FreqProxFields : Fields
 {
     internal readonly LinkedHashMap<string, FreqProxTermsWriterPerField> fields = new LinkedHashMap<string, FreqProxTermsWriterPerField>();
@@ -281,7 +282,7 @@ internal class FreqProxFields : Fields
         /// <summary>
         /// Expert: Returns the TermsEnums internal state to position the TermsEnum without re-seeking
         /// the term dictionary.
-        /// 
+        ///
         /// <p>NOTE: A seek by {@link TermState} might not capture the {@link AttributeSource}'s state.
         /// Callers must maintain the {@link AttributeSource} states separately
         /// </summary>

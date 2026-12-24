@@ -4,6 +4,7 @@ using Lucene.Tests.Mockfile;
 using Lucene.Tests.Util;
 
 namespace Lucene.Index;
+
 public class TestTrackingTmpOutputDirectoryWrapper : LuceneTestCase
 {
     public virtual void TestCopyFromTracksLogicalNameInTemporaryFiles()

@@ -4,6 +4,7 @@ using Lucene.Analysis.Standard;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Br;
+
 public sealed class BrazilianAnalyzer : StopwordAnalyzerBase
 {
     /// <summary>

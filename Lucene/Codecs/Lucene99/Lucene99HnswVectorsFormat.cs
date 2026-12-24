@@ -6,6 +6,7 @@ using Lucene.Store;
 using Lucene.Util.Hnsw;
 
 namespace Lucene.Codecs.Lucene99;
+
 public sealed class Lucene99HnswVectorsFormat : KnnVectorsFormat
 {
     internal static readonly string META_CODEC_NAME = "Lucene99HnswVectorsFormatMeta";
@@ -17,7 +18,7 @@ public sealed class Lucene99HnswVectorsFormat : KnnVectorsFormat
     public static readonly int VERSION_CURRENT = VERSION_GROUPVARINT;
     /// <summary>
     /// A maximum configurable maximum max conn.
-    /// 
+    ///
     /// <p>NOTE: We eagerly populate `float[MAX_CONN*2]` and `int[MAX_CONN*2]`, so exceptionally large
     /// numbers here will use an inordinate amount of heap
     /// </summary>
@@ -43,16 +44,16 @@ public sealed class Lucene99HnswVectorsFormat : KnnVectorsFormat
     /// <summary>
     /// Minimum estimated search effort (in terms of expected visited nodes) required before building
     /// an HNSW graph for a segment.
-    /// 
+    ///
     /// <p>This threshold is compared against the value produced by {@link
     /// Lucene.util.hnsw.HnswGraphSearcher#expectedVisitedNodes(int, int)}, which estimates
     /// how many nodes would be visited during a vector search based on the current graph size and
     /// {@code k} (neighbours to find).
-    /// 
+    ///
     /// <p>If the estimated number of visited nodes falls below this threshold, HNSW graph construction
     /// is skipped for that segment - typically for small flushes or low document count segments -
     /// since the overhead of building the graph would outweigh its search benefits.
-    /// 
+    ///
     /// <p>Default: {@code 100}
     /// </summary>
     public static readonly int HNSW_GRAPH_THRESHOLD = 100;
@@ -78,7 +79,7 @@ public sealed class Lucene99HnswVectorsFormat : KnnVectorsFormat
     /// The threshold to use to bypass HNSW graph building for tiny segments in terms of k for a graph
     /// i.e. number of docs to match the query (default is {@link
     /// Lucene99HnswVectorsFormat#HNSW_GRAPH_THRESHOLD}).
-    /// 
+    ///
     /// <ul>
     ///   <li>0 indicates that the graph is always built.
     ///   <li>0 indicates that the graph needs certain or more nodes before it starts building.

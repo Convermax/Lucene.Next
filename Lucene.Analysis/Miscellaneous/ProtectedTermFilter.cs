@@ -1,6 +1,7 @@
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.Miscellaneous;
+
 public class ProtectedTermFilter : ConditionalTokenFilter
 {
     private readonly CharArraySet protectedTerms;

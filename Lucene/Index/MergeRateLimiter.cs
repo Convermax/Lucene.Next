@@ -4,6 +4,7 @@ using Lucene.Store;
 using static Lucene.Index.MergePolicy.OneMergeProgress;
 
 namespace Lucene.Index;
+
 public class MergeRateLimiter : RateLimiter
 {
     private static readonly int MIN_PAUSE_CHECK_MSEC = 25;

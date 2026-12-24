@@ -5,6 +5,7 @@ using Lucene.Store;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util.Compress;
+
 public abstract class LZ4TestCase : LuceneTestCase
 {
     protected abstract LZ4.HashTable NewHashTable();
@@ -59,7 +60,7 @@ public abstract class LZ4TestCase : LuceneTestCase
         byte[] compressed = @out.ToArrayCopy();
         int off = 0;
         int decompressedOff = 0;
-        for (;;)
+        for (; ; )
         {
             int token = compressed[off++] & 0xFF;
             int literalLen = token >>> 4;

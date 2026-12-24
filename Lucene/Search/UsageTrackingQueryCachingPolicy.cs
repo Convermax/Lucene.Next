@@ -2,6 +2,7 @@ using J2N;
 using Lucene.Util;
 
 namespace Lucene.Search;
+
 public class UsageTrackingQueryCachingPolicy : QueryCachingPolicy
 {
     // the hash code that we use as a sentinel in the ring buffer.

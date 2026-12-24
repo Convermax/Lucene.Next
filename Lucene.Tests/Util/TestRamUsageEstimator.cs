@@ -6,6 +6,7 @@ using static Lucene.Tests.Util.RamUsageTester;
 using static Lucene.Util.RamUsageEstimator;
 
 namespace Lucene.Util;
+
 public class TestRamUsageEstimator : LuceneTestCase
 {
     internal static readonly string[] strings = new string[]

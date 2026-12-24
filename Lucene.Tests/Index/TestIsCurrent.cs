@@ -3,6 +3,7 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 
 namespace Lucene.Index;
+
 public class TestIsCurrent : LuceneTestCase
 {
     private RandomIndexWriter writer;

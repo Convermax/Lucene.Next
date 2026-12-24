@@ -4,6 +4,7 @@ using J2N;
 using J2N.Text;
 
 namespace Lucene.Util;
+
 public sealed class Version
 {
     /// <remarks>@deprecated Use latest</remarks>
@@ -196,7 +197,7 @@ public sealed class Version
 
     /// <summary>
     /// Match settings and bugs in Lucene's 11.0.0 release.
-    /// 
+    ///
     /// <p>Use this to get the latest &amp; greatest settings, bug fixes, etc, for Lucene.
     /// </summary>
     public static readonly Lucene.Util.Version LUCENE_11_0_0 = new Lucene.Util.Version(11, 0, 0);
@@ -207,7 +208,7 @@ public sealed class Version
     /// <b>WARNING</b>: if you use this setting, and then upgrade to a newer release of Lucene, sizable
     /// changes may happen. If backwards compatibility is important then you should instead explicitly
     /// specify an actual version.
-    /// 
+    ///
     /// <p>If you use this constant then you may need to <b>re-index all of your documents</b> when
     /// upgrading Lucene, as the way text is indexed may have changed. Additionally, you may need to
     /// <b>re-test your entire application</b> to ensure it behaves as expected, as some defaults may
@@ -224,36 +225,36 @@ public sealed class Version
     /// Constant for the minimal supported major version number of an index. This version is defined by
     /// the major version number that initially created the index. Segment codecs from this constant
     /// through {@link #LATEST} are built-in.
-    /// 
+    ///
     /// <p>This constant is manually controlled and should only be bumped when format changes make it
     /// impossible to safely read older indexes. Examples include:
-    /// 
+    ///
     /// <ul>
     ///   <li>Lossy encoding changes (e.g., norms format changes that cannot be recovered)
     ///   <li>Index-level format changes that prevent reading (e.g., segments_N file format)
     ///   <li>Critical corruption bugs that make older indexes potentially invalid
     /// </ul>
-    /// 
+    ///
     /// <p>This constant should NOT be bumped automatically with major version number releases. The
     /// goal is to allow users to upgrade across multiple major version numbers when safe to do so.
-    /// 
+    ///
     /// <p><b>When to bump this constant:</b>
-    /// 
+    ///
     /// <ul>
     ///   <li>When introducing an incompatible on-disk format change
     ///   <li>When fixing a critical bug that makes older indexes potentially corrupt
     ///   <li>When the maintenance burden of supporting older creation versions becomes too high
     /// </ul>
-    /// 
+    ///
     /// <p><b>How to bump this constant:</b>
-    /// 
+    ///
     /// <ol>
     ///   <li>Set the value to the last major version number before the breaking change
     ///   <li>Update tests to reflect the new minimum
     ///   <li>Update CHANGES.txt and MIGRATE.md with upgrade instructions
     ///   <li>Ensure IndexFormatTooOldException messages reference the new minimum
     /// </ol>
-    /// 
+    ///
     /// <p><b>Example:</b> If a breaking change is introduced in version 15.0.0, set this constant to
     /// 14, which will prevent indexes created with major version numbers 13 and earlier from being
     /// opened.
@@ -266,7 +267,7 @@ public sealed class Version
     private static string implementationVersion;
     /// <summary>
     /// Parse a version number of the form {@code "major.minor.bugfix.prerelease"}.
-    /// 
+    ///
     /// <p>Part {@code ".bugfix"} and part {@code ".prerelease"} are optional. Note that this is
     /// forwards compatible: the parsed version does not have to exist as a constant.
     /// </summary>
@@ -362,7 +363,7 @@ public sealed class Version
 
     /// <summary>
     /// Parse the given version number as a constant or dot based version.
-    /// 
+    ///
     /// <p>This method allows to use {@code "LUCENE_X_Y"} constant names, or version numbers in the
     /// format {@code "x.y.z"}.
     /// </summary>

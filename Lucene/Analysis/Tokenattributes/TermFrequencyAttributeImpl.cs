@@ -1,6 +1,7 @@
 using Lucene.Util;
 
 namespace Lucene.Analysis.Tokenattributes;
+
 public class TermFrequencyAttributeImpl : AttributeImpl, TermFrequencyAttribute
 {
     private int termFrequency = 1;
