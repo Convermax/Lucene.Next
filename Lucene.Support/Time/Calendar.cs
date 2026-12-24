@@ -12,11 +12,11 @@ public class Calendar
     public const int SECOND = 5;
     public const int MILLISECOND = 6;
 
-    public Calendar() : this(TimeZoneInfo.Utc)
+    public Calendar() : this(TimeZoneInfo.Local)
     {
     }
 
-    private Calendar(TimeZoneInfo tz)
+    protected Calendar(TimeZoneInfo tz)
     {
         this.tz = tz;
         isUtc = tz.BaseUtcOffset == TimeSpan.Zero && !tz.SupportsDaylightSavingTime;
@@ -64,7 +64,7 @@ public class Calendar
 
     public DateTime GetTime()
     {
-        return dt;
+        return tz.Equals(TimeZoneInfo.Local) ? dt.ToLocalTime() : dt;
     }
 
     public void Set(int v1, int v2, int v3, int v4, int v5, int v6)
