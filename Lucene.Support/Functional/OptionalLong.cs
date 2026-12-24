@@ -58,4 +58,21 @@ public abstract class OptionalOfStruct<T>
     {
         return v.HasValue ? v.Value : throw new NoSuchElementException();
     }
+
+    public override bool Equals(object? obj)
+    {
+        return obj is not null
+            && GetType() == obj.GetType()
+            && EqualityComparer<T?>.Default.Equals(v, ((OptionalOfStruct<T>)obj).v);
+    }
+
+    public override int GetHashCode()
+    {
+        return v.HasValue ? v.Value.GetHashCode() : 0;
+    }
+
+    public override string ToString()
+    {
+        return v.HasValue ? $"{GetType().Name}[{v.Value}]" : $"{GetType().Name}.empty";
+    }
 }

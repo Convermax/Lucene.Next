@@ -9,7 +9,7 @@ public class Collectors
 
     public static Collector<string, string, string> Joining(string vals)
     {
-        return new StringCollector(vals);
+        return new StringCollector(vals, string.Empty, string.Empty);
     }
 
     public static Collector<string, string, string> Joining()

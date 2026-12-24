@@ -123,6 +123,9 @@ Known to do less, and accepted:
 - `Arrays.AsList` returns a detached mutable `List` because callers declare `List<T>`.
 - `FSUtils.Relativize` returns `"."` for identical paths because `DirectoryInfo` rejects an empty path string.
 - `BasicFileAttributes.FileKey` returns the Windows volume serial and file index via `GetFileInformationByHandle` where JDK 21 on Windows returns `null`.
+- `Collectors` methods return single-use stateful `Collector` instances rather than reusable collector definitions.
+- `Collectors.ToMap` returns a `Dictionary`, so it rejects `null` keys (where Java's `HashMap` accepts one).
+- `LongStream.Average` returns `Optional<double>` rather than `OptionalDouble`.
 
 ## Different on purpose
 

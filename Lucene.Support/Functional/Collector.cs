@@ -11,44 +11,57 @@ public interface Collector<TIn, TEl, TOut>
 public class StringCollector : Collector<string, string, string>
 {
     StringBuilder result = new StringBuilder();
-    private string? separator;
-    private string right;
+    private readonly bool validate;
+    private readonly string? separator;
+    private readonly string? left;
+    private string? right;
     private bool first = true;
 
     public StringCollector(string separator, string left = null, string right = null)
     {
+        this.validate = true;
         this.separator = separator;
+        this.left = left;
         this.right = right;
-        if (left is not null)
-        {
-            result.Append(left);
-        }
     }
 
     public StringCollector()
     {
     }
 
+    private void Validate()
+    {
+        if (validate && (separator is null || left is null || right is null))
+            throw new ArgumentNullException(separator is null ? nameof(separator) : left is null ? nameof(left) : nameof(right));
+    }
+
     public void Add(string el)
     {
+        Validate();
+        string s = el ?? "null";
         if (first)
         {
-            result.Append(el);
+            if (left is not null)
+                result.Append(left);
+            result.Append(s);
             first = false;
         }
         else if (separator is string str)
         {
-            result.Append(separator);
-            result.Append(el);
+            result.Append(str);
+            result.Append(s);
         }
         else
         {
-            result.Append(el);
+            result.Append(s);
         }
     }
 
     public string Done()
     {
+        Validate();
+        if (first && left is not null)
+            result.Append(left);
         if (right is not null)
             result.Append(right);
         right = null;
@@ -96,7 +109,9 @@ internal class GroupingCollector<TK, TV> : Collector<Dictionary<TK, IList<TV>>, 
 
     public void Add(TV el)
     {
+        ArgumentNullException.ThrowIfNull(classifier);
         var key = classifier(el);
+        ArgumentNullException.ThrowIfNull(key);
         if (!result.TryGetValue(key, out var group))
             result.Add(key, group = new List<TV>());
         group.Add(el);
@@ -111,9 +126,10 @@ internal class GroupingCollector<TK, TV> : Collector<Dictionary<TK, IList<TV>>, 
 internal class DictionaryCollector<TIn, TK, TV> : Collector<Dictionary<TK, TV>, TIn, Dictionary<TK, TV>>
 {
     Dictionary<TK, TV> result = new Dictionary<TK, TV>();
-    private Func<TIn, TK> fnK;
-    private Func<TIn, TV> fnV;
-    private Func<TV, TV, TV> merge;
+    private readonly Func<TIn, TK> fnK;
+    private readonly Func<TIn, TV> fnV;
+    private readonly Func<TV, TV, TV>? merge;
+    private readonly bool hasMerge;
 
     public DictionaryCollector(Func<TIn, TK> fnK, Func<TIn, TV> fnV)
     {
@@ -124,19 +140,39 @@ internal class DictionaryCollector<TIn, TK, TV> : Collector<Dictionary<TK, TV>, 
     public DictionaryCollector(Func<TIn, TK> fnK, Func<TIn, TV> fnV, Func<TV, TV, TV> merge) : this(fnK, fnV)
     {
         this.merge = merge;
+        this.hasMerge = true;
     }
 
     public void Add(TIn el)
     {
-        if (merge is not null)
+        ArgumentNullException.ThrowIfNull(fnK);
+        ArgumentNullException.ThrowIfNull(fnV);
+        if (hasMerge)
+            ArgumentNullException.ThrowIfNull(merge);
+        var key = fnK(el);
+        var value = fnV(el);
+        if (value is null)
+            throw new ArgumentNullException(nameof(el), "Null value in Collectors.ToMap");
+        if (hasMerge)
         {
-            var key = fnK(el);
-            var value = fnV(el);
-            result[key] = result.TryGetValue(key, out var existing) ? merge(existing, value) : value;
+            if (result.TryGetValue(key, out var existing))
+            {
+                var merged = merge!(existing, value);
+                if (merged is null)
+                    result.Remove(key);
+                else
+                    result[key] = merged;
+            }
+            else
+            {
+                result[key] = value;
+            }
         }
         else
         {
-            result.Add(fnK(el), fnV(el));
+            if (result.ContainsKey(key))
+                throw new InvalidOperationException($"Duplicate key {key}");
+            result[key] = value;
         }
     }
 

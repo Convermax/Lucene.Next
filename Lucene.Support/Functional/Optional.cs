@@ -24,7 +24,9 @@ public class Optional<T>
 
     public static Optional<T> Of([AllowNull] T value)
     {
-        return value is null ? Empty() : new Optional<T>(value);
+        if (value is null)
+            throw new ArgumentNullException(nameof(value));
+        return new Optional<T>(value);
     }
 
     public static Optional<TArg> OfNullable<TArg>(TArg value)
@@ -76,11 +78,35 @@ public class Optional<T>
 
     public Optional<T> Filter(Func<T, bool> filter)
     {
-        return HasValue() && filter(_value) ? new Optional<T>(_value) : Optional<T>.Empty();
+        ArgumentNullException.ThrowIfNull(filter);
+        return HasValue() && filter(_value!) ? this : Empty();
     }
 
     public Optional<V> Map<V>(Func<T, V> parse)
     {
-        return HasValue() ? Optional<V>.Of(parse(_value)) : Optional<V>.Empty();
+        ArgumentNullException.ThrowIfNull(parse);
+        if (!HasValue())
+            return Optional<V>.Empty();
+        var mapped = parse(_value!);
+        return mapped is null ? Optional<V>.Empty() : new Optional<V>(mapped);
+    }
+
+    public override bool Equals(object? obj)
+    {
+        if (ReferenceEquals(this, obj))
+            return true;
+        if (obj is not Optional<T> other)
+            return false;
+        return _hasValue == other._hasValue && (!_hasValue || Objects.Equals(_value, other._value));
+    }
+
+    public override int GetHashCode()
+    {
+        return _hasValue ? _value?.GetHashCode() ?? 0 : 0;
+    }
+
+    public override string ToString()
+    {
+        return _hasValue ? $"Optional[{JavaText.Format(_value)}]" : "Optional.empty";
     }
 }

@@ -2,58 +2,94 @@ namespace Lucene.Support;
 
 public class DoubleStream
 {
-    private IEnumerable<double> enumerable;
+    private readonly IEnumerable<double> enumerable;
+    private bool consumed;
 
     public DoubleStream(IEnumerable<double> enumerable)
     {
         this.enumerable = enumerable;
     }
 
+    private void Consume()
+    {
+        if (consumed)
+            throw new InvalidOperationException("stream has already been operated upon or closed");
+        consumed = true;
+    }
+
+    private static void SumWithCompensation(ref double sum, ref double sumCompensation, ref double simpleSum, double value)
+    {
+        simpleSum += value;
+        double tmp = value - sumCompensation;
+        double velvel = sum + tmp;
+        sumCompensation = (velvel - sum) - tmp;
+        sum = velvel;
+    }
+
+    private static double ComputeFinalSum(double sum, double sumCompensation, double simpleSum)
+    {
+        double tmp = sum + sumCompensation;
+        if (double.IsNaN(tmp) && double.IsInfinity(simpleSum))
+            return simpleSum;
+        return tmp;
+    }
+
     public double[] ToArray()
     {
+        Consume();
         return enumerable.ToArray();
     }
 
     public double Sum()
     {
-        return enumerable.Sum();
+        Consume();
+        double sum = 0.0, sumCompensation = 0.0, simpleSum = 0.0;
+        foreach (double d in enumerable)
+            SumWithCompensation(ref sum, ref sumCompensation, ref simpleSum, d);
+        return ComputeFinalSum(sum, sumCompensation, simpleSum);
     }
 
     public DoubleStream Filter(Func<double, bool> value)
     {
+        Consume();
+        ArgumentNullException.ThrowIfNull(value);
         return new DoubleStream(enumerable.Where(value));
     }
 
     public DoubleSummaryStatistics SummaryStatistics()
     {
-        double min = double.PositiveInfinity, max = double.NegativeInfinity, sum = 0;
+        Consume();
+        double min = double.PositiveInfinity, max = double.NegativeInfinity, sum = 0.0, sumCompensation = 0.0, simpleSum = 0.0;
         long count = 0;
         foreach (double d in enumerable)
         {
             count++;
             max = Math.Max(d, max);
             min = Math.Min(d, min);
-
-            sum += d;
+            SumWithCompensation(ref sum, ref sumCompensation, ref simpleSum, d);
         }
 
+        double finalSum = ComputeFinalSum(sum, sumCompensation, simpleSum);
         return new DoubleSummaryStatistics
         {
-            Average = count > 0 ? sum / count : 0.0,
+            Average = count > 0 ? finalSum / count : 0.0,
             Max = max,
             Min = min,
             Count = count,
-            Sum = sum
+            Sum = finalSum
         };
     }
 
     public int Count()
     {
+        Consume();
         return enumerable.Count();
     }
 
     public DoubleStream Map(Func<double, double> value)
     {
+        Consume();
+        ArgumentNullException.ThrowIfNull(value);
         return new DoubleStream(enumerable.Select(value));
     }
 }
