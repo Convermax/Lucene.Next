@@ -7,7 +7,12 @@ internal sealed class CheckOut
 {
     private ulong digest = 0xCBF29CE484222325UL;
     private long calls;
-    private readonly TextWriter writer = Console.Out;
+    private readonly TextWriter writer;
+
+    public CheckOut(TextWriter? writer = null)
+    {
+        this.writer = writer ?? Console.Out;
+    }
 
     public void Section(string name)
     {
