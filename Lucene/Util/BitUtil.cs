@@ -57,27 +57,27 @@ public sealed class BitUtil
     /// {@code short vh.get(byte[] arr, int ofs)} and {@code void vh.set(byte[] arr, int ofs, short
     /// val)}
     /// </summary>
-    public static readonly VarHandle VH_LE_SHORT = MethodHandles.ByteArrayViewVarHandle(typeof(short[]), ByteOrder.LittleEndian);
+    public static readonly VarHandle<short> VH_LE_SHORT = MethodHandles.ByteArrayViewVarHandle<short>(ByteOrder.LittleEndian);
     /// <summary>
     /// A {@link VarHandle} to read/write little endian {@code int} from a byte array. Shape: {@code
     /// int vh.get(byte[] arr, int ofs)} and {@code void vh.set(byte[] arr, int ofs, int val)}
     /// </summary>
-    public static readonly VarHandle VH_LE_INT = MethodHandles.ByteArrayViewVarHandle(typeof(int[]), ByteOrder.LittleEndian);
+    public static readonly VarHandle<int> VH_LE_INT = MethodHandles.ByteArrayViewVarHandle<int>(ByteOrder.LittleEndian);
     /// <summary>
     /// A {@link VarHandle} to read/write little endian {@code long} from a byte array. Shape: {@code
     /// long vh.get(byte[] arr, int ofs)} and {@code void vh.set(byte[] arr, int ofs, long val)}
     /// </summary>
-    public static readonly VarHandle VH_LE_LONG = MethodHandles.ByteArrayViewVarHandle(typeof(long[]), ByteOrder.LittleEndian);
+    public static readonly VarHandle<long> VH_LE_LONG = MethodHandles.ByteArrayViewVarHandle<long>(ByteOrder.LittleEndian);
     /// <summary>
     /// A {@link VarHandle} to read/write little endian {@code float} from a byte array. Shape: {@code
     /// float vh.get(byte[] arr, int ofs)} and {@code void vh.set(byte[] arr, int ofs, float val)}
     /// </summary>
-    public static readonly VarHandle VH_LE_FLOAT = MethodHandles.ByteArrayViewVarHandle(typeof(float[]), ByteOrder.LittleEndian);
+    public static readonly VarHandle<float> VH_LE_FLOAT = MethodHandles.ByteArrayViewVarHandle<float>(ByteOrder.LittleEndian);
     /// <summary>
     /// A {@link VarHandle} to read/write little endian {@code double} from a byte array. Shape: {@code
     /// double vh.get(byte[] arr, int ofs)} and {@code void vh.set(byte[] arr, int ofs, double val)}
     /// </summary>
-    public static readonly VarHandle VH_LE_DOUBLE = MethodHandles.ByteArrayViewVarHandle(typeof(double[]), ByteOrder.LittleEndian);
+    public static readonly VarHandle<double> VH_LE_DOUBLE = MethodHandles.ByteArrayViewVarHandle<double>(ByteOrder.LittleEndian);
     /// <summary>
     /// A {@link VarHandle} to read/write native endian {@code short} from/to a byte array. Shape:
     /// {@code short vh.get(byte[] arr, int ofs)} and {@code void vh.set(byte[] arr, int ofs, short
@@ -87,7 +87,7 @@ public sealed class BitUtil
     /// randomize it. If you need to communicate with native APIs (e.g., Java's Panama API), use {@link
     /// ByteOrder#nativeOrder()}.
     /// </summary>
-    public static readonly VarHandle VH_NATIVE_SHORT = MethodHandles.ByteArrayViewVarHandle(typeof(short[]), NATIVE_BYTE_ORDER);
+    public static readonly VarHandle<short> VH_NATIVE_SHORT = MethodHandles.ByteArrayViewVarHandle<short>(NATIVE_BYTE_ORDER);
     /// <summary>
     /// A {@link VarHandle} to read/write native endian {@code int} from a byte array. Shape: {@code
     /// int vh.get(byte[] arr, int ofs)} and {@code void vh.set(byte[] arr, int ofs, int val)}
@@ -96,7 +96,7 @@ public sealed class BitUtil
     /// randomize it. If you need to communicate with native APIs (e.g., Java's Panama API), use {@link
     /// ByteOrder#nativeOrder()}.
     /// </summary>
-    public static readonly VarHandle VH_NATIVE_INT = MethodHandles.ByteArrayViewVarHandle(typeof(int[]), NATIVE_BYTE_ORDER);
+    public static readonly VarHandle<int> VH_NATIVE_INT = MethodHandles.ByteArrayViewVarHandle<int>(NATIVE_BYTE_ORDER);
     /// <summary>
     /// A {@link VarHandle} to read/write native endian {@code long} from a byte array. Shape: {@code
     /// long vh.get(byte[] arr, int ofs)} and {@code void vh.set(byte[] arr, int ofs, long val)}
@@ -105,7 +105,7 @@ public sealed class BitUtil
     /// randomize it. If you need to communicate with native APIs (e.g., Java's Panama API), use {@link
     /// ByteOrder#nativeOrder()}.
     /// </summary>
-    public static readonly VarHandle VH_NATIVE_LONG = MethodHandles.ByteArrayViewVarHandle(typeof(long[]), NATIVE_BYTE_ORDER);
+    public static readonly VarHandle<long> VH_NATIVE_LONG = MethodHandles.ByteArrayViewVarHandle<long>(NATIVE_BYTE_ORDER);
     /// <summary>
     /// A {@link VarHandle} to read/write native endian {@code float} from a byte array. Shape: {@code
     /// float vh.get(byte[] arr, int ofs)} and {@code void vh.set(byte[] arr, int ofs, float val)}
@@ -114,7 +114,7 @@ public sealed class BitUtil
     /// randomize it. If you need to communicate with native APIs (e.g., Java's Panama API), use {@link
     /// ByteOrder#nativeOrder()}.
     /// </summary>
-    public static readonly VarHandle VH_NATIVE_FLOAT = MethodHandles.ByteArrayViewVarHandle(typeof(float[]), NATIVE_BYTE_ORDER);
+    public static readonly VarHandle<float> VH_NATIVE_FLOAT = MethodHandles.ByteArrayViewVarHandle<float>(NATIVE_BYTE_ORDER);
     /// <summary>
     /// A {@link VarHandle} to read/write native endian {@code double} from a byte array. Shape: {@code
     /// double vh.get(byte[] arr, int ofs)} and {@code void vh.set(byte[] arr, int ofs, double val)}
@@ -123,37 +123,37 @@ public sealed class BitUtil
     /// randomize it. If you need to communicate with native APIs (e.g., Java's Panama API), use {@link
     /// ByteOrder#nativeOrder()}.
     /// </summary>
-    public static readonly VarHandle VH_NATIVE_DOUBLE = MethodHandles.ByteArrayViewVarHandle(typeof(double[]), NATIVE_BYTE_ORDER);
+    public static readonly VarHandle<double> VH_NATIVE_DOUBLE = MethodHandles.ByteArrayViewVarHandle<double>(NATIVE_BYTE_ORDER);
     /// <summary>
     /// A {@link VarHandle} to read/write big endian {@code short} from a byte array. Shape: {@code
     /// short vh.get(byte[] arr, int ofs)} and {@code void vh.set(byte[] arr, int ofs, short val)}
     /// </summary>
     /// <remarks>@deprecatedBetter use little endian unless it is needed for backwards compatibility.</remarks>
-    public static readonly VarHandle VH_BE_SHORT = MethodHandles.ByteArrayViewVarHandle(typeof(short[]), ByteOrder.BigEndian);
+    public static readonly VarHandle<short> VH_BE_SHORT = MethodHandles.ByteArrayViewVarHandle<short>(ByteOrder.BigEndian);
     /// <summary>
     /// A {@link VarHandle} to read/write big endian {@code int} from a byte array. Shape: {@code int
     /// vh.get(byte[] arr, int ofs)} and {@code void vh.set(byte[] arr, int ofs, int val)}
     /// </summary>
     /// <remarks>@deprecatedBetter use little endian unless it is needed for backwards compatibility.</remarks>
-    public static readonly VarHandle VH_BE_INT = MethodHandles.ByteArrayViewVarHandle(typeof(int[]), ByteOrder.BigEndian);
+    public static readonly VarHandle<int> VH_BE_INT = MethodHandles.ByteArrayViewVarHandle<int>(ByteOrder.BigEndian);
     /// <summary>
     /// A {@link VarHandle} to read/write big endian {@code long} from a byte array. Shape: {@code long
     /// vh.get(byte[] arr, int ofs)} and {@code void vh.set(byte[] arr, int ofs, long val)}
     /// </summary>
     /// <remarks>@deprecatedBetter use little endian unless it is needed for backwards compatibility.</remarks>
-    public static readonly VarHandle VH_BE_LONG = MethodHandles.ByteArrayViewVarHandle(typeof(long[]), ByteOrder.BigEndian);
+    public static readonly VarHandle<long> VH_BE_LONG = MethodHandles.ByteArrayViewVarHandle<long>(ByteOrder.BigEndian);
     /// <summary>
     /// A {@link VarHandle} to read/write big endian {@code float} from a byte array. Shape: {@code
     /// float vh.get(byte[] arr, int ofs)} and {@code void vh.set(byte[] arr, int ofs, float val)}
     /// </summary>
     /// <remarks>@deprecatedBetter use little endian unless it is needed for backwards compatibility.</remarks>
-    public static readonly VarHandle VH_BE_FLOAT = MethodHandles.ByteArrayViewVarHandle(typeof(float[]), ByteOrder.BigEndian);
+    public static readonly VarHandle<float> VH_BE_FLOAT = MethodHandles.ByteArrayViewVarHandle<float>(ByteOrder.BigEndian);
     /// <summary>
     /// A {@link VarHandle} to read/write big endian {@code double} from a byte array. Shape: {@code
     /// double vh.get(byte[] arr, int ofs)} and {@code void vh.set(byte[] arr, int ofs, double val)}
     /// </summary>
     /// <remarks>@deprecatedBetter use little endian unless it is needed for backwards compatibility.</remarks>
-    public static readonly VarHandle VH_BE_DOUBLE = MethodHandles.ByteArrayViewVarHandle(typeof(double[]), ByteOrder.BigEndian);
+    public static readonly VarHandle<double> VH_BE_DOUBLE = MethodHandles.ByteArrayViewVarHandle<double>(ByteOrder.BigEndian);
     /// <summary>
     /// returns the next highest power of two, or the current value if it's already a power of two or
     /// zero

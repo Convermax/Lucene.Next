@@ -4,9 +4,10 @@ using System.Reflection;
 namespace J2N;
 public class MethodHandles
 {
-    public static VarHandle ByteArrayViewVarHandle(Type type, ByteOrder bigEndian)
+    public static VarHandle<T> ByteArrayViewVarHandle<T>(ByteOrder order)
+        where T : unmanaged
     {
-        return new VarHandle(type, bigEndian);
+        return new VarHandle<T>(order);
     }
 
     public static Lookup PublicLookup()

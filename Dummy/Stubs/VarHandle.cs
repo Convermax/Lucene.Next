@@ -1,139 +1,59 @@
-
 using J2N.IO;
 using System.Buffers.Binary;
+using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 
 namespace J2N;
-public class VarHandle
+
+/// <summary>
+/// Java's view of a byte array as values of type <typeparamref name="T"/> in a byte order. Kept in a static readonly field a
+/// read is a single load for the JIT.
+/// </summary>
+public readonly struct VarHandle<T>
+    where T : unmanaged
 {
-    private Type type;
-    private ByteOrder order;
+    private readonly bool reverse;
 
-    public VarHandle(Type type, ByteOrder order)
+    public VarHandle(ByteOrder order)
     {
-        this.type = type;
-        this.order = order;
+        reverse = order == ByteOrder.LittleEndian != BitConverter.IsLittleEndian;
     }
 
-    public object Get(byte[] buffer, int limit)
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public T Get(byte[] buffer, int offset)
     {
-        if(type == typeof(int[])&& order == ByteOrder.LittleEndian)
-        {
-           return BinaryPrimitives.ReadInt32LittleEndian(buffer.AsSpan(limit));
-        }
-        if (type == typeof(int[]) && order == ByteOrder.BigEndian)
-        {
-            return BinaryPrimitives.ReadInt32BigEndian(buffer.AsSpan(limit));
-        }
-        if (type == typeof(long[]) && order == ByteOrder.LittleEndian)
-        {
-            return BinaryPrimitives.ReadInt64LittleEndian(buffer.AsSpan(limit));
-        }
-        if (type == typeof(long[]) && order == ByteOrder.BigEndian)
-        {
-            return BinaryPrimitives.ReadInt64BigEndian(buffer.AsSpan(limit));
-        }
-        if (type == typeof(short[]) && order == ByteOrder.BigEndian)
-        {
-            return BinaryPrimitives.ReadInt16BigEndian(buffer.AsSpan(limit));
-        }
-        if (type == typeof(short[]) && order == ByteOrder.LittleEndian)
-        {
-            return BinaryPrimitives.ReadInt16LittleEndian(buffer.AsSpan(limit));
-        }
-        if (type == typeof(float[]) && order == ByteOrder.LittleEndian)
-        {
-            return BinaryPrimitives.ReadSingleLittleEndian(buffer.AsSpan(limit));
-        }
-        if (type == typeof(float[]) && order == ByteOrder.BigEndian)
-        {
-            return BinaryPrimitives.ReadSingleBigEndian(buffer.AsSpan(limit));
-        }
-        if (type == typeof(double[]) && order == ByteOrder.LittleEndian)
-        {
-            return BinaryPrimitives.ReadDoubleLittleEndian(buffer.AsSpan(limit));
-        }
-        if (type == typeof(double[]) && order == ByteOrder.BigEndian)
-        {
-            return BinaryPrimitives.ReadDoubleBigEndian(buffer.AsSpan(limit));
-        }
-        throw new NotImplementedException();
+        T value = Unsafe.ReadUnaligned<T>(ref At(buffer, offset));
+        return reverse ? Reverse(value) : value;
     }
 
-    public void Set(byte[] buffer, int limit, long i)
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public void Set(byte[] buffer, int offset, T value)
     {
-        if (type == typeof(int[]) && order == ByteOrder.LittleEndian)
-        {
-            BinaryPrimitives.WriteInt64LittleEndian(buffer.AsSpan(limit), i);
-            return;
-        }
-        if (type == typeof(long[]) && order == ByteOrder.LittleEndian)
-        {
-            BinaryPrimitives.WriteInt64LittleEndian(buffer.AsSpan(limit), i);
-            return;
-        }
-        if (type == typeof(long[]) && order == ByteOrder.BigEndian)
-        {
-            BinaryPrimitives.WriteInt64BigEndian(buffer.AsSpan(limit), i);
-            return;
-        }
-        throw new NotImplementedException();
-    }
-    public void Set(byte[] buffer, int limit, float i)
-    {
-        if (type == typeof(float[]) && order == ByteOrder.LittleEndian)
-        {
-            BinaryPrimitives.WriteSingleLittleEndian(buffer.AsSpan(limit), i);
-            return;
-        }
-        if (type == typeof(float[]) && order == ByteOrder.BigEndian)
-        {
-            BinaryPrimitives.WriteSingleBigEndian(buffer.AsSpan(limit), i);
-            return;
-        }
-        throw new NotImplementedException();
+        Unsafe.WriteUnaligned(ref At(buffer, offset), reverse ? Reverse(value) : value);
     }
 
-    public void Set(byte[] buffer, int limit, double i)
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static ref byte At(byte[] buffer, int offset)
     {
-        if (type == typeof(double[]) && order == ByteOrder.LittleEndian)
-        {
-            BinaryPrimitives.WriteDoubleLittleEndian(buffer.AsSpan(limit), i);
-            return;
-        }
-        if (type == typeof(double[]) && order == ByteOrder.BigEndian)
-        {
-            BinaryPrimitives.WriteDoubleBigEndian(buffer.AsSpan(limit), i);
-            return;
-        }
-        throw new NotImplementedException();
+        if ((ulong)(uint)offset + (uint)Unsafe.SizeOf<T>() > (uint)buffer.Length)
+            ThrowOutOfRange();
+        return ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(buffer), (nint)(uint)offset);
     }
 
-    public void Set(byte[] buffer, int limit, short i)
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static T Reverse(T value)
     {
-        if (type == typeof(short[]) && order == ByteOrder.BigEndian)
-        {
-            BinaryPrimitives.WriteInt16BigEndian(buffer.AsSpan(limit), i);
-            return;
-        }
-        if (type == typeof(short[]) && order == ByteOrder.LittleEndian)
-        {
-            BinaryPrimitives.WriteInt16LittleEndian(buffer.AsSpan(limit), i);
-            return;
-        }
-        throw new NotImplementedException();
+        if (Unsafe.SizeOf<T>() == sizeof(short))
+            return Unsafe.BitCast<short, T>(BinaryPrimitives.ReverseEndianness(Unsafe.BitCast<T, short>(value)));
+        if (Unsafe.SizeOf<T>() == sizeof(int))
+            return Unsafe.BitCast<int, T>(BinaryPrimitives.ReverseEndianness(Unsafe.BitCast<T, int>(value)));
+        return Unsafe.BitCast<long, T>(BinaryPrimitives.ReverseEndianness(Unsafe.BitCast<T, long>(value)));
     }
-    public void Set(byte[] buffer, int limit, int i)
+
+    [DoesNotReturn]
+    private static void ThrowOutOfRange()
     {
-        if (type == typeof(int[]) && order == ByteOrder.LittleEndian)
-        {
-            BinaryPrimitives.WriteInt32LittleEndian(buffer.AsSpan(limit), i);
-            return;
-        }
-        if (type == typeof(int[]) && order == ByteOrder.BigEndian)
-        {
-            BinaryPrimitives.WriteInt32BigEndian(buffer.AsSpan(limit), i);
-            return;
-        }
-        throw new NotImplementedException();
+        throw new IndexOutOfRangeException();
     }
 }
