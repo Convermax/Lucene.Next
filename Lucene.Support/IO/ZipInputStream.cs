@@ -1,12 +1,23 @@
+using System.IO.Compression;
+
 namespace Lucene.Support;
 
 public class ZipInputStream : Stream, IDisposable
 {
-    private readonly ICSharpCode.SharpZipLib.Zip.ZipInputStream inner;
+    private readonly ZipArchive? archive; // null when the stream is no zip file, which has no entries in Java
+    private int next;
+    private Stream? entry;
 
     public ZipInputStream(Stream @in)
     {
-        inner = new ICSharpCode.SharpZipLib.Zip.ZipInputStream(@in);
+        try
+        {
+            archive = new ZipArchive(@in, ZipArchiveMode.Read);
+        }
+        catch (InvalidDataException)
+        {
+            @in.Dispose();
+        }
     }
 
     public override bool CanRead => true;
@@ -21,7 +32,8 @@ public class ZipInputStream : Stream, IDisposable
 
     public void CloseEntry()
     {
-        inner.CloseEntry();
+        entry?.Dispose();
+        entry = null;
     }
 
     public override void Flush()
@@ -30,18 +42,22 @@ public class ZipInputStream : Stream, IDisposable
 
     public ZipEntry? GetNextEntry()
     {
-        var entry = inner.GetNextEntry();
-        return entry is null ? null : new ZipEntry(entry);
+        CloseEntry();
+        if (archive is null || next == archive.Entries.Count)
+            return null;
+        ZipArchiveEntry found = archive.Entries[next++];
+        entry = found.Open();
+        return new ZipEntry(found);
     }
 
     public int Read(byte[] buffer)
     {
-        return inner.Read(buffer, 0, buffer.Length);
+        return Read(buffer, 0, buffer.Length);
     }
 
     public override int Read(byte[] buffer, int offset, int count)
     {
-        return inner.Read(buffer, offset, count);
+        return entry?.Read(buffer, offset, count) ?? 0;
     }
 
     public override long Seek(long offset, SeekOrigin origin)
@@ -62,7 +78,7 @@ public class ZipInputStream : Stream, IDisposable
     protected override void Dispose(bool disposing)
     {
         if (disposing)
-            inner.Dispose();
+            archive?.Dispose();
         base.Dispose(disposing);
     }
 }

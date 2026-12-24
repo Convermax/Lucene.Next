@@ -1,23 +1,25 @@
+using System.IO.Compression;
+
 namespace Lucene.Support;
 
 public class ZipEntry
 {
-    private readonly ICSharpCode.SharpZipLib.Zip.ZipEntry entry;
+    private readonly ZipArchiveEntry entry;
 
-    internal ZipEntry(ICSharpCode.SharpZipLib.Zip.ZipEntry entry)
+    internal ZipEntry(ZipArchiveEntry entry)
     {
         this.entry = entry;
     }
 
     public bool IsDirectory()
     {
-        return entry.IsDirectory;
+        return entry.FullName.EndsWith('/');
     }
 
     public string GetName()
     {
-        return entry.Name;
+        return entry.FullName;
     }
 
-    public override string ToString() => entry.Name;
+    public override string ToString() => entry.FullName;
 }

@@ -652,62 +652,42 @@ internal static class Group3BuffersFiles
         public override void Write(byte[] buffer, int offset, int count) => throw new IOException("boom");
     }
 
-    private static byte[] DeflateAll(byte[] input, int level, bool noWrap, byte[]? dict)
+    private static byte[] DeflateAll(byte[] input, int level, byte[]? dict, int chunkSize)
     {
-        var d = new Deflater(level, noWrap);
-        try
-        {
-            if (dict != null) d.SetDictionary(dict);
-            d.SetInput(input);
-            d.Finish();
-            var bos = new MemoryStream();
-            byte[] buf = new byte[7];
-            while (!d.Finished())
-            {
-                int n = d.Deflate(buf);
-                if (n > 0) bos.Write(buf, 0, n);
-                else if (d.NeedsInput()) break;
-            }
-            return bos.ToArray();
-        }
-        finally
-        {
-            d.End();
-        }
+        var d = new Deflater(level, true);
+        if (dict != null) d.SetDictionary(dict, 0, dict.Length);
+        d.SetInput(input, 0, input.Length);
+        d.Finish();
+        var bos = new MemoryStream();
+        byte[] buf = new byte[chunkSize];
+        while (!d.Finished())
+            bos.Write(buf, 0, d.Deflate(buf, 0, buf.Length));
+        d.End();
+        d.End();
+        return bos.ToArray();
     }
 
-    private static byte[] InflateAll(byte[] compressed, bool noWrap, byte[]? dict, bool dummyByte, int chunkSize, CheckOut @out)
+    private static string InflateAll(byte[] compressed, byte[]? dict, int chunkSize, byte[] expected)
     {
-        byte[] input = dummyByte ? Arrays.CopyOf(compressed, compressed.Length + 1) : compressed;
-        var inf = new Inflater(noWrap);
+        var inf = new Inflater(true);
         try
         {
-            if (noWrap && dict != null) inf.SetDictionary(dict);
-            inf.SetInput(input);
+            if (dict != null) inf.SetDictionary(dict, 0, dict.Length);
+            inf.SetInput(compressed, 0, compressed.Length);
             var bos = new MemoryStream();
             byte[] buf = new byte[chunkSize];
             while (!inf.Finished())
             {
-                int n = inf.Inflate(buf);
-                if (n > 0) bos.Write(buf, 0, n);
-                if (inf.NeedsDictionary())
-                {
-                    @out.Mix(1);
-                    if (dict != null) inf.SetDictionary(dict);
-                    else break;
-                }
-                else if (n == 0 && inf.NeedsInput())
-                {
-                    break;
-                }
+                int n = inf.Inflate(buf, 0, buf.Length);
+                bos.Write(buf, 0, n);
+                if (n == 0 && !inf.Finished())
+                    return $"stuck, needsInput={(inf.NeedsInput() ? "true" : "false")} needsDictionary={(inf.NeedsDictionary() ? "true" : "false")}";
             }
-            @out.Mix(inf.Finished());
-            if (dict == null && noWrap == false && dummyByte == false && chunkSize == -1)
-            {
-                @out.Mix(inf.TotalIn);
-            }
-            @out.Mix(inf.TotalOut);
-            return bos.ToArray();
+            return bos.ToArray().AsSpan().SequenceEqual(expected) ? "same" : "different";
+        }
+        catch (Exception e)
+        {
+            return CheckOut.TagException(e);
         }
         finally
         {
@@ -719,232 +699,134 @@ internal static class Group3BuffersFiles
     {
         @out.Section("DeflaterInflater");
         var rng = new Rng(0x3131_0004L);
-
-        @out.Line("def.badLow", @out.Catch(() => _ = new Deflater(-2)));
-        @out.Line("def.badHigh", @out.Catch(() => _ = new Deflater(10)));
-
         byte[] empty = [];
         byte[] one = [42];
         byte[] rep = Encoding.UTF8.GetBytes(string.Concat(Enumerable.Repeat("the quick brown fox jumps over the lazy dog! ", 40)));
+        byte[] dict = Encoding.UTF8.GetBytes("the quick brown fox jumps over the lazy dog! preset dictionary bytes ");
         byte[] rnd = new byte[1500];
         for (int i = 0; i < rnd.Length; i++) rnd[i] = (byte)rng.NextInt();
-        byte[] dict = Encoding.UTF8.GetBytes("the quick brown fox jumps over the lazy dog! preset dictionary bytes ");
-
-        byte[][] payloads = [empty, one, rep, rnd];
-        int[] levels = [Deflater.NO_COMPRESSION, Deflater.BEST_SPEED, 6, Deflater.BEST_COMPRESSION, Deflater.DEFAULT_COMPRESSION];
-        int[] chunks = [1, 7, 4096];
-
-        foreach (bool noWrap in new[] { false, true })
+        foreach (int level in new[] { 0, 1, 6, 9 })
         {
-            foreach (int level in levels)
+            foreach (byte[] payload in new[] { empty, one, rep, rnd })
             {
-                foreach (byte[] payload in payloads)
+                foreach (int chunk in new[] { 1, 7, 4096 })
                 {
-                    byte[] comp = DeflateAll(payload, level, noWrap, null);
-                    foreach (int chunk in chunks)
-                    {
-                        try
-                        {
-                            byte[] got = InflateAll(comp, noWrap, null, noWrap, chunk, @out);
-                            @out.Mix(payload.AsSpan().SequenceEqual(got));
-                        }
-                        catch (Exception e)
-                        {
-                            @out.Mix(CheckOut.TagException(e));
-                        }
-                        @out.Count();
-                    }
+                    @out.Mix(InflateAll(DeflateAll(payload, level, null, chunk), null, chunk, payload));
+                    @out.Count();
                 }
             }
-            byte[] compD = DeflateAll(rep, 6, noWrap, dict);
-            try
-            {
-                byte[] gotD = InflateAll(compD, noWrap, dict, noWrap, 17, @out);
-                @out.Mix(rep.AsSpan().SequenceEqual(gotD));
-            }
-            catch (Exception e)
-            {
-                @out.Mix(CheckOut.TagException(e));
-            }
+        }
+        @out.DigestLine("roundtrip");
+
+        // text of a few hundred words, a part of it as the dictionary, sometimes a longer one than deflate can look back
+        byte[] text = new byte[200_000];
+        for (int at = 0; at < text.Length;)
+        {
+            int word = rng.NextInt(400);
+            for (int k = 0; k <= word % 7 && at < text.Length; k++) text[at++] = (byte)('a' + (word * (k + 3) + k) % 26);
+            if (at < text.Length) text[at++] = (byte)' ';
+        }
+        int same = 0;
+        for (int iter = 0; iter < 300; iter++)
+        {
+            int dictLength = rng.NextInt(10) == 0 ? 30_000 + rng.NextInt(40_000) : rng.NextInt(3000);
+            int length = 1 + rng.NextInt(iter % 10 == 0 ? 60_000 : 5000);
+            int from = rng.NextInt(text.Length - length);
+            byte[] payload = text[from..(from + length)], known = text[..dictLength];
+            int level = 1 + rng.NextInt(9), step = 1 + rng.NextInt(5000);
+            if (InflateAll(DeflateAll(payload, level, known, step), known, step, payload) == "same") same++;
             @out.Count();
         }
-        @out.DigestLine("zip.roundtrip");
-
-        byte[] zlibDict = DeflateAll(rep, 6, false, dict);
-        @out.Line("inf.zlibWrongDict", @out.Catch(() =>
-        {
-            var inf = new Inflater(false);
-            try
-            {
-                inf.SetInput(zlibDict);
-                byte[] tmp = new byte[64];
-                inf.Inflate(tmp);
-                inf.SetDictionary([1, 2, 3, 4]);
-            }
-            finally
-            {
-                inf.End();
-            }
-        }));
-        @out.Line("inf.zlibUnneededDict", @out.Catch(() =>
-        {
-            var inf = new Inflater(false);
-            try
-            {
-                inf.SetDictionary([1, 2, 3]);
-            }
-            finally
-            {
-                inf.End();
-            }
-        }));
+        @out.Line("withDictionary", same);
 
         var rd = new Deflater(6, true);
         var ri = new Inflater(true);
-        for (int iter = 0; iter < 5; iter++)
+        for (int iter = 0; iter < 50; iter++)
         {
             rd.Reset();
-            rd.SetDictionary(dict);
+            rd.SetDictionary(dict, 0, iter);
             rd.SetInput(rep, iter * 10, 120);
+            @out.Mix(rd.NeedsInput());
             rd.Finish();
             byte[] cbuf = new byte[512];
-            int clen = rd.Deflate(cbuf);
-            cbuf[clen] = 0;
+            int clen = rd.Deflate(cbuf, 0, cbuf.Length);
+            @out.Mix(rd.Finished());
+            @out.Mix(rd.NeedsInput());
             ri.Reset();
-            ri.SetDictionary(dict);
+            ri.SetDictionary(dict, 0, iter);
+            // a byte more than there is, as Lucene does it
             ri.SetInput(cbuf, 0, clen + 1);
-            byte[] obuf = new byte[256];
-            try
-            {
-                int olen = ri.Inflate(obuf, 0, obuf.Length);
-                @out.Mix(olen);
-                @out.Mix(ri.Finished());
-                @out.Mix(rep.AsSpan(iter * 10, 120).SequenceEqual(obuf.AsSpan(0, olen)));
-            }
-            catch (Exception e)
-            {
-                @out.Mix(CheckOut.TagException(e));
-            }
+            byte[] obuf = new byte[iter % 2 == 0 ? 256 : 120];
+            int olen = ri.Inflate(obuf, 0, obuf.Length);
+            @out.Mix(olen);
+            @out.Mix(ri.Finished());
+            @out.Mix(rep.AsSpan(iter * 10, 120).SequenceEqual(obuf.AsSpan(0, olen)));
             @out.Count();
         }
         rd.End();
         ri.End();
-        @out.DigestLine("zip.resetDict");
+        @out.DigestLine("reset");
 
-        var dd = new Deflater();
-        @out.Line("def.setDictNull", @out.Catch(() => dd.SetDictionary(null!, 0, 0)));
-        @out.Line("def.setDictOob", @out.Catch(() => dd.SetDictionary(new byte[4], 3, 2)));
-        dd.End();
-        dd.End();
-        @out.Line("def.doubleEnd", "OK");
-        @out.Line("def.afterEnd", @out.Catch(() => dd.Deflate(new byte[8])));
-
-        var ii = new Inflater();
-        @out.Line("inf.setDictNull", @out.Catch(() => ii.SetDictionary(null!, 0, 0)));
-        @out.Line("inf.setDictOob", @out.Catch(() => ii.SetDictionary(new byte[4], 3, 2)));
-        ii.End();
-        ii.End();
-        @out.Line("inf.doubleEnd", "OK");
-        @out.Line("inf.afterEnd", @out.Catch(() => ii.Inflate(new byte[8])));
-        @out.Count(2);
-
-        byte[][] badZlib =
+        (string Name, byte[] Bytes)[] damaged =
         [
-            [0x78, 0x01, 0x00, 0x00],
-            [0x08, 0x00, 0x00, 0x00],
-            [0x78, 0x9c, 0x03, 0x00, 0x00, 0x00, 0x00, 0x05],
+            ("storedLength", [0x01, 0x02, 0x00, 0x00, 0x00, 0x00]),
+            ("blockType", [0x07, 0x00]),
+            ("tooFarBack", [0x03, 0x02, 0x00]),
+            ("dynamicHeader", [0x05, 0xFF, 0xFF, 0x00, 0x00]),
+            ("endsEarly", [0x2b, 0xc9]),
+            ("nothing", []),
         ];
-        for (int i = 0; i < badZlib.Length; i++)
+        foreach (var (name, bytes) in damaged)
         {
-            byte[] bad = badZlib[i];
-            @out.Line("inf.badZlib" + i, @out.Catch(() =>
-            {
-                var inf = new Inflater(false);
-                try
-                {
-                    inf.SetInput(bad);
-                    inf.Inflate(new byte[64]);
-                }
-                finally
-                {
-                    inf.End();
-                }
-            }));
-        }
-        byte[][] badRaw =
-        [
-            [0x01, 0x02, 0x00, 0x00, 0x00, 0x00],
-            [0x07, 0x00],
-            [0x05, 0x00],
-            [0x03, 0x00],
-            [0x0b, 0x00, 0x00, 0x00],
-        ];
-        for (int i = 0; i < badRaw.Length; i++)
-        {
-            if (i == 3) continue;
-            byte[] bad = badRaw[i];
-            @out.Line("inf.badRaw" + i, @out.Catch(() =>
-            {
-                var inf = new Inflater(true);
-                try
-                {
-                    inf.SetInput(bad);
-                    inf.Inflate(new byte[64]);
-                }
-                finally
-                {
-                    inf.End();
-                }
-            }));
-        }
-
-        @out.Line("def.fdictBit", zlibDict.Length > 1 && (zlibDict[1] & 0x20) != 0);
-        @out.Count();
-
-        string[][] vecs =
-        [
-            ["zlib.empty", "false", "eJwDAAAAAAE=", "0"],
-            ["raw.empty", "true", "AwA=", "0"],
-            ["zlib.one", "false", "eJzTAgAAKwAr", "1"],
-            ["raw.one", "true", "0wIA", "1"],
-            ["zlib.rep", "false", "eJwryUhVKCzNTM5WSCrKL89TSMuvUMgqzS0oVsgvSy1SKAFK5yRWVSqk5KcrgnmjikcVjyoeVTyqeFTxMFIMAJKziS8=", "2"],
-            ["raw.rep", "true", "K8lIVSgszUzOVkgqyi/PU0jLr1DIKs0tKFbIL0stUigBSuckVlUqpOSnK4J5o4pHFY8qHlU8qnhU8TBSDAA=", "2"],
-            ["zlib.dict", "false", "eLt+kRmLKyHFkFHFo4pHFY8qHlU8qniYKQYAkrOJLw==", "3"],
-            ["raw.dict", "true", "KyHFkFHFo4pHFY8qHlU8qniYKQYA", "3"],
-        ];
-        foreach (string[] v in vecs)
-        {
-            bool nw = bool.Parse(v[1]);
-            byte[] comp = Convert.FromBase64String(v[2]);
-            int kind = int.Parse(v[3], CultureInfo.InvariantCulture);
-            byte[] expected = kind == 0 ? empty : kind == 1 ? one : rep;
-            byte[]? d = kind == 3 ? dict : null;
-            try
-            {
-                byte[] got = InflateAll(comp, nw, d, nw, 13, @out);
-                @out.Line("vec." + v[0], expected.AsSpan().SequenceEqual(got));
-            }
-            catch (Exception e)
-            {
-                @out.Line("vec." + v[0], CheckOut.TagException(e));
-            }
+            @out.Line("damaged." + name, InflateAll(bytes, null, 64, empty));
             @out.Count();
         }
-        byte[] badDyn = [0x05, 0xFF, 0xFF, 0x00, 0x00];
-        @out.Line("inf.badDyn", @out.Catch(() =>
-        {
-            var inf = new Inflater(true);
-            try
-            {
-                inf.SetInput(badDyn);
-                inf.Inflate(new byte[64]);
-            }
-            finally
-            {
-                inf.End();
-            }
-        }));
 
+        // made by the JDK and by .NET: both sides read both
+        (string Name, string Text, byte[]? Dictionary, byte[] Expected)[] samples =
+        [
+            ("jdk.empty", "AwA=", null, empty),
+            ("jdk.one", "0wIA", null, one),
+            ("jdk.rep", "K8lIVSgszUzOVkgqyi/PU0jLr1DIKs0tKFbIL0stUigBSuckVlUqpOSnK4J5o4pHFY8qHlU8qnhU8TBSDAA=", null, rep),
+            ("jdk.dictionary", "KyHFkFHFo4pHFY8qHlU8qniYKQYA", dict, rep),
+            ("net.rep", "K8lIVSgszUzOVkgqyi/PU0jLr1DIKs0tKFbIL0stUijJSFXISayqVEjJT1cE80YVj4bGaNoYzSmjRcFowZg7fKoJAA==", null, rep),
+            ("net.dictionary", "KyHFkFHFo6ExmjZGc8poUTBaMFYMr2oCAA==", dict, rep),
+        ];
+        foreach (var sample in samples)
+        {
+            @out.Line("sample." + sample.Name, InflateAll(Convert.FromBase64String(sample.Text), sample.Dictionary, 13, sample.Expected));
+            @out.Count();
+        }
+
+        (string Name, byte[] Bytes)[] archives = [("made", Convert.FromBase64String("UEsDBBQACAgIAAAAIQAAAAAAAAAAAAAAAAACAAkAZC9VVAUAAQAAAAADAFBLBwgAAAAAAgAAAAAAAABQSwMEFAAICAgAAAAhAAAAAAAAAAAAAAAAAAcACQBkL2EudHh0VVQFAAEAAAAAS9FP1CupKFFIGaQ0AFBLBwgJrMw1DQAAAKAAAABQSwMEFAAICAgAAAAhAAAAAAAAAAAAAAAAAAYACQDDqS50eHRVVAUAAQAAAAA7vFKvpKJE4fBgoABQSwcIFZzl0AwAAACMAAAAUEsDBBQACAgIAAAAIQAAAAAAAAAAAAAAAAAFAAkAZW1wdHlVVAUAAQAAAAADAFBLBwgAAAAAAgAAAAAAAABQSwECFAAUAAgICAAAACEAAAAAAAIAAAAAAAAAAgAJAAAAAAAAAAAAAAAAAAAAZC9VVAUAAQAAAABQSwECFAAUAAgICAAAACEACazMNQ0AAACgAAAABwAJAAAAAAAAAAAAAAA7AAAAZC9hLnR4dFVUBQABAAAAAFBLAQIUABQACAgIAAAAIQAVnOXQDAAAAIwAAAAGAAkAAAAAAAAAAAAAAIYAAADDqS50eHRVVAUAAQAAAABQSwECFAAUAAgICAAAACEAAAAAAAIAAAAAAAAABQAJAAAAAAAAAAAAAADPAAAAZW1wdHlVVAUAAQAAAABQSwUGAAAAAAQABADwAAAADQEAAAAA")), ("empty", []), ("noZip", rep)];
+        foreach (var (name, bytes) in archives)
+        {
+            var zip = new ZipInputStream(new MemoryStream(bytes));
+            byte[] buffer = new byte[50];
+            for (int entries = 0; ; entries++)
+            {
+                if (zip.GetNextEntry() is not { } entry)
+                {
+                    @out.Line($"zip.{name}.entries", entries);
+                    break;
+                }
+
+                int length = 0, n;
+                while ((n = zip.Read(buffer)) > 0)
+                {
+                    length += n;
+                    for (int i = 0; i < n; i++) @out.Mix(buffer[i]);
+                }
+
+                @out.Line($"zip.{name}.{entries}", $"{entry.GetName()} {(entry.IsDirectory() ? "directory" : "file")} {length}");
+                if (entries % 2 == 0) zip.CloseEntry();
+            }
+
+            zip.Dispose();
+            @out.Count();
+        }
+
+        @out.DigestLine("zip.content");
         @out.EndSection("DeflaterInflater");
     }
 

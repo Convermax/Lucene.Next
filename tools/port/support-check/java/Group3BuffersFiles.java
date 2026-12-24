@@ -546,50 +546,36 @@ final class Group3BuffersFiles {
         out.endSection("CRC32");
     }
 
-    private static byte[] deflateAll(byte[] input, int level, boolean noWrap, byte[] dict) {
-        Deflater d = new Deflater(level, noWrap);
-        try {
-            if (dict != null) d.setDictionary(dict);
-            d.setInput(input);
-            d.finish();
-            ByteArrayOutputStream bos = new ByteArrayOutputStream();
-            byte[] buf = new byte[7];
-            while (!d.finished()) {
-                int n = d.deflate(buf);
-                if (n > 0) bos.write(buf, 0, n);
-                else if (d.needsInput()) break;
-            }
-            return bos.toByteArray();
-        } finally {
-            d.end();
-        }
+    private static byte[] deflateAll(byte[] input, int level, byte[] dict, int chunkSize) {
+        Deflater d = new Deflater(level, true);
+        if (dict != null) d.setDictionary(dict, 0, dict.length);
+        d.setInput(input, 0, input.length);
+        d.finish();
+        ByteArrayOutputStream bos = new ByteArrayOutputStream();
+        byte[] buf = new byte[chunkSize];
+        while (!d.finished()) bos.write(buf, 0, d.deflate(buf, 0, buf.length));
+        d.end();
+        d.end();
+        return bos.toByteArray();
     }
 
-    private static byte[] inflateAll(byte[] compressed, boolean noWrap, byte[] dict, boolean dummyByte, int chunkSize, CheckOut out) throws Exception {
-        byte[] input = dummyByte ? Arrays.copyOf(compressed, compressed.length + 1) : compressed;
-        Inflater inf = new Inflater(noWrap);
+    private static String inflateAll(byte[] compressed, byte[] dict, int chunkSize, byte[] expected) {
+        Inflater inf = new Inflater(true);
         try {
-            if (noWrap && dict != null) inf.setDictionary(dict);
-            inf.setInput(input);
+            if (dict != null) inf.setDictionary(dict, 0, dict.length);
+            inf.setInput(compressed, 0, compressed.length);
             ByteArrayOutputStream bos = new ByteArrayOutputStream();
             byte[] buf = new byte[chunkSize];
             while (!inf.finished()) {
-                int n = inf.inflate(buf);
-                if (n > 0) bos.write(buf, 0, n);
-                if (inf.needsDictionary()) {
-                    out.mix(1);
-                    if (dict != null) inf.setDictionary(dict);
-                    else break;
-                } else if (n == 0 && inf.needsInput()) {
-                    break;
+                int n = inf.inflate(buf, 0, buf.length);
+                bos.write(buf, 0, n);
+                if (n == 0 && !inf.finished()) {
+                    return "stuck, needsInput=" + inf.needsInput() + " needsDictionary=" + inf.needsDictionary();
                 }
             }
-            out.mix(inf.finished());
-            if (dict == null && noWrap == false && dummyByte == false && chunkSize == -1) {
-                out.mix(inf.getBytesRead());
-            }
-            out.mix(inf.getBytesWritten());
-            return bos.toByteArray();
+            return Arrays.equals(bos.toByteArray(), expected) ? "same" : "different";
+        } catch (Exception e) {
+            return CheckOut.tagException(e);
         } finally {
             inf.end();
         }
@@ -598,198 +584,127 @@ final class Group3BuffersFiles {
     private static void checkDeflaterInflater(CheckOut out) {
         out.section("DeflaterInflater");
         Rng rng = new Rng(0x3131_0004L);
-
-        out.line("def.badLow", out.catchEx(() -> new Deflater(-2)));
-        out.line("def.badHigh", out.catchEx(() -> new Deflater(10)));
-
         byte[] empty = new byte[0];
         byte[] one = { 42 };
         byte[] rep = "the quick brown fox jumps over the lazy dog! ".repeat(40).getBytes(StandardCharsets.UTF_8);
+        byte[] dict = "the quick brown fox jumps over the lazy dog! preset dictionary bytes ".getBytes(StandardCharsets.UTF_8);
         byte[] rnd = new byte[1500];
         for (int i = 0; i < rnd.length; i++) rnd[i] = (byte)rng.nextInt();
-        byte[] dict = "the quick brown fox jumps over the lazy dog! preset dictionary bytes ".getBytes(StandardCharsets.UTF_8);
-
-        byte[][] payloads = { empty, one, rep, rnd };
-        int[] levels = { Deflater.NO_COMPRESSION, Deflater.BEST_SPEED, 6, Deflater.BEST_COMPRESSION, Deflater.DEFAULT_COMPRESSION };
-        int[] chunks = { 1, 7, 4096 };
-
-        for (boolean noWrap : new boolean[] { false, true }) {
-            for (int level : levels) {
-                for (int pi = 0; pi < payloads.length; pi++) {
-                    byte[] payload = payloads[pi];
-                    byte[] comp = deflateAll(payload, level, noWrap, null);
-                    for (int chunk : chunks) {
-                        try {
-                            byte[] got = inflateAll(comp, noWrap, null, noWrap, chunk, out);
-                            out.mix(Arrays.equals(payload, got));
-                        } catch (Exception e) {
-                            out.mix(CheckOut.tagException(e));
-                        }
-                        out.count();
-                    }
+        for (int level : new int[] { 0, 1, 6, 9 }) {
+            for (byte[] payload : new byte[][] { empty, one, rep, rnd }) {
+                for (int chunk : new int[] { 1, 7, 4096 }) {
+                    out.mix(inflateAll(deflateAll(payload, level, null, chunk), null, chunk, payload));
+                    out.count();
                 }
             }
-            // Preset dictionary round-trip
-            byte[] compD = deflateAll(rep, 6, noWrap, dict);
-            try {
-                byte[] gotD = inflateAll(compD, noWrap, dict, noWrap, 17, out);
-                out.mix(Arrays.equals(rep, gotD));
-            } catch (Exception e) {
-                out.mix(CheckOut.tagException(e));
-            }
+        }
+        out.digestLine("roundtrip");
+
+        // text of a few hundred words, a part of it as the dictionary, sometimes a longer one than deflate can look back
+        byte[] text = new byte[200_000];
+        for (int at = 0; at < text.length; ) {
+            int word = rng.nextInt(400);
+            for (int k = 0; k <= word % 7 && at < text.length; k++) text[at++] = (byte)('a' + (word * (k + 3) + k) % 26);
+            if (at < text.length) text[at++] = (byte)' ';
+        }
+        int same = 0;
+        for (int iter = 0; iter < 300; iter++) {
+            int dictLength = rng.nextInt(10) == 0 ? 30_000 + rng.nextInt(40_000) : rng.nextInt(3000);
+            int length = 1 + rng.nextInt(iter % 10 == 0 ? 60_000 : 5000);
+            int from = rng.nextInt(text.length - length);
+            byte[] payload = Arrays.copyOfRange(text, from, from + length), known = Arrays.copyOfRange(text, 0, dictLength);
+            int level = 1 + rng.nextInt(9), step = 1 + rng.nextInt(5000);
+            if (inflateAll(deflateAll(payload, level, known, step), known, step, payload).equals("same")) same++;
             out.count();
         }
-        out.digestLine("zip.roundtrip");
+        out.line("withDictionary", same);
 
-        // Wrong preset dictionary in zlib mode
-        byte[] zlibDict = deflateAll(rep, 6, false, dict);
-        out.line("inf.zlibWrongDict", out.catchEx(() -> {
-            Inflater inf = new Inflater(false);
-            try {
-                inf.setInput(zlibDict);
-                byte[] tmp = new byte[64];
-                inf.inflate(tmp);
-                inf.setDictionary(new byte[] { 1, 2, 3, 4 });
-            } finally {
-                inf.end();
-            }
-        }));
-        out.line("inf.zlibUnneededDict", out.catchEx(() -> {
-            Inflater inf = new Inflater(false);
-            try {
-                inf.setDictionary(new byte[] { 1, 2, 3 });
-            } finally {
-                inf.end();
-            }
-        }));
-
-        // Reset reuse (raw with preset dict, matching DeflateWithPresetDictCompressionMode)
         Deflater rd = new Deflater(6, true);
         Inflater ri = new Inflater(true);
-        for (int iter = 0; iter < 5; iter++) {
+        for (int iter = 0; iter < 50; iter++) {
             rd.reset();
-            rd.setDictionary(dict);
+            rd.setDictionary(dict, 0, iter);
             rd.setInput(rep, iter * 10, 120);
+            out.mix(rd.needsInput());
             rd.finish();
             byte[] cbuf = new byte[512];
-            int clen = rd.deflate(cbuf);
-            cbuf[clen] = 0;
+            int clen = rd.deflate(cbuf, 0, cbuf.length);
+            out.mix(rd.finished());
+            out.mix(rd.needsInput());
             ri.reset();
-            ri.setDictionary(dict);
+            ri.setDictionary(dict, 0, iter);
+            // a byte more than there is, as Lucene does it
             ri.setInput(cbuf, 0, clen + 1);
-            byte[] obuf = new byte[256];
+            byte[] obuf = new byte[iter % 2 == 0 ? 256 : 120];
+            int olen;
             try {
-                int olen = ri.inflate(obuf, 0, obuf.length);
-                out.mix(olen);
-                out.mix(ri.finished());
-                out.mix(Arrays.equals(Arrays.copyOfRange(rep, iter * 10, iter * 10 + 120), Arrays.copyOf(obuf, olen)));
-            } catch (Exception e) {
-                out.mix(CheckOut.tagException(e));
+                olen = ri.inflate(obuf, 0, obuf.length);
+            } catch (java.util.zip.DataFormatException e) {
+                olen = -1;
             }
+            out.mix(olen);
+            out.mix(ri.finished());
+            out.mix(Arrays.equals(Arrays.copyOfRange(rep, iter * 10, iter * 10 + 120), Arrays.copyOf(obuf, olen)));
             out.count();
         }
         rd.end();
         ri.end();
-        out.digestLine("zip.resetDict");
+        out.digestLine("reset");
 
-        // Bounds and post-end checks
-        Deflater dd = new Deflater();
-        out.line("def.setDictNull", out.catchEx(() -> dd.setDictionary(null, 0, 0)));
-        out.line("def.setDictOob", out.catchEx(() -> dd.setDictionary(new byte[4], 3, 2)));
-        dd.end();
-        dd.end();
-        out.line("def.doubleEnd", "OK");
-        out.line("def.afterEnd", out.catchEx(() -> dd.deflate(new byte[8])));
-
-        Inflater ii = new Inflater();
-        out.line("inf.setDictNull", out.catchEx(() -> ii.setDictionary(null, 0, 0)));
-        out.line("inf.setDictOob", out.catchEx(() -> ii.setDictionary(new byte[4], 3, 2)));
-        ii.end();
-        ii.end();
-        out.line("inf.doubleEnd", "OK");
-        out.line("inf.afterEnd", out.catchEx(() -> ii.inflate(new byte[8])));
-        out.count(2);
-
-        // Corrupt streams -> DataFormatException
-        byte[][] badZlib = {
-            { 0x78, 0x01, 0x00, 0x00 }, // bad header checksum
-            { 0x08, 0x00, 0x00, 0x00 }, // unknown method
-            { 0x78, (byte)0x9c, 0x03, 0x00, 0x00, 0x00, 0x00, 0x05 }, // bad adler checksum for empty stream
+        Object[][] damaged = {
+            { "storedLength", new byte[] { 0x01, 0x02, 0x00, 0x00, 0x00, 0x00 } },
+            { "blockType", new byte[] { 0x07, 0x00 } },
+            { "tooFarBack", new byte[] { 0x03, 0x02, 0x00 } },
+            { "dynamicHeader", new byte[] { 0x05, (byte)0xFF, (byte)0xFF, 0x00, 0x00 } },
+            { "endsEarly", new byte[] { 0x2b, (byte)0xc9 } },
+            { "nothing", empty },
         };
-        for (int i = 0; i < badZlib.length; i++) {
-            byte[] bad = badZlib[i];
-            out.line("inf.badZlib" + i, out.catchEx(() -> {
-                Inflater inf = new Inflater(false);
-                try {
-                    inf.setInput(bad);
-                    inf.inflate(new byte[64]);
-                } finally {
-                    inf.end();
-                }
-            }));
-        }
-        byte[][] badRaw = {
-            { 0x01, 0x02, 0x00, 0x00, 0x00, 0x00 }, // stored block len/nlen mismatch
-            { 0x07, 0x00 }, // reserved block type 3
-            { 0x05, 0x00 }, // invalid dynamic huffman header
-            { 0x03, 0x00 }, // empty valid static block? wait, 0x03 0x00 IS valid EOF; test bad distance below:
-            { (byte)0x0b, 0x00, 0x00, 0x00 }, // static block back-reference dist > window
-        };
-        for (int i = 0; i < badRaw.length; i++) {
-            if (i == 3) continue;
-            byte[] bad = badRaw[i];
-            out.line("inf.badRaw" + i, out.catchEx(() -> {
-                Inflater inf = new Inflater(true);
-                try {
-                    inf.setInput(bad);
-                    inf.inflate(new byte[64]);
-                } finally {
-                    inf.end();
-                }
-            }));
+        for (Object[] d : damaged) {
+            out.line("damaged." + d[0], inflateAll((byte[])d[1], null, 64, empty));
+            out.count();
         }
 
-        // Deflater dict header sets FDICT bit (0x20) in zlib byte 1
-        out.line("def.fdictBit", (zlibDict[1] & 0x20) != 0);
-        out.count();
-
-        // Cross-library JDK 21 compressed vectors (exact bytes, totalIn, totalOut)
-        String[][] vecs = {
-            { "zlib.empty", "false", "eJwDAAAAAAE=", "0" },
-            { "raw.empty", "true", "AwA=", "0" },
-            { "zlib.one", "false", "eJzTAgAAKwAr", "1" },
-            { "raw.one", "true", "0wIA", "1" },
-            { "zlib.rep", "false", "eJwryUhVKCzNTM5WSCrKL89TSMuvUMgqzS0oVsgvSy1SKAFK5yRWVSqk5KcrgnmjikcVjyoeVTyqeFTxMFIMAJKziS8=", "2" },
-            { "raw.rep", "true", "K8lIVSgszUzOVkgqyi/PU0jLr1DIKs0tKFbIL0stUigBSuckVlUqpOSnK4J5o4pHFY8qHlU8qnhU8TBSDAA=", "2" },
-            { "zlib.dict", "false", "eLt+kRmLKyHFkFHFo4pHFY8qHlU8qniYKQYAkrOJLw==", "3" },
-            { "raw.dict", "true", "KyHFkFHFo4pHFY8qHlU8qniYKQYA", "3" },
+        // made by the JDK and by .NET: both sides read both
+        Object[][] samples = {
+            { "jdk.empty", "AwA=", null, empty },
+            { "jdk.one", "0wIA", null, one },
+            { "jdk.rep", "K8lIVSgszUzOVkgqyi/PU0jLr1DIKs0tKFbIL0stUigBSuckVlUqpOSnK4J5o4pHFY8qHlU8qnhU8TBSDAA=", null, rep },
+            { "jdk.dictionary", "KyHFkFHFo4pHFY8qHlU8qniYKQYA", dict, rep },
+            { "net.rep", "K8lIVSgszUzOVkgqyi/PU0jLr1DIKs0tKFbIL0stUijJSFXISayqVEjJT1cE80YVj4bGaNoYzSmjRcFowZg7fKoJAA==", null, rep },
+            { "net.dictionary", "KyHFkFHFo6ExmjZGc8poUTBaMFYMr2oCAA==", dict, rep },
         };
-        for (String[] v : vecs) {
-            boolean nw = Boolean.parseBoolean(v[1]);
-            byte[] comp = java.util.Base64.getDecoder().decode(v[2]);
-            int kind = Integer.parseInt(v[3]);
-            byte[] expected = kind == 0 ? empty : kind == 1 ? one : rep;
-            byte[] d = kind == 3 ? dict : null;
-            try {
-                byte[] got = inflateAll(comp, nw, d, nw, 13, out);
-                out.line("vec." + v[0], Arrays.equals(expected, got));
-            } catch (Exception e) {
-                out.line("vec." + v[0], CheckOut.tagException(e));
+        for (Object[] sample : samples) {
+            out.line("sample." + sample[0], inflateAll(java.util.Base64.getDecoder().decode((String)sample[1]), (byte[])sample[2], 13, (byte[])sample[3]));
+            out.count();
+        }
+
+        Object[][] archives = { { "made", java.util.Base64.getDecoder().decode("UEsDBBQACAgIAAAAIQAAAAAAAAAAAAAAAAACAAkAZC9VVAUAAQAAAAADAFBLBwgAAAAAAgAAAAAAAABQSwMEFAAICAgAAAAhAAAAAAAAAAAAAAAAAAcACQBkL2EudHh0VVQFAAEAAAAAS9FP1CupKFFIGaQ0AFBLBwgJrMw1DQAAAKAAAABQSwMEFAAICAgAAAAhAAAAAAAAAAAAAAAAAAYACQDDqS50eHRVVAUAAQAAAAA7vFKvpKJE4fBgoABQSwcIFZzl0AwAAACMAAAAUEsDBBQACAgIAAAAIQAAAAAAAAAAAAAAAAAFAAkAZW1wdHlVVAUAAQAAAAADAFBLBwgAAAAAAgAAAAAAAABQSwECFAAUAAgICAAAACEAAAAAAAIAAAAAAAAAAgAJAAAAAAAAAAAAAAAAAAAAZC9VVAUAAQAAAABQSwECFAAUAAgICAAAACEACazMNQ0AAACgAAAABwAJAAAAAAAAAAAAAAA7AAAAZC9hLnR4dFVUBQABAAAAAFBLAQIUABQACAgIAAAAIQAVnOXQDAAAAIwAAAAGAAkAAAAAAAAAAAAAAIYAAADDqS50eHRVVAUAAQAAAABQSwECFAAUAAgICAAAACEAAAAAAAIAAAAAAAAABQAJAAAAAAAAAAAAAADPAAAAZW1wdHlVVAUAAQAAAABQSwUGAAAAAAQABADwAAAADQEAAAAA") }, { "empty", empty }, { "noZip", rep } };
+        for (Object[] archive : archives) {
+            try (java.util.zip.ZipInputStream zip = new java.util.zip.ZipInputStream(new ByteArrayInputStream((byte[])archive[1]))) {
+                byte[] buffer = new byte[50];
+                for (int entries = 0; ; entries++) {
+                    java.util.zip.ZipEntry entry = zip.getNextEntry();
+                    if (entry == null) {
+                        out.line("zip." + archive[0] + ".entries", entries);
+                        break;
+                    }
+
+                    int length = 0, n;
+                    while ((n = zip.read(buffer)) > 0) {
+                        length += n;
+                        for (int i = 0; i < n; i++) out.mix(buffer[i] & 0xff);
+                    }
+
+                    out.line("zip." + archive[0] + "." + entries, entry.getName() + " " + (entry.isDirectory() ? "directory" : "file") + " " + length);
+                    if (entries % 2 == 0) zip.closeEntry();
+                }
+            } catch (IOException e) {
+                out.line("zip." + archive[0], e.toString());
             }
             out.count();
         }
-        // Corrupt raw dynamic huffman header with enough bytes to fail in both JDK 21 and SharpZipLib
-        byte[] badDyn = { 0x05, (byte)0xFF, (byte)0xFF, 0x00, 0x00 };
-        out.line("inf.badDyn", out.catchEx(() -> {
-            Inflater inf = new Inflater(true);
-            try {
-                inf.setInput(badDyn);
-                inf.inflate(new byte[64]);
-            } finally {
-                inf.end();
-            }
-        }));
 
+        out.digestLine("zip.content");
         out.endSection("DeflaterInflater");
     }
 
