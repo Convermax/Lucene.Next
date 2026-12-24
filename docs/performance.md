@@ -16,7 +16,7 @@ The Java is written for HotSpot. Translated line by line it is correct and often
    On the port `speed-check kernels` times each vector method against its scalar twin. Run the builds in turn, twice or more. It takes the fastest of many rounds, which repeats within 3 percent. Differences below 5 percent are noise, and so is "match all", which comes out one of two ways.
 2. **Measure on Linux**, which most servers run: system calls, thread-local variables and file reads cost something else there. Measure with `--threads 8` too. What threads share costs nothing with one and everything with eight.
 3. **Profile before you change anything.** `tools/port/profile.sh` names the methods. The guess is wrong about every second time. Look at the second list too, which names those that allocate: the time for that is hidden in libc and the runtime, and in a small search it is 40 percent.
-4. **Change one thing, measure again**, and keep it only if the numbers say so.
+4. **Change one thing, measure again**, and keep it only if the numbers say so. For a program, measure against what runs in production too, not only against your last version.
 5. **Prove that the results are the same**: the gate, the tests of what you touched, on both systems.
 
 Leave the code that mirrors Java where it is, and put the fast path next to it with a line that says what HotSpot does there. The files have to stay comparable.
@@ -46,6 +46,6 @@ Leave the code that mirrors Java where it is, and put the fast path next to it w
 ## What a program can do
 
 - **Use `MMapDirectory`.** Most searches take a fifth to a half less time than with `NIOFSDirectory`, rare terms a third and vectors a tenth of it. Reading doc values one by one takes about the same. On Windows `NIOFSDirectory` also slows down with more threads, because there reads of one file wait for each other.
-- **Get `reader.StoredFields()` once per request**, not per document. Documents that lie next to each other come from the same compressed block, and only the object that decompressed it knows that.
+- **Get `reader.StoredFields()` once per request**, not per document, and load each document once. Documents that lie next to each other come from the same compressed block, and only the object that decompressed it knows that.
 - **A program that walks the matches itself**, with `weight.Scorer(leaf)`, should give prefix and wildcard queries `MultiTermQuery.CONSTANT_SCORE_REWRITE`. The default keeps sixteen terms apart and merges them for each document: three to four times slower there.
 - **Let the cheapest iterator lead** when you intersect some of your own, and leave out one that matches everything.
