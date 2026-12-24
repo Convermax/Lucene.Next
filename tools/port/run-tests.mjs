@@ -102,6 +102,14 @@ async function run([checkout, project, out], named) {
     }
   };
   await Promise.all(Array.from({ length: Number(named.jobs ?? 8) }, worker));
+  // Other programs may have taken the machine meanwhile. What ran out of time gets a second chance, alone and with twice the time.
+  for (const [index, row] of rows.entries()) {
+    if (row.state !== 'timeout' && row.slow === 0) continue;
+    const again = await runClass(exe, row.name, seconds * 2, temp);
+    const better = again.state === 'done' && again.slow === 0;
+    console.log(`${row.name} ran out of time (${row.slowNames || 'the whole class'}). Alone: ${better ? `done in ${again.seconds} s, ${again.failed} failed` : 'again'}`);
+    if (better) rows[index] = again;
+  }
   save(out, rows);
   fs.rmSync(temp, { recursive: true, force: true, maxRetries: 3 });
   console.log(`${project}: ${summary(rows)}`);

@@ -376,6 +376,13 @@ void Culture()
 void Disk()
 {
     if (!OperatingSystem.IsLinux()) { Console.WriteLine("-      disk       only Linux counts disk flushes, run it there"); return; }
+    // a drive that survives a power failure by itself says "write through", and the kernel sends it no flush. strace -e fsync shows the calls there
+    if (!System.IO.Directory.EnumerateDirectories("/sys/block").Any(disk => System.IO.Directory.Exists(disk + "/device") && File.ReadAllText(disk + "/queue/write_cache").StartsWith("write back")))
+    {
+        Console.WriteLine("-      disk       the drives here need no flush, so there is none to count");
+        return;
+    }
+
     using FSDirectory directory = FSDirectory.Open(new DirectoryInfo(Path.Combine(root, "disk")));
     using IndexWriter writer = new(directory, Config());
     long before = Flushes();

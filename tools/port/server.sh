@@ -3,8 +3,10 @@
 #
 #   server.sh sync <name> [commit]                  puts a commit, HEAD if none is given, into a checkout of that name on the server
 #   server.sh run <name> <command>                  runs a command in it, without a network; NET=1 gives it one, CPUS and MEMORY change the limits
-#   server.sh tests <name> [regex of classes]       builds, runs the seven test projects, compares with the baseline; results in .tmp/server/<name>
-#   server.sh speed <old> <new> <rounds> [options]  runs speed-check of two checkouts in turn, on a core that nothing else of ours uses
+#   server.sh tests <name> [regex of classes]       builds, runs both gate programs and the seven test projects, compares with the baseline; results
+#                                                   in .tmp/server/<name>
+#   server.sh speed <old> <new> <rounds> [options]  runs speed-check of two checkouts in turn, on a core that nothing else of ours uses;
+#                                                   a run that others on the server disturbed is repeated (turns.py)
 #   server.sh drop <name>                           removes a checkout and its results
 set -e
 at=$SERVER; port=$SERVER_PORT; home=/srv/lucene # to be set in the environment
@@ -13,13 +15,13 @@ on() { ssh -p $port -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTime
 # cores 0 and 1 are never ours; tests and builds take 2 to 6, measurements 7. The slice yields to every other program on the server
 box() {
   local name=$1 cpus=$2 memory=$3 network=$4; shift 4
-  on "systemctl start lucene.slice; systemctl set-property --runtime lucene.slice CPUWeight=1 IOWeight=1 AllowedCPUs=2-7,10-15 MemoryMax=32G MemorySwapMax=0 TasksMax=20000
+  on "systemctl start lucene.slice; [ \$(systemctl show -p CPUWeight --value lucene.slice) = 1 ] || systemctl set-property --runtime lucene.slice CPUWeight=1 IOWeight=1 AllowedCPUs=2-7,10-15 MemoryMax=32G MemorySwapMax=0 TasksMax=20000
 exec docker run --rm --init --name lucene-$name-\$\$ --cgroup-parent lucene.slice --cpuset-cpus $cpus --memory $memory --memory-swap $memory --oom-score-adj 1000 --network $network \
-  -v $home/work:/work -v $home/nuget:/nuget -v $home/out:/out --tmpfs /tmp:exec,size=10g -w /work/$name lucene-work bash -c $(printf %q "$*")"
+  -v $home/work:/work -v $home/repo.git:$home/repo.git:ro -v $home/nuget:/nuget -v $home/out:/out --tmpfs /tmp:exec,size=10g -w /work/$name lucene-work bash -c $(printf %q "$*")"
 }
-build() { box "$1" 2-6,10-14 16g bridge "set -o pipefail; $2 2>&1 | grep -E ' error |rror\(s\)|Elapsed' | sort -u"; }
+build() { box "$1" 2-6,10-14 16g bridge "set -o pipefail; ( $2 ) 2>&1 | grep -E ' error |rror\(s\)|Elapsed' | sort -u"; }
 
-command=$1; name=$2; shift 2 || { sed -n '2,9s/^# \{0,1\}//p' "$0"; exit 1; }
+command=$1; name=$2; shift 2 || { sed -n '2,11s/^# \{0,1\}//p' "$0"; exit 1; }
 case $command in
   sync)
     commit=$(git rev-parse "${1:-HEAD}^{commit}")
@@ -29,18 +31,18 @@ case $command in
     ;;
   run) box "$name" "${CPUS:-2-6,10-14}" "${MEMORY:-16g}" "$([ -n "$NET" ] && echo bridge || echo none)" "$@" ;;
   tests)
-    build "$name" "dotnet build Lucene.sln -c Release"
-    box "$name" 2-6,10-14 20g none "mkdir -p /out/$name; for p in TestFramework QueryParser Misc Queries Codecs Analysis ''; do p=Lucene.Tests\${p:+.\$p}; node tools/port/run-tests.mjs run . \$p /out/$name/\$p.tsv --jobs 10 --timeout 200 --filter $(printf %q "${1:-.}") | tail -1; done
+    build "$name" "dotnet build Lucene.sln -c Release && dotnet build tools/port/query-check -c Release && dotnet build tools/port/writer-check -c Release"
+    # writer-check counts what reaches the disk, so it needs a real one
+    box "$name" 2-6,10-14 20g none "mkdir -p /out/$name /out/tmp; for c in query-check writer-check; do TMPDIR=/out/tmp dotnet tools/port/\$c/bin/Release/net11.0/\$c.dll | grep -v '^ok'; done
+      for p in TestFramework QueryParser Misc Queries Codecs Analysis ''; do p=Lucene.Tests\${p:+.\$p}; node tools/port/run-tests.mjs run . \$p /out/$name/\$p.tsv --jobs 10 --timeout 200 --filter $(printf %q "${1:-.}") | tail -1; done
       for p in /out/$name/*.tsv; do echo \"== \$(basename \$p .tsv)\"; node tools/port/run-tests.mjs compare tools/port/baseline/\$(basename \$p) \$p; done"
     mkdir -p ".tmp/server/$name"; scp -q -P $port "$at:$home/out/$name/*" ".tmp/server/$name/"
     ;;
   speed)
     new=$1 rounds=$2; shift 2
     for k in "$name" "$new"; do build "$k" "dotnet build tools/port/speed-check -c Release -o /out/speed/$k"; done
-    box "$new" 7,15 8g none "cd /out/speed; rm -rf runs; mkdir runs; for i in \$(seq $rounds); do for k in $name $new; do dotnet \$k/speed-check.dll --out runs/\$k-\$i.tsv $(printf '%q ' "$@") > runs/\$k-\$i.log || tail -5 runs/\$k-\$i.log; done; done
-      list() { ls runs/\$1-*.tsv | paste -sd, -; }; dotnet $new/speed-check.dll compare \$(list $name) \$(list $new)
-      echo; echo 'single runs, $name | $new'; cut -f1 runs/$new-1.tsv | while read -r m; do printf '%-32s' \"\$m\"; for k in $name $new; do for i in \$(seq $rounds); do awk -F'\t' -v m=\"\$m\" '\$1 == m {printf \"%9.1f\", \$2}' runs/\$k-\$i.tsv; done; printf '  |'; done; echo; done"
+    box "$new" 7,15 8g none "rm -rf /out/speed/runs; python3 tools/port/turns.py $rounds /out/speed/runs /out/speed/$name/speed-check.dll /out/speed/$new/speed-check.dll $(printf '%q ' "$@")"
     ;;
   drop) on "docker ps -q --filter name=lucene-$name- | xargs -r docker kill > /dev/null; git -C $home/repo.git worktree remove --force $home/work/$name; git -C $home/repo.git branch -q -D work/$name; rm -rf ${home:?}/out/${name:?} $home/out/speed/$name" ;;
-  *) sed -n '2,9s/^# \{0,1\}//p' "$0"; exit 1 ;;
+  *) sed -n '2,11s/^# \{0,1\}//p' "$0"; exit 1 ;;
 esac

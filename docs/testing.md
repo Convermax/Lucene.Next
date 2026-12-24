@@ -73,6 +73,8 @@ A test then gets 300 seconds and a class 600. `Lucene.Tests` takes about 40 minu
 
 ### On Linux
 
+`bash tools/port/server.sh sync <name>` and `... tests <name>` build a commit on a Linux server, run all seven projects there in about nine minutes and compare them with the baseline ([workspace.md](workspace.md)). In Docker on this machine:
+
 ```
 export MSYS_NO_PATHCONV=1
 docker run -d --rm --name lucene-linux-tests -e TEMP=/tmp --cpus 8 --memory 3g --init mcr.microsoft.com/dotnet/sdk:11.0-resolute sleep 14400
@@ -88,7 +90,7 @@ On `main` the harness needs the `TEMP` variable. `Lucene.Tests` takes 7 to 14 mi
 
 1. **Is it new?** Ask `compare`, not your memory.
 2. **Does it repeat?** Run the class a few times. Build the old code in a second worktree and run both side by side, under the same load.
-3. **Was the machine busy?** A class that needs 15 seconds runs into its limit when several suites and builds run at once. Repeat it alone before you call it a hang. When all classes that ran at the same moment time out together, Docker's machine was out of memory, and `dmesg` there says so: six jobs in a container, not ten.
+3. **Was the machine busy?** A class that needs 15 seconds runs into its limit when several suites and builds run at once. The runner repeats alone, with twice the time, what ran out of it. When all classes that ran at the same moment time out together, Docker's machine was out of memory, and `dmesg` there says so: six jobs in a container, not ten.
 4. **Is it the harness?** More often than not it is. The usual signs:
 
 | Sign | Cause |
