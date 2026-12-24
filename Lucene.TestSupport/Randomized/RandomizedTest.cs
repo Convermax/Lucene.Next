@@ -46,7 +46,8 @@ public class RandomizedTest : JUnitAssert
 
     public static int RandomIntBetween(int min, int max)
     {
-        return min + GetRandom().NextInt(max + 1 - min);
+        long range = (long)max - min + 1;
+        return unchecked((int)(min + (range <= int.MaxValue ? GetRandom().NextInt((int)range) : GetRandom().NextLong(range))));
     }
 
     public static long RandomLongBetween(long v1, long v2)
