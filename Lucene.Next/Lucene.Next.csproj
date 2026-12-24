@@ -1,0 +1,75 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The NuGet package: one for all libraries. It has no code of its own. docs/releasing.md says how to make and publish it:
+       dotnet pack Lucene.Next -c Release -p:PackageVersion=11.0.0-beta.2 -o <folder> -->
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <DebugType>none</DebugType>
+    <PackageId>Lucene.Next</PackageId>
+    <Authors>Convermax</Authors>
+    <Description>Apache Lucene, the full-text and vector search library, ported from the newest Java to C#. README.md names the Java commit it mirrors.</Description>
+    <PackageTags>lucene;search;full-text;text-analysis;faceted-search;information-retrieval;vector;vector-search;semantic;semantic-search;nearest-neighbor-search;similarity-search</PackageTags>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/Convermax/Lucene.Next</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/Convermax/Lucene.Next</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>icon.png</PackageIcon>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <TargetsForTfmSpecificBuildOutput>$(TargetsForTfmSpecificBuildOutput);BundleLibraries</TargetsForTfmSpecificBuildOutput>
+    <TargetsForTfmSpecificDebugSymbolsInPackage>$(TargetsForTfmSpecificDebugSymbolsInPackage);BundleSymbols</TargetsForTfmSpecificDebugSymbolsInPackage>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Lucene\Lucene.csproj" PrivateAssets="all" />
+    <ProjectReference Include="..\Lucene.Analysis\Lucene.Analysis.csproj" PrivateAssets="all" />
+    <ProjectReference Include="..\Lucene.Codecs\Lucene.Codecs.csproj" PrivateAssets="all" />
+    <ProjectReference Include="..\Lucene.Extensions\Lucene.Extensions.csproj" PrivateAssets="all" />
+    <ProjectReference Include="..\Lucene.Misc\Lucene.Misc.csproj" PrivateAssets="all" />
+    <ProjectReference Include="..\Lucene.Queries\Lucene.Queries.csproj" PrivateAssets="all" />
+    <ProjectReference Include="..\Lucene.QueryParser\Lucene.QueryParser.csproj" PrivateAssets="all" />
+    <ProjectReference Include="..\Lucene.Support\Lucene.Support.csproj" PrivateAssets="all" />
+    <ProjectReference Include="..\Snowball\Snowball.csproj" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- What the libraries need from others. CheckDependencies compares this list with what they really use -->
+  <ItemGroup>
+    <PackageReference Include="Nito.Collections.Deque" Version="1.2.1" />
+    <PackageReference Include="SharpZipLib" Version="1.4.2" />
+    <PackageReference Include="System.IO.Hashing" Version="11.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\LICENSE;..\README.md;..\icon.png" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <Target Name="BundleLibraries" DependsOnTargets="ResolveReferences">
+    <ItemGroup>
+      <!-- the empty Lucene.Next.dll stays out -->
+      <BuiltProjectOutputGroupOutput Remove="@(BuiltProjectOutputGroupOutput)" />
+      <DocumentationProjectOutputGroupOutput Remove="@(DocumentationProjectOutputGroupOutput)" />
+      <Library Include="@(ReferenceCopyLocalPaths)" Condition="'%(ReferenceSourceTarget)' == 'ProjectReference'" />
+      <BuildOutputInPackage Include="@(Library)" Condition="'%(Extension)' != '.pdb'" TargetPath="%(Filename)%(Extension)" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="BundleSymbols" DependsOnTargets="BundleLibraries">
+    <ItemGroup>
+      <TfmSpecificDebugSymbolsFile Include="@(Library)" Condition="'%(Extension)' == '.pdb'" TargetPath="/lib/$(TargetFramework)/%(Filename)%(Extension)" TargetFramework="$(TargetFramework)" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="CheckDependencies" AfterTargets="ResolvePackageAssets">
+    <ItemGroup>
+      <UsedPackage Include="@(RuntimeCopyLocalItems->'%(NuGetPackageId)')" />
+      <ForgottenPackage Include="@(UsedPackage)" Exclude="@(PackageReference)" />
+    </ItemGroup>
+    <Error Condition="'@(ForgottenPackage)' != ''" Text="A library uses @(ForgottenPackage->Distinct()). Add it to the package references of this project, or programs will miss it." />
+  </Target>
+
+  <Target Name="CheckVersion" BeforeTargets="GenerateNuspec">
+    <Error Condition="'$(PackageVersion)' == '1.0.0'" Text="Say which version this is: -p:PackageVersion=11.0.0-beta.2" />
+  </Target>
+</Project>
