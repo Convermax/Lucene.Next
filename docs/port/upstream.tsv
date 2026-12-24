@@ -1020,7 +1020,7 @@ id	kind	what	verdict	reviewed	version	note	title
 16660	commit	speed	wait	2026-12-24	af3e35282b5	reads only the parts of a stored document that hold the fields asked for; nothing to gain for whole documents. 650 lines in the reader	Skip decompression of sub-blocks containing only unrequested stored fields. (#16660)
 16663	pull	memory	no	2026-12-24	54531990	MemoryAccountingBitsetCollector allocates per leaf before any match; not used here	Allocate MemoryAccountingBitsetCollector bitset lazily on first match
 16666	pull	other	no	2026-12-24	2920fe3a	touches nothing we have, only sandbox	Iouring rerank reads for larger-than-RAM KNN search
-16673	pull	test	take	2026-12-24	a9a5070b	testAllDocs sets bits from 1, asserts when maxDoc is 1 (TestIndexedDISI.cs:277); set from 0, one line	Fix all-docs bit range in TestIndexedDISI
+16673	pull	test	taken	2026-12-24	a9a5070b	the test failed when it drew a single document	Fix all-docs bit range in TestIndexedDISI
 16674	issue	speed	no	2026-12-24	7 comments	Centroid recalculation of quantized vector merges; we use no quantization	Can we speed up centroid calculation in the OSQ vector format?
 16677	issue	speed	no	2026-12-24	2 comments	#16691: Panama Vector decoding, JDK specific	[ENH] Improve DocValues bulk decoding using Panama Vector API
 16688	pull	docs	no	2026-12-24	93ca4ce2	Javadoc typos; msokolov asked for changes	Fix minor typos in queryparser/classic package-info javadoc

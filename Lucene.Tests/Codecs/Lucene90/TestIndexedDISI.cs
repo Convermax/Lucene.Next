@@ -274,7 +274,7 @@ public class TestIndexedDISI : LuceneTestCase
     {
         int maxDoc = TestUtil.NextInt(Random(), 1, 100000);
         FixedBitSet set = new FixedBitSet(maxDoc);
-        set.Set(1, maxDoc);
+        set.Set(0, maxDoc);
         using (Lucene.Store.Directory dir = NewDirectory())
         {
             DoTest(set, dir);
