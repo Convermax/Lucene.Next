@@ -3,6 +3,26 @@ using Xunit;
 
 namespace Lucene.Support;
 
+public class Matcher<T1>
+{
+    private Func<T1, bool> value;
+
+    public Matcher(Func<T1, bool> value)
+    {
+        this.value = value;
+    }
+
+    public bool Matches(T1 val)
+    {
+        return value(val);
+    }
+
+    public Matcher<T1> Or(Matcher<T1> other)
+    {
+        return new Matcher<T1>(v => value(v) || other.value(v));
+    }
+}
+
 public class MatcherAssert
 {
     public static void AssertThat<T, U>(T v, Matcher<U> value) where T : U
