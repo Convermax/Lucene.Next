@@ -4,7 +4,7 @@ public class DateTimeFormatterBuilder
 {
     private bool strict;
     private bool caseInsensitive;
-    private string format;
+    private string format = "";
 
     public DateTimeFormatterBuilder AppendPattern(string v)
     {

@@ -15,6 +15,6 @@ public class VirtualMethod<T>
 
     public bool IsOverriddenAsOf(Type type)
     {
-        return type.GetMethod(name, args).DeclaringType != this.type;
+        return type.GetMethod(name, args)?.DeclaringType != this.type;
     }
 }

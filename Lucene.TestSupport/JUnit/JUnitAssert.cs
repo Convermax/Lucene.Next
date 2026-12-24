@@ -22,7 +22,7 @@ public class JUnitAssert
         Assert.True(a.CompareTo(b) == 0);
     }
 
-    public static void AssertEquals<T>(IEquatable<T> a, T b, IEquatable<T> dummy = default)
+    public static void AssertEquals<T>(IEquatable<T> a, T b, IEquatable<T>? dummy = default)
         where T : class
     {
         if (a is null && b is null)
@@ -96,7 +96,7 @@ public class JUnitAssert
         }
     }
 
-    public static void AssertEquals<TK, TV>(IDictionary<TK, TV> a, IDictionary<TK, TV> b, IDictionary<TK, TV> dummy = default)
+    public static void AssertEquals<TK, TV>(IDictionary<TK, TV> a, IDictionary<TK, TV> b, IDictionary<TK, TV>? dummy = default)
     {
         Assert.Equal(a.Count, b.Count);
         Assert.Empty(a.Keys.Except(b.Keys));
@@ -106,7 +106,7 @@ public class JUnitAssert
         }
     }
     // Java's lists are equal when what they hold is.
-    private static bool SameValue(object a, object b) => Equals(a, b)
+    private static bool SameValue(object? a, object? b) => Equals(a, b)
         || a is System.Collections.IList and not Array && b is System.Collections.IList and not Array && ((System.Collections.IList)a).Cast<object>().SequenceEqual(((System.Collections.IList)b).Cast<object>());
     public static void AssertEquals<T>(ISet<T> a, ISet<T> b)
         where T : class
@@ -198,8 +198,8 @@ public class JUnitAssert
             WithMessage(message, () => Assert.Equal(a, b));
     }
 
-    public static void AssertEquals(ListUtils.Nothing a, System.Collections.IEnumerable b) => AssertEquals(null, a, b);
-    public static void AssertEquals(string message, ListUtils.Nothing a, System.Collections.IEnumerable b)
+    public static void AssertEquals(ListUtils.Nothing a, System.Collections.IEnumerable b) => AssertEquals((string?)null, a, b);
+    public static void AssertEquals(string? message, ListUtils.Nothing a, System.Collections.IEnumerable b)
     {
         Assert.False(b is null || b.GetEnumerator().MoveNext(), message);
     }
@@ -262,7 +262,7 @@ public class JUnitAssert
             Assert.False(Equals(a, b), $"{message}: {a}");
     }
 
-    private static bool IsCollection(object value)
+    private static bool IsCollection(object? value)
     {
         return value != null && value.GetType().GetInterfaces().Any(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(ICollection<>));
     }

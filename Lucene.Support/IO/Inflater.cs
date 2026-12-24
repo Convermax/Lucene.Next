@@ -138,9 +138,9 @@ public class Inflater
 
     private readonly StreamManipulator input;
     private OutputWindow outputWindow;
-    private InflaterDynHeader dynHeader;
-    private InflaterHuffmanTree litlenTree, distTree;
-    private Adler32 adler;
+    private InflaterDynHeader? dynHeader;
+    private InflaterHuffmanTree? litlenTree, distTree;
+    private Adler32? adler;
 
     #endregion Instance Fields
 
@@ -1060,8 +1060,8 @@ internal class InflaterDynHeader
 
     private byte[] codeLengths = new byte[CODELEN_MAX];
 
-    private InflaterHuffmanTree litLenTree;
-    private InflaterHuffmanTree distTree;
+    private InflaterHuffmanTree? litLenTree;
+    private InflaterHuffmanTree? distTree;
 
     private int litLenCodeCount, distanceCodeCount, metaCodeCount;
 

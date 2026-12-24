@@ -37,7 +37,6 @@ public static class CollectionUtils
 
     public static TV[][][] Init<TV>(this TV[][][] arr, params int[] vals)
     {
-        var slice = vals.Skip(1).ToArray();
         for (var i = 0; i < arr.Length; i++)
         {
             arr[i] = new TV[vals[0]][];
@@ -52,7 +51,6 @@ public static class CollectionUtils
 
     public static TV[][] Init<TV>(this TV[][] arr, params int[] vals)
     {
-        var slice = vals.Skip(1).ToArray();
         for (var i = 0; i < arr.Length; i++)
         {
             arr[i] = new TV[vals[0]];
@@ -719,7 +717,7 @@ public static class CollectionUtils
         return dic;
     }
 
-    public static TV GetValueOrDefaultNullable<TK, TV>(this IDictionary<TK, TV> dic, TK key, TV def = default)
+    public static TV GetValueOrDefaultNullable<TK, TV>(this IDictionary<TK, TV> dic, TK key, TV? def = default)
         where TV : class
     {
         if (dic.TryGetValue(key, out var value))

@@ -9,7 +9,6 @@ public class ThreadWrapper : IComparable<Thread>, IDisposable
     static ConditionalWeakTable<Thread, ThreadWrapper> threads = new ConditionalWeakTable<Thread, ThreadWrapper>();
     private Action<ThreadWrapper, Exception>? uncaughtExceptionHandler;
     private static Action<ThreadWrapper, Exception>? defaultUncaughtExceptionHandler;
-    private static int? interruptAfter = null;
 
     public ThreadWrapper(ThreadGroup group, Runnable r, string name, int stackSize)
     {
@@ -17,7 +16,6 @@ public class ThreadWrapper : IComparable<Thread>, IDisposable
         this.thread = new Thread(RunWrapper, stackSize);
         this.thread.Name = name;
         threads.Add(this.thread, this);
-        Abort();
     }
 
     public ThreadWrapper()
@@ -26,7 +24,6 @@ public class ThreadWrapper : IComparable<Thread>, IDisposable
             throw new NotImplementedException();
         this.thread = new Thread(RunWrapper);
         threads.Add(this.thread, this);
-        Abort();
     }
 
     public ThreadWrapper(string name)
@@ -34,7 +31,6 @@ public class ThreadWrapper : IComparable<Thread>, IDisposable
         this.thread = new Thread(RunWrapper);
         this.thread.Name = name;
         threads.Add(this.thread, this);
-        Abort();
     }
 
     public ThreadWrapper(Runnable r)
@@ -42,18 +38,10 @@ public class ThreadWrapper : IComparable<Thread>, IDisposable
         this.action = () => r();
         this.thread = new Thread(RunWrapper);
         threads.Add(this.thread, this);
-        Abort();
-    }
-
-    private void Abort()
-    {
-        //if (interruptAfter is not int iVal)
-        //    return;
     }
 
     public static void SetInterruptTimer(int ms)
     {
-        interruptAfter = ms;
     }
 
     public ThreadWrapper(Runnable r, string name) : this(r)

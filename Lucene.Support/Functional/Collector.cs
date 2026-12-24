@@ -17,7 +17,7 @@ public class StringCollector : Collector<string, string, string>
     private string? right;
     private bool first = true;
 
-    public StringCollector(string separator, string left = null, string right = null)
+    public StringCollector(string separator, string? left = null, string? right = null)
     {
         this.validate = true;
         this.separator = separator;

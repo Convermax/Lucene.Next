@@ -3,7 +3,6 @@ using System.Diagnostics.CodeAnalysis;
 namespace Lucene.Support;
 
 public class Optional<T>
-    where T : notnull
 {
     private readonly T? _value;
     // A value type's default is not null, so presence is tracked explicitly: an empty Optional<int>

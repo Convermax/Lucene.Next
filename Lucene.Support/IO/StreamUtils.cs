@@ -488,7 +488,7 @@ public static class StreamUtils
     public static List<string> Lines(this TextReader stream)
     {
         var result = new List<string>();
-        string line = null;
+        string? line;
         while ((line = stream.ReadLine()) != null)
         {
             result.Add(line);

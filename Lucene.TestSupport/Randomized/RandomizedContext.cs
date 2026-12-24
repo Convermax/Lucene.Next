@@ -129,8 +129,12 @@ public class RandomizedContext
         if (targetClass is not null)
             return targetClass;
         var stackTrace = new StackTrace();
-        var types = stackTrace.GetFrames().Select(t => t.GetMethod()?.DeclaringType).Where(t => !t?.Assembly.FullName?.StartsWith("System", StringComparison.Ordinal) ?? false).ToArray();
-        var callStack = types.TakeWhile(t => !t.Assembly.FullName.StartsWith("xunit", StringComparison.Ordinal)).ToArray();
+        var types = stackTrace.GetFrames()
+            .Select(t => t.GetMethod()?.DeclaringType)
+            .Where(t => t is not null && t.Assembly.FullName?.StartsWith("System", StringComparison.Ordinal) == false)
+            .Cast<Type>()
+            .ToArray();
+        var callStack = types.TakeWhile(t => t.Assembly.FullName?.StartsWith("xunit", StringComparison.Ordinal) != true).ToArray();
         var testType = callStack.Last();
         return testType;
     }

@@ -57,7 +57,8 @@ internal sealed class AsynchronousFileChannelImpl : AsynchronousFileChannel
 
     public override bool IsOpen() => open;
 
-    public override void Lock<A>(long position, long size, bool shared, A attachment, CompletionHandler<FileLock, A> handler)
+    public override void Lock<A>(long position, long size, bool shared, A? attachment, CompletionHandler<FileLock, A> handler)
+        where A : default
     {
         throw new NotImplementedException();
     }
@@ -67,7 +68,8 @@ internal sealed class AsynchronousFileChannelImpl : AsynchronousFileChannel
         throw new NotImplementedException();
     }
 
-    public override void Read<A>(ByteBuffer dst, long position, A attachment, CompletionHandler<int, A> handler)
+    public override void Read<A>(ByteBuffer dst, long position, A? attachment, CompletionHandler<int, A> handler)
+        where A : default
     {
         throw new NotImplementedException();
     }
@@ -103,7 +105,8 @@ internal sealed class AsynchronousFileChannelImpl : AsynchronousFileChannel
         return new FileLock(() => stream.Unlock(position, size)) { ChannelOpen = () => open, Position = position, Size = size, Shared = shared };
     }
 
-    public override void Write<A>(ByteBuffer src, long position, A attachment, CompletionHandler<int, A> handler)
+    public override void Write<A>(ByteBuffer src, long position, A? attachment, CompletionHandler<int, A> handler)
+        where A : default
     {
         throw new NotImplementedException();
     }

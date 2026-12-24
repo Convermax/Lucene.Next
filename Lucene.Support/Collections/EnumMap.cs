@@ -2,11 +2,8 @@ namespace Lucene.Support;
 
 public class EnumMap<T1, T2> : Dictionary<T1, T2>
 {
-    private Type type;
-
     public EnumMap(Type type)
     {
-        this.type = type;
     }
 
     public EnumMap(Dictionary<T1, T2> dictionary) : base(dictionary)

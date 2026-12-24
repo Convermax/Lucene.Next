@@ -1,7 +1,6 @@
 namespace Lucene.Support;
 
 public class Stream<T> : IDisposable
-    where T : notnull
 {
     private readonly IEnumerable<T> enumerable;
     private bool consumed;
@@ -51,7 +50,6 @@ public class Stream<T> : IDisposable
     }
 
     private static IEnumerable<TOut> FlatMapSequence<TOut>(IEnumerable<T> source, Func<T, Stream<TOut>> map)
-        where TOut : notnull
     {
         foreach (var v in source)
         {

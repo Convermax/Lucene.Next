@@ -403,7 +403,7 @@ public class Objects
         return hc.ToHashCode();
     }
 
-    public static new bool Equals(object l, object r)
+    public static new bool Equals(object? l, object? r)
     {
         if (l is null || r is null)
             return l is null && r is null;
