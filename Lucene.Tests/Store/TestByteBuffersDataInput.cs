@@ -187,6 +187,28 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
         }));
     }
 
+    public void TestEofOnRandomAccessReadPastBufferSize()
+    {
+        ByteBuffersDataOutput dst = new ByteBuffersDataOutput();
+        byte[] data = new byte[10];
+        for (int i = 0; i < data.Length; i++)
+        {
+            data[i] = (byte)i;
+        }
+
+        dst.WriteBytes(data);
+
+        // Assert that we know throw EOFException
+        LuceneTestCase.ExpectThrows(typeof(System.IO.EndOfStreamException), () => dst.ToDataInput().ReadBytes(5L, new byte[100], 0, 100));
+
+        // A valid random-access read that ends exactly at the last (partial) block's limit must still
+        // succeed and return the right bytes.
+        ByteBuffersDataInput @in = dst.ToDataInput();
+        byte[] tail = new byte[5];
+        @in.ReadBytes(5L, tail, 0, 5);
+        AssertArrayEquals(new byte[] { 5, 6, 7, 8, 9 }, tail);
+    }
+
     // https://issues.apache.org/jira/browse/LUCENE-8625
     public void TestSlicingLargeBuffers()
     {

@@ -251,8 +251,10 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
             {
                 Special.ByteBuffer block = blocks[BlockIndex(absPos)];
                 int blockPosition = BlockOffset(absPos);
-                int chunk = Math.Min(len, block.Capacity - blockPosition);
-                if (chunk == 0)
+                // Ahead of Java: #16500. Use block's limit to bound the read as the last block may only be
+                // partially filled.
+                int chunk = Math.Min(len, block.Limit - blockPosition);
+                if (chunk <= 0)
                 {
                     throw new System.IO.EndOfStreamException();
                 }

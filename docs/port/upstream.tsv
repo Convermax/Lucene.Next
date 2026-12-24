@@ -991,7 +991,7 @@ id	kind	what	verdict	reviewed	version	note	title
 16480	pull	format	no	2026-12-24	9e4de4b2	adds a checksum per chunk to stored fields and term vectors: changes the index format	GITHUB#16479: verify a CRC32C of each stored-fields and term-vectors chunk before decompressing it
 16482	pull	cleanup	no	2026-12-24	67ced02f	Modernization of the snapshot deletion policies, which we do not use	Modernize SnapshotDeletionPolicy and PersistentSnapshotDeletionPolicy
 16495	issue	feature	no	2026-12-24	5 comments	Pre-warming the query cache for merged segments; no code	Support optional pre-building QueryCache for newly generated segments
-16500	pull	bug	take	2026-12-24	03623f85	Random-access ReadBytes bounds by Capacity, not Limit; our ByteBuffer copy checks no limit, so a read past the end returns unused bytes, no EOF	ByteBuffersDataInput: throw EOFException when random-access reads go past the limit
+16500	pull	bug	taken	2026-12-24	03623f85	reads were bounded by the size of the last block, not by its end; our ByteBuffer did not look either	ByteBuffersDataInput: throw EOFException when random-access reads go past the limit
 16507	issue	memory	wait	2026-12-24	0 comments	BytesRefHash.Shrink may allocate per document with term vectors; no fix proposed, gain unknown	Avoid per-document int[] allocation in BytesRefHash#shrink() for term vectors path
 16509	pull	test	no	2026-12-24	fcfd3f8e	Draft that only adds assertions to testExplainFailingOptionalClauses; fixes nothing	Assert matching clause in testExplainFailingOptionalClauses
 16510	pull	speed	wait	2026-12-24	e56daf3d	intoBitSet for NotDocIdSet and the index-sort range iterator; approved by epotyom, not merged	Implement intoBitSet for NotDocIdSet and IndexSortSortedNumericDocValuesRangeQuery

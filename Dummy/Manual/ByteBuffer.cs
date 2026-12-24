@@ -127,7 +127,7 @@ public class ByteBuffer : IDisposable
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public byte Get()
     {
-        if (position > limit)
+        if (position >= limit)
         {
             throw new BufferUnderflowException();
         }
@@ -160,7 +160,7 @@ public class ByteBuffer : IDisposable
 
     public void Get(int excindex, byte[] destination, int offset, int length)
     {
-        if (excindex < 0)
+        if (excindex < 0 || length < 0 || excindex > limit - length)
             throw new BufferUnderflowException();
 
         System.Array.Copy(Array, ArrayOffset + excindex, destination, offset, length);
