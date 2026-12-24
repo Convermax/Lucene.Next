@@ -322,7 +322,7 @@ public abstract class LogMergePolicy : MergePolicy
             throw new InvalidOperationException("maxNumSegments>0");
         if (Verbose(mergeContext))
         {
-            Message("findForcedMerges: maxNumSegs=" + maxNumSegments + " segsToMerge=" + segmentsToMerge, mergeContext);
+            Message("findForcedMerges: maxNumSegs=" + maxNumSegments + " segsToMerge=" + JavaText.Format(segmentsToMerge), mergeContext);
         }
 
         // If the segments are already merged (e.g. there's only 1 segment), or

@@ -155,7 +155,7 @@ internal sealed class PerFieldMergeState
             if (!filteredNames.Contains(fieldName))
             {
                 // Throw IAE to be consistent with fieldInfo(int) which throws it as well on invalid numbers
-                throw new ArgumentException("The field named '" + fieldName + "' is not accessible in the current " + "merge context, available ones are: " + filteredNames);
+                throw new ArgumentException("The field named '" + fieldName + "' is not accessible in the current " + "merge context, available ones are: " + JavaText.Format(filteredNames));
             }
 
             return base.FieldInfo(fieldName);
@@ -166,7 +166,7 @@ internal sealed class PerFieldMergeState
             FieldInfo res = base.FieldInfo(fieldNumber);
             if (!filteredNames.Contains(res.name))
             {
-                throw new ArgumentException("The field named '" + res.name + "' numbered '" + fieldNumber + "' is not " + "accessible in the current merge context, available ones are: " + filteredNames);
+                throw new ArgumentException("The field named '" + res.name + "' numbered '" + fieldNumber + "' is not " + "accessible in the current merge context, available ones are: " + JavaText.Format(filteredNames));
             }
 
             return res;
@@ -194,7 +194,7 @@ internal sealed class PerFieldMergeState
         {
             if (!filteredNames.Contains(field))
             {
-                throw new ArgumentException("The field named '" + field + "' is not accessible in the current " + "merge context, available ones are: " + filtered);
+                throw new ArgumentException("The field named '" + field + "' is not accessible in the current " + "merge context, available ones are: " + JavaText.Format(filtered));
             }
 
             return @in.Terms(field);

@@ -17,7 +17,7 @@ public class TypeAsSynonymFilterFactory : TokenFilterFactory
         synFlagMask = GetInt(args, "synFlagsMask", ~0);
         if (!args.IsEmpty())
         {
-            throw new ArgumentException("Unknown parameters: " + args);
+            throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));
         }
     }
 

@@ -267,7 +267,7 @@ public class RandomCodec : AssertingCodec
 
     public override string ToString()
     {
-        return base.ToString() + ": " + previousMappings.ToString() + ", knn_vectors:" + previousKnnMappings.ToString() + ", docValues:" + previousDVMappings.ToString() + ", maxPointsInLeafNode=" + maxPointsInLeafNode + ", maxMBSortInHeap=" + maxMBSortInHeap;
+        return base.ToString() + ": " + JavaText.Format(previousMappings) + ", knn_vectors:" + JavaText.Format(previousKnnMappings) + ", docValues:" + JavaText.Format(previousDVMappings) + ", maxPointsInLeafNode=" + maxPointsInLeafNode + ", maxMBSortInHeap=" + maxMBSortInHeap;
     }
 
     /// <summary>

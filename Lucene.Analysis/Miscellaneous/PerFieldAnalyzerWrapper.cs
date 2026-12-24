@@ -33,6 +33,6 @@ public sealed class PerFieldAnalyzerWrapper : DelegatingAnalyzerWrapper
 
     public override string ToString()
     {
-        return "PerFieldAnalyzerWrapper(" + fieldAnalyzers + ", default=" + defaultAnalyzer + ")";
+        return "PerFieldAnalyzerWrapper(" + JavaText.Format(fieldAnalyzers) + ", default=" + defaultAnalyzer + ")";
     }
 }

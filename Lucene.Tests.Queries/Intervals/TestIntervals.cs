@@ -154,8 +154,8 @@ public class TestIntervals : LuceneTestCase
         expectedSet.RemoveAll(actualTerms);
         actualTerms.RemoveAll(Arrays.AsList(expectedTerms));
         AssertEquals(expectedVisitCount, visitedSources[0]);
-        AssertTrue("Unexpected terms collected: " + actualTerms, actualTerms.IsEmpty());
-        AssertTrue("Missing expected terms: " + expectedSet, expectedSet.IsEmpty());
+        AssertTrue("Unexpected terms collected: " + JavaText.Format(actualTerms), actualTerms.IsEmpty());
+        AssertTrue("Missing expected terms: " + JavaText.Format(expectedSet), expectedSet.IsEmpty());
     }
 
     private sealed class AnonymousQueryVisitor : QueryVisitor

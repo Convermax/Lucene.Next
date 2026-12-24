@@ -36,7 +36,7 @@ public class TestStopFilter : BaseTokenStreamTestCase
 
     private static void LogStopwords(string name, ICollection<string> stopwords)
     {
-        Log(String.Format(Locale.ROOT, "stopword list [{0}]: {1}", name, stopwords.IsEmpty() ? "Empty" : stopwords.ToString()));
+        Log(String.Format(Locale.ROOT, "stopword list [{0}]: {1}", name, stopwords.IsEmpty() ? "Empty" : JavaText.Format(stopwords)));
     }
 
     /// <summary>

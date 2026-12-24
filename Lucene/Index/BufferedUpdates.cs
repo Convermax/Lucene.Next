@@ -30,7 +30,7 @@ public class BufferedUpdates : Accountable
     {
         if (VERBOSE_DELETES)
         {
-            return ("gen=" + gen) + (", deleteTerms=" + deleteTerms) + (", deleteQueries=" + deleteQueries) + (", fieldUpdates=" + fieldUpdates) + (", bytesUsed=" + bytesUsed);
+            return ("gen=" + gen) + (", deleteTerms=" + deleteTerms) + (", deleteQueries=" + JavaText.Format(deleteQueries)) + (", fieldUpdates=" + JavaText.Format(fieldUpdates)) + (", bytesUsed=" + bytesUsed);
         }
         else
         {

@@ -234,7 +234,7 @@ public class TestBooleanScorerSupplier : LuceneTestCase
             BooleanScorerSupplier supplier = new BooleanScorerSupplier(new FakeWeight(), subs, scoreMode, minShouldMatch, 100);
             long cost1 = supplier.Cost();
             long cost2 = supplier[long.MaxValue].GetEnumerator().Cost();
-            AssertEquals("clauses=" + subs + ", minShouldMatch=" + minShouldMatch, cost1, cost2);
+            AssertEquals("clauses=" + JavaText.Format(subs) + ", minShouldMatch=" + minShouldMatch, cost1, cost2);
         }
     }
 

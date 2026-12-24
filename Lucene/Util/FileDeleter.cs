@@ -222,7 +222,7 @@ public sealed class FileDeleter
     {
         if (messenger != null)
         {
-            messenger.Accept(MsgType.FILE, "now delete " + toDelete.Count + " files: " + toDelete);
+            messenger.Accept(MsgType.FILE, "now delete " + toDelete.Count + " files: " + JavaText.Format(toDelete));
         }
 
         // First pass: delete any segments_N files.  We do these first to be certain stale commit points

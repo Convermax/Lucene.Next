@@ -18,7 +18,7 @@ public class HTMLStripCharFilterFactory : CharFilterFactory
         escapedTags = GetSet(args, "escapedTags");
         if (!args.IsEmpty())
         {
-            throw new ArgumentException("Unknown parameters: " + args);
+            throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));
         }
     }
 

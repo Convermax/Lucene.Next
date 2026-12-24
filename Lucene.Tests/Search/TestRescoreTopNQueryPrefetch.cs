@@ -69,7 +69,7 @@ public class TestRescoreTopNQueryPrefetch : LuceneTestCase
                 TopDocs topDocs = searcher.Search(rescored, k);
 
                 int prefetched = dir.PrefetchCount(".vec") - afterFirstPhase;
-                AssertTrue("rescoring issued no prefetch on the raw vector file; counted prefetches per extension: " + dir.counts + ". A missing prefetch override on the rescore path leaves the store at one " + "outstanding read per candidate.", prefetched > 0);
+                AssertTrue("rescoring issued no prefetch on the raw vector file; counted prefetches per extension: " + JavaText.Format(dir.counts) + ". A missing prefetch override on the rescore path leaves the store at one " + "outstanding read per candidate.", prefetched > 0);
 
                 // Rescoring reads one raw vector per candidate, so prefetches should scale with the
                 // shortlist rather than being a token few.

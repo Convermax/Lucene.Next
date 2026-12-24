@@ -5,8 +5,8 @@
 // a decimal cast straight to a small integer type, Math.Round, a method that calls itself where Java calls super or the outer
 // instance, collections compared by reference, a type test that is never true, strings in the order of the culture, an inner
 // class that uses a field where Java captured the local variable of that name, a dictionary read with [key] by code that is ready
-// for null, an iterator that moves on twice for one element, an end passed where .NET expects a length, and JDK stand-ins that
-// ignore what they are asked.
+// for null, an iterator that moves on twice for one element, an end passed where .NET expects a length, a text that shows the name
+// of a collection's type and not what is in it, and JDK stand-ins that ignore what they are asked.
 //
 // usage: dotnet tools/port/find-silent-defects.cs <built C# checkout> [project]...      the libraries by default
 
@@ -37,6 +37,7 @@ foreach (string library in args.Length > 1 ? args[1..] : [.. libraries, "Lucene.
         SemanticModel model = compilation.GetSemanticModel(tree);
         foreach (SyntaxNode node in tree.GetRoot().DescendantNodes())
         {
+            foreach (ExpressionSyntax part in Printed(node, model).Where(e => PrintsItsType(model.GetTypeInfo(e).Type))) Report("prints the name of its type, Java the content: JavaText.Format", part);
             if (node is CastExpressionSyntax cast && IsSmallInteger(model.GetTypeInfo(cast.Type).Type) && !model.GetConstantValue(cast.Expression).HasValue)
             {
                 ITypeSymbol? from = Unwrap(model.GetTypeInfo(cast.Expression).Type);
@@ -190,6 +191,26 @@ static bool IsPlainCollection(ITypeSymbol? type)
     return true;
 }
 
+// what becomes a part of a text: added to one, in an interpolation, appended, or through the ToString of object
+static IEnumerable<ExpressionSyntax> Printed(SyntaxNode node, SemanticModel model) => node switch
+{
+    BinaryExpressionSyntax { RawKind: (int)SyntaxKind.AddExpression } sum when model.GetTypeInfo(sum).Type?.SpecialType == SpecialType.System_String => [sum.Left, sum.Right],
+    InterpolationSyntax hole => [hole.Expression],
+    InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name.Identifier.Text: "ToString" } member, ArgumentList.Arguments.Count: 0 } call
+        when model.GetSymbolInfo(call).Symbol?.ContainingType.SpecialType == SpecialType.System_Object => [member.Expression],
+    InvocationExpressionSyntax { ArgumentList.Arguments: [var only] } call
+        when model.GetSymbolInfo(call).Symbol is IMethodSymbol { Name: "Append" or "ToString" or "ValueOf", Parameters: [{ Type.SpecialType: SpecialType.System_Object }] } => [only.Expression],
+    _ => [],
+};
+
+static bool PrintsItsType(ITypeSymbol? type)
+{
+    if (type is not INamedTypeSymbol { SpecialType: SpecialType.None } || type.ToString() != "System.Threading.Thread" && !type.AllInterfaces.Append(type).OfType<INamedTypeSymbol>()
+        .Any(i => i.OriginalDefinition.SpecialType is SpecialType.System_Collections_Generic_ICollection_T or SpecialType.System_Collections_Generic_IReadOnlyCollection_T)) return false;
+    for (ITypeSymbol? t = type; t is { SpecialType: not SpecialType.System_Object }; t = t.BaseType) if (t.GetMembers("ToString").OfType<IMethodSymbol>().Any(m => m.IsOverride && m.Parameters.Length == 0)) return false;
+    return true;
+}
+
 static TypeSyntax? TestedType(SyntaxNode node) => node switch
 {
     BinaryExpressionSyntax { RawKind: (int)SyntaxKind.IsExpression or (int)SyntaxKind.AsExpression, Right: TypeSyntax type } => type,
@@ -200,12 +221,14 @@ static TypeSyntax? TestedType(SyntaxNode node) => node switch
     _ => null,
 };
 
-static bool SortsStrings(IMethodSymbol method) => method.TypeArguments.Concat(method.ReceiverType is INamedTypeSymbol receiver ? receiver.TypeArguments : []).LastOrDefault()?.SpecialType == SpecialType.System_String && !HasComparer(method);
+// our stand-ins for the JDK order strings as Java does
+static bool SortsStrings(IMethodSymbol method) => method.ContainingAssembly.Name != "Lucene.Support" && method.TypeArguments.Concat(method.ReceiverType is INamedTypeSymbol receiver ? receiver.TypeArguments : []).LastOrDefault()?.SpecialType == SpecialType.System_String && !HasComparer(method);
 
 static bool IsSortedByString(IMethodSymbol constructor)
 {
     for (INamedTypeSymbol? t = constructor.ContainingType; t != null; t = t.BaseType)
-        if (t.Name is "SortedSet" or "SortedDictionary" or "SortedList") return t.TypeArguments[0].SpecialType == SpecialType.System_String && !HasComparer(constructor);
+        if (t.ContainingAssembly.Name == "Lucene.Support") return false;
+        else if (t.Name is "SortedSet" or "SortedDictionary" or "SortedList") return t.TypeArguments[0].SpecialType == SpecialType.System_String && !HasComparer(constructor);
     return false;
 }
 

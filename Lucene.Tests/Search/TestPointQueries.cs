@@ -1449,7 +1449,7 @@ public class TestPointQueries : LuceneTestCase
 
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("TEST: thread=" + Thread.CurrentThread + " values=" + valuesToQuery + " expectedCount=" + expectedCount);
+                    JavaSystem.@out.Println("TEST: thread=" + JavaText.Format(Thread.CurrentThread) + " values=" + JavaText.Format(valuesToQuery) + " expectedCount=" + expectedCount);
                 }
 
                 AssertEquals(expectedCount, s.Count(IntPoint.NewSetQuery("int", this.pclass.ToArray(valuesToQuery))));

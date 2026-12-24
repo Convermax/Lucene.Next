@@ -203,7 +203,7 @@ internal sealed class BufferedUpdatesStream : Accountable
 
         if (infoStream.IsEnabled("BD"))
         {
-            infoStream.Message("BD", "waitApply: " + waitFor.Count + " packets: " + waitFor);
+            infoStream.Message("BD", "waitApply: " + waitFor.Count + " packets: " + JavaText.Format(waitFor));
         }
 
         List<FrozenBufferedUpdates> pendingPackets = new List<FrozenBufferedUpdates>();

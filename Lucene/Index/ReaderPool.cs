@@ -424,7 +424,7 @@ internal sealed class ReaderPool : IDisposable
             if (closed.Get())
             {
                 if (Asserts.Enabled && !(readerMap.IsEmpty()))
-                    throw new InvalidOperationException("Reader map is not empty: " + readerMap);
+                    throw new InvalidOperationException("Reader map is not empty: " + JavaText.Format(readerMap));
                 throw new ObjectDisposedException("ReaderPool is already closed");
             }
 

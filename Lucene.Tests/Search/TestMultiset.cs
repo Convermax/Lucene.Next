@@ -32,7 +32,7 @@ public class TestMultiset : LuceneTestCase
             recomputedSize += 1;
         }
 
-        AssertEquals(set.ToString(), recomputedSize, set.Count);
+        AssertEquals(JavaText.Format(set), recomputedSize, set.Count);
         return map;
     }
 

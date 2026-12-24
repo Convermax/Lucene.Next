@@ -841,7 +841,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         {
             string name = t.GetName();
             IList<string> threadMsgs = messages.Stream().Filter(((line) => line.StartsWith("merge thread " + name))).ToList();
-            AssertTrue("Expected:·a·value·equal·to·or·greater·than·3,·got:" + threadMsgs.Count + ", threadMsgs=" + threadMsgs, threadMsgs.Count >= 3);
+            AssertTrue("Expected:·a·value·equal·to·or·greater·than·3,·got:" + threadMsgs.Count + ", threadMsgs=" + JavaText.Format(threadMsgs), threadMsgs.Count >= 3);
             AssertTrue(threadMsgs[0].StartsWith("merge thread " + name + " start"));
             AssertTrue(threadMsgs.Stream().AnyMatch(((line) => line.StartsWith("merge thread " + name + " merge segment"))));
             AssertTrue(threadMsgs[threadMsgs.Count - 1].StartsWith("merge thread " + name + " end"));

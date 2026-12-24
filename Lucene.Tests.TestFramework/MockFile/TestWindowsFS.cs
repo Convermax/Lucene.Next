@@ -179,7 +179,7 @@ public class TestWindowsFS : MockFileSystemTestCase
     public virtual void TestFileName()
     {
         char[] reservedCharacters = WindowsPath.RESERVED_CHARACTERS.Where(c => c != '\\').OrderBy(c => c).ToArray();
-        string[] reservedNames = WindowsPath.RESERVED_NAMES.OrderBy(s => s).ToArray();
+        string[] reservedNames = WindowsPath.RESERVED_NAMES.OrderBy(s => s, StringComparer.Ordinal).ToArray();
         string fileName;
         Random r = Random();
         FileSystemInfo dir = Wrap(CreateTempDir());

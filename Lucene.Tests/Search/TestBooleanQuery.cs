@@ -258,7 +258,7 @@ public class TestBooleanQuery : LuceneTestCase
 
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("  terms=" + terms);
+                JavaSystem.@out.Println("  terms=" + JavaText.Format(terms));
             }
 
             BooleanQuery.Builder q = new BooleanQuery.Builder();

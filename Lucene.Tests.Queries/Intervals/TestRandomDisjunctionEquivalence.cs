@@ -59,7 +59,7 @@ public class TestRandomDisjunctionEquivalence : LuceneTestCase
                     IntervalsSource expected = Expand(ordered, maxGaps, alternatives, wrapper);
                     foreach (LeafReaderContext ctx in reader.Leaves())
                     {
-                        AssertEquals(actual + " maxGaps=" + maxGaps + " clauses=" + alternatives, MinimalMatches(expected, ctx), MinimalMatches(actual, ctx));
+                        AssertEquals(actual + " maxGaps=" + maxGaps + " clauses=" + JavaText.Format(alternatives), MinimalMatches(expected, ctx), MinimalMatches(actual, ctx));
                     }
                 }
             }
@@ -191,7 +191,7 @@ public class TestRandomDisjunctionEquivalence : LuceneTestCase
                     IntervalsSource expected = Intervals.Or(false, Combine(ordered, 2, new List<IntervalsSource> { first, variable, last }), Combine(ordered, 2, new List<IntervalsSource> { second, variable, last }));
                     LeafReaderContext ctx = reader.Leaves()[0];
                     ISet<string> expectedMatches = MinimalMatches(expected, ctx);
-                    AssertTrue(expectedMatches.ToString(), expectedMatches.Contains(ordered ? "0:4-13" : "0:5-13"));
+                    AssertTrue(JavaText.Format(expectedMatches), expectedMatches.Contains(ordered ? "0:4-13" : "0:5-13"));
                     AssertEquals(expectedMatches, MinimalMatches(actual, ctx));
                 }
             }
@@ -229,7 +229,7 @@ public class TestRandomDisjunctionEquivalence : LuceneTestCase
                         IntervalsSource expected = Intervals.Or(false, wrapper(Combine(ordered, maxGaps, new List<IntervalsSource> { first, variable, last })), wrapper(Combine(ordered, maxGaps, new List<IntervalsSource> { second, variable, last })));
                         LeafReaderContext ctx = reader.Leaves()[0];
                         ISet<string> expectedMatches = MinimalMatches(expected, ctx);
-                        AssertTrue(expectedMatches.ToString(), expectedMatches.Contains("0:0-6"));
+                        AssertTrue(JavaText.Format(expectedMatches), expectedMatches.Contains("0:0-6"));
                         AssertEquals(expectedMatches, MinimalMatches(actual, ctx));
                     }
                 }

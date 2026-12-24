@@ -185,7 +185,7 @@ public class TestIndexWriterNRTIsCurrent : LuceneTestCase
                         bool current = reader.IsCurrent();
                         if (VERBOSE)
                         {
-                            JavaSystem.@out.Println("Thread: " + Thread.CurrentThread + " Reader: " + reader + " isCurrent:" + current);
+                            JavaSystem.@out.Println("Thread: " + JavaText.Format(Thread.CurrentThread) + " Reader: " + reader + " isCurrent:" + current);
                         }
 
                         AssertFalse(current);
@@ -194,7 +194,7 @@ public class TestIndexWriterNRTIsCurrent : LuceneTestCase
                     {
                         if (VERBOSE)
                         {
-                            JavaSystem.@out.Println("FAILED Thread: " + Thread.CurrentThread + " Reader: " + reader + " isCurrent: false");
+                            JavaSystem.@out.Println("FAILED Thread: " + JavaText.Format(Thread.CurrentThread) + " Reader: " + reader + " isCurrent: false");
                         }
 
                         failed = e;

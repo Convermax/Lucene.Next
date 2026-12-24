@@ -275,7 +275,7 @@ internal class SimpleGeoJSONPolygonParser
             IList<object> pointList = (IList<object>)(point);
             if (pointList.Count != 2)
             {
-                throw NewParseException("elements of coordinates array must [lat, lon] array, but got wrong element count: " + pointList);
+                throw NewParseException("elements of coordinates array must [lat, lon] array, but got wrong element count: " + JavaText.Format(pointList));
             }
 
             pointList[0] = ((Number)pointList[0]).DoubleValue();

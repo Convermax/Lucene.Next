@@ -292,7 +292,7 @@ public class TestVectorAccessHints : LuceneTestCase
 
         public override string ToString()
         {
-            return name + " " + context.Hints();
+            return name + " " + JavaText.Format(context.Hints());
         }
     }
 
@@ -337,7 +337,7 @@ public class TestVectorAccessHints : LuceneTestCase
         {
             lock (this)
             {
-                return opens.ToString();
+                return JavaText.Format(opens);
             }
         }
     }

@@ -950,7 +950,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         JavaSystem.@out.Println(Arrays.ToString(dir.ListAll()));
         unreadFiles.RemoveAll(readBytesMap.KeySet());
         unreadFiles.Remove(IndexWriter.WRITE_LOCK_NAME);
-        AssertTrue("Some files have not been open: " + unreadFiles, unreadFiles.IsEmpty());
+        AssertTrue("Some files have not been open: " + JavaText.Format(unreadFiles), unreadFiles.IsEmpty());
         IList<string> messages = new List<string>();
         foreach (KeyValuePair<string, FixedBitSet> entry in readBytesMap.EntrySet())
         {

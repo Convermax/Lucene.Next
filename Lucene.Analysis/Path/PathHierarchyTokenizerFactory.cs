@@ -23,7 +23,7 @@ public class PathHierarchyTokenizerFactory : TokenizerFactory
         skip = GetInt(args, "skip", PathHierarchyTokenizer.DEFAULT_SKIP);
         if (!args.IsEmpty())
         {
-            throw new ArgumentException("Unknown parameters: " + args);
+            throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));
         }
     }
 

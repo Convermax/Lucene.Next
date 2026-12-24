@@ -208,7 +208,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                                 this.pclass.delCount.AddAndGet(delSubDocs.subIDs.Count);
                                 if (VERBOSE)
                                 {
-                                    JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": update pack packID=" + delSubDocs.packID + " count=" + docsList.Count + " docs=" + docIDs);
+                                    JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": update pack packID=" + delSubDocs.packID + " count=" + docsList.Count + " docs=" + JavaText.Format(docIDs));
                                 }
 
                                 this.pclass.UpdateDocuments(packIDTerm, docsList);
@@ -217,7 +217,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                             {
                                 if (VERBOSE)
                                 {
-                                    JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": add pack packID=" + packID + " count=" + docsList.Count + " docs=" + docIDs);
+                                    JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": add pack packID=" + packID + " count=" + docsList.Count + " docs=" + JavaText.Format(docIDs));
                                 }
 
                                 this.pclass.AddDocuments(packIDTerm, docsList);
@@ -314,7 +314,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                             subDocs.deleted = true;
                             if (VERBOSE)
                             {
-                                JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": del subs: " + subDocs.subIDs + " packID=" + subDocs.packID);
+                                JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": del subs: " + JavaText.Format(subDocs.subIDs) + " packID=" + subDocs.packID);
                             }
 
                             delIDs.AddAll(subDocs.subIDs);
@@ -417,7 +417,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                             AssertNotNull(source);
                             if (source.Equals("merge"))
                             {
-                                AssertTrue("sub reader " + sub + " wasn't warmed: warmed=" + this.pclass.warmed + " diagnostics=" + diagnostics + " si=" + segReader.GetSegmentInfo(), !this.pclass.assertMergedSegmentsWarmed || this.pclass.warmed.ContainsKey(SEGMENT_READER_ACCESS.GetCore(segReader)));
+                                AssertTrue("sub reader " + sub + " wasn't warmed: warmed=" + JavaText.Format(this.pclass.warmed) + " diagnostics=" + JavaText.Format(diagnostics) + " si=" + segReader.GetSegmentInfo(), !this.pclass.assertMergedSegmentsWarmed || this.pclass.warmed.ContainsKey(SEGMENT_READER_ACCESS.GetCore(segReader)));
                             }
                         }
 
@@ -710,7 +710,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                 TopDocs hits = s.Search(new TermQuery(new Term("docid", stringID)), 1);
                 if (hits.totalHits.value != 1)
                 {
-                    JavaSystem.@out.Println("doc id=" + stringID + " is not supposed to be deleted, but got hitCount=" + hits.totalHits.value + "; delIDs=" + delIDs);
+                    JavaSystem.@out.Println("doc id=" + stringID + " is not supposed to be deleted, but got hitCount=" + hits.totalHits.value + "; delIDs=" + JavaText.Format(delIDs));
                     doFail = true;
                 }
             }

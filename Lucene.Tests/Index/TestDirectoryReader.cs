@@ -252,7 +252,7 @@ public class TestDirectoryReader : LuceneTestCase
         AssertTrue(notIndexedFieldNames.Contains("unindexed2"));
         // verify index term vector fields
         // 4 field has term vector only
-        AssertEquals(tvFieldNames.ToString(), 4, tvFieldNames.Count);
+        AssertEquals(JavaText.Format(tvFieldNames), 4, tvFieldNames.Count);
         AssertTrue(tvFieldNames.Contains("termvector"));
         reader.Dispose();
         d.Dispose();

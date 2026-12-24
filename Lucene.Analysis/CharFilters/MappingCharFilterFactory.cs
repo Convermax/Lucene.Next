@@ -19,7 +19,7 @@ public class MappingCharFilterFactory : CharFilterFactory, ResourceLoaderAware
         mapping = Get(args, "mapping");
         if (!args.IsEmpty())
         {
-            throw new ArgumentException("Unknown parameters: " + args);
+            throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));
         }
     }
 

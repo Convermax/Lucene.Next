@@ -207,7 +207,7 @@ public class TestPerformance : LuceneTestCase
         }));
         if (!Objects.Equals(fromBase, fromOptimized))
         {
-            Fail("Optimization breaks suggestions: " + ("for '" + word + "', base=" + fromBase + ", optimized=" + fromOptimized));
+            Fail("Optimization breaks suggestions: " + ("for '" + word + "', base=" + JavaText.Format(fromBase) + ", optimized=" + JavaText.Format(fromOptimized)));
         }
 
         return true;
@@ -281,7 +281,7 @@ public class TestPerformance : LuceneTestCase
         }
 
         double average = times.Stream().MapToLong(v => v).Average().OrElseThrow();
-        JavaSystem.@out.Println(what + (": average " + average) + (" (" + (average / wordCount) + " per word)") + (", all times = " + times));
+        JavaSystem.@out.Println(what + (": average " + average) + (" (" + (average / wordCount) + " per word)") + (", all times = " + JavaText.Format(times)));
     }
 
     private delegate void Iteration(Action<object> blackHole);

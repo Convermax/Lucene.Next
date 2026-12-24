@@ -111,7 +111,7 @@ public class TestLucene90CompoundFormat : BaseCompoundFormatTestCase
                         IOUtils.Dispose(inputs);
                     }
 
-                    AssertEquals(order.ToString(), Collections.NCopies(mappings, normal), dir.opens);
+                    AssertEquals(JavaText.Format(order), Collections.NCopies(mappings, normal), dir.opens);
                     HashSet<IOContext> advised = mappings == 1 ? Set.Of(normal) : Set.Of(RANDOM, SEQUENTIAL);
                     AssertEquals("each copy keeps the advice of its first slice", advised, dir.advised);
                     AssertEquals(0, dir.closes);

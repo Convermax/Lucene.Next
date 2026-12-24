@@ -176,7 +176,7 @@ public class TestTermsEnum : LuceneTestCase
         doc.Add(new NumericDocValuesField("id", id));
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: addDoc id:" + id + " terms=" + terms);
+            JavaSystem.@out.Println("TEST: addDoc id:" + id + " terms=" + JavaText.Format(terms));
         }
 
         foreach (string s2 in terms)

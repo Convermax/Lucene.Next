@@ -38,7 +38,7 @@ public class LeakFS : HandleTrackingFS
                     cause = stacktraces.Current;
                 }
 
-                throw new Exception("file handle leaks: " + openHandles.KeySet(), cause);
+                throw new Exception("file handle leaks: " + JavaText.Format(openHandles.KeySet()), cause);
             }
         }
     }

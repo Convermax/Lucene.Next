@@ -19,7 +19,7 @@ public class EdgeNGramTokenizerFactory : TokenizerFactory
         maxGramSize = GetInt(args, "maxGramSize", EdgeNGramTokenizer.DEFAULT_MAX_GRAM_SIZE);
         if (!args.IsEmpty())
         {
-            throw new ArgumentException("Unknown parameters: " + args);
+            throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));
         }
     }
 

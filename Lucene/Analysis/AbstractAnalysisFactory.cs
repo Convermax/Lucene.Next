@@ -130,7 +130,7 @@ public abstract class AbstractAnalysisFactory
                 }
             }
 
-            throw new ArgumentException("Configuration Error: '" + name + "' value must be one of " + allowedValues);
+            throw new ArgumentException("Configuration Error: '" + name + "' value must be one of " + JavaText.Format(allowedValues));
         }
     }
 
@@ -184,7 +184,7 @@ public abstract class AbstractAnalysisFactory
                 }
             }
 
-            throw new ArgumentException("Configuration Error: '" + name + "' value must be one of " + allowedValues);
+            throw new ArgumentException("Configuration Error: '" + name + "' value must be one of " + JavaText.Format(allowedValues));
         }
     }
 

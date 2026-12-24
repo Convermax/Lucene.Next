@@ -724,7 +724,7 @@ public class TestIndexWriterReader : LuceneTestCase
         if (dir1 is MockDirectoryWrapper)
         {
             ICollection<string> openDeletedFiles = ((MockDirectoryWrapper)(dir1)).GetOpenDeletedFiles();
-            AssertEquals("openDeleted=" + openDeletedFiles, 0, openDeletedFiles.Count);
+            AssertEquals("openDeleted=" + JavaText.Format(openDeletedFiles), 0, openDeletedFiles.Count);
         }
 
         writer.Dispose();

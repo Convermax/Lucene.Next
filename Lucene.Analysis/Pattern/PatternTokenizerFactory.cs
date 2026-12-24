@@ -22,7 +22,7 @@ public class PatternTokenizerFactory : TokenizerFactory
         group = GetInt(args, GROUP, -1);
         if (!args.IsEmpty())
         {
-            throw new ArgumentException("Unknown parameters: " + args);
+            throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));
         }
     }
 

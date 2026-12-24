@@ -38,7 +38,7 @@ public class CJKBigramFilterFactory : TokenFilterFactory
         this.outputUnigrams = GetBoolean(args, "outputUnigrams", false);
         if (!args.IsEmpty())
         {
-            throw new ArgumentException("Unknown parameters: " + args);
+            throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));
         }
     }
 

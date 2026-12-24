@@ -40,7 +40,7 @@ public class UpgradeIndexMergePolicy : FilterMergePolicy
 
         if (Verbose(mergeContext))
         {
-            Message("findForcedMerges: segmentsToUpgrade=" + oldSegments, mergeContext);
+            Message("findForcedMerges: segmentsToUpgrade=" + JavaText.Format(oldSegments), mergeContext);
         }
 
         if (oldSegments.IsEmpty())
@@ -65,7 +65,7 @@ public class UpgradeIndexMergePolicy : FilterMergePolicy
         {
             if (Verbose(mergeContext))
             {
-                Message("findForcedMerges: " + @in.GetType().GetSimpleName() + " does not want to merge all old segments, merge remaining ones into new segment: " + oldSegments, mergeContext);
+                Message("findForcedMerges: " + @in.GetType().GetSimpleName() + " does not want to merge all old segments, merge remaining ones into new segment: " + JavaText.Format(oldSegments), mergeContext);
             }
 
             IList<SegmentCommitInfo> newInfos = new List<SegmentCommitInfo>();

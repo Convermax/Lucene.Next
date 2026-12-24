@@ -585,7 +585,7 @@ public sealed class StandardDirectoryReader : DirectoryReader
 
         public override string ToString()
         {
-            return "StandardDirectoryReader.ReaderCommit(" + segmentsFileName + " files=" + files + ")";
+            return "StandardDirectoryReader.ReaderCommit(" + segmentsFileName + " files=" + JavaText.Format(files) + ")";
         }
 
         public override int GetSegmentCount()

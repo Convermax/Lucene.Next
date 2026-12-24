@@ -64,7 +64,7 @@ public sealed class AffixedWord
 
     public override string ToString()
     {
-        return "AffixedWord[" + ("word=" + word + ", ") + ("entry=" + entry + ", ") + ("prefixes=" + prefixes + ", ") + ("suffixes=" + suffixes) + "]";
+        return "AffixedWord[" + ("word=" + word + ", ") + ("entry=" + entry + ", ") + ("prefixes=" + JavaText.Format(prefixes) + ", ") + ("suffixes=" + JavaText.Format(suffixes)) + "]";
     }
 
     /// <summary>

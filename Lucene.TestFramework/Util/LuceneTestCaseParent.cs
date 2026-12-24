@@ -1544,13 +1544,13 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
         IList<string> exceptionTypes = expectedTypes.Stream().Map(t => t.GetSimpleName()).ToList();
         if (thrown != null)
         {
-            AssertionFailedError assertion = new AssertionFailedError("Unexpected exception type, expected any of " + exceptionTypes + " but got: " + thrown);
+            AssertionFailedError assertion = new AssertionFailedError("Unexpected exception type, expected any of " + JavaText.Format(exceptionTypes) + " but got: " + thrown);
             assertion.InitCause(thrown);
             throw assertion;
         }
         else
         {
-            throw new AssertionFailedError("Expected any of the following exception types: " + exceptionTypes + " but no exception was thrown.");
+            throw new AssertionFailedError("Expected any of the following exception types: " + JavaText.Format(exceptionTypes) + " but no exception was thrown.");
         }
     }
 
@@ -1602,7 +1602,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
         if (null == thrown)
         {
             IList<string> missingOuterTypes = outerClasses.Stream().Map(t => t.GetSimpleName()).ToList();
-            throw new AssertionFailedError("Expected any of the following outer exception types: " + missingOuterTypes + " but no exception was thrown.");
+            throw new AssertionFailedError("Expected any of the following outer exception types: " + JavaText.Format(missingOuterTypes) + " but no exception was thrown.");
         }
 
         foreach (KeyValuePair<Type, IList<Type>> entry in expectedOuterToWrappedTypes.EntrySet())
@@ -1628,7 +1628,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
                     }
 
                     IList<string> wrappedTypes = expectedWrappedTypes.Stream().Map(t => t.GetSimpleName()).ToList();
-                    AssertionFailedError wrappedAssertion = new AssertionFailedError("Unexpected wrapped exception type, expected one of " + wrappedTypes + " but got: " + cause);
+                    AssertionFailedError wrappedAssertion = new AssertionFailedError("Unexpected wrapped exception type, expected one of " + JavaText.Format(wrappedTypes) + " but got: " + cause);
                     wrappedAssertion.InitCause(thrown);
                     throw wrappedAssertion;
                 }
@@ -1636,7 +1636,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
         }
 
         IList<string> outerTypes = outerClasses.Stream().Map(t => t.GetSimpleName()).ToList();
-        AssertionFailedError outerAssertion = new AssertionFailedError("Unexpected outer exception type, expected one of " + outerTypes + " but got: " + thrown);
+        AssertionFailedError outerAssertion = new AssertionFailedError("Unexpected outer exception type, expected one of " + JavaText.Format(outerTypes) + " but got: " + thrown);
         outerAssertion.InitCause(thrown);
         throw outerAssertion;
     }

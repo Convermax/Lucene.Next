@@ -31,7 +31,7 @@ public class AssertingCodec : FilterCodec
     {
         if (creationThread != Thread.CurrentThread)
         {
-            throw new InvalidOperationException(@object + " are only supposed to be consumed in " + "the thread in which they have been acquired. But was acquired in " + creationThread + " and consumed in " + Thread.CurrentThread + ".");
+            throw new InvalidOperationException(@object + " are only supposed to be consumed in " + "the thread in which they have been acquired. But was acquired in " + creationThread + " and consumed in " + JavaText.Format(Thread.CurrentThread) + ".");
         }
     }
 

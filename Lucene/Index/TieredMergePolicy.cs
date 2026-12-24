@@ -678,7 +678,7 @@ public class TieredMergePolicy : MergePolicy
     {
         if (Verbose(mergeContext))
         {
-            Message("findForcedMerges maxSegmentCount=" + maxSegmentCount + " infos=" + SegString(mergeContext, infos) + " segmentsToMerge=" + segmentsToMerge, mergeContext);
+            Message("findForcedMerges maxSegmentCount=" + maxSegmentCount + " infos=" + SegString(mergeContext, infos) + " segmentsToMerge=" + JavaText.Format(segmentsToMerge), mergeContext);
         }
 
         IList<SegmentSizeAndDocs> sortedSizeAndDocs = GetSortedBySegmentSize(infos, mergeContext);
@@ -796,7 +796,7 @@ public class TieredMergePolicy : MergePolicy
 
         if (Verbose(mergeContext))
         {
-            Message("eligible=" + sortedSizeAndDocs, mergeContext);
+            Message("eligible=" + JavaText.Format(sortedSizeAndDocs), mergeContext);
         }
 
         int startingSegmentCount = sortedSizeAndDocs.Count;
@@ -932,7 +932,7 @@ public class TieredMergePolicy : MergePolicy
 
         if (Verbose(mergeContext))
         {
-            Message("eligible=" + sortedInfos, mergeContext);
+            Message("eligible=" + JavaText.Format(sortedInfos), mergeContext);
         }
 
         return DoFindMerges(sortedInfos, maxMergedSegmentBytes, int.MaxValue, int.MaxValue, 0, GetMaxAllowedDocs(infos.TotalMaxDoc(), totalDelCount), MERGE_TYPE.FORCE_MERGE_DELETES, mergeContext, false);

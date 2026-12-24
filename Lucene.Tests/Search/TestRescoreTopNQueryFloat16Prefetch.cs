@@ -72,7 +72,7 @@ public class TestRescoreTopNQueryFloat16Prefetch : LuceneTestCase
                 TopDocs topDocs = searcher.Search(rescored, k);
 
                 int prefetched = dir.PrefetchCount(".vec") - afterFirstPhase;
-                AssertTrue("float16 rescoring issued no prefetch on the raw vector file; counted prefetches per " + "extension: " + dir.counts + ". A missing prefetch override on the float16 rescore path leaves the store at " + "one outstanding read per candidate.", prefetched > 0);
+                AssertTrue("float16 rescoring issued no prefetch on the raw vector file; counted prefetches per " + "extension: " + JavaText.Format(dir.counts) + ". A missing prefetch override on the float16 rescore path leaves the store at " + "one outstanding read per candidate.", prefetched > 0);
 
                 // Rescoring reads one raw vector per candidate, so prefetches should scale with the
                 // shortlist rather than being a token few.

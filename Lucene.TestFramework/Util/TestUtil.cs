@@ -174,7 +174,7 @@ public sealed class TestUtil
 
         if (size != coll.Count)
         {
-            throw new InvalidOperationException("broken collection, reported size is " + coll.Count + " but iterator has " + size + " elements: " + coll);
+            throw new InvalidOperationException("broken collection, reported size is " + coll.Count + " but iterator has " + size + " elements: " + JavaText.Format(coll));
         }
 
         if (coll.IsEmpty() == false)
@@ -182,7 +182,7 @@ public sealed class TestUtil
             try
             {
                 coll.Remove(coll.GetEnumerator().Next());
-                throw new InvalidOperationException("broken collection (supports remove): " + coll);
+                throw new InvalidOperationException("broken collection (supports remove): " + JavaText.Format(coll));
             }
             catch (NotSupportedException)
             {
@@ -192,7 +192,7 @@ public sealed class TestUtil
         try
         {
             coll.Add(default(T));
-            throw new InvalidOperationException("broken collection (supports add): " + coll);
+            throw new InvalidOperationException("broken collection (supports add): " + JavaText.Format(coll));
         }
         catch (NotSupportedException)
         {
@@ -201,7 +201,7 @@ public sealed class TestUtil
         try
         {
             coll.AddAll(Collections.Singleton(default(T)));
-            throw new InvalidOperationException("broken collection (supports addAll): " + coll);
+            throw new InvalidOperationException("broken collection (supports addAll): " + JavaText.Format(coll));
         }
         catch (NotSupportedException)
         {

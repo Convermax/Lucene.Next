@@ -480,7 +480,7 @@ public sealed class DocumentsWriterPerThread : Accountable, IDummyLockLike
                 infoStream.Message("DWPT", "new segment has " + (flushState.liveDocs == null ? 0 : flushState.delCountOnFlush) + " deleted docs");
                 infoStream.Message("DWPT", "new segment has " + flushState.softDelCountOnFlush + " soft-deleted docs");
                 infoStream.Message("DWPT", "new segment has " + (flushState.fieldInfos.HasTermVectors() ? "vectors" : "no vectors") + "; " + (flushState.fieldInfos.HasNorms() ? "norms" : "no norms") + "; " + (flushState.fieldInfos.HasDocValues() ? "docValues" : "no docValues") + "; " + (flushState.fieldInfos.HasProx() ? "prox" : "no prox") + "; " + (flushState.fieldInfos.HasFreq() ? "freqs" : "no freqs"));
-                infoStream.Message("DWPT", "flushedFiles=" + segmentInfoPerCommit.Files());
+                infoStream.Message("DWPT", "flushedFiles=" + JavaText.Format(segmentInfoPerCommit.Files()));
                 infoStream.Message("DWPT", "flushed codec=" + codec);
             }
 

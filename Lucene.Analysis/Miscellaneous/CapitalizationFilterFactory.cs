@@ -54,7 +54,7 @@ public class CapitalizationFilterFactory : TokenFilterFactory
         forceFirstLetter = GetBoolean(args, FORCE_FIRST_LETTER, true);
         if (!args.IsEmpty())
         {
-            throw new ArgumentException("Unknown parameters: " + args);
+            throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));
         }
     }
 

@@ -137,7 +137,7 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
     {
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("nrtdir.sync files=" + fileNames);
+            JavaSystem.@out.Println("nrtdir.sync files=" + JavaText.Format(fileNames));
         }
 
         foreach (string fileName in fileNames)

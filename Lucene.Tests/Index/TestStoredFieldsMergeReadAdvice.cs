@@ -27,7 +27,7 @@ public class TestStoredFieldsMergeReadAdvice : LuceneTestCase
                 w.ForceMerge(1);
 
                 sequential = SequentialOpens(opens);
-                AssertEquals(opens.ToString(), 2, sequential.Count);
+                AssertEquals(JavaText.Format(opens), 2, sequential.Count);
             }
         }
         foreach (Open open in sequential)
@@ -47,7 +47,7 @@ public class TestStoredFieldsMergeReadAdvice : LuceneTestCase
             w.ForceMerge(1);
         }
 
-        AssertEquals("two flushes and a merge: " + dataWrites, 3, dataWrites.Count);
+        AssertEquals("two flushes and a merge: " + JavaText.Format(dataWrites), 3, dataWrites.Count);
         foreach (IOContext context in dataWrites)
         {
             AssertTrue(context.ToString(), context.Hints().Contains(DataAccessHint.SEQUENTIAL));
@@ -84,7 +84,7 @@ public class TestStoredFieldsMergeReadAdvice : LuceneTestCase
             fields.GetMergeInstance().FinishMerge();
             fields.GetMergeInstance();
             sequential = SequentialOpens(opens);
-            AssertEquals(opens.ToString(), 1, sequential.Count);
+            AssertEquals(JavaText.Format(opens), 1, sequential.Count);
             AssertFalse("kept while the reader is open", sequential[0].closed);
         }
 
@@ -103,7 +103,7 @@ public class TestStoredFieldsMergeReadAdvice : LuceneTestCase
             StoredFieldsReader fields = ((CodecReader)GetOnlyLeafReader(reader)).GetFieldsReader();
             opens.Clear();
             fields.GetMergeInstance();
-            AssertEquals(opens.ToString(), ListUtils.Of(), opens);
+            AssertEquals(JavaText.Format(opens), ListUtils.Of(), opens);
         }
     }
 
@@ -120,10 +120,10 @@ public class TestStoredFieldsMergeReadAdvice : LuceneTestCase
 
             fail.Set(true);
             ExpectThrows<IOException>(typeof(IOException), () => fields.GetMergeInstance());
-            AssertEquals(opens.ToString(), ListUtils.Of(), SequentialOpens(opens));
+            AssertEquals(JavaText.Format(opens), ListUtils.Of(), SequentialOpens(opens));
             fail.Set(false);
             fields.GetMergeInstance();
-            AssertEquals(opens.ToString(), 1, SequentialOpens(opens).Count);
+            AssertEquals(JavaText.Format(opens), 1, SequentialOpens(opens).Count);
         }
 
         AssertTrue("closed with the reader", opens.GetLast().closed);
@@ -210,7 +210,7 @@ public class TestStoredFieldsMergeReadAdvice : LuceneTestCase
 
         public override string ToString()
         {
-            return name + context.Hints() + (closed ? " closed" : "");
+            return name + JavaText.Format(context.Hints()) + (closed ? " closed" : "");
         }
     }
 

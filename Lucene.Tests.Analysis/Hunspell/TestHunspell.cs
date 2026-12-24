@@ -255,7 +255,7 @@ public class TestHunspell : StemmerTestBase /* LuceneTestCase */
         AssertFalse(new Hunspell(small).Spell(original));
         IList<string> smallSug = LoadNoTimeout(small).Suggest(original);
         IList<string> largerSug = LoadNoTimeout(larger).Suggest(original);
-        AssertEquals(smallSug.ToString(), 4, smallSug.Count);
+        AssertEquals(JavaText.Format(smallSug), 4, smallSug.Count);
         AssertEquals(smallSug, largerSug);
     }
 }

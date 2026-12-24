@@ -2665,7 +2665,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 // this disables merges forever since we are closing and can't reenable them
                 AbortMerges();
                 if (Asserts.Enabled && !(mergingSegments.IsEmpty()))
-                    throw new InvalidOperationException("we aborted all merges but still have merging segments: " + mergingSegments);
+                    throw new InvalidOperationException("we aborted all merges but still have merging segments: " + JavaText.Format(mergingSegments));
             }
 
             if (infoStream.IsEnabled("IW"))
@@ -2850,7 +2850,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                                 if (Asserts.Enabled && !(merges.AreEnabled() == false))
                                     throw new InvalidOperationException("merges should be disabled - who enabled them?");
                                 if (Asserts.Enabled && !(mergingSegments.IsEmpty()))
-                                    throw new InvalidOperationException("found merging segments but merges are disabled: " + mergingSegments);
+                                    throw new InvalidOperationException("found merging segments but merges are disabled: " + JavaText.Format(mergingSegments));
                             }
                             finally
                             {
@@ -5910,7 +5910,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             else
             {
                 if (Asserts.Enabled && !(merge.GetMergeReader().IsEmpty()))
-                    throw new InvalidOperationException("we are done but still have readers: " + merge.GetMergeReader());
+                    throw new InvalidOperationException("we are done but still have readers: " + JavaText.Format(merge.GetMergeReader()));
                 if (Asserts.Enabled && !(suppressExceptions))
                     throw new InvalidOperationException("can't be done and not suppressing exceptions");
             }
@@ -6883,7 +6883,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
                 if (infoStream.IsEnabled("IW"))
                 {
-                    infoStream.Message("IW", "done all syncs: " + filesToSync);
+                    infoStream.Message("IW", "done all syncs: " + JavaText.Format(filesToSync));
                 }
 
                 TestPoint("midStartCommitSuccess");

@@ -181,7 +181,7 @@ public class TestHnswMergeAbort : LuceneTestCase
                 AssertFalse("merge thread did not terminate", merger.IsAlive());
             }
 
-            AssertEquals("a temporary file outlived the aborted merge, which had " + midMerge + " mid-build", ListUtils.Of<string>(), TempFiles(dir));
+            AssertEquals("a temporary file outlived the aborted merge, which had " + JavaText.Format(midMerge) + " mid-build", ListUtils.Of<string>(), TempFiles(dir));
         }
     }
 

@@ -150,7 +150,7 @@ public class Lucene99SegmentInfoFormat : SegmentInfoFormat
         {
             if (!IndexFileNames.ParseSegmentName(file).Equals(si.name))
             {
-                throw new ArgumentException("invalid files: expected segment=" + si.name + ", got=" + files);
+                throw new ArgumentException("invalid files: expected segment=" + si.name + ", got=" + JavaText.Format(files));
             }
         }
 

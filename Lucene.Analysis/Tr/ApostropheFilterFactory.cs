@@ -10,7 +10,7 @@ public class ApostropheFilterFactory : TokenFilterFactory
     {
         if (!args.IsEmpty())
         {
-            throw new ArgumentException("Unknown parameter(s): " + args);
+            throw new ArgumentException("Unknown parameter(s): " + JavaText.Format(args));
         }
     }
 

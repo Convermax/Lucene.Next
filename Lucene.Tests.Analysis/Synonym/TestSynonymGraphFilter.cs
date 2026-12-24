@@ -1196,7 +1196,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
                 // We have match(es) starting at this token
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("  matches @ i=" + i + ": " + matches);
+                    JavaSystem.@out.Println("  matches @ i=" + i + ": " + JavaText.Format(matches));
                 }
 
                 // We keepOrig if any of the matches said to:

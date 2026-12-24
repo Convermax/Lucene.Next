@@ -15,7 +15,7 @@ public class SerbianNormalizationFilterFactory : TokenFilterFactory
         this.haircut = Get(args, "haircut", Arrays.AsList("bald", "regular"), "bald");
         if (!args.IsEmpty())
         {
-            throw new ArgumentException("Unknown parameters: " + args);
+            throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));
         }
     }
 

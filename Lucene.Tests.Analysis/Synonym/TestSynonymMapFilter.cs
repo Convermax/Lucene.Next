@@ -427,7 +427,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
             Add(synIn, synOut, s.keepOrig);
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("  syns[" + synIDX + "] = " + s.@in + " -> " + s.@out + " keepOrig=" + s.keepOrig);
+                JavaSystem.@out.Println("  syns[" + synIDX + "] = " + s.@in + " -> " + JavaText.Format(s.@out) + " keepOrig=" + s.keepOrig);
             }
         }
 

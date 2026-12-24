@@ -185,7 +185,7 @@ public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
         public void CompileIndex(IList<PendingBlock> blocks, ByteBuffersDataOutput scratchBytes)
         {
             if (Asserts.Enabled && !((isFloor && blocks.Count > 1) || (isFloor == false && blocks.Count == 1)))
-                throw new InvalidOperationException("isFloor=" + isFloor + " blocks=" + blocks);
+                throw new InvalidOperationException("isFloor=" + isFloor + " blocks=" + JavaText.Format(blocks));
             if (Asserts.Enabled && !(this == blocks[0]))
                 throw new InvalidOperationException("this==blocks[0]");
             if (Asserts.Enabled && !(scratchBytes.Size() == 0))
@@ -763,7 +763,7 @@ public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
                 WriteBlocks(0, pending.Count);
                 // We better have one final "root" block:
                 if (Asserts.Enabled && !(pending.Count == 1 && !pending[0].isTerm))
-                    throw new InvalidOperationException("pending.size()=" + pending.Count + " pending=" + pending);
+                    throw new InvalidOperationException("pending.size()=" + pending.Count + " pending=" + JavaText.Format(pending));
                 PendingBlock root = (PendingBlock)(pending[0]);
                 if (Asserts.Enabled && !(root.prefix.length == 0))
                     throw new InvalidOperationException("root.prefix.length==0");

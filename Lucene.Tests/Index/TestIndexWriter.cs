@@ -3432,7 +3432,7 @@ public class TestIndexWriter : LuceneTestCase
                 w.Commit();
                 AssertTrue(string.Join(", ", flushingThreads), flushingThreads.Contains(Thread.CurrentThread.GetName()));
                 flushingThreads.RetainAll(indexingThreads);
-                AssertTrue(flushingThreads.ToString(), flushingThreads.IsEmpty());
+                AssertTrue(JavaText.Format(flushingThreads), flushingThreads.IsEmpty());
             }
 
             w.GetConfig().SetCheckPendingFlushUpdate(true);

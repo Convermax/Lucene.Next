@@ -121,10 +121,10 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
         foreach (ScalarEncoding encoding in AsymmetricEncodings())
         {
             MergeCounts belowThreshold = RunMerge(WriterPathFormat(encoding, Lucene99HnswVectorsFormat.HNSW_GRAPH_THRESHOLD), VectorSimilarityFunction.EUCLIDEAN, false, true, TINY_SEGMENT_DOCS);
-            AssertEquals("a hand-off file was created for a merge that builds no graph: " + belowThreshold.handOffs, ListUtils.Of<string>(), belowThreshold.handOffs);
+            AssertEquals("a hand-off file was created for a merge that builds no graph: " + JavaText.Format(belowThreshold.handOffs), ListUtils.Of<string>(), belowThreshold.handOffs);
 
             MergeCounts flatOnly = RunMerge(new Lucene104ScalarQuantizedVectorsFormat(encoding), VectorSimilarityFunction.EUCLIDEAN, false, false);
-            AssertEquals("the flat format prepared merge scorer data nobody can ask for: " + flatOnly.handOffs, ListUtils.Of<string>(), flatOnly.handOffs);
+            AssertEquals("the flat format prepared merge scorer data nobody can ask for: " + JavaText.Format(flatOnly.handOffs), ListUtils.Of<string>(), flatOnly.handOffs);
         }
     }
 

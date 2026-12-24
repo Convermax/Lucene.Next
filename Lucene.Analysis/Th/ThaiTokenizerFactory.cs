@@ -20,7 +20,7 @@ public class ThaiTokenizerFactory : TokenizerFactory, ResourceLoaderAware
         bufferSize = GetInt(args, "bufferSize", ThaiTokenizer.DEFAULT_BUFFER_SIZE);
         if (!args.IsEmpty())
         {
-            throw new ArgumentException("Unknown parameters: " + args);
+            throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));
         }
     }
 

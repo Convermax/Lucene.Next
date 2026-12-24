@@ -117,7 +117,7 @@ public class TestIndexFileDeleter : LuceneTestCase
         HashSet<string> dif = DifFiles(files, files2);
         if (!Arrays.Equals(files, files2))
         {
-            Fail("IndexFileDeleter failed to delete unreferenced extra files: should have deleted " + (filesPre.Length - files.Length) + " files but only deleted " + (filesPre.Length - files2.Length) + "; expected files:\n    " + AsString(files) + "\n  actual files:\n    " + AsString(files2) + "\ndiff: " + dif);
+            Fail("IndexFileDeleter failed to delete unreferenced extra files: should have deleted " + (filesPre.Length - files.Length) + " files but only deleted " + (filesPre.Length - files2.Length) + "; expected files:\n    " + AsString(files) + "\n  actual files:\n    " + AsString(files2) + "\ndiff: " + JavaText.Format(dif));
         }
     }
 

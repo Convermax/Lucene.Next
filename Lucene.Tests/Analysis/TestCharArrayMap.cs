@@ -168,12 +168,12 @@ public class TestCharArrayMap : LuceneTestCase
     public virtual void TestToString()
     {
         CharArrayMap<int> cm = new CharArrayMap<int>(Collections.SingletonMap((object)"test", 1), false);
-        AssertEquals("[test]", cm.KeySet().ToString());
+        AssertEquals("[test]", JavaText.Format(cm.KeySet()));
         AssertEquals("[1]", cm.Values.ToString());
         AssertEquals("[test=1]", cm.EntrySet().ToString());
         AssertEquals("{test=1}", cm.ToString());
         cm.Put("test2", 2);
-        AssertTrue(cm.KeySet().ToString().Contains(", "));
+        AssertTrue(JavaText.Format(cm.KeySet()).Contains(", "));
         AssertTrue(cm.Values.ToString().Contains(", "));
         AssertTrue(cm.EntrySet().ToString().Contains(", "));
         AssertTrue(cm.ToString().Contains(", "));

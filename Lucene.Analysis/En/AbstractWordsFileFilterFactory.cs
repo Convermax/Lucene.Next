@@ -28,7 +28,7 @@ public abstract class AbstractWordsFileFilterFactory : TokenFilterFactory, Resou
         ignoreCase = GetBoolean(args, "ignoreCase", false);
         if (!args.IsEmpty())
         {
-            throw new ArgumentException("Unknown parameters: " + args);
+            throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));
         }
     }
 

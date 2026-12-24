@@ -61,7 +61,7 @@ public class TestTransactions : LuceneTestCase
             }
             catch (Exception e)
             {
-                JavaSystem.@out.Println(Thread.CurrentThread + ": exc");
+                JavaSystem.@out.Println(JavaText.Format(Thread.CurrentThread) + ": exc");
                 e.PrintStackTrace(JavaSystem.@out);
                 failed = true;
             }

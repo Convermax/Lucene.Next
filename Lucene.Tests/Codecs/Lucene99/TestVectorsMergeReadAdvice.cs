@@ -39,7 +39,7 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
                     w.ForceMerge(1);
 
                     sequential = SequentialOpens(opens);
-                    AssertEquals(opens.ToString(), 2, sequential.Count);
+                    AssertEquals(JavaText.Format(opens), 2, sequential.Count);
                     foreach (Open open in sequential)
                     {
                         AssertTrue(open.ToString(), open.read);
@@ -73,7 +73,7 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
                 opens.Clear();
                 w.ForceMerge(1);
                 cfsOpens = opens.Stream().Filter(o => o.name.EndsWith(".cfs")).ToList();
-                AssertEquals(opens.ToString(), 2, cfsOpens.Count);
+                AssertEquals(JavaText.Format(opens), 2, cfsOpens.Count);
                 foreach (Open open in cfsOpens)
                 {
                     AssertTrue(open.ToString(), open.read);
@@ -111,7 +111,7 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
                     vectors.GetFloatVectorValues("field", DataAccessHint.SEQUENTIAL);
                 }
 
-                AssertEquals(opens.ToString(), 1, opens.Stream().Filter(o => o.name.EndsWith(".cfs")).Count());
+                AssertEquals(JavaText.Format(opens), 1, opens.Stream().Filter(o => o.name.EndsWith(".cfs")).Count());
             }
 
             AssertAllClosed(opens);
@@ -133,7 +133,7 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
                 w.ForceMerge(1);
             }
 
-            AssertEquals(opens.ToString(), ListUtils.Of(), SequentialOpens(opens));
+            AssertEquals(JavaText.Format(opens), ListUtils.Of(), SequentialOpens(opens));
         }
     }
 
@@ -155,7 +155,7 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
         {
             dir.opens.Clear();
             AssertSame(flat, flat.GetMergeInstance());
-            AssertEquals(dir.opens.ToString(), ListUtils.Of(), dir.opens);
+            AssertEquals(JavaText.Format(dir.opens), ListUtils.Of(), dir.opens);
         }
     }
 
@@ -173,11 +173,11 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
             opens.Clear();
             AssertNotSame(flat, flat.GetMergeInstance());
             IList<Open> sequential = SequentialOpens(opens);
-            AssertEquals(opens.ToString(), 1, sequential.Count);
+            AssertEquals(JavaText.Format(opens), 1, sequential.Count);
             ISet<object> hints = sequential[0].context.Hints();
-            AssertTrue(hints.ToString(), hints.Contains(CallerHint.INSTANCE));
-            AssertTrue(hints.ToString(), hints.Contains(NoReuseHint.INSTANCE));
-            AssertFalse(hints.ToString(), hints.Contains(DataAccessHint.RANDOM));
+            AssertTrue(JavaText.Format(hints), hints.Contains(CallerHint.INSTANCE));
+            AssertTrue(JavaText.Format(hints), hints.Contains(NoReuseHint.INSTANCE));
+            AssertFalse(JavaText.Format(hints), hints.Contains(DataAccessHint.RANDOM));
         }
     }
 
@@ -202,11 +202,11 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
                 opens.Clear();
 
                 FloatVectorValues random = vectors.GetFloatVectorValues("field", DataAccessHint.RANDOM);
-                AssertEquals(opens.ToString(), ListUtils.Of(), SequentialOpens(opens));
+                AssertEquals(JavaText.Format(opens), ListUtils.Of(), SequentialOpens(opens));
 
                 FloatVectorValues values = vectors.GetFloatVectorValues("field", DataAccessHint.SEQUENTIAL);
                 sequential = SequentialOpens(opens);
-                AssertEquals(opens.ToString(), 1, sequential.Count);
+                AssertEquals(JavaText.Format(opens), 1, sequential.Count);
                 AssertEquals(IOContext.Context.DEFAULT, sequential[0].context.DoContext());
                 AssertEquals(random.Size(), values.Size());
                 for (int ord = 0; ord < random.Size(); ord++)
@@ -217,7 +217,7 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
                 KnnVectorsReader field = vectors.UnwrapReaderForField("field");
                 field.GetMergeInstance().FinishMerge();
                 AssertEquals(DIM, field.GetMergeInstance().GetFloatVectorValues("field").Dimension());
-                AssertEquals(opens.ToString(), 1, SequentialOpens(opens).Count);
+                AssertEquals(JavaText.Format(opens), 1, SequentialOpens(opens).Count);
                 AssertFalse("kept while the reader is open", sequential[0].closed);
             }
 
@@ -236,7 +236,7 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
             opens.Clear();
             ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () => flat.GetMergeInstance());
             ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () => flat.GetFloatVectorValues("field", DataAccessHint.SEQUENTIAL));
-            AssertEquals(opens.ToString(), ListUtils.Of(), SequentialOpens(opens));
+            AssertEquals(JavaText.Format(opens), ListUtils.Of(), SequentialOpens(opens));
         }
     }
 
@@ -252,11 +252,11 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
             opens.Clear();
             fail.Set(true);
             ExpectThrows<IOException>(typeof(IOException), () => vectors.GetMergeInstance());
-            AssertEquals(opens.ToString(), ListUtils.Of(), SequentialOpens(opens));
+            AssertEquals(JavaText.Format(opens), ListUtils.Of(), SequentialOpens(opens));
             fail.Set(false);
 
             vectors.GetMergeInstance();
-            AssertEquals(opens.ToString(), 1, SequentialOpens(opens).Count);
+            AssertEquals(JavaText.Format(opens), 1, SequentialOpens(opens).Count);
         }
 
         AssertTrue("closed with the reader", opens.GetLast().closed);
@@ -326,7 +326,7 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
             vectors.GetMergeInstance();
             vectors.GetFloatVectorValues("field", DataAccessHint.SEQUENTIAL);
             IList<Open> sequential = SequentialOpens(opens);
-            AssertEquals(opens.ToString(), 1, sequential.Count);
+            AssertEquals(JavaText.Format(opens), 1, sequential.Count);
             AssertEquals(IOContext.Context.MERGE, sequential[0].context.DoContext());
         }
     }
@@ -360,7 +360,7 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
                 }
 
                 IList<IOContext.Context> contexts = SequentialOpens(opens).Stream().Map(o => o.context.DoContext()).ToList();
-                AssertEquals(opens.ToString(), mergeFirst ? ListUtils.Of(IOContext.Context.MERGE, IOContext.Context.DEFAULT) : ListUtils.Of(IOContext.Context.DEFAULT, IOContext.Context.MERGE), contexts);
+                AssertEquals(JavaText.Format(opens), mergeFirst ? ListUtils.Of(IOContext.Context.MERGE, IOContext.Context.DEFAULT) : ListUtils.Of(IOContext.Context.DEFAULT, IOContext.Context.MERGE), contexts);
             }
 
             AssertAllClosed(opens);
@@ -385,12 +385,12 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
                 IList<Open> sequential = SequentialOpens(dir.opens);
                 if (mergesApart)
                 {
-                    AssertEquals(dir.opens.ToString(), 1, sequential.Count);
+                    AssertEquals(JavaText.Format(dir.opens), 1, sequential.Count);
                     AssertEquals(IOContext.Context.DEFAULT, sequential[0].context.DoContext());
                 }
                 else
                 {
-                    AssertEquals(dir.opens.ToString(), ListUtils.Of(), sequential);
+                    AssertEquals(JavaText.Format(dir.opens), ListUtils.Of(), sequential);
                 }
             }
         }
@@ -409,9 +409,9 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
             opens.Clear();
             LeafReader filtered = new AnonymousFilterLeafReader(leaf);
             AssertNotNull(filtered.GetFloatVectorValues("field", DataAccessHint.SEQUENTIAL));
-            AssertEquals(opens.ToString(), ListUtils.Of(), SequentialOpens(opens));
+            AssertEquals(JavaText.Format(opens), ListUtils.Of(), SequentialOpens(opens));
             AssertNotNull(leaf.GetFloatVectorValues("field", DataAccessHint.SEQUENTIAL));
-            AssertEquals(opens.ToString(), 1, SequentialOpens(opens).Count);
+            AssertEquals(JavaText.Format(opens), 1, SequentialOpens(opens).Count);
             AssertNull(leaf.GetFloatVectorValues("missing", DataAccessHint.SEQUENTIAL));
         }
     }
@@ -534,7 +534,7 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
 
         public override string ToString()
         {
-            return name + context.Hints() + (closed ? " closed" : "") + (read ? " read" : "");
+            return name + JavaText.Format(context.Hints()) + (closed ? " closed" : "") + (read ? " read" : "");
         }
     }
 

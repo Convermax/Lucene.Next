@@ -22,7 +22,7 @@ public class DelimitedPayloadTokenFilterFactory : TokenFilterFactory, ResourceLo
         delimiter = GetChar(args, DELIMITER_ATTR, '|');
         if (!args.IsEmpty())
         {
-            throw new ArgumentException("Unknown parameters: " + args);
+            throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));
         }
     }
 

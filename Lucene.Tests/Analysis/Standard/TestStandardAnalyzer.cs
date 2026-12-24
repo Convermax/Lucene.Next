@@ -351,7 +351,7 @@ public class TestStandardAnalyzer : BaseTokenStreamTestCase, IDisposable
 
             expected.End();
             expected.Dispose();
-            AssertTrue(expectedTerms.ToString(), String.Join("", expectedTerms).EndsWith("end"));
+            AssertTrue(JavaText.Format(expectedTerms), String.Join("", expectedTerms).EndsWith("end"));
 
             StandardTokenizer tokenizer = new StandardTokenizer();
             tokenizer.SetMaxTokenLength(maxTokenLength);

@@ -121,7 +121,7 @@ public class TestDirectMonotonic : LuceneTestCase
         Directory dir = NewDirectory();
         int numValues = TestUtil.NextInt(Random(), 8, 1 << 20);
         // use blockShift < log2(numValues)
-        int blockShift = TestUtil.NextInt(Random(), DirectMonotonicWriter.MIN_BLOCK_SHIFT, checked((int)Math.Round(Math.Log(numValues) / Math.Log(2))) - 1);
+        int blockShift = TestUtil.NextInt(Random(), DirectMonotonicWriter.MIN_BLOCK_SHIFT, checked((int)MathUtils.Round(Math.Log(numValues) / Math.Log(2))) - 1);
         long dataLength;
         using (IndexOutput metaOut = dir.CreateOutput("meta", IOContext.DEFAULT))
         using (IndexOutput dataOut = dir.CreateOutput("data", IOContext.DEFAULT))

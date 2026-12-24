@@ -24,7 +24,7 @@ public class LetterTokenizerFactory : TokenizerFactory
 
         if (!args.IsEmpty())
         {
-            throw new ArgumentException("Unknown parameters: " + args);
+            throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));
         }
     }
 

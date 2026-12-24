@@ -19,7 +19,7 @@ public class CodepointCountFilterFactory : TokenFilterFactory
         max = RequireInt(args, MAX_KEY);
         if (!args.IsEmpty())
         {
-            throw new ArgumentException("Unknown parameters: " + args);
+            throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));
         }
     }
 

@@ -145,7 +145,7 @@ public sealed class IndexUpgrader
             ICollection<IndexCommit> commits = DirectoryReader.ListCommits(dir);
             if (commits.Count > 1)
             {
-                throw new ArgumentException("This tool was invoked to not delete prior commit points, but the following commits were found: " + commits);
+                throw new ArgumentException("This tool was invoked to not delete prior commit points, but the following commits were found: " + JavaText.Format(commits));
             }
         }
 

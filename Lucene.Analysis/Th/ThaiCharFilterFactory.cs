@@ -18,7 +18,7 @@ public class ThaiCharFilterFactory : CharFilterFactory
     {
         if (!args.IsEmpty())
         {
-            throw new ArgumentException("Unknown parameters: " + args);
+            throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));
         }
     }
 

@@ -36,7 +36,7 @@ public class HyphenationCompoundWordTokenFilterFactory : TokenFilterFactory, Res
         noOverlappingMatches = GetBoolean(args, "noOverlappingMatches", false);
         if (!args.IsEmpty())
         {
-            throw new ArgumentException("Unknown parameters: " + args);
+            throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));
         }
     }
 

@@ -415,7 +415,7 @@ public class TestSpellChecking : LuceneTestCase
         goodWords.RemoveAll(everythingGenerated);
         goodWords.RemoveIf(((s) => !s.Equals(s.ToLowerCase(Locale.ROOT))));
         goodWords.RemoveIf(((s) => speller.AnalyzeSimpleWord(s).IsEmpty()));
-        AssertTrue("Some *.good/sug words weren't generated: " + goodWords, goodWords.IsEmpty());
+        AssertTrue("Some *.good/sug words weren't generated: " + JavaText.Format(goodWords), goodWords.IsEmpty());
     }
 
     internal static IList<AffixedWord> CheckExpansionGeneratesCorrectWords(Hunspell hunspell, string stem, string baseName)
@@ -432,7 +432,7 @@ public class TestSpellChecking : LuceneTestCase
 
         if (!misspelled.IsEmpty())
         {
-            Fail("Misspelled words generated in " + baseName + ": " + misspelled);
+            Fail("Misspelled words generated in " + baseName + ": " + JavaText.Format(misspelled));
         }
 
         if (expanded.Stream().AnyMatch(((e) => e.GetWord().Equals(stem))))

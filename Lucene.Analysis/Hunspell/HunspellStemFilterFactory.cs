@@ -36,7 +36,7 @@ public class HunspellStemFilterFactory : TokenFilterFactory, ResourceLoaderAware
         GetInt(args, "recursionCap", 0);
         if (!args.IsEmpty())
         {
-            throw new ArgumentException("Unknown parameters: " + args);
+            throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));
         }
     }
 
@@ -77,7 +77,7 @@ public class HunspellStemFilterFactory : TokenFilterFactory, ResourceLoaderAware
         }
         catch (ParseException e)
         {
-            throw new IOException("Unable to load hunspell data! [dictionary=" + dictionaries + ",affix=" + affixFile + "]", e);
+            throw new IOException("Unable to load hunspell data! [dictionary=" + JavaText.Format(dictionaries) + ",affix=" + affixFile + "]", e);
         }
         finally
         {

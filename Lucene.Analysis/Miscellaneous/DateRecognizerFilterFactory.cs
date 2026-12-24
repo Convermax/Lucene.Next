@@ -32,7 +32,7 @@ public class DateRecognizerFilterFactory : TokenFilterFactory
         this.dateFormat = GetDataFormat(Get(args, DATE_PATTERN));
         if (!args.IsEmpty())
         {
-            throw new ArgumentException("Unknown parameters: " + args);
+            throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));
         }
     }
 

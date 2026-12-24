@@ -172,7 +172,7 @@ public sealed class FieldFilterLeafReader : FilterLeafReader
         sb.Append(@in).Append(", fields=");
         if (negate)
             sb.Append('!');
-        return sb.Append(fields).Append(')').ToString();
+        return sb.Append(JavaText.Format(fields)).Append(')').ToString();
     }
 
     private class FieldFilterFields : FilterLeafReader.FilterFields

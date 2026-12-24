@@ -33,7 +33,7 @@ public class Word2VecSynonymFilterFactory : TokenFilterFactory, ResourceLoaderAw
 
         if (!args.IsEmpty())
         {
-            throw new ArgumentException("Unknown parameters: " + args);
+            throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));
         }
 
         if (minAcceptedSimilarity <= 0 || minAcceptedSimilarity > 1)

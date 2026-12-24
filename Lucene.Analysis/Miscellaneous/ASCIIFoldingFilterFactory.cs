@@ -16,7 +16,7 @@ public class ASCIIFoldingFilterFactory : TokenFilterFactory
         preserveOriginal = GetBoolean(args, PRESERVE_ORIGINAL, false);
         if (!args.IsEmpty())
         {
-            throw new ArgumentException("Unknown parameters: " + args);
+            throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));
         }
     }
 

@@ -127,7 +127,7 @@ public class RandomSimilarity : PerFieldSimilarityWrapper
     {
         lock (this)
         {
-            return "RandomSimilarity(queryNorm=" + shouldQueryNorm + "): " + previousMappings.ToString();
+            return "RandomSimilarity(queryNorm=" + shouldQueryNorm + "): " + JavaText.Format(previousMappings);
         }
     }
 }

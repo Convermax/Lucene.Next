@@ -984,7 +984,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                         cause = stacktraces.Current;
                     }
 
-                    throw new Exception("MockDirectoryWrapper: cannot close: there are still open locks: " + openLocks, cause);
+                    throw new Exception("MockDirectoryWrapper: cannot close: there are still open locks: " + JavaText.Format(openLocks), cause);
                 }
 
                 randomIOExceptionRate = 0.0;
@@ -1057,7 +1057,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                             string extras;
                             if (removed.Count != 0)
                             {
-                                extras = "\n\nThese files were removed: " + removed;
+                                extras = "\n\nThese files were removed: " + JavaText.Format(removed);
                             }
                             else
                             {
@@ -1066,7 +1066,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
 
                             if (added.Count != 0)
                             {
-                                extras += "\n\nThese files were added (waaaaaaaaaat!): " + added;
+                                extras += "\n\nThese files were added (waaaaaaaaaat!): " + JavaText.Format(added);
                             }
 
                             throw new Exception("unreferenced files: before delete:\n    " + Arrays.ToString(startFiles) + "\n  after delete:\n    " + Arrays.ToString(endFiles) + extras);

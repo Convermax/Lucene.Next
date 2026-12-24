@@ -17,7 +17,7 @@ public class NumericPayloadTokenFilterFactory : TokenFilterFactory
         typeMatch = Require(args, "typeMatch");
         if (!args.IsEmpty())
         {
-            throw new ArgumentException("Unknown parameters: " + args);
+            throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));
         }
     }
 

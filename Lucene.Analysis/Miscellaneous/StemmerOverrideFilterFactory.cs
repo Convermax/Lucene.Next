@@ -21,7 +21,7 @@ public class StemmerOverrideFilterFactory : TokenFilterFactory, ResourceLoaderAw
         ignoreCase = GetBoolean(args, "ignoreCase", false);
         if (!args.IsEmpty())
         {
-            throw new ArgumentException("Unknown parameters: " + args);
+            throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));
         }
     }
 

@@ -171,7 +171,7 @@ public class VerboseFS : FilterFileSystemProvider
         {
             if (ContainsDestructive(options))
             {
-                Sop("newFileChannel" + options + ": " + Path(path), exception);
+                Sop("newFileChannel" + JavaText.Format(options) + ": " + Path(path), exception);
             }
             else
             {
@@ -200,7 +200,7 @@ public class VerboseFS : FilterFileSystemProvider
         {
             if (ContainsDestructive(options))
             {
-                Sop("newAsynchronousFileChannel" + options + ": " + Path(path), exception);
+                Sop("newAsynchronousFileChannel" + JavaText.Format(options) + ": " + Path(path), exception);
             }
             else
             {
@@ -229,7 +229,7 @@ public class VerboseFS : FilterFileSystemProvider
         {
             if (ContainsDestructive(options))
             {
-                Sop("newByteChannel" + options + ": " + Path(path), exception);
+                Sop("newByteChannel" + JavaText.Format(options) + ": " + Path(path), exception);
             }
             else
             {

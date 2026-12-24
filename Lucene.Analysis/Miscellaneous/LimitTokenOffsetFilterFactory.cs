@@ -16,7 +16,7 @@ public class LimitTokenOffsetFilterFactory : TokenFilterFactory
         consumeAllTokens = GetBoolean(args, CONSUME_ALL_TOKENS_KEY, false);
         if (!args.IsEmpty())
         {
-            throw new ArgumentException("Unknown parameters: " + args);
+            throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));
         }
     }
 

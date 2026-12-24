@@ -232,10 +232,10 @@ public abstract class MatchesTestBase : LuceneTestCase
             HashSet<string> actualQueries = NamedMatches.FindNamedMatches(matches).Stream().Map(v => v.GetName()).Collect(Collectors.ToSet<string>());
             HashSet<string> unexpected = new HashSet<string>(actualQueries);
             unexpected.RemoveAll(expectedQueries);
-            AssertEquals("Unexpected matching leaf queries: " + unexpected, 0, unexpected.Count);
+            AssertEquals("Unexpected matching leaf queries: " + JavaText.Format(unexpected), 0, unexpected.Count);
             HashSet<string> missing = new HashSet<string>(expectedQueries);
             missing.RemoveAll(actualQueries);
-            AssertEquals("Missing matching leaf queries: " + missing, 0, missing.Count);
+            AssertEquals("Missing matching leaf queries: " + JavaText.Format(missing), 0, missing.Count);
         }
     }
 

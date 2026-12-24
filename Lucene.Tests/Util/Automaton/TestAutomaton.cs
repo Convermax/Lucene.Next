@@ -1057,7 +1057,7 @@ public class TestAutomaton : LuceneTestCase
 
                         if (VERBOSE)
                         {
-                            JavaSystem.@out.Println("  op=minus infinite prefixes=" + prefixes);
+                            JavaSystem.@out.Println("  op=minus infinite prefixes=" + JavaText.Format(prefixes));
                         }
 
                         foreach (int prefix in prefixes)
@@ -1112,7 +1112,7 @@ public class TestAutomaton : LuceneTestCase
 
                         if (VERBOSE)
                         {
-                            JavaSystem.@out.Println("  prefixes=" + prefixes);
+                            JavaSystem.@out.Println("  prefixes=" + JavaText.Format(prefixes));
                         }
 
                         foreach (int prefix in prefixes.Stream().MapToInt(v => v).ToArray())

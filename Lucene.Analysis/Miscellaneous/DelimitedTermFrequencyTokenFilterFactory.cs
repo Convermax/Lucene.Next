@@ -16,7 +16,7 @@ public class DelimitedTermFrequencyTokenFilterFactory : TokenFilterFactory
         delimiter = GetChar(args, DELIMITER_ATTR, DelimitedTermFrequencyTokenFilter.DEFAULT_DELIMITER);
         if (!args.IsEmpty())
         {
-            throw new ArgumentException("Unknown parameters: " + args);
+            throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));
         }
     }
 

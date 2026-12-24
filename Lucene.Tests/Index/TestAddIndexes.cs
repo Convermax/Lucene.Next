@@ -1058,9 +1058,9 @@ public class TestAddIndexes : LuceneTestCase
             AddDoc(c.writer2);
         c.JoinThreads();
         int expectedNumDocs = 100 + NUM_COPY * (4 * NUM_ITER / 5) * c.threads.Length * RunAddIndexesThreads.NUM_INIT_DOCS;
-        AssertEquals("expected num docs don't match - failures: " + c.failures, expectedNumDocs, c.writer2.GetDocStats().numDocs);
+        AssertEquals("expected num docs don't match - failures: " + JavaText.Format(c.failures), expectedNumDocs, c.writer2.GetDocStats().numDocs);
         c.Dispose(true);
-        AssertTrue("found unexpected failures: " + c.failures, c.failures.IsEmpty());
+        AssertTrue("found unexpected failures: " + JavaText.Format(c.failures), c.failures.IsEmpty());
         IndexReader reader = DirectoryReader.Open(c.dir2);
         AssertEquals(expectedNumDocs, reader.NumDocs());
         reader.Dispose();

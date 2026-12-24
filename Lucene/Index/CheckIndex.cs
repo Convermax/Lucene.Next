@@ -836,7 +836,7 @@ public sealed class CheckIndex : IDisposable
         string userDataString;
         if (lastCommit.GetUserData().Count > 0)
         {
-            userDataString = " userData=" + lastCommit.GetUserData();
+            userDataString = " userData=" + JavaText.Format(lastCommit.GetUserData());
         }
         else
         {
@@ -1093,7 +1093,7 @@ public sealed class CheckIndex : IDisposable
             segInfoStat.diagnostics = diagnostics;
             if (diagnostics.Count > 0)
             {
-                Msg(infoStream, "    diagnostics = " + diagnostics);
+                Msg(infoStream, "    diagnostics = " + JavaText.Format(diagnostics));
             }
 
             if (info.HasDeletions() == false)

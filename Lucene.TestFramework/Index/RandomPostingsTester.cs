@@ -788,7 +788,7 @@ public class RandomPostingsTester : JUnitAssert
     {
         if (LuceneTestCase.VERBOSE)
         {
-            JavaSystem.@out.Println("  verifyEnum: options=" + options + " maxTestOptions=" + maxTestOptions);
+            JavaSystem.@out.Println("  verifyEnum: options=" + JavaText.Format(options) + " maxTestOptions=" + maxTestOptions);
         }
 
         // Make sure TermsEnum really is positioned on the
@@ -1216,7 +1216,7 @@ public class RandomPostingsTester : JUnitAssert
                     idx = -1 - idx;
                 }
 
-                AssertTrue("Got " + new Impact(freq, norm) + " in postings, but no impact triggers equal or better scores in " + impactsCopy, idx <= impactsCopy.Count && impactsCopy[idx].norm <= norm);
+                AssertTrue("Got " + new Impact(freq, norm) + " in postings, but no impact triggers equal or better scores in " + JavaText.Format(impactsCopy), idx <= impactsCopy.Count && impactsCopy[idx].norm <= norm);
             }
 
             // Now check advancing
@@ -1316,7 +1316,7 @@ public class RandomPostingsTester : JUnitAssert
                     idx = -1 - idx;
                 }
 
-                AssertTrue("Got " + new Impact(freq, norm) + " in postings, but no impact triggers equal or better scores in " + impactsCopy, idx <= impactsCopy.Count && impactsCopy[idx].norm <= norm);
+                AssertTrue("Got " + new Impact(freq, norm) + " in postings, but no impact triggers equal or better scores in " + JavaText.Format(impactsCopy), idx <= impactsCopy.Count && impactsCopy[idx].norm <= norm);
             }
         }
 

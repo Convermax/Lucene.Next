@@ -21,7 +21,7 @@ public class ElisionFilterFactory : TokenFilterFactory, ResourceLoaderAware
         ignoreCase = GetBoolean(args, "ignoreCase", false);
         if (!args.IsEmpty())
         {
-            throw new ArgumentException("Unknown parameters: " + args);
+            throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));
         }
     }
 

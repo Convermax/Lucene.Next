@@ -259,7 +259,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
         // SegmentCoreReaders already verifies this field is
         // valid:
         if (Asserts.Enabled && !(field != null))
-            throw new InvalidOperationException("field=" + fieldInfo.name + " fields=" + fields);
+            throw new InvalidOperationException("field=" + fieldInfo.name + " fields=" + JavaText.Format(fields));
         IndexInput @in = data.Clone();
         BytesRefBuilder scratch = new BytesRefBuilder();
         DecimalFormat decoder = new DecimalFormat(field.pattern, new DecimalFormatSymbols(Locale.ROOT));

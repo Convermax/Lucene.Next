@@ -172,7 +172,7 @@ public sealed class CompetitiveImpactAccumulator
 
     public override string ToString()
     {
-        return new List<Impact>(GetCompetitiveFreqNormPairs()).ToString();
+        return JavaText.Format(new List<Impact>(GetCompetitiveFreqNormPairs()));
     }
 
     // Only called by assertions

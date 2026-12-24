@@ -13,7 +13,7 @@ public class ItalianLightStemFilterFactory : TokenFilterFactory
     {
         if (!args.IsEmpty())
         {
-            throw new ArgumentException("Unknown parameters: " + args);
+            throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));
         }
     }
 

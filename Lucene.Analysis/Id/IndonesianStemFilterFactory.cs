@@ -15,7 +15,7 @@ public class IndonesianStemFilterFactory : TokenFilterFactory
         stemDerivational = GetBoolean(args, "stemDerivational", true);
         if (!args.IsEmpty())
         {
-            throw new ArgumentException("Unknown parameters: " + args);
+            throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));
         }
     }
 

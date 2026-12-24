@@ -520,12 +520,12 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         {
             if (segNamesAfter.Count != segNamesBefore.Count)
             {
-                Fail("Segment lists different sizes!: " + segNamesBefore + " After list: " + segNamesAfter);
+                Fail("Segment lists different sizes!: " + JavaText.Format(segNamesBefore) + " After list: " + JavaText.Format(segNamesAfter));
             }
 
             if (segNamesAfter.ContainsAll(segNamesBefore) == false)
             {
-                Fail("Segment lists should be identical: " + segNamesBefore + " After list: " + segNamesAfter);
+                Fail("Segment lists should be identical: " + JavaText.Format(segNamesBefore) + " After list: " + JavaText.Format(segNamesAfter));
             }
 
             return;
@@ -535,7 +535,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         // Two segments in the before list have been merged into one segment in the after list.
         if (segNamesAfter.Count != segNamesBefore.Count - 1)
         {
-            Fail("forceMerge didn't merge a small and large segment into one segment as expected: " + segNamesBefore + " After list: " + segNamesAfter);
+            Fail("forceMerge didn't merge a small and large segment into one segment as expected: " + JavaText.Format(segNamesBefore) + " After list: " + JavaText.Format(segNamesAfter));
         }
 
         // There should be exactly two segments in the before not in after and one in after not in
@@ -546,7 +546,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         testAfter.RemoveAll(segNamesBefore);
         if (testBefore.Count != 2 || testAfter.Count != 1)
         {
-            Fail("Expected two unique 'before' segments and one unique 'after' segment: " + segNamesBefore + " After list: " + segNamesAfter);
+            Fail("Expected two unique 'before' segments and one unique 'after' segment: " + JavaText.Format(segNamesBefore) + " After list: " + JavaText.Format(segNamesAfter));
         }
     }
 

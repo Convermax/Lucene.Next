@@ -86,7 +86,7 @@ public class TestFilterReadersForwardVectorPrefetch : LuceneTestCase
         AssertNotNull(what + " has no vector values", values);
         int before = dir.PrefetchCount(".vec");
         values.Prefetch(0, 2);
-        AssertTrue(what + " dropped prefetch: no read was started on the raw vector file. Counted prefetches " + "per extension: " + dir.counts, dir.PrefetchCount(".vec") > before);
+        AssertTrue(what + " dropped prefetch: no read was started on the raw vector file. Counted prefetches " + "per extension: " + JavaText.Format(dir.counts), dir.PrefetchCount(".vec") > before);
     }
 
     private PrefetchCountingDirectory NewIndex()

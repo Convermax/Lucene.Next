@@ -19,7 +19,7 @@ public class SimplePatternTokenizerFactory : TokenizerFactory
         automaton = new RegExp(Require(args, PATTERN)).ToAutomaton();
         if (args.IsEmpty() == false)
         {
-            throw new ArgumentException("Unknown parameters: " + args);
+            throw new ArgumentException("Unknown parameters: " + JavaText.Format(args));
         }
     }
 

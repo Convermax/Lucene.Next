@@ -591,7 +591,7 @@ public class TestStressIndexing2 : LuceneTestCase
         IList<IndexableField> ff2 = new List<IndexableField>(d2.GetFields());
         Collections.Sort(ff1, fieldNameComparator);
         Collections.Sort(ff2, fieldNameComparator);
-        AssertEquals(ff1 + " : " + ff2, ff1.Count, ff2.Count);
+        AssertEquals(JavaText.Format(ff1) + " : " + JavaText.Format(ff2), ff1.Count, ff2.Count);
         for (int i = 0; i < ff1.Count; i++)
         {
             IndexableField f1 = ff1[i];
@@ -605,7 +605,7 @@ public class TestStressIndexing2 : LuceneTestCase
             {
                 string s1 = f1.StringValue();
                 string s2 = f2.StringValue();
-                AssertEquals(ff1 + " : " + ff2, s1, s2);
+                AssertEquals(JavaText.Format(ff1) + " : " + JavaText.Format(ff2), s1, s2);
             }
         }
     }
