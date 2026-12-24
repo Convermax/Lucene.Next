@@ -123,4 +123,26 @@ public class TestDocValuesRewriteMethod : LuceneTestCase
             QueryUtils.Check(a1);
         }
     }
+
+    // Ahead of Java: #13140
+    /// <summary>
+    /// A visitor of the rewritten query sees which terms it matches
+    /// </summary>
+    public virtual void TestVisitor()
+    {
+        RegexpQuery query = new RegexpQuery(new Term(fieldName, "[aA]"), RegExp.NONE, 0, ((_) => null), new DocValuesRewriteMethod());
+        CountingVisitor visitor = new CountingVisitor();
+        searcher.Rewrite(query).Visit(visitor);
+        AssertEquals(1, visitor.automata);
+    }
+
+    private sealed class CountingVisitor : QueryVisitor
+    {
+        internal int automata;
+
+        public override void ConsumeTermsMatching(Query query, string field, Func<ByteRunnable> automaton)
+        {
+            automata++;
+        }
+    }
 }

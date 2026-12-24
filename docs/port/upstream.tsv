@@ -480,7 +480,7 @@ id	kind	what	verdict	reviewed	version	note	title
 13113	pull	cleanup	no	2026-12-24	11a4b511	One object per HNSW neighbour instead of two arrays: more memory, no measured gain; draft	[draft] Simplify NeighborArray by keeping nodeId and score in a single object
 13126	pull	api	no	2026-12-24	ada853e3	public static MultiCollector.scoreMode for Solr reuse; no behaviour change	factor out (public static) MultiCollector.scoreMode(Collector[]) method
 13133	pull	speed	no	2026-12-24	d1df51ab	Panama GroupVInt decoder; rmuir and uschindler object to Vector API code inside MemorySegmentIndexInput; stale	Vector accelerated GroupVInt decoder for MemorySegmentIndexInput
-13140	pull	bug	take	2026-12-24	4f691e94	DocValuesRewriteMethod.cs:52 gets a sub-visitor and drops it, so visitors never see the query's terms; one-line fix, no test	Fix MultiTermQueryDocValuesWrapper not propagating QueryVisitor
+13140	pull	bug	taken	2026-12-24	4f691e94	the visitor for the query inside was asked for and not used; the test is ours	Fix MultiTermQueryDocValuesWrapper not propagating QueryVisitor
 13142	pull	cleanup	no	2026-12-24	750627ad	ConcurrentHashMap sets for synchronizedSet; ours locks the same way as Java. uschindler wants parts reverted	Replace Collections.synchronizedSet() with ConcurrentHashMap.newKeySet()
 13151	issue	bug	no	2026-12-24	0 comments	Opening a writer on an IndexCommit always marks a change (IndexWriter.cs:981); only an extra commit, #16948 closed unmerged	Openning IndexWriter with an existing commit incorrectly marks a index as changed
 13152	issue	feature	no	2026-12-24	2 comments	Sloppy phrase penalty is too harsh for one user; changes scoring, no agreed formula or patch	Regarding the frequency used for scoring sloppy phrase queries.

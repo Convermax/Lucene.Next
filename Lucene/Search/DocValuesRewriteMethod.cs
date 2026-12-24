@@ -49,7 +49,8 @@ public sealed class DocValuesRewriteMethod : MultiTermQuery.RewriteMethod
         {
             if (visitor.AcceptField(query.GetField()))
             {
-                visitor.GetSubVisitor(BooleanClause.Occur.FILTER, query);
+                // Ahead of Java: #13140, which asks for the visitor and does not send it anywhere
+                query.Visit(visitor.GetSubVisitor(BooleanClause.Occur.FILTER, this));
             }
         }
 
