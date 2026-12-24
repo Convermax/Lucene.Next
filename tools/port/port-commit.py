@@ -6,9 +6,10 @@ is taken in: this program sees that it compiles and passes, not that it means th
 usage, in a clean checkout of the port: python tools/port/port-commit.py <lucene checkout> [+]<commit>...
        python tools/port/port-commit.py --repair <build log>    only the repairs, after a build of your own
 JOBS (4) is the number of build processes and of test classes at a time, SUBJECT replaces a subject that is too long,
-NOTE goes into the ledger
+NOTE goes into the ledger, and where we had judged the change before, into docs/port/upstream.tsv
 """
 import collections
+import datetime
 import os
 import pathlib
 import re
@@ -17,6 +18,7 @@ import sys
 import time
 
 import tidy
+import upstream
 
 LOG = '.tmp/port-commit.log'
 TESTS = ['Lucene.Tests', 'Lucene.Tests.Analysis', 'Lucene.Tests.Codecs', 'Lucene.Tests.Queries', 'Lucene.Tests.QueryParser', 'Lucene.Tests.Misc', 'Lucene.Tests.TestFramework']
@@ -213,6 +215,8 @@ def commit(java, name):
     subject = os.environ.get('SUBJECT') or re.sub(' +', ' ', re.sub(r'^GITHUB#\d+: *', '', subject[:number.start()] if number else subject)).rstrip('.')
     subject = subject[0].upper() + subject[1:]
     if len(subject) > 72: print(f'the subject has {len(subject)} characters, shorten it: {subject}')
+    judged = upstream.rows(); known = number and judged.get(number.group(1) or number.group(2))
+    if known and known['verdict'] != 'merged': known.update(verdict='merged', reviewed=str(datetime.date.today()), version=name, note=os.environ.get('NOTE') or 'ported with the ledger'); upstream.save(judged)
     git('add', '--', *[l[3:].strip('"') for l in git('status', '--porcelain', '-uall').splitlines()])
     git('commit', '-q', '-m', f'{subject}\n\nJava: {name}' + (f' (#{number.group(1) or number.group(2)})' if number else ''))
     print(git('log', '-1', '--format=%h %s').strip())
@@ -225,6 +229,8 @@ def main(java, *names):
         print('####', run('git', '-C', java, 'log', '-1', '--format=%h %s', name).stdout.strip())
         if not by_hand:
             if git('status', '--porcelain').strip(): sys.exit('the checkout is not clean')
+            early = [n for n in re.findall(r'#(\d+)', run('git', '-C', java, 'log', '-1', '--format=%s %b', name).stdout) if upstream.rows().get(n, {}).get('verdict') == 'taken']
+            if early: sys.exit(f'STOP: we took #{early[0]} before Java did. docs/port/upstream.md, "When Java decides", says how to go on; then + before the name')
             done = run(sys.executable, str(here / 'apply-java.py'), java, name); print(re.sub(r'(?m)^\S+\n +0 changes in, 0 by hand\n?', '', done.stdout).strip())
             if done.returncode: sys.exit(done.stderr)
             for path in re.findall(r"deleted in Java; ours: \['([^']+)'\]", done.stdout):  # where it was the only one of its name; the build shows whether something still needs it
