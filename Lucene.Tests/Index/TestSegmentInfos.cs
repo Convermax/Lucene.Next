@@ -207,6 +207,42 @@ public class TestSegmentInfos : LuceneTestCase
     }
 
     /// <summary>
+    /// A corrupt doc-values overlay delta count must not cause a huge allocation.
+    /// </summary>
+    public virtual void TestCorruptDocValuesOverlayDeltaCount()
+    {
+        using (BaseDirectoryWrapper dir = NewDirectory())
+        {
+            dir.SetCheckIndexOnClose(false);
+            Codec codec = Codec.GetDefault();
+            Lucene.Index.SegmentInfo info = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "_0", 1, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), null);
+            info.SetFiles(Collections.EmptySet<string>());
+            codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
+            SegmentCommitInfo commitInfo = new SegmentCommitInfo(info, 0, 0, -1, -1, -1, StringHelper.RandomId());
+            commitInfo.SetDocValuesOverlay(0, 1, new long[] { 2 });
+            SegmentInfos sis = new SegmentInfos(Version.LATEST.major);
+            sis.Add(commitInfo);
+            sis.Commit(dir);
+
+            byte[] bytes;
+            using (IndexInput @in = dir.OpenInput(sis.GetSegmentsFileName(), IOContext.READONCE))
+            {
+                bytes = new byte[MathUtils.ToIntExact(@in.Length())];
+                @in.ReadBytes(bytes, 0, bytes.Length);
+            }
+            // The delta count is followed by one delta, the empty commit user data and the footer.
+            int pos = bytes.Length - CodecUtil.FooterLength() - 1 - sizeof(long) - sizeof(int);
+            AssertEquals(1, (int)BitUtil.VH_BE_INT.Get(bytes, pos));
+            BitUtil.VH_BE_INT.Set(bytes, pos, int.MaxValue);
+
+            ChecksumIndexInput corrupt = new BufferedChecksumIndexInput(new ByteBuffersIndexInput(new ByteBuffersDataInput(ListUtils.Of(Special.ByteBuffer.Wrap(bytes))), "corrupt"));
+            Lucene.Index.CorruptIndexException e = ExpectThrows<Lucene.Index.CorruptIndexException>(typeof(Lucene.Index.CorruptIndexException), () => SegmentInfos.ReadCommit(dir, corrupt, sis.GetGeneration()));
+            // The checksum failure is thrown, with the delta count check suppressed.
+            AssertTrue(DummyArrays.Stream(e.GetSuppressed()).AnyMatch(t => t.GetMessage().Contains("doc-values overlay delta count")));
+        }
+    }
+
+    /// <summary>
     /// Test addDiagnostics method
     /// </summary>
     public virtual void TestAddDiagnostics()

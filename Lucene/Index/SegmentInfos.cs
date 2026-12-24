@@ -310,7 +310,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
         throw new Exception("Unreachable code");
     }
 
-    private static void ParseSegmentInfos(Lucene.Store.Directory directory, Lucene.Store.DataInput input, SegmentInfos infos, int format, int minSupportedMajorVersion)
+    private static void ParseSegmentInfos(Lucene.Store.Directory directory, Lucene.Store.ChecksumIndexInput input, SegmentInfos infos, int format, int minSupportedMajorVersion)
     {
         infos.version = CodecUtil.ReadBELong(input);
         // System.out.println("READ sis version=" + infos.version);
@@ -421,6 +421,14 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
                     int fieldNumber = CodecUtil.ReadBEInt(input);
                     long baseGen = CodecUtil.ReadBELong(input);
                     int numDeltas = CodecUtil.ReadBEInt(input);
+                    // Ahead of Java: #17171. Validate against the bytes left before the footer, so that a corrupt count cannot
+                    // trigger a huge allocation before the checksum is verified.
+                    long remaining = input.Length() - input.GetFilePointer() - CodecUtil.FooterLength();
+                    if (numDeltas < 0 || (long)numDeltas * sizeof(long) > remaining)
+                    {
+                        throw new Lucene.Index.CorruptIndexException("invalid doc-values overlay delta count: " + numDeltas + " (" + remaining + " bytes remaining)", input);
+                    }
+
                     long[] deltaGens = new long[numDeltas];
                     for (int g = 0; g < numDeltas; g++)
                     {

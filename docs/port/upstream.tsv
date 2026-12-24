@@ -1169,7 +1169,7 @@ id	kind	what	verdict	reviewed	version	note	title
 17145	pull	speed	no	2026-12-24	dc1262aa	now only changes the opt-in ADVISE_BY_CONTEXT policy of MMapDirectory; our default gives no read advice	Open quantized vector files again for sequential merge and search reads
 17150	pull	speed	wait	2026-12-24	3c3e69c3	ReqExclBulkScorer.cs:109 windows through long excluded runs. Unreviewed; gains only for runs of 4096+ docs, to be measured	Skip long excluded runs in ReqExclBulkScorer
 17154	issue	speed	have	2026-12-24	2 comments	10.x regression; our code has #15627 (TermStates.cs:228). #17168 (approved) extends the skip to unions and cold data: comes with Java	Segment skipping lost in 10.x (#17115): options for 10.x, since #15627 is 11.0-only
-17155	issue	bug	take	2026-12-24	2 comments	#17171: SegmentInfos.cs:424 allocates from an unchecked count, corrupt segments_N gives OutOfMemory, not CorruptIndex; tiny fix	Corrupt `segments_N` can cause OutOfMemoryError when reading doc-values overlays
+17155	issue	bug	taken	2026-12-24	2 comments	by #17171	Corrupt `segments_N` can cause OutOfMemoryError when reading doc-values overlays
 17156	pull	speed	no	2026-12-24	9092e562	diversity checks in 1-bit quantized merges; we do not quantize	Score HNSW diversity checks code to code in 1-bit merges
 17157	pull	feature	no	2026-12-24	15ce9cdd	1-bit quantization for byte vector fields with new format options; not used here	Quantize BYTE vector fields to 1-bit codes and rescore with the raw bytes
 17159	pull	other	no	2026-12-24	5042316a	touches nothing we have, only .github, NOTICE.txt, build.gradle, gradle, licenses	Remove the s2-geometry dependency (local port of what's needed)
@@ -1183,7 +1183,7 @@ id	kind	what	verdict	reviewed	version	note	title
 17168	pull	speed	wait	2026-12-24	1533c885	Absent required term no longer skips a segment (BooleanWeight.cs:338). Approved, but mayya-sharipova doubts the design	Restore segment skipping in BooleanQuery when a required term is absent
 17169	pull	speed	no	2026-12-24	a66123ca	Draft that removes public DocIdStream classes; author calls it outdated after Java's fork() change (#17075)	Improve Facet+ConstantScoreQuery throughput by 40% by removing DocIdStream
 17170	issue	build	no	2026-12-24	6 comments	JVM bug seen with ZGC, reported to OpenJDK; does not apply to .NET	Occasional build/test failures with ZGC
-17171	pull	bug	take	2026-12-24	0ba2c571	Corrupt overlay delta count allocates a huge array before the checksum check (SegmentInfos.cs:423-424); small check, format unchanged	Validate doc-values overlay delta count in SegmentInfos
+17171	pull	bug	taken	2026-12-24	0ba2c571	a damaged count allocated up to 16 GB before the checksum was looked at	Validate doc-values overlay delta count in SegmentInfos
 17173	pull	bug	wait	2026-12-24	7bc00dfa	Real: LRUQueryCache.cs:741 checks index maxDoc against 1/16 of the cache. Fix still being redesigned in review	Fix LRUQueryCache skipping large indexes and one query flushing its partition
 17175	pull	speed	no	2026-12-24	1c9ceadf	Bulk paths for MultiCollector and CachingCollector, not reviewed	Bulk-aware Collectors (Part 1)
 17176	pull	other	no	2026-12-24	3a125e05	touches nothing we have, only benchmark-jmh	Fix packed int4 benchmarks for odd vector dimensions
