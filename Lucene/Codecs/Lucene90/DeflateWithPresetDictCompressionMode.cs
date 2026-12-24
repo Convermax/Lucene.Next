@@ -88,6 +88,17 @@ public sealed class DeflateWithPresetDictCompressionMode : CompressionMode
 
             int dictLength = @in.ReadVInt();
             int blockLength = @in.ReadVInt();
+            // Ahead of Java: #16791, damaged lengths are found here, not when dividing or allocating by them
+            if (dictLength < 0 || dictLength > originalLength)
+            {
+                throw new Lucene.Index.CorruptIndexException("Illegal dict length: " + dictLength + ", originalLength=" + originalLength, @in);
+            }
+
+            if (blockLength <= 0 || blockLength > originalLength)
+            {
+                throw new Lucene.Index.CorruptIndexException("Illegal block length: " + blockLength + ", originalLength=" + originalLength, @in);
+            }
+
             bytes.bytes = ArrayUtil.GrowNoCopy(bytes.bytes, dictLength);
             bytes.offset = bytes.length = 0;
             Inflater decompressor = new Inflater(true);

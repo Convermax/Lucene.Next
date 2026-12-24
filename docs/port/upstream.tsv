@@ -1047,7 +1047,7 @@ id	kind	what	verdict	reviewed	version	note	title
 16780	issue	format	no	2026-12-24	10 comments	#16843: new binary fuse postings format; we use no bloom filter format	Explore binary fuse filters to replace bloom filters
 16787	pull	feature	no	2026-12-24	36373829	io_uring prefetch RFC, author says not for merge; Linux only	[RFC] Generic async reads on IndexInput (prefetchRange), implemented with io_uring
 16790	pull	speed	no	2026-12-24	a179b518	vectorizes OptimizedScalarQuantizer, used only when quantizing, which we do not; output changes slightly	Vectorize 3 loops in OptimizedScalarQuantizer
-16791	pull	bug	take	2026-12-24	2636b2c0	Corrupt .fdt: preset-dict decompressors use dict/block length unchecked (divide by zero, 2 GB allocation). Small check, has tests	Validate dict and block lengths in preset-dict decompressors
+16791	pull	bug	taken	2026-12-24	2636b2c0	a damaged file ended in a division by zero or a huge allocation, now in a CorruptIndexException	Validate dict and block lengths in preset-dict decompressors
 16792	issue	format	no	2026-12-24	3 comments	ALP doc values encoding: a new format, sandbox	Explore ALP encoding for numeric doc values in sandbox
 16793	issue	test	no	2026-12-24	1 comments	One-ulp flaky delta in a Java test, no fix yet	TestRescoreTopNQuery.testLateInteractionQuery failed
 16799	pull	speed	no	2026-12-24	fb2f6a02	native bulk scoring of 4-bit quantized vectors; we have neither	Bulk score 4-bit Lucene104 vectors with a single native call

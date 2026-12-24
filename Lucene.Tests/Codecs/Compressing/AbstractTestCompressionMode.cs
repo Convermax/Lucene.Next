@@ -1,4 +1,5 @@
 using J2N;
+using Lucene.Index;
 using Lucene.Store;
 using Lucene.Tests.Util;
 using Lucene.Util;
@@ -49,6 +50,19 @@ public abstract class AbstractTestCompressionMode : LuceneTestCase
     {
         Decompressor decompressor = mode.NewDecompressor();
         return Decompress(decompressor, compressed, originalLength);
+    }
+
+    /// <summary>
+    /// Checks that a preset-dict block header with the given lengths is rejected as corrupt.
+    /// </summary>
+    internal virtual void AssertCorruptHeader(int originalLength, int dictLength, int blockLength)
+    {
+        byte[] header = new byte[10];
+        ByteArrayDataOutput @out = new ByteArrayDataOutput(header);
+        @out.WriteVInt(dictLength);
+        @out.WriteVInt(blockLength);
+        byte[] compressed = ArrayUtil.CopyOfSubArray(header, 0, @out.GetPosition());
+        ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), () => Decompress(compressed, originalLength));
     }
 
     internal static byte[] Decompress(Decompressor decompressor, byte[] compressed, int originalLength)
